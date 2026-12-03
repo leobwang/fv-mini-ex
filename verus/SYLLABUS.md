@@ -143,9 +143,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E085 | Swap two slice entries | index assignment `s[i] = x` on `&mut [T]`, slice view `s@`, the `final(s)@` update chain |  | - |
-| E086 | Split a slice into halves | range slicing `&s[a..b]`, `&s[..m]` and `&s[m..]`; `s.split_at(m)`; Seq `+` on slice views |  | - |
-| E087 | Multiset of a split | `vstd::seq_lib::lemma_multiset_commutative`; rewriting `s` as `s.subrange(0, k) + s.subrange(k, n)` with an `=~=` assert |  | - |
+| E085 | Swap two slice entries | index assignment `s[i] = x` on `&mut [T]`, slice view `s@`, the `final(s)@` update chain |  | OK |
+| E086 | Split a slice into halves | range slicing `&s[a..b]`, `&s[..m]` and `&s[m..]`; `s.split_at(m)`; Seq `+` on slice views |  | OK |
+| E087 | Multiset of a split | `vstd::seq_lib::lemma_multiset_commutative`; rewriting `s` as `s.subrange(0, k) + s.subrange(k, n)` with an `=~=` assert |  | OK |
 
 #### 04_structs_view_type_invariants
 
@@ -366,11 +366,11 @@ BUILD_SPEC §12 passes.
 | M036 | Rotate by k | % indexing, usize vs int, vstd::arithmetic::div_mod lemmas |  | OK |
 | M037 | Prefix sums | recursive sum spec, subrange, =~=, overflow bound invariant | R18 | OK |
 | M038 | Filter evens | Seq::filter (opaque), reveal(Seq::filter), subrange invariant |  | OK |
-| M039 | Remove a value in place | read/write two pointers on `&mut [u64]`; `s[w] = y`; an invariant relating the written prefix to the spec of the read prefix; the unread suffix unchanged |  | - |
+| M039 | Remove a value in place | read/write two pointers on `&mut [u64]`; `s[w] = y`; an invariant relating the written prefix to the spec of the read prefix; the unread suffix unchanged |  | OK |
 | M040 | All distinct | nested loops, two-index invariant, inner loop restating outer facts, early return |  | OK |
 | M041 | Longest plateau | optimality spec (exists + forall), ghost witness, current-run invariant |  | OK |
 | M042 | Binary search | half-open window invariant, overflow-safe midpoint, restating requires in the loop | R09 | OK |
-| M043 | Lower bound in a sorted slice | partition-point invariant (no early exit), `&[u64]` slice parameter, overflow-safe midpoint, the sorted requires restated in the loop |  | - |
+| M043 | Lower bound in a sorted slice | partition-point invariant (no early exit), `&[u64]` slice parameter, overflow-safe midpoint, the sorted requires restated in the loop |  | OK |
 | M044 | Common element of sorted Vecs | two pointers, pair-exclusion invariant, two-witness exists |  | OK |
 | M045 | Merge two sorted Vecs | sorted + to_multiset, subrange push rewriting, broadcast use group_to_multiset_ensures | R15 | OK |
 | M046 | Dedup a sorted Vec | strictly increasing output, Seq::contains, group_seq_properties | R16 | OK |
@@ -743,12 +743,12 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | H014 | Two-sum on a sorted Vec | two pointers, multi-trigger, pair-exclusion invariant, overflow-safe comparison |  | OK |
-| H015 | Lower bound on a probe budget | cost as an unforgeable Tracked budget, passing `Tracked<&mut T>` in a loop, module privacy and closed spec, induction lemma on a halving recursion, window-size invariant |  | - |
+| H015 | Lower bound on a probe budget | cost as an unforgeable Tracked budget, passing `Tracked<&mut T>` in a loop, module privacy and closed spec, induction lemma on a halving recursion, window-size invariant |  | OK |
 | H016 | Dutch national flag | 3-way partition, swap, to_multiset, four-region invariant | R19 | OK |
 | H017 | Insertion sort | in-place sort, adjacent swaps, to_multiset, nested loops | R14 | OK |
 | H018 | Merge sort | exec recursion with decreases, subrange, merge, multiset of a split | R20 | OK |
-| H019 | Quicksort on a slice | Lomuto partition with a pivot index; recursion on disjoint subslices via `split_at_mut`; ghost snapshots of subslice views; transferring a bound through multiset equality; sorted concatenation |  | - |
-| H020 | K-way merge of sorted runs | Vec<Vec<u64>> views; cursor vector `pos: Vec<usize>` updated by `pos[m] = pos[m] + 1`; a multiset fold over a family of runs; a frame lemma and a lemma for advancing one cursor; a ghost termination measure; argmin over run heads |  | - |
+| H019 | Quicksort on a slice | Lomuto partition with a pivot index; recursion on disjoint subslices via `split_at_mut`; ghost snapshots of subslice views; transferring a bound through multiset equality; sorted concatenation |  | OK |
+| H020 | K-way merge of sorted runs | Vec<Vec<u64>> views; cursor vector `pos: Vec<usize>` updated by `pos[m] = pos[m] + 1`; a multiset fold over a family of runs; a frame lemma and a lemma for advancing one cursor; a ghost termination measure; argmin over run heads |  | OK |
 | H021 | Sieve of Eratosthenes | nested loops, divides via exists + choose, nonlinear_arith, ghost loop counter, snapshot of r before set |  | OK |
 
 ### 04_structs_view_type_invariants

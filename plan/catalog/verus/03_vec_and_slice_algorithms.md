@@ -2,7 +2,48 @@
 
 Catalog section for `verus/medium|hard/03_vec_and_slice_algorithms/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E085, E086, E087 and M039. The learner solved M039 with no hints: it passed on verifier run 1, and runs 2-9 checked all five checkpoints)
+
+- **Shape.** There is no state machine and no channel, crash or leakage model. Specs are about the contents of the sequence: `final(s)@` against `old(s)@`, plus `Seq`/`Multiset` facts. New problems take `&[u64]`/`&mut [u64]`. Absorbed M0xx/H0xx keep `&Vec`/`&mut Vec` and their frozen text. Reuse these frozen forms verbatim:
+  - **Swap:** `ensures final(s)@ == old(s)@.update(i as int, old(s)@[j as int]).update(j as int, old(s)@[i as int])`, with body `let t = s[i]; s[i] = s[j]; s[j] = t;`. Use this hand-written swap in H019's partition too. `i == j` needs no special case.
+  - **Split:** `r.0@ + r.1@ == s@`, from `s.split_at(m)` or `(&s[..m], &s[m..])`.
+  - **Multiset of a split:** `lemma_split_multiset(s, k)` ensures `s.subrange(0, k).to_multiset().add(s.subrange(k, s.len() as int).to_multiset()) == s.to_multiset()`. Its body is `assert(s =~= front + back); vstd::seq_lib::lemma_multiset_commutative(front, back);`.
+  - **Remove:** `spec fn remove_all(t, x)` peels `t.last()`/`t.drop_last()`. Every new recursive Seq spec fn peels from the right like this, with `decreases t.len()`.
+  - **Sorted:** use the frozen `sorted` (i < j form) from Modeling rules.
+- **Files.**
+  - Only `use vstd::prelude::*;` and the `verus! { … } // verus!` wrapper, with fully qualified `vstd::seq_lib::…` calls. No `BANNED` line so far.
+  - Easy problems go in `verus/easy/E0xx_<slug>/`. Mediums and hards go in `verus/{medium,hard}/03_vec_and_slice_algorithms/<ID>_<slug>/`. ANNOTATION_EFFECTS links use `../../` for easy and `../../../` for medium/hard.
+  - Header line: `// ID | Title | time | constructs` (absorbed problems keep their `[Rnn]` tag). Then GOAL, which defines `old(s)`/`final(s)`, `update`, `+` and `remove_all` in words and states "`s.swap(i, j)` is not supported by Verus at this pin" wherever a swap is natural. Then the standard GUIDE block.
+  - Each learner item has `/* SKELETON · <fn>` directly above `// BEGIN SPEC`. HINTS H1–H3 come after `verus!`, with H3 a near-solution. Solutions carry `// WHY:` comments.
+- **Naming.** Exercise items are snake_case verbs or nouns (`swap_entries`, `halves`, `compact`, `lemma_split_multiset`). Problem spec fns are private `spec fn`; guide objects are `pub open spec fn`. Indices are `usize` in exec code and `as int` in specs. Loop variables are `r` (read) and `w` (write); a loop over a slice is `for r in 0..s.len()`.
+- **SKELETON.**
+  - Step 1 is "Read the contract": `requires` uses a bare `s` (the value on entry), `ensures` uses `old(s)`/`final(s)`, and in the body `s` is the current value.
+  - Each numbered step ends with its right-aligned tag (`R2`, `R1 R3`, `W2`). For a medium, list the invariants as a table (clause, then a plain gloss, then the tag) and mark the creative one.
+  - End with a `Checkpoints.` paragraph that quotes the Verus kind and the clause it points to ("invariant not satisfied at end of loop body" on the written-prefix invariant; "precondition not met: index in bounds for this access" on `s[w] = y`). Measure every checkpoint on the pin.
+  - Add one sentence to Checkpoints: "recommendation not met" notes may appear next to these errors and are not extra errors. The M039 learner almost counted them.
+- **Guide placeholders (never the exercise's objects; Part W names what it avoids):**
+  - E085: a slice of sensor readings (`r1_clear`, `r2_move`, `r3_two_marks`, `w1_rotate_three`).
+  - E086: bare slices and Seqs (`r1_split_at`, `r2_open_ranges`, `r3_concat`).
+  - E087: `rotate1(s)` over `Seq<int>` (`r1_glue`, `r2_concat`, `w1_rotate1`).
+  - M039: `evens(t)`, which peels from the right (`r1_write`, `r2_zero`, `r3_big_to_front`, `r4_shift_left`, `r5_unfold`, `r6_whole`, `w1_even_positions`, `w2_collect_evens`).
+  - Later problems may reuse `evens`, `rotate1` and the readings slice. Each guide must still define its own objects.
+- **Measured facts (pin 0.2026.09.27):**
+  - **Index bounds:** `s[k]` and `s[k] = x` each add "index in bounds". After a failed bounds check Verus assumes it, so only that one error shows.
+  - **Swap and set:** `s.swap`/`Vec::swap` give "`core::slice::impl&%0::swap` is not supported". `s.set` needs `SliceAdditionalExecFns` and is deprecated.
+  - **Loops forget the slice:** a loop that writes `s` forgets `s.len()`. Every such loop carries `s.len() == old(s).len()`.
+  - **Unread suffix:** in-place two-pointer loops need `w <= r` plus the suffix invariant `forall|k: int| r <= k < s.len() ==> s[k] == old(s)[k]`.
+  - **When `=~=` is needed:** an `==` between Seqs written directly in `ensures`, `assert` or an invariant is proved element by element with no help (split concatenation, `out.push`, `s[w] = y`). An `=~=` assert is needed only when the equality sits inside a function argument (`to_multiset(…)`, a spec fn). For spec fns: `assert(t.subrange(0, k + 1).drop_last() =~= t.subrange(0, k));` in the body, and `assert(t.subrange(0, t.len() as int) =~= t);` after the loop.
+  - **Multisets:** `group_to_multiset_ensures` covers push, remove, insert and update, but not `+`. `+` needs `lemma_multiset_commutative(a, b)`, which gives the fact for exactly those arguments.
+  - **Spec integers:** `r + 1` on a `usize` is already `int` in spec code, so write `subrange(0, r as int)` but `subrange(0, r + 1)`.
+  - **Tree notation:** `mut_ref_current(old(s))` is `old(s)`, `mut_ref_future(…)` is `final(s)`, and `tmp%` is the checked index.
+- **Learner friction to avoid:**
+  - `tools/check-file` rejects scratch copies ("not a problem file"). Every later guide header should add the line "`tools/guide_sync.py --verify FILE` (or `--folder PATH`) verifies a scratch copy" and say that checkpoint experiments otherwise edit problem.rs in place.
+  - SKELETONs quote invariant text verbatim, so a grep-based toggle hits the comment first. Toggle the last match.
+  - Show each R entry at least once in the exercise's index form (`old(s)@`, `usize` index), as W2 does, not only on a plain `Seq t`.
+- **Catalog drift:** the M039 card's Notes list `w <= r <= n` and a second "pushed prefix" `=~=` assert. The built solution uses `s.len() == old(s).len()` with `w <= r`, the `drop_last` assert, and the post-loop full-subrange assert. Fix the card before the batches.
+
 
 **Scope:** Verified array algorithms on Vec and slices in Verus. Searching covers linear, last-occurrence, binary, lower bound and lower bound on a probe budget. Scans have optimality or exactness specs. In-place rearrangement covers reverse, rotate, compaction, partition and minimum-to-front. Then come merging and the full sorts: insertion, merge, quick and heap sort, plus a k-way merge of sorted runs. Boundary: data structures with struct invariants (ring buffer, linked lists, BST, a heap as an ADT) belong to the data-structure topic, and DP tables (LCS) and number theory (sieve, popcount) belong to their own topics. This topic uses `Vec` and slices only as arrays, and its specs are about the contents of the sequence.
 
