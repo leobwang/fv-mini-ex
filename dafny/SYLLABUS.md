@@ -13,50 +13,50 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | E001 | Absolute value | `method`, `requires`/`ensures`, `if`/`else` | R01 | OK |
-| E002 | Max of two | method call `var m := M(..)`; callers see only the contract | R02 | S |
-| E003 | Min as a function | `function`, `if … then … else` expression, function `ensures` |  | S |
-| E004 | Leap year | `predicate`, `%`, test lemma |  | S |
-| E005 | Sum of a range | recursive function, explicit `decreases` |  | S |
-| E006 | Sum 0..n by loop | `while`, `invariant`, `decreases` | R03 | S |
-| E007 | Factorial by for-loop | `for i := lo to hi` |  | S |
-| E008 | All positive | `array<int>`, `a.Length`, `forall i :: …` |  | S |
-| E009 | Adjacent equal pair | `exists i :: …`, negated-exists invariant |  | S |
-| E010 | Array sum | `reads a` for functions over arrays |  | S |
-| E011 | Increment all | `modifies a`, `old(a[i])`, frame invariant |  | S |
-| E012 | Rotate left | `seq`: `\ | s\ | S |
-| E013 | Set filter and symmetric difference | `set` ops `+ - *`, `in`, comprehension |  | S |
-| E014 | Swap | `multiset`, parallel assignment |  | S |
-| E015 | Histogram increment | `map`: `k in m`, `m[k]`, `m[k := v]` |  | S |
-| E016 | A square witness | `lemma`, `assert` as a hint/witness |  | S |
-| E017 | Sum of odd numbers | lemma by induction (recursive call), `{:induction false}` |  | S |
-| E018 | Product of powers | `calc` with `{ lemma(); }` hints |  | S |
-| E019 | Shape area | `datatype`, `match`, `.Ctor?`, destructors |  | S |
-| E020 | Positive integers | subset type `type T = x: int \ | P witness w`, `nat` | S |
-| E021 | Distance on nat | `nat` subtraction trap |  | S |
-| E022 | Division with remainder | multiple returns, `var q, r := M(..)` |  | S |
-| E023 | Generic replace | generics `<T(==)>`, recursion on `s[1..]` |  | S |
-| E024 | All powers positive | `forall` statement, `assert forall … by` |  | S |
-| E025 | Max element value | `ghost var` witness | R05 | S |
-| E026 | Pick from a set | `: | ` (assign such that), set cardinality | S |
-| E027 | Uppercase string | `string` = `seq<char>`, char literals, `as int`/`as char` |  | S |
-| E028 | Find with Option | generic `datatype Option<T>`, `Some`/`None` |  | S |
-| E029 | Integer list length | recursive datatype, structural recursion |  | S |
-| E030 | Length of append | structural induction lemma with `match` |  | S |
-| E031 | Move money | datatype update `p.(x := e)` |  | S |
-| E032 | Call a lemma | calling a lemma from a method |  | S |
-| E033 | Array of squares | `new int[n](i => e)`, `fresh` |  | S |
-| E034 | Double in place | aggregate `forall i \ | … { a[i] := … }` | S |
-| E035 | Integer range | `seq(n, i => e)` comprehension |  | S |
-| E036 | Mean of two | `real`, `as real`, `2.0` |  | S |
-| E037 | Blit | slices of arrays in `ensures`, `old(a[..k])` |  | S |
-| E038 | Compose | function types `int -> int`, lambdas |  | S |
-| E039 | Count digits | "done + remaining" invariant |  | S |
-| E040 | Slice of a slice | seq extensionality `assert s[..i+1][..i] == s[..i]` |  | S |
-| E041 | Set image and map comprehension | `set x \ | x in s :: f(x)`, `map k \ | S |
-| E042 | Even plus even | existential elimination `var k :\ | P(k)` in a lemma | S |
-| E043 | Recursive maximum | recursive function proving its own `ensures`, `var x := e; body` let |  | S |
-| E044 | Horner's rule | `for i := hi downto lo` |  | S |
-| E045 | Strip factors of two | explicit loop `decreases` |  | S |
+| E002 | Max of two | method call `var m := M(..)`; callers see only the contract | R02 | OK |
+| E003 | Min as a function | `function`, `if … then … else` expression, function `ensures` |  | OK |
+| E004 | Leap year | `predicate`, `%`, test lemma |  | OK |
+| E005 | Sum of a range | recursive function, explicit `decreases` |  | OK |
+| E006 | Sum 0..n by loop | `while`, `invariant`, `decreases` | R03 | OK |
+| E007 | Factorial by for-loop | `for i := lo to hi` |  | OK |
+| E008 | All positive | `array<int>`, `a.Length`, `forall i :: …` |  | OK |
+| E009 | Adjacent equal pair | `exists i :: …`, negated-exists invariant |  | OK |
+| E010 | Array sum | `reads a` for functions over arrays |  | OK |
+| E011 | Increment all | `modifies a`, `old(a[i])`, frame invariant |  | OK |
+| E012 | Rotate left | `seq`: `\ | s\ | OK |
+| E013 | Set filter and symmetric difference | `set` ops `+ - *`, `in`, comprehension |  | OK |
+| E014 | Swap | `multiset`, parallel assignment |  | OK |
+| E015 | Histogram increment | `map`: `k in m`, `m[k]`, `m[k := v]` |  | OK |
+| E016 | A square witness | `lemma`, `assert` as a hint/witness |  | OK |
+| E017 | Sum of odd numbers | lemma by induction (recursive call), `{:induction false}` |  | OK |
+| E018 | Product of powers | `calc` with `{ lemma(); }` hints |  | OK |
+| E019 | Shape area | `datatype`, `match`, `.Ctor?`, destructors |  | OK |
+| E020 | Positive integers | subset type `type T = x: int \ | P witness w`, `nat` | OK |
+| E021 | Distance on nat | `nat` subtraction trap |  | OK |
+| E022 | Division with remainder | multiple returns, `var q, r := M(..)` |  | OK |
+| E023 | Generic replace | generics `<T(==)>`, recursion on `s[1..]` |  | OK |
+| E024 | All powers positive | `forall` statement, `assert forall … by` |  | OK |
+| E025 | Max element value | `ghost var` witness | R05 | OK |
+| E026 | Pick from a set | `: | ` (assign such that), set cardinality | OK |
+| E027 | Uppercase string | `string` = `seq<char>`, char literals, `as int`/`as char` |  | OK |
+| E028 | Find with Option | generic `datatype Option<T>`, `Some`/`None` |  | OK |
+| E029 | Integer list length | recursive datatype, structural recursion |  | OK |
+| E030 | Length of append | structural induction lemma with `match` |  | OK |
+| E031 | Move money | datatype update `p.(x := e)` |  | OK |
+| E032 | Call a lemma | calling a lemma from a method |  | OK |
+| E033 | Array of squares | `new int[n](i => e)`, `fresh` |  | OK |
+| E034 | Double in place | aggregate `forall i \ | … { a[i] := … }` | OK |
+| E035 | Integer range | `seq(n, i => e)` comprehension |  | OK |
+| E036 | Mean of two | `real`, `as real`, `2.0` |  | OK |
+| E037 | Blit | slices of arrays in `ensures`, `old(a[..k])` |  | OK |
+| E038 | Compose | function types `int -> int`, lambdas |  | OK |
+| E039 | Count digits | "done + remaining" invariant |  | OK |
+| E040 | Slice of a slice | seq extensionality `assert s[..i+1][..i] == s[..i]` |  | OK |
+| E041 | Set image and map comprehension | `set x \ | x in s :: f(x)`, `map k \ | OK |
+| E042 | Even plus even | existential elimination `var k :\ | P(k)` in a lemma | OK |
+| E043 | Recursive maximum | recursive function proving its own `ensures`, `var x := e; body` let |  | OK |
+| E044 | Horner's rule | `for i := hi downto lo` |  | OK |
+| E045 | Strip factors of two | explicit loop `decreases` |  | OK |
 | E046 | Ghost predicate vs compiled code | ghost predicate / ghost function, ghost vs compiled contexts (resolution error when compiled code calls ghost), witness assert |  | OK |
 | E047 | Ghost parameter as a promise | ghost method parameter (erased at run time, usable in invariants/decreases), ghost out-parameter `returns (r: int, ghost g: nat)` shown on the card |  | OK |
 | E048 | Lemma that returns its witness | lemma with out-parameters (`lemma L(..) returns (k: T)`), binding a lemma result |  | OK |
@@ -280,50 +280,50 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M001 | Sum of a concatenation | seq induction, extensionality assert (a + b)[1..] == a[1..] + b, splitting s == s[..k] + s[k..] |  | S |
-| M002 | Assert by | assert P by { L(); }, {:induction false} lemma, loop decreases that relies on a lemma |  | S |
-| M003 | Lemma for every element | forall statement calling a lemma, pair quantifier, induction on the distance by shrinking n |  | S |
-| M004 | Mutual recursion | mutually recursive predicates, mutually recursive lemmas, termination of a mutual recursion group |  | S |
-| M005 | Ackermann | lexicographic decreases m, n on functions and loops, induction that uses a previous lemma at a computed argument |  | S |
+| M001 | Sum of a concatenation | seq induction, extensionality assert (a + b)[1..] == a[1..] + b, splitting s == s[..k] + s[k..] |  | OK |
+| M002 | Assert by | assert P by { L(); }, {:induction false} lemma, loop decreases that relies on a lemma |  | OK |
+| M003 | Lemma for every element | forall statement calling a lemma, pair quantifier, induction on the distance by shrinking n |  | OK |
+| M004 | Mutual recursion | mutually recursive predicates, mutually recursive lemmas, termination of a mutual recursion group |  | OK |
+| M005 | Ackermann | lexicographic decreases m, n on functions and loops, induction that uses a previous lemma at a computed argument |  | OK |
 | M006 | McCarthy 91: termination needs the postcondition | decreases on int with an expression measure, intrinsic function postcondition used for termination of nested recursion, intrinsic vs extrinsic spec |  | - |
 | M007 | Right-associating sums: a termination measure | learner-designed measure on a datatype, lexicographic decreases over function calls (Size(e), LeftSize(e)), a proof line inside a function expression to justify the decrease, a lemma with the same custom decreases |  | - |
 | M008 | Calc chain with inequalities | calc with mixed relations (==, >=), induction from a non-zero base, a variables-only nonlinear helper lemma as a calc hint, unfolding the base case |  | - |
-| M009 | Opaque function | opaque, reveal F(), interface lemmas, loop invariant over an opaque predicate |  | S |
-| M010 | Triggers | {:trigger}, multi-triggers, quantifier instantiation by mentioning terms |  | S |
+| M009 | Opaque function | opaque, reveal F(), interface lemmas, loop invariant over an opaque predicate |  | OK |
+| M010 | Triggers | {:trigger}, multi-triggers, quantifier instantiation by mentioning terms |  | OK |
 | M011 | Heap check: matching loops | matching-loop warning, deciding on an explicit {:trigger}, loop invariant over a parent-index quantifier, lemma recursion on (i - 1) / 2 (non-structural decreases), forall statement calling the helper |  | - |
 | M012 | Function by method | function ... by method, loop invariant tying a local to the spec function |  | OK |
-| M013 | Result and :- | failure-compatible types, :- (elephant operator), datatype member functions with requires |  | S |
+| M013 | Result and :- | failure-compatible types, :- (elephant operator), datatype member functions with requires |  | OK |
 
 ### 02_arrays_search_sort_partition
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M014 | Linear search | array loop, first-occurrence invariant, -1 sentinel, early return | R04 | S |
-| M015 | Is sorted | pair quantifier vs adjacent check, all-pairs invariant on the scanned prefix | R08 | S |
-| M016 | Count occurrences | spec-level count, snoc helper lemma by induction, prefix extensionality | R06 | S |
-| M017 | All distinct | nested for-loops, pair invariants, early exit from both loops |  | S |
-| M018 | Elements to set | set accumulation, set comprehension over indices, cardinality bound |  | S |
-| M019 | Reverse in place | two-index loop, old(a[k]) in invariants, swap, three-zone invariant | R07 | S |
+| M014 | Linear search | array loop, first-occurrence invariant, -1 sentinel, early return | R04 | OK |
+| M015 | Is sorted | pair quantifier vs adjacent check, all-pairs invariant on the scanned prefix | R08 | OK |
+| M016 | Count occurrences | spec-level count, snoc helper lemma by induction, prefix extensionality | R06 | OK |
+| M017 | All distinct | nested for-loops, pair invariants, early exit from both loops |  | OK |
+| M018 | Elements to set | set accumulation, set comprehension over indices, cardinality bound |  | OK |
+| M019 | Reverse in place | two-index loop, old(a[k]) in invariants, swap, three-zone invariant | R07 | OK |
 | M020 | Prefix sums | new array + fresh, running-total invariant, slice extensionality step | R18 | OK |
-| M021 | Filter into a fresh array | two passes, new array of computed size, prefix-count lemma \|Pos(s[..i])\| <= \|Pos(s)\| |  | S |
-| M022 | Matrix transpose | array2, Length0/Length1, nested loops, in-place 2-D swap with a done/untouched cell invariant |  | S |
-| M023 | Binary search | sorted precondition, half-open window [lo, hi), midpoint, discard-a-half invariant | R09 | S |
+| M021 | Filter into a fresh array | two passes, new array of computed size, prefix-count lemma \|Pos(s[..i])\| <= \|Pos(s)\| |  | OK |
+| M022 | Matrix transpose | array2, Length0/Length1, nested loops, in-place 2-D swap with a done/untouched cell invariant |  | OK |
+| M023 | Binary search | sorted precondition, half-open window [lo, hi), midpoint, discard-a-half invariant | R09 | OK |
 | M024 | Lower bound within a probe budget | query-complexity model via a probe oracle with hidden state (module export sets), ghost snapshot of the oracle contents, halving invariant (hi - lo) * Pow2(probes) <= n, nonlinear helper lemma |  | - |
 | M025 | Equal range and multiplicity | multiset multiplicity m[x], upper bound as LowerBound(key + 1) on integers, three-way split a[..] == a[..lo] + a[lo..hi] + a[hi..], constant-run multiplicity lemma by induction, ordering of two call results |  | - |
-| M026 | Two-sum on a sorted array | two pointers moving inward, pair-elimination invariant, several out-parameters |  | S |
-| M027 | Dedup a sorted sequence | strictly increasing output, element-set equality invariant, last-element relation | R16 | S |
-| M028 | Merge two sorted sequences | two-pointer merge, multiset + sortedness invariants, 'c below the next heads' invariant | R15 | S |
-| M029 | Partition evens first | in-place swaps, two growing zones, multiset invariant |  | S |
+| M026 | Two-sum on a sorted array | two pointers moving inward, pair-elimination invariant, several out-parameters |  | OK |
+| M027 | Dedup a sorted sequence | strictly increasing output, element-set equality invariant, last-element relation | R16 | OK |
+| M028 | Merge two sorted sequences | two-pointer merge, multiset + sortedness invariants, 'c below the next heads' invariant | R15 | OK |
+| M029 | Partition evens first | in-place swaps, two growing zones, multiset invariant |  | OK |
 | M030 | Selection sort | sorted prefix + cross-partition invariant (forall p, q :: 0 <= p < i <= q < a.Length ==> a[p] <= a[q]), calling a contract-specified helper inside a loop, a swap preserves the multiset automatically |  | - |
 
 ### 03_functional_data_structures
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M031 | Generic list append | generic datatype, two type parameters, higher-order function parameter, structural induction with match |  | S |
-| M032 | List reverse involution | helper-lemma discovery, induction on the first list, calc (optional) |  | S |
-| M033 | Map and filter | higher-order functions on seq, seq comprehension, extensionality `(a + b)[1..] == a[1..] + b` |  | S |
-| M034 | Tree mirror | generic tree, structural induction on two children, a reverse-of-concatenation seq helper lemma |  | S |
+| M031 | Generic list append | generic datatype, two type parameters, higher-order function parameter, structural induction with match |  | OK |
+| M032 | List reverse involution | helper-lemma discovery, induction on the first list, calc (optional) |  | OK |
+| M033 | Map and filter | higher-order functions on seq, seq comprehension, extensionality `(a + b)[1..] == a[1..] + b` |  | OK |
+| M034 | Tree mirror | generic tree, structural induction on two children, a reverse-of-concatenation seq helper lemma |  | OK |
 | M035 | Rose trees: size, flatten and map | nested datatype through seq, mutually recursive lemmas with lexicographic decreases tuples, seq slice extensionality |  | - |
 | M036 | Balanced BST from a sorted sequence | recursion on slices s[..m] and s[m+1..], helper lemmas Contents(t) == set of Inorder(t) and Size(t) == \|Inorder(t)\|, sortedness of slices |  | - |
 | M037 | BST as a finite map | map-valued abstraction, map union `+` and update `m[k := v]`, map extensionality, Option result, domain lemma `Model(t).Keys == Keys(t)` called inside function bodies |  | - |
@@ -336,9 +336,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M042 | Counter class | class, fields, constructor, this, modifies this, modifies a, b, old on fields, fresh, aliasing |  | S |
-| M043 | Two-state lemma | twostate lemma, old in lemmas, seq update s[i := v], helper induction lemma |  | S |
-| M044 | Growable stack | Valid(), ghost Repr, ghost Contents, fresh(Repr - old(Repr)), copying into a fresh array |  | S |
+| M042 | Counter class | class, fields, constructor, this, modifies this, modifies a, b, old on fields, fresh, aliasing |  | OK |
+| M043 | Two-state lemma | twostate lemma, old in lemmas, seq update s[i := v], helper induction lemma |  | OK |
+| M044 | Growable stack | Valid(), ghost Repr, ghost Contents, fresh(Repr - old(Repr)), copying into a fresh array |  | OK |
 | M045 | Snapshot keeps its own frame | fresh(s.Repr) for a returned object, client-side disjointness, writing fields of a freshly allocated object |  | - |
 | M046 | Array-backed set with autocontracts | {:autocontracts} (what it generates: Repr, requires/ensures Valid(), modifies Repr, fresh(Repr - old(Repr)), Repr update after a field swap), set comprehension over an array prefix, learner-designed Valid |  | - |
 | M047 | Grow-and-shrink vector: amortized copy cost | ghost cost instrumentation tied to reallocation by a two-state ensures, potential-function invariant, Valid composed of a learner-written conjunct |  | - |
@@ -346,21 +346,21 @@ BUILD_SPEC §12 passes.
 | M049 | Iterator over a linked list | an object whose Valid reads another object's Repr, ghost const field, modifies this only, client loop with invariants on another object's ghost state, old@label |  | - |
 | M050 | Node pool: ownership transfer | moving objects into and out of Repr, fresh-or-previously-owned postconditions, set extensionality on owned sets |  | - |
 | M051 | Subject and observers | invariant spanning objects the class does not own, modifies a ghost set of objects, loop over a seq with distinctness and a loop modifies clause, frame of an unrelated invariant |  | - |
-| M052 | Shapes trait | trait, extends, override specs, dynamic dispatch, upcast with as |  | S |
+| M052 | Shapes trait | trait, extends, override specs, dynamic dispatch, upcast with as |  | OK |
 | M053 | Composite accumulator through a trait | dynamic frames through a trait interface, Valid of children by dynamic dispatch, decreases Repr, 1, compositional Repr with disjointness |  | - |
 
 ### 05_number_theory_and_arithmetic
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M054 | Fibonacci | two-variable invariant x == Fib(i) && y == Fib(i + 1), simultaneous assignment, for loop | R10 | S |
-| M055 | Integer square root | nonlinear guard `(r + 1) * (r + 1) <= n`, invariant `r * r <= n`, guessed decreases | R12 | S |
-| M056 | Fast exponentiation | accumulator invariant, helper lemma by induction, parity case split, nat subtraction trap | R11 | S |
-| M057 | Sum of cubes | nonlinear induction, calc with lemma hints, a helper lemma (Gauss) |  | S |
-| M058 | Byte newtype | newtype with a range, `as int` / `as u8` conversions, range checks as verification errors (no wrap-around), a saturation invariant over a prefix sum |  | S |
-| M059 | Bit tricks | bv8, & \| ^ ! << >>, two's-complement negation `x & -x`, `x & (x - 1)` | `, `<<`, `as` | S |
+| M054 | Fibonacci | two-variable invariant x == Fib(i) && y == Fib(i + 1), simultaneous assignment, for loop | R10 | OK |
+| M055 | Integer square root | nonlinear guard `(r + 1) * (r + 1) <= n`, invariant `r * r <= n`, guessed decreases | R12 | OK |
+| M056 | Fast exponentiation | accumulator invariant, helper lemma by induction, parity case split, nat subtraction trap | R11 | OK |
+| M057 | Sum of cubes | nonlinear induction, calc with lemma hints, a helper lemma (Gauss) |  | OK |
+| M058 | Byte newtype | newtype with a range, `as int` / `as u8` conversions, range checks as verification errors (no wrap-around), a saturation invariant over a prefix sum |  | OK |
+| M059 | Bit tricks | bv8, & \| ^ ! << >>, two's-complement negation `x & -x`, `x & (x - 1)` | `, `<<`, `as` | OK |
 | M060 | Euclidean division is unique (mod toolkit) | case split on the quotient difference, a monotonicity helper `d * m >= m`, calling DivModUnique with chosen q and r, a decomposition assert |  | - |
-| M061 | GCD by Euclid | invariant quantified over all divisors, a % step lemma, forall statement calling the lemma, witness repacking | R13 | S |
+| M061 | GCD by Euclid | invariant quantified over all divisors, a % step lemma, forall statement calling the lemma, witness repacking | R13 | OK |
 | M062 | Extended Euclid (Bezout coefficients) | recursive method with multiple returns and a frozen `decreases b`, the coefficient update (y', x' - (a / b) * y') proved in its own lemma or calc, Divides witness repacking through a = b * q + a % b, lifting DividesLinear with a forall statement |  | - |
 | M063 | Modular inverse | calling a specified method (ExtGcd), an Option result, the 'None implies no inverse exists' forall, a 'g >= 2 divides a and m, so it divides 1' contradiction lemma, normalizing x % m |  | - |
 | M064 | Chinese remainder: construct the solution | the CRT combination formula x = (a*n*v + b*m*u) % (m*n), rewriting with the certificate (n*v == 1 - m*u), ModAddMul with chosen multipliers, regrouping asserts |  | - |
@@ -373,7 +373,7 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | M068 | Transpose a graph | seq-of-seq construction `seq(n, _ => [])`, nested update `h[v := h[v] + [u]]`, nested for loops with membership invariants over a prefix `g[u][..i]` |  | - |
-| M069 | Reachability | least predicate, least lemma (induction on derivations), building derivations by recursion |  | S |
+| M069 | Reachability | least predicate, least lemma (induction on derivations), building derivations by recursion |  | OK |
 | M070 | Shortest-path certificate | walk induction on a prefix (lower bound), a lemma with an out-parameter that builds a walk by recursion on `decreases dist[v]`, `:\|` to pick the tight predecessor |  | - |
 | M071 | Simple walks suffice | strong induction on \|p\| through a lemma out-parameter (`decreases \|p\|`), `:\|` on a negated universal (`var i, j :\| 0 <= i < j < \|p\| && p[i] == p[j]`), cutting `p[..i] + p[j..]` |  | - |
 | M072 | Long walks repeat a vertex | set cardinality `\|S\|` with a recursive element-set function, a CardBelow induction (\|S\| <= n when S lies below n), a distinctness-implies-cardinality lemma, proof by contradiction on Distinct(p) |  | - |
@@ -388,12 +388,12 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M079 | Palindrome check | two pointers on a string, mirror-index invariant j == \|s\| - 1 - i | R17 | S |
+| M079 | Palindrome check | two pointers on a string, mirror-index invariant j == \|s\| - 1 - i | R17 | OK |
 | M080 | Lexicographic order on strings | char `<`, induction over three strings at once, a common-prefix loop invariant s[..i] == t[..i], a 'drop the common prefix' helper lemma |  | - |
 | M081 | Split on a separator | seq<string>, `!in` on a string, the invariant 'closed fields + current field' (Join(parts + [cur], sep) == s[..i]) |  | - |
-| M082 | Word frequency | map<string, nat> update and membership, a spec count, the 'absent keys have count 0' invariant |  | S |
-| M083 | Run-length encoding | tuples, a decode spec, an append-at-the-back helper lemma for Decode |  | S |
-| M084 | Binary round trip | seq<bool>, div/mod induction, canonical forms |  | S |
+| M082 | Word frequency | map<string, nat> update and membership, a spec count, the 'absent keys have count 0' invariant |  | OK |
+| M083 | Run-length encoding | tuples, a decode spec, an append-at-the-back helper lemma for Decode |  | OK |
+| M084 | Binary round trip | seq<bool>, div/mod induction, canonical forms |  | OK |
 | M085 | Hex encoding round trip | byte newtype and the `as byte` range obligation, nibble arithmetic (/ 16 and % 16), a two-direction round trip by induction in steps of 2 chars |  | - |
 | M086 | UTF-8: the decoder accepts only shortest forms | RFC 3629 byte table as range tests, a per-length case split, a quotient helper lemma with a literal divisor, `cp / 4096 == cp / 64 / 64` steps, a slice-to-literal assert |  | - |
 | M087 | Prefix-free codes decode uniquely | the prefix operator on seq<bool>, 'two prefixes of one sequence are comparable', cancelling a common prefix, induction on a message |  | - |
@@ -423,10 +423,10 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M104 | Modules | module, export provides, import opened, import alias, qualified names |  | S |
+| M104 | Modules | module, export provides, import opened, import alias, qualified names |  | OK |
 | M105 | Opaque handles with named export sets | named export sets, provides vs reveals on a datatype (opaque type), import A`E, lemma calls through an opaque interface |  | - |
 | M106 | A timer over a replaceable clock | replaceable module, replaces, contracts inherited by the replacement, loop decreases through an abstract contract, bv8 to nat conversion |  | - |
-| M107 | Functional queue | abstraction function, data invariant, datatype update, lemma call inside a function body |  | S |
+| M107 | Functional queue | abstraction function, data invariant, datatype update, lemma call inside a function body |  | OK |
 | M108 | Association list refines a map spec | abstract module with an abstraction function, refines, recursive helper functions over the concrete type, map cardinality lemma |  | - |
 | M109 | Descriptor ring with free-running indices | const refinement, total abstraction function (no added requires), seq comprehension with a requires lambda, modular slot indexing |  | - |
 | M110 | A sharding functor over any map implementation | abstract import inside a refining module (module parameter), refines, finite map comprehension over a union of key sets, shared types via an imported module, functor instantiation and nesting |  | - |
@@ -695,23 +695,23 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H008 | Dutch national flag | four-zone invariant, datatype enumeration, swaps with a multiset invariant, decreases b - w | R19 | S |
-| H009 | Insertion sort | nested loops, 'sorted except at j' inner invariant, sorted + permutation | R14 | S |
-| H010 | Merge sort | recursion on seq halves, method-level decreases, multiset split of s[..k] + s[k..] | R20 | S |
+| H008 | Dutch national flag | four-zone invariant, datatype enumeration, swaps with a multiset invariant, decreases b - w | R19 | OK |
+| H009 | Insertion sort | nested loops, 'sorted except at j' inner invariant, sorted + permutation | R14 | OK |
+| H010 | Merge sort | recursion on seq halves, method-level decreases, multiset split of s[..k] + s[k..] | R20 | OK |
 | H011 | External merge sort over runs | seq<seq<int>> as disk runs, a Flatten append lemma (seq equality, not just multiset), a loop stepping by 2 with an odd leftover run, an outer loop decreasing the number of runs, chunking with slices s[i..e] |  | - |
-| H012 | Quicksort | recursion on array ranges with range-multiset + frame contracts, Lomuto partition, ghost slice snapshots, permutation-preserves-bounds lemma |  | S |
+| H012 | Quicksort | recursion on array ranges with range-multiset + frame contracts, Lomuto partition, ghost slice snapshots, permutation-preserves-bounds lemma |  | OK |
 | H013 | Quickselect | a loop narrowing a window around a target index, 'fenced window' invariants (everything left of lo <= everything from lo on; everything before hi <= everything from hi on), the values-come-from-the-window argument after an opaque call (ghost snapshot + :\| witness), loop decreases hi - lo with early return |  | - |
 | H014 | Heapsort | implicit binary tree by index arithmetic, sift-down with a 'heap except at k' invariant (plus the grandparent bridge), opaque ghost predicates + reveal in lemmas, explicit {:trigger} against matching loops, root-is-max lemma by induction along parents, extraction loop with an opaque sorted-suffix + cross-partition invariant, permutation-preserves-bound after an opaque call |  | - |
 | H015 | Counting sort | multiset multiplicity as an array of counts, a multiplicity-shaped nested-loop invariant (forall x :: multiset(r)[x] == if 0 <= x < v then c[x] else if x == v then t else 0), out-of-range values have multiplicity 0, multiset extensionality, a length from multiset equality (\|multiset(s)\| == \|s\|), copying a seq into a fresh array |  | - |
 | H016 | LSD radix sort on 4-bit keys | stability as an order-preserving filter, sorting by a digit key (SortedBy), digit decomposition x == 4 * (x / 4) + x % 4, ghost functions that exec code cannot call, a chain of induction lemmas over snoc-defined filters, splitting a proof to stay under the resource limit |  | - |
-| H017 | Binary heap insert | array method with modifies, a 'heap except at k' loop invariant, {:trigger} against matching loops, multiset of a slice |  | S |
+| H017 | Binary heap insert | array method with modifies, a 'heap except at k' loop invariant, {:trigger} against matching loops, multiset of a slice |  | OK |
 
 ### 03_functional_data_structures
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | H018 | Leftist heap: merge and the logarithmic right spine | merge along right spines, transitivity of heap order across a multiset union (forall assert in a function body), induction using the leftist inequality, Pow2 monotonicity helper lemma |  | - |
-| H019 | Binary search tree | Contents abstraction, BST invariant, tuple-returning RemoveMin, in-order index case split |  | S |
+| H019 | Binary search tree | Contents abstraction, BST invariant, tuple-returning RemoveMin, in-order index case split |  | OK |
 | H020 | Join-based set operations on BSTs | tuple result (Tree, bool, Tree) with destructuring `var (a, f, b) := Split(t2, k)`, set-comprehension contents specs, concatenating two ordered trees without a middle key, divide and conquer on two trees |  | - |
 | H021 | Treap: delete by join, and unique representation | two orders in one invariant (BST on keys, heap on priorities), rotations, merging two treaps by priority, a canonical-form (uniqueness) theorem by induction, structural equality derived from equal abstractions |  | - |
 | H022 | AVL insert with rotations | cached-height invariant, single and double rotations, a rebalance function with a carefully stated contract, height-change postcondition |  | - |
@@ -722,7 +722,7 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H025 | Circular buffer queue | learner-designed Valid, modular ring indices without %, ghost Contents abstraction |  | S |
+| H025 | Circular buffer queue | learner-designed Valid, modular ring indices without %, ghost Contents abstraction |  | OK |
 | H026 | Linked queue with a tail pointer and O(1) concat | ghost spine seq<Node> owned by the container, invariants tying head/tail to the spine, moving nodes between two Reprs |  | - |
 | H027 | Doubly linked list with removal by handle | bidirectional link invariant, ghost index parameter, old-heap link facts, index-shift reasoning over Nodes[..i] + Nodes[i + 1..] |  | - |
 | H028 | In-place list reversal | loop that mutates the heap, loop invariants over two node segments, framing of the untouched suffix, seq lemma about Rev |  | - |
@@ -746,10 +746,10 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H039 | Maximum subarray | Kadane's two-layer invariant (best ending here / best so far), optimality over all slices, witness indices |  | S |
+| H039 | Maximum subarray | Kadane's two-layer invariant (best ending here / best so far), optimality over all slices, witness indices |  | OK |
 | H040 | BFS shortest distances | FIFO queue in a fixed-size array with head/tail, a ghost discovered set with a cardinality bound, ghost witness walks, a layered queue invariant, termination measure n - head, a final walk-induction lemma |  | - |
 | H041 | Union-find with ranks and path compression | ghost abstraction (root map) of a pointer forest in arrays, a termination measure from a ghost bound (MaxRank - rank[r]), a lemma that rank increases toward the root, path compression that preserves the invariant, ghost seq update with `seq(n, i requires ... => ...)` |  | - |
-| H042 | Longest common subsequence | array2 DP table equal to a recursive spec, nested-loop invariants (rows above, row prefix), `{:trigger T[p, q]}` against matching loops, loop modifies frames |  | S |
+| H042 | Longest common subsequence | array2 DP table equal to a recursive spec, nested-loop invariants (rows above, row prefix), `{:trigger T[p, q]}` against matching loops, loop modifies frames |  | OK |
 | H043 | Matrix-chain order | interval DP filled by increasing length (not row-major) in an array2, a length-indexed table invariant, an inner min loop running downward to match a recursive helper, `{:trigger T[p, q]}` on table invariants |  | - |
 | H044 | Edit distance with an optimal script | semantic optimality over a datatype of scripts, a lower-bound lemma by induction on the script with match, an array2 table filled backward (downto) over suffixes, a recursive traceback that builds the witness script, suffix-slice extensionality |  | - |
 | H045 | Dijkstra on a dense graph | greedy invariant over a settled set (bool array plus ghost set), ghost witness paths, splitting a path at its first exit from a set, cardinality to show that an unsettled vertex exists, relaxation loop |  | - |
@@ -771,7 +771,7 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H054 | Expression compiler | datatypes, compiler correctness, a generalized induction hypothesis (any stack), Exec over concatenation |  | S |
+| H054 | Expression compiler | datatypes, compiler correctness, a generalized induction hypothesis (any stack), Exec over concatenation |  | OK |
 | H055 | Compiling conditionals with jumps | program-counter semantics; code-in-context reasoning (pre + Compile(e) + post); jump-offset arithmetic; seq associativity rewrites |  | - |
 | H056 | Type safety with let-bindings | substitution lemma under map contexts; map update commutation and overwrite (g[y := A][x := B] == g[x := B][y := A] for x != y); canonical forms; induction on n for multi-step safety |  | - |
 | H057 | Verification-condition generator | predicate transformers as lambdas; ghost predicates quantifying over states; induction on (fuel, c); choosing a loop invariant; unfolding Wp one assignment at a time |  | - |

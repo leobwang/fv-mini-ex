@@ -43,51 +43,51 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E001 | Absolute value | `verus!`, `fn`, `requires`/`ensures`, overflow | R01 | S |
-| E002 | Max of two | `\ | \ | S |
-| E003 | Clamp | `pub open spec fn`, calling spec fns in ensures |  | S |
-| E004 | Average without overflow | `int`, `as int`, spec arithmetic is unbounded |  | S |
-| E005 | Saturating add | `u64::MAX`, overflow-safe comparison |  | S |
-| E006 | Sign | `match` + guards, `==>` |  | S |
-| E007 | Cube is positive | `proof fn`, calling a lemma |  | S |
-| E008 | Powers of two | recursive `spec fn`, `decreases`, `(n - 1) as nat` |  | S |
-| E009 | Unfold pow2 by hand | `assert`, fuel 1 (BANNED compute, reveal_with_fuel) |  | S |
-| E010 | pow2 beats n | induction in a `proof fn` (recursive call) |  | S |
-| E011 | Remainder by subtraction | `while` + `invariant` + `decreases` |  | S |
-| E012 | Last element | `Vec`, `v.len()`, `v[i]`, `v@`, `v@[i]` |  | S |
-| E013 | All below a bound | `for i in 0..n` + invariant, `forall\ | i: int\ | S |
-| E014 | Has a negative | `exists\ | i: int\ | S |
-| E015 | Range vector | `Vec::new()`, `push` in a loop |  | S |
-| E016 | Square of a u32 | `by (nonlinear_arith)` |  | S |
-| E017 | Triangular closed form | `proof { }` block in exec code |  | S |
-| E018 | A power of two above n | `assert(..) by { }`, proving `exists` |  | S |
-| E019 | Prepend by copying | `Seq`: `seq![]`, `+`, `.subrange` in invariants |  | S |
-| E020 | Checked double subtraction | `Option<T>` return, `is`, `->` |  | S |
-| E021 | Distinct among three | `Set`: `set![]`, `.len()`, `.contains` |  | S |
-| E022 | Two-entry lookup | `Map`: `map![]`, `.dom()`, `m[k]` |  | S |
-| E023 | Accumulator commands | `struct`/`enum` + `match` in spec |  | S |
-| E024 | Swap two cells | `&mut` params, `old(x)`, `final(x)` |  | S |
-| E025 | Clamp all in place | `v.set(i, x)`, `old(v)` in loop invariants |  | S |
-| E026 | Next power of two | `let ghost mut`, ghost updates in `proof { }` |  | S |
-| E027 | Make the trigger fire | `#[trigger]`, trigger terms |  | S |
-| E028 | Choose a witness | `choose\ | x\ | S |
-| E029 | Bit tricks as arithmetic | `by (bit_vector)` |  | S |
-| E030 | Division with remainder | calling a vstd lemma (`vstd::arithmetic::div_mod`), tuple return |  | S |
-| E031 | Swap keeps the multiset | `broadcast use`, `to_multiset` |  | S |
-| E032 | All equal slice | `&[T]` slices, two-variable `forall`, `<==>` |  | S |
-| E033 | Generic swap | generics `<T: Copy>` |  | S |
-| E034 | Sum after push | `.drop_last()`/`.last()`, `=~=` inside arguments |  | S |
-| E035 | Evaluate by computation | `by (compute)` |  | S |
-| E036 | Interval intersection | `impl` blocks, `&self` methods, spec methods |  | S |
-| E037 | Floor division of signed ints | exec `/` truncates, spec `/` floors |  | S |
-| E038 | Powers of three, recursively | recursive exec `fn` + `decreases` |  | S |
-| E039 | Double every element | spec closures, `.map_values` |  | S |
-| E040 | Ghost argument | `Ghost(x): Ghost<T>` parameter |  | S |
-| E041 | Rotate last to front | `pop`, `insert`, `unwrap` specs |  | S |
-| E042 | ASCII upper case | `u8`, byte literals `b'a'` |  | S |
-| E043 | Wrapping hash step | `wrapping_mul`/`wrapping_add` |  | S |
-| E044 | Narrowing casts | exec `as u8` known only when the value fits |  | S |
-| E045 | Ends of a sorted Vec | spec predicate in `requires`, `Seq::contains` |  | S |
+| E001 | Absolute value | `verus!`, `fn`, `requires`/`ensures`, overflow | R01 | OK |
+| E002 | Max of two | `\ | \ | OK |
+| E003 | Clamp | `pub open spec fn`, calling spec fns in ensures |  | OK |
+| E004 | Average without overflow | `int`, `as int`, spec arithmetic is unbounded |  | OK |
+| E005 | Saturating add | `u64::MAX`, overflow-safe comparison |  | OK |
+| E006 | Sign | `match` + guards, `==>` |  | OK |
+| E007 | Cube is positive | `proof fn`, calling a lemma |  | OK |
+| E008 | Powers of two | recursive `spec fn`, `decreases`, `(n - 1) as nat` |  | OK |
+| E009 | Unfold pow2 by hand | `assert`, fuel 1 (BANNED compute, reveal_with_fuel) |  | OK |
+| E010 | pow2 beats n | induction in a `proof fn` (recursive call) |  | OK |
+| E011 | Remainder by subtraction | `while` + `invariant` + `decreases` |  | OK |
+| E012 | Last element | `Vec`, `v.len()`, `v[i]`, `v@`, `v@[i]` |  | OK |
+| E013 | All below a bound | `for i in 0..n` + invariant, `forall\ | i: int\ | OK |
+| E014 | Has a negative | `exists\ | i: int\ | OK |
+| E015 | Range vector | `Vec::new()`, `push` in a loop |  | OK |
+| E016 | Square of a u32 | `by (nonlinear_arith)` |  | OK |
+| E017 | Triangular closed form | `proof { }` block in exec code |  | OK |
+| E018 | A power of two above n | `assert(..) by { }`, proving `exists` |  | OK |
+| E019 | Prepend by copying | `Seq`: `seq![]`, `+`, `.subrange` in invariants |  | OK |
+| E020 | Checked double subtraction | `Option<T>` return, `is`, `->` |  | OK |
+| E021 | Distinct among three | `Set`: `set![]`, `.len()`, `.contains` |  | OK |
+| E022 | Two-entry lookup | `Map`: `map![]`, `.dom()`, `m[k]` |  | OK |
+| E023 | Accumulator commands | `struct`/`enum` + `match` in spec |  | OK |
+| E024 | Swap two cells | `&mut` params, `old(x)`, `final(x)` |  | OK |
+| E025 | Clamp all in place | `v.set(i, x)`, `old(v)` in loop invariants |  | OK |
+| E026 | Next power of two | `let ghost mut`, ghost updates in `proof { }` |  | OK |
+| E027 | Make the trigger fire | `#[trigger]`, trigger terms |  | OK |
+| E028 | Choose a witness | `choose\ | x\ | OK |
+| E029 | Bit tricks as arithmetic | `by (bit_vector)` |  | OK |
+| E030 | Division with remainder | calling a vstd lemma (`vstd::arithmetic::div_mod`), tuple return |  | OK |
+| E031 | Swap keeps the multiset | `broadcast use`, `to_multiset` |  | OK |
+| E032 | All equal slice | `&[T]` slices, two-variable `forall`, `<==>` |  | OK |
+| E033 | Generic swap | generics `<T: Copy>` |  | OK |
+| E034 | Sum after push | `.drop_last()`/`.last()`, `=~=` inside arguments |  | OK |
+| E035 | Evaluate by computation | `by (compute)` |  | OK |
+| E036 | Interval intersection | `impl` blocks, `&self` methods, spec methods |  | OK |
+| E037 | Floor division of signed ints | exec `/` truncates, spec `/` floors |  | OK |
+| E038 | Powers of three, recursively | recursive exec `fn` + `decreases` |  | OK |
+| E039 | Double every element | spec closures, `.map_values` |  | OK |
+| E040 | Ghost argument | `Ghost(x): Ghost<T>` parameter |  | OK |
+| E041 | Rotate last to front | `pop`, `insert`, `unwrap` specs |  | OK |
+| E042 | ASCII upper case | `u8`, byte literals `b'a'` |  | OK |
+| E043 | Wrapping hash step | `wrapping_mul`/`wrapping_add` |  | OK |
+| E044 | Narrowing casts | exec `as u8` known only when the value fits |  | OK |
+| E045 | Ends of a sorted Vec | spec predicate in `requires`, `Seq::contains` |  | OK |
 | E046 | Wide product | u128/i128 types, widening `as u128` casts (builds on E016 nonlinear_arith) |  | OK |
 | E047 | Checked area | std `checked_add`/`checked_mul` vstd specs (u32/u64/u128/i64) |  | OK |
 | E048 | Question mark on Option | `?` early return on Option in exec fns |  | OK |
@@ -319,16 +319,16 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M001 | Opaque sortedness | #[verifier::opaque], reveal in proof blocks, assert(..) by { reveal(..) }, loop invariant over an opaque predicate |  | S |
-| M002 | Closed spec behind a module | mod, pub closed spec fn, exported lemmas, induction with own decreases, as int |  | S |
-| M003 | Pointwise lemma over a Seq | assert forall .. implies .. by, per-element lemma call, induction for the strict lemma, map_values indexing |  | S |
-| M004 | Sum distributes over concat | induction on Seq (decreases b.len()), =~= inside function arguments |  | S |
-| M005 | Reverse is an involution | recursive Seq spec, learner-invented helper lemma (rev(seq![x] + t) == rev(t).push(x)), induction, =~= |  | S |
-| M006 | Even/odd mutual recursion | mutually recursive spec fns, simultaneous induction (both facts in one lemma), loop invariant over a recursive predicate, BANNED operator |  | S |
-| M007 | Ackermann grows | lexicographic decreases in proof fns, nested induction, unfolding with asserts |  | S |
+| M001 | Opaque sortedness | #[verifier::opaque], reveal in proof blocks, assert(..) by { reveal(..) }, loop invariant over an opaque predicate |  | OK |
+| M002 | Closed spec behind a module | mod, pub closed spec fn, exported lemmas, induction with own decreases, as int |  | OK |
+| M003 | Pointwise lemma over a Seq | assert forall .. implies .. by, per-element lemma call, induction for the strict lemma, map_values indexing |  | OK |
+| M004 | Sum distributes over concat | induction on Seq (decreases b.len()), =~= inside function arguments |  | OK |
+| M005 | Reverse is an involution | recursive Seq spec, learner-invented helper lemma (rev(seq![x] + t) == rev(t).push(x)), induction, =~= |  | OK |
+| M006 | Even/odd mutual recursion | mutually recursive spec fns, simultaneous induction (both facts in one lemma), loop invariant over a recursive predicate, BANNED operator |  | OK |
+| M007 | Ackermann grows | lexicographic decreases in proof fns, nested induction, unfolding with asserts |  | OK |
 | M008 | Digits: termination by a lemma | decreases .. when .. via, #[via_fn], nonlinear_arith or vstd div_mod lemmas, induction following a via-terminated function |  | - |
-| M009 | First zero with loop/break | loop, break, invariant_except_break, invariant, loop ensures, decreases |  | S |
-| M010 | Loop isolation | #[verifier::loop_isolation(false)], nonlinear overflow bound with by (nonlinear_arith) requires |  | S |
+| M009 | First zero with loop/break | loop, break, invariant_except_break, invariant, loop ensures, decreases |  | OK |
+| M010 | Loop isolation | #[verifier::loop_isolation(false)], nonlinear overflow bound with by (nonlinear_arith) requires |  | OK |
 | M011 | Cover relations: witnesses for ∀∃ | choose for witnesses, assert forall with a trigger on the wrapped predicate, explicit witness index (i - a.len() + b.len()), getting ground trigger terms |  | - |
 | M012 | Counting three ways | vstd::seq_lib (group_to_multiset_ensures, Seq::lemma_filter_push, Seq::lemma_reverse_to_multiset), reveal(Seq::filter), induction with =~=, transport of a fact across equivalent definitions |  | - |
 | M013 | Modular product under the rlimit | lemma_fundamental_div_mod, lemma_mod_multiples_vanish, small `by (nonlinear_arith) requires ..` steps, reading `Resource limit (rlimit) exceeded` |  | - |
@@ -337,53 +337,53 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M014 | Sum 0..n by a loop | while + invariant 2*s == i*(i+1), by (nonlinear_arith) step, overflow bound restated in the invariant | R03 | S |
-| M015 | Powers-of-two table | lemma call from exec via proof { }, by (compute) for pow2(62), conditional invariant i < n ==> p == pow2(i) |  | S |
-| M016 | Digit sum | recursion on n / 10, done + todo == total invariant, own bounding lemma digit_sum(n) <= n |  | S |
-| M017 | Fibonacci, iterative | monotonicity lemma by induction, lemma call before each addition, stopping one step early | R10 | S |
-| M018 | Checked sum of a Vec | Option result, prefix-sum invariant with subrange and =~=, prefix <= whole monotonicity lemma |  | S |
-| M019 | Integer square root | widening to u64, by (nonlinear_arith) with requires, contradiction-style bound r < 2^16, decreases 0x1_0000 - r | R12 | S |
-| M020 | Integer log2 | sandwich invariant pow2(r)*m <= n < pow2(r)*(m+1), nonlinear steps with explicit requires, let ghost |  | S |
+| M014 | Sum 0..n by a loop | while + invariant 2*s == i*(i+1), by (nonlinear_arith) step, overflow bound restated in the invariant | R03 | OK |
+| M015 | Powers-of-two table | lemma call from exec via proof { }, by (compute) for pow2(62), conditional invariant i < n ==> p == pow2(i) |  | OK |
+| M016 | Digit sum | recursion on n / 10, done + todo == total invariant, own bounding lemma digit_sum(n) <= n |  | OK |
+| M017 | Fibonacci, iterative | monotonicity lemma by induction, lemma call before each addition, stopping one step early | R10 | OK |
+| M018 | Checked sum of a Vec | Option result, prefix-sum invariant with subrange and =~=, prefix <= whole monotonicity lemma |  | OK |
+| M019 | Integer square root | widening to u64, by (nonlinear_arith) with requires, contradiction-style bound r < 2^16, decreases 0x1_0000 - r | R12 | OK |
+| M020 | Integer log2 | sandwich invariant pow2(r)*m <= n < pow2(r)*(m+1), nonlinear steps with explicit requires, let ghost |  | OK |
 | M021 | Ceiling and round-half-even division | characterization specs, variable-divisor div lemmas (lemma_fundamental_div_mod, lemma_mod_pos_bound), overflow-safe rounding (a/b plus 1 when a%b != 0), comparing rem with b - rem instead of 2*rem |  | - |
 | M022 | Euclidean division for i64 | u64 magnitudes (reusing the easy magnitude trick), unsigned / and % on magnitudes, sign case split with -(uq + 1) corrections, Euclidean uniqueness lemma for a negative divisor by nonlinear_arith, building an i64 from a u64 up to 2^63 without a reinterpreting cast |  | - |
 | M023 | Q15 rounding doubling multiply-high (SQRDMULH) | Q15 fixed point, saturation as a single special case, signed arithmetic shift bridged by a by (bit_vector) bracket, tight nonlinear product bound |  | - |
 | M024 | 64×64→128 multiply from 32-bit halves | splitting a word by % and / 2^32, partial-product bound lemma (x*y <= 0xFFFF_FFFE_0000_0001), column carry propagation, one nonlinear_arith expansion of a*b |  | - |
 | M025 | Multi-limb addition with carry (mpn_add_n) | carry chain with wrapping_add and carry detection (s < x), value-of-prefix invariant with subrange and =~=, unfolding base_pow(i + 1) == 2^64 * base_pow(i) with nonlinear_arith |  | - |
 | M026 | Division by a constant via multiply and shift | vstd::arithmetic::power2 (lemma_pow2_adds, lemma2_to64), vstd::bits::lemma_u64_shr_is_div for a variable shift, Ghost divisor, nonlinear_arith with exactly the right hypotheses, by (compute) for the instances |  | - |
-| M027 | GCD by Euclid | loop invariant gcd(x, y) == gcd(a, b), divisibility lemma by induction following the spec recursion, vstd div_mod lemmas | R13 | S |
-| M028 | Fast modular exponentiation | squaring loop, congruence invariant (r * base^k) % m == b^e % m, mul_mod_noop lemmas, own pow lemmas | R11 | S |
+| M027 | GCD by Euclid | loop invariant gcd(x, y) == gcd(a, b), divisibility lemma by induction following the spec recursion, vstd div_mod lemmas | R13 | OK |
+| M028 | Fast modular exponentiation | squaring loop, congruence invariant (r * base^k) % m == b^e % m, mul_mod_noop lemmas, own pow lemmas | R11 | OK |
 
 ### 03_vec_and_slice_algorithms
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M029 | Linear search | Option<usize> result, while + invariant, early return, forall | R04 | S |
-| M030 | Last occurrence | backward scan, usize vs int, underflow on `i - 1` |  | S |
-| M031 | Max element | for loop, forall + exists postcondition, ghost witness index | R05 | S |
-| M032 | Is sorted | <==>, pairwise invariant from adjacent checks, counterexample terms | R08 | S |
-| M033 | Count occurrences | recursive spec on Seq, subrange invariant, =~= inside a spec call | R06 | S |
-| M034 | Palindrome check | two indices, <==>, assert forall with the mirror index, explicit #[trigger] | R17 | S |
-| M035 | Reverse in place | &mut Vec, two-index swap loop, old(v)/final(v), untouched-middle invariant | R07 | S |
-| M036 | Rotate by k | % indexing, usize vs int, vstd::arithmetic::div_mod lemmas |  | S |
+| M029 | Linear search | Option<usize> result, while + invariant, early return, forall | R04 | OK |
+| M030 | Last occurrence | backward scan, usize vs int, underflow on `i - 1` |  | OK |
+| M031 | Max element | for loop, forall + exists postcondition, ghost witness index | R05 | OK |
+| M032 | Is sorted | <==>, pairwise invariant from adjacent checks, counterexample terms | R08 | OK |
+| M033 | Count occurrences | recursive spec on Seq, subrange invariant, =~= inside a spec call | R06 | OK |
+| M034 | Palindrome check | two indices, <==>, assert forall with the mirror index, explicit #[trigger] | R17 | OK |
+| M035 | Reverse in place | &mut Vec, two-index swap loop, old(v)/final(v), untouched-middle invariant | R07 | OK |
+| M036 | Rotate by k | % indexing, usize vs int, vstd::arithmetic::div_mod lemmas |  | OK |
 | M037 | Prefix sums | recursive sum spec, subrange, =~=, overflow bound invariant | R18 | OK |
-| M038 | Filter evens | Seq::filter (opaque), reveal(Seq::filter), subrange invariant |  | S |
+| M038 | Filter evens | Seq::filter (opaque), reveal(Seq::filter), subrange invariant |  | OK |
 | M039 | Remove a value in place | read/write two pointers on `&mut [u64]`; `s[w] = y`; an invariant relating the written prefix to the spec of the read prefix; the unread suffix unchanged |  | - |
-| M040 | All distinct | nested loops, two-index invariant, inner loop restating outer facts, early return |  | S |
-| M041 | Longest plateau | optimality spec (exists + forall), ghost witness, current-run invariant |  | S |
-| M042 | Binary search | half-open window invariant, overflow-safe midpoint, restating requires in the loop | R09 | S |
+| M040 | All distinct | nested loops, two-index invariant, inner loop restating outer facts, early return |  | OK |
+| M041 | Longest plateau | optimality spec (exists + forall), ghost witness, current-run invariant |  | OK |
+| M042 | Binary search | half-open window invariant, overflow-safe midpoint, restating requires in the loop | R09 | OK |
 | M043 | Lower bound in a sorted slice | partition-point invariant (no early exit), `&[u64]` slice parameter, overflow-safe midpoint, the sorted requires restated in the loop |  | - |
-| M044 | Common element of sorted Vecs | two pointers, pair-exclusion invariant, two-witness exists |  | S |
-| M045 | Merge two sorted Vecs | sorted + to_multiset, subrange push rewriting, broadcast use group_to_multiset_ensures | R15 | S |
-| M046 | Dedup a sorted Vec | strictly increasing output, Seq::contains, group_seq_properties | R16 | S |
-| M047 | Minimum to front | to_multiset permutation, swap via set, update-chain view, ghost argmin |  | S |
-| M048 | Insert into sorted Vec | Vec::insert and its Seq::insert view, index shifting, multiset insert |  | S |
+| M044 | Common element of sorted Vecs | two pointers, pair-exclusion invariant, two-witness exists |  | OK |
+| M045 | Merge two sorted Vecs | sorted + to_multiset, subrange push rewriting, broadcast use group_to_multiset_ensures | R15 | OK |
+| M046 | Dedup a sorted Vec | strictly increasing output, Seq::contains, group_seq_properties | R16 | OK |
+| M047 | Minimum to front | to_multiset permutation, swap via set, update-chain view, ghost argmin |  | OK |
+| M048 | Insert into sorted Vec | Vec::insert and its Seq::insert view, index shifting, multiset insert |  | OK |
 
 ### 04_structs_view_type_invariants
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M049 | Stack with a Seq view | impl View, closed spec fn view, &mut self, final(self), Option in ensures |  | S |
-| M050 | Running statistics | well_formed struct invariant (Style W), Ghost field, &mut self, recursive sum spec, =~= inside arguments |  | S |
+| M049 | Stack with a Seq view | impl View, closed spec fn view, &mut self, final(self), Option in ensures |  | OK |
+| M050 | Running statistics | well_formed struct invariant (Style W), Ghost field, &mut self, recursive sum spec, =~= inside arguments |  | OK |
 | M051 | Wall clock behind a module | learner-written type invariant, mod privacy with a pub struct and private fields, nat view, field assignments re-checked one at a time |  | - |
 | M052 | Mutating a type-invariant struct | type invariant mutation rules, Vec::push/set rejected on fields, IndexMut checked before the store, whole-struct std::mem::swap, destructure and rebuild, loop over a local Vec |  | - |
 | M053 | Min-stack with a prefix-min column | learner-designed well_formed, auxiliary representation state, forall + exists in a postcondition, witness maintenance under push |  | - |
@@ -399,13 +399,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M061 | Counter trait | trait with spec fn, method contracts inherited by impls, &mut self old/final, generic client using only trait contracts |  | S |
+| M061 | Counter trait | trait with spec fn, method contracts inherited by impls, &mut self old/final, generic client using only trait contracts |  | OK |
 | M062 | Default method verified once | default method body in a trait, verification against abstract spec fns, loop with subrange invariant, impl inheriting the default |  | - |
 | M063 | Newest version via a total-order trait | proof fn laws in a trait, calling T::le_trans / T::le_total from proof blocks in a generic loop, implementing laws for a concrete type |  | - |
 | M064 | Chunked reduction over a monoid | generic induction proof over a trait's laws, =~= on concatenations, newtype impls, by (bit_vector) for OrU8 laws |  | - |
 | M065 | Lookup with a custom equality | vstd::std_specs::cmp::{PartialEqSpec, PartialEqSpecImpl}, obeys_eq_spec, eq_spec versus spec ==, generic search loop |  | - |
 | M066 | Invoice total over trait objects | Box<dyn Trait>, dynamic dispatch of spec and exec methods, checked_add, monotone-prefix helper lemma, nonlinear overflow bound for qty * unit_cents |  | - |
-| M067 | Higher-order all-satisfy | closure parameters, f.requires / f.ensures, loop invariant restating closure preconditions, closure literal with contract |  | S |
+| M067 | Higher-order all-satisfy | closure parameters, f.requires / f.ensures, loop invariant restating closure preconditions, closure literal with contract |  | OK |
 | M068 | Fold with a caller-supplied invariant | Ghost<spec_fn> parameter, quantified closure obligations with triggers, loop invariant re-stating requires, assert forall .. implies .. by in the client |  | - |
 | M069 | Compose a fee and a tax closure | returning impl Fn, move closures capturing closures, existential intermediate in ensures, nested-forall closure preconditions, loop invariants carrying closure facts |  | - |
 | M070 | Binary search with a comparator closure | closure over &T returning core::cmp::Ordering, Ghost<spec_fn> tie between closure and spec key, match on Ordering, overflow-safe midpoint |  | - |
@@ -418,7 +418,7 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M075 | Boxed linked list | enum with Box, recursive spec view, recursive exec fn with decreases self, unreached(), loop with a &List cursor + loop ensures + decreases cur.to_seq().len() |  | S |
+| M075 | Boxed linked list | enum with Box, recursive spec view, recursive exec fn with decreases self, unreached(), loop with a &List cursor + loop ensures + decreases cur.to_seq().len() |  | OK |
 | M076 | Increment every node in place | &mut recursion through Option<Box<_>> (match l { Some(node) => .. &mut node.next }), old/final on a &mut list, decreases on the old view length, pointwise index-shift reasoning |  | - |
 | M077 | In-order traversal of a BST is sorted | two views of one Box tree (Set and Seq), induction on a tree in a proof fn with decreases t, choose witnesses for Seq::contains, &mut Vec accumulator across recursive exec calls |  | - |
 | M078 | BST rotation preserves order | nested by-value destructuring of Box fields, ghost copies of moved subtrees, assert forall over Set membership to re-establish bst, Seq concat associativity with =~= |  | - |
@@ -434,7 +434,7 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M086 | Tracked permission token | tracked struct, Tracked<T>, Ghost<T>, let tracked, Tracked(&k) re-borrowing, Tracked(k) patterns |  | S |
+| M086 | Tracked permission token | tracked struct, Tracked<T>, Ghost<T>, let tracked, Tracked(&k) re-borrowing, Tracked(k) patterns |  | OK |
 | M087 | Coins that cannot be forged or copied | module privacy for unforgeable tracked tokens, closed spec accessors, splitting/joining tracked values inside &mut fields (borrow_mut), exec/ghost consistency invariant |  | - |
 | M088 | Lazy initialization with an uninit permission | pcell_maybe_uninit::{PCell, PointsTo}, is_init/is_uninit, put/take/borrow, exec flag mirrored to permission state |  | - |
 | M089 | DMA buffer handoff | Tracked<Option<PointsTo>> field, tracked_take / Some(p) moves, ownership transfer to a device model, Ghost bookkeeping field |  | - |
@@ -486,8 +486,8 @@ BUILD_SPEC §12 passes.
 |---|---|---|---|---|
 | M121 | Register bit fields | variable-width masks, bit_vector with several requires, add/sub inside bit_vector, underflow of (1 << w) - 1 |  | - |
 | M122 | Bitmap over words | word/offset split i / 64 and i % 64, Vec::set, assert forall over a Seq::new view, =~=, bit_vector per word |  | - |
-| M123 | Bits to number | Vec<bool>, Horner loop, pow2 bound invariant, by (compute) for 2^64, overflow |  | S |
-| M124 | Byte histogram | vec![0; 256], bytes as indices, per-bucket invariant, Vec::set, overflow bound h[b] <= i |  | S |
+| M123 | Bits to number | Vec<bool>, Horner loop, pow2 bound invariant, by (compute) for 2^64, overflow |  | OK |
+| M124 | Byte histogram | vec![0; 256], bytes as indices, per-bucket invariant, Vec::set, overflow bound h[b] <= i |  | OK |
 | M125 | Little-endian n-byte codec | variable-width byte loop, exact `as u8` cast after % 256 or & 0xFF, value spec over Seq with front recursion, inductive bound lemma le_val(s) < pow256(s.len()) for decode overflow, nonlinear weight invariant |  | - |
 | M126 | Marshal an array of records | big-endian field layout, enum tag decode with rejection, loop over a flat buffer with 7*i offsets, ghost flatten invariant ser_all(out@) == s@.subrange(0, 7i), subrange concatenation with =~=, exists witness for rejection |  | - |
 | M127 | LEB128 encode | loop invariant out@ + leb(rest) == leb(x), Seq associativity, bit_vector (or arithmetic) for the 7-bit group and continuation bit, inductive length-bound lemma |  | - |
@@ -743,20 +743,20 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H014 | Two-sum on a sorted Vec | two pointers, multi-trigger, pair-exclusion invariant, overflow-safe comparison |  | S |
+| H014 | Two-sum on a sorted Vec | two pointers, multi-trigger, pair-exclusion invariant, overflow-safe comparison |  | OK |
 | H015 | Lower bound on a probe budget | cost as an unforgeable Tracked budget, passing `Tracked<&mut T>` in a loop, module privacy and closed spec, induction lemma on a halving recursion, window-size invariant |  | - |
-| H016 | Dutch national flag | 3-way partition, swap, to_multiset, four-region invariant | R19 | S |
-| H017 | Insertion sort | in-place sort, adjacent swaps, to_multiset, nested loops | R14 | S |
-| H018 | Merge sort | exec recursion with decreases, subrange, merge, multiset of a split | R20 | S |
+| H016 | Dutch national flag | 3-way partition, swap, to_multiset, four-region invariant | R19 | OK |
+| H017 | Insertion sort | in-place sort, adjacent swaps, to_multiset, nested loops | R14 | OK |
+| H018 | Merge sort | exec recursion with decreases, subrange, merge, multiset of a split | R20 | OK |
 | H019 | Quicksort on a slice | Lomuto partition with a pivot index; recursion on disjoint subslices via `split_at_mut`; ghost snapshots of subslice views; transferring a bound through multiset equality; sorted concatenation |  | - |
 | H020 | K-way merge of sorted runs | Vec<Vec<u64>> views; cursor vector `pos: Vec<usize>` updated by `pos[m] = pos[m] + 1`; a multiset fold over a family of runs; a frame lemma and a lemma for advancing one cursor; a ghost termination measure; argmin over run heads |  | - |
-| H021 | Sieve of Eratosthenes | nested loops, divides via exists + choose, nonlinear_arith, ghost loop counter, snapshot of r before set |  | S |
+| H021 | Sieve of Eratosthenes | nested loops, divides via exists + choose, nonlinear_arith, ghost loop counter, snapshot of r before set |  | OK |
 
 ### 04_structs_view_type_invariants
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H022 | Ring buffer queue | learner-written well_formed, Seq::new view, wrap-around indices without %, &mut self |  | S |
+| H022 | Ring buffer queue | learner-written well_formed, Seq::new view, wrap-around indices without %, &mut self |  | OK |
 | H023 | Editor with an undo log | Ghost<Seq<Seq<u8>>> history, invariant over the whole history, Vec<enum> log with match, quantifier maintenance under push/drop_last |  | - |
 | H024 | Sorted-Vec map: insert and remove | Map view under Vec::insert/Vec::remove index shifting, choose uniqueness, =~= on maps, lower-bound search |  | - |
 | H025 | Gap buffer text editor | type invariant over indices only (IndexMut writes allowed), assignment order under per-write invariant checks, subrange-concatenation view, copy loops |  | - |
@@ -779,8 +779,8 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H035 | Linked stack | Option<Box<Node>>, take(), moving out of a Box (*node), recursive view, recursive exec push_all with decreases, while loop with a two-list reversal invariant, Seq::reverse lemmas, cached-length invariant |  | S |
-| H036 | BST map | Box tree consumed and rebuilt by value, Map view with union_prefer_right, =~= map extensionality, quantifier triggers on dom().contains, unreached(), decreases self, remove_min helper |  | S |
+| H035 | Linked stack | Option<Box<Node>>, take(), moving out of a Box (*node), recursive view, recursive exec push_all with decreases, while loop with a two-list reversal invariant, Seq::reverse lemmas, cached-length invariant |  | OK |
+| H036 | BST map | Box tree consumed and rebuilt by value, Map view with union_prefer_right, =~= map extensionality, quantifier triggers on dom().contains, unreached(), decreases self, remove_min helper |  | OK |
 | H037 | Order-statistic tree: select and rank | augmented Box tree (a cached subtree size kept by the invariant), index arithmetic across left ++ [key] ++ right, turning inorder positions into key comparisons via a contains/keys lemma, rebuilding nodes while maintaining an augmented field, u64 bounds on sizes |  | - |
 | H038 | Binary heap: pop-min and heapify | sift-down with two children and the smaller-child choice, an invariant parameterised by a lower bound lo (down_from(s, lo, k)), outer heapify loop invariant heap_from(v@, i), multiset accounting for swap + pop, overflow-safe child indices 2k+1/2k+2, reuse of lemma_root_min in an assert forall |  | - |
 | H039 | Arena doubly linked list with O(1) unlink | index-linked doubly linked structure with a ghost order Seq, field updates through Vec IndexMut (self.nodes[x].next = y), Seq::remove position reasoning, distinctness to rule out aliasing between the prev and next updates, ghost position argument, frame reasoning for untouched arena slots |  | - |
@@ -816,7 +816,7 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H057 | LCS length by DP | recursive spec on prefixes with decreases i + j, rolling rows replaced whole, table invariant over a row, bound lemma lcs <= i for the + 1 |  | S |
+| H057 | LCS length by DP | recursive spec on prefixes with decreases i + j, rolling rows replaced whole, table invariant over a row, bound lemma lcs <= i for the + 1 |  | OK |
 | H058 | 0/1 knapsack in one array | in-place DP with a descending inner loop, mixed-level split invariant, value bound lemma knap(i, c) <= i * 1_000_000_000 (literal multiplier, linear) |  | - |
 | H059 | Edit distance with an edit script | full 2D table (rows pushed), traceback loop from (n, m) to (0, 0) prepending ops with Vec::insert(0, op), suffix invariant over apply, cost accounting against the table, Copy enum in Vec |  | - |
 | H060 | BFS shortest distances | layered or queue BFS, potential certificate dist[w] <= dist[u] + 1 on processed edges, walk induction, choose witnesses, ghost visited Set + set_lib for termination |  | - |
