@@ -279,29 +279,29 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E148 | Security labels and low-equivalence | security lattice as an inductive, case analysis on labels, Equivalence structure (refl/symm/trans) |  | - |
-| E149 | One-time pad decrypts | BitVec xor, rw with BitVec.xor_assoc / xor_self / xor_zero |  | - |
-| E150 | Diffie-Hellman key agreement | ZMod p, pow_mul, mul_comm, unfolding defs |  | - |
-| M250 | Noninterference for expressions and assignment | structural induction on Expr, join_eq_low inversion, memory update by if-then-else, pointwise reasoning |  | - |
-| M251 | Implicit flows and the pc label | noninterference as a 2-run property, explicit counterexample memories, confinement lemma for high-pc code, induction on commands generalizing pc |  | - |
-| M252 | Bell-LaPadula: no read up, no write down | state-machine invariant over an inductive Reach, cases on operations, split on if, List.mem_filter / mem_cons, le_trans |  | - |
-| M253 | Constant-time byte comparison | cycle counters as Nat, induction generalizing an accumulator, BitVec.or_eq_zero_iff, BitVec.xor_eq_zero_iff, decide on a concrete witness |  | - |
-| M254 | A stack-height verifier for straight-line bytecode | induction generalizing the stack, split at on if/match, Option.bind reasoning, per-instruction case analysis |  | - |
-| M255 | Landlock layers only restrict | List.any/all with Bool reflection, List.isPrefixOf_iff_prefix, IsPrefix.trans, List.Perm.all_eq |  | - |
-| M256 | Seccomp filters: when rule order matters | induction on List.Perm (nil/cons/swap/trans), a membership-based conflict-freedom predicate transported along Perm, decide on concrete rules |  | - |
-| M257 | Jailed path resolution cannot escape | List.foldl with a generalized stack invariant, reverse/append lemmas, IsPrefix, decide counterexample |  | - |
-| M258 | One-time pad perfect secrecy | PMF.ext, PMF.map_apply, tsum_eq_single, uniformOfFintype_apply, group cancellation |  | - |
-| M259 | Reusing a pad leaks the message difference | PMF.map_comp, PMF.map_const, funext to a constant function, congrArg on PMF.map, PMF.pure separation by evaluation, exists_ne |  | - |
-| M260 | Perfect secrecy means every adversary guesses at chance | PMF.bind_comm, PMF.bind_const, rewriting under binders, Bool case analysis on a coin, ℝ≥0∞ value of a uniform Bool |  | - |
-| M261 | A one-time MAC from a pairwise-independent hash | ExistsUnique with an explicit witness, field division in ZMod p, linear_combination, Finset.card_bij |  | - |
-| M262 | Merkle proofs bind the leaf | induction on the path generalizing both digests, by_cases at each level, explicit collision witnesses |  | - |
-| H149 | Noninterference for a while-language with a security type system | rule induction on big-step generalizing the second run, cases inversion, pc-label typing, confinement by rule induction, reuse of expression NI |  | - |
-| H150 | Constant-time programs have secret-independent timing | big-step with leakage outputs, rule induction generalizing the second run, cost as a function of the trace, concrete counterexample |  | - |
-| H151 | A typed bytecode verifier: verified programs never get stuck | well-typedness invariant w.r.t. annotations, progress plus preservation for a small-step machine, induction on Reach, Bool-to-Prop extraction from List.all over List.range, getElem? reasoning |  | - |
-| H152 | Jailed resolution with symlinks stays in the root | well-founded recursion on a lexicographic measure, fun_induction on the resolver, a suffix/prefix invariant on the stack, Option reasoning, induction on fuel |  | - |
-| H153 | Shannon: perfect secrecy needs as many keys as messages | PMF.support, mem_support_map_iff, support_nonempty, choose, Fintype.card_le_of_injective, injectivity from correctness |  | - |
-| H154 | DDH fails in (ZMod p)ˣ: the Legendre symbol leaks | ZMod.euler_criterion, orderOf_dvd_iff_pow_eq_one, pow_mul, parity (Nat.even_mul, p = 2k+1), cancellation in ℕ |  | - |
-| H155 | Schnorr identification: special soundness extracts the key | exponents mod the group order (pow_mod_card), ZMod.val casts, pow_add/pow_mul through val, mul_right_cancel, field inverse in ZMod q |  | - |
+| E148 | Security labels and low-equivalence | security lattice as an inductive, case analysis on labels, Equivalence structure (refl/symm/trans) |  | OK |
+| E149 | One-time pad decrypts | BitVec xor, rw with BitVec.xor_assoc / xor_self / xor_zero |  | OK |
+| E150 | Diffie-Hellman key agreement | ZMod p, pow_mul, mul_comm, unfolding defs |  | OK |
+| M250 | Noninterference for expressions and assignment | structural induction on Expr, join_eq_low inversion, memory update by if-then-else, pointwise reasoning |  | OK |
+| M251 | Implicit flows and the pc label | noninterference as a 2-run property, explicit counterexample memories, confinement lemma for high-pc code, induction on commands generalizing pc |  | OK |
+| M252 | Bell-LaPadula: no read up, no write down | state-machine invariant over an inductive Reach, cases on operations, split on if, List.mem_filter / mem_cons, le_trans |  | OK |
+| M253 | Constant-time byte comparison | cycle counters as Nat, induction generalizing an accumulator, BitVec.or_eq_zero_iff, BitVec.xor_eq_zero_iff, decide on a concrete witness |  | OK |
+| M254 | A stack-height verifier for straight-line bytecode | induction generalizing the stack, split at on if/match, Option.bind reasoning, per-instruction case analysis |  | OK |
+| M255 | Landlock layers only restrict | List.any/all with Bool reflection, List.isPrefixOf_iff_prefix, IsPrefix.trans, List.Perm.all_eq |  | OK |
+| M256 | Seccomp filters: when rule order matters | induction on List.Perm (nil/cons/swap/trans), a membership-based conflict-freedom predicate transported along Perm, decide on concrete rules |  | OK |
+| M257 | Jailed path resolution cannot escape | List.foldl with a generalized stack invariant, reverse/append lemmas, IsPrefix, decide counterexample |  | OK |
+| M258 | One-time pad perfect secrecy | PMF.ext, PMF.map_apply, tsum_eq_single, uniformOfFintype_apply, group cancellation |  | OK |
+| M259 | Reusing a pad leaks the message difference | PMF.map_comp, PMF.map_const, funext to a constant function, congrArg on PMF.map, PMF.pure separation by evaluation, exists_ne |  | OK |
+| M260 | Perfect secrecy means every adversary guesses at chance | PMF.bind_comm, PMF.bind_const, rewriting under binders, Bool case analysis on a coin, ℝ≥0∞ value of a uniform Bool |  | OK |
+| M261 | A one-time MAC from a pairwise-independent hash | ExistsUnique with an explicit witness, field division in ZMod p, linear_combination, Finset.card_bij |  | OK |
+| M262 | Merkle proofs bind the leaf | induction on the path generalizing both digests, by_cases at each level, explicit collision witnesses |  | OK |
+| H149 | Noninterference for a while-language with a security type system | rule induction on big-step generalizing the second run, cases inversion, pc-label typing, confinement by rule induction, reuse of expression NI |  | OK |
+| H150 | Constant-time programs have secret-independent timing | big-step with leakage outputs, rule induction generalizing the second run, cost as a function of the trace, concrete counterexample |  | OK |
+| H151 | A typed bytecode verifier: verified programs never get stuck | well-typedness invariant w.r.t. annotations, progress plus preservation for a small-step machine, induction on Reach, Bool-to-Prop extraction from List.all over List.range, getElem? reasoning |  | OK |
+| H152 | Jailed resolution with symlinks stays in the root | well-founded recursion on a lexicographic measure, fun_induction on the resolver, a suffix/prefix invariant on the stack, Option reasoning, induction on fuel |  | OK |
+| H153 | Shannon: perfect secrecy needs as many keys as messages | PMF.support, mem_support_map_iff, support_nonempty, choose, Fintype.card_le_of_injective, injectivity from correctness |  | OK |
+| H154 | DDH fails in (ZMod p)ˣ: the Legendre symbol leaks | ZMod.euler_criterion, orderOf_dvd_iff_pow_eq_one, pow_mul, parity (Nat.even_mul, p = 2k+1), cancellation in ℕ |  | OK |
+| H155 | Schnorr identification: special soundness extracts the key | exponents mod the group order (pow_mod_card), ZMod.val casts, pow_add/pow_mul through val, mul_right_cancel, field inverse in ZMod q |  | OK |
 
 ### 17_ml_theory_and_llm_math
 

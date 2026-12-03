@@ -133,3 +133,10 @@ Cross-topic edits from the per-language integration pass, already applied above.
 |---|---|---|---|
 | 2026-12-02 | all | catalog generated | catalog run (draft → review → integration) |
 | 2026-12-02 | topics 26–28; topic-07 additions renumbered M408 and M409 | added | robotics and simulation catalog run (draft → review → integration), then an adversarial audit |
+| 2026-12-03 | M251 | reshaped | Expressions: the catalog's Atom (lit \| var) is replaced by M250's Expr, copied verbatim as the topic conventions require. expr_ni is restated in the spec as a given, proved lemma. The expression part is still a single expr_ni call, so the problem stays about  |
+| 2026-12-03 | M255 | reshaped | M255: the spec adds a named def `Rule.grants r p a := r.beneath.isPrefixOf p && r.rights.contains a`, so `Layer.allows L p a := !L.handled.contains a \|\| L.rules.any (fun r => r.grants p a)`. `allowed ls p a := ls.all (fun L => L.allows p a)`. These are all B |
+| 2026-12-03 | M261 | reshaped | Spec matches the catalog: `tag k m := k.1 * m + k.2` over `ZMod p` with key `k : ZMod p × ZMod p`; theorems `pair_unique` and `consistent_keys`, both carrying `[Fact p.Prime]`. Not a shared row: no [Rnn] in plan/catalog/shared.md. |
+| 2026-12-03 | M262 | reshaped | Title is 'Merkle proof binding' (the task's title), not the catalog's 'Merkle proofs bind the leaf'. |
+| 2026-12-03 | H152 | reshaped | Title is 'Symlink jail resolution' (from the task), not the catalog's 'Jailed resolution with symlinks stays in the root'. Time is 1-1.5 h, as in the catalog row. Header is tagged [R51]. |
+| 2026-12-03 | H153 | reshaped | Main theorem strengthened to count only keys of nonzero probability: shannon {K M C} [Finite K] [Nonempty M] (S) (h : PerfectlySecret S) : Nat.card M ≤ Nat.card S.keygen.support. This rules out padding K with probability-0 keys. Nat.card is needed because `Fin |
+| 2026-12-03 | H155 | reshaped | Title shortened to 'Schnorr special soundness' (catalog: 'Schnorr identification: special soundness extracts the key'). Header time kept at the catalog's 45-75 min. |

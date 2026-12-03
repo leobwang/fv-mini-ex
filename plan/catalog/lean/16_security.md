@@ -2,7 +2,66 @@
 
 Catalog section for `lean/medium|hard/16_security/` (warm-ups in `lean/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../lean.md`](../lean.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E148–E150 and M250, with a learner run on M250: solved, 1 verifier run)
+
+- **Layout.** Easy problems live in `lean/easy/E…_<slug>/`. Medium and hard problems live in `lean/<tier>/16_security/<ID>_<slug>/`. Each folder holds `problem.lean`, `solution.lean`, `guide.lean` and `cheatsheet.md`.
+  - Header line: `/- <ID> | <Title> | <time> | <tags>`. Add the tag `information flow` for IFC problems and `mathlib` for crypto problems.
+  - Core problems (IFC, bytecode, sandbox, BitVec) have no import. Crypto problems put `import Mathlib` directly after the header comment, before `namespace <ID>`.
+  - The guide imports exactly what the problem imports and lives in `namespace <ID>Guide`.
+- **The IFC prelude.** Copy it verbatim and in this order inside the first `BEGIN SPEC` (it is M250's block):
+  - `inductive Lbl | low | high deriving DecidableEq`
+  - `def Lbl.join` (`| .low, b => b | .high, _ => .high`, so it matches on the first argument only)
+  - `theorem join_eq_low (a b : Lbl) : a.join b = .low ↔ a = .low ∧ b = .low := by cases a <;> simp [Lbl.join]`. It is given and proved inside the spec, so it has no skeleton.
+  - `abbrev Mem := String → Int`
+  - `def lowEq (Γ : String → Lbl) (s₁ s₂ : Mem) : Prop := ∀ x, Γ x = .low → s₁ x = s₂ x`
+  - `def upd (s : Mem) (x : String) (v : Int) : Mem := fun y => if y = x then v else s y`
+- **Expressions.** Problems that need expressions reuse M250's `Expr` verbatim:
+  - Constructors: `lit n | var x | add a b | mul a b | lt a b`.
+  - `Expr.eval : Expr → Mem → Int`, where `lt` gives `if … < … then 1 else 0`.
+  - `Expr.label : Expr → (String → Lbl) → Lbl`: `lit` is `.low`, `var x` is `Γ x`, and binary nodes take the join.
+  - M251 and H149 may add their own `Com` on top. If the theorem is needed, restate `expr_ni` as a proved spec lemma; never import it.
+- **Binder order and names in theorems.** `(Γ : String → Lbl) (s₁ s₂ : Mem)`, then the syntax (`e`, `x`), then the flow premise (`he`, `hflow`), then `(hs : lowEq Γ s₁ s₂)`.
+  - Conclusions are `e.eval s₁ = e.eval s₂`, or `lowEq Γ (…s₁…) (…s₂…)` for commands.
+  - Proof-local names: `y hy` for the opened `lowEq`, `h` for the `by_cases`, `iha ihb` for IHs, `ha hb` for the halves of a join.
+- **Attacker and leakage model.** IFC problems observe only the low variables at start and end. Commands are a total `run` until a while-loop forces big-step. Constant-time problems add an explicit `List Obs` trace. Crypto problems state PMF equalities.
+  - E149 and E150 fixed these definitions: `enc k m := m ^^^ k` and `dec k c := c ^^^ k` on `BitVec n` with `{n : Nat}`; `pub g x := g ^ x` and `shared mine theirs := theirs ^ mine` on `ZMod p` with implicit `{p : ℕ}`.
+  - Theorems carry `[Fact p.Prime]` even when the proof never uses it. The cheatsheet explains it as `inst✝`.
+  - Later crypto problems keep these names when they reuse the OTP or DH.
+- **SKELETONs.** Numbered steps in plain words, with entry refs right-aligned (`R1 → R2`, `R5, R6`).
+  - Name generic tactics directly (`rfl`, `simp only [Expr.eval]`).
+  - Say "give them one shared alternative" when constructors share a proof: `| add a b iha ihb | mul a b iha ihb | lt a b iha ihb =>`.
+  - Warn about argument-order pitfalls in the step itself, for example "`join` matches on its FIRST argument, so split `a`".
+- **Guide placeholder objects.** Never use the exercise's own names. Reuse these in later guides:
+  - Labels: `Lvl` (`pub | priv`) with `Lvl.meet` (E148), or `Tag` (`pub | sec`) with `Tag.both` and `Tag.both_eq_pub` (M250).
+  - Memories: `Store := Nat → Nat`, `agree vis σ τ`, `set σ j v`.
+  - Terms: `Tm` (`num | rd | max | sub`) with `Tm.val` and `Tm.tag`.
+  - A later guide that needs commands adds a toy `Cmd` over `Store`.
+  - Crypto guides use unrelated functions on the same types (`twice`, `enc2`/`dec2`, `mask` on `BitVec w`; `sq`, `cube`, `cube_pow` on `ZMod p`).
+  - Every cheatsheet says which guide object plays which role. It also notes that `Γ` in a `⊢` cell means the hypotheses, not the labelling.
+- **Measured facts.**
+  - `cases a <;> simp [Lbl.join]` closes `join_eq_low`. After `cases b`, `simp` gets stuck on a `match`. `decide` fails on free variables; `cases a <;> cases b <;> decide` works.
+  - `intro` sees through `lowEq`. `rfl` on `lowEq Γ s s` fails ("No `[refl]` lemma"). `h.symm` on a `lowEq` hypothesis fails: apply `h x hx` first. `simp [lowEq]` cannot split `Equivalence`: use `constructor`.
+  - `simp only [Expr.label, join_eq_low] at he`, then `obtain ⟨ha, hb⟩ := he`, splits a binary label. `simp only [iha, ihb]` makes no progress; `iha ha` is needed.
+  - `simp only [upd, if_pos h]` and `simp only [upd, if_neg h]` evaluate `upd`.
+  - `simp [enc, dec]` stops at `m ^^^ k ^^^ k = m` because it never reassociates. Use `rw [BitVec.xor_assoc, BitVec.xor_self, BitVec.xor_zero]`.
+  - `simp` does not apply `pow_mul`; use `rw [← pow_mul, mul_comm]`. `ring` closes the DH goal after `unfold`.
+  - One `rw [thm]` fixes the theorem's variables at its first match, so it rewrites one side only.
+- **Automation to ban.**
+  - `grind [Expr.eval, Expr.label, join_eq_low, lowEq]` and `simp_all […]` after `induction e` both close `expr_ni`. `grind [expr_ni, upd, lowEq]` closes `assign_ni`.
+  - So IFC mediums and hards ban `grind, try?, simp_all`. BitVec easy problems ban `grind, try?`.
+  - E150 bans nothing, because `ring` is acceptable there.
+- **What the learner flagged. Avoid these in later problems.**
+  1. **The final Cheatsheet table spells out the whole proof.** M250's table gives every proof line in order, so the learner solved the problem by copying the table. Keep the Write column at the shape level: guide-object names or `…` arguments, not a row-by-row transcript.
+  2. **No `simp only [d]` row in TACTIC_STATES.md.** TACTIC_STATES.md only has `simp [d₁, l₁]`. Give goal-side `simp only [Expr.eval]` its own R-entry, or point to R1 (`simp only [f] at h`), instead of citing TACTIC_STATES.
+  3. **Traps are unverified.** Trap claims such as "Dependent elimination failed" for `obtain` on the raw `he` were not re-run by the learner. Writers must reproduce each trap's error text before writing it down.
+- **Learner-run setup (coordinator process).**
+  - Cut the `HINTS (spoilers below)` block with a script (split the file at the marker). Do not have the learner `cat` problem.lean, because that printed M250's H1–H3.
+  - Use literal paths, not `rm -rf $W/$P`: the safety check blocks the variable form.
+- **Open mismatch.** M250's header says 10–15 min but the catalog row says 5–10 min. Reconcile them when closing the topic.
+- **Strands the pilot did not cover** (bytecode, sandbox, constant-time, PMF crypto). They follow the catalog's Modeling rules. The first problem in each strand fixes its names, and later problems in that strand copy that spec block verbatim.
+
 
 **Scope:** Topic 16 states security properties as machine-checked theorems, in four strands. (1) Information flow: security labels, two-run noninterference, a pc-labelled type system (loop-free, then Volpano-Smith-Irvine for while), Bell-LaPadula, and constant-time leakage. (2) Bytecode-verifier soundness: a static check implies the program never gets stuck. (3) Sandbox policies reduced to named subsets of Landlock, seccomp-BPF and openat2 RESOLVE_IN_ROOT: monotonicity, when order matters, staying inside the jail. (4) Information-theoretic and algebraic cryptography with Mathlib PMF/ZMod: the one-time pad, the two-time pad, the IND game, Shannon's bound, a one-time MAC, Merkle binding, DH/DDH and Schnorr extraction. Out of scope: process-isolation noninterference and seL4-style capabilities (topic 25), generic type safety of term languages (topic 03: H020/H026), IMP semantics per se (topic 03: H021/H023), and computational or asymptotic cryptography.
 
