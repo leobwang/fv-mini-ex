@@ -2,7 +2,66 @@
 
 Catalog section for `dafny/medium|hard/03_functional_data_structures/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E082, E083, E084, E085 and M035. The learner run solved M035 in 7 verifier runs with no hints, and every checkpoint matched Dafny.)
+
+- **Model shape:** there is no state machine, channel, crash or leakage model. Each problem is an immutable datatype with a ghost abstraction and, where there is one, a ghost invariant. Repeat these exactly:
+  - `datatype Tree = Leaf | Node(left: Tree, key: int, right: Tree)` with `ghost function Inorder` (`Inorder(l) + [k] + Inorder(r)`) or `ghost function Elems(t): multiset<int>` (`Elems(l) + multiset{k} + Elems(r)`).
+  - `ghost predicate LocalHeap` (min-heap: `l.Node? ==> k <= l.key`).
+  - `datatype Heap = E | T(rank: nat, key: int, left: Heap, right: Heap)` with `function Rank(h) { if h.E? then 0 else h.rank }`, `ghost predicate Leftist` (checks `Rank(r) <= Rank(l) && n == Rank(r) + 1`) and `Make(k, a, b)`. H018 reuses this smart constructor with the same contract.
+  - `datatype Rose<T> = Node(val: T, kids: seq<Rose<T>>)` with the pairs `F`/`FAll`. `FAll` is written `if |ts| == 0 then … else F(ts[0]) ⊕ FAll(ts[1..])`. A function that builds a sequence of trees uses `[F(ts[0])] + FAll(ts[1..])`. `MapSeq` peels off the first element.
+  - Read a cached field only through a total function, never `.rank` on a child.
+- **Files:** each problem is a top-level file with no `module` and no `import`. Easy problems go in flat `dafny/easy/`; mediums and hards go in `dafny/medium|hard/03_functional_data_structures/<ID>_<slug>/`. A problem with several learner items has one `BEGIN SPEC`/`END SPEC` region per item, with that item's SKELETON just above it (M035 has two). Helper and companion lemmas go after `END SPEC` ("outside the spec regions"). Stubs are `t // TODO` or `E // TODO` for functions and `{}` for lemmas. problem.dfy and solution.dfy differ only in bodies and helpers. A `// WHY:` line goes above each non-obvious helper or assert in the solution.
+- **Header:** `// ID | Title | time | tags`, then GOAL, then the GUIDE block, then `SKELETON · <Name>` blocks, then HINTS H1–H3 at the end of the file. Every `{:induction false}` gets one GOAL clause and one Traps bullet. E084 is an example: "RootIsMin carries {:induction false}, which stops Dafny from proving it by an induction of its own".
+- **When a spec lemma gets `{:induction false}` (all measured):**
+  - Put it on the spec lemma only if automatic induction proves the empty stub. It does for E084 RootIsMin.
+  - Leave it off when the empty stub already fails:
+    - E082 FlattenOk: the accumulator is fixed at `[]`.
+    - M035 FlattenSize and FlattenMap: automatic induction never makes the call that crosses to the partner lemma.
+  - In SKELETONs, tell the learner to put it on their own `…All` companions and sequence helpers:
+    - Without it, a companion verifies without its call on `ts[1..]`, but never without the call on `ts[0]`.
+    - A sequence helper verifies without its call on `a[1..]`, but never without its R3 asserts.
+- **Naming:**
+  - Spec lemmas: `<Thing>Ok`, `RootIsMin`, `FlattenSize`, `FlattenMap`.
+  - Partner functions: `<F>All` (`SizeAll`, `FlattenAll`, `MapAll`).
+  - Companion lemmas: name them `<Lemma>All`, meaning `L(t)` / `LAll(ts)`, as the M035 cheatsheet writes them. The pilot's `FlattenAllSize` is the odd one out; use `FlattenMapAll`'s form.
+  - Generic sequence helpers: `<F>Concat(f, a, b)`.
+- **SKELETON phrasing:**
+  - Use numbered steps, each a plain sentence followed by a right-aligned `R2` or `R3, W1`.
+  - Say which unfoldings happen "by itself" and which need an assert. Say it for **every** concatenation step, including the left side of a partner, e.g. `FlattenAll(MapAll(f, ts))` unfolds through `[MapRose(f, ts[0])] + MapAll(f, ts[1..])` with no assert. The learner wasn't sure about exactly this.
+  - End with `Checkpoints.`, quoting the exact message and where it points ("on the companion's ensures, at the nonempty branch", "at the body's opening brace", "related location `n == Rank(r) + 1`").
+  - Measure every checkpoint.
+  - **SKELETONs and cheatsheet Traps must never refer to H1–H3.** State the helper in words or as a formula. (M035 had a dangling "H3" reference; it is fixed.)
+- **Guide placeholders** go in `module <ID>Guide`, with entries `R<k>_name` and `W<k>_name`. They never use the exercise's datatype, abstraction or invariant names, and the Part W line names what it avoids.
+  - E082: `List`, `Rev`, `RevAcc`, `FastRev`; in W, `Tree(left, val, right)`, `Size`, `SizeAcc`.
+  - E083: `List`/`Items`, and `Rope = Chunk(c) | Cat(front, back)` with `Flat`.
+  - E084: `BT = Tip | Bin(lo, val, hi)` with `Vals`/`AllBelow`, and `IList` with `LVals`/`Chain`.
+  - E085: `CList = Nil | Cons(len, head, tail)` with `Len`, `Vals`, `Valid`, plus `Pair`/`PairOk`/`W1_MkPair`.
+  - M035: `Dir(files: nat, subs: seq<Dir>)` with `Files`/`FilesAll`, `Counts`/`CountsAll`, `Total`, `Double`/`DoubleAll`.
+  - Later problems: reuse `Dir` for nested datatypes, `Rope` for sequence-as-tree, and `CList` for caches.
+- **Measured facts:**
+  - **Unfolding:**
+    - Ghost abstractions unfold by themselves on constructors (two levels each side in E083).
+    - `+` regrouping is free, and so are `|a + b| == |a| + |b|` and `s + [] == s`.
+    - Multiset membership in `A + B` splits by itself, and `x in Elems(t)` gives `t.Node?`.
+    - `x in Elems(l) || x in Elems(r)` is not known (the `x == k` case).
+  - **Sequence extensionality:** `(a + b)[1..] == a[1..] + b`, and `a + b == b` when `a` is empty, are **not** automatic. Each needs an assert.
+  - **Termination:**
+    - A nested-through-seq pair needs no `decreases`: `t.kids`, `ts[0]` and `ts[1..]` are all smaller.
+    - A call on a tree built anew (`Node(ts[0].val, ts)`) gives "cannot prove termination".
+  - **Shapes:**
+    - A shape `requires` (`t.Node? && t.left.Node?`) lets one nested case be the whole match. Without it: "missing case in match expression".
+    - Shape `ensures` (root key, child key) are what rule out the identity stub; `Inorder` alone does not.
+    - Rotations use the nested pattern `case Node(Node(a, x, b), y, c)`. The destructor form also verifies, so note that in Traps.
+  - **Guarded calls:** an induction under a `requires` guards each call with `if x in Elems(l) … else if x in Elems(r)`. A plain `else` gives "a precondition for this call could not be proved".
+  - **Concatenation helper:** call it at the terms in the exact order of the unfolded goal. Swapped arguments leave the postcondition error.
+- **Learner friction to avoid:** the E082–E085 and M035 guide headers lack M006's two lines on scratch copies:
+  - "copy problem.dfy or guide.dfy anywhere and run `tools/guide_sync.py --verify <copy>.dfy`"
+  - "(tools/check-file accepts only the four files of a problem folder)"
+
+  Every later guide header carries them. The learner tested checkpoints on scratch copies, and `tools/check-file` rejected them with "not a problem file".
+
 
 **Scope:** Dafny topic 03 teaches immutable algebraic data structures. Each one is specified by a ghost representation invariant plus a ghost abstraction function (set, multiset, seq or map). It covers generic lists and trees, nested datatypes (rose trees, tries with map children), heaps (leftist, binomial, and the absorbed array heap H06), search trees (BST delete, BST as a finite map, join-based set operations, treaps, AVL and red-black insert) and trees that represent sequences (balanced build, persistent vector, segment tree, Braun tree). Array algorithms (sorts, heapsort, searches) belong to topic 02. Classes and dynamic frames belong to topic 04. Abstract modules, refinement and the two-list queue M41 belong to topic 09. Routing-table longest-prefix match belongs to topic 12 (H058). B+-trees and on-disk indexes belong to topic 13.
 

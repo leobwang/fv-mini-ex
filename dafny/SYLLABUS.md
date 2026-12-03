@@ -109,10 +109,10 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E082 | Linear-time in-order flatten | generalizing an accumulator into a helper lemma quantified over every acc |  | - |
-| E083 | Rotate right preserves in-order | nested constructor pattern `case Node(Node(a, x, b), y, c)`, a requires on the tree's shape |  | - |
-| E084 | Local heap order gives a global minimum | structural induction that picks the child containing x, multiset membership |  | - |
-| E085 | Leftist smart constructor | datatype with a cached field checked by an invariant, smart constructor |  | - |
+| E082 | Linear-time in-order flatten | generalizing an accumulator into a helper lemma quantified over every acc |  | OK |
+| E083 | Rotate right preserves in-order | nested constructor pattern `case Node(Node(a, x, b), y, c)`, a requires on the tree's shape |  | OK |
+| E084 | Local heap order gives a global minimum | structural induction that picks the child containing x, multiset membership |  | OK |
+| E085 | Leftist smart constructor | datatype with a cached field checked by an invariant, smart constructor |  | OK |
 
 #### 04_objects_and_dynamic_frames
 
@@ -324,13 +324,13 @@ BUILD_SPEC §12 passes.
 | M032 | List reverse involution | helper-lemma discovery, induction on the first list, calc (optional) |  | OK |
 | M033 | Map and filter | higher-order functions on seq, seq comprehension, extensionality `(a + b)[1..] == a[1..] + b` |  | OK |
 | M034 | Tree mirror | generic tree, structural induction on two children, a reverse-of-concatenation seq helper lemma |  | OK |
-| M035 | Rose trees: size, flatten and map | nested datatype through seq, mutually recursive lemmas with lexicographic decreases tuples, seq slice extensionality |  | - |
-| M036 | Balanced BST from a sorted sequence | recursion on slices s[..m] and s[m+1..], helper lemmas Contents(t) == set of Inorder(t) and Size(t) == \|Inorder(t)\|, sortedness of slices |  | - |
-| M037 | BST as a finite map | map-valued abstraction, map union `+` and update `m[k := v]`, map extensionality, Option result, domain lemma `Model(t).Keys == Keys(t)` called inside function bodies |  | - |
-| M038 | Persistent vector on a perfect tree | seq model of a tree, index arithmetic against Pow2(d - 1), a length lemma called inside a function body, seq update over concatenation |  | - |
-| M039 | Segment tree: range-sum query | cached aggregate checked by an invariant, range decomposition (left part, right part, or both), Sum over a concatenation lemma, slice-of-concatenation identities, factoring a proof into lemmas to stay under the resource limit |  | - |
-| M040 | Braun tree as a flexible array | size-balance invariant, interleaving seq model, index lemmas Interleave(a, b)[2j] == a[j] and [2j + 1] == b[j], length lemma \|ToSeq(t)\| == Size(t) |  | - |
-| M041 | Trie with a Contents set | recursive datatype through map values, set comprehension over a map domain, existential elimination `var c, v :\| ...`, set extensionality by two forall statements |  | - |
+| M035 | Rose trees: size, flatten and map | nested datatype through seq, mutually recursive lemmas with lexicographic decreases tuples, seq slice extensionality |  | OK |
+| M036 | Balanced BST from a sorted sequence | recursion on slices s[..m] and s[m+1..], helper lemmas Contents(t) == set of Inorder(t) and Size(t) == \|Inorder(t)\|, sortedness of slices |  | OK |
+| M037 | BST as a finite map | map-valued abstraction, map union `+` and update `m[k := v]`, map extensionality, Option result, domain lemma `Model(t).Keys == Keys(t)` called inside function bodies |  | OK |
+| M038 | Persistent vector on a perfect tree | seq model of a tree, index arithmetic against Pow2(d - 1), a length lemma called inside a function body, seq update over concatenation |  | OK |
+| M039 | Segment tree: range-sum query | cached aggregate checked by an invariant, range decomposition (left part, right part, or both), Sum over a concatenation lemma, slice-of-concatenation identities, factoring a proof into lemmas to stay under the resource limit |  | OK |
+| M040 | Braun tree as a flexible array | size-balance invariant, interleaving seq model, index lemmas Interleave(a, b)[2j] == a[j] and [2j + 1] == b[j], length lemma \|ToSeq(t)\| == Size(t) |  | OK |
+| M041 | Trie with a Contents set | recursive datatype through map values, set comprehension over a map domain, existential elimination `var c, v :\| ...`, set extensionality by two forall statements |  | OK |
 
 ### 04_objects_and_dynamic_frames
 
@@ -710,13 +710,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H018 | Leftist heap: merge and the logarithmic right spine | merge along right spines, transitivity of heap order across a multiset union (forall assert in a function body), induction using the leftist inequality, Pow2 monotonicity helper lemma |  | - |
+| H018 | Leftist heap: merge and the logarithmic right spine | merge along right spines, transitivity of heap order across a multiset union (forall assert in a function body), induction using the leftist inequality, Pow2 monotonicity helper lemma |  | OK |
 | H019 | Binary search tree | Contents abstraction, BST invariant, tuple-returning RemoveMin, in-order index case split |  | OK |
-| H020 | Join-based set operations on BSTs | tuple result (Tree, bool, Tree) with destructuring `var (a, f, b) := Split(t2, k)`, set-comprehension contents specs, concatenating two ordered trees without a middle key, divide and conquer on two trees |  | - |
-| H021 | Treap: delete by join, and unique representation | two orders in one invariant (BST on keys, heap on priorities), rotations, merging two treaps by priority, a canonical-form (uniqueness) theorem by induction, structural equality derived from equal abstractions |  | - |
-| H022 | AVL insert with rotations | cached-height invariant, single and double rotations, a rebalance function with a carefully stated contract, height-change postcondition |  | - |
-| H023 | Red-black insert (Okasaki) | Okasaki's 4-case balance via nested patterns on a tuple, an intermediate 'infrared' invariant (a red-red violation allowed only at the root), black-height preservation, blackening the root, a strengthened induction for the height bound |  | - |
-| H024 | Binomial heap | nested datatype through seq with a rank-indexed shape invariant, linking equal-rank trees, carry propagation (binary increment) as insertion, merge with a carry, mutual lemmas over seq<BTree>, geometric sum over the kids |  | - |
+| H020 | Join-based set operations on BSTs | tuple result (Tree, bool, Tree) with destructuring `var (a, f, b) := Split(t2, k)`, set-comprehension contents specs, concatenating two ordered trees without a middle key, divide and conquer on two trees |  | OK |
+| H021 | Treap: delete by join, and unique representation | two orders in one invariant (BST on keys, heap on priorities), rotations, merging two treaps by priority, a canonical-form (uniqueness) theorem by induction, structural equality derived from equal abstractions |  | OK |
+| H022 | AVL insert with rotations | cached-height invariant, single and double rotations, a rebalance function with a carefully stated contract, height-change postcondition |  | OK |
+| H023 | Red-black insert (Okasaki) | Okasaki's 4-case balance via nested patterns on a tuple, an intermediate 'infrared' invariant (a red-red violation allowed only at the root), black-height preservation, blackening the root, a strengthened induction for the height bound |  | OK |
+| H024 | Binomial heap | nested datatype through seq with a rank-indexed shape invariant, linking equal-rank trees, carry propagation (binary increment) as insertion, merge with a carry, mutual lemmas over seq<BTree>, geometric sum over the kids |  | OK |
 
 ### 04_objects_and_dynamic_frames
 
