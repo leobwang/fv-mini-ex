@@ -2,12 +2,38 @@
 // GOAL
 //   Encode s as maximal runs (value, count) so that decoding gives s back.
 //
-// REFERENCE
-//   (3, 2)    p.0    p.1    seq<(int, nat)>      // tuples and projections
-//   seq(n, _ => x)                               // n copies of x
-//   assert Repeat(x, n + 1) == Repeat(x, n) + [x];
-//   invariant Decode(runs) + Repeat(cur, cnt) == s[..i]   // closed runs + the open run
-//   // Decode recurses from the front; appending a run at the back needs a lemma.
+// GUIDE
+//   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
+//     cheatsheet.md   read
+//     guide.dfy       run the experiments; Dafny re-verifies as you type
+//   The method below has a SKELETON: the order in which those entries are used.
+
+/* SKELETON · Encode
+  0. First write a helper lemma, outside the spec region: Decode of runs with one more run r at
+     the BACK is Decode(runs) followed by r's copies. Decode recurses from the front, so prove
+     it by induction on runs. In the case |runs| > 0, the R3 step for runs + [r] lets Decode
+     unfold; the statement for runs[1..] comes from Dafny's automatic induction or from an
+     explicit recursive call.                                                              R3, R4
+  1. runs := []. If s is empty, return. Otherwise open the first run: cur := s[0], cnt := 1.    R1
+  2. One loop: for i := 1 to |s|.
+  3. Invariants:
+       closed runs + open run = scanned part:  Decode(runs), then cnt copies of cur, is s[..i]   W1
+       every closed count is positive:         the second postcondition, for the runs so far
+       adjacent closed runs differ:            the third postcondition, for the runs so far
+       boundary: the last closed run's value differs from cur                                 W2
+  4. In the body: if s[i] == cur, extend the open run (cnt + 1): its copies grow by one, as in
+     R2. Otherwise close it: call the helper at the OLD runs and (cur, cnt), THEN append the pair
+     (cur, cnt) to runs and open a new run at s[i]. W3 is such a call, W1 the same in a loop.
+                                                                                  R1, R2, W1, W3
+  5. After the loop: close the open run once more (helper call, then append).                 W1
+  Checkpoints. Without the helper call in the loop: one error, "this invariant could not be
+  proved to be maintained by the loop", on the closed + open invariant. Without the helper call
+  after the loop (or without the final append): "a postcondition could not be proved on this
+  return path", for `ensures Decode(runs) == s`. Without the boundary invariant: that error for
+  the third ensures, plus "not maintained" on the adjacent-runs invariant. In the helper, without
+  the R3 step: a postcondition error on the helper's ensures; without the recursive call it still
+  verifies (automatic induction).
+*/
 
 // BEGIN SPEC
 function Repeat(x: int, n: nat): seq<int> { seq(n, _ => x) }
@@ -26,10 +52,12 @@ method Encode(s: seq<int>) returns (runs: seq<(int, nat)>)
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Keep the closed runs in runs and the run in progress as (cur, cnt). Close it when the value
-    changes, and once more at the end.
-H2. Needed lemma: Decode(runs + [r]) == Decode(runs) + Repeat(r.0, r.1), by induction on runs.
-    Track that the last closed run's value differs from cur.
+H1. Keep the closed runs in runs and the run in progress as the pair (cur, cnt) (R1). Close it
+    when the value changes, and once more at the end, as W1 closes its blocks.
+H2. Needed lemma (R3 + R4, used as in W3): Decode(runs + [r]) == Decode(runs) + Repeat(r.0, r.1),
+    by induction on runs. Call it before appending. Track that the last closed run's value
+    differs from cur (W2).
 H3. invariant Decode(runs) + Repeat(cur, cnt) == s[..i]
     invariant |runs| > 0 ==> runs[|runs| - 1].0 != cur
+    (in the lemma, case |runs| > 0: assert (runs + [r])[1..] == runs[1..] + [r];)
 */
