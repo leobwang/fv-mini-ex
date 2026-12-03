@@ -134,10 +134,10 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E081 | Magnitude of any i64 | i64::MIN asymmetry, signed-to-unsigned cast only when nonnegative, -(x + 1) trick |  | - |
-| E082 | Checked multiply-add | vstd specs of std checked_mul / checked_add, `?` on Option |  | - |
-| E083 | Widening multiply into high and low words | u128 widening casts, u128 overflow obligation, splitting by / and % with the literal 2^64 |  | - |
-| E084 | Wraparound-safe timer comparison | modeling a w-bit hardware counter as true time mod 2^w with Ghost parameters, wrapping_sub as a modular difference |  | - |
+| E081 | Magnitude of any i64 | i64::MIN asymmetry, signed-to-unsigned cast only when nonnegative, -(x + 1) trick |  | OK |
+| E082 | Checked multiply-add | vstd specs of std checked_mul / checked_add, `?` on Option |  | OK |
+| E083 | Widening multiply into high and low words | u128 widening casts, u128 overflow obligation, splitting by / and % with the literal 2^64 |  | OK |
+| E084 | Wraparound-safe timer comparison | modeling a w-bit hardware counter as true time mod 2^w with Ghost parameters, wrapping_sub as a modular difference |  | OK |
 
 #### 03_vec_and_slice_algorithms
 
@@ -343,12 +343,12 @@ BUILD_SPEC §12 passes.
 | M018 | Checked sum of a Vec | Option result, prefix-sum invariant with subrange and =~=, prefix <= whole monotonicity lemma |  | OK |
 | M019 | Integer square root | widening to u64, by (nonlinear_arith) with requires, contradiction-style bound r < 2^16, decreases 0x1_0000 - r | R12 | OK |
 | M020 | Integer log2 | sandwich invariant pow2(r)*m <= n < pow2(r)*(m+1), nonlinear steps with explicit requires, let ghost |  | OK |
-| M021 | Ceiling and round-half-even division | characterization specs, variable-divisor div lemmas (lemma_fundamental_div_mod, lemma_mod_pos_bound), overflow-safe rounding (a/b plus 1 when a%b != 0), comparing rem with b - rem instead of 2*rem |  | - |
-| M022 | Euclidean division for i64 | u64 magnitudes (reusing the easy magnitude trick), unsigned / and % on magnitudes, sign case split with -(uq + 1) corrections, Euclidean uniqueness lemma for a negative divisor by nonlinear_arith, building an i64 from a u64 up to 2^63 without a reinterpreting cast |  | - |
-| M023 | Q15 rounding doubling multiply-high (SQRDMULH) | Q15 fixed point, saturation as a single special case, signed arithmetic shift bridged by a by (bit_vector) bracket, tight nonlinear product bound |  | - |
-| M024 | 64×64→128 multiply from 32-bit halves | splitting a word by % and / 2^32, partial-product bound lemma (x*y <= 0xFFFF_FFFE_0000_0001), column carry propagation, one nonlinear_arith expansion of a*b |  | - |
-| M025 | Multi-limb addition with carry (mpn_add_n) | carry chain with wrapping_add and carry detection (s < x), value-of-prefix invariant with subrange and =~=, unfolding base_pow(i + 1) == 2^64 * base_pow(i) with nonlinear_arith |  | - |
-| M026 | Division by a constant via multiply and shift | vstd::arithmetic::power2 (lemma_pow2_adds, lemma2_to64), vstd::bits::lemma_u64_shr_is_div for a variable shift, Ghost divisor, nonlinear_arith with exactly the right hypotheses, by (compute) for the instances |  | - |
+| M021 | Ceiling and round-half-even division | characterization specs, variable-divisor div lemmas (lemma_fundamental_div_mod, lemma_mod_pos_bound), overflow-safe rounding (a/b plus 1 when a%b != 0), comparing rem with b - rem instead of 2*rem |  | OK |
+| M022 | Euclidean division for i64 | u64 magnitudes (reusing the easy magnitude trick), unsigned / and % on magnitudes, sign case split with -(uq + 1) corrections, Euclidean uniqueness lemma for a negative divisor by nonlinear_arith, building an i64 from a u64 up to 2^63 without a reinterpreting cast |  | OK |
+| M023 | Q15 rounding doubling multiply-high (SQRDMULH) | Q15 fixed point, saturation as a single special case, signed arithmetic shift bridged by a by (bit_vector) bracket, tight nonlinear product bound |  | OK |
+| M024 | 64×64→128 multiply from 32-bit halves | splitting a word by % and / 2^32, partial-product bound lemma (x*y <= 0xFFFF_FFFE_0000_0001), column carry propagation, one nonlinear_arith expansion of a*b |  | OK |
+| M025 | Multi-limb addition with carry (mpn_add_n) | carry chain with wrapping_add and carry detection (s < x), value-of-prefix invariant with subrange and =~=, unfolding base_pow(i + 1) == 2^64 * base_pow(i) with nonlinear_arith |  | OK |
+| M026 | Division by a constant via multiply and shift | vstd::arithmetic::power2 (lemma_pow2_adds, lemma2_to64), vstd::bits::lemma_u64_shr_is_div for a variable shift, Ghost divisor, nonlinear_arith with exactly the right hypotheses, by (compute) for the instances |  | OK |
 | M027 | GCD by Euclid | loop invariant gcd(x, y) == gcd(a, b), divisibility lemma by induction following the spec recursion, vstd div_mod lemmas | R13 | OK |
 | M028 | Fast modular exponentiation | squaring loop, congruence invariant (r * base^k) % m == b^e % m, mul_mod_noop lemmas, own pow lemmas | R11 | OK |
 
@@ -731,12 +731,12 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H008 | Multiply-accumulate a limb vector by a word (mpn_addmul_1) | u128 multiply-accumulate with the never-overflows bound, in-place &mut Vec update with old/final, prefix-value invariant over two sequences, nonlinear invariant step |  | - |
-| H009 | Newton integer square root for every u64 | integer AM-GM by nonlinear_arith, floor-division brackets with a variable divisor, decreasing loop measure, overflow bound for r + n/r |  | - |
-| H010 | Modular multiplication for any 64-bit modulus without wider types | overflow-safe modular addition (x >= m - y), bit loop with halving counter, additive congruence invariant, add_mod_noop / mul_mod_noop lemmas, nonlinear split x*k == 2x*(k/2) + x*(k%2) |  | - |
-| H011 | Barrett reduction for a 64-bit word | floor-division brackets for a variable divisor and for 2^64, nonlinear_arith chains with exact hypotheses, u128 intermediate and exact narrowing, remainder uniqueness via lemma_fundamental_div_mod_converse |  | - |
-| H012 | Inverse mod 2^32 by Newton–Hensel lifting | wrapping_mul / wrapping_sub specs as exact mod-2^32 values, Hensel lifting lemma in int, lemma_mod_mod to drop from mod 2^48 to mod 2^32, a bit_vector base case |  | - |
-| H013 | Montgomery reduction and multiplication (R = 2^32) | chained mod lemmas for (t + m*n) % R == 0, exact division by R via literal / and %, bound t' < 2n from t < nR and m < R, congruence transfer mod n, overflow budget from n < 2^31 |  | - |
+| H008 | Multiply-accumulate a limb vector by a word (mpn_addmul_1) | u128 multiply-accumulate with the never-overflows bound, in-place &mut Vec update with old/final, prefix-value invariant over two sequences, nonlinear invariant step |  | OK |
+| H009 | Newton integer square root for every u64 | integer AM-GM by nonlinear_arith, floor-division brackets with a variable divisor, decreasing loop measure, overflow bound for r + n/r |  | OK |
+| H010 | Modular multiplication for any 64-bit modulus without wider types | overflow-safe modular addition (x >= m - y), bit loop with halving counter, additive congruence invariant, add_mod_noop / mul_mod_noop lemmas, nonlinear split x*k == 2x*(k/2) + x*(k%2) |  | OK |
+| H011 | Barrett reduction for a 64-bit word | floor-division brackets for a variable divisor and for 2^64, nonlinear_arith chains with exact hypotheses, u128 intermediate and exact narrowing, remainder uniqueness via lemma_fundamental_div_mod_converse |  | OK |
+| H012 | Inverse mod 2^32 by Newton–Hensel lifting | wrapping_mul / wrapping_sub specs as exact mod-2^32 values, Hensel lifting lemma in int, lemma_mod_mod to drop from mod 2^48 to mod 2^32, a bit_vector base case |  | OK |
+| H013 | Montgomery reduction and multiplication (R = 2^32) | chained mod lemmas for (t + m*n) % R == 0, exact division by R via literal / and %, bound t' < 2n from t < nR and m < R, congruence transfer mod n, overflow budget from n < 2^31 |  | OK |
 
 ### 03_vec_and_slice_algorithms
 

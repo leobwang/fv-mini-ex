@@ -532,6 +532,32 @@
    "75e70ac26c73e9fc"
   ]
  },
+ "E081": {
+  "banned": [
+   "i128"
+  ],
+  "spec": [
+   "64beda4967a65988"
+  ]
+ },
+ "E082": {
+  "banned": [],
+  "spec": [
+   "fef8dfcff24935b1"
+  ]
+ },
+ "E083": {
+  "banned": [],
+  "spec": [
+   "538c98316a88009c"
+  ]
+ },
+ "E084": {
+  "banned": [],
+  "spec": [
+   "07473160c6897d74"
+  ]
+ },
  "H001": {
   "banned": [
    "compute",
@@ -614,6 +640,66 @@
    "5f6db46fb82513eb",
    "b964451997e72522",
    "55c96cdfc95b4cdc"
+  ]
+ },
+ "H008": {
+  "banned": [
+   "nonlinear"
+  ],
+  "spec": [
+   "8623ddb3910a3a87"
+  ]
+ },
+ "H009": {
+  "banned": [
+   "u128",
+   "i128",
+   "nonlinear"
+  ],
+  "spec": [
+   "803c329613136076",
+   "442d3dbcee55da7d"
+  ]
+ },
+ "H010": {
+  "banned": [
+   "u128",
+   "i128",
+   "nonlinear"
+  ],
+  "spec": [
+   "d85a477562b4920e",
+   "abae11131ea60fb4"
+  ]
+ },
+ "H011": {
+  "banned": [
+   "nonlinear"
+  ],
+  "spec": [
+   "d620f44ae45e33d9",
+   "0632fd4fa9514792",
+   "6b1fcd1b1efcbc95",
+   "1fa1c2c6144b05d2",
+   "660f883db3f48547"
+  ]
+ },
+ "H012": {
+  "banned": [
+   "nonlinear"
+  ],
+  "spec": [
+   "fa0f4309e0c63b6b",
+   "b082aee3b792128d"
+  ]
+ },
+ "H013": {
+  "banned": [
+   "nonlinear"
+  ],
+  "spec": [
+   "df837432f1c9a69e",
+   "0732eb96f51c42d9"
   ]
  },
  "H014": {
@@ -864,6 +950,73 @@
   "banned": [],
   "spec": [
    "1f82e0b4769ac8ae"
+  ]
+ },
+ "M021": {
+  "banned": [
+   "checked_next_multiple_of",
+   "nonlinear"
+  ],
+  "spec": [
+   "ebb41f1e08f6703b",
+   "bdd3bf0f289ee487"
+  ]
+ },
+ "M022": {
+  "banned": [
+   "checked_div_euclid",
+   "checked_rem_euclid",
+   "i128",
+   "nonlinear"
+  ],
+  "spec": [
+   "1569fb026d424d94"
+  ]
+ },
+ "M023": {
+  "banned": [
+   "i64",
+   "i128",
+   "nonlinear"
+  ],
+  "spec": [
+   "2d5b0152b351e7b7"
+  ]
+ },
+ "M024": {
+  "banned": [
+   "u128",
+   "i128",
+   "as",
+   "into",
+   "from",
+   "try_into",
+   "try_from",
+   "nonlinear"
+  ],
+  "spec": [
+   "b7fb16379ed9c5d6"
+  ]
+ },
+ "M025": {
+  "banned": [
+   "u128",
+   "i128",
+   "nonlinear"
+  ],
+  "spec": [
+   "4c5bac1af95624c5"
+  ]
+ },
+ "M026": {
+  "banned": [
+   "nonlinear"
+  ],
+  "spec": [
+   "8597c1ca84d57ac8",
+   "23c40f932cd078a3",
+   "1332dece168988cd",
+   "808b74b5b0381066"
   ]
  },
  "M027": {

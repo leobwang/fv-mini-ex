@@ -2,7 +2,75 @@
 
 Catalog section for `verus/medium|hard/02_machine_arithmetic_and_overflow/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E081–E084 and M021. M021 learner: solved with no hints in 6 runs and passed on the first ./check.)
+
+- **Shape.** There is no state machine and no channel, crash or leakage model. Each problem is one or two pure exec fns on fixed-width words, and the `ensures` states the int value. Frozen names that later problems repeat verbatim:
+  - `spec fn abs(x: int) -> int { if x < 0 { -x } else { x } }`, frozen inside the BEGIN SPEC region of the fn that uses it.
+  - The `magnitude(x: i64) -> (r: u64)` route `(-(x + 1)) as u64 + 1` (M022 reuses it).
+  - Results: `r`; a word pair `(r.0, r.1)` with high first; locals `q = a / b`, `m = a % b`.
+  - Ghost true times: `Ghost(ta): Ghost<int>`, `Ghost(tb): Ghost<int>`.
+- **Counter model** (the topic's only "model"). Write `requires a == ta % 0x1_0000_0000, b == tb % 0x1_0000_0000, -0x8000_0000 < ta - tb < 0x8000_0000`. The window always goes in the frozen `requires`, and the body never reads a ghost.
+- **Spec style.**
+  - Powers of two are hex literals with `_` groups (`0x1_0000_0000_0000_0000`), never `^`, which is XOR.
+  - Parenthesise casts in comparisons: `(a as int) * (b as int) + (c as int) <= i64::MAX`. A bare `x as int < …` does not parse.
+  - Unsigned specs may use bare u64 names, which are promoted to int.
+  - Characterize results without `/` when the exec code divides (M021).
+- **File layout.**
+  - Header: `// ID | Title | time | constructs`, then `GOAL` prose naming the frozen standard subset and explaining any ban.
+  - Add a `BANNED:` line only when there is a real shortcut: `i128` in E081; `checked_next_multiple_of, nonlinear` in M021. Ban the `nonlinear` attribute whenever products are the lesson.
+  - Then the standard `GUIDE` block. With two fns it says "Each function below has a SKELETON".
+  - Imports: `use vstd::prelude::*;` plus named lemma imports, e.g. `use vstd::arithmetic::div_mod::lemma_fundamental_div_mod;`. No globs.
+  - Solutions carry `// WHY:` comments. HINTS H1–H3 go after `} // verus!`, and H3 is a near-solution.
+- **SKELETON** (`/* SKELETON · <fn>` above each spec region).
+  - Numbered steps end with a right-aligned entry tag (`R2`, `R2 R3`).
+  - Every `by (nonlinear_arith)` step is given in its exact form with its full `requires` list, e.g. `assert(q < a) by (nonlinear_arith) requires a == b * q + m, m > 0, b > 0;`. The M021 learner had to adapt the guide's `2 * q <= x, d >= 2` form, so state the exercise's form in the SKELETON.
+  - The `Checkpoints.` paragraph quotes Verus's exact kind and the clause it points to. It always includes the naive body: `a > b`, plain `b - a`, `(a + b - 1) / b`, `2 * m < b`, `p >> 64`, `x as u64`.
+- **Guide placeholders: shrink one width, rename, change the function.**
+  - i64/u64 become i32/u32.
+  - u64→u128 widening becomes u32→u64.
+  - The u32 jiffies counter becomes a u16 counter mod `0x1_0000`.
+  - The word split becomes u64→two u16.
+  - Division `a, b` becomes `x, d`, and the functions change too: round-down, strictly-above, gaps.
+  - Write a `// ---- the guide's own objects ----` block, even if it says only "None: the entries work on …".
+  - Part W names what it avoids, e.g. "(no ceiling, no rounding to nearest)".
+  - When the toggled step is an assignment, pre-declare `let mut r: u16 = 0;` so the off-experiment still compiles.
+- **Measured facts: what closes by itself.**
+  - `/` and `%` by a literal K: `x == x / K * K + x % K` and `0 <= x % K < K`.
+  - Exec `x % d < d` and `x / d <= x` for a variable `d`.
+  - `wrapping_sub`'s spec `(x - y) % 2^w`, and `b.wrapping_sub(a) == (tb - ta) % 2^32` straight from the counter `requires`.
+  - The half-range sign lemma `-2^15 < e < 2^15 ==> (e < 0 <==> e % 2^16 >= 2^15)`: the proof body is empty.
+  - `% 2` parity of `q + 1`, and unfolding `abs`.
+  - Checked i128 chains: `(a as i128).checked_mul(b as i128)?.checked_add(c as i128)?` needs no proof.
+- **Measured facts: what needs a step.**
+  - The div-mod equation for a variable divisor: `lemma_fundamental_div_mod(a as int, b as int)`. It states the product as `b * q`. A fact about `q * b` matches only sometimes (`assert(q * b == a)` fails where `b * q == a` holds), so write `b * q`.
+  - Multiplying out `(q + 1) * b` needs `by (nonlinear_arith)`.
+  - Any u128/i128 product needs a `by (nonlinear_arith)` bound first. The bound must be tight (`a * b <= u64::MAX * u64::MAX`), because `u128::MAX` leaves the later `+` overflowing.
+  - `nonlinear_arith` sees only its own `requires`. Each listed fact becomes a goal, which fails as "requires not satisfied" when the fact is not yet known.
+- **Measured facts: unknown or unsupported.**
+  - Unknown values: `>>` with no bit_vector bridge, truncating `p as u64`, and `x as u64` / `d as i32` out of range. The note is "value may be out of range of the target type".
+  - Compile error "not supported": `abs`, `unsigned_abs`, `wrapping_neg`, `checked_neg`, `u64::div_ceil`, `next_multiple_of`.
+  - An i64 `checked_mul(b)?.checked_add(c)` chain is not exact, because a signed None has two causes.
+- **Cheatsheet output notation.**
+  - Explain tree spellings: `old(x)`, `clip(T, …)`, `0 - x` for `-x`, decimal literals (`18446744073709551616` is 2^64), and `tmp%%` for chained comparisons.
+  - `✗ overflow` is shorthand for Verus's "possible arithmetic underflow/overflow". When the tree shows `0 <= d - m`, call it an underflow in the prose.
+- **Avoid (from the learner).** When a postcondition fails, the ✔/✘ tree can mark every `ensures` clause ✘, including ones that hold (round-half-up in M021). Every "How to read" row and every checkpoint must say to fix the clause under `failed this postcondition`, not every ✘. Do not write a bare "look at the ✘ part only".
+- **Catalog drift to fix before the batches.**
+  - E082 is now i64 with an i128 checked chain (the catalog says u64, 1-3 min).
+  - E083 is now `mul_add_wide(a, b, c, d)` with `a * b + c + d`, the H008 milestone-1 shape (the catalog says `mul_wide(a, b)`).
+  - M021 needs no `lemma_mod_pos_bound`.
+  - References use current IDs (E001, E030, E040, E043, E044, E046, E047, E048, M019).
+
+Files read:
+- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E081_magnitude_of_any_i64/
+- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E082_checked_multiply_add/
+- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E083_widening_multiply_hi_lo/
+- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E084_wraparound_timer_comparison/
+- /home/leobwang/code/learn/fv-mini-ex/verus/medium/02_machine_arithmetic_and_overflow/M021_rounding_division_modes/
+- /home/leobwang/code/learn/fv-mini-ex/plan/catalog/verus/02_machine_arithmetic_and_overflow.md
+- /home/leobwang/code/learn/fv-mini-ex/plan/BUILD_SPEC.md (§8, §13)
+
 
 **Scope:** Verus 02 teaches how fixed-width machine arithmetic relates to unbounded int specs. It covers overflow obligations and bounds, the std checked/wrapping/saturating specs, signed asymmetry, truncating vs Euclidean division, u128 widening and multi-word carries, bridging bits and arithmetic with `by (bit_vector)` and vstd::bits, fixed-point saturation, and the classic division-free modular algorithms (multiply-shift, Barrett, Montgomery, Newton–Hensel). Boundary: bit encodings, popcount and CRC belong to 10_bits_bytes_encodings. Gate-level adders and multipliers belong to 11_hardware_arithmetic. Fixed-limb field arithmetic (2^255−19) and constant-time code belong to 15. Sorting and searching belong to 03. Everything here concerns one word or a little-endian limb vector, with a value spec over int.
 
