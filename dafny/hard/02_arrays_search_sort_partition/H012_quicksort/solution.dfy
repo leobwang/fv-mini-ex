@@ -1,16 +1,55 @@
 // H012 | Quicksort | 60-120 min | recursion on array ranges, partition, frames, milestones
 // GOAL
 //   Sort the array in place with quicksort (Lomuto partition, recursion on index ranges).
+//   Lomuto partition: pivot = the last cell; one left-to-right scan swaps each cell <= pivot into
+//   a growing left region; finally swap the pivot to the region's end.
 //   The milestones give one decomposition with contracts; change or delete them freely.
 //
-// REFERENCE
-//   a[lo..hi]                                   // slice of the array: a seq (reads a)
-//   multiset(a[lo..hi]) == multiset(old(a[lo..hi]))     // range is permuted
-//   forall k :: 0 <= k < lo || hi <= k < a.Length ==> a[k] == old(a[k])   // frame
-//   assert a[lo..hi] == a[lo..p] + [a[p]] + a[p + 1..hi];               // split a range
-//   x in multiset(s) <==> x in s               // the verifier knows this
-//   // After sorting the left part recursively, you still need "all <= pivot": it follows from
-//   // the multiset equality, but only through a lemma (PermBound).
+// GUIDE
+//   Entries R1–R10: one per construct, each an experiment (toggle its step, see the error it fixes).
+//     cheatsheet.md   read
+//     guide.dfy       run the experiments; Dafny re-verifies as you type
+//   The method below has a SKELETON: the order in which those entries are used, by milestone.
+
+/* SKELETON · QuickSort
+  The milestones below (Swap, Partition, PermBound, Combine, QS) are one decomposition; fill them
+  in this order. Every range method promises two things: the range is permuted (multiset) and
+  the cells outside it are unchanged (frame).                                                  R2
+  1. Swap: one simultaneous assignment. For two cells the verifier proves the range multiset
+     by itself; a longer shuffle needs the slice spelled out (R1's second step).               R1
+  2. Partition: pivot := a[hi - 1], a boundary i := lo, one loop for j := lo to hi - 1.        W1
+     Invariants, by role (the exact formulas are H3):
+       the boundary i stays between lo and j;
+       the scanned cells left of i are <= pivot, those from i to j are > pivot;
+       the pivot cell a[hi - 1] still holds pivot;
+       the two promises, multiset and frame, carried through the loop.                        R3
+     Body: when a[j] <= pivot, Swap(a, i, j, lo, hi) and move i on; Swap's contract is all
+     the loop knows about a afterwards. After the loop: Swap(a, i, hi - 1, lo, hi); p := i.   R2
+  3. PermBound: a forall statement over x in t whose body gets x in s from R4's step.         R4
+  4. Combine: a forall statement over the pairs i < j of L + [pivot] + R, split by where i and
+     j fall relative to |L|; name the membership (… in L, … in R) where a bound is needed.    R5
+  5. QS, with decreases hi - lo. Return when hi - lo <= 1. Otherwise:                          R6, W2
+     a. p := Partition(a, lo, hi); snapshot pivot := a[p], L0 := a[lo..p], R0 := a[p + 1..hi];
+        record their bounds (every x in L0 is <= pivot, every x in R0 is > pivot) and
+        a[lo..hi] == L0 + [pivot] + R0.                                                        R7, R9
+     b. QS(a, lo, p); snapshot L1 := a[lo..p]; PermBound(L0, L1, pivot). The right part was
+        not touched: a[p + 1..hi] == R0.                                                       R7, R8
+     c. QS(a, p + 1, hi); snapshot R1 := a[p + 1..hi]; PermBound(R0, R1, pivot).              R7, W3
+     d. With S := L1 + [pivot] + R1: a[k] == S[k - lo] for the cells of each part, then
+        a[lo..hi] == S as a slice equality; then Combine(L1, pivot, R1).                      R9
+  6. QuickSort: QS(a, 0, a.Length), then equate a[0..a.Length] with a[..], now and in old.   R10
+  Checkpoints. Without either R10 step: "a postcondition could not be proved on this return
+  path", on QuickSort's multiset ensures. In QS without a[p + 1..hi] == R0 (R8): "a precondition
+  for this call could not be proved" at PermBound(R0, R1, pivot) (its multiset requires).
+  Without PermBound(L0, L1, pivot): the same error at Combine (its requires on L). Without
+  a[lo..hi] == S: the postcondition error on Sorted(a[lo..hi]). Without a[lo..hi] == L0 + [pivot] +
+  R0, or without the pointwise fact for the left part: "Verification out of resource (QS)".
+  Without decreases: "cannot prove termination" at QS(a, p + 1, hi). In Partition without the
+  multiset invariant: the postcondition error on the multiset ensures; without the pivot-cell
+  invariant: the postcondition error on both region ensures. In PermBound without R4's step, and
+  in Combine without the membership asserts: "possible violation of postcondition of forall
+  statement".
+*/
 
 // BEGIN SPEC
 predicate Sorted(s: seq<int>) { forall i, j :: 0 <= i < j < |s| ==> s[i] <= s[j] }
@@ -34,9 +73,7 @@ method Swap(a: array<int>, i: int, j: int, ghost lo: int, ghost hi: int)
   ensures forall k :: 0 <= k < a.Length && k != i && k != j ==> a[k] == old(a[k])
   ensures multiset(a[lo..hi]) == multiset(old(a[lo..hi]))
 {
-  ghost var s := a[lo..hi];
   a[i], a[j] := a[j], a[i];
-  assert a[lo..hi] == s[i - lo := s[j - lo]][j - lo := s[i - lo]];
 }
 
 // MILESTONE (optional: change or delete)
@@ -91,10 +128,9 @@ lemma Combine(L: seq<int>, pivot: int, R: seq<int>)
   forall i, j | 0 <= i < j < |s| ensures s[i] <= s[j] {
     if j < |L| {
     } else if i > |L| {
-      assert s[i] == R[i - |L| - 1] && s[j] == R[j - |L| - 1];
     } else {
       if i < |L| { assert s[i] in L; }
-      if j > |L| { assert s[j] == R[j - |L| - 1]; assert s[j] in R; }
+      if j > |L| { assert s[j] in R; }
     }
   }
 }
@@ -134,15 +170,20 @@ method QS(a: array<int>, lo: int, hi: int)
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. QS(a, lo, hi) sorts the range [lo, hi) and leaves everything else alone. Partition puts the
-    pivot at p with smaller-or-equal elements left and larger ones right.
-H2. Contracts are the whole game: every method must promise the range is a permutation AND
-    the outside is unchanged. After the recursive calls, use PermBound (with the slices saved in
-    ghost variables before each call) to show the left part is still <= pivot and the right part
-    still > pivot; then glue the pieces with Combine (cases on where i and j fall).
+H1. QS(a, lo, hi) sorts the range [lo, hi) and leaves everything else alone (R2). Partition puts
+    the pivot at p with smaller-or-equal elements left and larger ones right; its loop is shaped
+    like W1's.
+H2. Contracts are the whole game: every method promises the range is a permutation AND the
+    outside is unchanged (R2), and loops carry both as invariants (R3). In QS, save the slices in
+    ghost variables before each recursive call (R7); afterwards PermBound (R4 inside a forall
+    statement) shows the left part is still <= pivot and the right part still > pivot, the
+    untouched part equals its snapshot (R8), and Combine (R5: cases on where i and j fall) glues
+    the pieces once a[lo..hi] is rebuilt as L1 + [pivot] + R1 (R9). QuickSort itself needs R10.
 H3. Partition loop (j from lo to hi - 1, pivot = a[hi - 1]):
       invariant lo <= i <= j
       invariant forall k :: lo <= k < i ==> a[k] <= pivot
       invariant forall k :: i <= k < j ==> a[k] > pivot
-      invariant a[hi - 1] == pivot   (+ multiset and frame)
+      invariant a[hi - 1] == pivot   (+ multiset and frame, as in R3)
+    End of QS: assert forall k :: lo <= k < p ==> a[k] == S[k - lo]; (the same for p < k < hi),
+    then assert a[lo..hi] == S;
 */

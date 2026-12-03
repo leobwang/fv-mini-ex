@@ -1,17 +1,38 @@
 // H017 | Binary heap insert | 45-90 min | sift-up, "heap except at k" invariant, milestones
 // GOAL
-//   a[0..n) is a max-heap stored in an array (parent of i is (i - 1) / 2). Insert x at
-//   position n and sift it up so that a[0..n] is a max-heap holding the old elements plus x.
+//   a[..n] is a max-heap stored in an array (parent of i is (i - 1) / 2). Insert x at
+//   position n and sift it up so that a[..n + 1] is a max-heap holding the old elements plus x.
+//   A quantifier over s[i] and its parent s[(i - 1) / 2] needs {:trigger s[i]}, as in IsHeap.
 //
-// REFERENCE
-//   (i - 1) / 2                                 // parent index, for i > 0
-//   a[k], a[p] := a[p], a[k];                   // swap with the parent
-//   multiset(a[..n + 1])                        // the heap's elements
-//   assert a[..n + 1] == a[..n] + [x];          // after writing a[n] := x
-//   // Sifting up keeps "every parent >= child", except possibly between k and its parent;
-//   // the swap can also break the edge from k's parent to k's children: track that too.
-// NOTE: s[i] and s[(i - 1) / 2] form a matching loop; give such quantifiers {:trigger s[i]}
-//   (also forall statements: forall i {:trigger s[i]} | 0 < i < |s| ensures ... { }).
+// GUIDE
+//   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
+//     cheatsheet.md   read
+//     guide.dfy       run the experiments; Dafny re-verifies as you type
+//   The method below has a SKELETON: the order in which those entries are used.
+
+/* SKELETON · HeapInsert
+  1. Write x at position n. The slice a[..n + 1] is now old(a[..n]) + [x]; asserting that is
+     cheap and helps keep the proof below within resources.
+  2. A hole index k, starting at n, and one loop: while k > 0 and the parent (k - 1) / 2 holds
+     a smaller value than k, swap k with its parent and move k up to it.                 R1, W1
+  3. Four invariants:
+       k stays in range:                   0 <= k <= n
+       heap order except at k:             HeapExcept(a[..n + 1], k), the milestone      W1
+       the elements are the old ones + x:  multiset(a[..n + 1]) == …                     R2
+         (the second postcondition, kept by every pass)
+       the part after n is untouched:      a[n + 1..] == old(a[n + 1..])                 R3
+  4. In the body: p := (k - 1) / 2; a ghost snapshot s of a[..n + 1]; the swap; an assert that
+     a[..n + 1] is s with its two updates (the form in SwapStep's ensures); then SwapStep(s, k),
+     which moves the hole up to p; finally k := p.                               R4, R1, W2
+  5. After the loop the negated guard says k == 0 or the edge into k is ordered: with
+     HeapExcept, that is what HeapExceptDone needs. Call HeapExceptDone(a[..n + 1], k).     W1
+  Milestones. HeapExcept is given. Dafny proves SwapStep and HeapExceptDone from it with an
+  empty body { }; the lemmas matter because the method calls them on sequences.
+  Checkpoints. Without any one of the HeapExcept, multiset or tail invariant, the step-4 assert,
+  the SwapStep call or the HeapExceptDone call: one error, "Verification out of resource
+  (HeapInsert)", not a named failure (see Traps). Without the step-1 assert alone, or the range
+  invariant alone: it still verifies; without both: out of resource.
+*/
 
 // BEGIN SPEC
 ghost predicate IsHeap(s: seq<int>)
@@ -57,12 +78,12 @@ lemma SwapStep(s: seq<int>, k: int)
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Write x at position n first; the only possible violation is between n and its parent.
-    Swap upwards while the parent is smaller.
-H2. Loop invariant HeapExcept(a[..n + 1], k): every edge except (parent(k), k) is ordered, and
-    parent(k) dominates k's children (so after a swap, k's old parent, now at k, still dominates
-    them). Also carry the multiset and the untouched tail a[n + 1..].
+    Swap upwards while the parent is smaller (R1). W1 is the same loop on a sorted array.
+H2. Loop invariant HeapExcept(a[..n + 1], k), the heap version of W1's SortedExcept. Also carry
+    the multiset (R2) and the untouched tail a[n + 1..] (R3). In the body, call SwapStep on a
+    ghost snapshot of the slice taken before the swap (R4, W2); after the loop, HeapExceptDone.
 H3. (step: ghost var s := a[..n + 1]; swap; assert a[..n + 1] == s[k := s[p]][p := s[k]];
-     then a lemma like SwapStep about the seq s keeps the method's proof small)
+     SwapStep(s, k);)
     invariant 0 <= k <= n
     invariant HeapExcept(a[..n + 1], k)
     invariant multiset(a[..n + 1]) == multiset(old(a[..n])) + multiset{x}
