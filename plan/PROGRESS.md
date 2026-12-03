@@ -50,9 +50,17 @@ Lines that are not a pass: none.
 - Step 4 cross-references (a problem citing a later medium/hard ID after the renumber): one,
   Dafny M012 (was M32) H1 "same shape as M06 / E07" → M054. Fix in its conversion batch.
 
-- Step 5 (conversion to the §13 format): calibration batch committed (dafny E001, M012; verus E077,
-  H064). The remaining 194 run as one workflow (writer → worktree audit → fix), committed in
-  batches after my own §12 rerun.
+- Step 5 (conversion to the §13 format): done. All 198 converted (writer → worktree audit → fix),
+  every one rerun by the coordinator (TODO / --stubs PASS / --solutions PASS / guide_sync OK) and
+  committed by topic. Quality-bar and tier-honesty findings: `plan/phase1-findings.md`.
+- End-of-phase question asked 2026-12-03; the user approved (a) the two real spec bugs (Dafny M034,
+  Verus M086), (b) the catalog's planned hardening (ghost spec functions in Dafny M016, M020, M021,
+  M054, M056, H019; BANNED in Dafny M023, M026, M059, Verus E077 and topic-01 `rlimit`; reshapes of
+  Verus M001, M003, M006 and Dafny M058) and (c) the stale-ID refresh in Verus E007/E018. Applying
+  (spec-fix workflow: fixer → worktree review → refix; per-ID refreeze).
+- Step 6 ANNOTATION_EFFECTS rows: drafting from ~1,170 writer suggestions, each row verified by an
+  independent probe.
+- Step 7 (T3, DESIGN §3): done. Step 8: notes below.
 
 ### Phase 2: easy tours
 
@@ -66,7 +74,13 @@ Lines that are not a pass: none.
 
 - 16 security: building (pilot E148–E150 + M250 with a learner run, conventions, then the rest).
 
-### Phase 3, 5, 6
+### Phase 3: new topics in Dafny and Verus
+
+- Verus 01: new entries done (E078, E079, M008, M011–M013, H001–H007; E080 dropped as a duplicate
+  of E070). Conventions in the catalog topic file.
+- Dafny 01, Dafny 02, Verus 02: building.
+
+### Phase 5, 6
 
 Not started.
 
@@ -100,8 +114,32 @@ End of Phase 1 (spec, BANNED or tier changes to existing problems; BUILD_SPEC §
 
 ## Learner and review results
 
-(none yet)
+| Problem | Learner | Verifier runs | Notes |
+|---|---|---|---|
+| lean M250 (16 pilot) | solved | 1 | the final Cheatsheet table spelled out the proof; conventions now keep it at shape level |
+| verus M008 (01 pilot) | solved, no hints | 7 | unclear which nonlinear_arith form to state; SKELETON fixed |
+| verus H001–H007 | solved | 6, 8, 8, 14, 4, 4, 8 | H005 review found 2 spec findings, fixed in its fix pass |
 
 ## Notes for the user's branch
 
-(written in Phase 1 step 8)
+`leobwang-1026` holds your own solutions in these stub files (compared with the merge base
+`52aa669`; nothing on that branch was touched). Phase 1 renamed the Dafny/Verus ones; on `main`
+they are now:
+
+| On `leobwang-1026` | On `main` (v3) |
+|---|---|
+| `dafny/easy/E01_abs.dfy` | `dafny/easy/E001_abs/problem.dfy` |
+| `dafny/easy/E02_max_of_two.dfy` | `dafny/easy/E002_max_of_two/problem.dfy` |
+| `dafny/easy/E03_min_function.dfy` | `dafny/easy/E003_min_function/problem.dfy` |
+| `dafny/easy/E04_leap_year.dfy` | `dafny/easy/E004_leap_year/problem.dfy` |
+| `dafny/easy/E05_sum_of_a_range.dfy` | `dafny/easy/E005_sum_of_a_range/problem.dfy` |
+| `dafny/easy/E06_sum_to_n.dfy` | `dafny/easy/E006_sum_to_n/problem.dfy` |
+| `dafny/easy/E07_factorial_for_loop.dfy` | `dafny/easy/E007_factorial_for_loop/problem.dfy` |
+| `dafny/easy/E08_all_positive.dfy` | `dafny/easy/E008_all_positive/problem.dfy` |
+| `verus/easy/E01_abs.rs` | `verus/easy/E001_abs/problem.rs` |
+| `verus/easy/E02_max_of_two.rs` | `verus/easy/E002_max_of_two/problem.rs` |
+
+Their headers on `main` also changed (the REFERENCE card became a GUIDE block, with a SKELETON
+and new HINTS), so copy only your method bodies into the new `problem.*` files; the spec regions
+are byte-identical. Lean paths are unchanged: E034, E035, M001, M051 and M126 keep their folders
+(M126's `solution.lean` on `main` gained the GUIDE header; `problem.lean` is unchanged).
