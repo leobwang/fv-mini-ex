@@ -6,11 +6,11 @@
 #   .../M013_foo/problem.lean     ./check -v lean M013          (same for problem.dfy, problem.rs)
 #   .../M013_foo/solution.lean    ./check -v --solutions lean M013
 #   .../M013_foo/guide.lean       tools/guide_sync.py lean M013  (Lean: guide.lean or cheatsheet.md)
-#   .../M13_foo/guide.dfy         verify the guide as it stands, so the learner's toggles show
-#   .../M13_foo/cheatsheet.md     tools/guide_sync.py dafny M13  (Dafny/Verus: every experiment)
-# Single files (Dafny/Verus problems not yet in folders):
-#   dafny/easy/E07_foo.dfy                    ./check -v dafny E07
-#   dafny/solutions/easy/E07_foo.dfy          ./check -v --solutions dafny E07
+#   .../M020_foo/guide.dfy        verify the guide as it stands, so the learner's toggles show
+#   .../M020_foo/cheatsheet.md    tools/guide_sync.py dafny M020 (Dafny/Verus: every experiment)
+# Single files (Verus problems not yet in folders):
+#   verus/easy/E07_foo.rs                     ./check -v verus E07
+#   verus/solutions/easy/E07_foo.rs           ./check -v --solutions verus E07
 set -eu
 
 f=${1:?usage: tools/check-file <path from the repo root>}

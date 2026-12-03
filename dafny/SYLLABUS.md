@@ -120,7 +120,7 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | E086 | Fresh cells in a loop | fresh in a loop invariant, new inside a loop, object distinctness |  | - |
-| E087 | The reads clause is the frame | reads clause on a function, frame axiom, opaque function (known from M17) |  | - |
+| E087 | The reads clause is the frame | reads clause on a function, frame axiom, opaque function (known from M009) |  | - |
 | E088 | Frames that name a field | field-granular frame expression o`f in modifies |  | - |
 
 #### 05_number_theory_and_arithmetic
@@ -906,7 +906,7 @@ BUILD_SPEC §12 passes.
 | H130 | Race-free phases are order-independent (GPUVerify reduction) | datatypes with function-typed fields, ghost predicates quantifying over seq<int>, let-such-that (:\|) reasoning, induction on order prefixes with a closed-form invariant, frame reasoning |  | - |
 | H131 | Blelloch work-efficient exclusive scan | recursion indexed by tree level, a reindexing sum lemma Sum(a[..2i]) == Sum(Contract(a)[..i]), induction on k, even/odd position case split |  | - |
 | H132 | atomicAdd histogram equals the sequential histogram in any order | set-comprehension cardinality, distinctness of order, union of a disjoint singleton, set equality from a permutation, relating a recursive count to a cardinality |  | - |
-| H133 | Shared-memory tiled GEMM kernel equals naive GEMM | Access sets over two shared arrays, a race witness, reading other threads' shared writes after a barrier, masked loads, tile-sum induction (M14's lemma lifted to shared tiles), constant-tile index algebra |  | - |
+| H133 | Shared-memory tiled GEMM kernel equals naive GEMM | Access sets over two shared arrays, a race witness, reading other threads' shared writes after a barrier, masked loads, tile-sum induction (M001's lemma lifted to shared tiles), constant-tile index algebra |  | - |
 | H134 | mbarrier parity waits in a 4-stage async-copy pipeline | learner-designed inductive invariant over per-stage phase counters, parity-versus-count reasoning, counting tiles per residue class (constant divisors), state-machine datatype with seq updates |  | - |
 | H135 | Decoupled look-back single-pass scan | interleaved per-block program counters, a learner-designed system invariant (per-status consistency + per-block look-back accumulator), datatype match in predicates, suffix-sum algebra, monotone status upgrades |  | - |
 
@@ -957,54 +957,54 @@ BUILD_SPEC §12 passes.
 | H161 | Sweep-line broad phase over endpoint events is sound and complete | position reasoning in a sorted event permutation, active-set invariant of a sweep fold, interval-interleaving characterization of overlap, tuple normalization |  | - |
 
 
-<!-- The coverage table below predates v3 and uses the old two-digit IDs (see plan/migrate-dafny.json). -->
+<!-- The coverage table below predates v3: it covers only the 100 problems that existed before it, and its ID ranges (written for the old IDs) were renumbered endpoint by endpoint, so a range may include problems it did not mean. -->
 ## Coverage of DESIGN.md §8 (Dafny)
 
 | Syllabus item | Problems |
 |---|---|
-| `method`/`requires`/`ensures` | E01, E02 |
-| `if`/`else` | E01, E02 |
-| `function` vs `method` | E03 |
-| `predicate` | E04 |
-| recursive function + `decreases` | E05, E45 (loop), M19 |
-| `while` + `invariant` + `decreases` | E06, E22, E39, E45 |
-| `for i := 0 to n` (and `downto`) | E07, E44 |
-| arrays: `a.Length`, `a[..]`, `forall`, `exists` | E08, E09, E40 |
-| `reads a` | E10 |
-| `modifies a` + `old(a[..])` | E11, E37, M03 |
-| `seq` ops | E12, E23, E35 |
-| `set` ops and comprehension | E13, E41, M39 |
-| `multiset` | E14, M10, M38, H01 |
-| `map` | E15, E41, M40 |
-| `assert` | E16, E40 |
-| lemma by induction | E17, E30, M14, M21 |
-| `calc` | E18, M43 |
-| `datatype` + `match` + `.Ctor?` + destructors | E19, E28, E29 |
-| `nat` and subset types with `witness` | E20, E21 |
-| tuples, multiple returns | E22, M35, H05 |
-| generics `<T>` | E23, E28, M21 |
-| `forall` statement / `assert forall … by` | E24, M16 |
-| `ghost var` | E25, H06, H09 |
-| `:|` | E26, E42 |
-| `string` as `seq<char>` | E27, M12 |
-| shared R04–R13, R15–R18 | M01–M13 |
-| classes: fields, `constructor`, `this`, `modifies this`, `fresh` | M24 |
-| `Valid()` + `ghost var Repr` (dynamic frames) | M25, H04 |
-| `ghost var Contents: seq<T>` abstraction | M25, H04 |
-| `opaque function` + `reveal` | M17 |
-| `{:trigger}` | M18, H06, H10 |
-| lexicographic `decreases` (Ackermann) | M19 |
-| mutual recursion | M20 |
-| `assert … by { }` | M15, M09 |
-| `forall` statement calling a lemma for all elements | M16, M09 |
-| generic `List<T>`/`Tree<T>` with lemmas | M21, M22, M23 |
-| `trait` + `extends` | M26 |
-| `twostate` / `old` in lemmas | M27 |
-| failure-compatible `Result` and `:-` | M28 |
-| `newtype` with a range | M29 |
-| bit-vectors `bv8` | M30 |
-| `module`/`import` | M31 |
-| `function … by method` | M32 |
-| hard: insertion sort (R14), merge sort (R20), Dutch flag (R19) | H01, H02, H03 |
-| hard: circular buffer, BST, heap insert, compiler, Kadane | H04–H08 |
-| hard (replacements): quicksort, LCS DP | H09, H10 (instead of union-find and KMP) |
+| `method`/`requires`/`ensures` | E001, E002 |
+| `if`/`else` | E001, E002 |
+| `function` vs `method` | E003 |
+| `predicate` | E004 |
+| recursive function + `decreases` | E005, E045 (loop), M005 |
+| `while` + `invariant` + `decreases` | E006, E022, E039, E045 |
+| `for i := 0 to n` (and `downto`) | E007, E044 |
+| arrays: `a.Length`, `a[..]`, `forall`, `exists` | E008, E009, E040 |
+| `reads a` | E010 |
+| `modifies a` + `old(a[..])` | E011, E037, M019 |
+| `seq` ops | E012, E023, E035 |
+| `set` ops and comprehension | E013, E041, M018 |
+| `multiset` | E014, M028, M029, H009 |
+| `map` | E015, E041, M082 |
+| `assert` | E016, E040 |
+| lemma by induction | E017, E030, M001, M031 |
+| `calc` | E018, M057 |
+| `datatype` + `match` + `.Ctor?` + destructors | E019, E028, E029 |
+| `nat` and subset types with `witness` | E020, E021 |
+| tuples, multiple returns | E022, M083, H019 |
+| generics `<T>` | E023, E028, M031 |
+| `forall` statement / `assert forall … by` | E024, M003 |
+| `ghost var` | E025, H017, H012 |
+| `:|` | E026, E042 |
+| `string` as `seq<char>` | E027, M079 |
+| shared R04–R13, R15–R18 | M014–M020 |
+| classes: fields, `constructor`, `this`, `modifies this`, `fresh` | M042 |
+| `Valid()` + `ghost var Repr` (dynamic frames) | M044, H025 |
+| `ghost var Contents: seq<T>` abstraction | M044, H025 |
+| `opaque function` + `reveal` | M009 |
+| `{:trigger}` | M010, H017, H042 |
+| lexicographic `decreases` (Ackermann) | M005 |
+| mutual recursion | M004 |
+| `assert … by { }` | M002, M061 |
+| `forall` statement calling a lemma for all elements | M003, M061 |
+| generic `List<T>`/`Tree<T>` with lemmas | M031, M032, M034 |
+| `trait` + `extends` | M052 |
+| `twostate` / `old` in lemmas | M043 |
+| failure-compatible `Result` and `:-` | M013 |
+| `newtype` with a range | M058 |
+| bit-vectors `bv8` | M059 |
+| `module`/`import` | M104 |
+| `function … by method` | M012 |
+| hard: insertion sort (R14), merge sort (R20), Dutch flag (R19) | H009, H010, H008 |
+| hard: circular buffer, BST, heap insert, compiler, Kadane | H025–H039 |
+| hard (replacements): quicksort, LCS DP | H012, H042 (instead of union-find and KMP) |

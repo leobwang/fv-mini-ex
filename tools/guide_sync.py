@@ -41,7 +41,7 @@ forall postcondition, index, out of resource.
 
     tools/guide_sync.py                     # every folder, every language
     tools/guide_sync.py lean M126 E003      # only these IDs (a language first is optional)
-    tools/guide_sync.py -v dafny M13        # also print every experiment and its result
+    tools/guide_sync.py -v dafny M020       # also print every experiment and its result
     tools/guide_sync.py -j 8                # parallel folders (default 4)
     tools/guide_sync.py --verify FILE       # verify one guide file as it stands (editor task)
     tools/guide_sync.py --folder PATH ...   # check folders anywhere (a scratch copy, a worktree)

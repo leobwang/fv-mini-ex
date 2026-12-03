@@ -15,7 +15,7 @@ every one machine-checked:
 | medium | 5–20 min | a loop invariant, an induction with a helper lemma, a data-structure invariant |
 | hard | 30 min–2 h | a classic verified algorithm or a real theorem, with optional milestones |
 
-Dafny and Verus IDs have two digits (`E07`); Lean IDs have three (`E007`).
+Lean and Dafny IDs have three digits (`E007`); Verus IDs still have two (`E07`) until its v3 migration.
 
 **Lean topics.** Medium and hard Lean problems are grouped in topic folders
 (`lean/medium/06_probability_and_statistics/`, …):
@@ -59,27 +59,27 @@ modules the exercises use (physlib has no prebuilt cache; about 10–20 minutes,
 
 ## Workflow
 
-1. Open a problem, e.g. `dafny/easy/E07_….dfy` or `lean/medium/08_quantum_computing/M126_hadamard_gate/problem.lean`.
+1. Open a problem, e.g. `dafny/easy/E007_…/problem.dfy` or `lean/medium/08_quantum_computing/M126_hadamard_gate/problem.lean`.
    Lean: each problem is a folder. `problem.lean` states the **GOAL** and puts a **SKELETON** before
    each theorem (the proof's steps, naming guide entries R1, R2, …); `cheatsheet.md` explains each
    entry with the proof state before and after, and `guide.lean` has the same entries as small
    examples to step through in the infoview. Dafny and Verus have no infoview, so their guides are
    **experiments**: toggle a line marked `// ◀ Rk` and watch the error it fixes, or uncomment a
-   `// ? assert …` probe to ask the verifier what it knows. Dafny M13 and Verus M15 are already in this
-   folder format (`problem`, `solution`, `guide`, `cheatsheet.md`); the other Dafny and Verus problems
-   are single files whose top comment is the card, **GOAL** and a **REFERENCE** with only the syntax
+   `// ? assert …` probe to ask the verifier what it knows. Every Dafny problem is a folder
+   (`problem`, `solution`, and, once converted, `guide` and `cheatsheet.md`; Dafny M020 and Verus M15
+   are complete examples); the Verus problems other than M15 are still single files whose top comment is the card, **GOAL** and a **REFERENCE** with only the syntax
    and library names that problem needs.
 2. Fill the holes (`sorry` in Lean; `{ }` bodies or `0 // TODO` placeholders in Dafny/Verus). Add any
    helper lemmas you like.
-3. Run `./check dafny E07`. Stuck? Hints are at the bottom of the file under `HINTS`, in three
+3. Run `./check dafny E007`. Stuck? Hints are at the bottom of the file under `HINTS`, in three
    levels: a nudge, the strategy, the key line.
-4. Compare with `dafny/solutions/easy/E07_….dfy`, or `solution.<ext>` in the problem's folder.
+4. Compare with `solution.<ext>` in the problem's folder (Verus single files: `verus/solutions/…`).
 
 ```sh
 ./check lean E05 E06       # check specific problems
 ./check verus              # a whole track, with a pass/todo/fail summary
 ./check                    # everything
-./check -v dafny M12       # show the full verifier output
+./check -v dafny M020      # show the full verifier output
 ```
 
 Status: **PASS** (verified, nothing forbidden, spec untouched), **TODO** (holes or verification

@@ -38,9 +38,9 @@ tools/setup.sh             pinned toolchains -> .toolchain/ (Linux x86-64, macOS
 VERSIONS.md                pins
 <lang>/<tier>/[<topic>/]<ID>_<name>/   a problem folder: problem.<ext>, solution.<ext>,
                            guide.<ext>, cheatsheet.md. Every Lean problem (§12); the Dafny/Verus
-                           pilots M13, M15 (§13)
-<lang>/easy|medium|hard/   Dafny/Verus problems not yet in folders: E07_snake_name.<ext>
-<lang>/solutions/<tier>/   their reference solutions, same file names
+                           pilots Dafny M020, Verus M15 (§13)
+verus/easy|medium|hard/    Verus problems not yet in folders: E07_snake_name.rs (until its Phase 1 move)
+verus/solutions/<tier>/    their reference solutions, same file names
 lean/TACTIC_STATES.md      generic tactics as before/after proof states, shared by every Lean guide
 dafny|verus/ANNOTATION_EFFECTS.md   what each annotation changes, shared by every Dafny/Verus guide
 tools/guide_sync.py        checks every guide folder in every language (§12, §13)
@@ -459,7 +459,7 @@ frozen inside the spec (`:= by crush` in E077) has no hole and needs no skeleton
 ## 13. Dafny and Verus problem folders and guides
 
 The same goal as §12: a learner who knows only the language's basics can finish the problem from its
-folder alone. The pilots are `dafny/medium/M13_prefix_sums/` and `verus/medium/M15_prefix_sums/`.
+folder alone. The pilots are `dafny/medium/02_arrays_search_sort_partition/M020_prefix_sums/` and `verus/medium/M15_prefix_sums/`.
 **Copy their format.** The other Dafny and Verus problems are still single files until they are
 converted.
 
@@ -547,12 +547,12 @@ inside a cell as `\|`.
 ### Checks
 
 ```
-./check dafny M13                      # the stub verifies with holes (TODO)
-./check --stubs dafny M13              # header, frozen spec, HINTS, stub does not already pass
-./check --solutions dafny M13          # the solution passes at the strict limit
-python3 tools/guide_sync.py dafny M13  # shape, guide verifies, every experiment matches its row,
+./check dafny M020                     # the stub verifies with holes (TODO)
+./check --stubs dafny M020             # header, frozen spec, HINTS, stub does not already pass
+./check --solutions dafny M020         # the solution passes at the strict limit
+python3 tools/guide_sync.py dafny M020 # shape, guide verifies, every experiment matches its row,
                                        # no banned names or forbidden constructs, no spoilers
-python3 tools/guide_sync.py -v dafny M13   # also print every experiment's result
+python3 tools/guide_sync.py -v dafny M020  # also print every experiment's result
 ```
 
 In the editor, Cmd+Shift+B on `guide.rs` (and the Watch Verus task on save) verifies the guide as it

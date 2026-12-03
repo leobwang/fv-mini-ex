@@ -24,7 +24,7 @@ role because Phase 1 moves them:
 
 | Pilot | Path before Phase 1 | Path after Phase 1 |
 |---|---|---|
-| Dafny pilot (prefix sums) | `dafny/medium/M13_prefix_sums/` | look up old ID `M13` in `plan/migrate-dafny.json` |
+| Dafny pilot (prefix sums) | `dafny/medium/M13_prefix_sums/` | `dafny/medium/02_arrays_search_sort_partition/M020_prefix_sums/` (old ID `M13` in `plan/migrate-dafny.json`) |
 | Verus pilot (prefix sums) | `verus/medium/M15_prefix_sums/` | look up old ID `M15` in `plan/migrate-verus.json` |
 | Lean format example | `lean/medium/08_quantum_computing/M126_hadamard_gate/` | unchanged (no existing Lean ID ever changes) |
 
