@@ -600,3 +600,21 @@ Cross-topic edits from the per-language integration pass, already applied above.
 |---|---|---|---|
 | 2026-12-02 | all | catalog generated | catalog run (draft → review → integration) |
 | 2026-12-02 | topics 22–23 | added | robotics and simulation catalog run (draft → review → integration), then an adversarial audit |
+| 2026-12-02 | E046 | reshaped: adds a signed hole (i64 × i64 into i128) | u64 → u128 alone repeats E016 with wider types; i128 adds the two-sided bound |
+| 2026-12-02 | E050 | reshaped: ensures x == 256 * r.0 + r.1 | same meaning for u8 parts, and the frozen statement needs no / or % |
+| 2026-12-02 | E051 | reshaped: second hole is proof fn shift_ten (x >> 10 == x / 1024) | the exec kib verified with x / 1024 alone, without the shift lemma |
+| 2026-12-02 | E053 | reshaped: exact multiplicity clause replaces count(a) >= 2 | the catalog's clauses accepted a wrong bag (three copies of b) |
+| 2026-12-02 | E055 | reshaped: requires written on s, not old(s) | follows the &mut convention of topic 03 |
+| 2026-12-02 | E056 | reshaped: BANNED: while, for, loop | a loop also solved it; the ban forces the bulk Vec operation |
+| 2026-12-02 | E059 | reshaped: lemma_int_range not needed | measured: the range-set facts are known by default at the pin |
+| 2026-12-02 | E063 | reshaped: #[derive(Structural)] written by the learner outside the spec | otherwise the taught attribute sits in the frozen spec |
+| 2026-12-02 | E064 | reshaped: shift_lo replaced by extend | shift_lo never needed use_type_invariant |
+| 2026-12-02 | E065 | reshaped: private trait and struct, plain spec fns | a pub trait needs open/closed spec fns and a pub struct (Traps) |
+| 2026-12-02 | E066 | reshaped: BANNED: len, get | otherwise E013's index loop solves it; the ban forces the iterator |
+| 2026-12-02 | E067 | reshaped: frozen lemma all_elim added | with only the catalog's lemmas, the body true verified |
+| 2026-12-02 | E068 | reshaped: client's body frozen as broadcast use group_tri | a plain lemma call inside assert forall also verified |
+| 2026-12-02 | E072 | reshaped: function takes and lends a PointsTo permission | the catalog's demo verified with a bare 8 and never touched the heap |
+| 2026-12-02 | E073 | reshaped: trap rewritten | measured: GhostVarAuth::update already ensures agreement at the pin, so no agree call is needed |
+| 2026-12-02 | E074 | reshaped: three spec regions (given square, hole square_in_thread, par_square) | forces the JoinHandle predicate route |
+| 2026-12-02 | E075 | reshaped: invariant constant carries a ghost parity | EvenPred with ensures r % 2 == 0 was met by return 0 |
+| 2026-12-02 | E076 | reshaped: counter holds GhostVarAuth<int>; get ensures r == view | the catalog's stubs verified (r % 2 == 0 met by 0; add_two had no ensures) |

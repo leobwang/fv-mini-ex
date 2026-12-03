@@ -88,37 +88,37 @@ BUILD_SPEC §12 passes.
 | E043 | Wrapping hash step | `wrapping_mul`/`wrapping_add` |  | S |
 | E044 | Narrowing casts | exec `as u8` known only when the value fits |  | S |
 | E045 | Ends of a sorted Vec | spec predicate in `requires`, `Seq::contains` |  | S |
-| E046 | Wide product | u128/i128 types, widening `as u128` casts (builds on E016 nonlinear_arith) |  | - |
-| E047 | Checked area | std `checked_add`/`checked_mul` vstd specs (u32/u64/u128/i64) |  | - |
-| E048 | Question mark on Option | `?` early return on Option in exec fns |  | - |
-| E049 | Lowest set bit | vstd spec of `u64::trailing_zeros` (bit r set, minimality, r < width); `leading_zeros` on the card |  | - |
-| E050 | Truncating cast | `#[verifier::truncate]` on exec casts (contrast with E044) |  | - |
-| E051 | Shift is division | vstd::arithmetic::power2 (pow2, lemma2_to64) and vstd::bits shift lemmas |  | - |
-| E052 | Calc chain | `calc!` (vstd::calc_macro, `use vstd::calc_macro::*;`), relation chains (==), (<), (<=) |  | - |
-| E053 | Multiset by hand | vstd::multiset::Multiset API: empty, insert, singleton, add, count, contains, len |  | - |
-| E054 | Middle of a slice | sub-slices `&s[a..b]` (and `vstd::slice::slice_subrange`), `v.as_slice()` |  | - |
-| E055 | Zero a mutable slice | `&mut [T]` parameters and IndexMut writes `s[i] = x` (also `v[i] = x` on Vec) |  | - |
-| E056 | Concatenate | Vec bulk-op specs: `clone`, `extend_from_slice` (card: `append`, `truncate`, `split_off`) |  | - |
-| E057 | Swap two Vecs | `std::mem::swap` / `core::mem::swap` on &mut values |  | - |
-| E058 | Fixed-size arrays | `[T; N]` arrays: `a@` view, `a[i]`, `a.len()`, array literals `[0u8; 16]` |  | - |
-| E059 | Pigeonhole bound | vstd::set_lib lemmas: set_int_range(lo, hi), lemma_int_range, lemma_len_subset |  | - |
-| E060 | Distinct entries are few | `Seq::no_duplicates`, `s.unique_seq_to_set()` (to_set().len() == len), `Seq::to_set` |  | - |
-| E061 | HashMap counter | std HashMap with its `m@: Map<K, V>` view (vstd::std_specs::hash); card mentions vstd::hash_map::HashMapWithView |  | - |
-| E062 | Result and errors | `Result<T, E>` returns: `Ok`/`Err`, `r is Ok`, `r->Ok_0`, `?` on Result, `matches` |  | - |
-| E063 | Exec equality on enums | `#[derive(PartialEq, Eq, Structural)]` so exec `==` on enums and structs means spec `==`; Copy enums stored in Vec |  | - |
-| E064 | Struct with a type invariant | `#[verifier::type_invariant]` + `use_type_invariant`, private fields in a `mod`, `pub closed spec fn` observers |  | - |
-| E065 | Trait with laws | traits with abstract `spec fn` and `proof fn` (law) members, `impl Trait for S`, generic proof fns over `M: Trait` |  | - |
-| E066 | Loop over an iterator | `for x in it: v.iter()` iterator loops, the ghost loop index `it.index@` |  | - |
-| E067 | Higher-order spec predicate | `spec_fn(A) -> B` types as spec fn parameters; passing spec closures as arguments |  | - |
-| E068 | Your own broadcast lemma | `broadcast proof fn` with `#[trigger]`, `broadcast group`, using your own group |  | - |
-| E069 | Termination via a proof | `decreases .. via f` + `#[via_fn]` proof fns for termination |  | - |
-| E070 | Memoized evaluation | `#[verifier::memoize]`, `by (compute_only)` vs `by (compute)` |  | - |
-| E071 | Tracked map of tokens | tracked values: `tracked` params and `let tracked`, Map::tracked_empty / tracked_insert / tracked_remove / tracked_borrow |  | - |
-| E072 | Heap cell with a permission | vstd::simple_pptr::{PPtr, PointsTo}: new, read, write, borrow, into_inner; `Tracked<&mut T>` params |  | - |
-| E073 | Ghost variable pair | ghost resources: vstd::resource::ghost_var::{GhostVarAuth, GhostVar}: new, agree, update, id |  | - |
-| E074 | Join a spawned thread | vstd::thread::spawn with a closure `ensures`, JoinHandle::join returning Result |  | - |
-| E075 | Atomic invariant | vstd::invariant::{AtomicInvariant, InvariantPredicate, open_atomic_invariant!} over vstd::atomic::{PAtomicU64, PermissionU64} |  | - |
-| E076 | Atomics with ghost state | vstd::atomic_ghost: struct_with_invariants!, atomic_with_ghost!, AtomicU64 (card: AtomicU32, AtomicBool) |  | - |
+| E046 | Wide product | u128/i128 types, widening `as u128` casts (builds on E016 nonlinear_arith) |  | OK |
+| E047 | Checked area | std `checked_add`/`checked_mul` vstd specs (u32/u64/u128/i64) |  | OK |
+| E048 | Question mark on Option | `?` early return on Option in exec fns |  | OK |
+| E049 | Lowest set bit | vstd spec of `u64::trailing_zeros` (bit r set, minimality, r < width); `leading_zeros` on the card |  | OK |
+| E050 | Truncating cast | `#[verifier::truncate]` on exec casts (contrast with E044) |  | OK |
+| E051 | Shift is division | vstd::arithmetic::power2 (pow2, lemma2_to64) and vstd::bits shift lemmas |  | OK |
+| E052 | Calc chain | `calc!` (vstd::calc_macro, `use vstd::calc_macro::*;`), relation chains (==), (<), (<=) |  | OK |
+| E053 | Multiset by hand | vstd::multiset::Multiset API: empty, insert, singleton, add, count, contains, len |  | OK |
+| E054 | Middle of a slice | sub-slices `&s[a..b]` (and `vstd::slice::slice_subrange`), `v.as_slice()` |  | OK |
+| E055 | Zero a mutable slice | `&mut [T]` parameters and IndexMut writes `s[i] = x` (also `v[i] = x` on Vec) |  | OK |
+| E056 | Concatenate | Vec bulk-op specs: `clone`, `extend_from_slice` (card: `append`, `truncate`, `split_off`) |  | OK |
+| E057 | Swap two Vecs | `std::mem::swap` / `core::mem::swap` on &mut values |  | OK |
+| E058 | Fixed-size arrays | `[T; N]` arrays: `a@` view, `a[i]`, `a.len()`, array literals `[0u8; 16]` |  | OK |
+| E059 | Pigeonhole bound | vstd::set_lib lemmas: set_int_range(lo, hi), lemma_int_range, lemma_len_subset |  | OK |
+| E060 | Distinct entries are few | `Seq::no_duplicates`, `s.unique_seq_to_set()` (to_set().len() == len), `Seq::to_set` |  | OK |
+| E061 | HashMap counter | std HashMap with its `m@: Map<K, V>` view (vstd::std_specs::hash); card mentions vstd::hash_map::HashMapWithView |  | OK |
+| E062 | Result and errors | `Result<T, E>` returns: `Ok`/`Err`, `r is Ok`, `r->Ok_0`, `?` on Result, `matches` |  | OK |
+| E063 | Exec equality on enums | `#[derive(PartialEq, Eq, Structural)]` so exec `==` on enums and structs means spec `==`; Copy enums stored in Vec |  | OK |
+| E064 | Struct with a type invariant | `#[verifier::type_invariant]` + `use_type_invariant`, private fields in a `mod`, `pub closed spec fn` observers |  | OK |
+| E065 | Trait with laws | traits with abstract `spec fn` and `proof fn` (law) members, `impl Trait for S`, generic proof fns over `M: Trait` |  | OK |
+| E066 | Loop over an iterator | `for x in it: v.iter()` iterator loops, the ghost loop index `it.index@` |  | OK |
+| E067 | Higher-order spec predicate | `spec_fn(A) -> B` types as spec fn parameters; passing spec closures as arguments |  | OK |
+| E068 | Your own broadcast lemma | `broadcast proof fn` with `#[trigger]`, `broadcast group`, using your own group |  | OK |
+| E069 | Termination via a proof | `decreases .. via f` + `#[via_fn]` proof fns for termination |  | OK |
+| E070 | Memoized evaluation | `#[verifier::memoize]`, `by (compute_only)` vs `by (compute)` |  | OK |
+| E071 | Tracked map of tokens | tracked values: `tracked` params and `let tracked`, Map::tracked_empty / tracked_insert / tracked_remove / tracked_borrow |  | OK |
+| E072 | Heap cell with a permission | vstd::simple_pptr::{PPtr, PointsTo}: new, read, write, borrow, into_inner; `Tracked<&mut T>` params |  | OK |
+| E073 | Ghost variable pair | ghost resources: vstd::resource::ghost_var::{GhostVarAuth, GhostVar}: new, agree, update, id |  | OK |
+| E074 | Join a spawned thread | vstd::thread::spawn with a closure `ensures`, JoinHandle::join returning Result |  | OK |
+| E075 | Atomic invariant | vstd::invariant::{AtomicInvariant, InvariantPredicate, open_atomic_invariant!} over vstd::atomic::{PAtomicU64, PermissionU64} |  | OK |
+| E076 | Atomics with ghost state | vstd::atomic_ghost: struct_with_invariants!, atomic_with_ghost!, AtomicU64 (card: AtomicU32, AtomicBool) |  | OK |
 
 ### Topic warm-ups
 
