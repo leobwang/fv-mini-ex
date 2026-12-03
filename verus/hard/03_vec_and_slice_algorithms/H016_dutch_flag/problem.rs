@@ -3,20 +3,48 @@
 //   Rearrange v in place around a pivot p (Dijkstra's Dutch national flag): first all elements
 //   < p, then all == p, then all > p. Return the two region boundaries. One pass, swaps only.
 //
-// REFERENCE
-//   fn f(v: &mut Vec<i64>) -> (r: (usize, usize))   // named tuple result; use r.0 and r.1 in ensures
-//   (lo, hi)                                      // build the tuple to return
-//   let a = v[i]; let b = v[j]; v.set(i, b); v.set(j, a);   // swap two positions
-//   s.update(i, s[j]).update(j, s[i])             // the view after swapping positions i and j
-//   broadcast use vstd::seq_lib::group_to_multiset_ensures;  // to_multiset of update/push/...
-//   while mid < hi invariant ... decreases hi - mid,
-//   hi -= 1;                                     // usize: Verus checks hi > 0 first
-// NOTE: three indices lo <= mid <= hi: [0,lo) < p, [lo,mid) == p, [mid,hi) unknown, [hi,n) > p.
+// GUIDE
+//   Entries R1–R6: one per construct, each an experiment (toggle its step, see the error it fixes).
+//     cheatsheet.md   read
+//     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
+//   The function below has a SKELETON: the order in which those entries are used.
 
 use vstd::prelude::*;
 
 verus! {
 
+/* SKELETON · dutch_flag
+  1. The two milestones below first (they are the swap that dutch_flag calls).
+     lemma_swap_multiset: one line that makes the library's to_multiset facts known (R3).
+     swap: read both entries, then two v.set calls (R1). Before the sets, call the lemma on v@
+     in a proof block (R4): it talks about v@ as it is at the call. swap's ensures are all that
+     dutch_flag will know after a call (R2).
+  2. n = v.len() and three indices lo = 0, mid = 0, hi = n; one loop `while mid < hi` with
+     `decreases hi - mid` (R6). The regions: [0, lo) holds < p, [lo, mid) holds == p,
+     [mid, hi) is not looked at yet, [hi, n) holds > p.
+  3. Invariants. The loop changes v, so everything it needs about v is restated:
+       v.len() == n                       the length, for v[mid] and swap's requires          R5
+       lo <= mid <= hi <= n               the indices stay ordered and in bounds              R6
+       the multiset of v is unchanged     shape `v@.to_multiset() == old(v)@.to_multiset()`    W2
+       one invariant per finished region  shape `forall|i: int| a <= i < b ==> v[i] … p`      W1
+         (three: the front, the middle and the back region; [mid, hi) has none)
+  4. Body: x = v[mid], then three cases. x < p: swap(lo, mid), advance lo and mid. x == p:
+     advance mid. x > p: hi -= 1 (the guard gives hi > 0, R6), then swap(mid, hi) and do NOT
+     advance mid: the element that lands at mid has not been looked at.
+  5. Return (lo, hi) (R6). After the loop mid == hi, and the invariants are the postconditions.
+  Checkpoints. Without the broadcast use in lemma_swap_multiset: "postcondition not satisfied"
+  on the lemma's ensures. Without the lemma call in swap, or with the call after the sets:
+  "postcondition not satisfied" on swap's multiset ensures. Without `v.len() == n`:
+  "precondition not satisfied" on v[mid] and on the swap call, and "postcondition not
+  satisfied" on the length and the `r.0 <= r.1` ensures. Without the index invariant: the same,
+  minus the length postcondition. Without the multiset invariant: "postcondition not
+  satisfied" on the multiset ensures. Without one region invariant: "postcondition not
+  satisfied" on that region's ensures only. Without swap's view ensures (its first ensures):
+  "invariant not satisfied at end of loop body" on `v.len() == n` and on the front region.
+  Where Verus adds "not all errors may have been reported" (the last three cases), more errors
+  are hidden by the error limit: with --multiple-errors 20, the missing view ensures also breaks
+  the middle and back regions.
+*/
 // BEGIN SPEC
 fn dutch_flag(v: &mut Vec<i64>, p: i64) -> (r: (usize, usize))
     ensures
@@ -55,10 +83,13 @@ fn swap(v: &mut Vec<i64>, i: usize, j: usize)
 } // verus!
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Keep three indices lo <= mid <= hi. Look at v[mid]: smaller than p goes to the front region,
-    equal stays, larger goes to the back region. Each step shrinks the unknown region [mid, hi).
-H2. Small case first: if v[mid] < p, swap(lo, mid) and advance both; if == p, advance mid; if > p,
-    decrement hi and swap(mid, hi) without advancing mid (the new v[mid] is still unknown).
+H1. Keep three indices lo <= mid <= hi (R6) and look at v[mid] in each pass: smaller than p goes
+    to the front region, equal stays, larger goes to the back region. Each pass shrinks the
+    unknown region [mid, hi). The milestones come first: R3 proves the lemma, R1 + R4 build swap.
+H2. If v[mid] < p, swap(lo, mid) and advance both; if == p, advance mid; if > p, hi -= 1 and
+    swap(mid, hi) without advancing mid (the new v[mid] is still unknown). Invariant: the length
+    (R5), the index order (R6), the unchanged multiset (W2's shape; each swap call keeps it), and
+    one forall per finished region (W1's shape). In swap the lemma call comes before the sets (R4).
 H3. Loop invariant:
       v.len() == n, lo <= mid <= hi <= n, v@.to_multiset() == old(v)@.to_multiset(),
       forall|i: int| 0 <= i < lo ==> v[i] < p,

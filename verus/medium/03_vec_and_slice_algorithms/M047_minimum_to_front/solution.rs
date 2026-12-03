@@ -1,19 +1,38 @@
-// M047 | Minimum to front | 10-15 min | to_multiset, permutation, swap, ghost witness
+// M047 | Minimum to front | 10-15 min | to_multiset, permutation, swap, index of minimum
 // GOAL
 //   Move a minimum element to index 0 by finding its index and swapping it with v[0].
 //   The result must be a permutation of the input (same multiset) with v[0] <= every element.
 //
-// REFERENCE
-//   s.to_multiset()                              // Multiset<T>; equal multisets = permutation
-//   broadcast use vstd::seq_lib::group_to_multiset_ensures;  // facts incl. update/push
-//   //   s.update(i, a).to_multiset() == s.to_multiset().insert(a).remove(s[i])
-//   let a = v[i]; let b = v[j]; v.set(i, b); v.set(j, a);   // swap via two sets
-//   assert(v@ == old(v)@.update(0, x).update(m as int, y));  // name the state as updates
+// GUIDE
+//   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
+//     cheatsheet.md   read
+//     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
+//   The function below has a SKELETON: the order in which those entries are used.
 
 use vstd::prelude::*;
 
 verus! {
 
+/* SKELETON · min_to_front
+  1. Enable vstd's multiset facts at the top of the body (`broadcast use` of the group).       R2
+  2. Find an index m of a minimum: m: usize starts at 0, then one loop for i in 1..v.len()
+     that moves m to i when v[i] is smaller than v[m].                                      R3 R4
+  3. Invariants (the loop does not change v, so v needs none):
+       m < v.len()                                 m stays a valid index                     R3
+       v[m] is <= every element scanned so far:  forall|j: int| 0 <= j < i ==> …            R4
+         (the third postcondition, with v[0] replaced by v[m as int] and the bound by i)
+  4. Swap v[0] and v[m]: read both into temporaries, then two sets.                          R1
+     After the loop the R4 invariant at i = v.len() says v[m] is a minimum of all of v; the
+     swap puts it at index 0, and R2's facts about update give the same multiset.
+  5. Optional: `assert(v@ == old(v)@.update(0, …).update(m as int, …));` names the final state
+     as two updates (R1's probe). With R2's group enabled the verifier finds this by itself.
+  Checkpoints. Without the R2 step: "postcondition not satisfied" on the to_multiset
+  postcondition. Without `m < v.len()`: "precondition not satisfied" on v[m] in the loop, on
+  reading v[m] after it, and on v.set(m, …). Without the R4 invariant: "postcondition not
+  satisfied" on the forall postcondition. Without the second set (and the step-5 assert):
+  "postcondition not satisfied" on the to_multiset postcondition. Without the step-5 assert
+  alone: still verifies.
+*/
 // BEGIN SPEC
 fn min_to_front(v: &mut Vec<i64>)
     requires v.len() > 0,
@@ -45,9 +64,12 @@ fn min_to_front(v: &mut Vec<i64>)
 } // verus!
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Two phases: a loop that finds an index m of a minimum, then one swap of v[0] and v[m].
-H2. The loop invariant says v[m] <= every element seen so far. For the multiset, enable the
-    to_multiset facts with `broadcast use` and let Verus see the result as two updates.
-H3. for i in 1..v.len() invariant m < v.len(), forall|j: int| 0 <= j < i ==> v[m as int] <= v[j]
-    after the swap:  assert(v@ == old(v)@.update(0, b).update(m as int, a));
+H1. Two phases: a loop that finds an index m of a minimum (W1's loop, with R3 + R4), then one
+    swap of v[0] and v[m] by two sets (R1).
+H2. Invariant: m stays a valid index (R3) and v[m] is <= every element scanned so far (R4). For
+    the multiset, enable the to_multiset facts with `broadcast use` (R2): after the two sets
+    the verifier knows v@ as two updates of old(v)@ (R1), and the group's update fact gives
+    the same multiset.
+H3. broadcast use vstd::seq_lib::group_to_multiset_ensures;
+    for i in 1..v.len() invariant m < v.len(), forall|j: int| 0 <= j < i ==> v[m as int] <= v[j]
 */
