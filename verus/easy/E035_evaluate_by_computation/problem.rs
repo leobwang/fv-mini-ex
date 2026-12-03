@@ -2,15 +2,25 @@
 // GOAL
 //   Prove two concrete values of recursive spec fns without unfolding by hand.
 //
-// REFERENCE
-//   assert(f(10) == 55) by (compute);   // evaluate the expression with Verus's interpreter
-//   Works on closed terms (no free variables) built from spec fns, literals and arithmetic.
-//   Compare E009, where the solver had to be walked through each unfolding.
+// GUIDE
+//   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).
+//     cheatsheet.md   read
+//     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
+//   The lemma below has a SKELETON: the order in which those entries are used.
 
 use vstd::prelude::*;
 
 verus! {
 
+/* SKELETON · concrete_values
+  1. The first clause, pow2(40) == 1099511627776, is a closed term: no variables, only spec fns
+     and literals. One assert of exactly that clause, evaluated by Verus's interpreter, proves
+     it; a plain assert would unfold pow2 one level only.                                       R1 R2
+  2. The second clause, tri(100) == 5050: the same, one line.                                   R1
+  3. Nothing else: the ensures follow from the two asserted facts.
+  Checkpoints. Without step 1: "postcondition not satisfied" on pow2(40) == 1099511627776.
+  Without step 2: "postcondition not satisfied" on tri(100) == 5050. With an empty body: both.
+*/
 // BEGIN SPEC
 spec fn pow2(n: nat) -> nat
     decreases n,
@@ -35,7 +45,9 @@ proof fn concrete_values()
 } // verus!
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Forty asserts would work, but there is a one-liner per clause.
-H2. Each clause is a closed term: no variables.
-H3. assert(pow2(40) == 1099511627776) by (compute); assert(tri(100) == 5050) by (compute);
+H1. A chain of asserts per clause would work (E009: about 40 for pow2, 100 for tri), but there
+    is a one-liner per clause (R1).
+H2. Each clause is a closed term, no variables (R2), so the interpreter can evaluate it to true:
+    assert the clause itself, evaluated by computation (R1).
+H3. assert(pow2(40) == 1099511627776) by (compute); then the same form for the tri clause.
 */
