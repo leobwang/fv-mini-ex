@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Check each problem folder's guide and cheatsheet.md against the verifier and the problem.
+r"""Check each problem folder's guide and cheatsheet.md against the verifier and the problem.
 
 A problem folder is <lang>/<tier>/[<topic>/]<ID>_<name>/ holding problem, solution and guide files
 (.lean, .dfy or .rs) and cheatsheet.md. For every folder (or only the IDs given), in every language:
 
-  * shape: all four files exist; the problem's header has a GUIDE block and no REFERENCE card, and
-    a SKELETON comment comes before each spec region with a hole;
+  * shape: all four files exist; the headers of problem and solution have a GUIDE block, no
+    REFERENCE card and no NOTE: line, and a SKELETON comment comes before each spec region with a
+    hole (Lean: each spec theorem with a hole, and each spec def/abbrev whose body is a hole);
+  * the guide is named after the problem: Lean `namespace <ID>Guide`, Dafny `module <ID>Guide`,
+    Verus a first line `/* Guide for <ID> (…`;
+  * every relative link in cheatsheet.md resolves to a file;
+  * no `set_option maxHeartbeats`/`maxRecDepth` in problem, solution or guide (Lean);
   * the guide verifies (Lean: compiles with no errors, warnings or `sorry`);
   * the guide uses none of the problem's BANNED names (same matching as ./check) and none of its
     forbidden constructs, and copies no line of the problem's spec regions (no spoilers: the guide
@@ -39,6 +44,7 @@ forall postcondition, index, out of resource.
     tools/guide_sync.py -v dafny M13        # also print every experiment and its result
     tools/guide_sync.py -j 8                # parallel folders (default 4)
     tools/guide_sync.py --verify FILE       # verify one guide file as it stands (editor task)
+    tools/guide_sync.py --folder PATH ...   # check folders anywhere (a scratch copy, a worktree)
 Exit status 1 on any problem. Stdlib only.
 """
 import concurrent.futures as cf
@@ -166,6 +172,60 @@ def skeleton_before(lines: list[str], begin: int, name: str) -> bool:
     return any(pat.search(lines[j]) for j in range(lo, begin))
 
 
+NOTE_LINE = re.compile(r"^\s*(?:--|//)?\s*NOTE:", re.M)
+HEARTBEATS = re.compile(r"\bset_option\s+[\w.]*(?:maxHeartbeats|maxRecDepth)\b")
+LINK = re.compile(r"\]\(([^)\s]+)\)")
+LEAN_DECL = re.compile(r"^\s*(?:@\[[^\]]*\]\s*)*(?:private\s+|protected\s+|noncomputable\s+)*"
+                       r"(theorem|lemma|def|abbrev|instance)\s+([^\s:({\[]+)", re.M)
+
+
+def relname(folder: Path) -> Path:
+    try:
+        return folder.resolve().relative_to(ROOT)
+    except ValueError:
+        return folder
+
+
+def header_issues(fn: str, header: str) -> list[str]:
+    out = []
+    if not re.search(r"^GUIDE\s*$", header, re.M):
+        out.append(f"{fn}: no GUIDE block in the header comment")
+    if re.search(r"^REFERENCE\s*$", header, re.M):
+        out.append(f"{fn}: still has a REFERENCE card")
+    if NOTE_LINE.search(header):
+        out.append(f"{fn}: has a NOTE: line (it belongs in cheatsheet.md's Traps)")
+    return out
+
+
+def link_issues(folder: Path) -> list[str]:
+    text = (folder / "cheatsheet.md").read_text()
+    out = []
+    for target in LINK.findall(text):
+        target = target.split("#", 1)[0]
+        if not target or re.match(r"^[a-z][a-z0-9+.-]*:", target):
+            continue
+        if not (folder / target).exists():
+            out.append(f"cheatsheet.md link does not resolve: {target}")
+    return out
+
+
+def guide_name_issues(pid: str, guide: str, lang_name: str) -> list[str]:
+    if lang_name == "lean":
+        names = re.findall(r"^\s*namespace\s+(\S+)", guide, re.M)
+        want = f"{pid}Guide"
+        if want not in names:
+            return [f"guide.lean: no `namespace {want}` (found {names or 'none'})"]
+        return [f"guide.lean: namespace {n} should be {want}" for n in names if n.endswith("Guide") and n != want]
+    if lang_name == "dafny":
+        names = re.findall(r"^\s*module\s+(\S+)", guide, re.M)
+        want = f"{pid}Guide"
+        return [] if names[:1] == [want] else [f"guide.dfy: the module should be `module {want}` (found {names or 'none'})"]
+    first = guide.lstrip().split("\n", 1)[0]
+    if not re.match(r"/\*\s*Guide for " + re.escape(pid) + r"\b", first):
+        return [f"guide.rs: the first line should be `/* Guide for {pid} (<title>).` (found {first[:60]!r})"]
+    return []
+
+
 SMT_HOLE_DECL = {"dafny": re.compile(r"\b(?:method|lemma|function|predicate)\s+(?:\{[^}]*\}\s*)*(\w+)"),
                  "verus": re.compile(r"\bfn\s+(\w+)")}
 
@@ -175,22 +235,31 @@ def lean_shape_issues(folder: Path) -> list[str]:
               if not (folder / n).exists()]
     if issues:
         return issues
-    src = (folder / "problem.lean").read_text()
-    header = src.split("-/", 1)[0]
-    if not re.search(r"^GUIDE\s*$", header, re.M):
-        issues.append("problem.lean: no GUIDE block in the header comment")
-    if re.search(r"^REFERENCE\s*$", header, re.M):
-        issues.append("problem.lean: still has a REFERENCE card")
-    lines = src.splitlines()
-    for i, line in enumerate(lines):
-        if not check.SPEC_BEGIN_RE.match(line):
-            continue
-        body = next((l for l in lines[i + 1:] if l.strip() and not l.strip().startswith("--")), "")
-        m = SPEC_THEOREM.match(body)
-        if not m or re.search(r":=\s*(?:by\s+)?\S", body):
-            continue  # not a theorem, or its proof is frozen inside the spec (no hole here)
-        if not skeleton_before(lines, i, m[2]):
-            issues.append(f"problem.lean line {i + 1}: no `SKELETON · {m[2]}` comment before this spec theorem")
+    for fn in ("problem.lean", "solution.lean"):
+        src = (folder / fn).read_text()
+        issues += header_issues(fn, src.split("-/", 1)[0])
+        issues += [f"{fn}: {m[0]} is not allowed (default heartbeats only)"
+                   for m in HEARTBEATS.finditer(check.strip_comments(src, check.LANGS["lean"]))]
+        lines = src.splitlines()
+        for i, line in enumerate(lines):
+            if not check.SPEC_BEGIN_RE.match(line):
+                continue
+            body = next((l for l in lines[i + 1:] if l.strip() and not l.strip().startswith("--")), "")
+            m = SPEC_THEOREM.match(body)
+            if m and not re.search(r":=\s*(?:by\s+)?\S", body):
+                if not skeleton_before(lines, i, m[2]):
+                    issues.append(f"{fn} line {i + 1}: no `SKELETON · {m[2]}` comment before this spec theorem")
+                continue
+            # a spec def/abbrev whose body is the hole after END SPEC
+            end = next((j for j in range(i + 1, len(lines)) if check.SPEC_END_RE.match(lines[j])), None)
+            if end is None:
+                continue
+            region = check.strip_comments("\n".join(lines[i + 1:end]), check.LANGS["lean"])
+            decls = LEAN_DECL.findall(region)
+            nxt = next((l for l in lines[end + 1:] if l.strip()), "")
+            if (fn == "problem.lean" and decls and decls[-1][0] in ("def", "abbrev")
+                    and re.match(r"\s*(?::=\s*)?sorry\b", nxt) and not skeleton_before(lines, i, decls[-1][1])):
+                issues.append(f"{fn} line {i + 1}: no `SKELETON · {decls[-1][1]}` comment before this spec def")
     return issues
 
 
@@ -220,13 +289,18 @@ def spoiler_issues(problem: str, guide: str, lang=None) -> list[str]:
 
 
 def check_lean_folder(folder: Path, frozen: dict) -> list[str]:
-    rel = folder.relative_to(ROOT)
+    rel_ = relname(folder)
     issues = lean_shape_issues(folder)
     if any(i.startswith("missing ") for i in issues):
-        return [f"{rel}: {i}" for i in issues]
+        return [f"{rel_}: {i}" for i in issues]
     problem = (folder / "problem.lean").read_text()
     guide = (folder / "guide.lean").read_text()
     pid = re.match(r"([EMH]\d{2,3})_", folder.name)[1]
+    issues += guide_name_issues(pid, guide, "lean")
+    issues += link_issues(folder)
+    issues += [f"guide.lean uses a forbidden construct: {h}" for h in check.forbidden_hits(guide, check.LANGS["lean"])]
+    issues += [f"guide.lean: {m[0]} is not allowed" for m in
+               HEARTBEATS.finditer(check.strip_comments(guide, check.LANGS["lean"]))]
     banned = frozen.get(pid, {}).get("banned") or check.banned_names(problem)
     no_imports = "\n".join("" if IMPORT.match(l) else l for l in guide.split("\n"))
     issues += [f"guide.lean {h}" for h in check.banned_hits(no_imports, check.LANGS["lean"], banned)]
@@ -250,8 +324,8 @@ def check_lean_folder(folder: Path, frozen: dict) -> list[str]:
     issues += [f"cheatsheet.md goal line not reached in guide.lean: {l}" for l in block_lines
                if l.lstrip("⊢ ").strip() not in goal_texts]
     if not issues:
-        return [f"OK {rel}: {len(spans)} table states, {len(block_lines)} goal lines"]
-    return [f"{rel}: {i}" for i in issues]
+        return [f"OK {rel_}: {len(spans)} table states, {len(block_lines)} goal lines"]
+    return [f"{rel_}: {i}" for i in issues]
 
 
 
@@ -444,11 +518,7 @@ def smt_shape_issues(folder: Path, lang) -> list[str]:
         return issues
     for fn in (f"problem{ext}", f"solution{ext}"):
         src = (folder / fn).read_text()
-        header = header_of(src)
-        if not re.search(r"^GUIDE\s*$", header, re.M):
-            issues.append(f"{fn}: no GUIDE block in the header comment")
-        if re.search(r"^REFERENCE\s*$", header, re.M):
-            issues.append(f"{fn}: still has a REFERENCE card")
+        issues += header_issues(fn, header_of(src))
         lines = src.splitlines()
         for i, line in enumerate(lines):
             if not check.SPEC_END_RE.match(line):
@@ -465,7 +535,7 @@ def smt_shape_issues(folder: Path, lang) -> list[str]:
 
 
 def check_smt_folder(folder: Path, frozen: dict, lang, verbose: bool) -> list[str]:
-    rel = folder.relative_to(ROOT)
+    rel = relname(folder)
     issues = smt_shape_issues(folder, lang)
     if any(i.startswith("missing ") for i in issues):
         return [f"{rel}: {i}" for i in issues]
@@ -473,6 +543,8 @@ def check_smt_folder(folder: Path, frozen: dict, lang, verbose: bool) -> list[st
     gfile = folder / f"guide{lang.ext}"
     guide = gfile.read_text()
     pid = re.match(r"([EMH]\d{2,3})_", folder.name)[1]
+    issues += guide_name_issues(pid, guide, lang.name)
+    issues += link_issues(folder)
     banned = frozen.get(pid, {}).get("banned") or check.banned_names(problem)
     no_imports = "\n".join("" if IMPORT_LINE.match(l) else l for l in guide.split("\n"))
     issues += [f"guide {h}" for h in check.banned_hits(no_imports, lang, banned)]
@@ -555,13 +627,23 @@ def main() -> int:
     if "-v" in args:
         verbose = True
         args.remove("-v")
-    langs = [check.LANGS[a] for a in args if a in check.LANGS] or list(check.LANGS.values())
-    ids = {check.id_key(a) for a in args if a not in check.LANGS}
-    todo = folders(langs, ids)
+    if "--folder" in args:
+        todo = []
+        for a in args[args.index("--folder") + 1:]:
+            f = Path(a).resolve()
+            lang = next((l for l in check.LANGS.values() if (f / f"problem{l.ext}").exists()), None)
+            if lang is None or not re.match(r"[EMH]\d{2,3}_", f.name):
+                print(f"not a problem folder: {a}")
+                return 1
+            todo.append((lang, f))
+    else:
+        langs = [check.LANGS[a] for a in args if a in check.LANGS] or list(check.LANGS.values())
+        ids = {check.id_key(a) for a in args if a not in check.LANGS}
+        todo = folders(langs, ids)
     if not todo:
         print("no matching problem folders")
         return 1
-    frozen = {lang.name: check.load_specs(lang) for lang in langs}
+    frozen = {lang.name: check.load_specs(lang) for lang in check.LANGS.values()}
 
     def one(item):
         lang, f = item
