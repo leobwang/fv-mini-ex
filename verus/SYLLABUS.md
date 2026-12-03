@@ -126,7 +126,7 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E077 | Fuel | reveal_with_fuel |  | S |
+| E077 | Fuel | reveal_with_fuel |  | OK |
 | E078 | Your first broadcast lemma | broadcast proof fn, #[trigger] in ensures, broadcast use of a single own lemma |  | - |
 | E079 | A calc chain | calc! (vstd::calc_macro), mixed relations, step justification blocks |  | - |
 | E080 | Memoize to compute | #[verifier::memoize], by (compute_only) |  | - |
@@ -828,7 +828,7 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H064 | Popcount (Kernighan) | by (bit_vector), sub, induction on x / 2, decreases, clear-lowest-bit loop |  | S |
+| H064 | Popcount (Kernighan) | by (bit_vector), sub, induction on x / 2, decreases, clear-lowest-bit loop |  | OK |
 | H065 | LSB-first bit writer | accumulator struct invariant (nacc < 8, high bits of acc zero), bits crossing byte boundaries, bytes_bits push lemma, bit_vector for acc \| (b << nacc), zero padding on flush |  | - |
 | H066 | LEB128 decode, canonical | prefix-free codec reasoning, soundness + completeness spec, accumulator x \| (d << 7i) by bit_vector, ghost value of a digit prefix, 10-byte bound |  | - |
 | H067 | UTF-8 decode with validation | lead-byte classification, validity as the image of the encoder, reverse bridges (bytes ==> re-encoding), completeness over a quantified code point with assert forall |  | - |

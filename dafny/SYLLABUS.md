@@ -12,7 +12,7 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E001 | Absolute value | `method`, `requires`/`ensures`, `if`/`else` | R01 | S |
+| E001 | Absolute value | `method`, `requires`/`ensures`, `if`/`else` | R01 | OK |
 | E002 | Max of two | method call `var m := M(..)`; callers see only the contract | R02 | S |
 | E003 | Min as a function | `function`, `if … then … else` expression, function `ensures` |  | S |
 | E004 | Leap year | `predicate`, `%`, test lemma |  | S |
@@ -292,7 +292,7 @@ BUILD_SPEC §12 passes.
 | M009 | Opaque function | opaque, reveal F(), interface lemmas, loop invariant over an opaque predicate |  | S |
 | M010 | Triggers | {:trigger}, multi-triggers, quantifier instantiation by mentioning terms |  | S |
 | M011 | Heap check: matching loops | matching-loop warning, deciding on an explicit {:trigger}, loop invariant over a parent-index quantifier, lemma recursion on (i - 1) / 2 (non-structural decreases), forall statement calling the helper |  | - |
-| M012 | Function by method | function ... by method, loop invariant tying a local to the spec function |  | S |
+| M012 | Function by method | function ... by method, loop invariant tying a local to the spec function |  | OK |
 | M013 | Result and :- | failure-compatible types, :- (elephant operator), datatype member functions with requires |  | S |
 
 ### 02_arrays_search_sort_partition
