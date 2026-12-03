@@ -3,6 +3,7 @@
 //   Compute r[i] = a * x[i] + y[i]. The loop body needs every precondition. Instead of copying
 //   them all into the invariant, turn off loop isolation so the loop sees the facts that hold
 //   before it (facts about variables the loop does not modify stay true).
+// BANNED: rlimit
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).

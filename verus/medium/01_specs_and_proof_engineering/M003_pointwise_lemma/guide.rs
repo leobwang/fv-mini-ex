@@ -45,6 +45,14 @@ pub proof fn lemma_tri_le(x: nat, y: nat)
     }
 }
 
+// twice(n) = 2 + 2 + ... + 2 (n times), defined by recursion so that its closed form needs
+// induction (R3).
+pub open spec fn twice(n: nat) -> nat
+    decreases n,
+{
+    if n == 0 { 0 } else { twice((n - 1) as nat) + 2 }
+}
+
 // ==== Part R ==================================================================================
 
 // R1 · a lemma call `lemma_tri_le(a, b);` changes the CONTEXT for ONE pair of arguments: its
@@ -82,6 +90,41 @@ proof fn r2_assert_forall(s: Seq<nat>, m: nat)
     // ? assert(forall|k: int| 0 <= k < s.len() ==> tri(s[k]) <= tri(m));
 }
 
+// R3 · induction: a lemma that calls itself at a smaller argument changes the CONTEXT. With
+// `decreases n` the call at n - 1 is allowed (the verifier checks that n - 1 < n), and its
+// ensures at n - 1 is the induction hypothesis: afterwards that fact is known, and one unfolding
+// of the definition takes it to n. Without the call the verifier knows the definition only one
+// level deep, which is not enough for a fact about every n. Write such a lemma yourself, outside
+// the spec, whenever a fact you need is "for every n" over a recursive definition.
+proof fn r3_induction(n: nat)
+    ensures
+        twice(n) == 2 * n,
+    decreases n,
+{
+    if n > 0 {
+        // ? assert(twice((n - 1) as nat) == 2 * (n - 1));
+        // ? assert(twice(n) == twice((n - 1) as nat) + 2);
+        r3_induction((n - 1) as nat);  // ◀ R3
+    }
+}
+
+// R4 · `let t = s.map_values(|x: nat| f(x));` names the sequence of f applied to every element.
+// It changes the CONTEXT by itself: t.len() == s.len() is known, and for k in range
+// t[k] == f(s[k]). What is known about f(s[k]) is still only what f's definition and your lemma
+// calls give: the lemma call is the step.
+proof fn r4_map_values(s: Seq<nat>, k: int)
+    requires
+        0 <= k < s.len(),
+        s[k] <= 9,
+    ensures
+        s.map_values(|x: nat| tri(x))[k] <= tri(9),
+{
+    let t = s.map_values(|x: nat| tri(x));
+    // ? assert(t.len() == s.len());
+    // ? assert(t[k] == tri(s[k]));
+    lemma_tri_le(s[k], 9);  // ◀ R4
+}
+
 // ==== Part W ==================================================================================
 
 // W1 · R2 + R1 with two bound variables: every element of s is at most every element of t, so
@@ -97,6 +140,22 @@ proof fn w1_all_pairs(s: Seq<nat>, t: Seq<nat>)
         // ? assert(s[i] <= t[j]);
         lemma_tri_le(s[i], t[j]);  // ◀ W1
     }
+}
+
+
+// W2 · R1 + one unfolding, for a strict bound: x < y, so y > 0 and the verifier unfolds tri(y)
+// once by itself to y + tri(y - 1). The lemma at (x, y - 1) gives tri(x) <= tri(y - 1), and
+// y > 0 makes the sum strictly larger. (An unfolding that multiplies instead of adding, such as
+// 2 * f(y - 1), is strictly larger only when f(y - 1) > 0: that needs its own fact.)
+proof fn w2_strict(x: nat, y: nat)
+    requires
+        x < y,
+    ensures
+        tri(x) < tri(y),
+{
+    // ? assert(tri(y) == y + tri((y - 1) as nat));
+    // ? assert(tri(x) <= tri((y - 1) as nat));
+    lemma_tri_le(x, (y - 1) as nat);  // ◀ W2
 }
 
 } // verus!

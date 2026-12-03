@@ -148,6 +148,7 @@ the induction hypothesis **and** an R4 assert at that `k`.
 - **Each recursive spec call unfolds only once** (R4). `ack(1, 0)` becomes `ack(0, 1)`, which is not
   unfolded further: say what it is with an `assert`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
+- **`rlimit` is banned:** `#[verifier::rlimit(N)]` on a function would override the checker's limit.
 
 ## Cheatsheet
 

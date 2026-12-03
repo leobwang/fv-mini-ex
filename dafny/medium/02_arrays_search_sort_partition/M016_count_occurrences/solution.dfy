@@ -1,8 +1,9 @@
 // M016 | Count occurrences | 10-15 min | spec function, helper lemma, seq append [R06]
 // GOAL
-//   Count how often x occurs in the array. Count recurses from the FRONT; if your loop scans
-//   from the left, it grows a prefix at the BACK, so you need a lemma about Count(s + [y], x),
-//   for a sequence s and one element y appended at its end.
+//   Count how often x occurs in the array. Count is a ghost function (specs, invariants, asserts
+//   and lemmas only; the method's code cannot call it). It recurses from the FRONT; a loop from the
+//   left grows a prefix at the BACK, so you need a lemma about Count(s + [y], x), for a sequence s
+//   and one element y appended at its end.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -31,7 +32,7 @@
 */
 
 // BEGIN SPEC
-function Count(s: seq<int>, x: int): nat
+ghost function Count(s: seq<int>, x: int): nat
 {
   if |s| == 0 then 0 else (if s[0] == x then 1 else 0) + Count(s[1..], x)
 }

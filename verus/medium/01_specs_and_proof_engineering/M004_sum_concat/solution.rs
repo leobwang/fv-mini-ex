@@ -2,6 +2,7 @@
 // GOAL
 //   Prove sum(a + b) == sum(a) + sum(b), where a + b is the concatenation of a and b (a's
 //   elements, then b's) and sum adds up a sequence by peeling off its last element.
+// BANNED: rlimit
 //
 // GUIDE
 //   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).

@@ -1,7 +1,10 @@
 // M021 | Filter into a fresh array | 15-20 min | two passes, new array, prefix lemma
 // GOAL
 //   Copy the positive elements of a, in order, into a new array of exactly the right size:
-//   first count them, then allocate and fill.
+//   first count them, then allocate and fill. Pos is a ghost function (spec only): the method's
+//   code cannot call it, so the code builds b itself and Pos appears only in what it proves.
+//   The spec cannot check the route (building the result as a sequence first and copying it
+//   into b also passes): the two passes, the exact allocation and the lemma are the exercise.
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -42,7 +45,7 @@
 */
 
 // BEGIN SPEC
-function Pos(s: seq<int>): seq<int>
+ghost function Pos(s: seq<int>): seq<int>
 {
   if |s| == 0 then []
   else Pos(s[..|s| - 1]) + (if s[|s| - 1] > 0 then [s[|s| - 1]] else [])

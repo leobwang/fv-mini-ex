@@ -1,6 +1,9 @@
 // M054 | Fibonacci | 5-8 min | two-variable invariant [R10]
 // GOAL
-//   Compute Fib(n) iteratively in O(n) (the recursive spec is exponential).
+//   Compute Fib(n) iteratively in O(n). Fib is a ghost function: it exists only for the spec
+//   (ensures, invariants, asserts), so the method cannot call it and must build the value itself.
+//   The spec cannot check the running time (an exponential recursion, in ComputeFib itself or in
+//   a helper, also passes): the loop is the exercise.
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -25,7 +28,7 @@
 */
 
 // BEGIN SPEC
-function Fib(n: nat): nat { if n < 2 then n else Fib(n - 1) + Fib(n - 2) }
+ghost function Fib(n: nat): nat { if n < 2 then n else Fib(n - 1) + Fib(n - 2) }
 
 method ComputeFib(n: nat) returns (f: nat)
   ensures f == Fib(n)

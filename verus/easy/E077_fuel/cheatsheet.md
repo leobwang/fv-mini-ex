@@ -133,7 +133,9 @@ The exercise needs only R1 with the right count: one `reveal_with_fuel` line per
 - **Large fuel on a two-call function can exceed the resource limit** (R3). For a big concrete
   value, prove small lemmas and chain them (W1). Fuel a little above the count is harmless in this
   exercise.
-- **`by (compute)` is banned here**: it would evaluate the concrete goal without any fuel.
+- **`by (compute)` and `by (compute_only)` are banned here**: either would evaluate the concrete
+  goal `pow2(12) == 4096` with the interpreter, without any fuel. `#[verifier::rlimit]` is banned
+  too: the fix for fuel that costs too much is less fuel (W1), not a larger resource limit.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

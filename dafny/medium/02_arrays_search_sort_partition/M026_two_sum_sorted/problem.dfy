@@ -2,6 +2,9 @@
 // GOAL
 //   Find i < j with a[i] + a[j] == target in a sorted (non-decreasing) array, moving two
 //   pointers inward; or report found == false, which must then mean no pair p < q has that sum.
+//   `:|` is banned: `found := exists p, q :: …` compiles, and `i, j :| …` would then pick the
+//   pair with no loop at all.
+// BANNED: :|
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).

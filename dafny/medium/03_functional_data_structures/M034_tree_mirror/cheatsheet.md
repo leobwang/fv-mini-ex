@@ -33,6 +33,7 @@ guide, `RevSeq` in the exercise); `L` is the lemma being proved.
 | Dafny says | It means | Usual fix |
 |---|---|---|
 | a postcondition could not be proved on this return path (at a `case` line, + related location: the `ensures`) | in that case of the `match`, what the verifier knows does not give the `ensures` | the induction hypotheses: call the lemma on each subtree (R1) |
+| a postcondition could not be proved on this return path (in `Mirror`'s body, + related location: `Mirror`'s `ensures`) | that case of `Mirror` does not build the tree its `ensures` names | build exactly that tree: swap the children and recurse on both (R1) |
 | a postcondition could not be proved on this return path (at an `if` / `else` branch) | in that branch, the verifier cannot connect `F(a + b)` to `F(a[1..] + b)` or `F(b)` | the R2 step for the tail or the empty case, or the call on `a[1..]` (R3) |
 | a postcondition could not be proved on this return path (at the lemma's opening `{`, empty body) | the lemma has `{:induction false}` and no proof | write the proof: `match` and the recursive calls |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
@@ -42,9 +43,12 @@ guide, `RevSeq` in the exercise); `L` is the lemma being proved.
 
 ## Part 1 · `Mirror`
 
-Statement: `Mirror(t)` is `t` with the two children of every node swapped. The spec's `ensures`
-says only that `Mirror(Leaf)` is a `Leaf`. The three lemmas rule out the usual mistakes (no swap,
-a swap without recursion), but they do not pin `Mirror` down: the GOAL says what to write.
+Statement: `Mirror(t)` is `t` with the two children of every node swapped. The spec's two
+`ensures` say exactly that, one per constructor: a `Leaf` maps to a `Leaf`, and a `Node` maps to
+a `Node` with the same value whose children are the mirrors of the old children, swapped. Together
+they pin `Mirror` down (by induction on the tree there is only one such function), so the body is
+those two cases written as a `match`. The verifier checks the body against them, and the three
+lemmas are proved from them.
 
 ### Functions and lemmas by `match`
 
@@ -178,10 +182,10 @@ The exercise's `Node` case is W3's shape, with `Inorder(l) + [x] + Inorder(r)` i
   and `R1_none` probes). With it, every hypothesis comes from a call you write.
 - **Write `Mirror` first.** The stub's `Mirror` returns `t` unchanged, and the identity is an
   involution that keeps `Size`: with the stub, MirrorMirror and SizeMirror verify with empty
-  bodies. Only InorderMirror fails.
-- **The first two lemmas do not pin `Mirror` down.** A `Mirror` that forgets to swap, or swaps
-  without recursing, still passes MirrorMirror and SizeMirror. InorderMirror is the lemma that
-  fails, at its `Node` case.
+  bodies. Only `Mirror`'s own `Node` `ensures` and InorderMirror fail.
+- **`Mirror`'s errors show up in `Mirror`.** A `Mirror` that forgets to swap, or swaps without
+  recursing, fails its second `ensures` at its `Node` case. The lemmas use `Mirror`'s `ensures`,
+  not its body, so they still verify: fix the body until `Mirror` itself is clean.
 - **A helper without `{:induction false}`.** Give your `RevSeq` helper `{:induction false}`, as
   W2 has, so that its recursive call is needed. Without the attribute, it verifies without its
   recursive call (automatic induction supplies it), but never without the two R2 asserts.

@@ -1,7 +1,9 @@
 // M009 | First zero with loop/break | 5-10 min | loop, break, invariant_except_break, loop ensures
 // GOAL
-//   v is known to contain a 0. Find the first one using `loop` + `break` (while/for are banned).
-// BANNED: while, for
+//   v is known to contain a 0. Find the first one; the intended loop is `loop` + `break`. Banned:
+//   while, for and #[verifier::rlimit] (pass at the checker's limit). An early `return` or a
+//   recursive helper also passes the checker, but skips the constructs this exercise practises.
+// BANNED: while, for, rlimit
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).

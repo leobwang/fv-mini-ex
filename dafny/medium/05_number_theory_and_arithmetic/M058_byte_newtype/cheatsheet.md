@@ -8,7 +8,8 @@ step and watch the same errors appear. Generic annotations are in
 **Assumed:** Dafny basics: methods and functions, `requires`/`ensures`, `if` statements and
 if-then-else expressions, `for` loops with invariants, sequences. **New here:** a `newtype` with a
 range constraint, conversions `as int` and `as T`, the range check on newtype arithmetic (no
-wrap-around), and deciding in int before building a newtype value.
+wrap-around), deciding in int before building a newtype value, and a loop invariant over a ghost
+function of the scanned prefix `s[..i]`, with the slice asserts that unfold it.
 
 ## How to read an entry
 
@@ -36,6 +37,7 @@ says which error it gives.
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | what the verifier knows at the end does not imply that `ensures` | an invariant or `assert` that supplies the missing fact |
 | this invariant could not be proved to be maintained by the loop | invariant + guard at the start of the body, then the body, do not give the invariant for `i + 1` | a stronger invariant, or a body that keeps it |
 | out-parameter 't', which is subject to definite-assignment rules, might be uninitialized | a newtype out-parameter was never assigned on some path | assign it (`t := 0;`) before the loop |
+| a call to a ghost function is allowed only in specification contexts | running code calls a `ghost function` such as `Sum` | compute the value with a loop; keep the ghost function in invariants and asserts (W1) |
 
 ---
 
@@ -113,23 +115,54 @@ dividing).
 
 ## Part 4 · `SumSat`
 
-Statement: return a byte `t` that is at least every element of `s`.
+Statement: return the sum of the bytes of `s`, saturated at 255. `Sum(s)` is the true sum, as an
+`int`; it splits off the **last** element of `s`. It is a `ghost function`, so `t` cannot simply be
+computed from the postcondition: a loop has to build it.
+
+### Unfolding a function of a prefix
+
+**R4 · `assert s[..k + 1][..k] == s[..k];`** changes the **context**. The guide's `High(s)` counts
+the entries `>= 50` and, like `Sum`, splits off the last entry. So `High(s[..k + 1])` unfolds to
+`High(s[..k + 1][..k])` plus one more if `s[k] >= 50`. To connect that to `High(s[..k])`, the
+verifier needs "`s[..k + 1]` without its last entry is `s[..k]`". It does not see that by itself:
+the assert makes it compare the two sequences entry by entry (extensionality). Placeholders:
+`s: seq<Pct>`, an index `k < |s|`.
+
+| Experiment | Verifier |
+|---|---|
+| probe `assert High(s[..k + 1]) == High(s[..k + 1][..k]) + (if s[k] >= 50 then 1 else 0);` | ✓ known |
+| off R4 `assert s[..k + 1][..k] == s[..k];` | ✗ postcondition `ensures High(s[..k + 1]) == High(s[..k]) + (if s[k] >= 50 then 1 else 0)` |
+
+The probe shows that the one-level unfolding is known; only the link from `s[..k + 1][..k]` to
+`s[..k]` is missing.
 
 ### Worked combination
 
-**W1 · R1 + a loop:** the minimum `m` of a sequence of percentages, by a running minimum. Start at
-`m := 100`, the largest `Pct` (R1). Invariant: every element already scanned is `>= m`, which is
-the postcondition with `|s|` replaced by `i`. Body: `m := MinPct(m, s[i])`. `m` only moves down, so
-the elements scanned before stay `>= m`, and the new `m` is `<= s[i]`. The loop rules are in
+**W1 · R1 + R2 + R4 + a loop:** `High(s)` capped at 100, as a `Pct` (a count above 100 is not a
+`Pct`). Start at `c := 0` (R1). Invariant: `c` is the capped count of the entries scanned so far,
+which is the postcondition with `s` replaced by the prefix `s[..i]`. Body: unfold `High` one entry
+(R4), then count `s[i]` only while `c < 100`, which also makes `c + 1` safe (R2). Once the true count
+passes 100, `c` stays 100. After the loop the invariant speaks of `s[..|s|]`, and `assert s[..|s|]
+== s;` turns it into a fact about `s`. The loop rules are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md) (*Loops*).
 
 | Experiment | Verifier |
 |---|---|
-| off W1 `invariant forall k :: 0 <= k < i ==> m <= s[k]` | ✗ postcondition `ensures forall k :: 0 <= k < \|s\| ==> m <= s[k]` |
-| probe `assert m <= s[i];` | ✓ known |
+| probe `c := (if High(s) > 100 then 100 else High(s)) as Pct;` | ✗ unknown |
+| off W1 `invariant c as int == if High(s[..i]) > 100 then 100 else High(s[..i])` | ✗ postcondition `ensures c as int == if High(s) > 100 then 100 else High(s)` |
+| off W1 `assert s[..i + 1][..i] == s[..i];` | ✗ invariant maintained `invariant c as int == if High(s[..i]) > 100 then 100 else High(s[..i])` |
+| probe `assert c as int == if High(s[..\|s\|]) > 100 then 100 else High(s[..\|s\|]);` | ✓ known |
+| probe `assert High(s[..\|s\|]) == High(s);` | ✗ unknown |
+| off W1 `assert s[..\|s\|] == s;` | ✗ postcondition `ensures c as int == if High(s) > 100 then 100 else High(s)` |
 
-The exercise runs the same kind of loop the other way: `t` only grows, through `SatAdd`, and the
-scanned elements stay below it.
+The first probe copies the postcondition into running code and is rejected before verification: "a
+call to a ghost function is allowed only in specification contexts". The last two probes, after the
+loop, show the gap the final assert closes: the invariant at `i = |s|` is known, but only about
+`s[..|s|]`, and the verifier does not equate `High(s[..|s|])` with `High(s)` by itself.
+
+The exercise runs the same loop on bytes: `t` grows through `SatAdd`, which does the capping, and
+`Sum` takes the place of `High`. Once the true sum passes 255, `t` stays 255, because the elements
+are never negative.
 
 ## Traps
 
@@ -142,6 +175,10 @@ scanned elements stay below it.
   between two `u8` values need no conversion.
 - **No wrap-around.** Newtype arithmetic never wraps modulo 256: a result that may leave the range is
   a verification error, not a smaller number.
+- **A ghost function is not running code.** `Sum` may appear in invariants and asserts, but
+  `t := (if Sum(s) > 255 then 255 else Sum(s)) as u8;` is rejected: build `t` with the loop (W1).
+- **Two slice asserts.** `Sum(s[..i + 1])` unfolds to `Sum(s[..i + 1][..i])`, not `Sum(s[..i])`,
+  and the invariant after the loop speaks of `s[..|s|]`, not `s`. Each needs its own assert (R4, W1).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with what
   it knows. Look for the missing fact.
@@ -156,5 +193,8 @@ scanned elements stay below it.
 | a newtype value from an int | `e as u8`, with `e` provably in range | R3 |
 | an intermediate value outside the range | compute it in int, narrow the final result | R3 |
 | newtype arithmetic that may overflow | a branch whose int test makes it safe, as in `if p as int * 2 <= 100 { r := p + p; }` | R2 |
-| "every element scanned so far is below t" | `invariant forall k :: 0 <= k < i ==> s[k] <= t`, with `t` only growing | W1 |
+| unfold a function of a prefix one element | `assert s[..i + 1][..i] == s[..i];` in the loop body | R4 |
+| "t is the capped value of the scanned prefix" | an invariant on `F(s[..i])`: the postcondition with `s` replaced by `s[..i]` | W1 |
+| the invariant at `i = \|s\|` as a fact about `s` | `assert s[..\|s\|] == s;` after the loop | W1 |
+| a function only for specs and proofs | `ghost function F(s: seq<T>): int`; not callable from running code | W1 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

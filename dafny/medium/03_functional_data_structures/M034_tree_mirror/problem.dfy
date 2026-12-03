@@ -1,8 +1,8 @@
 // M034 | Tree mirror | 15-20 min | generic tree, structural induction, seq lemmas
 // GOAL
-//   Write Mirror (swap children everywhere). Prove it is an involution (Mirror(Mirror(t)) == t),
-//   preserves Size, and reverses the in-order traversal. The lemmas carry {:induction false},
-//   which turns off Dafny's automatic induction: each proof makes its own recursive calls.
+//   Write Mirror (swap children everywhere, as its two ensures say). Prove it is an involution
+//   (Mirror(Mirror(t)) == t), preserves Size, and reverses the in-order traversal. The lemmas carry
+//   {:induction false} (no automatic induction), so each proof makes its own recursive calls.
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -12,16 +12,16 @@
 
 /* SKELETON · Mirror
   1. One case per constructor: `match t`, as the guide's Neg and Post do for BTree.          R1
-  2. Leaf: the mirror of an empty tree is empty (the ensures asks exactly that).
+  2. Leaf: the mirror of an empty tree is empty (the first ensures asks exactly that).
   3. Node(l, x, r): a new Node whose left child is the mirror of r and whose right child is
-     the mirror of l; x stays in the middle. Both children are mirrored recursively.       R1
+     the mirror of l; x stays in the middle. Both children are mirrored recursively (the
+     second ensures asks exactly that).                                                     R1
   4. Test it on a concrete tree, as in R1_example: a lemma with an assert on
      Mirror(Node(Node(Leaf, 1, Leaf), 2, Leaf)). The verifier unfolds Mirror all the way.  R1
   Checkpoints. Not swapping (Node(Mirror(l), x, Mirror(r))), or swapping without recursion
-  (Node(r, x, l)), with the solution's proofs: MirrorMirror and SizeMirror still verify. One
-  error, "a postcondition could not be proved on this return path", on InorderMirror's ensures,
-  in its Node case. The lemmas rule out these usual mistakes but do not pin Mirror down: the
-  GOAL says what to write.
+  (Node(r, x, l)): one error, "a postcondition could not be proved on this return path", at
+  the Node case of Mirror, related location the second ensures. The three lemmas still verify:
+  they use Mirror's ensures, not its body, so Mirror is the only place that reports it.
 */
 
 // BEGIN SPEC
@@ -48,6 +48,7 @@ function RevSeq<T>(s: seq<T>): seq<T>
 
 function Mirror<T>(t: Tree<T>): Tree<T>
   ensures t.Leaf? ==> Mirror(t).Leaf?
+  ensures t.Node? ==> Mirror(t) == Node(Mirror(t.right), t.val, Mirror(t.left))
 // END SPEC
 {
   t // TODO
@@ -114,7 +115,8 @@ lemma {:induction false} InorderMirror<T>(t: Tree<T>)
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Mirror is a match with one case per constructor that swaps the children and recurses (R1).
+H1. Mirror is a match with one case per constructor, each case the result its ensures names:
+    swap the children and recurse (R1).
     MirrorMirror and SizeMirror are R1's shape: match t, then the lemma on each subtree (W1).
 H2. InorderMirror needs a helper about RevSeq of a concatenation, proved by induction on the
     first sequence with the two R2 steps (W2's shape). The Node case then uses the hypotheses on

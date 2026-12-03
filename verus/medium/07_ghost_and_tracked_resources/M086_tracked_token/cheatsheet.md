@@ -6,10 +6,12 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `&mut` parameters with `old`/`final`,
-structs, `for` loops with invariants, `u32`/`u64`, and that spec code (`ensures`, `assert`) may use
-`int` while exec code may not. **New here:** ghost values in exec code (`Ghost<T>`, `Ghost(e)`,
+structs, `for` loops with invariants, `u32`/`u64`, that spec code (`ensures`, `assert`) may use
+`int` while exec code may not, and modules with `pub closed spec fn` (M002: outside the module the
+body is hidden). **New here:** ghost values in exec code (`Ghost<T>`, `Ghost(e)`,
 `g@`), tracked (proof-only) objects (`tracked struct`, `let tracked`), and moving them through exec
-code (`Tracked<T>` in parameters, results and patterns, `Tracked(&t)` to lend one).
+code (`Tracked<T>` in parameters, results and patterns, `Tracked(&t)` to lend one), and private
+fields as the lock that makes a token unforgeable.
 
 **Terms.** A **ghost** value exists only for the verifier: specs may read it, the compiled program
 does not store it. A **tracked** value is a ghost value that is also *owned* like an exec value: it
@@ -35,13 +37,15 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 
 | Verus says | It means | Usual fix |
 |---|---|---|
-| postcondition not satisfied, with ✘ on a clause about a tracked value (`r.1.id == old(id)`) | the tracked value returned does not carry the ghost data the `ensures` promises | build it from the right ghost value: `Key { id: id@ }` (R2, R3) |
-| precondition not satisfied on a token clause (`k.id == v.id@`, `t.show == h.show@`) | the token passed is not known to match: the wrong token, or a fact the verifier lost (a missing `ensures`, a missing invariant) | pass the token the `ensures` describes (R3); in a loop, keep the fact in the invariant (R4) |
+| postcondition not satisfied, with ✘ on a clause about a tracked value (`r.1.id() == old(id)`) | the tracked value returned does not carry the ghost data the `ensures` promises | build it from the right ghost value: `Key { id: id@ }` (R2, R3) |
+| precondition not satisfied on a token clause (`k.id() == v.id()`, `t.show == h.show@`) | the token passed is not known to match: the wrong token, or a fact the verifier lost (a missing `ensures`, a missing invariant) | pass the token the `ensures` describes (R3); in a loop, keep the fact in the invariant (R4) |
 | postcondition not satisfied on a balance / count clause | a call or an assignment is missing | add the call |
 | `cannot perform operation with mode spec, Unary(CoerceMode { … })`, pointing at `id@` | a spec value is used in exec code, e.g. `let k = Key { id: id@ };` without `tracked`. Mode errors come before verification: there is no `verification results` line | `let tracked k = …` (R2), or wrap the value as `Ghost(…)` (R1) |
 | `mismatched types: expected Ghost<int>, found int` at `id@` | a plain spec value where a `Ghost` is wanted (`Vault { id: id@, … }`) | pass the `Ghost` itself (`id`), or `Ghost(e)` |
 | `mismatched types: expected Ghost<int>, found integer` | a literal where a ghost argument is wanted (`new_vault(42)`) | `new_vault(Ghost(42))` (R1) |
 | `mismatched types … expected &Key, found Key` | an owned key passed where a borrow is wanted | `Tracked(&k)` (R2) |
+| `field balance of struct bank::Vault is private` | outside `bank`, code reads or writes a private field (`v.balance = …`) | go through `bank`'s functions (`deposit`); in specs use the accessors `v.balance()`, `v.id()` |
+| `disallowed: constructor for an opaque datatype` | outside `bank`, a literal `Vault { … }` or `Key { … }`: its fields are private, so only `bank` can build one | get the vault and its key from `new_vault` |
 | `use of moved value: k` … `Key`, which does not implement the `Copy` trait | a tracked value was moved twice | lend it with `&` instead |
 
 In the trees `old(x)` is the argument `x` as passed in. For a `&mut` parameter,
@@ -55,7 +59,13 @@ first is the ticket passed, the second the hall at the call.
 
 Statement: given a ghost id, return a new `Vault` with that id and balance 0, together with a tracked
 `Key` whose id is the same. `Key` is a `tracked struct` with one ghost field `id: int`; `Vault` is an
-exec struct whose `id` field is a `Ghost<int>`.
+exec struct whose `id` field is a `Ghost<int>`. Both live in module `bank`, with **private** fields:
+outside `bank` no code can build a `Key` or a `Vault`, or touch a balance, so the key `deposit` asks
+for really is the only way in. Specs read them through `pub closed spec fn` accessors (`k.id()`,
+`v.id()`, `v.balance()`), which unfold to the fields only inside `bank`. `new_vault` and `deposit`
+are written inside `bank`; their bodies may use the fields. The card says `BANNED: pub, impl`: code
+you add may not use either word, so a helper you put inside `bank` stays private to `bank` and
+cannot hand a field write, a `Vault` or a `Key` to the code outside.
 
 ### Ghost values in exec code
 
@@ -77,9 +87,9 @@ with `show: Ghost<int>`.
 and `t.show == e` is known. A plain `let` cannot build it, since its field is a spec value:
 `let tracked` runs the right side as proof code (see Terms), which may read it. `Tracked(&t)` lends
 it to a function that takes `Tracked<&Ticket>`, and that function's `requires` about `t` become a goal at the call. A tracked
-value is never copied, only lent with `&` or moved. `Ticket`'s ghost field is `pub`, so **any** code
-may build a ticket for any show, as `r2_walk_in` does: a `pub` tracked struct is a reminder, not a
-security boundary. M087 (*Coins that cannot be forged or copied*, later in this topic) closes that
+value is never copied, only lent with `&` or moved. `Ticket` has no module around it, so **any**
+code in `guide.rs` may build a ticket for any show, as `r2_walk_in` does: a tracked struct alone is a
+reminder, not a security boundary. M087 (*Coins that cannot be forged or copied*, later in this topic) closes that
 hole with module privacy. Placeholders: `Ticket { show: int }` (tracked), `enter(h, Tracked(t))`,
 which lets one person in and requires `t.show == h.show@`.
 
@@ -114,14 +124,16 @@ promise.
 ## Part 2 · `deposit`
 
 Statement: add `amount` to `v`'s balance and keep its id, for a caller holding a key with
-`k.id == v.id@`, when the sum fits in `u64`.
+`k.id() == v.id()`, when the sum fits in `u64`.
 
-No new construct. The body is one assignment and does not touch the key: the tracked parameter is
-there only so that `requires k.id == v.id@` binds every caller (R2).
+No new construct. The body is one assignment to the private field (allowed: `deposit` is inside
+`bank`) and does not touch the key: the tracked parameter is there only so that
+`requires k.id() == v.id()` binds every caller (R2).
 
 ## Part 3 · `deposit_twice`
 
-Statement: deposit `a`, then `b`, through the same borrowed key.
+Statement: deposit `a`, then `b`, through the same borrowed key. This function is outside `bank`:
+the balance is private here, so `deposit` is the only way to change it.
 
 ### Passing a borrowed token on
 
@@ -138,7 +150,8 @@ is unchanged). Placeholders: `r4_group(h, n, Tracked(t))`.
 
 ## Part 4 · `open_and_fund`
 
-Statement: return a vault with id 42 and balance `a`. No key is passed in: get one from `new_vault`.
+Statement: return a vault with id 42 and balance `a`. No key is passed in, and outside `bank` there
+is no `Vault { … }` literal: get the vault and its key from `new_vault`.
 
 No new construct: `Ghost(42)` builds the ghost argument (R1), a `Tracked(k)` pattern takes the key
 out of the result (R3), and `Tracked(&k)` lends the owned key to `deposit` (R2).
@@ -161,14 +174,21 @@ The exercise combines them the same way: `new_vault` makes a key (R2) and return
 
 ## Traps
 
-- **The verifier does not enforce the key.** `Vault`'s fields are `pub`, so code may skip the key
-  entirely: `Vault { id: Ghost(42), balance: a }` as the body of `open_and_fund`, and
-  `v.balance = v.balance + a + b;` as the body of `deposit_twice`, both verify. The exercise is to
-  follow the key discipline (create the key, go through `deposit`), not one Verus enforces here.
-- **The `Key` can be forged.** Its ghost field is `pub`, so `let tracked f = Key { id: v.id@ };`
-  followed by `deposit(v, a, Tracked(&f)); deposit(v, b, Tracked(&f));` verifies as the body of
-  `deposit_twice`, without using `k` at all. The token here is a discipline, not a lock. M087
-  (*Coins that cannot be forged or copied*) makes tokens unforgeable with module privacy.
+- **No way around the key outside `bank`.** The fields are private, so
+  `Vault { id: Ghost(42), balance: a }` as the body of `open_and_fund` gives "disallowed: constructor
+  for an opaque datatype", `v.balance = v.balance + a + b;` in `deposit_twice` gives "field `balance`
+  of struct `bank::Vault` is private", and a forged `let tracked f = Key { id: v.id() };` gives the
+  constructor error again. The guide's `Ticket` has no module around it on purpose (R2 builds one
+  freely); the exercise's `Key` is locked inside `bank`.
+- **The lock is the module boundary, and `BANNED: pub, impl` keeps it shut.** Code inside `mod bank`
+  sees the private fields, so a helper there could skip the key, but only if it were exported: a
+  `pub fn` that writes the balance or builds a `Key`, or an `impl` of a trait declared outside
+  `bank` that builds a `Vault`. `./check` rejects both words outside the frozen regions ("banned
+  for this problem: pub"). A private helper inside `bank` is allowed but useless to the code
+  outside it; keep your own helpers outside `bank`.
+- **`new_vault` issues a key for any id it is given.** So `deposit_twice` could get a second key with
+  `new_vault(Ghost(v.id()))` (it verifies, and opens a throwaway vault). Use the `k` you were lent
+  (R4). A bank that controls who gets which key needs a capability, as M087's `MintCap` does.
 - **`let` without `tracked`** gives the mode error "cannot perform operation with mode spec" at
   `id@`: a plain `let` is exec code, and exec code cannot read a ghost value.
 - **`Vault { id, … }`, not `Vault { id: id@, … }`.** The field is a `Ghost<int>`; `id@` is an `int`
@@ -192,8 +212,9 @@ The exercise combines them the same way: `new_vault` makes a key (R2) and return
 | a ghost argument | `f(Ghost(42))`, or pass a `Ghost` you hold as it is | R1 |
 | make a tracked value | `let tracked k = Key { id: id@ };` | R2 |
 | lend an owned tracked value | `f(Tracked(&k))` | R2 |
-| return a tracked value | `-> (r: (Vault, Tracked<Key>))`, value `(v, Tracked(k))`, `ensures r.1@.id == …` | R3 |
+| return a tracked value | `-> (r: (Vault, Tracked<Key>))`, value `(v, Tracked(k))`, `ensures r.1@.id() == …` | R3 |
 | take a tracked value out of a result | `let (mut v, Tracked(k)) = f(…);` | R3 |
 | pass on a borrowed tracked value | `Tracked(k)` with `k: &Key`, any number of times | R4 |
 | a token fact inside a loop | restate `t.show == h.show@` in the invariant | R4 |
+| make a token unforgeable | private fields inside a `mod`, read in specs through `pub closed spec fn` accessors | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

@@ -23,8 +23,12 @@ module M058Guide {
   // a Pct and an int do not mix without a conversion (`p as int`, `n as Pct`).
   newtype Pct = x: int | 0 <= x <= 100
 
-  // MinPct(p, q) = the smaller of two percentages.
-  function MinPct(p: Pct, q: Pct): Pct { if p < q then p else q }
+  // High(s) = how many entries of s are at least 50, counted from the END of s: the last entry
+  // is split off. It is ghost: usable in contracts, invariants and asserts, not in running code.
+  ghost function High(s: seq<Pct>): int
+  {
+    if |s| == 0 then 0 else High(s[..|s| - 1]) + (if s[|s| - 1] >= 50 then 1 else 0)
+  }
 
   // ==== Part R ===============================================================================
 
@@ -72,22 +76,44 @@ module M058Guide {
     r := (p as int * q as int / 100) as Pct;   // ◀ R3
   }
 
+  // R4 · `assert s[..k + 1][..k] == s[..k];` changes the CONTEXT. High splits off the LAST entry,
+  // so High(s[..k + 1]) unfolds to High(s[..k + 1][..k]) + (one more if s[k] >= 50). To connect
+  // that to High(s[..k]), the verifier needs "s[..k + 1] without its last entry is s[..k]". It does
+  // not see that by itself: the assert makes it compare the two sequences entry by entry
+  // (extensionality).
+  lemma R4_unfold(s: seq<Pct>, k: nat)
+    requires k < |s|
+    ensures High(s[..k + 1]) == High(s[..k]) + (if s[k] >= 50 then 1 else 0)
+  {
+    // ? assert High(s[..k + 1]) == High(s[..k + 1][..k]) + (if s[k] >= 50 then 1 else 0);
+    assert s[..k + 1][..k] == s[..k];     // ◀ R4
+  }
+
   // ==== Part W ===============================================================================
 
-  // W1 · R1 + a loop: the minimum m of a sequence of percentages, by a running minimum.
-  //   start: m := 100, the largest Pct (R1);
-  //   invariant: every element already scanned is >= m (the postcondition with |s| replaced by i);
-  //   in the body: m := MinPct(m, s[i]). m only moves DOWN, so the elements scanned before stay
-  //   >= m, and the new m is <= s[i].
-  method W1_running_min(s: seq<Pct>) returns (m: Pct)
-    ensures forall k :: 0 <= k < |s| ==> m <= s[k]
+  // W1 · R1 + R2 + R4 + a loop: High(s), capped at 100, as a Pct (a count above 100 is not a Pct).
+  //   start: c := 0 (R1);
+  //   invariant: c is the capped count of the entries scanned so far (the postcondition with s
+  //   replaced by the prefix s[..i]);
+  //   in the body: unfold High one entry (R4), then count s[i] only while c < 100, which also makes
+  //   c + 1 safe (R2). Once the true count passes 100, c stays 100;
+  //   after the loop: the invariant speaks of s[..|s|]; assert that it is s.
+  // High is ghost, so computing c straight from the postcondition is not running code (probe 1).
+  method W1_capped_high(s: seq<Pct>) returns (c: Pct)
+    ensures c as int == if High(s) > 100 then 100 else High(s)
   {
-    m := 100;
+    c := 0;
+    // ? c := (if High(s) > 100 then 100 else High(s)) as Pct;
     for i := 0 to |s|
-      invariant forall k :: 0 <= k < i ==> m <= s[k]   // ◀ W1
+      invariant c as int == if High(s[..i]) > 100 then 100 else High(s[..i])   // ◀ W1
     {
-      m := MinPct(m, s[i]);
-      // ? assert m <= s[i];
+      assert s[..i + 1][..i] == s[..i];                                         // ◀ W1
+      if s[i] >= 50 && c < 100 {
+        c := c + 1;
+      }
     }
+    // ? assert c as int == if High(s[..|s|]) > 100 then 100 else High(s[..|s|]);
+    // ? assert High(s[..|s|]) == High(s);
+    assert s[..|s|] == s;                                                       // ◀ W1
   }
 }

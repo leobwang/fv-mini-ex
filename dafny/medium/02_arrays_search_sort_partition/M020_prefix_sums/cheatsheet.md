@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `while` loops with invariants, arrays,
 sequences and slices `s[..k]`. **New here:** allocating an array (`new`), `for` loops, sequence
-extensionality, writing array elements and aliasing.
+extensionality, writing array elements, aliasing, and ghost spec functions.
 
 ## How to read an entry
 
@@ -39,7 +39,9 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M020` checks that.
 ## Part 1 · `PrefixSums`
 
 Statement: allocate a fresh array `p` of the same length as `a`, with `p[i]` equal to the sum of the
-first `i` elements of `a`, so `p[0] = 0`.
+first `i` elements of `a`, so `p[0] = 0`. `Sum` is a `ghost function`: it exists only for the
+verifier, so specs, invariants and asserts may use it and compiled code may not. The values written
+into `p` must be computed by code, in one pass: a running total, like W1's `c` for the ghost `Count`.
 
 ### Allocating the result
 
@@ -130,6 +132,16 @@ The exercise combines the two: a running total like W1's `c`, and an output arra
 
 ## Traps
 
+- **`Sum` is ghost.** `p[i] := Sum(a[..i]);` is rejected before verification ("a call to a ghost
+  function is allowed only in specification contexts"), and so is the one-line initializer
+  `p := new int[a.Length](i reads a requires 0 <= i <= a.Length => Sum(a[..i]));`. Write `acc`;
+  `Sum` belongs in the invariants.
+- **Recomputing every sum skips the exercise.** A compiled copy of `Sum` declared before the method
+  (with `ensures S(s) == Sum(s)`, or plus an empty lemma proving the two equal) makes the one-line
+  initializer verify again with `S` for `Sum`. So does a recursive helper method with
+  `ensures r == Sum(s)` and `p[i] := SumM(a[..i]);` in a loop. These are correct but quadratic,
+  and need no running total and no R3 step. The spec cannot require one pass: write the loop with
+  `acc`.
 - **Order in the body.** `p[0]` must be `0`, so write entry `i` *before* adding `a[i]` to the total.
   The other order fails with "this invariant could not be proved to be maintained by the loop" on
   the written-entries invariant.

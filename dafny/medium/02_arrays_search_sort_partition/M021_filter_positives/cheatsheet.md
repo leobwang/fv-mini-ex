@@ -45,17 +45,22 @@ Statement: return a fresh array `b` whose contents `b[..]` are exactly `Pos(a[..
 elements of `a` in order. `b` must have exactly the right length, so count first, then allocate
 and fill.
 
+`Pos` is a `ghost function`: contracts, invariants, asserts and lemmas may mention it, but the
+method's compiled code cannot call it. So `b` cannot be built from `Pos(a[..])` directly; the loops
+compute the count and the elements themselves, and `Pos` appears only in what they prove.
+
 The guide works on its own function `Evens(s)`: the even elements of `s`, in order. Like `Pos`, it
-peels off the **last** element: `Evens(s)` is `Evens(s[..|s| - 1])`, plus `[s[|s| - 1]]` when that
-last element is even.
+is ghost and peels off the **last** element: `Evens(s)` is `Evens(s[..|s| - 1])`, plus
+`[s[|s| - 1]]` when that last element is even.
 
 ### Allocating after counting
 
 **R1 · `r := new int[c]`** changes the **context**: afterwards `r.Length == c` and `fresh(r)`. The
 length is fixed at that moment; an array never grows. So when the length must be exactly a count,
-compute the count first and allocate after it. In the guide a first allocation with the upper
-bound `|s|` stands for a wrong guess; the step allocates again with the count `c`.
-Placeholders: `s: seq<int>`, `c == |Evens(s)|`.
+compute the count first and allocate after it. In the guide the count `c` arrives already
+computed, as a parameter with `requires c == |Evens(s)|` (in the exercise, pass 1 computes it). A
+first allocation with the upper bound `|s|` stands for a wrong guess; the step allocates again with
+the count `c`. Placeholders: `s: seq<int>`, `c: nat` with `c == |Evens(s)|`.
 
 | Experiment | Verifier |
 |---|---|
@@ -112,14 +117,14 @@ so the guide shows the call at work. Placeholders: `s: seq<int>`.
 
 **R5 · a lemma call before an array write** changes the **context** so the index check passes.
 Writing `r[e]` is a goal `0 <= e < r.Length`. When `e` is the length of a spec function's result
-(`|Evens(s)|` here, `j == |Pos(a[..i])|` in the exercise), nothing relates it to `r.Length` until a
-lemma says so: call it just before the write. Placeholders: `s: seq<int>`, `r` with
-`r.Length == |s| + 1`, `modifies r`.
+(`e == |Evens(s)|` here, `j == |Pos(a[..i])|` in the exercise), nothing relates it to `r.Length`
+until a lemma says so: call it just before the write. Placeholders: `s: seq<int>`, `r` with
+`r.Length == |s| + 1`, `e: nat` with `e == |Evens(s)|`, `modifies r`.
 
 | Experiment | Verifier |
 |---|---|
-| probe `assert \|Evens(s)\| < r.Length;` | ✗ unknown |
-| off R5 `R4_len(s);` | ✗ index `r[\|Evens(s)\|] := 0;` |
+| probe `assert e < r.Length;` | ✗ unknown |
+| off R5 `R4_len(s);` | ✗ index `r[e] := 0;` |
 
 ### Worked combinations
 
@@ -156,6 +161,12 @@ step 3).
 
 ## Traps
 
+- **`Pos` is ghost: compiled code cannot call it.** `new int[|Pos(a[..])|]` in the method body is
+  rejected before verification ("a call to a ghost function is allowed only in specification
+  contexts"). `var s := Pos(a[..]);` makes `s` a ghost variable, so a later `new int[|s|]` or
+  `b[i] := s[i]` is rejected too ("ghost variables such as s are allowed only in specification
+  contexts"). Compute the count and the elements with loops; mention `Pos` only in invariants,
+  asserts and lemmas.
 - **The array's length is fixed at `new`** (R1). You cannot allocate first and grow `b` later: count
   in a first pass, then allocate exactly `n`.
 - **Writing `b[j]` needs `j < b.Length`**, and `j == |Pos(a[..i])|` says nothing about `b.Length`

@@ -34,13 +34,16 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M056` checks that.
 | this loop invariant could not be proved on entry | the invariant is false before the first pass | fix the start values (`r := 1`, `x := b`, `n := e`) |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 | result of operation might violate subset type constraint for 'nat' (local inferred as `nat`), or value does not satisfy the subset constraints of 'nat' (local declared `: nat`) | a value given to a `nat` (such as `n - 1`) may be negative | make `n > 0` known first (a guard or a branch) |
+| a call to a ghost function is allowed only in specification contexts | the code (an assignment such as `r := Pow(b, e);`) calls a `ghost function`, which exists only for the verifier | compute the value with ordinary operations; use the ghost function only in `ensures`, invariants, asserts and lemmas |
 
 ---
 
 ## Part 1 · `FastPow`
 
 Statement: return `Pow(b, e)`, the product of `e` copies of `b` (`Pow(b, 0) = 1`), computed by
-repeated squaring: for even `n`, `x` raised to `n` equals `x * x` raised to `n / 2`.
+repeated squaring: for even `n`, `x` raised to `n` equals `x * x` raised to `n / 2`. `Pow` is a
+`ghost function`: the verifier may use it (in the `ensures`, the invariant, the lemma), but the
+method's code may not call it, so `r` is built with `*` alone.
 
 ### The loop
 
@@ -107,7 +110,8 @@ remains into `s` at once. Invariant: done + remaining == answer (R1). Even `m`: 
 
 The probe sits after `m := m / 2`: the lemma's fact was about the old `m`, and says nothing about
 the new one. The exercise keeps W1's loop shape, but its even step changes the base instead of the
-accumulator, and its lemma (R2) is about `Pow`.
+accumulator, and its lemma (R2) is about `Pow`. W1's code may call `Mul` (`s := s + Mul(a, m / 2);`)
+because `Mul` is an ordinary function; `Pow` is ghost, so the exercise's code never calls it.
 
 ## Traps
 
@@ -127,6 +131,9 @@ accumulator, and its lemma (R2) is about `Pow`.
   `r * (x * P)` as `(r * x) * P` by itself here, so the odd branch is just the two assignments.
 - **The spec does not check the running time.** A linear loop (`r := r * b; n := n - 1;` every
   pass) also verifies. The squaring loop is the exercise.
+- **`Pow` is ghost, so the code cannot call it.** `r := Pow(b, e);` (or a step like
+  `r := r * Pow(x, n / 2);`) gives "a call to a ghost function is allowed only in specification
+  contexts". `Pow` belongs in the invariant and the helper lemma; the loop builds `r` with `*`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet
@@ -141,4 +148,5 @@ accumulator, and its lemma (R2) is about `Pow`.
 | split on parity | `if n % 2 == 0 { … } else { … }`; each branch knows `n == n / 2 + n / 2` (+ 1) | R3 |
 | use a lemma about `n / 2` for `n` | call `L(x, n / 2);` inside the even branch, before changing `x`, `n` | R3 |
 | `n - 1` on a `nat` | only where `n > 0` is known | |
+| a spec-only function | `ghost function F(…)`: use it in `ensures`, invariants, lemmas; never in code | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

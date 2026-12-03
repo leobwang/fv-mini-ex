@@ -10,11 +10,13 @@ sets (`+`, `-`, `in`) and sequences (`+`, `s[i]`, `|s|`). **New here:** an invar
 `requires` of a recursive function, rebuilding a path with `ensures` about the contents, tuple
 results and helper `ensures` strong enough for the caller, structural induction under
 `{:induction false}`, asserting a middle fact so that two `forall` facts chain, and shifting an
-index into a concatenation inside a `forall` statement.
+index into a concatenation inside a `forall` statement. Also a `ghost function`: a definition for
+specifications only, which compiled code cannot call.
 
 The guide's objects: `T` is a binary tree (`Tip` or `Br(left, val, right)`), `Elems(t)` the set of
-its values, `Heap(t)` says every value below a node is `<=` the node's value, `Mirror` swaps left
-and right, and `Flat(t)` is the **preorder** (the node, then the left subtree, then the right).
+its values (a `ghost function`, like the exercise's `Contents`), `Heap(t)` says every value below
+a node is `<=` the node's value, `Mirror` swaps left and right, and `Flat(t)` is the **preorder**
+(the node, then the left subtree, then the right; also a `ghost function`, like `Inorder`).
 
 ## How to read an entry
 
@@ -40,12 +42,17 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H019` checks that.
 | a precondition for this call could not be proved | the caller does not know the callee's `requires` (for a recursive call: the invariant of the subtree) | keep the invariant in `requires`, so it unfolds (R1), or add it to a helper's `ensures` |
 | possible violation of postcondition of forall statement | the body of `forall i \| … ensures Q { … }` does not prove `Q` for some case | a middle-fact assert (R5) or an index shift (R6) in that case |
 | assertion might not hold | the asserted fact is not known at that point | the lemma call or step that supplies it (R4) |
+| a call to a ghost function is allowed only in specification contexts | a compiled body (a `function` or method code) calls a `ghost function` such as `Contents` or `Inorder` | compute the answer from the data itself (R1); keep the ghost function in `requires`, `ensures` and asserts |
 
 ---
 
 ## Part 1 · `Contains`
 
 Statement: for a BST `t`, `Contains(t, x)` is true exactly when `x` is one of its keys.
+`Contents` and `Inorder` are `ghost function`s, so the body cannot simply return `x in Contents(t)`,
+nor `x in Inorder(t)` after an `InorderContents(t);` call: Dafny rejects both before verifying ("a
+call to a ghost function is allowed only in specification contexts"). `Contains` is compiled code,
+and it computes its answer from the keys in the tree.
 
 ### The invariant as `requires`
 
@@ -221,6 +228,12 @@ Inorder(l)`), which is one more link, so in the exercise the R5 asserts are need
   `InorderSorted` are not required, and `InorderContents` verifies with an empty body. The
   `InorderContents(l);` calls in `InorderSorted` are still required: a lemma's `ensures` is known
   only where it is called.
+- **`Contents` and `Inorder` are ghost.** They can appear in `requires`, `ensures`, asserts and
+  lemmas, never in the value a compiled function returns. So `Contains` cannot be `x in Contents(t)`
+  or `x in Inorder(t)`.
+- **The spec of `Contains` does not force the search to use the ordering.** It says what the answer
+  is, not how many nodes are visited: a body that searches both subtrees verifies too. Skipping the
+  subtree that cannot hold `x` is what makes it a BST search (R1).
 - **`match` in `RemoveMin`** needs only the `Node` case: `requires t != Leaf` rules out the other.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
   can pass only because an earlier probe was assumed.
@@ -231,6 +244,7 @@ Inorder(l)`), which is one more link, so in the exercise the R5 asserts are need
 
 | Need | Write | Entry |
 |---|---|---|
+| a definition for specs only | `ghost function F(t: Tree): set<int>` (not callable from compiled code) | R1 |
 | use the invariant to skip a subtree | invariant in `requires`; in `case Node(l, k, r)` it unfolds one level | R1 |
 | keep a tree invariant through a recursive function | invariant in `requires` and in `ensures` | R1, R2 |
 | prove the invariant of a rebuilt node | an `ensures` on the contents, `Contents(F(t, x)) == Contents(t) + {x}` | R2 |

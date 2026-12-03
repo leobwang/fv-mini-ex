@@ -27,13 +27,13 @@ verus! {
 // A concert Hall runs one show at a time. `show` is a ghost number: specs can talk about it, the
 // compiled program does not store it. A Ticket is a tracked (proof-only) object naming one show;
 // enter lets one person in, and only for a Ticket of the hall's current show.
-pub tracked struct Ticket {
-    pub ghost show: int,
+tracked struct Ticket {
+    ghost show: int,
 }
 
-pub struct Hall {
-    pub show: Ghost<int>,
-    pub seated: u32,
+struct Hall {
+    show: Ghost<int>,
+    seated: u32,
 }
 
 fn enter(h: &mut Hall, Tracked(t): Tracked<&Ticket>)
@@ -66,9 +66,11 @@ fn r1_next_show(h: &mut Hall)
 // R2 · `let tracked t = Ticket { show: e };` changes the CONTEXT: a tracked value t exists, and
 // t.show == e is known. `Tracked(&t)` lends it to a function that takes `Tracked<&Ticket>`; the
 // callee's `requires` about t then become a goal at the call. A tracked value is never copied
-// (only lent with & or moved), and it costs nothing at run time. Note: Ticket's ghost field is
-// pub, so ANY code may build a ticket for any show, as this function does: a pub tracked struct
-// is a reminder, not a security boundary. Module privacy fixes that (M087).
+// (only lent with & or moved), and it costs nothing at run time. Note: Ticket has no module
+// around it, so ANY code in this file may build a ticket for any show, as this function does: a
+// tracked struct alone is a reminder, not a security boundary. A private field inside a module is
+// the lock: then only that module's own code can build one (the exercise's `bank`; M087 does the
+// same for coins).
 fn r2_walk_in(h: &mut Hall)
     requires
         h.seated < 1000,

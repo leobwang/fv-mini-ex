@@ -28,7 +28,7 @@ proof fn lemma_mul_pos(x: int, y: int)
     requires x > 0, y > 0,
     ensures x * y > 0,
 {
-    // Provided. (This proof style is the subject of E16.)
+    // Provided. (This proof style is the subject of a later exercise.)
     assert(x * y > 0) by (nonlinear_arith) requires x > 0, y > 0;
 }
 

@@ -1,6 +1,9 @@
 // M023 | Binary search | 10-15 min | sorted precondition, half-open interval [R09]
 // GOAL
 //   Find key in a sorted array in O(log n) steps: an index holding key, or -1 if absent.
+//   The such-that operator `:|` is banned: `if key in a[..] { idx :| … }` would pick an index
+//   with no search at all.
+// BANNED: :|
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).

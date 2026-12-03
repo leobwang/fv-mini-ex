@@ -19,7 +19,8 @@ module M056Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
   // Mul(a, k) = a + a + ... + a (k times), i.e. a * k by repeated addition. Like the exercise's
-  // spec function, it recurses one step back: Mul(a, k) is defined from Mul(a, k - 1).
+  // spec function, it recurses one step back: Mul(a, k) is defined from Mul(a, k - 1). Unlike
+  // the exercise's spec function, Mul is not ghost, so R3 and W1 may call it in code.
   function Mul(a: int, k: nat): int { if k == 0 then 0 else a + Mul(a, k - 1) }
 
   // ==== Part R ===============================================================================

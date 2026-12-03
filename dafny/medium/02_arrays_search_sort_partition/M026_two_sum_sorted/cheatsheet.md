@@ -129,6 +129,9 @@ toward each other and a sum in place of equality.
 
 ## Traps
 
+- **`:|` is banned (the problem's `BANNED:` line).** Dafny compiles a bounded `exists`, so
+  `found := exists p, q :: …` is legal code, and `i, j :| …` could then pick a pair with no loop.
+  `./check` rejects any `:|` outside the spec: the indices have to come from the two pointers.
 - **Which pointer moves.** Sum too small: move `lo` up (the smallest element cannot reach
   `target` with anything in the window). Sum too large: move `hi` down. The other way round fails
   with "this invariant could not be proved to be maintained by the loop" on the pair invariant.

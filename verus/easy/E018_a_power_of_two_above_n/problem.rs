@@ -33,7 +33,7 @@ proof fn lemma_pow2_gt(n: nat)
     ensures pow2(n) > n,
     decreases n,
 {
-    // Provided (this is E10).
+    // Provided.
     if n > 0 {
         lemma_pow2_gt((n - 1) as nat);
     }

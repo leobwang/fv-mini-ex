@@ -34,7 +34,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | a ✔/✘ tree under a precondition | the callee's `requires`, one line per clause; `✘` is the one not known | supply the `✘` clause |
 | could not prove termination | a recursive call whose argument is not shown to be smaller than the `decreases` measure | call only when `k > 0`, with argument `(k - 1) as nat` (R4) |
 | reveal/fuel statement is not allowed here because the function `…::even` is marked 'closed' and thus its body is not visible here | `reveal` opens an opaque function (`#[verifier::opaque]`, body hidden until revealed), not a closed one; nothing outside the module can open a closed body | use the module's exported lemmas (R1) |
-| mismatched types: expected `int`, found `nat`; with two or more such arguments, arguments to this function are incorrect, and expected `int`, found `nat` under each argument | a nat expression passed to an `int` parameter (e.g. `lemma_even_add(2 * a, 4 * b)`) | `x as int` on each (R3) |
+| mismatched types: expected `int`, found `nat`, with `arguments to this function are incorrect` under the call | a nat expression passed to an `int` parameter (e.g. `lemma_even_add(n, 4 * k)`) | `x as int` on each such argument (R3) |
 | mismatched types: expected `nat`, found `int` | an int expression (such as `k - 1`) passed to a `nat` parameter | `(k - 1) as nat`, where `k > 0` is known (R3, R4) |
 
 ---
@@ -44,7 +44,8 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 Statement: `even(2 * k)` for every `k: nat`, where `even` is the closed predicate of module
 `parity` (inside the module, `even(n)` is `n % 2 == 0`). The module also exports
 `lemma_even_zero` (`even(0)`), `lemma_even_add2` (`even(n)` gives `even(n + 2)`) and
-`lemma_even_add` (`even(a)` and `even(b)` give `even(a + b)`).
+`lemma_even_add` (`even(a)` and `even(b)` give `even(a + b)`). The spec writes the predicate as
+`crate::parity::even`, its full path; `use parity::{even, …};` lets your own code write `even`.
 
 ### The closed predicate
 
@@ -137,9 +138,10 @@ last link as the postcondition.
 
 ## Part 2 · `lemma_even_combo`
 
-Statement: `even(2a + 4b)` for all `a, b: nat`. No new construct: R2 (calls, now of your own
-Part 1 lemma as well as an exported one) and R3 (`as int` on nat arguments). The work is choosing
-the terms.
+Statement: `requires even(n)`, `ensures even(n + 4 * k)`, for `n: int` and `k: nat`. No new
+construct: R2 (calls, now of your own Part 1 lemma as well as an exported one) and R3 (`as int`
+on a nat argument). The work is seeing which fact is missing: `even(n)` is given, and `even(4 * k)`
+comes from Part 1, since `4 * k` is `2 * (2 * k)`.
 
 ### Worked combination
 
@@ -161,7 +163,7 @@ The tree under a failed `lemma_mul3_sub` call has one line per `requires`: `mul3
 one that is known and `mul3(tmp%) ✘` for the one that is not.
 
 The exercise has the same two shapes: Part 1 is an induction like W1 with a base lemma, and Part 2
-calls the Part 1 lemma twice and combines the results like W2.
+calls the Part 1 lemma once and combines its result with the given `even(n)` like W2.
 
 ## Traps
 
@@ -174,6 +176,11 @@ calls the Part 1 lemma twice and combines the results like W2.
   `0 % 2 == 0` is plain arithmetic.
 - **The module is frozen.** You cannot add a lemma inside `parity`; helper lemmas go outside, and
   they too can use only the exported lemmas.
+- **The spec names `crate::parity::even` by its full path.** A bare `even` in a `requires` or
+  `ensures` is resolved where the body is, so a `use` of some other `even` inside the body (or a
+  local `spec fn even`) would change what the lemma promises. The full path cannot be redirected,
+  and the import names its items (`use parity::{even, …};`, not `use parity::*;`), so a second
+  `even` next to it is a "defined multiple times" error.
 - **nat arithmetic stays nat, except subtraction** (R3). `2 * k` and `k + 3` are `nat`, so an `int`
   parameter needs `as int`; `k - 1` is an `int`, so a `nat` parameter needs `(k - 1) as nat`.
 - **The recursive call must be guarded** (R4). Calling `lemma_even_double((k - 1) as nat)` without
@@ -183,17 +190,19 @@ calls the Part 1 lemma twice and combines the results like W2.
 - **Arguments need only be equal as numbers** (W2). `even(2 * (k - 1) + 2)` from
   `lemma_even_add2` serves the goal `even(2 * k)`; no rewriting is needed.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
+- **`rlimit` is banned:** `#[verifier::rlimit(N)]` on a function would override the checker's limit.
 
 ## Cheatsheet
 
 | Need | Write | Entry |
 |---|---|---|
 | a fact about a closed spec fn | call the exported lemma whose `ensures` gives it | R1 |
-| bring a module's names into scope | `use parity::*;` | R1 |
+| bring a module's names into scope | `use parity::{even, lemma_even_zero};` (or `use tri::*;`) | R1 |
+| name a spec fn in a spec so nothing can shadow it | `crate::parity::even(n)` | |
 | use a lemma's `ensures` | `lemma_even_add2(n);` after its `requires` is known | R2 |
 | pass a nat to an `int` parameter | `2 * k as int` (parses as `2 * (k as int)`) | R3 |
 | pass `k - 1` to a `nat` parameter | `(k - 1) as nat`, where `k > 0` is known | R3 |
 | induction on `k: nat` | `if k == 0 { base } else { f((k - 1) as nat); step }` | R4 |
 | a chain of facts about the same predicate | one call per link; a missing link fails the next call's precondition | W1 |
-| combine two facts | two lemma calls, then the two-premise lemma | W2 |
+| combine two facts | get each one (a `requires` or a lemma call), then the two-premise lemma | W2 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

@@ -1,9 +1,11 @@
 // M002 | Closed spec behind a module | 5-10 min | mod, pub closed spec fn, exported lemmas, as int
 // GOAL
-//   Prove even(2k) for every nat k (lemma_even_double) and even(2a + 4b) for all nats a, b
-//   (lemma_even_combo). Module `parity` exports a closed predicate `even` plus three lemmas.
-//   Outside the module the body of `even` is invisible (and cannot be revealed), so reason with
-//   the lemmas only.
+//   Prove even(2k) for every nat k (lemma_even_double), and even(n + 4k) for every even int n
+//   and nat k (lemma_even_combo). Module `parity` exports a closed predicate `even` plus three
+//   lemmas. Outside the module the body of `even` is invisible (and cannot be revealed), so reason
+//   with the lemmas only. The spec writes the full path `crate::parity::even`, which no name you
+//   define can stand in for.
+// BANNED: rlimit
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -56,27 +58,29 @@ mod parity {
     }
 }
 
-use parity::*;
+use parity::{even, lemma_even_zero, lemma_even_add2, lemma_even_add};
 
 proof fn lemma_even_double(k: nat)
-    ensures even(2 * k as int),
+    ensures crate::parity::even(2 * k as int),
     decreases k,
 // END SPEC
 {
 }
 
 /* SKELETON · lemma_even_combo
-  1. Write 2a + 4b as a sum of two terms, each of the form 2 * m with m a nat.
-  2. Get even(...) of each term from lemma_even_double, called like an exported lemma.          R2
-  3. Combine the two facts with the two-premise exported lemma. Its parameters are int, so a
+  1. even(n) is given by the requires. The sum needs one more fact, even(4 * k): write 4 * k as
+     2 * m with m a nat, and get it from lemma_even_double, called like an exported lemma.     R2
+  2. Combine the two facts with the two-premise exported lemma. Its parameters are int, so a
      nat argument needs `as int`.                                                              R2, R3
-  Checkpoints. Without either lemma_even_double call: "precondition not satisfied" on the
-  combining lemma's `requires even(a), even(b)`. Without the combining call: "postcondition
-  not satisfied" on the ensures.
+  Checkpoints. Without the lemma_even_double call: "precondition not satisfied" on the
+  combining lemma's `requires even(a), even(b)`, with even(n) ✔ and even(tmp%) ✘ in the tree.
+  Without the combining call: "postcondition not satisfied" on the ensures. Without the
+  `as int`: "mismatched types", expected `int`, found `nat`.
 */
 // BEGIN SPEC
-proof fn lemma_even_combo(a: nat, b: nat)
-    ensures even((2 * a + 4 * b) as int),
+proof fn lemma_even_combo(n: int, k: nat)
+    requires crate::parity::even(n),
+    ensures crate::parity::even(n + 4 * k as int),
 // END SPEC
 {
 }
@@ -88,9 +92,8 @@ H1. Without the body, `even(4)` is as mysterious as `f(4)` for a function f you 
     about: only the exported lemmas tell you anything (R1). A call adds its ensures once you have its requires (R2).
 H2. lemma_even_double: induction on k (R4). Base: lemma_even_zero (R1). Step: the hypothesis at
     k - 1, then lemma_even_add2 (R2); W1 has the same shape on multiples of 3.
-    lemma_even_combo: 2a + 4b = 2*a + 2*(2b); two doubles, combined with lemma_even_add, with the
-    nat arguments cast by `as int` (R3), as in W2.
+    lemma_even_combo: 4k = 2*(2k), so one double gives even(4k); lemma_even_add combines it with
+    the given even(n), with the nat argument cast by `as int` (R3), as in W2.
 H3. step: lemma_even_double((k - 1) as nat); lemma_even_add2(2 * (k - 1));
-    combo: lemma_even_double(a); lemma_even_double(2 * b);
-           lemma_even_add(2 * a as int, 2 * (2 * b) as int);
+    combo: lemma_even_double(2 * k); then lemma_even_add at n and 4 * k, the second cast to int.
 */

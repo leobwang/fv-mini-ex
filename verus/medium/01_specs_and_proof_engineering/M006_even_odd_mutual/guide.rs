@@ -16,8 +16,9 @@ HOW TO USE THIS FILE
     verifies the file as it stands; `tools/guide_sync.py -v verus M006` runs every experiment and
     prints what it says.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
-Part W: entries combined, on objects that are not the exercise's (no parity, no % 2).
-Assumed: Verus basics (spec fn, proof fn, fn, requires/ensures, assert, nat and `as nat`).
+Part W: entries combined, on objects that are not the exercise's (no parity).
+Assumed: Verus basics (spec fn, proof fn, fn, requires/ensures, assert, nat and `as nat`, a while
+  loop with invariant and decreases).
 */
 use vstd::prelude::*;
 
@@ -43,26 +44,6 @@ pub open spec fn pong(n: nat) -> nat
     decreases n,
 {
     if n == 0 { 0 } else { ping((n - 1) as nat) + 1 }
-}
-
-// red, green, blue: a cycle of THREE mutually recursive functions (red calls green, green calls
-// blue, blue calls red). Closed forms: red(n) == n, green(n) == n + 1, blue(n) == n + 2.
-pub open spec fn red(n: nat) -> nat
-    decreases n,
-{
-    if n == 0 { 0 } else { green((n - 1) as nat) }
-}
-
-pub open spec fn green(n: nat) -> nat
-    decreases n,
-{
-    if n == 0 { 1 } else { blue((n - 1) as nat) }
-}
-
-pub open spec fn blue(n: nat) -> nat
-    decreases n,
-{
-    if n == 0 { 2 } else { red((n - 1) as nat) + 3 }
 }
 
 // ==== Part R ==================================================================================
@@ -130,30 +111,65 @@ fn r4_exec(n: u32) -> (r: u64)
     n as u64 * 2
 }
 
+// R5 · a loop invariant can name a recursive spec fn: `r == ping(i as nat)` says what the loop has
+// computed so far. It changes the GOAL LIST: the invariant must hold again after each pass, at
+// i + 1. ping(i + 1) unfolds to pong(i) + 1 (R2), and the invariant says nothing about pong(i), so
+// the pass calls a lemma (R4) whose ensures at i link pong(i) to ping(i). Without the invariant line,
+// nothing about r survives the loop. (`r <= i` only keeps `r + 1` in range.)
+fn r5_loop(n: u32) -> (r: u64)
+    ensures
+        r == ping(n as nat),
+{
+    let mut r: u64 = 0;
+    let mut i: u32 = 0;
+    while i < n
+        invariant
+            i <= n,
+            r <= i,
+            r == ping(i as nat),  // ◀ R5
+        decreases n - i,
+    {
+        // ? assert(ping((i + 1) as nat) == pong(i as nat) + 1);
+        // ? assert(pong(i as nat) == r);
+        proof { r3_both(i as nat); }  // ◀ R5
+        r = r + 1;
+        i = i + 1;
+    }
+    r
+}
+
 // ==== Part W ==================================================================================
 
-// W1 · R1 + R2 + R3 with THREE mutually recursive functions: the lemma states all three closed
-// forms, because red needs green's fact, green needs blue's, and blue needs red's. Drop any one of
-// the three ensures and the function that calls it fails.
-proof fn w1_colors(n: nat)
+// W1 · R1 + R2 on ONE fact that mentions both functions: ping(n) == pong(n). Unfolding turns
+// ping(n) into pong(n - 1) + 1 and pong(n) into ping(n - 1) + 1, so the fact at n is the fact at
+// n - 1 read the other way round, and the one recursive call supplies it.
+proof fn w1_same(n: nat)
     ensures
-        red(n) == n,  // ◀ W1
-        green(n) == n + 1,  // ◀ W1
-        blue(n) == n + 2,  // ◀ W1
+        ping(n) == pong(n),
     decreases n,
 {
     if n > 0 {
-        w1_colors((n - 1) as nat);  // ◀ W1
+        // ? assert(pong(n) == ping((n - 1) as nat) + 1);
+        // ? assert(pong((n - 1) as nat) == ping((n - 1) as nat));
+        w1_same((n - 1) as nat);  // ◀ W1
     }
 }
 
-// W2 · R4: compute blue in constant time, from the closed form W1 proves.
-fn w2_blue(n: u32) -> (r: u64)
+// W2 · R1 on the SECOND argument (a stays fixed, b goes down), plus calls of another lemma (W1)
+// where the unfolding needs a link. ping(a + b) unfolds to pong(a + b - 1) + 1, and ping(b) to
+// pong(b - 1) + 1, but the induction hypothesis speaks of ping(a + b - 1) and ping(b - 1): w1_same
+// at those two points links them. A lemma call adds its ensures at its argument, whichever lemma
+// it is.
+proof fn w2_add(a: nat, b: nat)
     ensures
-        r == blue(n as nat),
+        ping(a + b) == ping(a) + ping(b),
+    decreases b,  // ◀ W2
 {
-    proof { w1_colors(n as nat); }  // ◀ W2
-    n as u64 + 2
+    if b > 0 {
+        w2_add(a, (b - 1) as nat);  // ◀ W2
+        w1_same((a + b - 1) as nat);  // ◀ W2
+        w1_same((b - 1) as nat);  // ◀ W2
+    }
 }
 
 } // verus!

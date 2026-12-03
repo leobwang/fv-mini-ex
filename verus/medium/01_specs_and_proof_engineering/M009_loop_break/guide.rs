@@ -17,7 +17,8 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no search for a zero).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants, u32/u64, Vec and v@,
-spec fn, proof fn). The exercise bans while and for, so every loop here is a `loop`.
+spec fn, proof fn). The exercise bans while and for, so every loop here is a `loop`; it also
+bans rlimit, and nothing here raises the resource limit.
 */
 use vstd::prelude::*;
 

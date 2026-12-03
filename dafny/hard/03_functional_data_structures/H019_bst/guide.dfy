@@ -19,10 +19,11 @@ Assumed: Dafny basics (functions, lemmas, `requires`/`ensures`, `match`, sets an
 module H019Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
-  // T is a binary tree of ints. Elems(t) is the set of its values.
+  // T is a binary tree of ints. Elems(t) is the set of its values. It is a `ghost function`:
+  // usable in `requires`, `ensures`, asserts and lemmas, but not in a compiled body.
   datatype T = Tip | Br(left: T, val: int, right: T)
 
-  function Elems(t: T): set<int>
+  ghost function Elems(t: T): set<int>
   {
     match t
     case Tip => {}
@@ -40,7 +41,8 @@ module H019Guide {
       (forall y :: y in Elems(r) ==> y <= v)
   }
 
-  // Mirror swaps left and right everywhere. Flat is the PREORDER: the node, then left, then right.
+  // Mirror swaps left and right everywhere. Flat is the PREORDER: the node, then left, then right;
+  // like Elems, it is a `ghost function`.
   function Mirror(t: T): T
   {
     match t
@@ -48,7 +50,7 @@ module H019Guide {
     case Br(l, v, r) => Br(Mirror(r), v, Mirror(l))
   }
 
-  function Flat(t: T): seq<int>
+  ghost function Flat(t: T): seq<int>
   {
     match t
     case Tip => []
@@ -60,7 +62,9 @@ module H019Guide {
   // R1 · an invariant as `requires` of a recursive function changes the CONTEXT. In the branch
   // `case Br(l, v, r)` the verifier unfolds Heap(t) one level: Heap(l), Heap(r) and the bounds on
   // Elems(l) and Elems(r) are known. So the recursive calls' `requires` hold, and a subtree that
-  // cannot hold x can be skipped: here, when x > v, x is in neither subtree.
+  // cannot hold x can be skipped: here, when x > v, x is in neither subtree. Elems is ghost, so
+  // the body `x in Elems(t)` is rejected ("a call to a ghost function is allowed only in
+  // specification contexts"): R1_Has has to walk the tree.
   function R1_Has(t: T, x: int): bool
     requires Heap(t)             // ◀ R1
     ensures R1_Has(t, x) <==> x in Elems(t)

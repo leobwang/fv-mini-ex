@@ -1,8 +1,9 @@
 // H019 | Binary search tree | 45-90 min | datatype, Contents set, BST invariant, milestones
 // GOAL
-//   Implement membership, insert and delete on an immutable binary search tree. Each operation
-//   must preserve the BST property and change Contents exactly as specified. Finally prove that
-//   the in-order traversal of a BST is strictly increasing.
+//   Implement membership, insert and delete on an immutable binary search tree (Contents and
+//   Inorder are ghost functions, so Contains cannot just ask them). Each operation keeps the BST
+//   property and changes Contents as specified. Then prove that the in-order traversal is strictly
+//   increasing.
 //
 // GUIDE
 //   Entries R1–R6: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -16,15 +17,21 @@
      r is > k > x, so r cannot hold x, and BST(l) gives the recursive call its `requires`.
      x > k: the same with r. x == k: found. The recursive call's `ensures` is the answer for
      that subtree; nothing else is needed.                                                    R1
+  Contents and Inorder are `ghost function`s: they exist only for specifications, so a compiled
+  body cannot call them, and Contains computes its answer from the keys in the tree. The spec
+  does not fix how many nodes are visited (a search of both subtrees verifies too); skipping the
+  subtree that cannot hold x is the BST part (R1).
   Checkpoints. Recursing into the wrong subtree (Contains(r, x) when x < k): one error, "a
   postcondition could not be proved on this return path", on
-  `ensures Contains(t, x) <==> x in Contents(t)`.
+  `ensures Contains(t, x) <==> x in Contents(t)`. The body `x in Contents(t)`, or
+  `InorderContents(t); x in Inorder(t)`: a resolution error, "a call to a ghost function is
+  allowed only in specification contexts".
 */
 
 // BEGIN SPEC
 datatype Tree = Leaf | Node(left: Tree, key: int, right: Tree)
 
-function Contents(t: Tree): set<int>
+ghost function Contents(t: Tree): set<int>
 {
   match t
   case Leaf => {}
@@ -128,7 +135,7 @@ function RemoveMin(t: Tree): (int, Tree)
 */
 
 // BEGIN SPEC
-function Inorder(t: Tree): seq<int>
+ghost function Inorder(t: Tree): seq<int>
 {
   match t
   case Leaf => []
@@ -159,8 +166,9 @@ method Client()
 // END SPEC
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Contains and Insert follow the BST ordering down one path (R1, R2). Delete is the classic three
-    cases; the hard one is a node with two children (R3). InorderSorted is an induction (R4).
+H1. Contains and Insert follow the BST ordering down one path (R1, R2); Contents and Inorder are
+    ghost, so Contains cannot just ask them. Delete is the classic three cases; the hard one is a
+    node with two children (R3). InorderSorted is an induction (R4).
 H2. Two children: replace k by the minimum m of the right subtree and delete m from there
     (RemoveMin, a tuple result, R3; W1 has the shape). Its `ensures` must say m is smaller than
     everything left in the right subtree, so the new node is still a BST. InorderSorted: the lemma

@@ -2,6 +2,7 @@
 // GOAL
 //   Prove ack(m, n) > n for all m, n, and the closed form ack(1, n) == n + 2.
 //   The recursive calls in ack decrease (m, n) lexicographically; so must your proof's.
+// BANNED: rlimit
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).

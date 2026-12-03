@@ -2,6 +2,7 @@
 // GOAL
 //   rev is defined by peeling off the last element. Prove rev(rev(s)) == s.
 //   You will need a helper lemma about rev of a sequence with a new FIRST element.
+// BANNED: rlimit
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).

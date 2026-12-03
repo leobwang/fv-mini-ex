@@ -21,8 +21,9 @@ module M021Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
   // Evens(s) = the even elements of s, in order. It peels off the LAST element: Evens(s) is
-  // defined from Evens(s[..|s| - 1]), and keeps the last element only when it is even.
-  function Evens(s: seq<int>): seq<int> {
+  // defined from Evens(s[..|s| - 1]), and keeps the last element only when it is even. It is a
+  // ghost function: proofs, invariants and contracts may mention it, compiled code may not call it.
+  ghost function Evens(s: seq<int>): seq<int> {
     if |s| == 0 then [] else Evens(s[..|s| - 1]) + (if s[|s| - 1] % 2 == 0 then [s[|s| - 1]] else [])
   }
 
@@ -30,14 +31,15 @@ module M021Guide {
 
   // R1 · `r := new int[c]` changes the CONTEXT: afterwards r.Length == c and fresh(r). The length
   // is fixed at that moment; an array never grows. So when the length must be exactly a count,
-  // compute the count first and allocate after it. Here the first allocation is a guess (|s| is
-  // only an upper bound); the step allocates again with the count.
-  method R1_exact(s: seq<int>) returns (r: array<int>)
+  // compute the count first and allocate after it. Here the count c arrives already computed (the
+  // requires); the first allocation is a guess (|s| is only an upper bound), and the step
+  // allocates again with the count.
+  method R1_exact(s: seq<int>, c: nat) returns (r: array<int>)
+    requires c == |Evens(s)|
     ensures fresh(r) && r.Length == |Evens(s)|
   {
     r := new int[|s|];
     // ? assert r.Length == |s|;
-    var c := |Evens(s)|;
     r := new int[c];                     // ◀ R1
     // ? assert r.Length == c;
   }
@@ -88,13 +90,13 @@ module M021Guide {
   // R5 · a lemma call before an array write changes the CONTEXT so the index check passes. Writing
   // r[e] is a goal "0 <= e < r.Length". When e is the length of a spec function's result, nothing
   // relates it to r.Length until a lemma says so: call it just before the write.
-  method R5_write(s: seq<int>, r: array<int>)
-    requires r.Length == |s| + 1
+  method R5_write(s: seq<int>, r: array<int>, e: nat)
+    requires r.Length == |s| + 1 && e == |Evens(s)|
     modifies r
   {
-    // ? assert |Evens(s)| < r.Length;
+    // ? assert e < r.Length;
     R4_len(s);                           // ◀ R5
-    r[|Evens(s)|] := 0;
+    r[e] := 0;
   }
 
   // ==== Part W ===============================================================================

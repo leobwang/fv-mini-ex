@@ -136,6 +136,7 @@ which (the one `sum` peels from) carries the induction, and one `=~=` per step.
 - **The base case needs no step.** With `b` empty, Verus proves `sum(a + b) == sum(a) + sum(b)` by
   itself; `assert(a + b =~= a);` there is harmless.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
+- **`rlimit` is banned:** `#[verifier::rlimit(N)]` on a function would override the checker's limit.
 
 ## Cheatsheet
 

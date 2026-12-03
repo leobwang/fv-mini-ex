@@ -1,6 +1,7 @@
 // M020 | Prefix sums | 8-12 min | new array, sum lemma, slices [R18]
 // GOAL
-//   Return p with p[i] = a[0] + ... + a[i-1] (so p[0] = 0), computed in one pass.
+//   Return p with p[i] = a[0] + ... + a[i-1] (so p[0] = 0), computed in ONE pass with a running
+//   total. Sum is a ghost function: specs, invariants and asserts may use it, code may not.
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -15,17 +16,18 @@
        acc is the sum of the part already scanned:   acc == Sum(a[..i])                       R2
        every entry written so far is right:          forall k :: 0 <= k < i ==> p[k] == …     R4
          (the second postcondition, with the bound a.Length replaced by i)
-  4. In the body: write entry i BEFORE adding a[i] (p[0] must be 0), then add a[i] to acc.     R4
+  4. In the body: write acc into p[i] BEFORE adding a[i] to acc (p[0] must be 0).              R4
      Sum unfolds one element only after the extensionality step; put it first in the body,
      as in W1, with i for k.                                                                  R3
   5. After the loop, the second invariant at i = a.Length is the second postcondition.        R2
   Checkpoints. Steps 1–4 without the R3 step: one error, "this invariant could not be proved to
   be maintained by the loop", on the acc invariant. Writing entry i after adding a[i]: the same
-  error on the invariant of step 4.
+  error on the invariant of step 4. Writing p[i] := Sum(a[..i]); instead of acc: rejected before
+  verification, "a call to a ghost function is allowed only in specification contexts".
 */
 
 // BEGIN SPEC
-function Sum(s: seq<int>): int { if |s| == 0 then 0 else Sum(s[..|s| - 1]) + s[|s| - 1] }
+ghost function Sum(s: seq<int>): int { if |s| == 0 then 0 else Sum(s[..|s| - 1]) + s[|s| - 1] }
 
 method PrefixSums(a: array<int>) returns (p: array<int>)
   ensures fresh(p) && p.Length == a.Length
@@ -35,7 +37,8 @@ method PrefixSums(a: array<int>) returns (p: array<int>)
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Keep a running total acc; write it into p[i] before adding a[i] (W1 + W2 together).
+H1. Sum is ghost, so p[i] cannot be Sum(a[..i]) in code. Keep a running total acc; write it into
+    p[i] before adding a[i] (W1 + W2 together).
 H2. Invariants: acc == Sum(a[..i]) and all written entries are correct (R2, R4). In the body, the
     R3 step for Sum lets the verifier unfold Sum(a[..i + 1]).
 H3. invariant acc == Sum(a[..i])  invariant forall k :: 0 <= k < i ==> p[k] == Sum(a[..k])

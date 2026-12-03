@@ -21,7 +21,8 @@ module M016Guide {
   // ---- the guide's own objects -------------------------------------------------------------
   // Sum(s) = s[0] + s[1] + ... + s[|s| - 1]. It peels off the FIRST element: Sum(s) is defined
   // from Sum(s[1..]). A loop that scans an array from the left grows a prefix at the BACK, so the
-  // two do not line up by themselves.
+  // two do not line up by themselves. Sum is an ordinary (compiled) function, so R3 may call it in
+  // code; the exercise's spec function is a `ghost function`, which code cannot call.
   function Sum(s: seq<int>): int { if |s| == 0 then 0 else s[0] + Sum(s[1..]) }
 
   // ==== Part R ===============================================================================

@@ -38,7 +38,7 @@
  "E007": {
   "banned": [],
   "spec": [
-   "1c79d8ae40e6a541"
+   "9f2a77484b3d15a4"
   ]
  },
  "E008": {
@@ -109,7 +109,7 @@
  "E018": {
   "banned": [],
   "spec": [
-   "130d5f9d5eef7d71"
+   "35bc7f0b9c4952a5"
   ]
  },
  "E019": {
@@ -505,7 +505,9 @@
  },
  "E077": {
   "banned": [
-   "compute"
+   "compute",
+   "compute_only",
+   "rlimit"
   ],
   "spec": [
    "daff534a13fa15fa",
@@ -690,47 +692,68 @@
   ]
  },
  "M001": {
-  "banned": [],
+  "banned": [
+   "rlimit",
+   "forall",
+   "exists"
+  ],
   "spec": [
    "c28dc246f9b1c55d",
    "9758b9449f7370dd",
-   "8d0784ed8aaf4742"
+   "8d0784ed8aaf4742",
+   "9df9b3e71bb1ccb5"
   ]
  },
  "M002": {
-  "banned": [],
+  "banned": [
+   "rlimit"
+  ],
   "spec": [
-   "81598d6882fe4b37",
-   "eedb5fca8f5fad98"
+   "61a4136ac9f2d4bb",
+   "f8bed077295424f3"
   ]
  },
  "M003": {
-  "banned": [],
+  "banned": [
+   "rlimit"
+  ],
   "spec": [
-   "241cad2e783ae0f9"
+   "241cad2e783ae0f9",
+   "a52ca858d2841db5",
+   "7f58ec39eb81ec02"
   ]
  },
  "M004": {
-  "banned": [],
+  "banned": [
+   "rlimit"
+  ],
   "spec": [
    "4ecde73f53042fd0"
   ]
  },
  "M005": {
-  "banned": [],
+  "banned": [
+   "rlimit"
+  ],
   "spec": [
    "08ba8be390c52a4a"
   ]
  },
  "M006": {
-  "banned": [],
+  "banned": [
+   "%",
+   "rlimit"
+  ],
   "spec": [
-   "a8b4e0e1bcfc211b",
+   "b7778885ea3b4955",
+   "ff73f3eccf30f443",
    "9f3fc48c1c4f9692"
   ]
  },
  "M007": {
-  "banned": [],
+  "banned": [
+   "rlimit"
+  ],
   "spec": [
    "b8a47fd87aff5009",
    "d039e24273cc0c3b"
@@ -748,14 +771,17 @@
  "M009": {
   "banned": [
    "while",
-   "for"
+   "for",
+   "rlimit"
   ],
   "spec": [
    "b2538775be9e6976"
   ]
  },
  "M010": {
-  "banned": [],
+  "banned": [
+   "rlimit"
+  ],
   "spec": [
    "88dfa0ed355e178e"
   ]
@@ -1001,12 +1027,16 @@
   ]
  },
  "M086": {
-  "banned": [],
+  "banned": [
+   "pub",
+   "impl"
+  ],
   "spec": [
-   "de794438332ecd12",
-   "7294a49a4d1cf2b6",
-   "302648faf31c7cca",
-   "d2d6b98e3934e301"
+   "79e2914fca63e880",
+   "e9d44bc4afbabc27",
+   "9e02061e754992d0",
+   "4a0e0a27df305010",
+   "0f9871e29a3da0f8"
   ]
  },
  "M123": {

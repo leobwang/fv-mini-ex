@@ -42,7 +42,8 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M023` checks that.
 
 Statement: `a` is sorted (every pair of indices `i < j` has `a[i] <= a[j]`). Return an index of `a`
 holding `key`, or `-1`, and then `key` must not occur in `a` at all (`key !in a[..]`). The intended
-cost is O(log n) comparisons, but the spec does not check the cost.
+cost is O(log n) comparisons, but the spec does not check the cost. The problem's `BANNED: :|` line
+forbids the such-that operator `:|` outside the spec, so the index has to come from a search.
 
 ### Using the sorted precondition
 
@@ -161,6 +162,9 @@ The exercise combines the two: W1's window, midpoint and side invariants, with W
   reports "cannot prove termination" (R4).
 - **`(lo + hi) / 2` is fine on Dafny's `int`** (no overflow); `lo + (hi - lo) / 2` is the habit from
   machine integers, and the same form works in Verus.
+- **`:|` is banned.** `idx :| 0 <= idx < a.Length && a[idx] == key` (Dafny picks some index with
+  that property) after testing `key in a[..]` would meet the spec with no loop at all. `./check`
+  reports it as "banned for this problem: :|".
 - **The spec does not check O(log n).** A linear scan also meets this spec; cost is checked in a later
   problem with a probe budget.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.

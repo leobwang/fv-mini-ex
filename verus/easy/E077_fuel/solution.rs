@@ -3,7 +3,7 @@
 //   Recursive spec fns unfold only one level per use ("fuel 1"). Prove three facts that need
 //   several unfoldings, each with one reveal_with_fuel line instead of the chain of asserts that
 //   E009 (Unfold pow2 by hand) wrote out. The skill is counting how much fuel each goal needs.
-// BANNED: compute
+// BANNED: compute, compute_only, rlimit
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).

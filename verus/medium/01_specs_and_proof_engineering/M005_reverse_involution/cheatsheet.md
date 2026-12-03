@@ -166,6 +166,8 @@ terms of `rev(t)`. Its main lemma is an induction (R1) whose step calls that hel
 - **The last link is free.** `s.drop_last().push(s.last()) == s` is known without an assert in this
   exercise.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
+- **`rlimit` is banned:** `#[verifier::rlimit(N)]` on a function would override the checker's limit.
+  A proof that runs out of resources needs another helper or `=~=` assert, not a bigger budget.
 
 ## Cheatsheet
 

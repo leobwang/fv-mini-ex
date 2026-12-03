@@ -19,8 +19,10 @@ module M020Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
   // Count(s) = how many elements of s are even. Like most recursive spec functions on sequences, it
-  // peels off the LAST element: Count(s) is defined from Count(s[..|s| - 1]).
-  function Count(s: seq<int>): nat {
+  // peels off the LAST element: Count(s) is defined from Count(s[..|s| - 1]). It is a ghost
+  // function, like the exercise's Sum: specs, invariants and asserts may use it, code may not, so
+  // W1 computes its count in a variable and only the invariant mentions Count.
+  ghost function Count(s: seq<int>): nat {
     if |s| == 0 then 0 else Count(s[..|s| - 1]) + (if s[|s| - 1] % 2 == 0 then 1 else 0)
   }
 

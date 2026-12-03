@@ -146,7 +146,8 @@ Statement: return `x` with its lowest set bit cleared, i.e. `x ^ LowestSetBit(x)
 
 `LowestSetBit(x)` is a bit set in `x` (its third ensures), so the ensures of `ClearLowestSetBit`
 asks for `x` without that bit. Write it with operators on `x` alone (R2, R3): Part 1 already
-computes it.
+computes it. `LowestSetBit` is on the problem's `BANNED:` line: no code outside the spec regions
+may call it (the frozen ensures still uses it).
 
 ## Traps
 
@@ -163,8 +164,15 @@ computes it.
 - **Part 3 shows no error until Part 2 is done.** While `LowestSetBit` is still the stub `0`, that
   body contradicts its own ensures for every `x != 0`, so `ClearLowestSetBit` is checked only at
   `x == 0`: the stub `0` and the body `x` verify. Solve `LowestSetBit` first.
-- **Do not copy the ensures.** `ClearLowestSetBit` verifies with the body `x ^ LowestSetBit(x)`,
-  which is its own ensures text. The exercise is to write it with operators on `x` alone.
+- **Do not copy the ensures.** The body `x ^ LowestSetBit(x)` is `ClearLowestSetBit`'s own
+  ensures text, and the verifier accepts it. That is why `LowestSetBit` is banned outside the spec
+  regions: `./check` rejects the body with "banned for this problem: LowestSetBit". Write it with
+  operators on `x` alone. (`ClearLowestSetBit` itself is not hit: the ban matches whole names.)
+- **The same shortcut is open for `IsPowerOfTwo`, and nothing blocks it.** The body
+  `r := x in {1, 2, 4, 8, 16, 32, 64, 128};` (its ensures text), the eight equalities
+  `x == 1 || … || x == 128`, or a `match` on the eight values all verify, and `./check` passes
+  them. They skip the exercise: write the one `&` test of Part 1 (R2, R3), minus the byte where
+  `x - 1` wraps.
 - **Precedence.** In Dafny `&`, `|`, `^` bind tighter than `+` and `-`: `x & x - 1` is
   `(x & x) - 1` (R3's last probe). Always write `x & (x - 1)`, `x & (x + 1)`. A comparison binds
   looser, so `x & (x - 1) == 0` needs no more parentheses.

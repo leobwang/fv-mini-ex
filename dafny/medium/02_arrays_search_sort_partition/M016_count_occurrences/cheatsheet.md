@@ -42,7 +42,8 @@ Statement: return `c` equal to `Count(a[..], x)`, the number of positions of `a`
 `Count` is defined from the FRONT: `Count(s, x)` looks at `s[0]` and recurses on `s[1..]`. A loop
 from the left grows the scanned prefix at the BACK. The two meet in a helper lemma about
 `Count(s + [y], x)`, for a sequence `s` and one element `y` appended at its end, that you state
-and prove yourself.
+and prove yourself. `Count` is a `ghost function`: it may appear in `ensures`, invariants, asserts
+and lemmas, but the method's code cannot call it, so the loop computes `c` itself.
 
 ### Unfolding at the front of an append
 
@@ -147,6 +148,13 @@ place of `W1_append`.
   still the proof; `{:induction false}` on a lemma (as in the guide) shows that it is needed.
 - **`a[..i + 1]` is not literally `a[..i] + [a[i]]`** (R4), and `a[..a.Length]` is not literally
   `a[..]`: both need an extensionality `assert` before a fact about one applies to the other.
+- **`Count` is ghost, so `c := Count(a[..], x);` is rejected** with "a call to a ghost function is
+  allowed only in specification contexts". The guide's `Sum` is compiled, which is why R3 can write
+  `t := Sum(a[..]);`; here the loop has to build `c`, and `Count` appears only in the invariant.
+- **A compiled copy of `Count` verifies too, and skips the exercise.** A non-ghost `function` with
+  `Count`'s body plus a lemma that the two are equal (Dafny proves it by automatic induction), or a
+  recursive `method` with `ensures r == Count(s, x)`, makes the body one line. The checker does
+  not stop either; the exercise is the left-to-right loop and the lemma about `Count(s + [y], x)`.
 - **A lemma works only where it is called** (R3). Call it in the loop body, at `a[..i]` and `a[i]`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 - **"Could not be proved" does not mean false.** Look for the missing fact, not a bug in the

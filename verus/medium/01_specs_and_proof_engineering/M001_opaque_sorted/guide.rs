@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no sortedness).
 Assumed: Verus basics (fn, requires/ensures, spec fn, proof fn, assert, Vec and v@, &mut
-parameters and old(v)).
+parameters and old(v), while loops with invariant and decreases).
 */
 use vstd::prelude::*;
 
@@ -25,11 +25,15 @@ verus! {
 
 // ---- the guide's own objects ---------------------------------------------------------------
 // all_below(s, b): every element of s is below b. It is OPAQUE: outside a reveal the verifier
-// knows only the name all_below, not this body.
+// knows only the name all_below, not this body. Like sorted in the exercise, it is a given
+// definition in a BEGIN/END SPEC region: the exercise bans forall and exists in YOUR code, and
+// nothing below them uses either. The opaque predicate carries the quantifier for you.
+// BEGIN SPEC
 #[verifier::opaque]
 pub open spec fn all_below(s: Seq<i64>, b: int) -> bool {
     forall|i: int| 0 <= i < s.len() ==> s[i] < b
 }
+// END SPEC
 
 // ==== Part R ==================================================================================
 
@@ -66,8 +70,9 @@ fn r2_reveal_exec(v: &Vec<i64>) -> (n: i64)
 }
 
 // R3 · `reveal(f);` also changes the GOAL: a goal all_below(s, c) is opaque too, and only after
-// the reveal does the verifier see it as the forall it stands for. An opaque fact with the SAME
-// arguments as a known one needs no reveal: the verifier matches the name and arguments.
+// the reveal does the verifier see it as the forall it stands for (and check it from the
+// revealed all_below(s, b) and b <= c). An opaque fact with the SAME arguments as a known one
+// needs no reveal: the verifier matches the name and arguments.
 proof fn r3_reveal_goal(s: Seq<i64>, b: int, c: int)
     requires
         all_below(s, b),
@@ -78,7 +83,7 @@ proof fn r3_reveal_goal(s: Seq<i64>, b: int, c: int)
     // ? assert(all_below(s, b));
     // ? assert(all_below(s, c));
     reveal(all_below);  // ◀ R3
-    // ? assert(forall|i: int| 0 <= i < s.len() ==> s[i] < c);
+    // ? assert(s.len() > 0 ==> s[0] < c);
 }
 
 // R4 · `v.push(x)` on a `&mut Vec` parameter changes the CONTEXT: afterwards v@ is the old v@ with
@@ -105,6 +110,62 @@ proof fn r5_scoped(s: Seq<i64>, b: int)
     // ? assert(s[1] < b);
 }
 
+// R6 · A loop body sees only the loop's invariants (and its condition): this changes the CONTEXT
+// inside the loop. A reveal above the loop does not reach into the body, and neither does a
+// `requires` the invariant leaves out. An opaque invariant is carried by name from pass to pass
+// with no reveal; revealing it is needed only where its body is used.
+fn r6_loop_context(v: &Vec<i64>) -> (n: usize)
+    requires
+        all_below(v@, 100),
+    ensures
+        n == v.len(),
+{
+    proof { reveal(all_below); }  // reaches up to the loop, not into its body
+    let mut i: usize = 0;
+    while i < v.len()
+        invariant
+            i <= v.len(),
+            all_below(v@, 100),  // ◀ R6
+        decreases v.len() - i,
+    {
+        // ? assert(all_below(v@, 100));
+        // ? assert(v[i as int] < 100);
+        assert(v[i as int] < 100) by { reveal(all_below); }  // ◀ R6
+        let _next = v[i] + 1;
+        i = i + 1;
+    }
+    i
+}
+
+// R7 · Naming a term changes the CONTEXT: a revealed forall is used only at terms that already
+// occur in the proof. Here the fact about s[i - 1] sits in a forall over s.subrange(0, i), and
+// nothing mentions that subrange's element at i - 1 until an assert names it.
+proof fn r7_name_the_term(s: Seq<i64>, b: int, i: int)
+    requires
+        0 < i < s.len(),
+        all_below(s.subrange(0, i), b),
+        s[i] <= s[i - 1],
+    ensures
+        s[i] < b,
+{
+    reveal(all_below);
+    // ? assert(s[i - 1] < b);
+    assert(s.subrange(0, i)[i - 1] == s[i - 1]);  // ◀ R7
+}
+
+// R8 · `assert(a =~= b);` changes the CONTEXT: it proves two sequences equal (same length, equal
+// at every index). Then an opaque fact about a is the same fact about b, matched by name (R3),
+// with no reveal.
+proof fn r8_same_sequence(s: Seq<i64>, b: int)
+    requires
+        all_below(s.subrange(0, s.len() as int), b),
+    ensures
+        all_below(s, b),
+{
+    // ? assert(s.subrange(0, s.len() as int) == s);
+    assert(s.subrange(0, s.len() as int) =~= s);  // ◀ R8
+}
+
 // ==== Part W ==================================================================================
 
 // W1 · R4 + R2 + R3: change a &mut Vec, then re-establish an opaque predicate about it. After the
@@ -121,6 +182,34 @@ fn w1_set_first(v: &mut Vec<i64>)
     v.set(0, 3);  // ◀ W1
     // ? assert(all_below(v@, 10));
     proof { reveal(all_below); }  // ◀ W1
+}
+
+// W2 · R6 + R5 + R3: a loop that keeps an opaque invariant about a Vec it grows. The invariant is
+// an opaque goal on entry and again after each push (new arguments, R3). A reveal above the loop
+// proves it on entry but does not reach into the body (R6), so the body has its own scoped
+// reveal (R5). Between the two the invariant is carried by name.
+fn w2_clamp_all(v: &Vec<i64>) -> (w: Vec<i64>)
+    ensures
+        w.len() == v.len(),
+        all_below(w@, 10),
+{
+    let mut w: Vec<i64> = Vec::new();
+    let mut i: usize = 0;
+    proof { reveal(all_below); }  // ◀ W2
+    while i < v.len()
+        invariant
+            i <= v.len(),
+            w.len() == i,
+            all_below(w@, 10),  // ◀ W2
+        decreases v.len() - i,
+    {
+        let x = if v[i] < 9 { v[i] } else { 9 };
+        w.push(x);
+        // ? assert(all_below(w@, 10));
+        assert(all_below(w@, 10)) by { reveal(all_below); }  // ◀ W2
+        i = i + 1;
+    }
+    w
 }
 
 } // verus!

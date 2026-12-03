@@ -139,6 +139,7 @@ nonlinear step needs two bounds instead of one.
 - **Name the element first:** `let xi = x[i];` lets the nonlinear step and the push talk about the
   same value, and keeps the step's `requires` short.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
+- **`rlimit` is banned:** `#[verifier::rlimit(N)]` on a function would override the checker's limit.
 
 ## Cheatsheet
 

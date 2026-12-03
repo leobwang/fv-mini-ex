@@ -7,7 +7,9 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `while` loops with invariants, recursive
 functions. **New here:** a `for` loop whose invariant tracks a recursive function at the loop index,
-simultaneous assignment `x, y := e1, e2;`, and an invariant over two running values.
+simultaneous assignment `x, y := e1, e2;`, and an invariant over two running values. The spec
+function `Fib` is a `ghost function`: it may appear in `ensures`, invariants and asserts, never in
+code that computes a value.
 
 ## How to read an entry
 
@@ -37,7 +39,10 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M054` checks that.
 
 ## Part 1 · `ComputeFib`
 
-Statement: return `Fib(n)`, computed by a loop of `n` passes instead of the exponential recursion.
+Statement: return `Fib(n)`, computed by a loop of `n` passes. `Fib` is a `ghost function`, so the
+method cannot call it: the loop has to build the value, and `Fib` only describes it in the invariant.
+Dafny does not check running time, so an exponential recursion would also verify; the exercise is
+the loop.
 
 ### The loop
 
@@ -104,6 +109,12 @@ same window with two values instead of three.
 
 ## Traps
 
+- **`Fib` is ghost.** `f := Fib(n);` is rejected before verification: "a call to a ghost function
+  is allowed only in specification contexts". Use `Fib` in the invariant and in asserts; compute
+  `f` with ordinary code.
+- **Recursion is not the exercise.** A recursive body (ComputeFib calling itself on `n - 1` and
+  `n - 2`, a recursive helper method, or a compiled copy of `Fib`) verifies with no invariant at all,
+  but it takes exponential time and skips R1–R3. The spec cannot rule it out; write the loop.
 - **Two statements are not a simultaneous update.** `x := y; y := x + y;` computes the new `y` from
   the new `x`, so it is wrong. The invariant on `y` then fails with "this invariant could not be
   proved to be maintained by the loop". Write `x, y := …, …;` (R2).
@@ -128,4 +139,5 @@ same window with two values instead of three.
 | swap two variables | `x, y := y, x;` | R2 |
 | a value computed from another running value | one invariant per running value | R3 |
 | a window of consecutive values | `invariant x == F(i)`, `invariant y == F(i + 1)`, … slid by one simultaneous assignment | W1 |
+| a spec-only function | `ghost function F(…)`: usable in `ensures`, invariants, asserts; not callable from code | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

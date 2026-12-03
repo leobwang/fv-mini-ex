@@ -46,8 +46,9 @@ In the trees Verus writes `v.len()` as `spec_vec_len(v)` and `v[k]` as `v.view()
 ## Part 1 · `first_zero`
 
 Statement: `v` contains at least one `0`. Return the index `r` of the first one: `r < v.len()`,
-`v[r] == 0`, and `v[j] != 0` for every `j < r`. The loop must be a `loop` with `break`: `while` and
-`for` are banned.
+`v[r] == 0`, and `v[j] != 0` for every `j < r`. The intended loop is a `loop` that exits by
+`break`. The checker bans only `while`, `for` and `rlimit`: an early `return` from inside the loop,
+or a recursive helper, also verifies, but skips the constructs practised here.
 
 ### Leaving the loop
 
@@ -154,6 +155,10 @@ The exercise uses the same three parts on a forward scan: the bound and the witn
   not a failed goal. `v.len() - i` is an `int` in spec code, so it is `>= 0` only because the
   invariant keeps `i < v.len()`.
 - **`while` and `for` are banned** in this exercise (the checker rejects them outside comments).
+  That is all it enforces about the loop: `if v[i] == 0 { return i; }` in place of `break`, with
+  every clause in a plain `invariant` and no loop `ensures`, also verifies. Write the `break`
+  version: it is the one that needs R1 and R2.
+- **`rlimit` is banned:** `#[verifier::rlimit(N)]` on a function would override the checker's limit.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

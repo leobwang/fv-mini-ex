@@ -6,9 +6,11 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `spec fn`, `proof fn`, `assert`, `Vec`
-and its view `v@`, `&mut` parameters and `old(v)`. **New here:** `#[verifier::opaque]`, `reveal` in
-proof code and in exec code, what a reveal opens (facts and goals) and how far it reaches, the
-scoped `assert(..) by { reveal(..); }`, and `final(v)` in an `ensures`.
+and its view `v@`, `&mut` parameters and `old(v)`, `while` loops with `invariant` and `decreases`.
+**New here:** `#[verifier::opaque]`, `reveal` in proof code and in exec code, what a reveal opens
+(facts and goals) and how far it reaches, the scoped `assert(..) by { reveal(..); }`, `final(v)` in
+an `ensures`, what a loop body sees (only its invariants), a loop invariant that is itself opaque,
+naming a term so that a revealed `forall` is used at it, and `=~=` to match an opaque fact by name.
 
 ## How to read an entry
 
@@ -32,6 +34,10 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | postcondition not satisfied on a plain clause such as `s[k] < b` | the fact would follow from an opaque `requires`, whose body is hidden | `reveal(f);` (R1), in exec code inside `proof { }` (R2) |
 | possible arithmetic underflow/overflow | an exec `+ - *` may leave its type's range; the bound that rules it out may sit inside an opaque predicate | a reveal **above** that line (R2) |
 | assertion failed | the asserted fact is not known there; after a scoped reveal (R5) the body is hidden again | reveal for this assertion too, or reveal once for the whole block |
+| assertion failed inside a loop body, although `requires` or a reveal above the loop gives the fact | the loop body sees only the invariants and the loop condition (R6) | put the fact in the `invariant`, and reveal inside the body |
+| invariant not satisfied before loop / at end of loop body, on an opaque invariant | the invariant on its new arguments (the empty prefix, the longer prefix, the pushed Vec) is an opaque goal (R3) | a scoped reveal for that goal (R5, W2) |
+| assertion or postcondition failed, though the fact follows from a revealed `forall` at one index | the verifier uses a `forall` only at terms that occur in the proof (R7) | an `assert` that names the term, e.g. `assert(s.subrange(0, i)[i - 1] == s[i - 1]);` |
+| postcondition not satisfied on `f(s)` while `f(t)` is known and `t` is `s` written differently | an opaque fact is matched by name and arguments, and `t` and `s` are different terms (R3) | `assert(t =~= s);` (R8) |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall`, not an error; only the `verification results:: N verified, M errors` line counts | nothing; `#![auto]` on the `forall` silences it |
 
@@ -101,9 +107,10 @@ Placeholders: `all_below(s, b)` with `b <= c`.
 | probe `assert(all_below(s, b));` | ✓ known |
 | probe `assert(all_below(s, c));` | ✗ unknown |
 | off R3 `reveal(all_below);` | ✗ postcondition `all_below(s, c),` |
-| probe `assert(forall\|i: int\| 0 <= i < s.len() ==> s[i] < c);` | ✓ known |
+| probe `assert(s.len() > 0 ==> s[0] < c);` | ✓ known |
 
-The first two probes sit above the reveal, the last one below it.
+The first two probes sit above the reveal, the last one below it: there the body of `all_below` is
+known, for `s` and for `c` alike.
 
 ## Part 3 · `push_sorted`
 
@@ -148,6 +155,85 @@ is not matched by name (R3): reveal, and the verifier checks the `forall` on the
 
 The exercise does the same with `push` instead of `set`, and `sorted` instead of `all_below`.
 
+## Part 4 · `check_sorted`
+
+Statement: return `true` exactly when `v` is sorted (`b == sorted(v@)`). The work is a loop whose
+invariant, "the prefix `v@.subrange(0, i)` of length `i` is sorted", uses the opaque `sorted`.
+`BANNED: forall, exists` (outside the frozen regions) rules out restating sortedness by hand in
+the invariant, so the opaque predicate is the only way to say it. In `guide.rs`, `all_below` is
+likewise a given definition in a `BEGIN SPEC`/`END SPEC` region, and the guide's code uses neither
+quantifier.
+
+### What a loop body sees
+
+**R6 · a loop body sees only its invariants** (and the loop condition), so a loop changes the
+**context**: what was known above the loop is gone inside it unless an invariant restates it. That
+includes the function's `requires` and a `reveal` above the loop: the reveal still holds up to the
+loop (it proves the invariants on entry, see W2) but not in the body. An opaque invariant is carried
+from one pass to the next **by name**: proving it again unchanged needs no reveal. A reveal is
+needed only where its body is used, or where it must be proved on new arguments (R3).
+Placeholders: `v: &Vec<i64>` with `all_below(v@, 100)`, loop counter `i`.
+
+| Experiment | Verifier |
+|---|---|
+| off R6 `all_below(v@, 100),` | ✗ assertion `assert(v[i as int] < 100) by { reveal(all_below); }` |
+| probe `assert(all_below(v@, 100));` | ✓ known |
+| probe `assert(v[i as int] < 100);` | ✗ unknown |
+| off R6 `assert(v[i as int] < 100) by { reveal(all_below); }` | ✗ overflow `let _next = v[i] + 1;` · ✘ `tmp% + 1 < 9223372036854775808` |
+
+The probes sit in the body, above the scoped reveal. The first shows the invariant is known by name;
+the second that its body is not, despite the `proof { reveal(all_below); }` above the loop.
+
+### Naming a term
+
+**R7 · an `assert` that names a term** changes the **context**. The verifier uses a `forall` (here
+the revealed body of an opaque fact) only at terms that already occur in the proof. A fact about
+`s[i - 1]` that sits in a `forall` over `s.subrange(0, i)` is reached only through the term
+`s.subrange(0, i)[i - 1]`, and until something mentions it, the verifier does not look there.
+Asserting `s.subrange(0, i)[i - 1] == s[i - 1]` puts it in front of the verifier.
+Placeholders: `all_below(s.subrange(0, i), b)`, `s[i] <= s[i - 1]`, `0 < i < s.len()`.
+
+| Experiment | Verifier |
+|---|---|
+| probe `assert(s[i - 1] < b);` | ✗ unknown |
+| off R7 `assert(s.subrange(0, i)[i - 1] == s[i - 1]);` | ✗ postcondition `s[i] < b,` |
+
+The probe sits after the reveal and before the R7 line: the body of `all_below` is known, but not at
+that index.
+
+### Matching an opaque fact by name
+
+**R8 · `assert(a =~= b);`** changes the **context**: it proves two sequences equal (same length,
+equal at every index). Then an opaque fact about `a` is the same fact about `b`, matched by name and
+arguments (R3), with no reveal. `s.subrange(0, s.len())` is all of `s`, but the verifier does not
+know that until it is asserted.
+Placeholders: `all_below(s.subrange(0, s.len() as int), b)`.
+
+| Experiment | Verifier |
+|---|---|
+| probe `assert(s.subrange(0, s.len() as int) == s);` | ✓ known |
+| off R8 `assert(s.subrange(0, s.len() as int) =~= s);` | ✗ postcondition `all_below(s, b),` |
+
+The probe shows that an asserted `==` between sequences is proved the same way: Verus tries `=~=` on
+it. Either form works as the step.
+
+### Worked combinations
+
+**W2 · R6 + R5 + R3:** a loop that keeps an opaque invariant `all_below(w@, 10)` about a `Vec` it
+grows. The invariant is an opaque goal on entry (on the empty `w`) and again after each push (on a
+new sequence, R3). A reveal above the loop proves it on entry but does not reach into the body
+(R6), so the body has its own scoped reveal (R5). Between the two it is carried by name.
+
+| Experiment | Verifier |
+|---|---|
+| off W2 `proof { reveal(all_below); }` | ✗ invariant on entry `all_below(w@, 10),` |
+| off W2 `all_below(w@, 10),` | ✗ assertion `assert(all_below(w@, 10)) by { reveal(all_below); }` · ✗ postcondition `all_below(w@, 10),` |
+| probe `assert(all_below(w@, 10));` | ✗ unknown |
+| off W2 `assert(all_below(w@, 10)) by { reveal(all_below); }` | ✗ invariant maintained `all_below(w@, 10),` |
+
+The probe sits right after the push: the pushed `w@` is a new argument. In the exercise the growing
+sequence is the prefix `v@.subrange(0, i)`, and the step for `i + 1` also needs R7 at `i - 1`.
+
 ## Traps
 
 - **An opaque `requires` is just a name** (R1). `sorted(v@)` in the `requires` tells the verifier
@@ -164,6 +250,23 @@ The exercise does the same with `push` instead of `set`, and `sorted` instead of
   known, not the body of `f`.
 - **`final(v)` and `old(v)`** (R4). In `push_sorted`'s `ensures`, `final(v)` is `v` at the exit and
   `old(v)` at the start; in the body, plain `v` is the current value.
+- **A loop body forgets everything but its invariants** (R6). `requires` and a reveal above the loop
+  do not reach into it. In `check_sorted` that is why each step inside the loop has its own scoped
+  reveal.
+- **An opaque invariant needs a reveal only where it changes** (R6, R5): on entry (the empty
+  prefix) and for the longer prefix. Carrying it unchanged needs none.
+- **No hand-written quantifier** (`BANNED: forall, exists`). An invariant such as
+  `forall|k, l| 0 <= k < l < i ==> v[k] <= v[l]` would verify, but it is rejected: the exercise is
+  carrying the opaque `sorted` on the prefix. A `proof { reveal(sorted); }` at the top of the loop
+  body (R2) instead of the two scoped reveals inside it is allowed and verifies; it just leaves the
+  body known for the whole pass. R7 and R8 are needed either way.
+- **The new pairs need the old prefix's last element named** (R7). After the reveal, the pairs
+  `(k, i)` of the longer prefix follow from `v[k] <= v[i - 1]` (inside the old prefix) and
+  `v[i - 1] <= v[i]`, but only once the term `v@.subrange(0, i)[i - 1]` occurs.
+- **After the loop the prefix is all of `v`, but not by name** (R8). `sorted(v@.subrange(0, n))`
+  is not `sorted(v@)` until `=~=` (or `==`) says the two sequences are equal.
+- **A false return proves `!sorted(v@)`**, an opaque goal: reveal it, and the adjacent pair out of
+  order contradicts the body (R3, R5).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet
@@ -177,4 +280,8 @@ The exercise does the same with `push` instead of `set`, and `sorted` instead of
 | pass an opaque fact on unchanged | nothing: same name and arguments are matched | R3 |
 | append to a `&mut Vec` | `v.push(x);` gives `final(v)@ == old(v)@.push(x)` | R4 |
 | reveal for one assertion only | `assert(F) by { reveal(f); }` | R5 |
+| keep a fact inside a loop body | put it in the `invariant`; an opaque one is carried by name | R6 |
+| prove an opaque invariant on entry or for the next pass | a scoped reveal for that goal | R5, W2 |
+| make a revealed `forall` fire at an index | `assert(t[k] == s[j]);` naming the term `t[k]` | R7 |
+| move an opaque fact to an equal sequence | `assert(a =~= b);` | R8 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |
