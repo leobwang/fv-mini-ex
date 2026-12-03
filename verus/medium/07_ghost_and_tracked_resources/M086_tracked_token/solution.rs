@@ -1,21 +1,32 @@
 // M086 | Tracked permission token | 10 min | tracked struct, Tracked<T>, Ghost<T>, let tracked
 // GOAL
-//   A Vault may only be modified by someone holding the matching Key, a proof-only (tracked)
-//   object that costs nothing at run time. Implement vault creation and two deposit functions,
-//   threading the key through as a tracked argument.
+//   deposit asks for the matching Key, a proof-only (tracked) object that costs nothing at run
+//   time: its id must equal the vault's. Implement vault creation, two deposit functions, and
+//   open_and_fund, which opens vault 42 and funds it with a, threading the key through as a
+//   tracked argument. Vault's fields are pub, so the verifier would also accept bodies that skip
+//   the key: the exercise is to follow the key discipline (see Traps), not one Verus enforces.
 //
-// REFERENCE
-//   pub tracked struct Key { pub ghost id: int }  // exists only in proofs; cannot be copied
-//   fn f(Tracked(k): Tracked<&Key>)             // take a tracked borrow; k.id usable in specs
-//   let tracked k = Key { id: 7 };               // create a tracked value (proof-mode expression)
-//   (v, Tracked(k))                              // wrap a tracked value to return it from exec code
-//   f(Tracked(&k))   f(Tracked(k))               // pass a tracked borrow / the tracked value itself
-//   g: Ghost<int>   g@   Ghost(5)                // ghost wrapper: read with @, build with Ghost(..)
+// GUIDE
+//   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
+//     cheatsheet.md   read
+//     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
+//   Each function below has a SKELETON: the order in which those entries are used.
 
 use vstd::prelude::*;
 
 verus! {
 
+/* SKELETON · new_vault
+  1. Build the key with `let tracked k = Key { id: … };`. Its right side is proof code: checked by
+     the verifier, erased like spec code, and allowed to own tracked values. The id comes from the
+     ghost argument, read with `id@`: proof code may read a ghost value, exec code may not.   R2 R1
+  2. Return the pair: the Vault, whose id field takes the Ghost argument as it is, and the key
+     wrapped as `Tracked(k)`. The ensures about r.1@ (the Key inside) checks the key's id.      R3
+  Checkpoints. With a key built from another id (`Key { id: 0 }`): "postcondition not satisfied"
+  with ✘ `r.1.id == old(id)`. With `Vault { id: Ghost(0), .. }`: the same error, ✘ on
+  `r.0.id == old(id)`. Without the word `tracked` (`let k = Key { … };`): no verification at all,
+  but the mode error "cannot perform operation with mode spec" pointing at `id@`.
+*/
 // BEGIN SPEC
 pub tracked struct Key {
     pub ghost id: int,
@@ -34,6 +45,13 @@ fn new_vault(id: Ghost<int>) -> (r: (Vault, Tracked<Key>))
     (Vault { id, balance: 0 }, Tracked(k))
 }
 
+/* SKELETON · deposit
+  1. One assignment adds amount to the balance. No entry needed: the key is not used in the body.
+     The tracked parameter is there so that `requires k.id == v.id@` binds every caller (R2), and
+     the second `requires` rules out the overflow.
+  Checkpoints. Without the assignment: "postcondition not satisfied" on
+  `final(v).balance == old(v).balance + amount`.
+*/
 // BEGIN SPEC
 fn deposit(v: &mut Vault, amount: u64, Tracked(k): Tracked<&Key>)
     requires k.id == v.id@, v.balance + amount <= u64::MAX,
@@ -43,6 +61,14 @@ fn deposit(v: &mut Vault, amount: u64, Tracked(k): Tracked<&Key>)
     v.balance = v.balance + amount;
 }
 
+/* SKELETON · deposit_twice
+  1. Two calls of deposit. k is already a borrow (`&Key`): pass it on as `Tracked(k)` each time;
+     a shared borrow can be passed on any number of times.                                       R4
+  2. Each call's requires is a goal. At the second call k.id == v.id@ still holds because deposit
+     ensures the id is unchanged; the overflow bound holds because a + b fit.
+  Checkpoints. Without the second call: "postcondition not satisfied" on
+  `final(v).balance == old(v).balance + a + b`.
+*/
 // BEGIN SPEC
 fn deposit_twice(v: &mut Vault, a: u64, b: u64, Tracked(k): Tracked<&Key>)
     requires k.id == v.id@, v.balance + a + b <= u64::MAX,
@@ -53,6 +79,17 @@ fn deposit_twice(v: &mut Vault, a: u64, b: u64, Tracked(k): Tracked<&Key>)
     deposit(v, b, Tracked(k));
 }
 
+/* SKELETON · open_and_fund
+  1. Call new_vault with a ghost argument built by `Ghost(…)`, and take the pair apart with a
+     pattern `let (mut v, Tracked(k)) = …;`. k is then the Key itself, and new_vault's ensures
+     say what its id is.                                                                      R1 R3
+  2. Lend the key to deposit as `Tracked(&k)`: k is owned here, deposit takes a borrow.          R2
+  3. Return v.
+  Checkpoints. Without the deposit call: "postcondition not satisfied" with ✘ `r.balance == old(a)`.
+  With new_vault(Ghost(7)): the same error, ✘ on `r.id == 42`. With the key of another vault (a
+  second new_vault(Ghost(7))): "precondition not satisfied" on `k.id == v.id@`. With `Tracked(k)`
+  instead of `Tracked(&k)`: the type error "mismatched types … expected `&Key`, found `Key`".
+*/
 // BEGIN SPEC
 fn open_and_fund(a: u64) -> (r: Vault)
     ensures r.balance == a, r.id@ == 42,
@@ -66,10 +103,13 @@ fn open_and_fund(a: u64) -> (r: Vault)
 } // verus!
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Tracked and ghost values follow the same code shape as exec values, just wrapped.
-H2. new_vault builds the key with `let tracked` and returns it wrapped in Tracked(..).
-    deposit_twice already holds a tracked borrow `k: &Key`: pass it on as Tracked(k).
-    open_and_fund destructures new_vault's result with a `Tracked(k)` pattern.
-H3. let tracked k = Key { id: id@ }; (Vault { id, balance: 0 }, Tracked(k))
-    let (mut v, Tracked(k)) = new_vault(Ghost(42)); deposit(&mut v, a, Tracked(&k)); v
+H1. Tracked and ghost values follow the same code shape as exec values, just wrapped: Ghost(..)
+    and @ (R1), `let tracked` (R2), Tracked(..) in results and patterns (R3), and a borrowed key
+    passed on (R4).
+H2. new_vault builds the key with `let tracked` (R2) and returns it wrapped in Tracked(..) (R3).
+    deposit does not touch the key. deposit_twice already holds a tracked borrow `k: &Key`: pass
+    it on as Tracked(k) (R4). open_and_fund takes new_vault's result apart with a `Tracked(k)`
+    pattern (R3) and lends the key to deposit as Tracked(&k) (R2).
+H3. new_vault: let tracked k = Key { id: id@ };
+    open_and_fund: let (mut v, Tracked(k)) = new_vault(Ghost(42));
 */
