@@ -9,12 +9,12 @@ BUILD_SPEC §12 passes.
 ## Conventions (all problems)
 
 - Header `// ID | Title | time | tags [Rnn]`, then `// GOAL`, `// REFERENCE` (<= 12 lines), optional
-  `// BANNED:` / `// NOTE:`; body; hints banner copied from E01.
+  `// BANNED:` / `// NOTE:`; body; hints banner copied from E001.
 - `use vstd::prelude::*;` then `verus! { ... } // verus!`. Extra `use` lines (e.g. `vstd::arithmetic::...`)
   go before `verus!`.
 - Spec regions hold signatures + contracts + the spec fns / types they mention. Bodies follow `END SPEC`.
 - Spec fns are plain `spec fn` (crate-private, body visible everywhere in the file). `pub open spec fn`
-  appears only where `open` is the lesson (E03). Structs used by spec fns are private; a `View` impl uses
+  appears only where `open` is the lesson (E003). Structs used by spec fns are private; a `View` impl uses
   `closed spec fn view` (open would require `pub` on struct + fields).
 - `&mut` params, new mut-ref style: `requires` may say `v` or `old(v)`; `ensures` must say `old(v)` (entry)
   or `final(v)` (exit). Inside the body/invariants, `old(v)` is the entry value and `v` the current one.
@@ -88,11 +88,11 @@ BUILD_SPEC §12 passes.
 | E043 | Wrapping hash step | `wrapping_mul`/`wrapping_add` |  | S |
 | E044 | Narrowing casts | exec `as u8` known only when the value fits |  | S |
 | E045 | Ends of a sorted Vec | spec predicate in `requires`, `Seq::contains` |  | S |
-| E046 | Wide product | u128/i128 types, widening `as u128` casts (builds on E16 nonlinear_arith) |  | - |
+| E046 | Wide product | u128/i128 types, widening `as u128` casts (builds on E016 nonlinear_arith) |  | - |
 | E047 | Checked area | std `checked_add`/`checked_mul` vstd specs (u32/u64/u128/i64) |  | - |
 | E048 | Question mark on Option | `?` early return on Option in exec fns |  | - |
 | E049 | Lowest set bit | vstd spec of `u64::trailing_zeros` (bit r set, minimality, r < width); `leading_zeros` on the card |  | - |
-| E050 | Truncating cast | `#[verifier::truncate]` on exec casts (contrast with E44) |  | - |
+| E050 | Truncating cast | `#[verifier::truncate]` on exec casts (contrast with E044) |  | - |
 | E051 | Shift is division | vstd::arithmetic::power2 (pow2, lemma2_to64) and vstd::bits shift lemmas |  | - |
 | E052 | Calc chain | `calc!` (vstd::calc_macro, `use vstd::calc_macro::*;`), relation chains (==), (<), (<=) |  | - |
 | E053 | Multiset by hand | vstd::multiset::Multiset API: empty, insert, singleton, add, count, contains, len |  | - |
@@ -992,18 +992,18 @@ BUILD_SPEC §12 passes.
 | H160 | Discrete-event loop: causality, FIFO ties, nothing lost | loop invariant linking a log, a queue view and a ghost children sequence, key monotonicity (child key > parent key because delay >= 1), multiset accounting across pop and schedule, snoc lemma for a recursive spec, budgeted loop instead of a liveness claim |  | - |
 
 
-<!-- The coverage table below predates v3 and uses the old two-digit IDs (see plan/migrate-verus.json). -->
+<!-- The coverage check below predates v3: it covers only the 100 problems that existed before it, and its ID ranges (written for the old IDs) were renumbered endpoint by endpoint, so a range may include problems it did not mean. -->
 ## Coverage check against DESIGN.md §8 (Verus)
 
-Easy: verus!/fn/requires/ensures/overflow E01 · spec fn (open) E03 · proof fn E07 · int/nat, `as int` E04 ·
-overflow preconditions E01, E05, E16 · if/match E02, E06 · while+invariant+decreases E11 · for loops E13 ·
-Vec, `v@` E12 · forall/exists E13, E14 · assert E09 · assert-by E18 · proof block E17 · recursive spec fn E08 ·
-induction E10 · Seq E19 · Set E21 · Map E22 · struct/enum + match E23 · `&mut` + old E24 · push/set E15, E25 ·
-nonlinear_arith E16 · bit_vector E29 · Option E20 · let ghost E26 · #[trigger] E27 · choose E28 ·
-vstd lemma E30 · broadcast use E31.
-Medium: R02 (E02) R03-R13, R15-R18 (M01-M15) · View M16 · closed/opaque/reveal M17, M18 · reveal_with_fuel M19 ·
-loop/break M20 · loop_isolation M21 · Ghost/Tracked M22 (+E40) · assert forall M23 · lemma from exec M24 ·
-lexicographic decreases M25 · traits M26 · Box list M27 (+H05) · closures M41 · usize/int M28, M42 · to_multiset M29 ·
-struct invariants M30.
-Hard: R14 H01 · R20 H02 · R19 H03 · ring buffer H04 · linked list H05 · BST H06 · sieve H07 · bit tricks H08 ·
-two-sum H09 · DP H10.
+Easy: verus!/fn/requires/ensures/overflow E001 · spec fn (open) E003 · proof fn E007 · int/nat, `as int` E004 ·
+overflow preconditions E001, E005, E016 · if/match E002, E006 · while+invariant+decreases E011 · for loops E013 ·
+Vec, `v@` E012 · forall/exists E013, E014 · assert E009 · assert-by E018 · proof block E017 · recursive spec fn E008 ·
+induction E010 · Seq E019 · Set E021 · Map E022 · struct/enum + match E023 · `&mut` + old E024 · push/set E015, E025 ·
+nonlinear_arith E016 · bit_vector E029 · Option E020 · let ghost E026 · #[trigger] E027 · choose E028 ·
+vstd lemma E030 · broadcast use E031.
+Medium: R02 (E002) R03-R13, R15-R18 (M014-M037) · View M049 · closed/opaque/reveal M001, M002 · reveal_with_fuel E077 ·
+loop/break M009 · loop_isolation M010 · Ghost/Tracked M086 (+E040) · assert forall M003 · lemma from exec M015 ·
+lexicographic decreases M007 · traits M061 · Box list M075 (+H035) · closures M067 · usize/int M030, M036 · to_multiset M047 ·
+struct invariants M050.
+Hard: R14 H017 · R20 H018 · R19 H016 · ring buffer H022 · linked list H035 · BST H036 · sieve H021 · bit tricks H064 ·
+two-sum H014 · DP H057.

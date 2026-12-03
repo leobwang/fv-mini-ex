@@ -8,9 +8,6 @@
 #   .../M013_foo/guide.lean       tools/guide_sync.py lean M013  (Lean: guide.lean or cheatsheet.md)
 #   .../M020_foo/guide.dfy        verify the guide as it stands, so the learner's toggles show
 #   .../M020_foo/cheatsheet.md    tools/guide_sync.py dafny M020 (Dafny/Verus: every experiment)
-# Single files (Verus problems not yet in folders):
-#   verus/easy/E07_foo.rs                     ./check -v verus E07
-#   verus/solutions/easy/E07_foo.rs           ./check -v --solutions verus E07
 set -eu
 
 f=${1:?usage: tools/check-file <path from the repo root>}
@@ -26,7 +23,7 @@ folder=${dir##*/}
 file=${f##*/}
 id=${folder%%_*}
 case "$id" in
-  [EMH][0-9][0-9][0-9] | [EMH][0-9][0-9])
+  [EMH][0-9][0-9][0-9])
     case "$file" in
       problem.*) exec "$here/../check" -v "$lang" "$id" ;;
       solution.*) exec "$here/../check" -v --solutions "$lang" "$id" ;;
@@ -36,14 +33,5 @@ case "$id" in
     esac ;;
 esac
 
-name=${f##*/}
-id=${name%%_*}
-case "$id" in
-  [EMH][0-9][0-9] | [EMH][0-9][0-9][0-9]) ;;
-  *) echo "not a problem file: $f" >&2; exit 2 ;;
-esac
-case "$f" in
-  */solutions/*) set -- --solutions ;;
-  *) set -- ;;
-esac
-exec "$here/../check" -v "$@" "$lang" "$id"
+echo "not a problem file: $f" >&2
+exit 2

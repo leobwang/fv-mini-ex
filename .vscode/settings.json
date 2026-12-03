@@ -11,7 +11,6 @@
   },
   // Keep reference solutions out of search and Cmd+P; open them from the explorer.
   "search.exclude": {
-    "**/solutions": true,
     "lean/**/solution.lean": true,
     "dafny/**/solution.dfy": true,
     "verus/**/solution.rs": true

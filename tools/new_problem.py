@@ -5,7 +5,7 @@ Usage: tools/new_problem.py <lang> <tier> <topic> <ID> <snake_name> [--title "Ti
   topic is "" (or "-") for easy problems, which sit flat in <lang>/easy/.
 
 Writes problem.<ext>, solution.<ext>, guide.<ext> and cheatsheet.md with the format of the pilots
-(dafny M020, verus M15) and the Lean example (M126): the header layout, the GUIDE block, the guide's
+(dafny M020, verus M037) and the Lean example (M126): the header layout, the GUIDE block, the guide's
 HOW TO USE header and the cheatsheet's section headings, with no content. Refuses to overwrite.
 """
 from __future__ import annotations

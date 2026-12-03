@@ -34,13 +34,13 @@ can compare them. The rest of each track targets that language's own features (�
 ```
 check                      ./check [--solutions|--stubs|--freeze|--index] [lang] [ID...]
 tools/check.py             the checker (stdlib Python 3; do not edit as an agent, report issues instead)
+tools/renumber.py          move/renumber problems of one language (IDs, paths, links; never spec regions)
+tools/new_problem.py       an empty problem folder in the pilot format
 tools/setup.sh             pinned toolchains -> .toolchain/ (Linux x86-64, macOS arm64/x86-64)
 VERSIONS.md                pins
-<lang>/<tier>/[<topic>/]<ID>_<name>/   a problem folder: problem.<ext>, solution.<ext>,
-                           guide.<ext>, cheatsheet.md. Every Lean problem (§12); the Dafny/Verus
-                           pilots Dafny M020, Verus M15 (§13)
-verus/easy|medium|hard/    Verus problems not yet in folders: E07_snake_name.rs (until its Phase 1 move)
-verus/solutions/<tier>/    their reference solutions, same file names
+<lang>/easy/<ID>_<name>/   an easy problem folder (flat); medium and hard problems sit in topic
+<lang>/<tier>/<NN_topic>/<ID>_<name>/   folders. Every problem is a folder: problem.<ext>,
+                           solution.<ext>, guide.<ext>, cheatsheet.md (Lean §12, Dafny/Verus §13)
 lean/TACTIC_STATES.md      generic tactics as before/after proof states, shared by every Lean guide
 dafny|verus/ANNOTATION_EFFECTS.md   what each annotation changes, shared by every Dafny/Verus guide
 tools/guide_sync.py        checks every guide folder in every language (§12, §13)
@@ -51,7 +51,9 @@ tools/guide_sync.py        checks every guide folder in every language (§12, §
 lean/lakefile.toml         Lean 4.32.0 + Mathlib v4.32.0 project (files are checked one at a time)
 ```
 
-File name: `<ID>_<snake_case_title>.<ext>`, e.g. `M07_binary_search.dfy`. IDs are dense (E01..E45).
+Folder name: `<ID>_<snake_case_title>/`, e.g. `M041_binary_search/`. IDs have three digits in every
+language and are dense in teaching order (topic by topic for medium and hard). There are no
+single-file problems and no `<lang>/solutions/` tree: `./check` refuses both.
 
 ## 4. Problem file anatomy
 
@@ -280,8 +282,8 @@ tier so each problem builds on the earlier ones. Mark the construct each problem
 
 1. Write `<lang>/SYLLABUS.md`: a table of all 100 IDs → title, new construct(s), tags, Rnn. Check it
    against §7 and §8 before writing problems.
-2. Write problems in batches (~10): stub in `<lang>/<tier>/`, solution in `<lang>/solutions/<tier>/`
-   (Lean: `problem.lean` and `solution.lean` in the problem's folder, plus its guide, §12).
+2. Write problems in batches (~10), each a folder (`tools/new_problem.py`): `problem.<ext>`,
+   `solution.<ext>`, `guide.<ext>` and `cheatsheet.md` (§12, §13).
    Copy the stub to the solution first, then fill the holes, so the spec regions are byte-identical.
 3. After each batch: `./check --freeze <lang>`, then `./check --stubs <lang> <IDs>` and
    `./check --solutions <lang> <IDs>`. Fix until both pass. (`-j 4` is the default; keep it.)
@@ -459,9 +461,8 @@ frozen inside the spec (`:= by crush` in E077) has no hole and needs no skeleton
 ## 13. Dafny and Verus problem folders and guides
 
 The same goal as §12: a learner who knows only the language's basics can finish the problem from its
-folder alone. The pilots are `dafny/medium/02_arrays_search_sort_partition/M020_prefix_sums/` and `verus/medium/M15_prefix_sums/`.
-**Copy their format.** The other Dafny and Verus problems are still single files until they are
-converted.
+folder alone. The pilots are `dafny/medium/02_arrays_search_sort_partition/M020_prefix_sums/` and
+`verus/medium/03_vec_and_slice_algorithms/M037_prefix_sums/`. **Copy their format.**
 
 | File | What it is |
 |---|---|

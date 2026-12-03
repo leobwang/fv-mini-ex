@@ -29,7 +29,8 @@ Lines that are not a pass: none.
   and an ID swap in a scratch worktree: all stubs/solutions still pass, frozen spec/banned lists
   unchanged.
 - T2 per-ID freeze: confirmed for Dafny (merges into specs.json, other entries untouched).
-- T3: pending (after Phase 1).
+- T3: done after both moves (check.py refuses single-file problems, a solutions/ tree and four-digit
+  IDs; check-file lost its flat-file branch; `.vscode` lost `**/solutions`).
 - T4 `--index` topic headings: confirmed for Dafny after the move.
 - T5 `guide_sync.py --folder PATH`: done.
 - T6 guide_sync additions (NOTE: line, Lean def-hole SKELETON, Lean forbidden constructs in guides,
@@ -42,6 +43,9 @@ Lines that are not a pass: none.
 
 ### Phase 1: migrate Dafny and Verus
 
+- Steps 1–2: both languages moved (commits `dafny: problem folders…`, `verus: problem folders…`).
+  Frozen spec and banned lists equal for every old ID; full --stubs/--solutions pass; INDEX by topic.
+  Pilots: Dafny M020 (was M13), Verus M037 (was M15).
 - Step 3 (Dafny E004): not needed; E04's solution passes at 5M on this machine.
 - Step 4 cross-references (a problem citing a later medium/hard ID after the renumber): one,
   Dafny M012 (was M32) H1 "same shape as M06 / E07" → M054. Fix in its conversion batch.

@@ -15,7 +15,7 @@ every one machine-checked:
 | medium | 5–20 min | a loop invariant, an induction with a helper lemma, a data-structure invariant |
 | hard | 30 min–2 h | a classic verified algorithm or a real theorem, with optional milestones |
 
-Lean and Dafny IDs have three digits (`E007`); Verus IDs still have two (`E07`) until its v3 migration.
+IDs have three digits in every language (`E007`, `M041`).
 
 **Lean topics.** Medium and hard Lean problems are grouped in topic folders
 (`lean/medium/06_probability_and_statistics/`, …):
@@ -65,15 +65,15 @@ modules the exercises use (physlib has no prebuilt cache; about 10–20 minutes,
    entry with the proof state before and after, and `guide.lean` has the same entries as small
    examples to step through in the infoview. Dafny and Verus have no infoview, so their guides are
    **experiments**: toggle a line marked `// ◀ Rk` and watch the error it fixes, or uncomment a
-   `// ? assert …` probe to ask the verifier what it knows. Every Dafny problem is a folder
-   (`problem`, `solution`, and, once converted, `guide` and `cheatsheet.md`; Dafny M020 and Verus M15
-   are complete examples); the Verus problems other than M15 are still single files whose top comment is the card, **GOAL** and a **REFERENCE** with only the syntax
-   and library names that problem needs.
+   `// ? assert …` probe to ask the verifier what it knows. Every problem is a folder
+   (`problem`, `solution`, `guide`, `cheatsheet.md`). Dafny M020 and Verus M037 are complete examples;
+   Dafny/Verus problems not yet converted to the guide format still carry a **REFERENCE** card in
+   their top comment instead of a guide.
 2. Fill the holes (`sorry` in Lean; `{ }` bodies or `0 // TODO` placeholders in Dafny/Verus). Add any
    helper lemmas you like.
 3. Run `./check dafny E007`. Stuck? Hints are at the bottom of the file under `HINTS`, in three
    levels: a nudge, the strategy, the key line.
-4. Compare with `solution.<ext>` in the problem's folder (Verus single files: `verus/solutions/…`).
+4. Compare with `solution.<ext>` in the problem's folder.
 
 ```sh
 ./check lean E05 E06       # check specific problems

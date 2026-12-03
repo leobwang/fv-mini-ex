@@ -4,8 +4,8 @@
 Learner use:
   ./check                       check every problem in every language
   ./check dafny                 check every Dafny problem
-  ./check lean E07 M12          check specific problems
-  ./check -v verus E03          also print the verifier output
+  ./check lean E007 M012        check specific problems
+  ./check -v verus E003         also print the verifier output
 
 Author use:
   ./check --freeze [lang]       record spec hashes of the stubs in <lang>/specs.json
@@ -15,8 +15,8 @@ Author use:
 
 A problem folder <lang>/<tier>/[<topic>/]<ID>_<name>/ holds problem, solution and guide files
 (.lean, .dfy or .rs) plus cheatsheet.md; ./check reads problem.<ext>, --solutions reads
-solution.<ext>. Every Lean problem is a folder; Dafny/Verus problems not yet in folders are single
-files, with the solution under <lang>/solutions/.
+solution.<ext>. Every problem in every language is a folder (easy flat, medium/hard in topic
+folders); single-file problems and a <lang>/solutions/ tree are rejected.
 
 A problem PASSES when the verifier accepts the file, nothing forbidden appears
 in the code, and every BEGIN SPEC ... END SPEC region is byte-identical
@@ -224,28 +224,28 @@ PROBLEM_FILE = {False: "problem", True: "solution"}  # + the language's extensio
 
 def problems(lang: Lang, solutions: bool) -> list[Problem]:
     """A problem folder is <lang>/<tier>/[<topic>/]<ID>_<name>/ holding problem.<ext>, solution.<ext>,
-    guide.<ext> and cheatsheet.md. Every Lean problem is a folder. Dafny/Verus problems not yet moved
-    into folders are single files <lang>/[solutions/]<tier>/[<topic>/]<ID>_<name>.<ext>."""
+    guide.<ext> and cheatsheet.md. Easy folders sit flat in <lang>/easy/; medium and hard folders sit
+    in a topic folder. A single-file problem (<lang>/[solutions/]<tier>/**/<ID>_<name>.<ext>), a
+    <lang>/solutions/ tree, or a four-digit ID is an error."""
     out = []
     fname = PROBLEM_FILE[solutions] + lang.ext
+    if (ROOT / lang.name / "solutions").exists():
+        sys.exit(f"error: {lang.name}/solutions/ exists; solutions live in problem folders (solution{lang.ext})")
     for tier in TIERS:
         d = ROOT / lang.name / tier
         if not d.is_dir():
             continue
+        stray = [f for f in d.rglob(f"*{lang.ext}") if re.match(r"[EMH]\d+_", f.name)]
+        if stray:
+            sys.exit(f"error: {stray[0].relative_to(ROOT)} is a single-file problem; every problem is a folder "
+                     f"<ID>_<name>/ with problem{lang.ext} and solution{lang.ext}")
         # Problem folders sit directly in the tier folder or one level down in a topic folder.
         for p in sorted(d.glob(f"*/{fname}")) + sorted(d.glob(f"*/*/{fname}")):
+            if re.match(r"[EMH]\d{4,}_", p.parent.name):
+                sys.exit(f"error: {p.parent.relative_to(ROOT)}: four-digit IDs are not supported")
             m = re.match(r"([EMH]\d{2,3})_", p.parent.name)
             if m:
                 topic = p.parent.parent.name if p.parent.parent != d else ""
-                out.append(Problem(lang, m[1], tier, p, topic))
-    for tier in TIERS if lang.name != "lean" else ():
-        d = ROOT / lang.name / ("solutions" if solutions else "") / tier
-        if not d.is_dir():
-            continue
-        for p in sorted(d.glob(f"*{lang.ext}")) + sorted(d.glob(f"*/*{lang.ext}")):
-            m = re.match(r"([EMH]\d{2,3})_", p.name)
-            if m:
-                topic = p.parent.name if p.parent != d else ""
                 out.append(Problem(lang, m[1], tier, p, topic))
     out.sort(key=lambda q: (TIERS.index(q.tier), id_key(q.pid)))
     seen: dict[str, Problem] = {}
