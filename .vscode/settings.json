@@ -12,7 +12,9 @@
   // Keep reference solutions out of search and Cmd+P; open them from the explorer.
   "search.exclude": {
     "**/solutions": true,
-    "lean/**/solution.lean": true
+    "lean/**/solution.lean": true,
+    "dafny/**/solution.dfy": true,
+    "verus/**/solution.rs": true
   },
 
   // Editor and ./check share one Dafny and one resource limit. The extension resolves

@@ -1,0 +1,602 @@
+# Verus catalog
+
+Part of the v3 build spec (`plan/BUILD_SPEC.md`). Entries are designs, not built problems.
+IDs are the planned final IDs (BUILD_SPEC §3.2); the tree wins if they disagree.
+
+| | Easy | Medium | Hard |
+|---|---|---|---|
+| total after v3 | 152 | 284 | 160 |
+
+## Contents
+
+- [Old → new IDs](#old--new-ids)
+- [Easy: tour](#easy-tour)
+- [Topics](#topics) (one file per topic)
+- [Integration changes](#integration-changes)
+- [Change log](#change-log)
+
+## Old → new IDs
+
+Input for `plan/migrate-verus.json` (BUILD_SPEC §6.1).
+
+| Old | New | Tier | Topic folder | Title |
+|---|---|---|---|---|
+| E01 | E001 | easy | (easy, flat) | Absolute value |
+| E02 | E002 | easy | (easy, flat) | Max of two |
+| E03 | E003 | easy | (easy, flat) | Clamp |
+| E04 | E004 | easy | (easy, flat) | Average without overflow |
+| E05 | E005 | easy | (easy, flat) | Saturating add |
+| E06 | E006 | easy | (easy, flat) | Sign |
+| E07 | E007 | easy | (easy, flat) | Cube is positive |
+| E08 | E008 | easy | (easy, flat) | Powers of two |
+| E09 | E009 | easy | (easy, flat) | Unfold pow2 by hand |
+| E10 | E010 | easy | (easy, flat) | pow2 beats n |
+| E11 | E011 | easy | (easy, flat) | Remainder by subtraction |
+| E12 | E012 | easy | (easy, flat) | Last element |
+| E13 | E013 | easy | (easy, flat) | All below a bound |
+| E14 | E014 | easy | (easy, flat) | Has a negative |
+| E15 | E015 | easy | (easy, flat) | Range vector |
+| E16 | E016 | easy | (easy, flat) | Square of a u32 |
+| E17 | E017 | easy | (easy, flat) | Triangular closed form |
+| E18 | E018 | easy | (easy, flat) | A power of two above n |
+| E19 | E019 | easy | (easy, flat) | Prepend by copying |
+| E20 | E020 | easy | (easy, flat) | Checked double subtraction |
+| E21 | E021 | easy | (easy, flat) | Distinct among three |
+| E22 | E022 | easy | (easy, flat) | Two-entry lookup |
+| E23 | E023 | easy | (easy, flat) | Accumulator commands |
+| E24 | E024 | easy | (easy, flat) | Swap two cells |
+| E25 | E025 | easy | (easy, flat) | Clamp all in place |
+| E26 | E026 | easy | (easy, flat) | Next power of two |
+| E27 | E027 | easy | (easy, flat) | Make the trigger fire |
+| E28 | E028 | easy | (easy, flat) | Choose a witness |
+| E29 | E029 | easy | (easy, flat) | Bit tricks as arithmetic |
+| E30 | E030 | easy | (easy, flat) | Division with remainder |
+| E31 | E031 | easy | (easy, flat) | Swap keeps the multiset |
+| E32 | E032 | easy | (easy, flat) | All equal slice |
+| E33 | E033 | easy | (easy, flat) | Generic swap |
+| E34 | E034 | easy | (easy, flat) | Sum after push |
+| E35 | E035 | easy | (easy, flat) | Evaluate by computation |
+| E36 | E036 | easy | (easy, flat) | Interval intersection |
+| E37 | E037 | easy | (easy, flat) | Floor division of signed ints |
+| E38 | E038 | easy | (easy, flat) | Powers of three, recursively |
+| E39 | E039 | easy | (easy, flat) | Double every element |
+| E40 | E040 | easy | (easy, flat) | Ghost argument |
+| E41 | E041 | easy | (easy, flat) | Rotate last to front |
+| E42 | E042 | easy | (easy, flat) | ASCII upper case |
+| E43 | E043 | easy | (easy, flat) | Wrapping hash step |
+| E44 | E044 | easy | (easy, flat) | Narrowing casts |
+| E45 | E045 | easy | (easy, flat) | Ends of a sorted Vec |
+| M19 | E077 | easy | 01_specs_and_proof_engineering | Fuel |
+| M17 | M001 | medium | 01_specs_and_proof_engineering | Opaque sortedness |
+| M18 | M002 | medium | 01_specs_and_proof_engineering | Closed spec behind a module |
+| M23 | M003 | medium | 01_specs_and_proof_engineering | Pointwise lemma over a Seq |
+| M31 | M004 | medium | 01_specs_and_proof_engineering | Sum distributes over concat |
+| M32 | M005 | medium | 01_specs_and_proof_engineering | Reverse is an involution |
+| M37 | M006 | medium | 01_specs_and_proof_engineering | Even/odd mutual recursion |
+| M25 | M007 | medium | 01_specs_and_proof_engineering | Ackermann grows |
+| M20 | M009 | medium | 01_specs_and_proof_engineering | First zero with loop/break |
+| M21 | M010 | medium | 01_specs_and_proof_engineering | Loop isolation |
+| M01 | M014 | medium | 02_machine_arithmetic_and_overflow | Sum 0..n by a loop |
+| M24 | M015 | medium | 02_machine_arithmetic_and_overflow | Powers-of-two table |
+| M34 | M016 | medium | 02_machine_arithmetic_and_overflow | Digit sum |
+| M08 | M017 | medium | 02_machine_arithmetic_and_overflow | Fibonacci, iterative |
+| M39 | M018 | medium | 02_machine_arithmetic_and_overflow | Checked sum of a Vec |
+| M10 | M019 | medium | 02_machine_arithmetic_and_overflow | Integer square root |
+| M35 | M020 | medium | 02_machine_arithmetic_and_overflow | Integer log2 |
+| M11 | M027 | medium | 02_machine_arithmetic_and_overflow | GCD by Euclid |
+| M09 | M028 | medium | 02_machine_arithmetic_and_overflow | Fast modular exponentiation |
+| M02 | M029 | medium | 03_vec_and_slice_algorithms | Linear search |
+| M28 | M030 | medium | 03_vec_and_slice_algorithms | Last occurrence |
+| M03 | M031 | medium | 03_vec_and_slice_algorithms | Max element |
+| M06 | M032 | medium | 03_vec_and_slice_algorithms | Is sorted |
+| M04 | M033 | medium | 03_vec_and_slice_algorithms | Count occurrences |
+| M14 | M034 | medium | 03_vec_and_slice_algorithms | Palindrome check |
+| M05 | M035 | medium | 03_vec_and_slice_algorithms | Reverse in place |
+| M42 | M036 | medium | 03_vec_and_slice_algorithms | Rotate by k |
+| M15 | M037 | medium | 03_vec_and_slice_algorithms | Prefix sums |
+| M38 | M038 | medium | 03_vec_and_slice_algorithms | Filter evens |
+| M33 | M040 | medium | 03_vec_and_slice_algorithms | All distinct |
+| M44 | M041 | medium | 03_vec_and_slice_algorithms | Longest plateau |
+| M07 | M042 | medium | 03_vec_and_slice_algorithms | Binary search |
+| M45 | M044 | medium | 03_vec_and_slice_algorithms | Common element of sorted Vecs |
+| M12 | M045 | medium | 03_vec_and_slice_algorithms | Merge two sorted Vecs |
+| M13 | M046 | medium | 03_vec_and_slice_algorithms | Dedup a sorted Vec |
+| M29 | M047 | medium | 03_vec_and_slice_algorithms | Minimum to front |
+| M36 | M048 | medium | 03_vec_and_slice_algorithms | Insert into sorted Vec |
+| M16 | M049 | medium | 04_structs_view_type_invariants | Stack with a Seq view |
+| M30 | M050 | medium | 04_structs_view_type_invariants | Running statistics |
+| M26 | M061 | medium | 05_traits_generics_closures_iterators | Counter trait |
+| M41 | M067 | medium | 05_traits_generics_closures_iterators | Higher-order all-satisfy |
+| M27 | M075 | medium | 06_heap_data_structures | Boxed linked list |
+| M22 | M086 | medium | 07_ghost_and_tracked_resources | Tracked permission token |
+| M43 | M123 | medium | 10_bits_bytes_encodings | Bits to number |
+| M40 | M124 | medium | 10_bits_bytes_encodings | Byte histogram |
+| H09 | H014 | hard | 03_vec_and_slice_algorithms | Two-sum on a sorted Vec |
+| H03 | H016 | hard | 03_vec_and_slice_algorithms | Dutch national flag |
+| H01 | H017 | hard | 03_vec_and_slice_algorithms | Insertion sort |
+| H02 | H018 | hard | 03_vec_and_slice_algorithms | Merge sort |
+| H07 | H021 | hard | 03_vec_and_slice_algorithms | Sieve of Eratosthenes |
+| H04 | H022 | hard | 04_structs_view_type_invariants | Ring buffer queue |
+| H05 | H035 | hard | 06_heap_data_structures | Linked stack |
+| H06 | H036 | hard | 06_heap_data_structures | BST map |
+| H10 | H057 | hard | 09_graphs_and_dynamic_programming | LCS length by DP |
+| H08 | H064 | hard | 10_bits_bytes_encodings | Popcount (Kernighan) |
+
+## Easy: tour
+
+E001–E045 are the old E01–E45, unchanged and in the same order (see `SYLLABUS.md`).
+The tour additions below follow. Each introduces one construct the topics need.
+
+**Coverage notes:**
+
+- DESIGN.md section 8 Verus EASY checklist: every item is already covered by E01-E45 (see the coverage block in verus/SYLLABUS.md). The additions E046-E076 add no gap and only extend the tour.
+- Section 8 Verus MEDIUM items still NOT covered by any easy problem (E01-E45 plus these additions). Each stays covered only by its medium problem. impl View / spec fn view (M16). closed spec fn + #[verifier::opaque] + reveal (M17, M18; E064 uses pub closed spec fn accessors but not opaque/reveal). reveal_with_fuel (M19; E09 bans it). loop + break + invariant_except_break (M20). #[verifier::loop_isolation(false)] (M21). assert forall .. implies .. by (M23). lexicographic decreases (M25). Box-based recursive enum with a Seq view (M27). well_formed struct invariants under &mut self (M30; E064 teaches the type_invariant alternative). Shared R problems (M01-M15).
+- Medium items now partly warmed by an easy problem: Ghost/Tracked basics (E40 Ghost params; E071 tracked values; E072 Tracked<&mut T>). Traits with specs (E065 adds spec and proof members; M26 keeps exec method contracts). Closures (E067 spec_fn params; M41 keeps exec closures with requires/ensures).
+- Section 8 HARD items are all covered by H01-H10. None depends on the new easy problems.
+- Topic constructs probed OK but deliberately left out of the tour (introduce them in the topic's first problem card instead). Topic 01: hide/reveal of open spec fns, #![trigger] multi-triggers, CLI --triggers / --profile / --expand-errors, #[verifier::spinoff_prover] (card mention). Topic 10: vstd::assert_seqs_equal! (path-qualified). Topics 02/14/20: saturating_* and min/max (same pattern as E43/E047). Topic 05: core::cmp::Ordering and u64::cmp, Box<dyn Trait>, Seq::filter_distributes_over_add, IteratorSpec, laws_eq/laws_cmp. Topic 09: VecDeque, deep_view and nested g[i].set/push. Topics 12/06: IMap, ISet, Map::new(Set, f), Set::<int>::range with int-suffixed literals. Topic 15: #[verifier::inline] spec fns, spec const with int literals. Topic 18: struct-update syntax in spec. Topics 07/08: Seq::flatten, PCell (both variants), PointsToRaw, resource::map/set/frac/pcm, LocalInvariant, RwLock, Arc sharing.
+- Not usable at the pin under --no-cheating: verus_state_machines_macros state_machine! / tokenized_state_machine!, std::mem::replace, i64::rem_euclid, and assume(obeys_key_model). Any topic problem relying on them must use the documented substitutes: hand-written struct + Step enum + init/next/inv spec fns; mem::swap; checked_rem_euclid; u64 keys with group_hash_axioms.
+- Policy BANNED lines needed by these entries: E050 `%`; E051 `bit_vector`; E058 `from_le_bytes`. The repo-wide ban of #[verifier::rlimit] and #[verifier::nonlinear] should be enforced in topic 01 problems via BANNED: rlimit, nonlinear (they compile at the pin).
+- Author checks before freezing. E070: confirm the memoize attribute can sit outside the BEGIN SPEC region without changing the spec hash. E063: the derive line lives in the spec region. E052: calc! is a scaffold, not enforced. E056: a loop also solves it.
+- Numbering: E01-E45 are renamed E001-E045, and the new problems are E046-E076 (31 entries, slightly over the planned E075). If exactly 30 are wanted, drop E057 (mem::swap; tiny, can move to a topic card) or fold E048 into E047.
+
+| ID | Title | Construct |
+|---|---|---|
+| E046 | Wide product | u128/i128 types, widening `as u128` casts (builds on E16 nonlinear_arith) |
+| E047 | Checked area | std `checked_add`/`checked_mul` vstd specs (u32/u64/u128/i64) |
+| E048 | Question mark on Option | `?` early return on Option in exec fns |
+| E049 | Lowest set bit | vstd spec of `u64::trailing_zeros` (bit r set, minimality, r < width); `leading_zeros` on the card |
+| E050 | Truncating cast | `#[verifier::truncate]` on exec casts (contrast with E44) |
+| E051 | Shift is division | vstd::arithmetic::power2 (pow2, lemma2_to64) and vstd::bits shift lemmas |
+| E052 | Calc chain | `calc!` (vstd::calc_macro, `use vstd::calc_macro::*;`), relation chains (==), (<), (<=) |
+| E053 | Multiset by hand | vstd::multiset::Multiset API: empty, insert, singleton, add, count, contains, len |
+| E054 | Middle of a slice | sub-slices `&s[a..b]` (and `vstd::slice::slice_subrange`), `v.as_slice()` |
+| E055 | Zero a mutable slice | `&mut [T]` parameters and IndexMut writes `s[i] = x` (also `v[i] = x` on Vec) |
+| E056 | Concatenate | Vec bulk-op specs: `clone`, `extend_from_slice` (card: `append`, `truncate`, `split_off`) |
+| E057 | Swap two Vecs | `std::mem::swap` / `core::mem::swap` on &mut values |
+| E058 | Fixed-size arrays | `[T; N]` arrays: `a@` view, `a[i]`, `a.len()`, array literals `[0u8; 16]` |
+| E059 | Pigeonhole bound | vstd::set_lib lemmas: set_int_range(lo, hi), lemma_int_range, lemma_len_subset |
+| E060 | Distinct entries are few | `Seq::no_duplicates`, `s.unique_seq_to_set()` (to_set().len() == len), `Seq::to_set` |
+| E061 | HashMap counter | std HashMap with its `m@: Map<K, V>` view (vstd::std_specs::hash); card mentions vstd::hash_map::HashMapWithView |
+| E062 | Result and errors | `Result<T, E>` returns: `Ok`/`Err`, `r is Ok`, `r->Ok_0`, `?` on Result, `matches` |
+| E063 | Exec equality on enums | `#[derive(PartialEq, Eq, Structural)]` so exec `==` on enums and structs means spec `==`; Copy enums stored in Vec |
+| E064 | Struct with a type invariant | `#[verifier::type_invariant]` + `use_type_invariant`, private fields in a `mod`, `pub closed spec fn` observers |
+| E065 | Trait with laws | traits with abstract `spec fn` and `proof fn` (law) members, `impl Trait for S`, generic proof fns over `M: Trait` |
+| E066 | Loop over an iterator | `for x in it: v.iter()` iterator loops, the ghost loop index `it.index@` |
+| E067 | Higher-order spec predicate | `spec_fn(A) -> B` types as spec fn parameters; passing spec closures as arguments |
+| E068 | Your own broadcast lemma | `broadcast proof fn` with `#[trigger]`, `broadcast group`, using your own group |
+| E069 | Termination via a proof | `decreases .. via f` + `#[via_fn]` proof fns for termination |
+| E070 | Memoized evaluation | `#[verifier::memoize]`, `by (compute_only)` vs `by (compute)` |
+| E071 | Tracked map of tokens | tracked values: `tracked` params and `let tracked`, Map::tracked_empty / tracked_insert / tracked_remove / tracked_borrow |
+| E072 | Heap cell with a permission | vstd::simple_pptr::{PPtr, PointsTo}: new, read, write, borrow, into_inner; `Tracked<&mut T>` params |
+| E073 | Ghost variable pair | ghost resources: vstd::resource::ghost_var::{GhostVarAuth, GhostVar}: new, agree, update, id |
+| E074 | Join a spawned thread | vstd::thread::spawn with a closure `ensures`, JoinHandle::join returning Result |
+| E075 | Atomic invariant | vstd::invariant::{AtomicInvariant, InvariantPredicate, open_atomic_invariant!} over vstd::atomic::{PAtomicU64, PermissionU64} |
+| E076 | Atomics with ghost state | vstd::atomic_ghost: struct_with_invariants!, atomic_with_ghost!, AtomicU64 (card: AtomicU32, AtomicBool) |
+
+#### E046 · Wide product
+
+`wide_product` · easy · 1-2 min
+
+- **Spec:** Implement `fn mul_wide(a: u64, b: u64) -> (r: u128) ensures r == a as int * b as int`. The body casts both operands to u128 and multiplies them. The learner must discharge the u128 overflow check with a `by (nonlinear_arith) requires a <= u64::MAX, b <= u64::MAX` assert.
+- **Constructs:** u128/i128 types, widening `as u128` casts (builds on E16 nonlinear_arith)
+- **Notes:** Trap: the solver does not know a*b < 2^128 without nonlinear_arith. The card also shows `i128` for signed products (`(a as i128) * (b as i128)`, which was probed). Warms topics 02, 15 and 20.
+
+#### E047 · Checked area
+
+`checked_area` · easy · 2-3 min
+
+- **Spec:** Implement `fn area_plus(w: u64, h: u64, m: u64) -> (r: Option<u64>) ensures r is Some <==> w * h + m <= u64::MAX, r is Some ==> r->0 == w * h + m` with std `checked_mul` and `checked_add` and a `match` on the first result.
+- **Constructs:** std `checked_add`/`checked_mul` vstd specs (u32/u64/u128/i64)
+- **Notes:** Card: `x.checked_mul(y)` returns Some exactly when the int product fits. It also lists the i64 forms and `checked_rem_euclid`. Also note: `i64::rem_euclid` is NOT supported at this pin, and `checked_next_multiple_of` only gives bounds (r >= a, r < a + b), not `r % b == 0`. The None branch may need a short `by (nonlinear_arith)` assert.
+
+#### E048 · Question mark on Option
+
+`question_mark_on_option` · easy · 1-2 min
+
+- **Spec:** Implement `fn dot2(a: u64, b: u64, c: u64, d: u64) -> (r: Option<u64>) ensures r is Some <==> (a * b <= u64::MAX && c * d <= u64::MAX && a * b + c * d <= u64::MAX), r is Some ==> r->0 == a * b + c * d`. The body uses `?` on each `checked_mul` and returns `x.checked_add(y)`.
+- **Constructs:** `?` early return on Option in exec fns
+- **Notes:** Builds on E047. The probe solution is three lines and verifies without nonlinear help.
+
+#### E049 · Lowest set bit
+
+`lowest_set_bit` · easy · 1-2 min
+
+- **Spec:** Given `spec fn bit(x: u64, k: u32) -> u64 { (x >> k) & 1 }`, implement `fn lowest_bit(x: u64) -> (r: u32) requires x != 0 ensures r < 64, bit(x, r) == 1, forall|k: u32| k < r ==> #[trigger] bit(x, k) == 0`.
+- **Constructs:** vstd spec of `u64::trailing_zeros` (bit r set, minimality, r < width); `leading_zeros` on the card
+- **Notes:** The solution is one call, `x.trailing_zeros()`. The lesson is that the std spec already gives minimality. The axiom is vstd::std_specs::bits::axiom_u64_trailing_zeros, and u16 has the same spec. A follow-up that proves `x % (1 << tz) == 0` by bit_vector with a quantified requires exceeded rlimit 10, so keep it out. Warms topics 10, 12 and 21.
+
+#### E050 · Truncating cast
+
+`truncating_cast` · easy · 2-3 min
+
+- **Spec:** Implement `fn split16(x: u16) -> (r: (u8, u8)) ensures r.0 == x / 256, r.1 == x % 256`. The low byte must come from `#[verifier::truncate] (x as u8)`. Its value is learned with `assert(lo == x % 256) by (bit_vector) requires lo == #[verifier::truncate] (x as u8);`, and the high byte comes from `(x >> 8) as u8` plus a bit_vector fact `x >> 8 == x / 256`.
+- **Constructs:** `#[verifier::truncate]` on exec casts (contrast with E44)
+- **Notes:** BANNED: % (the checker skips spec regions). Without the ban, the E44 trick `(x % 256) as u8` trivializes the problem. Probe fact: the stub body `((x / 256) as u8, x as u8)` fails, and a truncating cast verifies but its value is unknown until a bit_vector assert. Warms topics 10, 11 and 14.
+
+#### E051 · Shift is division
+
+`shift_is_division` · easy · 2-3 min
+
+- **Spec:** Using `vstd::arithmetic::power2::pow2` and `vstd::bits`, implement `fn shr_div(x: u64, k: u64) -> (r: u64) requires k < 64 ensures r == x as nat / pow2(k as nat)` (body `x >> k` plus `proof { lemma_u64_shr_is_div(x, k); }`). Then implement `fn kib(x: u64) -> (r: u64) ensures r == x / 1024`, which calls `shr_div(x, 10)` and uses `lemma2_to64()` to learn `pow2(10) == 1024`.
+- **Constructs:** vstd::arithmetic::power2 (pow2, lemma2_to64) and vstd::bits shift lemmas
+- **Notes:** BANNED: bit_vector (it would prove `x >> 10 == x / 1024` directly). Traps on the card: vstd lemmas are proof mode, so they must sit in `proof { }`. `lemma_u64_shl_is_mul(x, s)` requires `x * pow2(s) <= u64::MAX`, so call `lemma2_to64()` BEFORE it. `lemma_u64_low_bits_mask_is_mod(x, n)` has the form `x & (low_bits_mask(n) as u64) == x % (pow2(n) as u64)`.
+
+#### E052 · Calc chain
+
+`calc_chain` · easy · 1-2 min
+
+- **Spec:** Prove `proof fn pow2_three(a: nat, b: nat, c: nat) ensures pow2(a + b + c) == pow2(a) * pow2(b) * pow2(c)` (vstd pow2). The stub provides a `calc! { (==) pow2(a + b + c); { } pow2(a + b) * pow2(c); { } pow2(a) * pow2(b) * pow2(c); }` skeleton with empty justification blocks. The learner fills each block with `lemma_pow2_adds(..)`.
+- **Constructs:** `calc!` (vstd::calc_macro, `use vstd::calc_macro::*;`), relation chains (==), (<), (<=)
+- **Notes:** The stub with empty blocks fails (an assertion fails inside the calc expansion). Two bare lemma calls without calc also pass, so calc is a scaffold, not enforced. The card shows a mixed `(<)` / `(<=)` chain. Warms topic 01.
+
+#### E053 · Multiset by hand
+
+`multiset_by_hand` · easy · 1-2 min
+
+- **Spec:** Write the body of `spec fn bag(a: int, b: int, c: int) -> Multiset<int>` (stub `Multiset::empty() // TODO`). The frozen lemma `proof fn bag_facts(a: int, b: int, c: int) ensures bag(a,b,c).len() == 3, bag(a,b,c).contains(b), bag(a,a,c).count(a) >= 2, bag(a,b,c) == bag(c,b,a)` must then verify with an empty body.
+- **Constructs:** vstd::multiset::Multiset API: empty, insert, singleton, add, count, contains, len
+- **Notes:** `use vstd::multiset::Multiset;`. The solution `Multiset::empty().insert(a).insert(b).insert(c)` verifies the lemma automatically, including the order-independence equality and an equality with `singleton(a).add(singleton(b).add(singleton(c)))`. The stub fails. Warms topics 03 and 05.
+
+#### E054 · Middle of a slice
+
+`middle_of_a_slice` · easy · 1 min
+
+- **Spec:** Implement `fn interior(s: &[u64]) -> (r: &[u64]) requires s.len() >= 2 ensures r@ == s@.subrange(1, s@.len() - 1)` by sub-slicing.
+- **Constructs:** sub-slices `&s[a..b]` (and `vstd::slice::slice_subrange`), `v.as_slice()`
+- **Notes:** Card: `&s[a..b]` and `slice_subrange(s, a, b)` both have the subrange spec, and so does `s.split_at(k)`. `s.to_vec()` is unsupported, so use `vstd::slice::slice_to_vec(s)`. A trap from the probe: `v@.subrange(0, v@.len() / 2)` is a type error (nat vs int), so write `(v.len() / 2) as int`.
+
+#### E055 · Zero a mutable slice
+
+`zero_a_mutable_slice` · easy · 2-3 min
+
+- **Spec:** Implement `fn zero_prefix(s: &mut [u64], k: usize) requires k <= old(s).len() ensures final(s)@.len() == old(s)@.len(), forall|i: int| 0 <= i < k ==> final(s)@[i] == 0, forall|i: int| k <= i < old(s)@.len() ==> final(s)@[i] == old(s)@[i]` with a while loop that writes `s[i] = 0`.
+- **Constructs:** `&mut [T]` parameters and IndexMut writes `s[i] = x` (also `v[i] = x` on Vec)
+- **Notes:** Builds on E25 (old(v) in invariants). The invariant needs `s@.len() == old(s)@.len()` and the untouched-suffix clause. The card mentions `split_at_mut` and `&mut v.as_mut_slice()[a..b]`, both probed. `slice::swap` and `Vec::swap` are NOT supported.
+
+#### E056 · Concatenate
+
+`concatenate` · easy · 1 min
+
+- **Spec:** Implement `fn concat(a: &Vec<u64>, b: &[u64]) -> (r: Vec<u64>) ensures r@ == a@ + b@` with no loop: clone `a`, then `extend_from_slice(b)`.
+- **Constructs:** Vec bulk-op specs: `clone`, `extend_from_slice` (card: `append`, `truncate`, `split_off`)
+- **Notes:** All probed: `append(&mut b)` gives a@ + b@. `truncate(n)` gives `subrange(0, n)` when n < len. `split_off(k)` splits at k. `vec![x; n]` and `remove(0)` have specs too. A loop solution also verifies, so the card steers toward the library.
+
+#### E057 · Swap two Vecs
+
+`swap_two_vecs` · easy · 1 min
+
+- **Spec:** Implement `fn order_by_len(a: &mut Vec<u64>, b: &mut Vec<u64>) ensures final(a)@.len() <= final(b)@.len(), (final(a)@ == old(a)@ && final(b)@ == old(b)@) || (final(a)@ == old(b)@ && final(b)@ == old(a)@)`.
+- **Constructs:** `std::mem::swap` / `core::mem::swap` on &mut values
+- **Notes:** NOTE line: `std::mem::replace` and `std::mem::take` are NOT supported at this pin (replace was probed: 'not supported'). Swap with a temporary instead.
+
+#### E058 · Fixed-size arrays
+
+`fixed_size_arrays` · easy · 2-3 min
+
+- **Spec:** Implement `fn le_u32(b: [u8; 4]) -> (r: u32) ensures r == b@[0] + 256 * b@[1] + 65536 * b@[2] + 16777216 * b@[3]` (little-endian assembly), and `fn put_last(b: &mut [u8; 4], x: u8) ensures final(b)@ == old(b)@.update(3, x)`.
+- **Constructs:** `[T; N]` arrays: `a@` view, `a[i]`, `a.len()`, array literals `[0u8; 16]`
+- **Notes:** BANNED: from_le_bytes (std and vstd::bytes would trivialize it). Constant multipliers keep the arithmetic linear, so no nonlinear_arith is needed. Warms topics 10, 15 and 20.
+
+#### E059 · Pigeonhole bound
+
+`pigeonhole_bound` · easy · 1-2 min
+
+- **Spec:** Prove `proof fn bounded_set_len(s: Set<int>, n: int) requires n >= 0, forall|x: int| s.contains(x) ==> 0 <= x < n ensures s.len() <= n` with `vstd::set_lib::{set_int_range, lemma_int_range, lemma_len_subset}`.
+- **Constructs:** vstd::set_lib lemmas: set_int_range(lo, hi), lemma_int_range, lemma_len_subset
+- **Notes:** Solution: `lemma_int_range(0, n); lemma_len_subset(s, set_int_range(0, n));`. NOTE line: every vstd `Set` is finite at this pin. `s.finite()` is deprecated (a warning that it is always true), so do not use it in specs. Warms topics 04, 09 and 12.
+
+#### E060 · Distinct entries are few
+
+`distinct_entries_are_few` · easy · 2-3 min
+
+- **Spec:** Prove `proof fn distinct_bounded(s: Seq<int>, n: int) requires n >= 0, s.no_duplicates(), forall|i: int| 0 <= i < s.len() ==> 0 <= #[trigger] s[i] < n ensures s.len() <= n`.
+- **Constructs:** `Seq::no_duplicates`, `s.unique_seq_to_set()` (to_set().len() == len), `Seq::to_set`
+- **Notes:** Builds on E059: `s.unique_seq_to_set(); lemma_int_range(0, n); lemma_len_subset(s.to_set(), set_int_range(0, n));`. This is the visited-set termination count used by topic 09 BFS/DFS.
+
+#### E061 · HashMap counter
+
+`hashmap_counter` · easy · 2-3 min
+
+- **Spec:** With `use std::collections::HashMap;` and module-level `broadcast use vstd::std_specs::hash::group_hash_axioms;`, implement `fn bump(m: &mut HashMap<u64, u64>, k: u64) requires old(m)@.contains_key(k) ==> old(m)@[k] < u64::MAX ensures final(m)@ == old(m)@.insert(k, if old(m)@.contains_key(k) { (old(m)@[k] + 1) as u64 } else { 1 })` using `m.get(&k)` and `m.insert(k, c)`.
+- **Constructs:** std HashMap with its `m@: Map<K, V>` view (vstd::std_specs::hash); card mentions vstd::hash_map::HashMapWithView
+- **Notes:** Probed: with u64 keys, insert, get, remove and contains_key need only `group_hash_axioms`, with no `obeys_key_model` assumption (assume is rejected by --no-cheating anyway). `get` returns `Option<&V>`, so the match needs `*v`. Warms topics 06 and 16.
+
+#### E062 · Result and errors
+
+`result_and_errors` · easy · 2-3 min
+
+- **Spec:** Given `enum DigitErr { NotDigit }` and `spec fn is_digit(c: u8) -> bool { b'0' <= c <= b'9' }`, implement `fn digit(c: u8) -> (r: Result<u8, DigitErr>) ensures r is Ok <==> is_digit(c), r is Ok ==> r->Ok_0 == c - b'0'`. Then implement `fn two_digits(a: u8, b: u8) -> (r: Result<u8, DigitErr>) ensures r is Ok <==> is_digit(a) && is_digit(b), r is Ok ==> r->Ok_0 == 10 * (a - b'0') + (b - b'0')`, which uses `?` on `digit`.
+- **Constructs:** `Result<T, E>` returns: `Ok`/`Err`, `r is Ok`, `r->Ok_0`, `?` on Result, `matches`
+- **Notes:** Builds on E048 (`?` on Option) and E42 (byte literals). The card shows `r matches Ok(x) && x > 3` as an alternative to `->Ok_0`.
+
+#### E063 · Exec equality on enums
+
+`exec_equality_on_enums` · easy · 1 min
+
+- **Spec:** Given `#[derive(PartialEq, Eq, Structural, Clone, Copy)] enum Light { Red, Yellow, Green }`, implement `fn must_stop(v: &Vec<Light>, i: usize) -> (r: bool) requires i < v.len() ensures r <==> v@[i as int] != Light::Green` with exec `!=`.
+- **Constructs:** `#[derive(PartialEq, Eq, Structural)]` so exec `==` on enums and structs means spec `==`; Copy enums stored in Vec
+- **Notes:** Modeling choice: the derive line is inside the frozen spec region. The lesson is that exec `==` works only because of `Structural`, and the card says a manual `match` is the alternative. A Copy struct in a Vec (`v[0].x`) was also probed. Warms topics 09, 13 and 18.
+
+#### E064 · Struct with a type invariant
+
+`struct_with_a_type_invariant` · easy · 2-3 min
+
+- **Spec:** In `mod iv`, `pub struct Interval { lo: u64, hi: u64 }` has `#[verifier::type_invariant] spec fn inv(self) -> bool { self.lo <= self.hi }` and accessors `pub closed spec fn lo(self) -> int`, `hi(self) -> int`. Implement `pub fn new(a: u64, b: u64) -> (r: Interval)` (r.lo() is min(a, b) and r.hi() is max(a, b)), `pub fn width(&self) -> (r: u64) ensures r == self.hi() - self.lo()` (needs `proof { use_type_invariant(self); }` to rule out underflow), and `pub fn shift_lo(self, d: u64) -> (r: Interval) requires self.lo() + d <= self.hi() ensures r.lo() == self.lo() + d, r.hi() == self.hi()`.
+- **Constructs:** `#[verifier::type_invariant]` + `use_type_invariant`, private fields in a `mod`, `pub closed spec fn` observers
+- **Notes:** Probe fact for the card: a `&mut self` method that passes `&mut self.field` to a call (e.g. `self.v.push(..)`) is rejected unless the function is marked no_unwind. So invariant-carrying structs use by-value methods or whole-struct reassignment, and Vec-mutating structs use a `wf()` predicate (topics 10, 12, 17). Constructors are checked against the invariant automatically. Warms topics 04, 13, 15, 18 and 20.
+
+#### E065 · Trait with laws
+
+`trait_with_laws` · easy · 2-3 min
+
+- **Spec:** Given `pub trait Monoid { spec fn op(a: int, b: int) -> int; spec fn id() -> int; proof fn law_id(a: int) ensures Self::op(Self::id(), a) == a, Self::op(a, Self::id()) == a; proof fn law_assoc(a: int, b: int, c: int) ensures Self::op(Self::op(a, b), c) == Self::op(a, Self::op(b, c)); }`, complete `impl Monoid for Mul` (op is a * b, id is 1), with law_assoc proved by nonlinear_arith. Then prove generically `proof fn fold3<M: Monoid>(a: int, b: int, c: int) ensures M::op(M::id(), M::op(M::op(a, b), c)) == M::op(a, M::op(b, c))` from the laws.
+- **Constructs:** traits with abstract `spec fn` and `proof fn` (law) members, `impl Trait for S`, generic proof fns over `M: Trait`
+- **Notes:** Probe fact: `open spec fn` inside an impl requires both the trait and the struct to be `pub` (otherwise: 'function is marked open but not marked pub'). This is the first trait in the easy tour, while M26 covers exec methods with contracts. Warms topics 05 and 16.
+
+#### E066 · Loop over an iterator
+
+`loop_over_an_iterator` · easy · 2-3 min
+
+- **Spec:** Implement `fn all_below(v: &Vec<u8>, k: u8) -> (r: bool) ensures r <==> forall|i: int| 0 <= i < v@.len() ==> v@[i] < k` with `for x in it: v.iter()` and an early `return false`. The invariant is `forall|j: int| 0 <= j < it.index@ ==> v@[j] < k`.
+- **Constructs:** `for x in it: v.iter()` iterator loops, the ghost loop index `it.index@`
+- **Notes:** Probe facts for the card: at this pin the for-loop wrapper (VerusForLoopWrapper) has fields `index`, `snapshot`, `iter` and `history`. There is no `pos` or `elements` (the old tutorials use them). `x` is known to equal `v@[it.index@]`, and `v.iter().rev()` also works. A sum over `v@.take(it.index@)` verified too. Warms topic 05.
+
+#### E067 · Higher-order spec predicate
+
+`higher_order_spec_predicate` · easy · 1-2 min
+
+- **Spec:** Write the body of `spec fn all(s: Seq<int>, p: spec_fn(int) -> bool) -> bool` (stub `false // TODO`) so that the frozen lemmas verify. The first is `proof fn all_weaken(s, p, q) requires all(s, p), forall|x: int| #[trigger] p(x) ==> q(x) ensures all(s, q)`, with an empty body. The second is `proof fn client(s: Seq<int>) requires forall|i: int| 0 <= i < s.len() ==> s[i] > 5 ensures all(s, |x: int| x > 0)`, also with an empty body.
+- **Constructs:** `spec_fn(A) -> B` types as spec fn parameters; passing spec closures as arguments
+- **Notes:** The solution body is `forall|i: int| 0 <= i < s.len() ==> p(#[trigger] s[i])`. The stub `false` fails on `client`. Builds on E39 (closures). Warms topics 01, 05 and 16.
+
+#### E068 · Your own broadcast lemma
+
+`your_own_broadcast_lemma` · easy · 2-3 min
+
+- **Spec:** For `spec fn tri(n: nat) -> nat` (n + tri(n-1)), make the frozen `proof fn client(s: Seq<nat>) requires forall|i: int, j: int| 0 <= i <= j < s.len() ==> s[i] <= s[j] ensures forall|i: int, j: int| 0 <= i <= j < s.len() ==> tri(s[i]) <= tri(s[j])` verify. Declare `broadcast proof fn lemma_tri_mono(m: nat, n: nat) requires m <= n ensures #[trigger] tri(m) <= #[trigger] tri(n) decreases n` (proved by induction) and `broadcast group group_tri { lemma_tri_mono }`, then `broadcast use group_tri;` in client.
+- **Constructs:** `broadcast proof fn` with `#[trigger]`, `broadcast group`, using your own group
+- **Notes:** The stub (client with an empty body) fails. Monotonicity needs induction, while a plain `tri(n) >= n` would pass with fuel 1, which is why that variant was rejected. Recursive broadcast lemmas are accepted. Write explicit triggers in client's quantifiers to silence the auto-trigger notes. Builds on E10 and E31. Warms topics 01 and 21.
+
+#### E069 · Termination via a proof
+
+`termination_via_a_proof` · easy · 1-2 min
+
+- **Spec:** `spec fn num_digits(n: nat, b: nat) -> nat decreases n via num_digits_decreases { if b < 2 || n < b { 1 } else { 1 + num_digits(n / b, b) } }` is frozen. Prove `#[via_fn] proof fn num_digits_decreases(n: nat, b: nat)` (stub `{ }`) so that termination checks.
+- **Constructs:** `decreases .. via f` + `#[via_fn]` proof fns for termination
+- **Notes:** Probed: both plain `decreases n` and an empty via_fn fail with 'could not prove termination', because n / b < n is nonlinear for variable b. The solution is `if !(b < 2 || n < b) { assert(n / b < n) by (nonlinear_arith) requires b >= 2, n >= b; }`. The card also shows `decreases x when x >= 0`. Warms topic 01.
+
+#### E070 · Memoized evaluation
+
+`memoized_evaluation` · easy · 1-2 min
+
+- **Spec:** Prove `proof fn fib80() ensures fib(80) == 23416728348467685` for the naive doubly recursive `spec fn fib(n: nat) -> nat`, with `assert(..) by (compute_only)`. The learner must add `#[verifier::memoize]` to fib.
+- **Constructs:** `#[verifier::memoize]`, `by (compute_only)` vs `by (compute)`
+- **Notes:** Probed: without memoize, `by (compute_only)` reports 'assert_by_compute timed out' even for fib(60). With memoize, fib(80) verifies. Modeling choice: the attribute line must go ABOVE the BEGIN marker so the frozen region is unchanged, and the author must confirm that check.py's spec hash ignores it. Otherwise ship memoize in the stub and make compute_only the lesson. Builds on E35. Warms topic 01.
+
+#### E071 · Tracked map of tokens
+
+`tracked_map_of_tokens` · easy · 2-3 min
+
+- **Spec:** With `pub tracked struct Tok { pub ghost id: int }`, prove `proof fn move_token(tracked m: &mut Map<int, Tok>, from: int, to: int) requires old(m).dom().contains(from), !old(m).dom().contains(to) ensures final(m).dom() == old(m).dom().remove(from).insert(to), final(m)[to] == old(m)[from], forall|k: int| k != from && k != to && old(m).dom().contains(k) ==> #[trigger] final(m)[k] == old(m)[k]` with `tracked_remove` and `tracked_insert`.
+- **Constructs:** tracked values: `tracked` params and `let tracked`, Map::tracked_empty / tracked_insert / tracked_remove / tracked_borrow
+- **Notes:** The card also shows `vstd::modes::tracked_swap(a, b)` (NOT in the prelude, so it needs the full path) and Option/Seq tracked ops (tracked_take, Seq::tracked_empty, tracked_push, tracked_pop), all probed. Warms topics 06 and 07.
+
+#### E072 · Heap cell with a permission
+
+`heap_cell_with_a_permission` · easy · 2-3 min
+
+- **Spec:** With `use vstd::simple_pptr::*;`, implement `fn incr(p: PPtr<u64>, Tracked(perm): Tracked<&mut PointsTo<u64>>) requires old(perm).pptr() == p, old(perm).is_init(), old(perm).value() < u64::MAX ensures final(perm).pptr() == p, final(perm).is_init(), final(perm).value() == old(perm).value() + 1`. Then implement `fn demo() -> (r: u64) ensures r == 8`, which allocates 7 with `PPtr::new`, calls incr, and frees with `into_inner`.
+- **Constructs:** vstd::simple_pptr::{PPtr, PointsTo}: new, read, write, borrow, into_inner; `Tracked<&mut T>` params
+- **Notes:** Inside incr, pass `Tracked(&*perm)` to read and `Tracked(perm)` to write. The card mentions vstd::cell::pcell::PCell (new/replace/borrow) and pcell_maybe_uninit::PCell (take/put, is_uninit), both probed, as the same idea for cells. Warms topics 06, 07 and 08.
+
+#### E073 · Ghost variable pair
+
+`ghost_variable_pair` · easy · 2-3 min
+
+- **Spec:** With `use vstd::resource::ghost_var::*;`, prove `proof fn bump(tracked auth: &mut GhostVarAuth<int>, tracked frag: &mut GhostVar<int>) requires old(auth).id() == old(frag).id() ensures final(auth).id() == old(auth).id(), final(frag).id() == old(frag).id(), final(auth)@ == old(frag)@ + 1, final(frag)@ == old(auth)@ + 1` using `auth.agree(frag)` and `auth.update(frag, v)`.
+- **Constructs:** ghost resources: vstd::resource::ghost_var::{GhostVarAuth, GhostVar}: new, agree, update, id
+- **Notes:** The trap is that the cross clauses (auth from frag, frag from auth) need `agree` first. `GhostVarAuth::<int>::new(0)` returns a tracked (auth, frag) pair with equal ids, which was probed as a returned tracked tuple. Warms topics 07 and 08.
+
+#### E074 · Join a spawned thread
+
+`join_a_spawned_thread` · easy · 2-3 min
+
+- **Spec:** With `use vstd::thread::{spawn, JoinHandle};`, implement `fn par_square(a: u32, b: u32) -> (r: (u64, u64)) ensures r.0 == a * a, r.1 == b * b`. Compute a*a in a spawned closure `move || -> (r: u64) ensures r == a * a { .. }` and b*b on the main thread, then match `h.join()`. The Err branch recomputes a*a.
+- **Constructs:** vstd::thread::spawn with a closure `ensures`, JoinHandle::join returning Result
+- **Notes:** NOTE line: import spawn and JoinHandle explicitly. Never glob vstd::thread. Both squares need the E16 nonlinear assert. Arc + spawn + an atomic was also probed (verifies). Warms topic 08.
+
+#### E075 · Atomic invariant
+
+`atomic_invariant` · easy · 2-3 min
+
+- **Spec:** Given `pub struct EvenPred;` and `impl InvariantPredicate<int, PermissionU64> for EvenPred { open spec fn inv(k: int, perm: PermissionU64) -> bool { perm.view().patomic == k && perm.view().value % 2 == 0 } }`, implement `fn read_even(at: &PAtomicU64, Tracked(inv): Tracked<&AtomicInvariant<int, PermissionU64, EvenPred>>) -> (r: u64) requires inv.constant() == at.id() ensures r % 2 == 0`. Also implement `fn reset(at: &PAtomicU64, Tracked(inv): Tracked<&AtomicInvariant<..>>) requires inv.constant() == at.id()`, which stores 0. Both use `open_atomic_invariant!(inv => perm => { .. })`.
+- **Constructs:** vstd::invariant::{AtomicInvariant, InvariantPredicate, open_atomic_invariant!} over vstd::atomic::{PAtomicU64, PermissionU64}
+- **Notes:** Inside the block, use `at.load(Tracked(&perm))` and `at.store(Tracked(&mut perm), 0)`. The invariant must hold again at the block's end, which is why `store(1)` would fail. The card mentions LocalInvariant / open_local_invariant! (probed). Warms topic 08.
+
+#### E076 · Atomics with ghost state
+
+`atomics_with_ghost_state` · easy · 2-3 min
+
+- **Spec:** With `use vstd::atomic_ghost::*;`, declare via `struct_with_invariants!` a `pub struct EvenCounter { pub c: AtomicU64<_, (), _> }` whose `pub open spec fn wf(&self)` says `invariant on c with () is (v: u64, g: ()) { v % 2 == 0 }`. Implement `fn new_counter() -> (r: EvenCounter) ensures r.wf()`, `fn read(ctr: &EvenCounter) -> (r: u64) requires ctr.wf() ensures r % 2 == 0` via `atomic_with_ghost!(&ctr.c => load(); ghost g => { })`, and `fn add_two(ctr: &EvenCounter) requires ctr.wf()`, which uses `compare_exchange(v, v + 2)` when v < 1000.
+- **Constructs:** vstd::atomic_ghost: struct_with_invariants!, atomic_with_ghost!, AtomicU64 (card: AtomicU32, AtomicBool)
+- **Notes:** Construct with `AtomicU64::new(Ghost(()), 0, Tracked(()))`. add_two is safe only because v is known even from read's ensures, which is the point of the exercise. Probed under --no-cheating. Warms topic 08.
+
+**Features checked (tour):**
+
+| Feature | OK | Evidence |
+|---|---|---|
+| u128 widening product | yes | `assert((a as u128) * (b as u128) <= u128::MAX) by (nonlinear_arith) requires a <= u64::MAX, b <= u64::MAX; (a as u128) * (b as u128)` with ensures r == a as int * b as int: verified. The i128 analogue from i64 also verified. |
+| u128 hi/lo split | yes | `#[verifier::truncate] (p as u64)` + bit_vector `p == (p >> 64) * 0x1_0000_0000_0000_0000 + (p & 0xFFFF_FFFF_FFFF_FFFF)`: verified. A plain `p as u64` gives the 'value may be out of range' recommendation. |
+| checked_add / checked_mul (u32, u64, u128, i64) | yes | `w.checked_mul(h)`, `a.checked_add(b)` with `r is Some <==> a + b <= u32::MAX` and `r->0 == ..`: verified. `u128::checked_add` and `i64::checked_add`/`checked_rem` compile. |
+| i64::rem_euclid | **no** | error: `core::num::impl&%3::rem_euclid` is not supported. Use `checked_rem_euclid` (ensures r is Some ==> r->0 == a % b, verified) or `checked_div_euclid` (compiles, value unspecified). |
+| u64::checked_next_multiple_of | yes | `r is Some ==> r->0 >= a` and `r->0 < a + b` verified. `r is Some ==> r->0 % b == 0` FAILED (not derivable automatically). |
+| ? on Option in exec fn | yes | `let x = a.checked_mul(b)?; let y = c.checked_mul(d)?; x.checked_add(y)` verified against the iff spec |
+| saturating_add/sub/mul, wrapping_sub, min, max | yes | `a.saturating_sub(b)`, `a.saturating_add(b)`, `a.saturating_mul(b)`, `a.min(b)`, `a.max(b)`, `a.wrapping_sub(b) == (a - b) % 0x1_0000_0000_0000_0000int`: all verified |
+| u64/u16 trailing_zeros spec | yes | `x.trailing_zeros()` proves `r < 64, (x >> r) & 1 == 1, forall\|k: u32\| k < r ==> #[trigger] bit(x, k) == 0`. u16: r < 16. `leading_zeros`: r <= 64 verified. |
+| #[verifier::truncate] cast value | yes | `let lo = #[verifier::truncate] (x as u8); assert(lo == x % 256) by (bit_vector) requires lo == #[verifier::truncate] (x as u8);` verified. WITHOUT the bit_vector assert, ensures r == x % 256 FAILS. |
+| vstd::bits shift lemmas | yes | `use vstd::bits::*; use vstd::arithmetic::power2::*;` `proof { lemma_u64_shr_is_div(x, k); }` gives x >> k == x as nat / pow2(k as nat). `proof { lemma2_to64(); lemma_u64_shl_is_mul(x, 8); }` works, but with lemma2_to64 AFTER: 'precondition not satisfied'. Called outside proof{}: 'cannot call function with mode proof'. |
+| lemma_u64_low_bits_mask_is_mod | yes | ensures `x & (low_bits_mask(n) as u64) == x % (pow2(n) as u64)` with n < 64 verified. The form `== x as nat % pow2(n)` failed. |
+| power2 lemmas | yes | lemma_pow2_adds(a, b), lemma_pow2_pos(a), lemma_pow2_strictly_increases(a, b), lemma2_to64() all verified from vstd::arithmetic::power2::* |
+| calc! macro | yes | `use vstd::calc_macro::*;` `calc! { (==) pow2(a+b+c); { lemma_pow2_adds(a + b, c); } pow2(a+b) * pow2(c); { lemma_pow2_adds(a, b); } pow2(a)*pow2(b)*pow2(c); }` verified. Mixed `(<) x; (<) { } y; (<=) { } z;` verified. Empty blocks: 'assertion failed'. |
+| Multiset API | yes | `use vstd::multiset::Multiset;` Multiset::empty().insert(x).insert(y).insert(x).count(x) == 2, .len() == 3, .add(..), .contains, Multiset::singleton, equality up to order: verified with an empty body |
+| sub-slices and vstd::slice | yes | `&s[1..s.len() - 1]` and `use vstd::slice::*; slice_subrange(s, 1, s.len() - 1)` give r@ == s@.subrange(..). `slice_to_vec(s)`, `s.split_at(1)`, `&v.as_slice()[0..v.len() / 2]` verified |
+| &mut slices / IndexMut | yes | `s[0] = 0` gives final(s)@ == old(s)@.update(0, 0). `v[0] = 0` on Vec, `&mut v.as_mut_slice()[1..3]`, `s.split_at_mut(1)` verified |
+| Vec bulk ops | yes | clone + extend_from_slice (r@ == a@ + b@), append(&mut b), truncate(n), split_off(k), remove(0), vec![7u8; n] all verified |
+| std::mem::swap | yes | `std::mem::swap(a, b)` on &mut Vec and `core::mem::swap` on &mut u64 verified |
+| std::mem::replace | **no** | error: `core::mem::replace` is not supported |
+| [T; N] arrays | yes | `a@[0]`, `a[2] = 9` on &mut [u64; 4], `a.len() == 4`, literal `[1, 2, 3]` with r@ == seq![1u8, 2, 3], `[0u8; 16]` verified |
+| vstd::set_lib pigeonhole | yes | `use vstd::set_lib::*; lemma_int_range(0, n); lemma_len_subset(s, set_int_range(0, n));` verified. `s.finite()` emits a deprecation warning: 'Every Set is always finite'. |
+| no_duplicates / unique_seq_to_set | yes | `s.unique_seq_to_set()` gives s.to_set().len() == s.len(), verified |
+| std HashMap view | yes | `use std::collections::HashMap;` + `broadcast use vstd::std_specs::hash::group_hash_axioms;` with u64 keys: insert/get/remove/contains_key and m@[k] verified, no assume needed |
+| HashMapWithView | yes | `use vstd::hash_map::HashMapWithView;` new/insert/get with m@ verified under group_hash_axioms |
+| assume(obeys_key_model) | **no** | error: assume/admit not allowed with --no-cheating |
+| VecDeque | yes | `use std::collections::VecDeque;` push_back, pop_front == Some(1u64), d@ == seq![..], len verified |
+| vstd::assert_seqs_equal! | yes | `vstd::assert_seqs_equal!(a, b)` and the form `.., i => { }` verified (path-qualified) |
+| Result + ? + matches | yes | `r is Ok`, `r->Ok_0`, `let q = div(a, b)?;`, `r matches Ok(x) && x > 3` verified |
+| derive Structural equality | yes | `#[derive(PartialEq, Eq, Structural, Clone, Copy)]` on an enum and a struct: exec `==`/`!=` means spec ==. Vec<Light> indexing and `v[0].x` on a Copy struct verified |
+| #[verifier::type_invariant] + use_type_invariant | yes | struct in `mod` with private fields, `proof { use_type_invariant(self); }` in &self and `use_type_invariant(&self)` in by-value methods verified |
+| type_invariant with &mut field mutation | **no** | `self.v.push(..)` in &mut self: 'this function call takes a &mut ref of a field of a datatype with a user-defined type invariant; thus, this function should be marked no_unwind' |
+| trait with spec fn + proof fn members | yes | `pub trait Monoid { spec fn op..; proof fn law_id(a: int) ensures ..; }` + `impl Monoid for Mul` + generic `proof fn fold3<M: Monoid>` verified. With a non-pub trait/struct: 'function is marked open but not marked pub' |
+| Box<dyn Trait> | yes | `fn total(b: &Box<dyn Shape>) -> (r: u64) ensures r == b.area_spec() { b.area() }` and `Box::new(Sq { s: 3 })` coerced to Box<dyn Shape> verified |
+| for-iterator loop | yes | `for x in it: v.iter() invariant forall\|j: int\| 0 <= j < it.index@ ==> v@[j] < k` verified. `iter.pos` / `iter.elements`: error E0609 (available fields: index, snapshot, iter, history). `v.iter().rev()` verified |
+| core::cmp::Ordering | yes | `a.cmp(&b)` with `ensures r is Less <==> a < b` verified, as is returning Ordering::Less/Equal/Greater |
+| spec_fn parameters | yes | `spec fn all(s: Seq<int>, p: spec_fn(int) -> bool)`, passing `\|x: int\| x > 0` verified |
+| Seq::reverse / lemma_reverse_to_multiset / lemma_filter_push | yes | `s.lemma_reverse_to_multiset()`, `s.lemma_filter_push(x, \|y: int\| y > 0)` verified |
+| broadcast proof fn + broadcast group | yes | `broadcast proof fn lemma_tri_mono(m: nat, n: nat) requires m <= n ensures #[trigger] tri(m) <= #[trigger] tri(n) decreases n`, `broadcast group group_tri { lemma_tri_mono }`, `broadcast use group_tri;` verified (recursive broadcast fn OK) |
+| #[verifier::memoize] + by (compute_only) | yes | fib(80) == 23416728348467685 by (compute_only) verified with memoize. Without it, fib(60): 'assert_by_compute timed out' |
+| hide / reveal | yes | `hide(f);` on an open spec fn makes `ensures f(x) == x + 1` fail. `reveal(f)` restores it. `#[verifier::opaque]` + reveal verified |
+| decreases via #[via_fn] | yes | `decreases n via num_digits_decreases` + `#[via_fn] proof fn` with a nonlinear assert verified. Plain `decreases n` and an empty via fn: 'could not prove termination'. `decreases x when x >= 0` verified |
+| #![trigger] multi-trigger | yes | `forall\|a: int, b: int\| #![trigger s[a], s[b]] ..` and `#![trigger f(x), f(y)]` verified |
+| #[verifier::inline] spec fn, spec const, int literal suffix | yes | `#[verifier::inline] spec fn page_size() -> int { 4096int }`, `spec const BIG: int = 1_000_000_000_000_000_000_000int;` verified (spec const warns non_snake_case) |
+| Seq::flatten | yes | `a.lemma_flatten_push(x)` and `reveal_with_fuel(Seq::flatten, 3)` on a literal verified |
+| IMap / ISet / Map::new / Set::range | yes | `use vstd::imap::IMap; IMap::<int,int>::new(\|k\| true, \|k\| 2*k)`, `ISet::<int>::new(..).union(..)` (prelude), `Map::<int,int>::new(set![..], \|k\| k*10).remove(2)`, `Set::<int>::range(0int, 3int)` verified. `Set::range(0, 3)` without suffix: E0283 type annotations needed |
+| deep_view and nested Vec mutation | yes | `g.deep_view()[i][j]`, `g[i].set(j, 0)`, `g[i].push(7)` on &mut Vec<Vec<u64>> verified |
+| struct update syntax in spec | yes | `S { a: s.a + 1, ..s }` in a spec fn verified |
+| tracked Map/Option/Seq ops + tracked_swap | yes | Map::tracked_empty, tracked_insert, tracked_borrow, tracked_remove; `vstd::modes::tracked_swap(a, b)`; Option::tracked_take; Seq::tracked_empty/tracked_push/tracked_pop verified |
+| vstd::simple_pptr | yes | `use vstd::simple_pptr::*;` PPtr::<u64>::new(5), borrow, read, write(Tracked(&mut perm), 7), into_inner; `Tracked(perm): Tracked<&mut PointsTo<u64>>` param with pptr()/is_init()/value() verified |
+| vstd::cell::pcell and pcell_maybe_uninit | yes | `use vstd::cell::pcell::*;` PCell::new/replace/borrow verified. `use vstd::cell::pcell_maybe_uninit::*;` take/put/is_uninit verified |
+| vstd::resource::ghost_var | yes | `use vstd::resource::ghost_var::*;` GhostVarAuth::<int>::new(3) gives a tracked (auth, frag) pair; auth.update(&mut frag, 4), auth.agree(&frag), id() verified |
+| vstd::thread spawn/join | yes | `use vstd::thread::{spawn, JoinHandle};` spawn(move \|\| -> (r: u64) ensures r == 2 * a { .. }), match h.join() { Ok(x) => .., Err(_) => .. } verified |
+| AtomicInvariant + open_atomic_invariant! over PAtomicU64 | yes | `use vstd::invariant::*; use vstd::atomic::*;` impl InvariantPredicate<int, PermissionU64>, AtomicInvariant::new(at.id(), perm, 0), `open_atomic_invariant!(inv => perm => { r = at.load(Tracked(&perm)); })`, store verified |
+| LocalInvariant + open_local_invariant! | yes | LocalInvariant::new(3, 3, 0) and open_local_invariant!(&i => x => { .. }) in exec fn verified |
+| atomic_ghost struct_with_invariants! / atomic_with_ghost! | yes | `use vstd::atomic_ghost::*;` struct_with_invariants!{ pub struct EvenCounter { pub c: AtomicU64<_, (), _> } pub open spec fn wf(&self) -> bool { invariant on c with () is (v: u64, g: ()) { v % 2 == 0 } } }; atomic_with_ghost!(&ctr.c => load(); ghost g => { }) and compare_exchange(v, v + 2) verified |
+| Arc + spawn + AtomicBool | yes | `use std::sync::Arc;` Arc::new(Flag{..}), clone, spawn(move \|\| atomic_with_ghost!(&f2.b => store(true); ..)) verified |
+| vstd::rwlock | yes | `use vstd::rwlock::*;` RwLockPredicate impl, RwLock::new(4, Ghost(Even)), acquire_read/borrow/release_read, acquire_write/release_write verified |
+| state_machine! macro | **no** | `use verus_state_machines_macros::state_machine;` error: external_body/assume_specification not allowed with --no-cheating |
+| attributes spinoff_prover, rlimit, loop_isolation(false), nonlinear | yes | #[verifier::spinoff_prover], #[verifier::rlimit(20)], #[verifier::loop_isolation(false)], #[verifier::nonlinear] all accepted and verified (rlimit/nonlinear must be BANNED by policy) |
+| CLI --triggers / --expand-errors | yes | `--triggers` prints 'automatically chose triggers for this expression'. `--expand-errors` is accepted and reports failing postconditions |
+
+## Topics
+
+| # | Topic | Easy | Medium | Hard | File |
+|---|---|---|---|---|---|
+| 01 | Specs and proof engineering | 4 | 13 | 7 | [01_specs_and_proof_engineering.md](verus/01_specs_and_proof_engineering.md) |
+| 02 | Machine arithmetic and overflow | 4 | 15 | 6 | [02_machine_arithmetic_and_overflow.md](verus/02_machine_arithmetic_and_overflow.md) |
+| 03 | Vec and slice algorithms | 3 | 20 | 8 | [03_vec_and_slice_algorithms.md](verus/03_vec_and_slice_algorithms.md) |
+| 04 | Structs, View, type invariants | 3 | 12 | 6 | [04_structs_view_type_invariants.md](verus/04_structs_view_type_invariants.md) |
+| 05 | Traits, generics, closures, iterators | 3 | 14 | 7 | [05_traits_generics_closures_iterators.md](verus/05_traits_generics_closures_iterators.md) |
+| 06 | Heap data structures | 3 | 11 | 7 | [06_heap_data_structures.md](verus/06_heap_data_structures.md) |
+| 07 | Ghost and tracked resources | 3 | 13 | 7 | [07_ghost_and_tracked_resources.md](verus/07_ghost_and_tracked_resources.md) |
+| 08 | Concurrency | 4 | 10 | 8 | [08_concurrency.md](verus/08_concurrency.md) |
+| 09 | Graphs and dynamic programming | 3 | 12 | 7 | [09_graphs_and_dynamic_programming.md](verus/09_graphs_and_dynamic_programming.md) |
+| 10 | Bits, bytes, encodings | 3 | 11 | 7 | [10_bits_bytes_encodings.md](verus/10_bits_bytes_encodings.md) |
+| 11 | Hardware arithmetic and ISA models | 3 | 13 | 7 | [11_hardware_arithmetic_and_isa_models.md](verus/11_hardware_arithmetic_and_isa_models.md) |
+| 12 | Kernel memory management | 3 | 12 | 7 | [12_kernel_memory_management.md](verus/12_kernel_memory_management.md) |
+| 13 | Storage engines | 4 | 10 | 8 | [13_storage_engines.md](verus/13_storage_engines.md) |
+| 14 | Packet processing and networking | 3 | 12 | 8 | [14_packet_processing_and_networking.md](verus/14_packet_processing_and_networking.md) |
+| 15 | Security, sandboxing, crypto arithmetic | 3 | 12 | 6 | [15_security_sandboxing_crypto_arithmetic.md](verus/15_security_sandboxing_crypto_arithmetic.md) |
+| 16 | ML/LLM systems | 3 | 13 | 6 | [16_ml_llm_systems.md](verus/16_ml_llm_systems.md) |
+| 17 | Memory hierarchy | 4 | 13 | 7 | [17_memory_hierarchy.md](verus/17_memory_hierarchy.md) |
+| 18 | RDMA and interconnects | 3 | 12 | 7 | [18_rdma_and_interconnects.md](verus/18_rdma_and_interconnects.md) |
+| 19 | GPU kernels (modeled) | 4 | 11 | 7 | [19_gpu_kernels.md](verus/19_gpu_kernels.md) |
+| 20 | Trading systems | 3 | 10 | 6 | [20_trading_systems.md](verus/20_trading_systems.md) |
+| 21 | Kernel services | 3 | 12 | 7 | [21_kernel_services.md](verus/21_kernel_services.md) |
+| 22 | Robot control software | 3 | 13 | 6 | [22_robot_control_software.md](verus/22_robot_control_software.md) |
+| 23 | Simulation engine kernels | 4 | 10 | 8 | [23_simulation_engine_kernels.md](verus/23_simulation_engine_kernels.md) |
+
+## Integration changes
+
+Cross-topic edits from the per-language integration pass, already applied above.
+
+- removed `15/esp_anti_replay_window`: Near-duplicate of 14/ipsec_anti_replay_window: same RFC 4303 64-entry window, same accept/reject-exactly spec and ghost accepted set. Topic 14's scope covers sliding windows, so the problem stays there.
+- removed `20/token_bucket_throttle`: Same refill-with-min token bucket and admit rule as 14/token_bucket_conformance. Its ghost bound is the t1 = start special case of the hard problem's (sigma, rho) arrival curve. Mention the order-throttle use in 14's GOAL instead.
+- removed `08/seqlock_reader_model`: Near-duplicate of 20/seqlock_top_of_book (the same writer/reader seqlock model, with 2 words instead of 4). It is also a medium with a learner-written inv, which breaks BUILD_SPEC §3.7. Topic 20's scope names the seqlock explicitly.
+- removed `06/two_stack_queue`: Same queue as 04/two_stack_queue_layered: the view is front plus reversed back, and the reverse-transfer proof is the same. Its rev_onto by-value reversal also repeats 06/linked_stack's reverse (H05).
+- removed `13/memtable_upsert`: Overwrite-or-insert into a strictly sorted key Vec is 04/sorted_map_insert_remove's insert, and also 03/insert_sorted (M36). The tombstone payload adds nothing new, and 13 keeps runs through lsm_point_lookup and lsm_compaction_merge.
+- removed `20/price_level_book`: Same proof as 04/sorted_map_insert_remove: a sorted-Vec map under a recursive Map view, with insert/overwrite and remove-on-zero. Topic 20 keeps its book representation in price_ladder_best_bid and seqlock_top_of_book.
+- removed `20/big_endian_u16_field`: Spec-for-spec duplicate of 15/bounds_checked_read_u16: a bounds-checked big-endian u16 with an Option result and an overflow-safe offset check. 20/itch_add_order_decode already practises bounds-checked BE fields.
+- removed `14/network_byte_order_u16`: Subsumed by bounds_checked_read_u16 (moved into 14), which is the same be16 read plus the overflow-safe check. One warm-up per construct.
+- removed `10/bitmap_allocator_first_fit`: Near-duplicate of 12/bitmap_frame_allocator: a u64-word bitmap allocator with alloc/free and a per-frame view. Keep the kernel-domain version, and fold in the first-fit clause as a note on 12. Topic 10 keeps bitmap_words_test_set_clear.
+- removed `03/heapsort`: Its proof is 06/heap_pop_and_heapify (heapify plus repeated sift-down pop) run in a loop. The sift-down invariants already have a home in 06, and 03 still has 7 hards after this removal.
+- removed `02/signed_overflow_sign_bit_tests`: Its core lemmas, ((a^s)&(b^s)) and ((a^b)&(a^s)) as signed add/sub overflow tests, are exactly the V-flag obligations of 11/nzcv_flags_and_conditions. Saturating add is E005. Topic 02 is also the heaviest medium topic (16).
+- removed `04/run_length_encoded_seq`: Same flatten-of-(value,count)-runs view and canonical-adjacency invariant as 10/run_length_encoding, and the push case is the same proof step. Topic 04 has 13 mediums without it.
+- removed `19/grid_size_ceil_div`: Duplicates 16/blocks_needed (overflow-aware ceiling division, the 16/E-level task), and its characterization is restated as cdiv in 19/launch_covers_each_index_once. It is also too small for medium.
+- removed `23/aabb_overlap_test`: Duplicate of 22/aabb_overlap_witness (same 2-D closed AABB overlap, frozen Aabb struct and separating-axis test). It also overlaps existing E36 (Interval intersection), since its spec is just the product of two interval tests with r == overlaps. The 22 entry is stronger because it proves the closed form against an exists-witness. Keep that one, moved into 23 (see move). (robotics/simulation pass)
+- removed `22/heartbeat_watchdog_wrapping`: Near-duplicate of planned E084 (Wraparound-safe timer comparison), with the same model: true times as Ghost ints, stamp == t % 2^32, a 2^31 window, and wrapping_sub compared against a bound. The only addition is a first-match scan over channels, which is M029 linear search. 22/wheel_odometry_wrapping_encoders already covers 'wrap model inside a loop' and adds a telescoping-sum invariant. (robotics/simulation pass)
+- removed `23/snapshot_ring_restore`: Near-duplicate. The overwrite-oldest bounded ring with a ghost full history (view == a suffix of hist, depth = min(n, C)) is taught by 22/keep_last_lost_count_queue (medium), and the ring core by H022 (Ring buffer queue). 23/rollback_resimulate already freezes the same C-sized snaps ring. The restore-k-from-newest operation belongs there as a hard milestone ('restore k ago returns hist[len-1-k]'), not as a separate medium. (robotics/simulation pass)
+- moved `02/sieve` to 03: BUILD_SPEC §2 assigns H07 to topic 03 (sorts, searches and sieves on Vec/slices). The difficulty is divisibility and a nested marking loop, not machine arithmetic. This also refills 03's hard tier after the heapsort removal.
+- moved `15/bounds_checked_read_u16` to 14: An attacker-controlled offset with an overflow-safe bounds check is the packet-parsing warm-up that 14/parse_flow and the TLV problems build on. It replaces the removed unchecked network_byte_order_u16 and balances easy tiers (14: 3, 15: 3).
+- moved `22/aabb_overlap_witness` to 23: AABB overlap is the basic collision kernel of a physics engine. Its main consumers are 23/brute_force_broad_phase, 23/sweep_and_prune and 23/grid_neighbor_query, which currently freeze Aabb/overlaps from the removed 23 easy. Moving it keeps the witness-based spec and gives 23 its third easy. 22/rrt_tree_safe_paths can still import it, because easies sit flat in verus/easy/. (robotics/simulation pass)
+- retiered `08/ticket_lock_model_fifo` medium -> hard: The learner writes inv, which BUILD_SPEC §3.7 allows only in hard protocol problems. The FIFO invariant relating taken, entered, my and serving over N threads is a 40+ line inductive invariant that needs milestones.
+- retiered `04/two_stack_queue_layered` hard -> medium: It uses only Stack's verified API. The proof is one transfer loop whose invariant keeps front@.reverse() + back@ constant, plus straightforward method contracts, which is 20-30 min of medium work.
+- retiered `16/groupwise_int8_quant` hard -> medium: This is 16/int8_quantize_round per group plus an absmax loop and the (m+126)/127 scale. The only new obligation is |x| <= 127*s from the ceiling, which is medium-sized and not 40-200 lines.
+- retiered `23/timing_wheel_tick` easy -> medium: Not a 1-3 min easy. It needs nested Vec<Vec<Ev>> mutation of one slot (IndexMut push, or take/replace), a wf quantified over all slots and events, and a nontrivial step in tick. Showing every due event has t == now needs t % W == now % W together with now <= t < now + W. Re-establishing wf after now += 1 needs a per-slot frame argument. That is a 10-15 min medium with a quantified struct invariant. (robotics/simulation pass)
+- retiered `22/multi_robot_reservation_table` hard -> medium: The learner wf is just 'every plan has length H and the plans are pairwise !conflict'. try_reserve is a nested scan (plans x ticks) that refutes an exists. no_collisions follows from wf by instantiation, plus symmetry of bad() if wf is stated only for i < j. That is 15-25 min with no milestone-worthy lemma, so it is a medium. (robotics/simulation pass)
+- retiered `22/convex_geofence_mission_check` hard -> medium: mission_ok is a double loop of edge-function sign checks in i64. The leg claim is one nonlinear_arith lemma: the edge function is linear in (X, den), so f((den-t)*w0 + t*w1, den) == (den-t)*f(w0) + t*f(w1) >= 0. The frozen strict-convexity requires is not even needed, because a half-plane intersection is convex. About 20-30 min, medium. (robotics/simulation pass)
+- retiered `22/tf2_static_lookup` medium -> hard: Under-tiered. It needs SE(2) quarter-turn algebra lemmas (compose associativity, inv as a left/right inverse, apply/compose homomorphism, each by case split on r), a parent-walking loop with invariant to_root(i) == compose(to_root(cur), acc), exec compose/inv with translation bounds growing to 64 * 2^20, and the frozen apply corollary. That is roughly 60-120 lines with natural milestones, so it is a hard. (robotics/simulation pass)
+- retiered `23/timing_wheel_tick` medium -> easy: the audit found that it verifies with no proof text; its lesson is the one construct std::mem::swap on a nested Vec, so it is an easy (audit)
+
+**Gaps the integration pass reported** (not yet filled; the topic pilots decide):
+
+- #[verifier::spinoff_prover] and #[verifier::rlimit(..)] are named in topic 01's BUILD_SPEC scope, but no entry targets them. 01/nonlinear_under_budget only implies an rlimit, so its GOAL should name the attribute.
+- by (integer_ring) is never targeted. It is the natural tool for 02/montgomery_redc, 02/barrett_reduction, 02/inverse_mod_2_32_newton_hensel and 01/nonlinear_under_budget, so at least one entry should require it.
+- The trusted boundary is never taught as a construct: assume_specification, #[verifier::external_body] and external_fn_specification. Frozen modules such as UserMem, gmem::Buf and mod ct probably rely on them, and the learner never writes one.
+- The Easy tour table in plan/catalog/verus.md is empty (BUILD_SPEC §7 expects E046 to about E075). Topic warm-ups introduce, with no tour step: #[verifier::type_invariant], &mut [T] slices, exec closures with requires/ensures, iterators, PPtr/PointsTo, PCell, atomic_with_ghost!/struct_with_invariants!, HashMap view, u128, [T; N] arrays, broadcast proof fn and tracked proof params.
+- No HashSet/HashSetWithView, and no String/&str/char handling anywhere (all text is u8 sequences).
+- vstd Seq::fold_left/fold_right and their lemmas are never used. Every sum or count is a hand-written drop_last recursion, which is fine but leaves the library folds untaught.
+- The shared R21–R60 table (plan/catalog/shared.md) is empty, so no new Verus entry carries an [Rnn] tag. BUILD_SPEC §3.8 requires these to be assigned before building.
+- DESIGN §8 Verus checklist: every easy item is covered by E001–E045, and every medium/hard item is covered (shared R02–R20, View, opaque/reveal, fuel, loop/break, loop_isolation, Ghost/Tracked, assert forall, lexicographic decreases, trait specs, Box list, to_multiset, struct invariants, and all ten hard ideas). No checklist gap.
+- (robotics/simulation pass) Robotics: a trapezoidal velocity-profile generator (ros2 joint_trajectory_controller / Ruckig-lite). Integer per-tick profile from (x0, v0 = 0) to a target. Spec: |v| <= VMAX, |dv| <= AMAX, the profile reaches the target exactly with v = 0 and never overshoots. joint_limit_filter only clamps one tick and does not plan.
+- (robotics/simulation pass) Robotics: behavior-tree tick semantics (BehaviorTree.CPP). A frozen recursive spec tick over an enum tree of Sequence/Fallback/Condition/Action with Success/Failure/Running. The exec version is an iterative tick with an explicit stack and must equal the spec. A medium could also show that a reactive Sequence re-checks earlier conditions every tick.
+- (robotics/simulation pass) Robotics: costmap inflation as an exact distance transform (Nav2 InflationLayer). A two-pass L1 or Chebyshev chamfer over a grid; the spec is that every cell holds min over obstacles of the distance, capped at an inflation radius. It is a hard with a clear sound/complete split, and it complements integral_image and logodds.
+- (robotics/simulation pass) Robotics: a PWM/H-bridge dead-time interlock (motor driver gate logic). Over a tick trace, the high-side and low-side gates of a leg are never both on, and every switch-over is separated by >= DEADTIME ticks of both off. An easy/medium hardware-safety trace property.
+- (robotics/simulation pass) Simulation: continuous collision detection / no tunneling. A swept-AABB or segment-vs-slab time-of-impact test for a fast particle. Spec: the returned earliest t in [0, den] (rational) is the first contact, and no step of the integrator crosses a thin wall undetected. The naive discrete check is shown to miss.
+- (robotics/simulation pass) Simulation: a BVH / AABB-tree query (Box2D b2DynamicTree, Bullet dbvt). Frozen containment invariant: each node box contains its children. The query returns exactly the leaves overlapping a probe box, with pruning justified by containment. This is the third broad-phase structure next to brute force, SAP and the uniform grid.
+- (robotics/simulation pass) Simulation: a 1-D contact/constraint projection (position-based dynamics, Gauss-Seidel non-penetration). Sorted bodies on a line with radii; one projection sweep yields x[i+1] - x[i] >= r[i] + r[i+1] for all i, preserves order and moves the center of mass by at most a stated bound. The catalog has impulses and integrators but no constraint solver.
+
+**Integration notes:**
+
+- 08/peterson_mutual_exclusion_model is a medium with a learner-written inv, which breaks BUILD_SPEC §3.7. Either freeze inv (and retitle away from 'find the invariant'), or retier to hard. It was left as a note to keep 08's tiers balanced (10 medium / 8 hard after the edits).
+- 17/msi_snooping_bus gives its invariant 'in the SKELETON'. Under §3.7, a medium protocol problem's Inv must be a frozen spec predicate, not skeleton text.
+- 05/iterate_with_a_named_iterator has exactly E013's spec (all_below(v, k) == forall i. v[i] < k). Change the function (e.g. first index at least k, or count below k) so it is not the same problem with a different loop form.
+- 03/swap_slice_entries overlaps E024 (swap two &mut cells) and E031 (the update.update swap spec). 03/multiset_of_a_split overlaps E031's to_multiset broadcast group. Keep both only if their GOALs name the new construct (&mut [T] index assignment; subrange add-multiset lemma).
+- 19/lane_and_warp_id and 17/same_cache_line_by_xor are single bit_vector assertions like E029. They are acceptable as domain warm-ups only if each introduces a definition that later problems in its topic reuse.
+- Three overflow-safe interval-containment checks remain as warm-ups: 18/mr_bounds_check, 21/access_ok_range_check and bounds_checked_read_u16 (now in 14). Consider dropping 18/mr_bounds_check, since 18/rdma_write_region already contains the MR bounds check.
+- 01/fuel (was M19, now easy) overlaps E009 'Unfold pow2 by hand (assert, fuel)'. Its GOAL and guide must make reveal_with_fuel the point, with E009 cross-referenced.
+- 07/monotonic_lsn_witnesses (the learner designs an auth + max lower-bound RA) and 08/high_water_mark_tokens (frozen Mono PCM under an atomic) use the same algebra. Have 08 freeze the same carrier shape so its lesson is the atomic invariant, not the algebra again. 07/write_once_register_ra, 07/semaphore_permits_pcm and 08/refcount_pcm_ghost_steps make four or five PCM problems in total; check that each adds a new RA idea.
+- 12/tlb_shootdown_deferred_free and 07/epoch_reclamation_sequential share the 'free only after every participant passed the generation' invariant. Cross-reference them in the cheatsheets.
+- 20/ab_arbitration_reorder_window and 14/selective_repeat_receiver are both 8-slot modular reorder buffers. They are distinct enough because 20 declares losses and 14 has u32 wraparound, but their skeletons should not share invariant wording.
+- 06/hashmap_histogram, 10/byte_histogram (M40) and 03/count_occurrences (M04) share the count spec. That is fine as a progression, but 06's GOAL should stress the HashMap view API.
+- 16/kv_block_pool, 07/recycled_ids_stay_unique and 12/single_page_slab are all free-list allocators with a ghost used set. They are acceptable across domains, but each card should point to the earlier one.
+- 12 mediums kernel_half_sharing, map_page_in_l1 and write_protect_l4_region carry four-level walk equalities for all va, plus wf/tree/isolation/permissive_upper preservation. Time them honestly; kernel_half_sharing in particular may be hard.
+- 12/bitmap_frame_allocator should absorb the first-fit clause from the removed 10/bitmap_allocator_first_fit (Some(f) ==> every g < f is allocated), so that the spec pins the result.
+- 18/qp_state_flush has a garbled wf clause ('or Err-pending is impossible, i.e.'). It also says '->Err only via to_error' while allowed() includes any->Err for modify. Fix both before building.
+- 11/rv32m_signed_div_rem and 02/euclidean_division_i64 both handle the MIN / -1 corner (truncating with RISC-V results vs Euclidean with None). Cross-reference them so the second does not feel like a repeat.
+- 13/torn_page_stamp_check may be medium rather than easy: proving uniform <==> (p == old || p == new) over a 4-sector mask needs per-sector case reasoning.
+- Tier counts after the edits (easy/medium/hard): 02 has 4/15/6, still the heaviest medium tier. 03 has 3/20/8, 04 has 3/13/6, 08 has 4/10/8, 10 has 3/11/7, 13 has 4/10/8, 15 has 3/12/6, 19 has 4/11/7 and 20 has 3/10/6. Every topic keeps at least 6 hards.
+- (robotics/simulation pass) Counts after these edits. 22: 3 easy (grid_heading_turn, encoder_tick_delta, orientation_without_overflow), 13 medium, 6 hard (integral_image, rrt, segment_intersection, logodds, car_following, tf2_static_lookup). 23: 3 easy (aabb_overlap_witness moved in, xorshift32_step, fixed_timestep_accumulator), 11 medium (timing_wheel_tick added, snapshot_ring_restore removed), 8 hard. That is the top of the 6-8 in other topics. Every one of its hards checks out as genuinely hard: sandpile needs a termination argument, SAP has an output-sensitive cost bound, newton3 needs a double-sum swap, and the rest are similar. The 2-3 gap entries above are better added as mediums than as more hards.
+- (robotics/simulation pass) 22/encoder_tick_delta is kept as the warm-up for wheel_odometry_wrapping_encoders, but it is close to planned E084 (same Ghost true-time model and window precondition). Its GOAL must cite E084 and make the new lesson explicit. The new lesson is reconstructing a signed delta: the u16 -> i16 reinterpretation cast is unknown in Verus, so the body branches on wrapping_sub >= 32768 and subtracts 65536. If no such distinction is wanted, remove it and let odometry carry the lesson.
+- (robotics/simulation pass) Moved 23/aabb_overlap_witness. Because 23/aabb_overlap_test is removed, brute_force_broad_phase, sweep_and_prune and grid_neighbor_query must take Aabb, wf and the closed-form overlaps spec from the moved easy. One option is a frozen lemma in that easy saying overlaps <==> the exists-witness. Rename the fields consistently (xmin/... vs min_x/...). 22/rrt_tree_safe_paths references the same easy across topics.
+- (robotics/simulation pass) 22/keep_last_lost_count_queue is kept, but its GOAL should name H022 (Ring buffer queue) as the base layout and state what is new: overwrite-oldest when full, plus the ghost next/taken accounting that makes the lost count exact.
+- (robotics/simulation pass) 23/rollback_resimulate should absorb the removed snapshot ring as a MILESTONE: restore(k) returns hist[len-1-k] and truncates the ghost history.
+- (robotics/simulation pass) Consider citing planned M022 (Euclidean division for i64) and M057 (Row-major matrix) in the GOALs of 22/world_point_to_voxel_index and 23/periodic_minimum_image. Their wrap/floor-key parts reuse M022's lesson, so the new content is the in-range Option and flat-index inverse (voxel) and the minimum-image optimality (periodic).
+- (robotics/simulation pass) 23/particle_pool_cull overlaps H026 (Sparse set, Briggs-Torczon) on the dense array, slot map and swap-remove layout. It is kept because the bulk cull loop that must not skip the swapped-in element is a new invariant lesson. Its GOAL should reference H026.
+- (robotics/simulation pass) 22/bresenham_first_octant -> 22/logodds_raytrace_update and 22/braking_distance_shield -> 22/car_following_shield_forward_sim are intended progressions, not duplicates. The hards should freeze or reuse the medium's spec (the first-octant rule, and stop_dist/brake_*) so the shared part is visibly a prerequisite.
+- (robotics/simulation pass) 22/segment_intersection_exact is framed as a simulator wall test, but it stays in 22 with the orientation and geofence cluster it depends on (orientation_without_overflow).
+
+## Change log
+
+| Date | Entry | Change | Reason |
+|---|---|---|---|
+| 2026-12-02 | all | catalog generated | catalog run (draft → review → integration) |
+| 2026-12-02 | topics 22–23 | added | robotics and simulation catalog run (draft → review → integration), then an adversarial audit |
