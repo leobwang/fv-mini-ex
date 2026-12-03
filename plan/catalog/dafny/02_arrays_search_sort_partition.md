@@ -2,7 +2,52 @@
 
 Catalog section for `dafny/medium|hard/02_arrays_search_sort_partition/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E079, E080, E081 and M024. The learner solved M024 in 6 runs with no hints, and all 4 checkpoints it tested matched.)
+
+- **Model shape:** there is no state machine and no channel, crash or leakage model. Data is `array<int>` with unbounded `int`. Copy these frozen names and contract texts verbatim from the pilot files, not from the catalog's prose:
+  - `predicate Sorted(s: seq<int>) { forall i, j :: 0 <= i < j < |s| ==> s[i] <= s[j] }`
+  - `CompEx(a, i, j)` with its 4 ensures (E079)
+  - `MinIndex(a, lo) returns (m)` (E080, frozen again in M030)
+  - `FirstAtLeast(a, key) returns (i)` with `requires Sorted(a[..])` (E081). The catalog line still shows an inline forall. M025's `LowerBound` copies the file text.
+  - `function Pow2(k: nat): nat { if k == 0 then 1 else 2 * Pow2(k - 1) }` (M024)
+- **Complexity model (oracle):**
+  - The first spec region holds all of `module ProbeOracle { export provides Oracle.Contents, Oracle.Repr, Oracle.Valid, Oracle.Probes, Oracle.Len, Oracle.Get reveals Oracle  class Oracle {…} }`. The fields `probes` and `data` are hidden. `Contents` and `Repr` are ghost consts. `Probes()` is a ghost function. `Get` ensures `Probes() == old(Probes()) + 1`.
+  - The second spec region opens `module Client { import opened ProbeOracle`, then `Sorted`, `Pow2` and the method contract. The body, the helper lemmas and Client's closing `}` come after `// END SPEC`.
+  - The budget is always `o.Probes() >= old(o.Probes())` plus `Pow2(o.Probes() - old(o.Probes())) <= …`. A learner-owned counter is never trusted.
+- **Files:**
+  - Warm-ups go in flat `dafny/easy/E0NN_<slug>/`; the others go in `dafny/medium|hard/02_arrays_search_sort_partition/<ID>_<slug>/`.
+  - A problem has no `module` and no `import` unless it has an oracle.
+  - Each method gets its own `BEGIN SPEC`/`END SPEC` region, with its `/* SKELETON · <Name>` directly above it.
+  - Header: `// ID | Title | <catalog time range verbatim> | tags`. M024 says "20 min" but the catalog says "15-20 min", so fix it. Then GOAL, then `BANNED: :|` only where a `:|` cheat verifies (M023, M026). In E080 and E081 it fails on its own, so they have no ban and the case goes in a Traps bullet.
+  - The GUIDE line names every entry, W included ("R1–R4 and W1"). M024's says only "R1–R5", so fix it.
+  - HINTS H1–H3 come last, and H3 is a near-solution. Solutions put `// WHY:` on every non-obvious line, such as the lemma call.
+- **Cheatsheet:**
+  - The `ANNOTATION_EFFECTS.md` link is `../../` for easy and `../../../` for medium/hard.
+  - After **Assumed/New here**, add a `**Modeling (topic 02):**` paragraph (E081 has one; M024 calls it "The model."). It states the rules that apply: unbounded int, all-pairs Sorted, the two-sided insertion point (no -1), and sorted AND multiset for sorts. E079 and E080 lack this paragraph, so add it when you next touch them.
+- **SKELETON phrasing:**
+  - Number the steps, with the entry tags (`R2`, `R4, R5`) right-aligned.
+  - List invariants in the order they must appear, with the right-hand side elided (`lo <= m < …`, `forall k :: lo <= k < j ==> …`). Say why the order matters ("put it FIRST: … Pow2 takes a nat").
+  - Name where a helper lemma goes. M024's "yours, after LowerBound" made the learner work out "inside module Client". Write it out: "after LowerBound's body, before Client's closing brace".
+  - State the step arithmetic. For halving: `lo := mid+1` leaves width ⌈w/2⌉−1 and `hi := mid` leaves ⌊w/2⌋, so `2 * w2 <= w`.
+  - The `Checkpoints.` paragraph quotes the exact message and where it points, and every checkpoint is measured.
+- **Guide placeholders (never the exercise's objects):**
+  - Each guide is `module <ID>Guide`. It uses `b`/`s`/`t` instead of `a`/`o`, and usually the mirrored order: `Desc`/`MaxFirst(b,p,q)` (E079), `Down` with `W1_first_at_most` (E081).
+  - E080 works on sequences only: `Even`, the longest row in `rows: seq<seq<int>>`, and a counter.
+  - The oracle's stand-in is the nested `module Meter { class Tally { asked; Count(); Ask() } }`. Each client sits in its own nested module (`R1_client` …) that imports Meter. Halving becomes thirds: `module Thirds { Pow3; lemma R5_third }`.
+  - The exercise is then "W1 mirrored" or "W1 with halves". Say which one in the cheatsheet.
+- **Guide header:** add the topic 01 lines about `tools/guide_sync.py --verify <copy>.dfy` (verifies a scratch copy; `check-file` accepts only the 4 folder files). None of the 4 pilot guides has them.
+- **Measured facts:**
+  - **Inline compare-exchange runs out of resource:** 3 inline compare-exchange `if`s against a multiset ensures give "Verification out of resource" at 10M. Calls to a contract-specified helper verify with no hints, so use a frozen step method.
+  - **All-pairs `Sorted` needs no extra proof:** for 3 elements the two neighbour facts give the (0,2) pair automatically. A tail fact follows after the loop from one element plus `requires Sorted(..)`, with no invariant. An adjacent-pairs precondition breaks this, because it needs an induction.
+  - **Invariant order:** a range invariant must precede any invariant that reads `a[m]` ("index out of range"). `Probes() >= old(Probes())` must precede invariants that pass the difference to `Pow2` ("value does not satisfy the subset constraints of 'nat'", on the invariant and on the lemma call).
+  - **Guard order:** the guard `a[i] < key && i < a.Length` gives 2 index errors plus "cannot prove termination" (the decreases guess comes from the left conjunct). `for j := lo+1 to n` needs `lo+1 <= n` beforehand ("lower bound must not exceed upper bound").
+  - **Products of unknowns** in a loop (`(hi - lo) * Pow2(s)`) make the whole method run out of resource ("Client.LowerBound"), not "invariant not maintained". A lemma over plain variables (`old values + step ==> new values`) with body `{}` closes them. Snapshot `ghost var w, s := …` before `Get`, and call the lemma after moving lo/hi.
+  - **The final bound needs its own invariant:** the width invariant is vacuous at width 0. `(hi-lo+1)*Pow2(s) <= n+1` is not an invariant.
+  - **Ghost reads in compiled code:** reading `o.Contents[mid]` in code makes the branch ghost ("assignment to non-ghost variable … ghost context").
+- **Avoid:** nothing misled the learner on M024. Keep checkpoints exact, as M024's were. The only gaps were the lemma placement and the halving arithmetic above, so state both outright.
+
 
 **Scope:** Dafny topic 02 covers verified algorithms on arrays and sequences. Search: linear, binary, lower bound and equal range, two pointers, and a lower bound under a probe budget. In-place rearrangement: reverse, partition, Dutch flag, transpose. Sorting: selection, insertion, merge, bottom-up merge over runs, quick, heap, counting, LSD radix, plus quickselect. Every sort is specified as sorted AND a permutation, and every "not found" as absence. For each named algorithm, its characteristic step is frozen (Partition, PopMax, Emit, DistributePass, MergePass), so pasting a generic sort cannot replace the lesson. Out of scope (neighbouring topics): class and dynamic-frame structures (H04 circular buffer, H05 BST, H06 heap insert), DP tables (H10), and pure seq/datatype lemma practice. M02, M13, M33 and M39 are here only because the brief absorbs them.
 

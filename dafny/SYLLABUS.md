@@ -101,9 +101,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E079 | Sort three by compare-exchange | a helper method's contract as the unit of verification, conditional parallel-assignment swap, the sorted + permutation spec shape |  | - |
-| E080 | Index of the minimum of a suffix | argmin returning an index, a spec quantified over a suffix range, for-loop invariant 'm is an argmin of [lo, j)' |  | - |
-| E081 | Insertion point by linear scan | two-sided insertion-point spec (no -1 sentinel), loop guard with short-circuit &&, sortedness used at loop exit |  | - |
+| E079 | Sort three by compare-exchange | a helper method's contract as the unit of verification, conditional parallel-assignment swap, the sorted + permutation spec shape |  | OK |
+| E080 | Index of the minimum of a suffix | argmin returning an index, a spec quantified over a suffix range, for-loop invariant 'm is an argmin of [lo, j)' |  | OK |
+| E081 | Insertion point by linear scan | two-sided insertion-point spec (no -1 sentinel), loop guard with short-circuit &&, sortedness used at loop exit |  | OK |
 
 #### 03_functional_data_structures
 
@@ -308,13 +308,13 @@ BUILD_SPEC §12 passes.
 | M021 | Filter into a fresh array | two passes, new array of computed size, prefix-count lemma \|Pos(s[..i])\| <= \|Pos(s)\| |  | OK |
 | M022 | Matrix transpose | array2, Length0/Length1, nested loops, in-place 2-D swap with a done/untouched cell invariant |  | OK |
 | M023 | Binary search | sorted precondition, half-open window [lo, hi), midpoint, discard-a-half invariant | R09 | OK |
-| M024 | Lower bound within a probe budget | query-complexity model via a probe oracle with hidden state (module export sets), ghost snapshot of the oracle contents, halving invariant (hi - lo) * Pow2(probes) <= n, nonlinear helper lemma |  | - |
-| M025 | Equal range and multiplicity | multiset multiplicity m[x], upper bound as LowerBound(key + 1) on integers, three-way split a[..] == a[..lo] + a[lo..hi] + a[hi..], constant-run multiplicity lemma by induction, ordering of two call results |  | - |
+| M024 | Lower bound within a probe budget | query-complexity model via a probe oracle with hidden state (module export sets), ghost snapshot of the oracle contents, halving invariant (hi - lo) * Pow2(probes) <= n, nonlinear helper lemma |  | OK |
+| M025 | Equal range and multiplicity | multiset multiplicity m[x], upper bound as LowerBound(key + 1) on integers, three-way split a[..] == a[..lo] + a[lo..hi] + a[hi..], constant-run multiplicity lemma by induction, ordering of two call results |  | OK |
 | M026 | Two-sum on a sorted array | two pointers moving inward, pair-elimination invariant, several out-parameters |  | OK |
 | M027 | Dedup a sorted sequence | strictly increasing output, element-set equality invariant, last-element relation | R16 | OK |
 | M028 | Merge two sorted sequences | two-pointer merge, multiset + sortedness invariants, 'c below the next heads' invariant | R15 | OK |
 | M029 | Partition evens first | in-place swaps, two growing zones, multiset invariant |  | OK |
-| M030 | Selection sort | sorted prefix + cross-partition invariant (forall p, q :: 0 <= p < i <= q < a.Length ==> a[p] <= a[q]), calling a contract-specified helper inside a loop, a swap preserves the multiset automatically |  | - |
+| M030 | Selection sort | sorted prefix + cross-partition invariant (forall p, q :: 0 <= p < i <= q < a.Length ==> a[p] <= a[q]), calling a contract-specified helper inside a loop, a swap preserves the multiset automatically |  | OK |
 
 ### 03_functional_data_structures
 
@@ -698,12 +698,12 @@ BUILD_SPEC §12 passes.
 | H008 | Dutch national flag | four-zone invariant, datatype enumeration, swaps with a multiset invariant, decreases b - w | R19 | OK |
 | H009 | Insertion sort | nested loops, 'sorted except at j' inner invariant, sorted + permutation | R14 | OK |
 | H010 | Merge sort | recursion on seq halves, method-level decreases, multiset split of s[..k] + s[k..] | R20 | OK |
-| H011 | External merge sort over runs | seq<seq<int>> as disk runs, a Flatten append lemma (seq equality, not just multiset), a loop stepping by 2 with an odd leftover run, an outer loop decreasing the number of runs, chunking with slices s[i..e] |  | - |
+| H011 | External merge sort over runs | seq<seq<int>> as disk runs, a Flatten append lemma (seq equality, not just multiset), a loop stepping by 2 with an odd leftover run, an outer loop decreasing the number of runs, chunking with slices s[i..e] |  | OK |
 | H012 | Quicksort | recursion on array ranges with range-multiset + frame contracts, Lomuto partition, ghost slice snapshots, permutation-preserves-bounds lemma |  | OK |
-| H013 | Quickselect | a loop narrowing a window around a target index, 'fenced window' invariants (everything left of lo <= everything from lo on; everything before hi <= everything from hi on), the values-come-from-the-window argument after an opaque call (ghost snapshot + :\| witness), loop decreases hi - lo with early return |  | - |
-| H014 | Heapsort | implicit binary tree by index arithmetic, sift-down with a 'heap except at k' invariant (plus the grandparent bridge), opaque ghost predicates + reveal in lemmas, explicit {:trigger} against matching loops, root-is-max lemma by induction along parents, extraction loop with an opaque sorted-suffix + cross-partition invariant, permutation-preserves-bound after an opaque call |  | - |
-| H015 | Counting sort | multiset multiplicity as an array of counts, a multiplicity-shaped nested-loop invariant (forall x :: multiset(r)[x] == if 0 <= x < v then c[x] else if x == v then t else 0), out-of-range values have multiplicity 0, multiset extensionality, a length from multiset equality (\|multiset(s)\| == \|s\|), copying a seq into a fresh array |  | - |
-| H016 | LSD radix sort on 4-bit keys | stability as an order-preserving filter, sorting by a digit key (SortedBy), digit decomposition x == 4 * (x / 4) + x % 4, ghost functions that exec code cannot call, a chain of induction lemmas over snoc-defined filters, splitting a proof to stay under the resource limit |  | - |
+| H013 | Quickselect | a loop narrowing a window around a target index, 'fenced window' invariants (everything left of lo <= everything from lo on; everything before hi <= everything from hi on), the values-come-from-the-window argument after an opaque call (ghost snapshot + :\| witness), loop decreases hi - lo with early return |  | OK |
+| H014 | Heapsort | implicit binary tree by index arithmetic, sift-down with a 'heap except at k' invariant (plus the grandparent bridge), opaque ghost predicates + reveal in lemmas, explicit {:trigger} against matching loops, root-is-max lemma by induction along parents, extraction loop with an opaque sorted-suffix + cross-partition invariant, permutation-preserves-bound after an opaque call |  | OK |
+| H015 | Counting sort | multiset multiplicity as an array of counts, a multiplicity-shaped nested-loop invariant (forall x :: multiset(r)[x] == if 0 <= x < v then c[x] else if x == v then t else 0), out-of-range values have multiplicity 0, multiset extensionality, a length from multiset equality (\|multiset(s)\| == \|s\|), copying a seq into a fresh array |  | OK |
+| H016 | LSD radix sort on 4-bit keys | stability as an order-preserving filter, sorting by a digit key (SortedBy), digit decomposition x == 4 * (x / 4) + x % 4, ghost functions that exec code cannot call, a chain of induction lemmas over snoc-defined filters, splitting a proof to stay under the resource limit |  | OK |
 | H017 | Binary heap insert | array method with modifies, a 'heap except at k' loop invariant, {:trigger} against matching loops, multiset of a slice |  | OK |
 
 ### 03_functional_data_structures
