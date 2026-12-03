@@ -513,6 +513,107 @@
    "cde1d9f17d7339d4"
   ]
  },
+ "E078": {
+  "banned": [
+   "rlimit"
+  ],
+  "spec": [
+   "1d8a74f40b7ea5b1"
+  ]
+ },
+ "E079": {
+  "banned": [
+   "rlimit"
+  ],
+  "spec": [
+   "ec3dd0ba4c17c1be",
+   "75e70ac26c73e9fc"
+  ]
+ },
+ "H001": {
+  "banned": [
+   "compute",
+   "compute_only",
+   "rlimit"
+  ],
+  "spec": [
+   "60d329950662422b",
+   "b427f833e9a18b29",
+   "0ca36cccccbe13a4",
+   "3ee95c8ee5d0cce8",
+   "cb787b3842c671c4",
+   "6d5c1b5a62dcc964"
+  ]
+ },
+ "H002": {
+  "banned": [
+   "rlimit"
+  ],
+  "spec": [
+   "88c99a3e4c178300",
+   "1fcd3e0759c27b03",
+   "7ed091a0a69004e8",
+   "91c40325a9747629",
+   "aa8da96f180bf089"
+  ]
+ },
+ "H003": {
+  "banned": [
+   "rlimit"
+  ],
+  "spec": [
+   "55e469f862369897",
+   "deb6b7c3b710911f",
+   "4582819cc2265887",
+   "6bfdc86ae3a592d9",
+   "cb4fb6754a6ee24e"
+  ]
+ },
+ "H004": {
+  "banned": [
+   "lemma_fold_left_permutation",
+   "lemma_fold_right_permutation",
+   "rlimit"
+  ],
+  "spec": [
+   "b7daa581aeeb9038",
+   "8b0e86c35cbc7f57"
+  ]
+ },
+ "H005": {
+  "banned": [
+   "rlimit",
+   "bag"
+  ],
+  "spec": [
+   "526713b4456a83fa",
+   "f2428b12a32911a9",
+   "8a6255a050f4228a",
+   "2f301037cf0d77de",
+   "802297139b6f0653",
+   "4eebb8eca5d728bb",
+   "c83ad38b086cb49d"
+  ]
+ },
+ "H006": {
+  "banned": [
+   "rlimit"
+  ],
+  "spec": [
+   "3c5ef4aa6e156f55",
+   "066d4f3bf554e4ea"
+  ]
+ },
+ "H007": {
+  "banned": [
+   "rlimit"
+  ],
+  "spec": [
+   "5f6db46fb82513eb",
+   "b964451997e72522",
+   "55c96cdfc95b4cdc"
+  ]
+ },
  "H014": {
   "banned": [],
   "spec": [
@@ -635,6 +736,15 @@
    "d039e24273cc0c3b"
   ]
  },
+ "M008": {
+  "banned": [
+   "rlimit"
+  ],
+  "spec": [
+   "ee7e9035922e03f4",
+   "0b222e5ca3dd155d"
+  ]
+ },
  "M009": {
   "banned": [
    "while",
@@ -648,6 +758,44 @@
   "banned": [],
   "spec": [
    "88dfa0ed355e178e"
+  ]
+ },
+ "M011": {
+  "banned": [
+   "rlimit"
+  ],
+  "spec": [
+   "2ab702026a555a09",
+   "9c05cc5368f8bc2b",
+   "e279407e52718990"
+  ]
+ },
+ "M012": {
+  "banned": [
+   "rlimit",
+   "reveal",
+   "reveal_with_fuel"
+  ],
+  "spec": [
+   "eb49fbb836c19506",
+   "9dda55c87f1962dc",
+   "296e3ef05902bfcb",
+   "24d52c8a72e439e0"
+  ]
+ },
+ "M013": {
+  "banned": [
+   "rlimit",
+   "nonlinear",
+   "lemma_mul_mod_noop",
+   "lemma_mul_mod_noop_general",
+   "lemma_mul_mod_noop_left",
+   "lemma_mul_mod_noop_right",
+   "lemma_mod_mul_equivalent"
+  ],
+  "spec": [
+   "7e695ddf991734f0",
+   "b6b06beae5f944ec"
   ]
  },
  "M014": {

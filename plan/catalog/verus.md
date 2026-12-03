@@ -618,3 +618,7 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-02 | E074 | reshaped: three spec regions (given square, hole square_in_thread, par_square) | forces the JoinHandle predicate route |
 | 2026-12-02 | E075 | reshaped: invariant constant carries a ghost parity | EvenPred with ensures r % 2 == 0 was met by return 0 |
 | 2026-12-02 | E076 | reshaped: counter holds GhostVarAuth<int>; get ensures r == view | the catalog's stubs verified (r % 2 == 0 met by 0; add_two had no ensures) |
+| 2026-12-02 | E080 | dropped | duplicate of the tour's E070 (memoized evaluation by compute_only on a frozen fib) |
+| 2026-12-02 | E079 | reshaped: goal pow2(n)*pow2(n) <= pow2(2n + k) | with + 1 one lemma call proved it and the monotonicity step taught nothing |
+| 2026-12-02 | M008 | reshaped: lemma_ndigits_bound requires b >= 2, n >= 1 with two plain bounds | same meaning for n >= 1; the guarded form was harder to state and use |
+| 2026-12-02 | M013 | kept as planned, each lemma in its own spec region | both bodies are holes |

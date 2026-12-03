@@ -2,7 +2,56 @@
 
 Catalog section for `verus/medium|hard/01_specs_and_proof_engineering/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E078, E079, M008. E080 has no folder yet, see the last bullet.)
+
+- **Shape.** Spec-level only. There is no state machine and no channel, crash or leakage model. Frozen objects are recursive `spec fn`s over `nat`/`int`/`Seq<int>`, written in exactly these forms (later problems reuse these names and bodies verbatim):
+  - `pow(b, k)`: `if k == 0 { 1 } else { b * pow(b, (k - 1) as nat) }`
+  - `pow2(n)`: `2 * pow2((n - 1) as nat)`
+  - `count(s, x) -> nat`: peels `s.drop_last()`/`s.last()`, with `1nat`/`0nat` in the `if`
+  - `ndigits(n, b)`
+- **Naming.** Lemmas are `lemma_<fn>_<property>`: `lemma_count_push`, `lemma_pow2_add`, `lemma_pow2_mono`, `lemma_ndigits_bound`. A via fn is `<fn>_decreases`. A frozen consumer of a broadcast lemma is `client`. Problem files use private `spec fn`/`proof fn`, never `pub`.
+- **File layout.**
+  - Header line: `// EID | Title | time | constructs`, then `GOAL`, then `BANNED: rlimit` (always; add `compute compute_only` or `reveal_with_fuel` when evaluation is the shortcut), then the standard `GUIDE` block naming the R and W entries.
+  - Imports: `use vstd::prelude::*;` plus `use vstd::calc_macro::calc;` when `calc!` is used. `calc` is not in the prelude. The catalog says `calc_macro::*`; the file uses `::calc`.
+  - Everything sits inside `verus! { … } // verus!`. Solutions carry `// WHY:` comments. HINTS H1–H3 come after the `verus!` block, and H3 is a near-solution.
+- **Split spec regions.**
+  - Learner-written ensures: freeze only the signature line (`broadcast proof fn lemma_count_push(s, y, x)` then `// END SPEC`). The stub's ensures is a trivially true placeholder that keeps the `#[trigger]`, tagged `// TODO: replace with the real statement`, so the stub gives TODO and not FAIL.
+  - Via fns: freeze `#[via_fn] proof fn f(params)` with the body as the hole.
+  - A recursive lemma's `decreases n,` goes after `// END SPEC`, so the learner writes it.
+- **SKELETON.**
+  - Format: `/* SKELETON · <fn>` placed directly above the fn's spec region. Numbered steps, each ending with its right-aligned entry tag (`R2`, `W1`).
+  - Then a `Checkpoints.` paragraph quoting the exact Verus kind and the clause it points to: "postcondition not satisfied" on X, "could not prove termination" on the call, "requires not satisfied" on the nonlinear_arith `requires`, "trigger does not cover variable y". Measure every checkpoint on the pin.
+  - When a step uses `by (nonlinear_arith)`, give the exact assert form and list its `requires`. The M008 learner could not tell whether step 5 should state `pow(b, d+1)` or `b * pow(b, d)`. Both verify, but say which one.
+- **Guide placeholders.** The guide uses its own objects, never the exercise's, as `pub open spec fn` / `pub broadcast proof fn`:
+  - `count` → `total(s)`, the sum, also peeling from the right
+  - `pow2` and its lemmas → `trip(n) = 3n` as a recursion, with `lemma_trip_adds` and `lemma_trip_mono`
+  - `ndigits`/`pow` → `rounds(n, k)` (`when k >= 1 via rounds_dec`) and `rise(a, k)`, the rising product
+  
+  Entries are `r<k>_…`/`w1_…` with `// ◀ Rk` steps and `// ? ` probes. `Assumed:` cites earlier IDs (E031, E068, E052, M006, M007).
+- **Measured facts.**
+  - **nonlinear_arith:** it sees only its own `requires`. A bare `by (nonlinear_arith)` fails even when the function already requires the fact. Listing a superfluous fact is harmless, but list only what the step uses (M008's last step does not need `b >= 2`).
+  - **Via fns:** a via fn takes no requires, ensures or decreases ("cannot have requires clauses"). It knows the `when` condition but not the call's branch condition, so wrap the assert in `if n >= b {…}`; the implication form also works. One via fn serves one function ("same proof function used for two different decreases_by"). A lemma that follows the function needs its own `decreases n` and must assert `m < n` before its recursive call.
+  - **Unfolding a product-shaped spec fn at 1:** `assert(pow(b,0)==1); assert(pow(b,1)==b*1);`. The form `pow(b,1)==b` gives "assertion failed". `pow(b, d+1) == b*pow(b,d)` unfolds by itself at fuel 1.
+  - **Broadcast lemmas:**
+    - The trigger must cover every parameter; in E078 that is `count(s.push(y), x)`.
+    - The lemma fires in a chain down the pushes.
+    - Both cases (`y == x` and `y != x`) must go in one equation.
+    - With no `#[trigger]` Verus only warns.
+    - `assert(s.push(y).drop_last() =~= s)` works; `==` also works.
+  - **calc!:**
+    - The top relation must be the weakest; `(>=)` in a `(<=)` chain is a compile error.
+    - Blocks are isolated from each other.
+    - A failing step shows as "assertion failed" on the `calc!`, with the step printed using `clip(nat, …)`.
+    - The checker cannot force `calc!`: bare lemma calls also pass.
+  - **Casts:** `(x - 1) as nat` prints as `clip(nat, …)` in `--expand-errors`.
+- **Tooling.** `tools/check-file` rejects scratch copies with "not a problem file". Testing a checkpoint means editing problem.rs in place and restoring it. The M008 learner solved it with no hints in 7 runs (target 15-20 min).
+- **Catalog drift to fix before the batches:**
+  - **M008 entry:** the built lemma has `requires n >= 1` and two plain bounds. It does not have the catalog's `ndigits >= 1` / implication form, and it does not need `lemma_fundamental_div_mod`.
+  - **E079 entry:** the built goal is `pow2(n)*pow2(n) <= pow2(2*n + k)`, not `2n + 1`.
+  - **E080:** no folder exists. As specified it overlaps the tour's E070_memoized_evaluation (memoize + compute_only on fib(80)). Either drop it or give it a different lesson.
+
 
 **Scope:** Proof engineering in Verus: controlling what the SMT solver sees and how it gets there. That covers fuel and evaluation (reveal_with_fuel, compute_only, memoize), opaque and closed specs, broadcast lemmas and groups with chosen triggers, ∀∃ witnesses and spec_fn witnesses, induction shapes (Seq, mutual, lexicographic, structural over mutually recursive types), termination proofs (`decreases .. when .. via`), loop-annotation features (loop/break, loop_isolation), staying under the rlimit, and proof by reflection. Domain algorithms belong to their own topics: Vec/slice sorting and searching is 03, machine arithmetic is 02, View/type invariants are 04, Box data structures with exec code are 06. When this topic uses a sort, a modular identity or a tree, it is only the vehicle for a proof-engineering lesson. It stays spec-level, with no exec algorithm in focus. The one exception is opaque_sorted's check loop, which is there to teach reveal placement.
 

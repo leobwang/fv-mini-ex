@@ -127,9 +127,8 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | E077 | Fuel | reveal_with_fuel |  | OK |
-| E078 | Your first broadcast lemma | broadcast proof fn, #[trigger] in ensures, broadcast use of a single own lemma |  | - |
-| E079 | A calc chain | calc! (vstd::calc_macro), mixed relations, step justification blocks |  | - |
-| E080 | Memoize to compute | #[verifier::memoize], by (compute_only) |  | - |
+| E078 | Your first broadcast lemma | broadcast proof fn, #[trigger] in ensures, broadcast use of a single own lemma |  | OK |
+| E079 | A calc chain | calc! (vstd::calc_macro), mixed relations, step justification blocks |  | OK |
 
 #### 02_machine_arithmetic_and_overflow
 
@@ -326,12 +325,12 @@ BUILD_SPEC §12 passes.
 | M005 | Reverse is an involution | recursive Seq spec, learner-invented helper lemma (rev(seq![x] + t) == rev(t).push(x)), induction, =~= |  | OK |
 | M006 | Even/odd mutual recursion | mutually recursive spec fns, simultaneous induction (both facts in one lemma), loop invariant over a recursive predicate, BANNED operator |  | OK |
 | M007 | Ackermann grows | lexicographic decreases in proof fns, nested induction, unfolding with asserts |  | OK |
-| M008 | Digits: termination by a lemma | decreases .. when .. via, #[via_fn], nonlinear_arith or vstd div_mod lemmas, induction following a via-terminated function |  | - |
+| M008 | Digits: termination by a lemma | decreases .. when .. via, #[via_fn], nonlinear_arith or vstd div_mod lemmas, induction following a via-terminated function |  | OK |
 | M009 | First zero with loop/break | loop, break, invariant_except_break, invariant, loop ensures, decreases |  | OK |
 | M010 | Loop isolation | #[verifier::loop_isolation(false)], nonlinear overflow bound with by (nonlinear_arith) requires |  | OK |
-| M011 | Cover relations: witnesses for ∀∃ | choose for witnesses, assert forall with a trigger on the wrapped predicate, explicit witness index (i - a.len() + b.len()), getting ground trigger terms |  | - |
-| M012 | Counting three ways | vstd::seq_lib (group_to_multiset_ensures, Seq::lemma_filter_push, Seq::lemma_reverse_to_multiset), reveal(Seq::filter), induction with =~=, transport of a fact across equivalent definitions |  | - |
-| M013 | Modular product under the rlimit | lemma_fundamental_div_mod, lemma_mod_multiples_vanish, small `by (nonlinear_arith) requires ..` steps, reading `Resource limit (rlimit) exceeded` |  | - |
+| M011 | Cover relations: witnesses for ∀∃ | choose for witnesses, assert forall with a trigger on the wrapped predicate, explicit witness index (i - a.len() + b.len()), getting ground trigger terms |  | OK |
+| M012 | Counting three ways | vstd::seq_lib (group_to_multiset_ensures, Seq::lemma_filter_push, Seq::lemma_reverse_to_multiset), reveal(Seq::filter), induction with =~=, transport of a fact across equivalent definitions |  | OK |
+| M013 | Modular product under the rlimit | lemma_fundamental_div_mod, lemma_mod_multiples_vanish, small `by (nonlinear_arith) requires ..` steps, reading `Resource limit (rlimit) exceeded` |  | OK |
 
 ### 02_machine_arithmetic_and_overflow
 
@@ -720,13 +719,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H001 | Ackermann monotonicity | lexicographic decreases, nested induction using earlier lemmas inside later ones, lemma dependency ordering, unfolding nested calls with asserts |  | - |
-| H002 | Mirror a rose tree | mutually recursive enums with Box, mutually recursive spec fns with structural decreases, mutually recursive proof fns, generalising lemmas about app, explicit unfolding asserts on constructor terms |  | - |
-| H003 | Subsequence is a partial order | exists over spec_fn witnesses, choose of a function, closure witnesses (composition, `if i < k { i } else { i + 1 }`), triggers on f(i), induction over a witness function |  | - |
-| H004 | Sum is permutation-invariant | vstd::seq_lib group_to_multiset_ensures, Seq::remove, choose of an index from contains, induction with a decreasing measure on one sequence, subrange decomposition with =~=, a small lemma library |  | - |
-| H005 | A broadcast lemma library behind a closed count | pub broadcast proof fn, pub broadcast group, trigger selection for library lemmas, closed spec abstraction barrier, split spec regions (ensures editable, parameters frozen) |  | - |
-| H006 | Bubble sort as a terminating spec | decreases with a spec-fn measure + via, termination proof by a counting lemma, induction that follows a via-terminated recursion (lemma `decreases inv(s)`), multiset of update |  | - |
-| H007 | Collatz below 1000 by reflection | proof by reflection (a learner-designed checker spec fn + a soundness lemma + one by (compute_only)), compute recursion-depth limits, a divide-and-conquer spec recursion, assert forall bridging |  | - |
+| H001 | Ackermann monotonicity | lexicographic decreases, nested induction using earlier lemmas inside later ones, lemma dependency ordering, unfolding nested calls with asserts |  | OK |
+| H002 | Mirror a rose tree | mutually recursive enums with Box, mutually recursive spec fns with structural decreases, mutually recursive proof fns, generalising lemmas about app, explicit unfolding asserts on constructor terms |  | OK |
+| H003 | Subsequence is a partial order | exists over spec_fn witnesses, choose of a function, closure witnesses (composition, `if i < k { i } else { i + 1 }`), triggers on f(i), induction over a witness function |  | OK |
+| H004 | Sum is permutation-invariant | vstd::seq_lib group_to_multiset_ensures, Seq::remove, choose of an index from contains, induction with a decreasing measure on one sequence, subrange decomposition with =~=, a small lemma library |  | OK |
+| H005 | A broadcast lemma library behind a closed count | pub broadcast proof fn, pub broadcast group, trigger selection for library lemmas, closed spec abstraction barrier, split spec regions (ensures editable, parameters frozen) |  | OK |
+| H006 | Bubble sort as a terminating spec | decreases with a spec-fn measure + via, termination proof by a counting lemma, induction that follows a via-terminated recursion (lemma `decreases inv(s)`), multiset of update |  | OK |
+| H007 | Collatz below 1000 by reflection | proof by reflection (a learner-designed checker spec fn + a soundness lemma + one by (compute_only)), compute recursion-depth limits, a divide-and-conquer spec recursion, assert forall bridging |  | OK |
 
 ### 02_machine_arithmetic_and_overflow
 
