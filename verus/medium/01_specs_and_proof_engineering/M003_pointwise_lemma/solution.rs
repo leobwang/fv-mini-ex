@@ -3,17 +3,27 @@
 //   pow2 is monotone (lemma provided). Lift it to a whole sorted sequence: if s is sorted,
 //   then mapping every element through pow2 keeps it sorted.
 //
-// REFERENCE
-//   assert forall|i: int, j: int| 0 <= i < j < s.len() implies P(i, j) by {
-//       lemma_pow2_mono(s[i], s[j]);      // inside: i, j are fixed, and the left side is a fact
-//   }
-//   // `implies` (not ==>) separates the hypothesis you get to assume from the goal P(i, j).
-//   // After the block, `forall|i, j| 0 <= i < j < s.len() ==> P(i, j)` is known.
+// GUIDE
+//   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).
+//     cheatsheet.md   read
+//     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
+//   The lemma below has a SKELETON: the order in which those entries are used.
 
 use vstd::prelude::*;
 
 verus! {
 
+/* SKELETON · lemma_pow2_sorted
+  1. The goal is a forall over index pairs, and each pair needs a lemma call: prove it with one
+     `assert forall|i: int, j: int| <range> implies <the pair's goal> by { … }`, the range and
+     the goal copied from the ensures. Write `implies`, not `==>`.                             R2
+  2. Inside the block i and j are fixed and the range is known, so sorted(s) gives s[i] <= s[j]:
+     that is lemma_pow2_mono's requires. Call the lemma at that pair.                          R1
+  3. After the block the forall is known, and it is the ensures: nothing more to add.
+  Checkpoints. Empty body: "postcondition not satisfied" on the ensures. Without the lemma call
+  inside the block: "assertion failed" on the block's goal. With `==>` instead of `implies`: a
+  warning on the assert forall and "precondition not satisfied" on the lemma call (a <= b).
+*/
 // BEGIN SPEC
 spec fn pow2(n: nat) -> nat
     decreases n,
@@ -48,10 +58,10 @@ proof fn lemma_pow2_sorted(s: Seq<nat>)
 } // verus!
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. The lemma handles one pair (a, b). The goal is a forall over all pairs.
-H2. Prove the forall with `assert forall ... implies ... by { }` and call the lemma inside,
-    where i and j are fixed and `0 <= i < j < s.len()` is assumed.
-H3. assert forall|i: int, j: int| 0 <= i < j < s.len() implies pow2(s[i]) <= pow2(s[j]) by {
-        lemma_pow2_mono(s[i], s[j]);
-    }
+H1. lemma_pow2_mono handles one pair (a, b) (R1); the goal is a forall over all pairs i < j.
+H2. Prove the forall with `assert forall ... implies ... by { }` (R2): inside, i and j are fixed and
+    0 <= i < j < s.len() is known, so sorted(s) gives s[i] <= s[j] and the lemma applies (W1 has
+    the same shape over two sequences).
+H3. assert forall|i: int, j: int| 0 <= i < j < s.len() implies pow2(s[i]) <= pow2(s[j]) by { … }
+    and inside the block one call: lemma_pow2_mono at the pair (s[i], s[j]).
 */
