@@ -550,3 +550,9 @@ Cross-topic edits from the per-language integration pass, already applied above.
 |---|---|---|---|
 | 2026-12-02 | all | catalog generated | catalog run (draft → review → integration) |
 | 2026-12-02 | topics 22–23 | added | robotics and simulation catalog run (draft → review → integration), then an adversarial audit |
+| 2026-12-02 | E056 | dropped | duplicate: E035 already teaches the partial lambda `i requires P => e` in `seq(n, f)` (its solution uses it); E035's conversion gets an R entry for it |
+| 2026-12-02 | E047 | reshaped: the sequence becomes `f: nat -> int` | with a seq, a loop bounded by the length terminates without the ghost index, so the checker could not force the ghost parameter |
+| 2026-12-02 | E052 | reshaped: `Moves`'s body frozen in a second spec region | otherwise a learner can rewrite it non-recursively and skip the termination measure |
+| 2026-12-02 | E062 | reshaped: datatype gains a compiled `count` field; Deposit also returns the deposit count `n` | forces the 'compiled code may not read a ghost field' half of the construct |
+| 2026-12-02 | E067 | reshaped: the constructor body is frozen; the learner writes Valid and Widen | guide_sync cannot name a constructor hole in a SKELETON; Valid is still pinned by the constructor's ensures |
+| 2026-12-02 | E070 | reshaped: `module Impl refines Spec {` and Max's signature frozen; the hole is Max's body | measured: without the frozen header a plain module (no refines) verifies and Max's contract is never checked |

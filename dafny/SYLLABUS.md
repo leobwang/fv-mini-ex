@@ -57,36 +57,35 @@ BUILD_SPEC §12 passes.
 | E043 | Recursive maximum | recursive function proving its own `ensures`, `var x := e; body` let |  | S |
 | E044 | Horner's rule | `for i := hi downto lo` |  | S |
 | E045 | Strip factors of two | explicit loop `decreases` |  | S |
-| E046 | Ghost predicate vs compiled code | ghost predicate / ghost function, ghost vs compiled contexts (resolution error when compiled code calls ghost), witness assert |  | - |
-| E047 | Ghost parameter as a promise | ghost method parameter (erased at run time, usable in invariants/decreases), ghost out-parameter `returns (r: int, ghost g: nat)` shown on the card |  | - |
-| E048 | Lemma that returns its witness | lemma with out-parameters (`lemma L(..) returns (k: T)`), binding a lemma result |  | - |
-| E049 | Opaque function | `opaque function`, `reveal F();` statement |  | - |
-| E050 | Reveal inside assert-by | `assert P by { ... }` (proof scoped to one assertion; facts inside do not leak) |  | - |
-| E051 | Explicit trigger | `{:trigger t}` on a quantifier; instantiation happens only when a matching term is present |  | - |
-| E052 | Lexicographic decreases | lexicographic tuple `decreases a, b`, default decreases = parameters in order |  | - |
-| E053 | Multiset multiplicity | multiset multiplicity `m[x]`, multiplicity update `m[x := n]` |  | - |
-| E054 | Split and rotate with a tuple | tuple types and literals `(a, b)`, tuple destructuring `var (a, b) := e;` in statements and in expressions |  | - |
-| E055 | Kleene conjunction | match on a tuple scrutinee `match (a, b)`, wildcard `_` and overlapping cases (first match wins) |  | - |
-| E056 | Pointwise vector sum | partial lambda `i requires P => e` in `seq(n, f)` |  | - |
-| E057 | Multiplication table | `array2<T>`, `new T[m, n]((i, j) => e)`, `Length0`/`Length1`, `t[i, j]` |  | - |
-| E058 | Inversion pairs | set comprehension with two bound variables and a tuple term |  | - |
-| E059 | Disjoint map union | map union `m1 + m2` (right-biased override), disjointness `!!`, `.Keys` |  | - |
-| E060 | First negative with break | `break` in a while loop; after the loop the verifier knows 'guard false or broke' |  | - |
-| E061 | Two digits with :- | failure-compatible datatype (IsFailure/PropagateFailure/Extract), `:-` elision in a function expression |  | - |
-| E062 | Deposit with a ghost history | ghost constructor field in a datatype (erased; compiled code may update but not read it) |  | - |
-| E063 | Leaves of a rose tree | datatype nested through `seq<...>`, mutual recursion across a tree and its forest, default termination via 'element of a seq field is smaller than the datatype' |  | - |
-| E064 | A DFA as a record of functions | function-typed datatype fields, lambdas stored in a datatype, the variance annotation `<!S>` required when S appears left of an arrow, `const` with a datatype value |  | - |
-| E065 | A cell object | `class`, field, `constructor`, `new C(args)`, `modifies this`, `old(field)` |  | - |
-| E066 | Next value or own value | nullable class type `C?` vs non-null `C`, `null`, the 'target object might be null' obligation |  | - |
-| E067 | Class invariant Valid() | `ghost predicate Valid() reads this` class invariant, `reads this` on functions over fields |  | - |
-| E068 | Modify one field only | field-granular frame expressions ``c`f`` in modifies (and reads) |  | - |
-| E069 | Use only what is exported | `module`, `import X = M`, export set `export provides ... reveals ...` (signature-only vs full definition) |  | - |
-| E070 | Refine an abstract max | `abstract module`, bodiless function in an abstract module, `module B refines A`, abstract import `import S : Spec` and its concrete instantiation `import S = Impl` |  | - |
-| E071 | Two bytes into a halfword | bit-vector types bv8/bv16, `as` conversions between widths and to int, `<<`, `>>`, `\|`; `!` and `^` on the card |  | - |
-| E072 | Even by rules | `least predicate` (inductive definition), `least lemma` (induction on derivations, implicit prefix predicate Ev#[k]) |  | - |
-| E073 | Stream of evens | `codatatype`, corecursive (guarded, non-terminating) function, inductive lemma over an index into a stream |  | - |
-| E074 | Increment equals shift, up to depth k | prefix equality `s ==#[k] t` on codatatypes, k: nat |  | - |
-| E075 | Every element at least m | `greatest predicate` (coinductive definition), `greatest lemma` (coinduction; recursive calls need no decreases) |  | - |
+| E046 | Ghost predicate vs compiled code | ghost predicate / ghost function, ghost vs compiled contexts (resolution error when compiled code calls ghost), witness assert |  | OK |
+| E047 | Ghost parameter as a promise | ghost method parameter (erased at run time, usable in invariants/decreases), ghost out-parameter `returns (r: int, ghost g: nat)` shown on the card |  | OK |
+| E048 | Lemma that returns its witness | lemma with out-parameters (`lemma L(..) returns (k: T)`), binding a lemma result |  | OK |
+| E049 | Opaque function | `opaque function`, `reveal F();` statement |  | OK |
+| E050 | Reveal inside assert-by | `assert P by { ... }` (proof scoped to one assertion; facts inside do not leak) |  | OK |
+| E051 | Explicit trigger | `{:trigger t}` on a quantifier; instantiation happens only when a matching term is present |  | OK |
+| E052 | Lexicographic decreases | lexicographic tuple `decreases a, b`, default decreases = parameters in order |  | OK |
+| E053 | Multiset multiplicity | multiset multiplicity `m[x]`, multiplicity update `m[x := n]` |  | OK |
+| E054 | Split and rotate with a tuple | tuple types and literals `(a, b)`, tuple destructuring `var (a, b) := e;` in statements and in expressions |  | OK |
+| E055 | Kleene conjunction | match on a tuple scrutinee `match (a, b)`, wildcard `_` and overlapping cases (first match wins) |  | OK |
+| E057 | Multiplication table | `array2<T>`, `new T[m, n]((i, j) => e)`, `Length0`/`Length1`, `t[i, j]` |  | OK |
+| E058 | Inversion pairs | set comprehension with two bound variables and a tuple term |  | OK |
+| E059 | Disjoint map union | map union `m1 + m2` (right-biased override), disjointness `!!`, `.Keys` |  | OK |
+| E060 | First negative with break | `break` in a while loop; after the loop the verifier knows 'guard false or broke' |  | OK |
+| E061 | Two digits with :- | failure-compatible datatype (IsFailure/PropagateFailure/Extract), `:-` elision in a function expression |  | OK |
+| E062 | Deposit with a ghost history | ghost constructor field in a datatype (erased; compiled code may update but not read it) |  | OK |
+| E063 | Leaves of a rose tree | datatype nested through `seq<...>`, mutual recursion across a tree and its forest, default termination via 'element of a seq field is smaller than the datatype' |  | OK |
+| E064 | A DFA as a record of functions | function-typed datatype fields, lambdas stored in a datatype, the variance annotation `<!S>` required when S appears left of an arrow, `const` with a datatype value |  | OK |
+| E065 | A cell object | `class`, field, `constructor`, `new C(args)`, `modifies this`, `old(field)` |  | OK |
+| E066 | Next value or own value | nullable class type `C?` vs non-null `C`, `null`, the 'target object might be null' obligation |  | OK |
+| E067 | Class invariant Valid() | `ghost predicate Valid() reads this` class invariant, `reads this` on functions over fields |  | OK |
+| E068 | Modify one field only | field-granular frame expressions ``c`f`` in modifies (and reads) |  | OK |
+| E069 | Use only what is exported | `module`, `import X = M`, export set `export provides ... reveals ...` (signature-only vs full definition) |  | OK |
+| E070 | Refine an abstract max | `abstract module`, bodiless function in an abstract module, `module B refines A`, abstract import `import S : Spec` and its concrete instantiation `import S = Impl` |  | OK |
+| E071 | Two bytes into a halfword | bit-vector types bv8/bv16, `as` conversions between widths and to int, `<<`, `>>`, `\|`; `!` and `^` on the card |  | OK |
+| E072 | Even by rules | `least predicate` (inductive definition), `least lemma` (induction on derivations, implicit prefix predicate Ev#[k]) |  | OK |
+| E073 | Stream of evens | `codatatype`, corecursive (guarded, non-terminating) function, inductive lemma over an index into a stream |  | OK |
+| E074 | Increment equals shift, up to depth k | prefix equality `s ==#[k] t` on codatatypes, k: nat |  | OK |
+| E075 | Every element at least m | `greatest predicate` (coinductive definition), `greatest lemma` (coinduction; recursive calls need no decreases) |  | OK |
 
 ### Topic warm-ups
 
