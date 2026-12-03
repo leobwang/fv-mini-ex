@@ -3,13 +3,25 @@
 //   Write Compile from arithmetic expressions to a stack machine and prove that running the
 //   code on an empty stack leaves exactly the expression's value.
 //
-// REFERENCE
-//   Compile(e1) + Compile(e2) + [IAdd]                 // postfix code for e1 + e2
-//   lemma L(c1: seq<Instr>, c2: seq<Instr>, st: seq<int>) ensures Exec(c1 + c2, st, env) == ...
-//   assert (c1 + c2)[1..] == c1[1..] + c2;             // tail of a concatenation (M001)
-//   assert (st + [a] + [b])[..|st|] == st;             // dropping the two top elements
-//   // Generalize: the empty-stack statement is too weak as an induction hypothesis. Prove what
-//   // Compile(e) does to ANY stack and ANY code that follows it.
+// GUIDE
+//   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
+//     cheatsheet.md   read
+//     guide.dfy       run the experiments; Dafny re-verifies as you type
+//   Each spec region below with a hole has a SKELETON: the order in which those entries are used.
+
+/* SKELETON · Compile
+  1. One case per constructor of Expr: `match e`, as the guide's Flatten does for Tree.       R1
+  2. Const and Var: one instruction each (Push, Load).
+  3. Add and Mul, in postfix order: the code of the left operand, then the code of the right
+     operand, then the operator's instruction, joined with `+`. Running it leaves a's value,
+     then b's value on top of it; the operator then combines the top two.                     R1
+  4. Test it on an example, as in R1_example: a lemma with
+       assert Compile(Add(Const(1), Const(2))) == [Push(1), Push(2), IAdd];
+     or the same with Exec(…, [], env) == [3]. Both verify for a correct Compile.            R1
+  Checkpoints. The operands swapped in the Add case (Compile(b) + Compile(a) + [IAdd]), with the
+  solution's proof: one error, "a postcondition could not be proved on this return path", on
+  CompileGen's ensures, in the Add case.
+*/
 
 // BEGIN SPEC
 datatype Expr = Const(n: int) | Var(name: string) | Add(a: Expr, b: Expr) | Mul(a: Expr, b: Expr)
@@ -50,6 +62,26 @@ function Compile(e: Expr): seq<Instr>
   case Mul(a, b) => Compile(a) + Compile(b) + [IMul]
 }
 
+/* SKELETON · CompileCorrect
+  The empty-stack statement is too weak to prove by induction (R4). Prove the milestones first.
+  1. ExecAppend: running c1 + c2 is running c1, then c2 on the stack c1 leaves. Induction on
+     |c1| (R2), with the stack carried along:                                                  R2, R3
+       c1 empty:     the R3 step for c1 + c2 == c2;
+       c1 nonempty:  the R3 step for the tail (c1 + c2)[1..], then the lemma on c1[1..] at the
+                     stack after one Step (W1's shape).
+  2. CompileGen: what Compile(e) does to ANY stack st (R4), by structural induction on e (R1).
+     Const and Var need nothing. Add and Mul: the code is Compile(a) + Compile(b) + [op].
+       split it with ExecAppend twice: at the last piece, then inside the first part (W2);    W2
+       the hypothesis for a at st, the one for b at the stack a leaves (W3);                   R1, W3
+       the operator's Step then combines the two values on top; Dafny sees this by itself.
+  3. CompileCorrect: one call of CompileGen at the empty stack.                                R4
+  Checkpoints. Each of these alone gives one error, "a postcondition could not be proved on this
+  return path", on the ensures of the lemma it sits in: either R3 step in ExecAppend; either
+  ExecAppend call in the Add (or Mul) case; the call in CompileCorrect. The recursive calls
+  (ExecAppend on c1[1..], CompileGen on a and b) can be left out: the milestones are not marked
+  {:induction false}, and Dafny's automatic induction supplies them.
+*/
+
 // BEGIN SPEC
 lemma CompileCorrect(e: Expr, env: string -> int)
   ensures Exec(Compile(e), [], env) == [Eval(e, env)]
@@ -83,25 +115,23 @@ lemma CompileGen(e: Expr, st: seq<int>, env: string -> int)
     ExecAppend(Compile(a), Compile(b), st, env);
     CompileGen(a, st, env);
     CompileGen(b, st + [Eval(a, env)], env);
-    var s2 := st + [Eval(a, env)] + [Eval(b, env)];
-    assert s2[..|s2| - 2] == st;
   case Mul(a, b) =>
     ExecAppend(Compile(a) + Compile(b), [IMul], st, env);
     ExecAppend(Compile(a), Compile(b), st, env);
     CompileGen(a, st, env);
     CompileGen(b, st + [Eval(a, env)], env);
-    var s2 := st + [Eval(a, env)] + [Eval(b, env)];
-    assert s2[..|s2| - 2] == st;
 }
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Compile in postfix order: operands first, then the operator. The empty-stack lemma follows
-    from a stronger one.
-H2. Milestones: Exec distributes over code concatenation (induction on c1), and running
-    Compile(e) on any stack st pushes Eval(e, env) (structural induction on e). For Add/Mul,
-    split the code with ExecAppend twice, use the two induction hypotheses, then one Step.
+H1. Compile by match (R1), in postfix order: operands first, then the operator. The empty-stack
+    lemma follows from a stronger one (R4): what Compile(e) does to any stack.
+H2. Milestones: ExecAppend by induction on |c1| with the two R3 steps (W1's shape, carrying the
+    stack); CompileGen for every stack st by structural induction on e (R1, W3). For Add/Mul,
+    split the code with ExecAppend twice (W2) and use the two induction hypotheses; the
+    operator's final Step needs nothing more.
 H3. lemma CompileGen(e: Expr, st: seq<int>, env: string -> int)
       ensures Exec(Compile(e), st, env) == st + [Eval(e, env)]
     Add case: ExecAppend(Compile(a) + Compile(b), [IAdd], st, env);
               ExecAppend(Compile(a), Compile(b), st, env); CompileGen(a, st, env);
               CompileGen(b, st + [Eval(a, env)], env);
+    ExecAppend, c1 nonempty: assert (c1 + c2)[1..] == c1[1..] + c2;
 */
