@@ -1,17 +1,37 @@
 // H042 | Longest common subsequence | 40-75 min | DP table, array2, nested loop invariants
 // GOAL
-//   Compute the LCS length of a and b bottom-up in a 2-D table, in O(|a| * |b|) time; prove it
-//   equals the (exponential) recursive specification LCS(a, b, |a|, |b|).
+//   Compute the LCS length of a and b bottom-up in a 2-D table T, where T[p, q] is the cell in
+//   row p, column q, in O(|a| * |b|) time; prove it equals the (exponential) recursive
+//   specification LCS(a, b, |a|, |b|). Give the table invariants explicit triggers
+//   {:trigger T[p, q]}: without them the proof can run out of resource (guide.dfy, entry R4).
 //
-// REFERENCE
-//   var T := new nat[m + 1, n + 1];          // 2-D array (M022); T[i, j] for 0 <= i <= m ...
-//   T[i, j] := if a[i - 1] == b[j - 1] then T[i - 1, j - 1] + 1 else Max(T[i - 1, j], T[i, j - 1]);
-//   invariant forall p, q :: 0 <= p < i && 0 <= q <= n ==> T[p, q] == LCS(a, b, p, q)
-//   for j := 0 to n + 1 { ... }               // inner loop over a whole row
-//   // Fill row 0 and column 0 too (or start the loops at 1 after initializing them).
-//   for j := 1 to n + 1 modifies cur invariant ... { }   // loop frame: only cur changes
-// NOTE: "out of resource"? Give table invariants {:trigger T[p, q]}: if LCS(...) terms trigger
-//   them, every unfolding of LCS spawns new instances.
+// GUIDE
+//   Entries R1–R6: one per construct, each an experiment (toggle its step, see the error it fixes).
+//     cheatsheet.md   read
+//     guide.dfy       run the experiments; Dafny re-verifies as you type
+//   Each method and lemma below has a SKELETON: the order in which those entries are used.
+
+/* SKELETON · LCSLength
+  1. m, n := |a|, |b|. Allocate the table T with m + 1 rows and n + 1 columns; T[i, j] will
+     hold LCS(a, b, i, j). Its cells start arbitrary, so every one must be written.          R1
+  2. Two nested loops, row by row, left to right: for i := 0 to m + 1, and inside it
+     for j := 0 to n + 1. Then row i - 1 and T[i, j - 1] are ready when T[i, j] is computed.  R3
+  3. Outer invariant: every row above i is right:
+       forall p, q :: 0 <= p < i && 0 <= q <= n ==> T[p, q] == …                             R3
+  4. Inner invariants: the outer invariant again (the inner loop writes T, so it is forgotten
+     otherwise), and row i is right left of j:  forall q :: 0 <= q < j ==> T[i, q] == …    R3, R2
+  5. Give both copies of the rows-above quantifier the trigger {:trigger T[p, q]}, written
+     after `forall p, q`. (A trigger {:trigger T[i, q]} on the row invariant does no harm.)  R4
+  6. In the body: compute the new value into a local v by the three cases of LCS(a, b, i, j),
+     reading only cells the invariants cover; assert v == LCS(a, b, i, j) as a check (the
+     verifier unfolds LCS one level by itself); then write T[i, j] := v.                     R1
+  7. After the loops (i = m + 1) the outer invariant covers T[m, n]: len := T[m, n].
+  Checkpoints. Without the inner copy of the outer invariant: "this invariant could not be proved
+  to be maintained by the loop" on the outer invariant, and "assertion might not hold" on the
+  assert of step 6. Without the row invariant: the same two errors. Without the trigger on both
+  copies of the rows-above invariant: "Verification out of resource" on LCSLength (dropping only
+  one of the two still verifies).
+*/
 
 // BEGIN SPEC
 function Max(x: nat, y: nat): nat { if x >= y then x else y }
@@ -53,18 +73,18 @@ method LCSLength(a: seq<int>, b: seq<int>) returns (len: nat)
 }
 
 // MILESTONE (optional: change or delete)
-// The table is correct on all rows above i, and on row i left of column j.
-ghost predicate Filled(T: array2<nat>, a: seq<int>, b: seq<int>, i: int, j: int)
-  reads T
-  requires T.Length0 == |a| + 1 && T.Length1 == |b| + 1
-  requires 0 <= i <= |a| && 0 <= j <= |b| + 1
-{
-  (forall p, q :: 0 <= p < i && 0 <= q <= |b| ==> T[p, q] == LCS(a, b, p, q)) &&
-  (forall q :: 0 <= q < j ==> T[i, q] == LCS(a, b, i, q))
-}
-
-// MILESTONE (optional: change or delete)
 // Space-saving variant: only the previous row is needed. Same answer, O(|b|) memory.
+/* SKELETON · LCSTwoRows (milestone)
+  1. prev := row 0 of the table, a new array of n + 1 zeros: new nat[n + 1](_ => 0).          R5
+  2. for i := 1 to |a| + 1. Invariants: prev.Length == n + 1, and prev holds row i - 1:
+       forall q :: 0 <= q <= n ==> prev[q] == …                                               R2
+  3. In the body: a new array cur, cur[0] := 0, then an inner loop for j := 1 to n + 1 with
+     `modifies cur` (so prev keeps its contents) and "cur is right left of j".           R5, R2
+  4. prev := cur ends the pass; after the loop, len := prev[n].                              W1
+  Checkpoints. Without `modifies cur`: "this invariant could not be proved to be maintained by
+  the loop" on the cur invariant. Without cur[0] := 0: "this loop invariant could not be proved
+  on entry" on the same invariant.
+*/
 method LCSTwoRows(a: seq<int>, b: seq<int>) returns (len: nat)
   ensures len == LCS(a, b, |a|, |b|)
 {
@@ -91,12 +111,40 @@ method LCSTwoRows(a: seq<int>, b: seq<int>) returns (len: nat)
   len := prev[n];
 }
 
+// MILESTONE (optional: change or delete)
+// A common subsequence is no longer than either prefix. {:induction false}: Dafny would find this
+// induction by itself; here the proof is the recursive calls you write (R6).
+/* SKELETON · LCSBound (milestone)
+  1. Split on the three cases of LCS(a, b, i, j): i == 0 || j == 0, a[i - 1] == b[j - 1], else.
+  2. In each recursive case, call LCSBound once for every LCS term that case unfolds to (one call,
+     then two calls). Each call is an induction hypothesis; the base case needs none.           R6
+  Checkpoints. Without the call of the equal case, or without either call of the last case: "a
+  postcondition could not be proved on this return path", on both conjuncts of the ensures.
+*/
+lemma {:induction false} LCSBound(a: seq<int>, b: seq<int>, i: nat, j: nat)
+  requires i <= |a| && j <= |b|
+  ensures LCS(a, b, i, j) <= i && LCS(a, b, i, j) <= j
+{
+  if i == 0 || j == 0 {
+  } else if a[i - 1] == b[j - 1] {
+    LCSBound(a, b, i - 1, j - 1);
+  } else {
+    LCSBound(a, b, i - 1, j);
+    LCSBound(a, b, i, j - 1);
+  }
+}
+
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Fill the table row by row, left to right, so T[i - 1, *] and T[i, j - 1] are ready when you
-    compute T[i, j]. The entry T[i, j] mirrors one unfolding of LCS(a, b, i, j).
-H2. Outer invariant: rows 0 .. i-1 are correct. Inner invariant: the outer one, plus row i is
-    correct left of j. The verifier unfolds LCS once per new cell by itself.
+H1. Fill the table row by row, left to right (R3), so T[i - 1, *] and T[i, j - 1] are ready when
+    you compute T[i, j]. The entry T[i, j] mirrors one unfolding of LCS(a, b, i, j). R4 fills its
+    table column by column; here the roles of rows and columns are swapped. LCSBound is an
+    induction on the pair (i, j), as R6 is on Binom.
+H2. Outer invariant: rows 0 .. i-1 are correct. Inner invariants: the outer one again (R3), plus
+    row i is correct left of j (R2). Trigger the rows-above quantifiers on the cell T[p, q] (R4).
+    The verifier unfolds LCS once per new cell by itself. LCSTwoRows: W1, with LCS for Binom.
+    LCSBound: follow the three cases of LCS; each LCS term of a case needs its own call (R6).
 H3. invariant forall p, q {:trigger T[p, q]} :: 0 <= p < i && 0 <= q <= n ==> T[p, q] == LCS(a, b, p, q)
     inner: invariant forall q {:trigger T[i, q]} :: 0 <= q < j ==> T[i, q] == LCS(a, b, i, q)
     (compute the new value into a local v, assert v == LCS(a, b, i, j), then write T[i, j] := v)
+    LCSBound, last case: LCSBound(a, b, i - 1, j); LCSBound(a, b, i, j - 1);
 */
