@@ -480,6 +480,92 @@
    "daacbf021889a30f"
   ]
  },
+ "E076": {
+  "banned": [],
+  "spec": [
+   "51f0a9ceee6d8e87"
+  ]
+ },
+ "E077": {
+  "banned": [
+   "if",
+   "match",
+   "var"
+  ],
+  "spec": [
+   "e1099c6f0abf125e",
+   "758afe7375b04f00"
+  ]
+ },
+ "E078": {
+  "banned": [],
+  "spec": [
+   "44bc00302f03fb2e"
+  ]
+ },
+ "H001": {
+  "banned": [],
+  "spec": [
+   "5654c35453172d0b",
+   "9614b49e3e05ee0c"
+  ]
+ },
+ "H002": {
+  "banned": [],
+  "spec": [
+   "4e6fbcfdf8c6422e",
+   "5742395ba9500426"
+  ]
+ },
+ "H003": {
+  "banned": [],
+  "spec": [
+   "5a8ddc79c569419f",
+   "9bcf6d750d0e986b"
+  ]
+ },
+ "H004": {
+  "banned": [],
+  "spec": [
+   "77577a7ff6ef3ce6",
+   "2c058ef003edc6b4",
+   "1291750924d57aa7"
+  ]
+ },
+ "H005": {
+  "banned": [],
+  "spec": [
+   "dc50da4fb75f5abe",
+   "f4a3a8261e0ad47d",
+   "809af0c1444c5812",
+   "69474f544c7c501c",
+   "6bc5c90f6a43430d",
+   "dd7ac728715e50fb"
+  ]
+ },
+ "H006": {
+  "banned": [
+   "return",
+   "resource_limit",
+   "rlimit"
+  ],
+  "spec": [
+   "6227f5860296c6b0",
+   "dc2d7f606a29e864",
+   "05e351c1da811397"
+  ]
+ },
+ "H007": {
+  "banned": [],
+  "spec": [
+   "a9cbfa88e68decf1",
+   "31d667e24f5f0e08",
+   "6172391ac7483bf3",
+   "cd895ea42e7b7963",
+   "84abc3a189d9bfcf",
+   "66d514e4d955821c"
+  ]
+ },
  "H008": {
   "banned": [],
   "spec": [
@@ -589,6 +675,33 @@
    "02e734a1b02f5754"
   ]
  },
+ "M006": {
+  "banned": [
+   "requires"
+  ],
+  "spec": [
+   "adfbc2fe9cbb6df1",
+   "1f26e9e1c55af487",
+   "a0b6160b114f4a19"
+  ]
+ },
+ "M007": {
+  "banned": [
+   "requires"
+  ],
+  "spec": [
+   "1950b511d1ee6738",
+   "e4d98a0ff4e39a4a",
+   "8b81cca2316fddc8",
+   "9822cf9869e2b39d"
+  ]
+ },
+ "M008": {
+  "banned": [],
+  "spec": [
+   "32737f2db7d42b92"
+  ]
+ },
  "M009": {
   "banned": [],
   "spec": [
@@ -603,6 +716,13 @@
    "8456c596fcefe8a4",
    "42e6bd6a71726c68",
    "66352f53b6408b81"
+  ]
+ },
+ "M011": {
+  "banned": [],
+  "spec": [
+   "f81e6ee14ebd1608",
+   "57fa29fda96463b9"
   ]
  },
  "M012": {

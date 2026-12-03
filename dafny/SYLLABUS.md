@@ -93,9 +93,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E076 | Unfolding depth | limited unfolding of recursive functions on symbolic arguments (fuel), intermediate assert as an unfolding hint |  | - |
-| E077 | Lemma call inside an expression | lemma call as a statement prefix in a function expression (L(x); e), assert ... by inside expressions |  | - |
-| E078 | Hide and reveal statements | hide *; reveal F, G; (statement-level visibility control) |  | - |
+| E076 | Unfolding depth | limited unfolding of recursive functions on symbolic arguments (fuel), intermediate assert as an unfolding hint |  | OK |
+| E077 | Lemma call inside an expression | lemma call as a statement prefix in a function expression (L(x); e), assert ... by inside expressions |  | OK |
+| E078 | Hide and reveal statements | hide *; reveal F, G; (statement-level visibility control) |  | OK |
 
 #### 02_arrays_search_sort_partition
 
@@ -285,12 +285,12 @@ BUILD_SPEC §12 passes.
 | M003 | Lemma for every element | forall statement calling a lemma, pair quantifier, induction on the distance by shrinking n |  | OK |
 | M004 | Mutual recursion | mutually recursive predicates, mutually recursive lemmas, termination of a mutual recursion group |  | OK |
 | M005 | Ackermann | lexicographic decreases m, n on functions and loops, induction that uses a previous lemma at a computed argument |  | OK |
-| M006 | McCarthy 91: termination needs the postcondition | decreases on int with an expression measure, intrinsic function postcondition used for termination of nested recursion, intrinsic vs extrinsic spec |  | - |
-| M007 | Right-associating sums: a termination measure | learner-designed measure on a datatype, lexicographic decreases over function calls (Size(e), LeftSize(e)), a proof line inside a function expression to justify the decrease, a lemma with the same custom decreases |  | - |
-| M008 | Calc chain with inequalities | calc with mixed relations (==, >=), induction from a non-zero base, a variables-only nonlinear helper lemma as a calc hint, unfolding the base case |  | - |
+| M006 | McCarthy 91: termination needs the postcondition | decreases on int with an expression measure, intrinsic function postcondition used for termination of nested recursion, intrinsic vs extrinsic spec |  | OK |
+| M007 | Right-associating sums: a termination measure | learner-designed measure on a datatype, lexicographic decreases over function calls (Size(e), LeftSize(e)), a proof line inside a function expression to justify the decrease, a lemma with the same custom decreases |  | OK |
+| M008 | Calc chain with inequalities | calc with mixed relations (==, >=), induction from a non-zero base, a variables-only nonlinear helper lemma as a calc hint, unfolding the base case |  | OK |
 | M009 | Opaque function | opaque, reveal F(), interface lemmas, loop invariant over an opaque predicate |  | OK |
 | M010 | Triggers | {:trigger}, multi-triggers, quantifier instantiation by mentioning terms |  | OK |
-| M011 | Heap check: matching loops | matching-loop warning, deciding on an explicit {:trigger}, loop invariant over a parent-index quantifier, lemma recursion on (i - 1) / 2 (non-structural decreases), forall statement calling the helper |  | - |
+| M011 | Heap check: matching loops | matching-loop warning, deciding on an explicit {:trigger}, loop invariant over a parent-index quantifier, lemma recursion on (i - 1) / 2 (non-structural decreases), forall statement calling the helper |  | OK |
 | M012 | Function by method | function ... by method, loop invariant tying a local to the spec function |  | OK |
 | M013 | Result and :- | failure-compatible types, :- (elephant operator), datatype member functions with requires |  | OK |
 
@@ -683,13 +683,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H001 | Sum is invariant under permutation | lemma library for sequences, induction driven by a multiset hypothesis, :\| to name the index of s[0] in t, multiset of a seq with one element removed, extensionality splits |  | - |
-| H002 | A sort spec pins down its output | spec completeness (uniqueness) lemma, minimum-element argument, multiset length and removal, induction on \|a\| with two sequences |  | - |
-| H003 | Ackermann is monotone in both arguments | lemma termination measures (decreases m, n and decreases b - a), interdependent lemma chain, lemma applied at a computed argument (Ack(m, n - 1)), {:induction false} |  | - |
-| H004 | Pascal's triangle: generalize before you induct | generalizing a lemma so the induction goes through, calc over a recursive sum, lemma library over a two-argument recursive function, {:induction false}, nat-subtraction edge cases (k == 0, k == n) |  | - |
-| H005 | Worklist reachability: a cardinality measure | frozen cardinality measure, lemma library over finite sets (subset ==> smaller cardinality), :\| with an explicit witness, closure invariant on processed nodes, invariant quantified over all sets (leastness), ghost snapshot of the state at the start of an iteration |  | - |
-| H006 | Fast-doubling Fibonacci: isolating nonlinear steps | out-of-resource diagnosis, {:isolate_assertions}, variables-only arithmetic helper lemmas, calc / unfolding asserts, recursive method with decreases n on n / 2 |  | - |
-| H007 | A bag behind an opaque abstraction | opaque at scale (one characterization lemma as the whole interface, reveal confined to one lemma), multiset extensionality via pointwise multiplicities (forall y ensures A[y] == B[y]), multiset multiplicity update, loop invariant over an opaque abstraction |  | - |
+| H001 | Sum is invariant under permutation | lemma library for sequences, induction driven by a multiset hypothesis, :\| to name the index of s[0] in t, multiset of a seq with one element removed, extensionality splits |  | OK |
+| H002 | A sort spec pins down its output | spec completeness (uniqueness) lemma, minimum-element argument, multiset length and removal, induction on \|a\| with two sequences |  | OK |
+| H003 | Ackermann is monotone in both arguments | lemma termination measures (decreases m, n and decreases b - a), interdependent lemma chain, lemma applied at a computed argument (Ack(m, n - 1)), {:induction false} |  | OK |
+| H004 | Pascal's triangle: generalize before you induct | generalizing a lemma so the induction goes through, calc over a recursive sum, lemma library over a two-argument recursive function, {:induction false}, nat-subtraction edge cases (k == 0, k == n) |  | OK |
+| H005 | Worklist reachability: a cardinality measure | frozen cardinality measure, lemma library over finite sets (subset ==> smaller cardinality), :\| with an explicit witness, closure invariant on processed nodes, invariant quantified over all sets (leastness), ghost snapshot of the state at the start of an iteration |  | OK |
+| H006 | Fast-doubling Fibonacci: isolating nonlinear steps | out-of-resource diagnosis, {:isolate_assertions}, variables-only arithmetic helper lemmas, calc / unfolding asserts, recursive method with decreases n on n / 2 |  | OK |
+| H007 | A bag behind an opaque abstraction | opaque at scale (one characterization lemma as the whole interface, reveal confined to one lemma), multiset extensionality via pointwise multiplicities (forall y ensures A[y] == B[y]), multiset multiplicity update, loop invariant over an opaque abstraction |  | OK |
 
 ### 02_arrays_search_sort_partition
 
