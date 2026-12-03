@@ -56,10 +56,11 @@ Lines that are not a pass: none.
 - End-of-phase question asked 2026-12-03; the user approved (a) the two real spec bugs (Dafny M034,
   Verus M086), (b) the catalog's planned hardening (ghost spec functions in Dafny M016, M020, M021,
   M054, M056, H019; BANNED in Dafny M023, M026, M059, Verus E077 and topic-01 `rlimit`; reshapes of
-  Verus M001, M003, M006 and Dafny M058) and (c) the stale-ID refresh in Verus E007/E018. Applying
-  (spec-fix workflow: fixer → worktree review → refix; per-ID refreeze).
-- Step 6 ANNOTATION_EFFECTS rows: drafting from ~1,170 writer suggestions, each row verified by an
-  independent probe.
+  Verus M001, M003, M006 and Dafny M058) and (c) the stale-ID refresh in Verus E007/E018. Applied and
+  committed (fixer → worktree review → refix; per-ID refreeze; shortcuts re-run and failing).
+- Step 6 ANNOTATION_EFFECTS rows: done (Dafny +148 lines incl. `{:induction false}`, Verus +185;
+  every row re-measured by an independent verifier).
+- **Phase 1 is complete.**
 - Step 7 (T3, DESIGN §3): done. Step 8: notes below.
 
 ### Phase 2: easy tours
@@ -72,13 +73,17 @@ Lines that are not a pass: none.
 
 ### Phase 4: Lean topics
 
-- 16 security: building (pilot E148–E150 + M250 with a learner run, conventions, then the rest).
+- 16 security: done (23 problems). Note: hard learners reported 1–2 runs each (likely only
+  ./check counted); the learner prompt now counts every verifier call. Re-run learners on 16's
+  hards at the end of Phase 4 if the later counts look different.
+- 17 ML theory and LLM math: building.
 
 ### Phase 3: new topics in Dafny and Verus
 
 - Verus 01: new entries done (E078, E079, M008, M011–M013, H001–H007; E080 dropped as a duplicate
   of E070). Conventions in the catalog topic file.
-- Dafny 01, Dafny 02, Verus 02: building.
+- Dafny 01: new entries done (E076–E078, M006–M008, M011, H001–H007).
+- Dafny 02, Dafny 03, Verus 02, Verus 03: building.
 
 ### Phase 5, 6
 
