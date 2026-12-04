@@ -249,9 +249,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E126 | KV blocks for a sequence | overflow-safe ceiling division, / and % by a literal |  | - |
-| E127 | Sliding-window causal mask | usize subtraction underflow, && short-circuit guarding a subtraction |  | - |
-| E128 | Accepted draft prefix | while loop whose two-part exit condition becomes a maximality postcondition |  | - |
+| E126 | KV blocks for a sequence | overflow-safe ceiling division, / and % by a literal |  | OK |
+| E127 | Sliding-window causal mask | usize subtraction underflow, && short-circuit guarding a subtraction |  | OK |
+| E128 | Accepted draft prefix | while loop whose two-part exit condition becomes a maximality postcondition |  | OK |
 
 #### 17_memory_hierarchy
 
@@ -583,19 +583,19 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M191 | Paged KV slot address | vstd div_mod lemmas, by (nonlinear_arith) with requires, no_duplicates as injectivity, u32/u64/int index casts |  | - |
-| M192 | KV block pool | Ghost<Set<nat>> field, explicit struct invariant with &mut self, Seq::no_duplicates, set cardinality |  | - |
-| M193 | Rolling-buffer KV cache | % indexing with a variable window, ghost history Seq, assert forall over the window, div_mod + nonlinear_arith distinctness lemma |  | - |
-| M194 | Packed varlen position ids | nested loop over segments, exists with explicit witness and trigger, uniqueness from strict monotonicity, nat subtraction |  | - |
-| M195 | FCFS admission under token and block budgets | two recursive sum specs over Seq, maximality postcondition, u64 accumulators with an overflow-bound lemma, reuse of blocks() |  | - |
-| M196 | One BPE merge pass | recursive spec on subranges, loop invariant 'out + apply(rest) == apply(all)', vstd::seq_lib::lemma_flatten_concat, induction following the spec's recursion |  | - |
-| M197 | Symmetric int8 quantization | signed exec division truncates toward zero, rounding by an offset, lemma_fundamental_div_mod, nonlinear_arith, clamp before a narrowing cast |  | - |
-| M198 | Top-k token selection | Vec<bool> 'taken' mask, nested loops, separation invariant 'selected >= unselected', no_duplicates, Seq::contains |  | - |
-| M199 | Nucleus (top-p) cutoff | fixed-point threshold by cross-multiplication, minimality postcondition, nonlinear overflow bound on den * sum, two-pass loop (total, then scan) |  | - |
-| M200 | Grammar-constrained greedy step | masked argmax with Option, flat 2-D indexing with variable stride (nonlinear bound), Option<(usize, u32)> tuple return with matches |  | - |
-| M201 | Greedy speculative decoding round | spec_fn ghost parameter as an abstract model, recursive spec over a growing context, induction lemma relating a draft prefix to the greedy rollout, Seq push/subrange |  | - |
-| M202 | MoE expert capacity slots | per-expert counter Vec (vec![0; ne]), count spec over prefixes, count-monotonicity induction, drop sentinel |  | - |
-| M203 | Group-wise absmax int8 quantization | absmax spec over a group, ceiling division plus the 'scale covers absmax' lemma, nested loops with index 32g + j, reuse of the rounding helper, nonlinear_arith |  | - |
+| M191 | Paged KV slot address | vstd div_mod lemmas, by (nonlinear_arith) with requires, no_duplicates as injectivity, u32/u64/int index casts |  | OK |
+| M192 | KV block pool | Ghost<Set<nat>> field, explicit struct invariant with &mut self, Seq::no_duplicates, set cardinality |  | OK |
+| M193 | Rolling-buffer KV cache | % indexing with a variable window, ghost history Seq, assert forall over the window, div_mod + nonlinear_arith distinctness lemma |  | OK |
+| M194 | Packed varlen position ids | nested loop over segments, exists with explicit witness and trigger, uniqueness from strict monotonicity, nat subtraction |  | OK |
+| M195 | FCFS admission under token and block budgets | two recursive sum specs over Seq, maximality postcondition, u64 accumulators with an overflow-bound lemma, reuse of blocks() |  | OK |
+| M196 | One BPE merge pass | recursive spec on subranges, loop invariant 'out + apply(rest) == apply(all)', vstd::seq_lib::lemma_flatten_concat, induction following the spec's recursion |  | OK |
+| M197 | Symmetric int8 quantization | signed exec division truncates toward zero, rounding by an offset, lemma_fundamental_div_mod, nonlinear_arith, clamp before a narrowing cast |  | OK |
+| M198 | Top-k token selection | Vec<bool> 'taken' mask, nested loops, separation invariant 'selected >= unselected', no_duplicates, Seq::contains |  | OK |
+| M199 | Nucleus (top-p) cutoff | fixed-point threshold by cross-multiplication, minimality postcondition, nonlinear overflow bound on den * sum, two-pass loop (total, then scan) |  | OK |
+| M200 | Grammar-constrained greedy step | masked argmax with Option, flat 2-D indexing with variable stride (nonlinear bound), Option<(usize, u32)> tuple return with matches |  | OK |
+| M201 | Greedy speculative decoding round | spec_fn ghost parameter as an abstract model, recursive spec over a growing context, induction lemma relating a draft prefix to the greedy rollout, Seq push/subrange |  | OK |
+| M202 | MoE expert capacity slots | per-expert counter Vec (vec![0; ne]), count spec over prefixes, count-monotonicity induction, drop sentinel |  | OK |
+| M203 | Group-wise absmax int8 quantization | absmax spec over a group, ceiling division plus the 'scale covers absmax' lemma, nested loops with index 32g + j, reuse of the rounding helper, nonlinear_arith |  | OK |
 
 ### 17_memory_hierarchy
 
@@ -900,12 +900,12 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H107 | Paged KV-cache block manager | learner-written struct invariant, ghost ownership Map, flat 2-D table with literal stride, conservation via a ghost sum over S, loop returning blocks to the pool, frame clauses |  | - |
-| H108 | Fork and copy-on-write blocks | spec-level state machine (init/actions/inv), Map::new over a domain, Set extensionality, per-action preservation lemmas, holder-set len as refcount |  | - |
-| H109 | Prefix cache: never trust the hash | vstd::hash_map::HashMapWithView, recursive spec over a parent chain with a termination guard, content comparison loop, frame lemma for appended blocks, exists in a postcondition |  | - |
-| H110 | Continuous batching with preemption | Vec<struct> queues with remove/insert/pop, ghost multiset conservation (map_values + to_multiset), sum spec over Seq<Req>, two-phase loop invariants, reuse of blocks() and admission maximality |  | - |
-| H111 | BPE encode round trip | building a Vec<Vec<u8>> by clone + extend_from_slice, fold spec over merges by recursion on rank, nested-view spec (map_values of views), induction over merges reusing the merge-pass lemma, ids-in-range invariant |  | - |
-| H112 | MoE dispatch and combine | trait with abstract spec fn and exec contract (generic X: Experts), capacity buffer with a variable stride (nonlinear slot bound and injectivity), ghost inverse map slot -> token, three-phase loop invariants |  | - |
+| H107 | Paged KV-cache block manager | learner-written struct invariant, ghost ownership Map, flat 2-D table with literal stride, conservation via a ghost sum over S, loop returning blocks to the pool, frame clauses |  | OK |
+| H108 | Fork and copy-on-write blocks | spec-level state machine (init/actions/inv), Map::new over a domain, Set extensionality, per-action preservation lemmas, holder-set len as refcount |  | OK |
+| H109 | Prefix cache: never trust the hash | vstd::hash_map::HashMapWithView, recursive spec over a parent chain with a termination guard, content comparison loop, frame lemma for appended blocks, exists in a postcondition |  | OK |
+| H110 | Continuous batching with preemption | Vec<struct> queues with remove/insert/pop, ghost multiset conservation (map_values + to_multiset), sum spec over Seq<Req>, two-phase loop invariants, reuse of blocks() and admission maximality |  | OK |
+| H111 | BPE encode round trip | building a Vec<Vec<u8>> by clone + extend_from_slice, fold spec over merges by recursion on rank, nested-view spec (map_values of views), induction over merges reusing the merge-pass lemma, ids-in-range invariant |  | OK |
+| H112 | MoE dispatch and combine | trait with abstract spec fn and exec contract (generic X: Experts), capacity buffer with a variable stride (nonlinear slot bound and injectivity), ghost inverse map slot -> token, three-phase loop invariants |  | OK |
 
 ### 17_memory_hierarchy
 

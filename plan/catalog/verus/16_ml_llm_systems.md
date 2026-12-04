@@ -2,7 +2,49 @@
 
 Catalog section for `verus/medium|hard/16_ml_llm_systems/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E126, E127, E128, M191. The learner solved M191 in 1 verifier run with no hints and took about 10-15 min. None of its checkpoints were tested, so they are measured only on the solution.)
+
+- **Model shape:** there is no state machine yet, and no channel, crash or leakage model. Every problem is single-threaded, every theorem is a safety or functional postcondition, and the GOAL says so in a `Model:` line, for example "one sequence's block table (one row of vLLM's block_tables), one thread". Later state-bearing problems (pool, block manager, scheduler) use an explicit `spec fn well_formed(&self)` in requires/ensures, never `#[verifier::type_invariant]`. Ownership is a `Ghost<Map<nat, …>>` or `Ghost<Set<nat>>`, sharing is a holder `Set` per block, and a target model is a `Ghost<spec_fn(Seq<u32>) -> u32>` (catalog Modeling rules).
+- **Frozen spec fns. Copy them verbatim, as private `spec fn` inside the user's BEGIN SPEC:**
+  - `spec fn blocks(len: int) -> int { (len + 15) / 16 }` (E126). It is shared by every KV and scheduler problem. Its exec form is `let q = len / 16; if len % 16 == 0 { q } else { q + 1 }`.
+  - `spec fn attends(q: int, k: int, w: int) -> bool { k <= q && q - k < w }` (E127). It is reused by the rolling cache. Its exec form is `k <= q && q - k < w`, with the guard on the left.
+  - `spec fn slot(table: Seq<u32>, bs: int, p: int) -> int { table[p / bs] * bs + p % bs }` (M191).
+  - The acceptance rule is E128's three ensures, `k <= draft.len()`, the agreeing-prefix forall, and `k == draft.len() || draft[k as int] != target[k as int]`. Speculative-decoding problems restate it in that form.
+- **Geometry:** use the literal B = 16 everywhere except M191, which takes a runtime `bs` with `1 <= bs <= 1024` and `num_blocks <= 65536`. An exec product is bounded by a literal (`0x400_0000` = 65536*1024). Physical block ids are `u32`, results are widened to `u64` and indices are cast with `as usize`.
+- **Layout:**
+  - Header line: `// ID | Title | time | constructs`. The time equals the catalog's Time column.
+  - Then the GOAL, which names the real system (vLLM, Mistral, Leviathan greedy case), then the standard GUIDE block.
+  - Imports go outside `verus!`: `use vstd::prelude::*;` plus one explicit line per lemma, e.g. `use vstd::arithmetic::div_mod::lemma_fundamental_div_mod;`.
+  - Put one `/* SKELETON · <fn>` directly above each item's `// BEGIN SPEC`. HINTS H1–H3 go after `} // verus!`, and H3 is a near-solution.
+  - Stubs: `0 // TODO`, `false // TODO`, or an empty body `{}` for a proof fn. Solutions carry one `// WHY:` comment per subtle line.
+  - Paths: easy problems go in `verus/easy/E1xx_slug/`, mediums and hards in `verus/medium|hard/16_ml_llm_systems/<ID>_slug/`. The ANNOTATION_EFFECTS link is `../../` from easy folders and `../../../` from medium folders.
+- **Cheatsheet order:** Assumed/New here, then a **Domain words** paragraph (KV cache, slot, block table, draft/target), then How to read, Reading the verifier output, one Part per fn, Traps, and `## Cheatsheet`.
+- **SKELETON phrasing:**
+  - Numbered steps, each ending with a right-aligned entry tag (`R1`, `R2, W1`).
+  - Then a `Checkpoints.` paragraph in the forms `Without step k: "<exact message>" on <code>` and `With <wrong form>: …`, adding the `✘ …` tree line where it helps.
+  - Strings used so far: "possible arithmetic underflow/overflow", "postcondition not satisfied", "precondition not satisfied", "requires not satisfied", "invariant not satisfied at end of loop body".
+- **Calibration:**
+  - M191's SKELETON plus the cheatsheet table was transcription: the learner took 1 run and called the W1/W2 examples "explicit enough to copy almost directly".
+  - In later mediums, give each assert's role, its entry and which facts go in its `requires`, and leave at least one formula (an invariant or the asserted inequality) for the learner to work out.
+  - The coordinator should confirm the checkpoints with `tools/guide_sync.py` and a problem.rs edit, because the learner did not test them.
+- **Guide placeholders:** never the exercise's nouns (block, table, slot, sequence, draft, target, token, logit).
+  - So far: `round8` on `u32` in groups of 8 (E126); cache-entry staleness `stale(now, t, ttl)` using `||` (E127); a stop token and vocab cap `cap` on one `&Vec<u32>` (E128, which drifts close to the domain, so avoid "token" from now on); a row-major `grid` with `h` rows and width `w` and cells `(r, c)` (M191).
+  - Pick new non-ML objects for later guides (shelves, seats, parking bays, timetables, inventories) and say in "Part W: … objects that are not the exercise's (…)" what stands in for what.
+- **Measured facts. Cite these, don't re-probe:**
+  - `/` and `%` by a literal give `x == k*(x/k) + x%k` automatically. By a variable `d` the verifier knows only `0 <= x % d < d` and `x / d <= x`, and the link needs `lemma_fundamental_div_mod(x, d)`, called once per number.
+  - `assert(F) by (nonlinear_arith) requires A;` sees only `A`: not the fn requires, earlier asserts or the branch condition. A branch-only fact such as `table[b1] != table[b2]` goes in `A`.
+  - Exec `u32` variables (`blk`, `off`) and Seq entries (`table[b1]`) may appear inside the `nonlinear_arith` `F`/`A` beside `int` terms, as opaque in-range numbers. The M191 learner wondered about this, so say it in every cheatsheet entry that uses `nonlinear_arith`.
+  - An exec product of two variables needs a nonlinear assert bounding it by a literal. A bound by another product leaves the overflow open. The chain `x*y + c < n*m <= LIT` works, and so does bounding `x*y + c` by `LIT` directly. Write "a chain ending in a literal" and give both forms: the M191 learner found "AND by a literal" ambiguous.
+  - `s.no_duplicates()` gives `s[i] != s[j]` with no call, but only once both indices are known to be in range. Prove the index bounds first.
+  - Every overflow goal on `usize` is checked at both 32 and 64 bits, and the tree shows two branches.
+  - A failed overflow check is assumed afterwards, so it hides later postcondition errors.
+  - `&&` and `||` guard their right side: the bounds test goes first. Loop isolation drops the fn requires even in the guard, so restate `draft.len() <= target.len()`.
+  - A negated guard gives `>=`; the invariant `k <= len` turns it into `==`.
+  - The widening alternative `((len as u128 + 15) / 16) as u64` also verifies.
+- **Fix to carry (coordinator):** the HOW TO USE blocks in E126–E128 and M191's guide.rs lack topic 15's line "To try a SKELETON checkpoint, edit problem.rs in place and restore it", because `tools/check-file` refuses scratch copies. Add it there and in every later guide of this topic.
+
 
 **Scope:** Verus 16 teaches verified pieces of an LLM serving and inference stack. Each piece is a small, single-threaded engine component. It covers KV-cache memory: slot addressing, the block pool, the rolling window cache, the block manager, fork with copy-on-write, and prefix caching. It also covers scheduling (token and block budgets, FCFS admission, recompute preemption), byte-level BPE tokenization, symmetric int8 quantization in fixed point, decoding (top-k, top-p, grammar-constrained steps, greedy speculative decoding), packed variable-length attention metadata, and mixture-of-experts routing. Boundaries: KV offload to CPU or over RDMA belongs to topic 18. GPU kernel index coverage, masked loads and accumulator overflow belong to topic 19. A generic FIFO ring buffer is H04, generic sorts are topic 03, and concurrency is topic 08, so this topic models the engine core as one thread.
 
