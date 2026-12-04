@@ -167,9 +167,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E094 | Heap root is the minimum | induction along the parent chain (recursive proof fn call on parent(i)), heap index function, decreases on an int index |  | - |
-| E095 | Allocate, write and read through a PPtr | vstd::simple_pptr::{PPtr, PointsTo}, PPtr::new returning (ptr, Tracked(perm)), p.borrow(Tracked(&perm)), p.write(Tracked(&mut perm), v), returning a Tracked value |  | - |
-| E096 | Add to a HashMap entry | std::collections::HashMap through its view m@ (Map<u64,u64>), get returning Option<&u64>, insert, dom().contains |  | - |
+| E094 | Heap root is the minimum | induction along the parent chain (recursive proof fn call on parent(i)), heap index function, decreases on an int index |  | OK |
+| E095 | Allocate, write and read through a PPtr | vstd::simple_pptr::{PPtr, PointsTo}, PPtr::new returning (ptr, Tracked(perm)), p.borrow(Tracked(&perm)), p.write(Tracked(&mut perm), v), returning a Tracked value |  | OK |
+| E096 | Add to a HashMap entry | std::collections::HashMap through its view m@ (Map<u64,u64>), get returning Option<&u64>, insert, dom().contains |  | OK |
 
 #### 07_ghost_and_tracked_resources
 
@@ -418,16 +418,16 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | M075 | Boxed linked list | enum with Box, recursive spec view, recursive exec fn with decreases self, unreached(), loop with a &List cursor + loop ensures + decreases cur.to_seq().len() |  | OK |
-| M076 | Increment every node in place | &mut recursion through Option<Box<_>> (match l { Some(node) => .. &mut node.next }), old/final on a &mut list, decreases on the old view length, pointwise index-shift reasoning |  | - |
-| M077 | In-order traversal of a BST is sorted | two views of one Box tree (Set and Seq), induction on a tree in a proof fn with decreases t, choose witnesses for Seq::contains, &mut Vec accumulator across recursive exec calls |  | - |
-| M078 | BST rotation preserves order | nested by-value destructuring of Box fields, ghost copies of moved subtrees, assert forall over Set membership to re-establish bst, Seq concat associativity with =~= |  | - |
-| M079 | Binary heap push by sift-up | to_multiset with group_to_multiset_ensures, a weakened loop invariant ('heap except at k' plus the grandparent bridge clause), loop + break with a loop ensures, swap helper with a multiset contract |  | - |
-| M080 | Walk an arena-index linked list | index-as-pointer linked structure in a Vec, Ghost<Seq<usize>> logical order, a ghost position counter in the loop invariant (cur == order[pos], or NIL when pos == \|order\|), decreases \|order\| - pos, why a pointer walk terminates |  | - |
-| M081 | Three-node PPtr list | PPtr::new for nodes that contain pointers, following Option<PPtr<Node>> links (unwrap, then match pptr() with the right perm), take/put through an &mut permission, free after take, `let tracked mut` for an owned tracked parameter |  | - |
-| M082 | PPtr stack with a tracked permission map | Tracked<Map<nat, PointsTo>> field, self.perms.borrow_mut().tracked_insert / tracked_remove, ghost field update in proof { self.ptrs@ = .. }, assert forall over a #[trigger] wf_node(i) helper, Seq::new view with =~= |  | - |
-| M083 | Histogram in a HashMap | std HashMap view as a loop invariant over a prefix (v@.subrange(0, i)), get-or-default + insert, recursive count spec on drop_last with =~= on subrange push, Seq::contains witness reasoning (choose) |  | - |
-| M084 | Separate-chaining hash table | nested Vec<Vec<_>> with IndexMut (self.buckets[b].push(e), self.buckets[b].set(i, e)), home-bucket invariant used to conclude global absence from one bucket's scan, exists over two indices with triggers, frame reasoning for untouched buckets |  | - |
-| M085 | Open-addressing lookup with linear probing | wrap-around index computation (h + d) % cap with an overflow bound, invariant 'no earlier probe holds k', choose of a witness slot and its probe distance, contradiction by case split dk < d / dk > d, exists postcondition with a witness assert |  | - |
+| M076 | Increment every node in place | &mut recursion through Option<Box<_>> (match l { Some(node) => .. &mut node.next }), old/final on a &mut list, decreases on the old view length, pointwise index-shift reasoning |  | OK |
+| M077 | In-order traversal of a BST is sorted | two views of one Box tree (Set and Seq), induction on a tree in a proof fn with decreases t, choose witnesses for Seq::contains, &mut Vec accumulator across recursive exec calls |  | OK |
+| M078 | BST rotation preserves order | nested by-value destructuring of Box fields, ghost copies of moved subtrees, assert forall over Set membership to re-establish bst, Seq concat associativity with =~= |  | OK |
+| M079 | Binary heap push by sift-up | to_multiset with group_to_multiset_ensures, a weakened loop invariant ('heap except at k' plus the grandparent bridge clause), loop + break with a loop ensures, swap helper with a multiset contract |  | OK |
+| M080 | Walk an arena-index linked list | index-as-pointer linked structure in a Vec, Ghost<Seq<usize>> logical order, a ghost position counter in the loop invariant (cur == order[pos], or NIL when pos == \|order\|), decreases \|order\| - pos, why a pointer walk terminates |  | OK |
+| M081 | Three-node PPtr list | PPtr::new for nodes that contain pointers, following Option<PPtr<Node>> links (unwrap, then match pptr() with the right perm), take/put through an &mut permission, free after take, `let tracked mut` for an owned tracked parameter |  | OK |
+| M082 | PPtr stack with a tracked permission map | Tracked<Map<nat, PointsTo>> field, self.perms.borrow_mut().tracked_insert / tracked_remove, ghost field update in proof { self.ptrs@ = .. }, assert forall over a #[trigger] wf_node(i) helper, Seq::new view with =~= |  | OK |
+| M083 | Histogram in a HashMap | std HashMap view as a loop invariant over a prefix (v@.subrange(0, i)), get-or-default + insert, recursive count spec on drop_last with =~= on subrange push, Seq::contains witness reasoning (choose) |  | OK |
+| M084 | Separate-chaining hash table | nested Vec<Vec<_>> with IndexMut (self.buckets[b].push(e), self.buckets[b].set(i, e)), home-bucket invariant used to conclude global absence from one bucket's scan, exists over two indices with triggers, frame reasoning for untouched buckets |  | OK |
+| M085 | Open-addressing lookup with linear probing | wrap-around index computation (h + d) % cap with an overflow bound, invariant 'no earlier probe holds k', choose of a witness slot and its probe distance, contradiction by case split dk < d / dk > d, exists postcondition with a witness assert |  | OK |
 
 ### 07_ghost_and_tracked_resources
 
@@ -780,11 +780,11 @@ BUILD_SPEC §12 passes.
 |---|---|---|---|---|
 | H035 | Linked stack | Option<Box<Node>>, take(), moving out of a Box (*node), recursive view, recursive exec push_all with decreases, while loop with a two-list reversal invariant, Seq::reverse lemmas, cached-length invariant |  | OK |
 | H036 | BST map | Box tree consumed and rebuilt by value, Map view with union_prefer_right, =~= map extensionality, quantifier triggers on dom().contains, unreached(), decreases self, remove_min helper |  | OK |
-| H037 | Order-statistic tree: select and rank | augmented Box tree (a cached subtree size kept by the invariant), index arithmetic across left ++ [key] ++ right, turning inorder positions into key comparisons via a contains/keys lemma, rebuilding nodes while maintaining an augmented field, u64 bounds on sizes |  | - |
-| H038 | Binary heap: pop-min and heapify | sift-down with two children and the smaller-child choice, an invariant parameterised by a lower bound lo (down_from(s, lo, k)), outer heapify loop invariant heap_from(v@, i), multiset accounting for swap + pop, overflow-safe child indices 2k+1/2k+2, reuse of lemma_root_min in an assert forall |  | - |
-| H039 | Arena doubly linked list with O(1) unlink | index-linked doubly linked structure with a ghost order Seq, field updates through Vec IndexMut (self.nodes[x].next = y), Seq::remove position reasoning, distinctness to rule out aliasing between the prev and next updates, ghost position argument, frame reasoning for untouched arena slots |  | - |
-| H040 | Linked queue with head and tail PPtrs | two pointers into one chain (why Box cannot do this), mutating the old tail node through its permission (tracked_remove, take/put, re-insert), moving a tracked map out of a Tracked field (vstd::modes::tracked_swap), reindexing it after removing index 0 (Map::tracked_map_keys with Map::new(Set::range(0, n - 1), \|i\| i + 1)), ghost Seq update |  | - |
-| H041 | Open-addressing hash map insert | ghost Map field as the abstraction, invariant preservation when a None slot becomes Some (other keys' probe chains only gain occupancy), coverage of all slots by d -> (h + d) % cap for d < cap (vstd div_mod lemmas), uniqueness preservation, overwrite vs fresh-insert case split |  | - |
+| H037 | Order-statistic tree: select and rank | augmented Box tree (a cached subtree size kept by the invariant), index arithmetic across left ++ [key] ++ right, turning inorder positions into key comparisons via a contains/keys lemma, rebuilding nodes while maintaining an augmented field, u64 bounds on sizes |  | OK |
+| H038 | Binary heap: pop-min and heapify | sift-down with two children and the smaller-child choice, an invariant parameterised by a lower bound lo (down_from(s, lo, k)), outer heapify loop invariant heap_from(v@, i), multiset accounting for swap + pop, overflow-safe child indices 2k+1/2k+2, reuse of lemma_root_min in an assert forall |  | OK |
+| H039 | Arena doubly linked list with O(1) unlink | index-linked doubly linked structure with a ghost order Seq, field updates through Vec IndexMut (self.nodes[x].next = y), Seq::remove position reasoning, distinctness to rule out aliasing between the prev and next updates, ghost position argument, frame reasoning for untouched arena slots |  | OK |
+| H040 | Linked queue with head and tail PPtrs | two pointers into one chain (why Box cannot do this), mutating the old tail node through its permission (tracked_remove, take/put, re-insert), moving a tracked map out of a Tracked field (vstd::modes::tracked_swap), reindexing it after removing index 0 (Map::tracked_map_keys with Map::new(Set::range(0, n - 1), \|i\| i + 1)), ghost Seq update |  | OK |
+| H041 | Open-addressing hash map insert | ghost Map field as the abstraction, invariant preservation when a None slot becomes Some (other keys' probe chains only gain occupancy), coverage of all slots by d -> (h + d) % cap for d < cap (vstd div_mod lemmas), uniqueness preservation, overwrite vs fresh-insert case split |  | OK |
 
 ### 07_ghost_and_tracked_resources
 

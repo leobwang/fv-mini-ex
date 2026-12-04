@@ -2,7 +2,54 @@
 
 Catalog section for `verus/medium|hard/06_heap_data_structures/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E094, E095, E096, M076. Learner on M076: solved on verifier run 1 of 10 (runs 2-9 tested checkpoints, run 10 a final pass), no hints, about 10-15 min. Both checkpoints it tested matched.)
+
+- **No channel, crash or leakage model.** Everything is sequential and safety-only (Modeling rules). Each "state" is a frozen data type plus a frozen view. Ensures name `&mut` states `old(x)` / `final(x)`, never a bare `x`. Repeat these frozen shapes verbatim:
+  - Heap: `spec fn parent(i: int) -> int { (i - 1) / 2 }`, and `spec fn is_heap(s: Seq<u64>) -> bool { forall|i: int| 0 < i < s.len() ==> #[trigger] s[parent(i)] <= #[trigger] s[i] }`. Heap problems call E094's `lemma_root_min(s, i)` (`decreases i`) rather than reproving it.
+  - Box list (new problems): `struct Node { val: u64, next: Option<Box<Node>> }` and `spec fn lv(l: Option<Box<Node>>) -> Seq<u64>` with `decreases l` (None => `seq![]`, Some(n) => `seq![n.val] + lv(n.next)`). M075 keeps its migrated `enum List`/`to_seq` unchanged. Do not mix the two names.
+  - PPtr: `PPtr<u64>` with `PointsTo<u64>`. Parameters are `Tracked(perm): Tracked<&PointsTo<_>>` or `Tracked<&mut PointsTo<_>>`. A returned cell is `(PPtr<_>, Tracked<PointsTo<_>>)`, read in ensures as `r.0`, `r.1@`. A `&mut` permission's ensures restate `final(perm).pptr() == p` and `final(perm).is_init()`, because callers learn only what the ensures say.
+  - HashMap: `m: &mut HashMap<u64, u64>`, specified only through `m@` using `m@.dom().contains(k)` and `m@[k]`. A value computed in int is cast back with `as u64`, and the requires makes that cast exact.
+- **Files.** Header `// ID | Title | time | tags`, then GOAL, an optional `// BANNED: a, b`, GUIDE, one `/* SKELETON · fn */` per learner item, frozen items in `// BEGIN SPEC`/`// END SPEC`, then `} // verus!`, then HINTS H1–H3.
+  - Imports are named, never globs: `use vstd::prelude::*;`, `use vstd::simple_pptr::{PPtr, PointsTo};`, `use std::collections::HashMap;`.
+  - Easy problems go in flat `verus/easy/`. Mediums and hards go in `verus/{medium,hard}/06_heap_data_structures/<ID>_<slug>/`. The ANNOTATION_EFFECTS link is `../../` from an easy folder and `../../../` from deeper ones.
+  - Stubs: `0 // TODO`, a valid placeholder such as `PPtr::new(0) // TODO`, `{}` for unit fns.
+  - The solution carries `// WHY:` comments on the subtle asserts.
+- **BANNED.** A banned word also bans the spec method of the same name: banning `get` rules out `Map::get`, so specs write `m@[k]`. M076 bans `take, replace, swap, new` to force in-place mutation. A PPtr problem must never ban `new`, since that blocks `PPtr::new`. When the spec cannot force the intended construct, ban the alternatives and say why in the GOAL.
+- **SKELETON.** Numbered steps, each ending with its entry tag (`R2`, `R1, R2`). Close with `Checkpoints (measured on the solution).` followed by: the deletion, the quoted Verus message, and the clause it points at. Use that heading text exactly; E095 wrote "Checkpoint", so standardize on the plural. Say which facts arrive "by itself" (M076: the connection from `*final(l)` to `*final(node.next)`).
+- **Calibration (learner finding).** M076 was "W1 plus the R3 assert": its SKELETON and H3 gave both asserts verbatim, so the exercise taught little.
+  - In later mediums, a W entry must not be the exercise with one operator swapped.
+  - The SKELETON gives each assert's role and entry, and leaves at least one formula (an index-shift/`drop_first` assert, a loop invariant) for the learner to derive.
+- **Guide placeholders** (never the problem's nouns or names; guides use `u32` where problems use `u64`):
+  - E094: `back2(i) = i - 2`, `rises_by_twos(s)`.
+  - E095: `q`/`pq`, with `r1_is_zero`, `r2_reset`, `r3_clear_odd`, `r4_new` (7), `r5_set_one`/`r5_use`, `w1_fresh_even`.
+  - E096: a points table `HashMap<u64, u32>` (player to points), joining with 100, capped at 1000.
+  - M076: `struct Cell { n: u32, rest: Option<Box<Cell>> }` with `nums(c)`.
+  - Later Box-list guides may reuse Cell/nums. Heap, PPtr-list and hash-table guides pick new everyday objects. Layout is the same as topics 04 and 05: Part R `rk_…` with `// ◀ Rk`, probes `// ? `, Part W `wk_…`.
+- **Output length (learner friction).** Plain `./check verus ID` prints only the last 25 lines. Auto-trigger "low confidence" notes fill that tail and cut off the `error:` kind.
+  - Every cheatsheet's "Reading the verifier output" keeps M076's two rows: rerun with `./check -v verus ID`, and "trigger notes are not errors".
+  - The guide's HOW TO USE block should also mention `./check -v verus ID` for trying problem.rs checkpoints, together with topic 04's "edit problem.rs in place, save, undo" line.
+  - Prefer explicit `#[trigger]` in frozen foralls (as E094 does) to suppress the notes. If you add one, re-measure the checkpoints.
+- **Measured facts (cite these, don't re-probe):**
+  - Spec `/` floors: `parent(0) == -1`. On an int measure, a call missing its `if i > 0` guard gives "could not prove termination" and "precondition not satisfied". Passing `(i - 1) / 2` instead of `parent(i)` never fires `is_heap`: "postcondition not satisfied". E094's empty body gives "postcondition not satisfied", not rlimit.
+  - `borrow` needs `pptr() == p` and `is_init()`. `write` needs only `pptr() == p`. `free` needs an empty cell (tree: `mem_contents() is Uninit`), so call `take` first, or use `into_inner`. `PointsTo` comes only from `PPtr::new`/`PPtr::empty()`. Trees print `perm.addr() == p.0`, `mem_contents() is Init`, `mem_contents().0`, `mut_ref_current`/`mut_ref_future`.
+  - `m.entry(k).or_insert(v0)` returns `&mut V`. `*r = e` gives `m@ == old(m)@.insert(k, e)` once `r` is dead (prophecy). Any spec mention of `m` while `r` is live is E0502. Writing to a copy leaves the map unchanged. With `u64` keys no `broadcast use` is needed; adding it fails the necessity check. A failed whole-Map postcondition shows no ✘ tree ("datatype is opaque here").
+  - `&mut` list recursion:
+    - `decreases *l` (`decreases l` is an internal error). Without it: "recursive function must have a decreases clause" before verification.
+    - Inside the `Some(node)` arm write `*old(l)`, not `*l` (borrow error).
+    - The head bound needs `assert(lv(*old(l))[0] == node.val)`; without it, overflow on `node.val + 1`.
+    - The tail bound needs `assert(lv(node.next) =~= lv(*old(l)).drop_first())`; without it, "precondition not satisfied" at the call.
+    - Nothing is needed after the call.
+    - In spec code, Box is transparent and `old(l)->0.rest` parses.
+- **Catalog drift (coordinator).**
+  - E094 note: the empty body gives "postcondition not satisfied", not rlimit.
+  - E095 as built has three fns, `read`, `incr` and `alloc_inc` (R1–R5, W1), with a named import, not `use vstd::simple_pptr::*`.
+  - E096 as built uses `entry().or_insert()` with `BANNED: get, remove`, not get + insert.
+  - M076 as built uses `decreases *l` (not the old view length) and `BANNED: take, replace, swap, new`.
+
+Source files: /home/leobwang/code/learn/fv-mini-ex/verus/easy/E094_heap_root_is_min/, /home/leobwang/code/learn/fv-mini-ex/verus/easy/E095_pptr_alloc_and_read/, /home/leobwang/code/learn/fv-mini-ex/verus/easy/E096_hashmap_add_to_entry/, /home/leobwang/code/learn/fv-mini-ex/verus/medium/06_heap_data_structures/M076_increment_list_in_place/, /home/leobwang/code/learn/fv-mini-ex/plan/catalog/verus/06_heap_data_structures.md
+
 
 **Scope:** Verified heap-allocated and pointer-linked data structures in Verus: Box-owned lists and trees with recursive views, a binary heap on Vec, index-linked arena lists, lists linked with vstd::simple_pptr pointers whose permissions sit in a tracked map, and hash tables (std HashMap through its Map view, separate chaining, open addressing). Every structure is specified against an abstract Seq/Set/Map/Multiset view. Boundaries: topic 04 owns View/type_invariant/well_formed as language features on flat structs (M16, M30, H04 ring buffer). Topic 07 owns tokens, PCell and ghost resources that are not data structures. Topic 13 owns on-disk storage structures (B+-tree, LSM, slotted pages).
 
