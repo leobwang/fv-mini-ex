@@ -2,7 +2,52 @@
 
 Catalog section for `dafny/medium|hard/11_distributed_protocols/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E108, E109, E110, M127; the learner solved M127 in 4 runs with no hints)
+
+- **Precedence:** BUILD_SPEC §3.7 overrides this file's Modeling rules wherever the two differ. **Medium:** `Inv` is a frozen spec predicate, with a comment on each conjunct. The learner proves `InitInv` and `InvStep`, and also `InvSafe` unless it is given. Ignore the catalog's "learner writes Inv's body / conjuncts in words in the SKELETON / formula in H3" for mediums. **Hard:** `Inv` sits outside the spec as `true // TODO` (§3.7, not `false`). Its milestones are the three obligations.
+- **Layout:** each problem has four files in `dafny/easy/E1xx_<slug>/` or `dafny/medium|hard/11_distributed_protocols/<ID>_<slug>/`: `problem.dfy`, `solution.dfy`, `guide.dfy`, `cheatsheet.md`.
+  - No module and no imports in problem/solution. The guide is `module <ID>Guide { … }`.
+  - Header line: `// ID | Title | time | tags`, then GOAL, then GUIDE (entries list), then `// BEGIN SPEC … // END SPEC` around each frozen region.
+  - `/* SKELETON · Lemma */` goes before each lemma with a hole. HINTS H1–H3 go after the spoiler rule. The solution carries `// WHY:` comments.
+  - The cheatsheet links `ANNOTATION_EFFECTS.md` at `../../` (easy) or `../../../` (medium/hard).
+- **Shared names, repeated verbatim:**
+  - `const N := 3`, `type Node = i: int | 0 <= i < N`, `ghost predicate WF(s)` (every per-node seq has length N).
+  - Epoch lock (E109, M127; reuse in M128/M129): `datatype Msg = Grant(dst: Node, epoch: nat)`, `datatype State = State(held: seq<bool>, epoch: seq<nat>, net: set<Msg>)`, `Init` (`[true, false, false]`, `[1, 0, 0]`, `{}`), `Release(s, s', i, j)`, `Accept(s, s', m)`, `Safety`, `datatype Loc = HeldBy(node: Node) | InFlight(grant: Msg)`, `LockAt(s, e, loc)`, `Inv(s) = exists e: nat, loc: Loc :: LockAt(s, e, loc)`.
+  - Quorums: `IsMajority(q) = 2 * |q| > N` and `lemma SubsetCard<T>(a, b) requires a <= b ensures |a| <= |b|` (M135 reuses both). `QuorumsIntersect(q1, q2) returns (n: Node)`.
+  - Obligations: `InitInv`, `InvStep`, `InvSafe`. Behaviors: `IsBehavior(b)`, `BehaviorSafe` (E108 only).
+- **Step shape:** `ghost predicate Step(s: State, s': State, params…) { && WF(s) && guard && s' == s.(f := …) }`. Next is `|| (exists i: Node, j: Node :: StepA(s, s', i, j)) || (exists m: Msg :: StepB(s, s', m))`, with every bound variable typed. Safety includes `WF(s)`.
+- **Channel model:** say it in the GOAL in words: "net is the set of every message ever sent: a send adds to it and a receive never removes, so messages may be lost (never received), duplicated (received again) or reordered." Write sends as `net + {Msg(...)}` and receives as `m in s.net`.
+  - No crash step: crash-stop means a node stops stepping.
+  - No leakage model in this topic.
+- **Frozen medium Inv shape:** a plain conjunction makes every lemma verify with an empty body (probe p01), which leaves no work. So freeze `Inv` as an `exists` over a named per-witness predicate (like `LockAt`), one conjunct per line, each with a `//` comment naming its role. A wrong witness then reports "assertion might not hold" once per failing conjunct, with that conjunct as the related location.
+  - Measured on M127: `InvSafe` verifies with an empty body. Once `assert LockAt(s', e', loc')` is in the proof, every conjunct closes with no further help.
+- **InvStep proof pattern (M127, W1):**
+  - `var e: nat, loc: Loc :| LockAt(s, e, loc);`
+  - then `if exists i: Node, j: Node :: Release(s, s', i, j) { var i: Node, j: Node :| …; assert LockAt(s', …); } else { var m: Msg :| Accept(s, s', m); assert LockAt(s', …); }`
+  - A missing witness is reported at the `if` line or the `} else {` line, with the related location `Inv`'s exists line.
+- **Measured traps:**
+  - An untyped `var e, loc :|` makes `e` an int (3 "subset constraints of 'nat'" errors plus 2 assertion errors in M127).
+  - One combined `:|` over `Release(..) || Accept(..)` fails the Accept branch with 3 assertion errors.
+  - `:|` before the split: "cannot establish the existence of LHS values".
+  - A `forall` statement without `ensures`: two warnings, and warnings fail the check.
+  - Set sizes: `|a + b| + |a * b| == |a| + |b|` is automatic. Subset to cardinality is not (call `SubsetCard` on the union, not on each quorum). A literal's size (`|{0, 1, 2}| == 3`) is known.
+  - CTI (E109): assert the step at concrete params, the breaking entries, and the whole `ensures` body. Datatype literals equal `s.(f := v)` updates with no step.
+  - Opaque `Inv` (E108): only the given lemmas give facts.
+- **SKELETON style:**
+  - Numbered steps, each ending with right-aligned entry refs (`R1, W1`). Sub-cases go on indented lines.
+  - Medium steps may ask one open question ("where is the lock now, at which epoch?"). The learner found that fair.
+  - A `Checkpoints.` paragraph quotes Dafny's exact message, where it is reported, the related location, and the error count. Each was re-measured and matched exactly. Measure against the solution, never against the stub.
+- **Guide placeholders: never nodes, locks, epochs, networks or quorums.**
+  - E108: counter run `seq<int>`, `Up2`, opaque `Even` with `EvenZero`/`EvenPlus2`/`EvenNotOne`.
+  - E109: id allocator `Pool(next, used)`, `Grab`, `Step`, `Distinct`.
+  - E110: `Seat` 0..4, `CardMono`.
+  - M127: `Pair(x, y)`, `Half(p, k)`, `EvenInv`, `Add(p, p', d)`, `Reset`, `Step`.
+  - Later guides pick new toy machines of the same size: a two-step machine with one parameterised step, and an `exists`-invariant.
+- **Learner confusion to avoid:** `tools/check-file` refuses any file other than `problem.dfy`/`guide.dfy` ("not a problem file"). Do not tell learners to check scratch copies with it. Phrase checkpoints as "edit problem.dfy temporarily, run `./check dafny <ID>`, revert", or say how to call the pinned dafny binary under `.toolchain/dafny`.
+- **Timing:** the medium's time of 8–12 min held (the learner estimated 10–15). Keep each medium to about two new witness or step ideas.
+
 
 **Scope:** Dafny 11 teaches IronFleet-style safety proofs of message-passing protocols. A protocol is a ghost state machine (Init, named steps, Next) over an explicit, frozen channel model. The learner writes inductive invariants, finds counterexamples to induction, does quorum and cardinality reasoning, uses ghost history (event logs, op sets, recorded quorums, real-time floors), and refines protocols to frozen spec state machines through an abstraction function with stuttering. Boundaries: link-layer and transport protocols (alternating bit, Go-Back-N, TCP, routing) belong to 12_network_protocols, cache coherence to 10_computer_architecture, locking/MVCC/WAL to 14_transactions, Dafny `refines`/abstract modules to 09_refinement, and liveness and temporal logic to Lean only.
 

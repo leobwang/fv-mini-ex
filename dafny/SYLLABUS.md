@@ -175,9 +175,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E108 | Safe on every behavior | behaviors as seq<State>, induction on the prefix b[..\|b\|-1], forall statement calling a lemma |  | - |
-| E109 | Safety is not inductive | existential witness with datatype literals (a counterexample to induction, CTI) |  | - |
-| E110 | Two majorities of three meet | set cardinality (\|a + b\| + \|a * b\| == \|a\| + \|b\| is automatic), calling a given lemma, :\| to produce the witness |  | - |
+| E108 | Safe on every behavior | behaviors as seq<State>, induction on the prefix b[..\|b\|-1], forall statement calling a lemma |  | OK |
+| E109 | Safety is not inductive | existential witness with datatype literals (a counterexample to induction, CTI) |  | OK |
+| E110 | Two majorities of three meet | set cardinality (\|a + b\| + \|a * b\| == \|a\| + \|b\| is automatic), calling a given lemma, :\| to produce the witness |  | OK |
 
 #### 12_network_protocols
 
@@ -456,17 +456,17 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M127 | Epoch lock server | inductive invariant over a message set, ghost helper function (max epoch), quantifiers over messages and nodes |  | - |
-| M128 | The channel model decides safety | multiset channel, counting function + point-update lemma by induction, behavior witness |  | - |
-| M129 | Lock server refines one lock | abstraction function with let-such-that :\|, stuttering refinement, existential spec-step witness |  | - |
-| M130 | Two-phase commit | invariant over map + set network, per-step lemmas, Option<Decision> case analysis |  | - |
-| M131 | Chang-Roberts on a 3-ring | invariant with a ring 'between' relation, per-step lemmas, witness via :\| (the message's owner), distinctness of ids |  | - |
-| M132 | Lamport clocks respect happens-before | ghost history variable (event log), least predicate + least lemma, max update |  | - |
-| M133 | G-counter replicas never overcount | CRDT state machine with a snapshot network, pointwise order invariant, Sum monotonicity by induction |  | - |
-| M134 | OR-set: unique tags and add-wins | ghost op history, abstraction state == Eval(ops) over set comprehensions, freshness invariant for tags, set-comprehension membership witness |  | - |
-| M135 | Quorums intersect for any n | induction over sets with :\| element removal, set extensionality (Range(n) == Range(n-1) + {n-1}), union/intersection cardinality |  | - |
-| M136 | Raft-lite election safety | invariant with an existential quorum witness, named predicate Elected(s, q, c, t), quorum intersection, carrying a witness across a step |  | - |
-| M137 | Quorum reads see completed writes | ghost real-time snapshot (read floor), recorded quorum in a ghost map, quorum intersection with a max over replies, named quorum predicates |  | - |
+| M127 | Epoch lock server | inductive invariant over a message set, ghost helper function (max epoch), quantifiers over messages and nodes |  | OK |
+| M128 | The channel model decides safety | multiset channel, counting function + point-update lemma by induction, behavior witness |  | OK |
+| M129 | Lock server refines one lock | abstraction function with let-such-that :\|, stuttering refinement, existential spec-step witness |  | OK |
+| M130 | Two-phase commit | invariant over map + set network, per-step lemmas, Option<Decision> case analysis |  | OK |
+| M131 | Chang-Roberts on a 3-ring | invariant with a ring 'between' relation, per-step lemmas, witness via :\| (the message's owner), distinctness of ids |  | OK |
+| M132 | Lamport clocks respect happens-before | ghost history variable (event log), least predicate + least lemma, max update |  | OK |
+| M133 | G-counter replicas never overcount | CRDT state machine with a snapshot network, pointwise order invariant, Sum monotonicity by induction |  | OK |
+| M134 | OR-set: unique tags and add-wins | ghost op history, abstraction state == Eval(ops) over set comprehensions, freshness invariant for tags, set-comprehension membership witness |  | OK |
+| M135 | Quorums intersect for any n | induction over sets with :\| element removal, set extensionality (Range(n) == Range(n-1) + {n-1}), union/intersection cardinality |  | OK |
+| M136 | Raft-lite election safety | invariant with an existential quorum witness, named predicate Elected(s, q, c, t), quorum intersection, carrying a witness across a step |  | OK |
+| M137 | Quorum reads see completed writes | ghost real-time snapshot (read floor), recorded quorum in a ghost map, quorum intersection with a max over replies, named quorum predicates |  | OK |
 
 ### 12_network_protocols
 
@@ -805,15 +805,15 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H073 | Paxos picks a safe value | nested quantifiers with witnesses, case split on the highest reported ballot, quorum intersection, instantiating a hypothesis about an earlier vote |  | - |
-| H074 | Chang-Roberts for any ring size | quantified ring invariant over general n, linear ring distance, per-step lemmas, Constants/WF pattern |  | - |
-| H075 | 2PC with timeouts, any n | invariant quantified over 0 <= i < c.n, map domains for recorded votes, timeout steps, Option case splits |  | - |
-| H076 | No false termination detection | counting channel, deficit accounting invariant (sum of explicit terms), acyclicity via ghost ranks, minimal-element argument in a case analysis |  | - |
-| H077 | Chain replication refines a register | labelled refinement with stuttering, seq prefix invariant (<=), message invariant, seq slicing lemmas |  | - |
-| H078 | Raft-lite log matching | invariant over node logs and ghost message snapshots, seq prefix/slice reasoning, history variable leaderLog, consistency-check lemma |  | - |
-| H079 | Sharded KV store refines a map | map union and key removal, ownership-uniqueness invariant, sequence-number dedup invariant, abstraction via :\| |  | - |
-| H080 | Chandy-Lamport snapshot conserves money | FIFO channel model (seq, head receive), ghost message tags, sums over seq with update/append lemmas, ordering invariant inside a channel |  | - |
-| H081 | Single-decree Paxos agreement | multi-message inductive invariant, SafeAt/Blocks definitions over the protocol state, quorum intersection, reuse of the value-selection lemma |  | - |
+| H073 | Paxos picks a safe value | nested quantifiers with witnesses, case split on the highest reported ballot, quorum intersection, instantiating a hypothesis about an earlier vote |  | OK |
+| H074 | Chang-Roberts for any ring size | quantified ring invariant over general n, linear ring distance, per-step lemmas, Constants/WF pattern |  | OK |
+| H075 | 2PC with timeouts, any n | invariant quantified over 0 <= i < c.n, map domains for recorded votes, timeout steps, Option case splits |  | OK |
+| H076 | No false termination detection | counting channel, deficit accounting invariant (sum of explicit terms), acyclicity via ghost ranks, minimal-element argument in a case analysis |  | OK |
+| H077 | Chain replication refines a register | labelled refinement with stuttering, seq prefix invariant (<=), message invariant, seq slicing lemmas |  | OK |
+| H078 | Raft-lite log matching | invariant over node logs and ghost message snapshots, seq prefix/slice reasoning, history variable leaderLog, consistency-check lemma |  | OK |
+| H079 | Sharded KV store refines a map | map union and key removal, ownership-uniqueness invariant, sequence-number dedup invariant, abstraction via :\| |  | OK |
+| H080 | Chandy-Lamport snapshot conserves money | FIFO channel model (seq, head receive), ghost message tags, sums over seq with update/append lemmas, ordering invariant inside a channel |  | OK |
+| H081 | Single-decree Paxos agreement | multi-message inductive invariant, SafeAt/Blocks definitions over the protocol state, quorum intersection, reuse of the value-selection lemma |  | OK |
 
 ### 12_network_protocols
 
