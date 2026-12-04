@@ -2,7 +2,73 @@
 
 Catalog section for `dafny/medium|hard/09_refinement_modules_coinduction/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E102, E103, E104 and M105; learner on M105: solved on the first `./check` run, 0 hints, about 10-15 min, every checkpoint reproduced exactly)
+
+- **Model.** No channel, crash or leakage model: no messages, no crashes, safety only (catalog Modeling rules). Concurrency appears only as an instance of a generic module, written `exists i: nat :: Step(s, s', i)`. Time is a cycle index, and a stream's index n is cycle n.
+- **Interface/refinement shape (E102). Copy the names verbatim.**
+  - The interface is `abstract module <Thing>Spec { type C … }`. It has an abstraction function to a math value, bodiless functions with `ensures`, and lemmas proved `{}` from the contracts alone.
+  - The implementation is `module <Impl> refines <Thing>Spec { type C = …`, and `// END SPEC` comes right after the concrete type line. The stub redeclares each function with the parent's exact signature and a `0 // TODO`-style body.
+  - State-machine problems use `Init(s)`, `Next(s, s')`, `ghost predicate Inv`, `ghost function Abs`, and `HNext(Abs(s), Abs(s')) || Abs(s') == Abs(s)` (catalog).
+- **Export-set shape (M105).**
+  - One library module has two named sets. `Public` provides everything, the `<Op>Spec` lemmas included, so the type is opaque. `Debug` reveals the datatype and the bodies, and exports no lemmas.
+  - The client `Shell` does `import F = Lib`Public` and proves a run by lemma calls. The checker `Fsck` does `import D = Lib`Debug`. Its frozen `{}` lemmas read the fields and pin the representation, which is what makes the spec sound (it rules out degenerate or POSIX-reuse bodies).
+  - Per-op lemmas are named `InitSpec`, `OpenSpec(t)` and so on. A function that returns a pair has type `(T, nat)`, and the run names its results with `requires (t1, a) == F.Open(F.Init())`.
+- **Streams (E104). Copy verbatim:** `codatatype Stream<T> = Cons(head: T, tail: Stream<T>)`, `function Nth<T>(s: Stream<T>, n: nat): T` (head at 0), and `function Map<T, U>(f: T -> U, s: Stream<T>): Stream<U>`. A stream driven by state is written `F(state) = Cons(out, F(next state))`. Every spec `greatest lemma` is written `{:induction false}` and has a frozen header. The proof is a plain recursive call at the arguments the two tails start at. Colist text is fixed by the first problem that uses it (M114), and later problems copy it.
+- **iset/imap (E103).** These are `ghost function X(): iset<int>` (the catalog's `ghost const` was replaced). The lemmas are frozen with `{}` and named for what they check (`EvensMembers`, `SquareTotal`, …). State totality as `forall x :: x in m`.
+- **The pilot files win over the catalog text.** E103's lemma names and E104's `Map`/`MapAlternate` replace the catalog drafts.
+- **Layout.**
+  - Order: the header `// ID | Title | time | tags`, then GOAL, then GUIDE ("Entries R1–Rk …").
+  - Each hole gets a `/* SKELETON · Name */` right before its `// BEGIN SPEC`, even inside a module: M105 interleaves SKELETONs between FdTable's declarations, and each `// END SPEC` sits after a signature.
+  - The frozen test lemmas and client modules form their own `BEGIN/END SPEC` region.
+  - Stubs: functions return a placeholder marked `// TODO`, and lemmas have `{ }`. A corecursive stub must be productive but wrong (`Cons(a, Alternate(a, b))`).
+  - `/* HINTS */` H1–H3 comes last, and H3 is nearly the solution.
+  - E103 and E104 are top-level with no module. Module problems put everything in spec modules.
+- **SKELETON phrasing.**
+  - Numbered steps with the entry tags in the right margin.
+  - Then "Checkpoint(s)." For each one: the measured error count, the message verbatim, the lemma, and the clause (`at !IsOpen(t, Open(t).1)`), plus the related location when it points into a body.
+  - Say when one `&&` gives separate errors per side (M105 Open stub: four errors).
+  - Measure every count. The learner checked them all against the verifier.
+- **Guide.**
+  - `module <ID>Guide`, with nested modules inside it. Abstract modules and export sets work there.
+  - Placeholders, use these from now on:
+    - interface/refinement: `SwitchSpec`/`BoolSwitch` (`On`, `Off`, `Flip`) and `ParitySpec`/`NatParity` (`Even`, `Start`, `Tick`)
+    - streams: `codatatype IStream<T> = SCons(hd, tl)` with `Up`, `Shift`, `Rot`
+    - export sets: `Gauge` with sets `Api`/`Inspect`, clients `ApiClient`/`InspectClient`, `G(val, cap)`, `Ok`, `Zero`, `Tick`, `Val`, `ZeroOk`, `TickOk`
+    - iset/imap: multiples of 3
+  - The guide never uses Stream/Cons/Nth/Map, a `*Spec` name of the exercise, Table/FdTable or Public/Debug.
+  - Add the scratch-copy line `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>` to the guide header. The pilot guides lack it, and the learner worked on scratch copies.
+- **Cheatsheet sections, in order (M105):** Assumed / New here, How to read an entry, Reading the verifier output, then Parts in hole order (a part with no new construct says "Nothing new to learn here"), Worked combination(s), Traps, Cheatsheet table.
+- **Measured: refinement.**
+  - A wrong body is reported at the body in the refining module, with the related location at the abstract `ensures`. A bad abstraction function with no `ensures` of its own shows up at Zero/Inc, not at Val.
+  - Renaming a parameter gives "there is a difference in name of parameter 0 …" plus "unresolved identifier".
+  - An added `requires` gives "a refining function is not allowed to add preconditions".
+  - `ghost function` for a compiled one gives "a compiled function cannot be changed into a ghost function".
+  - Leaving a function out gives the warning "part of a bodyless function", which fails the check.
+- **Measured: export sets.**
+  - Inside the module every body is visible, so the frozen `{}` lemmas verify.
+  - Through a provides-only set only function congruence is known (`A.Zero(cap) == A.Zero(cap + 0)` ✓, `A.Zero(3) != A.Zero(4)` ✗).
+  - A pair equation in `requires` gives the equations between its parts.
+  - A missing token is reported as "a precondition for this call could not be proved" at the NEXT call, plus postconditions.
+  - `import F = Lib` with no set name gives "no default export set declared".
+  - A revealed body that calls an unexported helper gives "This export set is not consistent: Debug". Revealed bodies must be self-contained.
+  - `reveal F.Open();` is accepted but has no effect on a non-opaque function.
+- **Measured: coinduction.**
+  - The verifier unfolds a corecursive call about 2 levels, not 3.
+  - An empty greatest lemma without `{:induction false}` can verify (`R2_auto`).
+  - A self-call at the SAME arguments verifies when the period is 2 or less (`MapAlternate(f, a, b)`). Use period ≥ 3 or non-repeating streams when only the next-state call should work.
+  - A tail that is the same stream written differently (`Cons(a, Cons(b, Alternate(a, b)))`) fails the tail equation. The tail must be one call at the next state.
+  - An unguarded self-call gives "cannot prove termination … not sufficiently guarded".
+- **Measured: triggers.**
+  - These give "Could not find a trigger" (warnings fail the check): `iset x: int | true`, and `imap x: int | true :: x` (also `:: x + 1` and `:: -x`).
+  - These are fine: `%`, `*`, `/` or a call in the range or value.
+  - `set` for `iset` gives "Function body type mismatch".
+- **Recurring traps for the cards:** same parameter names; no new `requires`; one probe at a time; the frozen `{}` lemmas are the tests, so fix the body the related location points into; importing both sets or adding your own export set is "not the exercise".
+- **Learner gap to avoid.**
+  - When the cheatsheet says "no assert is needed", give the trigger chain in one sentence. TwoFiles' `2 < b` comes from OpenSpec(Init())'s frame forall and InitSpec's forall, matched through the term `IsOpen(t1, b)`, which OpenSpec(t1)'s `!IsOpen(t1, b)` supplies.
+  - M105 was solved on the first run. A medium of that shape may take one more step (for example a third operation) without breaking 10-15 min.
+
 
 **Scope:** Dafny's tools for building software in layers and for reasoning about infinite objects. Modules: export sets, opaque types, abstract modules with `refines`, abstract imports (`import S : Spec`) used both by clients and by functor-style implementations, and `replaceable` modules. Refinement here means Dafny's own `refines` mechanism: an implementation module is proved against an abstract spec module through a ghost abstraction function and an invariant, and generic theorems are proved once in an abstract module and inherited by every refinement. Coinduction: codatatype streams and colists, greatest predicates and greatest lemmas, nat-indexed prefix equality, bisimulation, safety as a greatest fixpoint, and divergence as a greatest fixpoint. Boundaries: least predicates and inductive derivations stay in M44 (topic 01). Classes with Repr and dynamic frames stay in topic 04 (M24, M25, H04 circular buffer). Plain Init/Next/Inv state-machine refinement with stuttering, without module machinery, belongs to topic 11 (M082 lock server). Direct-mapped and write-back cache refinement belongs to topics 10 and 17 (M154). Shared-memory mutual exclusion algorithms such as Peterson belong to the OS/concurrency topic (20). This topic proves safety properties only: no fairness and no liveness.
 

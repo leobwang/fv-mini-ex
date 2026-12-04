@@ -159,9 +159,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E102 | Refine an abstract counter | abstract module, refines, bodiless declarations, re-declaring a function with a body (same parameter names) |  | - |
-| E103 | Infinite sets and total maps | iset comprehension, imap comprehension, imap update, iset union/intersection |  | - |
-| E104 | A first infinite stream | codatatype, corecursive (guarded) function, destructors on codatatypes |  | - |
+| E102 | Refine an abstract counter | abstract module, refines, bodiless declarations, re-declaring a function with a body (same parameter names) |  | OK |
+| E103 | Infinite sets and total maps | iset comprehension, imap comprehension, imap update, iset union/intersection |  | OK |
+| E104 | A first infinite stream | codatatype, corecursive (guarded) function, destructors on codatatypes |  | OK |
 
 #### 10_computer_architecture
 
@@ -424,18 +424,18 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | M104 | Modules | module, export provides, import opened, import alias, qualified names |  | OK |
-| M105 | Opaque handles with named export sets | named export sets, provides vs reveals on a datatype (opaque type), import A`E, lemma calls through an opaque interface |  | - |
-| M106 | A timer over a replaceable clock | replaceable module, replaces, contracts inherited by the replacement, loop decreases through an abstract contract, bv8 to nat conversion |  | - |
+| M105 | Opaque handles with named export sets | named export sets, provides vs reveals on a datatype (opaque type), import A`E, lemma calls through an opaque interface |  | OK |
+| M106 | A timer over a replaceable clock | replaceable module, replaces, contracts inherited by the replacement, loop decreases through an abstract contract, bv8 to nat conversion |  | OK |
 | M107 | Functional queue | abstraction function, data invariant, datatype update, lemma call inside a function body |  | OK |
-| M108 | Association list refines a map spec | abstract module with an abstraction function, refines, recursive helper functions over the concrete type, map cardinality lemma |  | - |
-| M109 | Descriptor ring with free-running indices | const refinement, total abstraction function (no added requires), seq comprehension with a requires lambda, modular slot indexing |  | - |
-| M110 | A sharding functor over any map implementation | abstract import inside a refining module (module parameter), refines, finite map comprehension over a union of key sets, shared types via an imported module, functor instantiation and nesting |  | - |
-| M111 | Sparse memory refines total memory | imap comprehension and update, map minus / filtered map comprehension, canonical representation, pointwise extensionality |  | - |
-| M112 | Watermarks are monotone | greatest predicate, greatest lemma, corecursive lemma call, generalizing the coinduction hypothesis, codatatype equality by co-lemma |  | - |
-| M113 | Stream equality from finite observations | prefix equality ==#[k] with nat k, (forall k: nat :: s ==#[k] t) implies s == t, induction on k with decreases k, codatatype equality without ORDINAL |  | - |
-| M114 | Byte streams that may or may not close | codatatype with a base constructor, greatest predicate as 'infinite', induction for the finite part vs coinduction for the infinite part, codatatype equality from a co-lemma |  | - |
-| M115 | Railroad crossing: safe forever | greatest predicate over a non-coinductive state, coinduction principle (invariant implies gfp), inductive strengthening |  | - |
-| M116 | Gray-code counter matches a binary counter | equivalence of two machines as stream equality, simulation relation as a co-lemma precondition, greatest predicate on output traces, bv3 bit operations |  | - |
+| M108 | Association list refines a map spec | abstract module with an abstraction function, refines, recursive helper functions over the concrete type, map cardinality lemma |  | OK |
+| M109 | Descriptor ring with free-running indices | const refinement, total abstraction function (no added requires), seq comprehension with a requires lambda, modular slot indexing |  | OK |
+| M110 | A sharding functor over any map implementation | abstract import inside a refining module (module parameter), refines, finite map comprehension over a union of key sets, shared types via an imported module, functor instantiation and nesting |  | OK |
+| M111 | Sparse memory refines total memory | imap comprehension and update, map minus / filtered map comprehension, canonical representation, pointwise extensionality |  | OK |
+| M112 | Watermarks are monotone | greatest predicate, greatest lemma, corecursive lemma call, generalizing the coinduction hypothesis, codatatype equality by co-lemma |  | OK |
+| M113 | Stream equality from finite observations | prefix equality ==#[k] with nat k, (forall k: nat :: s ==#[k] t) implies s == t, induction on k with decreases k, codatatype equality without ORDINAL |  | OK |
+| M114 | Byte streams that may or may not close | codatatype with a base constructor, greatest predicate as 'infinite', induction for the finite part vs coinduction for the infinite part, codatatype equality from a co-lemma |  | OK |
+| M115 | Railroad crossing: safe forever | greatest predicate over a non-coinductive state, coinduction principle (invariant implies gfp), inductive strengthening |  | OK |
+| M116 | Gray-code counter matches a binary counter | equivalence of two machines as stream equality, simulation relation as a co-lemma precondition, greatest predicate on output traces, bv3 bit operations |  | OK |
 
 ### 10_computer_architecture
 
@@ -783,12 +783,12 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H061 | Block allocator: one spec, two implementations | two refinements of one abstract module, method refinement (give a body only), generic method verified in the abstract module and re-verified per refinement, bv8 bitmap reasoning, set cardinality |  | - |
-| H062 | Merging timestamped event streams | greatest lemma with case split, mixing coinductive predicates with inductive proofs about Nth, existential witnesses through :\|, lexicographic decreases with a stream-dependent int measure, bounded-response statement instead of 'eventually' |  | - |
-| H063 | Safety is a greatest fixpoint | greatest predicate with forall over nondeterministic successors, coinduction principle with a function-valued invariant, gfp vs 'all finite runs' (both directions), generic theorem in an abstract module instantiated by refinement, lambda argument x => Inv(x), existential thread witness |  | - |
-| H064 | Bisimulation is finer than trace equivalence | bisimulation as a greatest predicate with existential successors, witness extraction outside the co-lemma (let-such-that ghost functions), coinduction up to a learner-chosen relation, induction on finite traces, distinguishing a concrete pair by unfolding a greatest predicate, {:isolate_assertions} |  | - |
-| H065 | Diverging loops by coinduction | greatest predicate as divergence (gfp semantics), greatest lemma with explicit existential witnesses, fuel monotonicity by induction, mixing induction (fuel) with a greatest predicate |  | - |
-| H066 | Lifting step refinement to infinite traces | generic theorem over an abstract module, discharging bodiless lemma obligations in a refinement, greatest lemma with a strengthened precondition (Inv instead of LInit), corecursive MapAbs, from a coinductive trace to a per-cycle fact by induction |  | - |
+| H061 | Block allocator: one spec, two implementations | two refinements of one abstract module, method refinement (give a body only), generic method verified in the abstract module and re-verified per refinement, bv8 bitmap reasoning, set cardinality |  | OK |
+| H062 | Merging timestamped event streams | greatest lemma with case split, mixing coinductive predicates with inductive proofs about Nth, existential witnesses through :\|, lexicographic decreases with a stream-dependent int measure, bounded-response statement instead of 'eventually' |  | OK |
+| H063 | Safety is a greatest fixpoint | greatest predicate with forall over nondeterministic successors, coinduction principle with a function-valued invariant, gfp vs 'all finite runs' (both directions), generic theorem in an abstract module instantiated by refinement, lambda argument x => Inv(x), existential thread witness |  | OK |
+| H064 | Bisimulation is finer than trace equivalence | bisimulation as a greatest predicate with existential successors, witness extraction outside the co-lemma (let-such-that ghost functions), coinduction up to a learner-chosen relation, induction on finite traces, distinguishing a concrete pair by unfolding a greatest predicate, {:isolate_assertions} |  | OK |
+| H065 | Diverging loops by coinduction | greatest predicate as divergence (gfp semantics), greatest lemma with explicit existential witnesses, fuel monotonicity by induction, mixing induction (fuel) with a greatest predicate |  | OK |
+| H066 | Lifting step refinement to infinite traces | generic theorem over an abstract module, discharging bodiless lemma obligations in a refinement, greatest lemma with a strengthened precondition (Inv instead of LInit), corecursive MapAbs, from a coinductive trace to a per-cycle fact by induction |  | OK |
 
 ### 10_computer_architecture
 
