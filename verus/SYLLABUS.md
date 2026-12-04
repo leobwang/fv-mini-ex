@@ -200,9 +200,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E107 | Set one bit | bit(x, i) spec convention, per-bit forall postcondition, by (bit_vector) with requires, exec shift-amount check |  | - |
-| E108 | Lowest set bit | u64::trailing_zeros and its vstd spec (std methods that carry specs) |  | - |
-| E109 | UTF-8 encode one scalar | case split on code-point ranges against a frozen standard, exact `as u8` casts, Vec::push building a Seq |  | - |
+| E107 | Set one bit | bit(x, i) spec convention, per-bit forall postcondition, by (bit_vector) with requires, exec shift-amount check |  | OK |
+| E108 | Lowest set bit | u64::trailing_zeros and its vstd spec (std methods that carry specs) |  | OK |
+| E109 | UTF-8 encode one scalar | case split on code-point ranges against a frozen standard, exact `as u8` casts, Vec::push building a Seq |  | OK |
 
 #### 11_hardware_arithmetic_and_isa_models
 
@@ -483,17 +483,17 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M121 | Register bit fields | variable-width masks, bit_vector with several requires, add/sub inside bit_vector, underflow of (1 << w) - 1 |  | - |
-| M122 | Bitmap over words | word/offset split i / 64 and i % 64, Vec::set, assert forall over a Seq::new view, =~=, bit_vector per word |  | - |
+| M121 | Register bit fields | variable-width masks, bit_vector with several requires, add/sub inside bit_vector, underflow of (1 << w) - 1 |  | OK |
+| M122 | Bitmap over words | word/offset split i / 64 and i % 64, Vec::set, assert forall over a Seq::new view, =~=, bit_vector per word |  | OK |
 | M123 | Bits to number | Vec<bool>, Horner loop, pow2 bound invariant, by (compute) for 2^64, overflow |  | OK |
 | M124 | Byte histogram | vec![0; 256], bytes as indices, per-bucket invariant, Vec::set, overflow bound h[b] <= i |  | OK |
-| M125 | Little-endian n-byte codec | variable-width byte loop, exact `as u8` cast after % 256 or & 0xFF, value spec over Seq with front recursion, inductive bound lemma le_val(s) < pow256(s.len()) for decode overflow, nonlinear weight invariant |  | - |
-| M126 | Marshal an array of records | big-endian field layout, enum tag decode with rejection, loop over a flat buffer with 7*i offsets, ghost flatten invariant ser_all(out@) == s@.subrange(0, 7i), subrange concatenation with =~=, exists witness for rejection |  | - |
-| M127 | LEB128 encode | loop invariant out@ + leb(rest) == leb(x), Seq associativity, bit_vector (or arithmetic) for the 7-bit group and continuation bit, inductive length-bound lemma |  | - |
-| M128 | Base64 group codec | 24-bit packing, sextet split by bit_vector or div_mod lemmas, alphabet map and its inverse by range cases, Option decoder with exact rejection |  | - |
-| M129 | Run-length encoding | variable-length codec with a ghost decode invariant, pending-run state, Seq::new repeat, =~= on concatenations, u8 counter cap at 255 |  | - |
-| M130 | Adler-32 | mod congruence lemmas (vstd::arithmetic::div_mod::lemma_add_mod_noop), invariants on reduced state a == sum_a(prefix) % 65521, u32 bounds, packing (b << 16) \| a by bit_vector or * 65536 + |  | - |
-| M131 | CRC-32, bit by bit | nested loop invariants, front-peeled remaining-work invariant crc_bits(cur, 8 - k) == crc_byte(c, b), drop_last prefix invariant, by (compute) on a frozen standard check value |  | - |
+| M125 | Little-endian n-byte codec | variable-width byte loop, exact `as u8` cast after % 256 or & 0xFF, value spec over Seq with front recursion, inductive bound lemma le_val(s) < pow256(s.len()) for decode overflow, nonlinear weight invariant |  | OK |
+| M126 | Marshal an array of records | big-endian field layout, enum tag decode with rejection, loop over a flat buffer with 7*i offsets, ghost flatten invariant ser_all(out@) == s@.subrange(0, 7i), subrange concatenation with =~=, exists witness for rejection |  | OK |
+| M127 | LEB128 encode | loop invariant out@ + leb(rest) == leb(x), Seq associativity, bit_vector (or arithmetic) for the 7-bit group and continuation bit, inductive length-bound lemma |  | OK |
+| M128 | Base64 group codec | 24-bit packing, sextet split by bit_vector or div_mod lemmas, alphabet map and its inverse by range cases, Option decoder with exact rejection |  | OK |
+| M129 | Run-length encoding | variable-length codec with a ghost decode invariant, pending-run state, Seq::new repeat, =~= on concatenations, u8 counter cap at 255 |  | OK |
+| M130 | Adler-32 | mod congruence lemmas (vstd::arithmetic::div_mod::lemma_add_mod_noop), invariants on reduced state a == sum_a(prefix) % 65521, u32 bounds, packing (b << 16) \| a by bit_vector or * 65536 + |  | OK |
+| M131 | CRC-32, bit by bit | nested loop invariants, front-peeled remaining-work invariant crc_bits(cur, 8 - k) == crc_byte(c, b), drop_last prefix invariant, by (compute) on a frozen standard check value |  | OK |
 
 ### 11_hardware_arithmetic_and_isa_models
 
@@ -828,12 +828,12 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | H064 | Popcount (Kernighan) | by (bit_vector), sub, induction on x / 2, decreases, clear-lowest-bit loop |  | OK |
-| H065 | LSB-first bit writer | accumulator struct invariant (nacc < 8, high bits of acc zero), bits crossing byte boundaries, bytes_bits push lemma, bit_vector for acc \| (b << nacc), zero padding on flush |  | - |
-| H066 | LEB128 decode, canonical | prefix-free codec reasoning, soundness + completeness spec, accumulator x \| (d << 7i) by bit_vector, ghost value of a digit prefix, 10-byte bound |  | - |
-| H067 | UTF-8 decode with validation | lead-byte classification, validity as the image of the encoder, reverse bridges (bytes ==> re-encoding), completeness over a quantified code point with assert forall |  | - |
-| H068 | Base64 with padding | group-wise loop over subranges, length arithmetic 4 * ceil(n / 3), padding cases, canonical rejection (nonzero pad bits, misplaced '=', bad length), injectivity of an encoder |  | - |
-| H069 | Table-driven CRC-32 | GF(2) linearity by bit_vector, induction over a fuel-1 recursion, table-building loop with a per-entry invariant, table lookup indexed by a masked byte |  | - |
-| H070 | Adler-32 with deferred modulo | NMAX overflow argument by nonlinear_arith, concatenation lemmas for sum_bytes / wsum / sum_b, mod congruence across chunks, loops over subranges |  | - |
+| H065 | LSB-first bit writer | accumulator struct invariant (nacc < 8, high bits of acc zero), bits crossing byte boundaries, bytes_bits push lemma, bit_vector for acc \| (b << nacc), zero padding on flush |  | OK |
+| H066 | LEB128 decode, canonical | prefix-free codec reasoning, soundness + completeness spec, accumulator x \| (d << 7i) by bit_vector, ghost value of a digit prefix, 10-byte bound |  | OK |
+| H067 | UTF-8 decode with validation | lead-byte classification, validity as the image of the encoder, reverse bridges (bytes ==> re-encoding), completeness over a quantified code point with assert forall |  | OK |
+| H068 | Base64 with padding | group-wise loop over subranges, length arithmetic 4 * ceil(n / 3), padding cases, canonical rejection (nonzero pad bits, misplaced '=', bad length), injectivity of an encoder |  | OK |
+| H069 | Table-driven CRC-32 | GF(2) linearity by bit_vector, induction over a fuel-1 recursion, table-building loop with a per-entry invariant, table lookup indexed by a masked byte |  | OK |
+| H070 | Adler-32 with deferred modulo | NMAX overflow argument by nonlinear_arith, concatenation lemmas for sum_bytes / wsum / sum_b, mod congruence across chunks, loops over subranges |  | OK |
 
 ### 11_hardware_arithmetic_and_isa_models
 

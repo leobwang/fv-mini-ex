@@ -2,7 +2,38 @@
 
 Catalog section for `verus/medium|hard/10_bits_bytes_encodings/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions (verus 10, fixed by the pilot E107, E108, E109, M121)**
+
+- **Frozen bit spec, copied verbatim:** `spec fn bit(x: u64, i: u64) -> bool { (x >> i) & 1 == 1 }`. It is a plain `spec fn` (not `pub open`), bit 0 is the LSB, and the index is always `u64`, even when the result is `u32` (write `bit(pending, r as u64)`). Every GOAL restates the numbering in one line. A single-function problem puts `bit` in the same `// BEGIN SPEC` block as its fn, after the SKELETON (E107, E108). A problem with several functions gives `bit` its own BEGIN/END SPEC block before the first SKELETON (M121).
+- **Frozen codec specs, copied verbatim from E109:** `is_scalar(c: u32)` and `utf8(c: u32) -> Seq<u8>`, an `if / else if` chain of `seq![…]` arms written with `/`, `%` and `+`, with `as u8` on each element. Every standard comes with a learner-visible `proof fn <name>_check_value() ensures <spec>(input) == seq![…]`, proved `by (compute)`, inside BEGIN SPEC. The GOAL quotes the value.
+- **Models:** there is no channel, crash or leakage model. Decoders take arbitrary bytes and have no `requires` on their content. They state soundness plus completeness, or an exact None characterization (catalog Modeling rules). Integers only. Every exec shift amount must be provably below the width, and the spec excludes `w == 64` so that `1u64 << w` stays a valid shift.
+- **Layout:** header `// ID | Title | time | constructs`, then GOAL, then GUIDE ("Entries R1–Rn [and worked combination W1]"). Only `use vstd::prelude::*;` so far. Then `verus! { … } // verus!`, with one `/* SKELETON · <fn> */` above each function's spec. HINTS H1–H3 come after the macro, and H3 is the full answer. The solution differs from the problem only in the bodies, plus `// WHY:` comments. Function names come from the domain (`set_bit`, `next_irq`, `utf8_encode`, `insert_field`, `extract_field`). The folder slug keeps the catalog name. The header time must equal the catalog Time column: E108's header says 2-3 min but the catalog says 1-2, so one of them needs fixing.
+- **Bit-vector assert style:** one `assert(<all postconditions joined with &&, forall inside>) by (bit_vector)` per function or branch. Put `requires` on separate lines, one hypothesis per line, each with a trailing comma, and the `;` on its own line, so every line can be toggled with `// ◀ Rk`.
+- **SKELETON phrasing:** numbered steps with the entry tags right-aligned. For the bit-vector step, give a small table of its requires (hypothesis | why | entry), and give the exact count. When the mask is inline inside r's definition, say "no separate m" (the M121 learner tripped on "four items vs three requires"). End with "Checkpoints." and the exact Verus strings: "postcondition not satisfied", "bitvector assertion not satisfied", "possible arithmetic underflow/overflow", "possible bit shift underflow/overflow".
+- **Guide placeholders:** guides work on `u32` words with `pub open spec fn bit32(x: u32, i: u32) -> bool` (same body) and bound 32. Do not use E107's `on`. They use a different operation than the exercise: clear or toggle instead of set, `|` or `^` instead of `&`, placing a value into a zero word instead of insert. Codec guides use a sibling standard, e.g. UTF-16 (RFC 2781) for UTF-8. Header: "Part W: entries combined, on objects that are not the exercise's (…)".
+- **Measured facts. Restate everything a bit-vector assert needs:**
+  - The bit-vector solver sees only its own `requires`: not the fn `requires`, not `let`s, not the branch condition. Restate every `let` and every bound it needs.
+  - It unfolds non-recursive spec fn bodies (`bit`, `bit32`) by itself. Nothing needs unfolding by hand. The catalog's E107 note says otherwise and is wrong.
+  - In the bit-vector solver a shift by ≥ the width is 0. So a missing `k < 64` hypothesis gives "bitvector assertion not satisfied", not an overflow error.
+- **Measured facts. Exec shifts and the mask's `- 1`:**
+  - An exec shift checks only its amount; the shifted value has no overflow goal.
+  - `off < 64` follows from `off + w <= 64` and `1 <= w` without any help.
+  - `(1u64 << w) - 1` is flagged as an underflow until `assert(1u64 << w >= 1) by (bit_vector) requires w < 64;` comes before it. A `requires v < (1u64 << w)` already supplies this fact.
+- **Measured facts. Types in spec code** (state this once in every SKELETON that restates a mask):
+  - `-`, `+` and `*` become `int`, while `<<`, `>>`, `&`, `|` and `!` stay `uN`. So only the `- 1` is rewritten: `m == sub(1u64 << w, 1) << off`.
+  - `((1u64 << w) - 1) << off` in spec code fails with "no method named `spec_shl` … int".
+  - `j - off` used as an index must be `(j - off) as u64` (otherwise "mismatched types"). A raw `>> (j - off)` gives "bit-shift with possibly negative shift".
+- **Measured facts. Library specs, triggers, casts:**
+  - `w.trailing_zeros()` carries an automatic vstd spec, but it speaks only about `w`. One forall bit-vector assert carries the facts back to the source words.
+  - That assert's `#[trigger]` must sit on a term the goal mentions, e.g. `bit(pending, j)`. With the trigger on `bit(m, j)` the assert still verifies but never fires. A trigger on a comparison is rejected before verification.
+  - Narrowing casts: two casts of equal values are equal, with no bound needed.
+  - A transliteration of a `/`/`%` spec verifies with no proof at all. That is why a fixed layout alone is easy-tier.
+  - Code with shifts and masks needs one bit-vector assert per multi-byte branch, with the branch's bound in its `requires`: `P | y == P + y` only when the bits are disjoint.
+- **Pilot calibration:** the M121 learner took about 10-15 min and 12 verifier runs, used no hints, and every checkpoint gave the stated result. Keep mediums at "one bit-vector assert per function, or a loop or variable width on top".
+- **Tooling trap:** `tools/check-file` accepts only `problem.*`, `solution.*`, `guide.*` and `cheatsheet.md` inside a real `<ID>_<slug>` folder. A scratch copy (`scratch_a.rs`) is refused with "not a problem file". Guides and SKELETONs must not suggest scratch copies; experiments edit `problem.rs` or `guide.rs` in place and revert with `git restore`.
+
 
 **Scope:** Verus topic 10 covers fixed-width bit manipulation and byte-level codecs: bit specs and masks, register bit fields, word-indexed bitmaps, endianness (little-endian n-byte codec, big-endian network record), struct and array marshalling, variable-length encodings (LEB128, UTF-8, Base64, RLE, an LSB-first bit stream) and checksums (CRC-32, Adler-32), each checked against a frozen arithmetic spec, with decoders proved sound and complete. Boundaries with other topics: wrapping/checked arithmetic and Montgomery/Barrett go to 02; IPv4 ones'-complement checksums and TLV parsing go to 14; SECDED/ECC goes to 17; fixed-point, quantization and BPE go to 16; page-table bit fields go to 12.
 
