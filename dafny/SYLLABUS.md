@@ -406,18 +406,18 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | M091 | Constant folding | smart constructors (MkAdd/MkMul) with their own ensures; structural induction; a syntactic normal-form postcondition alongside a semantic one |  | OK |
-| M092 | Small steps reach the big-step value | multi-step relation; congruence lemmas (Steps(a, a2, n) ==> Steps(Add(a, b), Add(a2, b), n)); transitivity of Steps; building an existential witness by adding step counts |  | - |
-| M093 | Type checker: sound and complete, well-typed never errs | decision procedure against a declarative relation (both directions); existential elimination with :\| over a finite type; type soundness by structural induction |  | - |
-| M094 | Sign analysis: sound and best | abstract interpretation (concretization, best abstract transformer); instantiating a hypothesis quantifier with chosen concrete witnesses; case analysis over a finite datatype; structural induction |  | - |
-| M095 | Peephole optimization refines undefined behaviour | Option-valued semantics; refinement ("preserves defined results") as opposed to equivalence; a lemma by induction on \|r\| for the smart constructor; a concrete counterexample witness |  | - |
-| M096 | More fuel never changes a result | lexicographic `decreases fuel, c` on a lemma; induction on a fuel-indexed interpreter; extracting the intermediate state of Seq with .value |  | - |
-| M097 | Liveness analysis is sound | two-run relational property; the EvalAgree helper (from the warm-up); a Get/Upd frame lemma; a forall statement that re-establishes Agree after an update |  | - |
-| M098 | Dead-code elimination | a program transformation proved by a simulation relation between two different programs; generalizing to two states that agree on Live(DCE(code, out), out); a syntactic optimality postcondition |  | - |
-| M099 | Maximal-munch lexer | recursive function consuming a maximal prefix; a lemma about the first token of the recursive result; Flatten over concatenation; the longest-match rule for two-character operators |  | - |
-| M100 | Is a regular expression empty? | decision procedure for a language property; a universal claim over all splits proved with a forall statement; constructing a witness word (concatenation for Cat, [] for Star) with slice equalities |  | - |
-| M101 | Design a DFA for multiples of three | designing a finite automaton for a frozen language; strengthening the claim to a state invariant (Run(0, w) == Value(w) % 3); a snoc lemma Run(q, w + [b]) == Delta(Run(q, w), b) to reconcile the recursion directions; a small modular step lemma |  | - |
-| M102 | Product construction: intersection and union | tuple state types; lambdas in datatype fields; generalizing a lemma from the start state to an arbitrary state pair; generic lemmas |  | - |
-| M103 | Subset construction | set comprehension over two bound variables; the generalized lemma q2 in DRun(n, Q, w) <==> exists q :: q in Q && Path(n, q, w, q2); :\| witness extraction in both directions |  | - |
+| M092 | Small steps reach the big-step value | multi-step relation; congruence lemmas (Steps(a, a2, n) ==> Steps(Add(a, b), Add(a2, b), n)); transitivity of Steps; building an existential witness by adding step counts |  | OK |
+| M093 | Type checker: sound and complete, well-typed never errs | decision procedure against a declarative relation (both directions); existential elimination with :\| over a finite type; type soundness by structural induction |  | OK |
+| M094 | Sign analysis: sound and best | abstract interpretation (concretization, best abstract transformer); instantiating a hypothesis quantifier with chosen concrete witnesses; case analysis over a finite datatype; structural induction |  | OK |
+| M095 | Peephole optimization refines undefined behaviour | Option-valued semantics; refinement ("preserves defined results") as opposed to equivalence; a lemma by induction on \|r\| for the smart constructor; a concrete counterexample witness |  | OK |
+| M096 | More fuel never changes a result | lexicographic `decreases fuel, c` on a lemma; induction on a fuel-indexed interpreter; extracting the intermediate state of Seq with .value |  | OK |
+| M097 | Liveness analysis is sound | two-run relational property; the EvalAgree helper (from the warm-up); a Get/Upd frame lemma; a forall statement that re-establishes Agree after an update |  | OK |
+| M098 | Dead-code elimination | a program transformation proved by a simulation relation between two different programs; generalizing to two states that agree on Live(DCE(code, out), out); a syntactic optimality postcondition |  | OK |
+| M099 | Maximal-munch lexer | recursive function consuming a maximal prefix; a lemma about the first token of the recursive result; Flatten over concatenation; the longest-match rule for two-character operators |  | OK |
+| M100 | Is a regular expression empty? | decision procedure for a language property; a universal claim over all splits proved with a forall statement; constructing a witness word (concatenation for Cat, [] for Star) with slice equalities |  | OK |
+| M101 | Design a DFA for multiples of three | designing a finite automaton for a frozen language; strengthening the claim to a state invariant (Run(0, w) == Value(w) % 3); a snoc lemma Run(q, w + [b]) == Delta(Run(q, w), b) to reconcile the recursion directions; a small modular step lemma |  | OK |
+| M102 | Product construction: intersection and union | tuple state types; lambdas in datatype fields; generalizing a lemma from the start state to an arbitrary state pair; generic lemmas |  | OK |
+| M103 | Subset construction | set comprehension over two bound variables; the generalized lemma q2 in DRun(n, Q, w) <==> exists q :: q in Q && Path(n, q, w, q2); :\| witness extraction in both directions |  | OK |
 
 ### 09_refinement_modules_coinduction
 
@@ -772,12 +772,12 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | H054 | Expression compiler | datatypes, compiler correctness, a generalized induction hypothesis (any stack), Exec over concatenation |  | OK |
-| H055 | Compiling conditionals with jumps | program-counter semantics; code-in-context reasoning (pre + Compile(e) + post); jump-offset arithmetic; seq associativity rewrites |  | - |
-| H056 | Type safety with let-bindings | substitution lemma under map contexts; map update commutation and overwrite (g[y := A][x := B] == g[x := B][y := A] for x != y); canonical forms; induction on n for multi-step safety |  | - |
-| H057 | Verification-condition generator | predicate transformers as lambdas; ghost predicates quantifying over states; induction on (fuel, c); choosing a loop invariant; unfolding Wp one assignment at a time |  | - |
-| H058 | Validating a register allocation | translation validation of a compiler pass; simulation between virtual and physical states through a renaming; a compilable bounded quantifier in a checker; index-shifting lemmas over code[i+1..]; reuse of Live and EvalAgree |  | - |
-| H059 | CYK parser | array2<set<nat>> DP table filled by increasing span length; a table invariant against a ghost spec Cell(i, len); set comprehensions over rules and split points; an explicit {:trigger} on a set comprehension |  | - |
-| H060 | Pumping lemma for DFAs | pigeonhole on a finite state space; run decomposition (the RunAppend shape from the warm-up); a loop lemma by induction on k; constructing seq witnesses for a nested exists/forall |  | - |
+| H055 | Compiling conditionals with jumps | program-counter semantics; code-in-context reasoning (pre + Compile(e) + post); jump-offset arithmetic; seq associativity rewrites |  | OK |
+| H056 | Type safety with let-bindings | substitution lemma under map contexts; map update commutation and overwrite (g[y := A][x := B] == g[x := B][y := A] for x != y); canonical forms; induction on n for multi-step safety |  | OK |
+| H057 | Verification-condition generator | predicate transformers as lambdas; ghost predicates quantifying over states; induction on (fuel, c); choosing a loop invariant; unfolding Wp one assignment at a time |  | OK |
+| H058 | Validating a register allocation | translation validation of a compiler pass; simulation between virtual and physical states through a renaming; a compilable bounded quantifier in a checker; index-shifting lemmas over code[i+1..]; reuse of Live and EvalAgree |  | OK |
+| H059 | CYK parser | array2<set<nat>> DP table filled by increasing span length; a table invariant against a ghost spec Cell(i, len); set comprehensions over rules and split points; an explicit {:trigger} on a set comprehension |  | OK |
+| H060 | Pumping lemma for DFAs | pigeonhole on a finite state space; run decomposition (the RunAppend shape from the warm-up); a loop lemma by induction on k; constructing seq witnesses for a nested exists/forall |  | OK |
 
 ### 09_refinement_modules_coinduction
 
