@@ -107,10 +107,12 @@ Statement: in every state that `run` reaches, `busy ==> count < 32`, and when `d
 
 ### The latching clock
 
-**R2 · a product with a factor known to be 0** is not known to be 0. The ordinary solver treats
-`p * z` as an opaque term: when `z == 0` is *derived* in the proof (here from a shift), it does not
-multiply it out, even though it can prove `z == 0`. `assert(p * z == 0) by (nonlinear_arith)
-requires z == 0;` changes the **context**: the product is 0, and the sum it sits in simplifies.
+**R2 · a product with a factor known to be 0** may not be known to be 0. The ordinary solver
+treats `p * z` as an opaque term: when `z == 0` is *derived* in the proof (here from a shift), it
+may not multiply it out, even though it can prove `z == 0` (the probes below). `assert(p * z == 0)
+by (nonlinear_arith) requires z == 0;` changes the **context**: the product is 0, and the sum it
+sits in simplifies. The rule is situational, not universal: add the step where a postcondition
+over such a product fails, not at every product with a zero factor.
 Placeholders: `Rg` (a register `y`, a factor `p`, a byte `z` that is `x >> k`), `pend`.
 
 | Experiment | Verifier |
@@ -142,10 +144,9 @@ bit_vector assert on the `let` name `y` gives both bridges.
 **In the exercise.** At the clock that brings `count` to 32, the multiplier's `mplier` is
 `b >> 32u32`, which is 0; the product still to add is 0 only after R2; then `acc` is `a * b`, and
 MUL and MULHU read its halves as R3 does at 32 bits (W1 is the whole pattern). The divider's latch
-is M138's last step. The same zero factor comes back in the start branch: the loaded `q` is 0, so
-`q * b` is a product with a factor 0 again. Give it the R2 step there too: without it the solver is
-not stable (it verified in the solution and failed in a learner's equivalent proof), and a plain
-`assert` of the product failed as soon as another fact of that branch was missing.
+is M138's last step. Two other products with a zero factor need no R2 step (measured on the
+solution, stable over 8 solver seeds): in the start branch the loaded `q` is the literal 0 in
+`q * b`, and in REMU's `b == 0` case `b == 0` is the branch's own condition in `q * b + r`.
 
 ### The step lemma and the induction
 
@@ -182,9 +183,8 @@ is not busy, so a tick with go low returns it unchanged) and the latched-output 
 
 **In the exercise.** `step_inv` is R4 with three cases: busy and `is_mul(s.op)`, busy and not, and
 start when not busy. The start branch has no lemma to call unless you write one: it needs the
-loaded registers to be the datapaths at count 0 (shifts by 0 and by 32, `lemma2_to64`, and the
-loaded `q`'s zero factor, R2). `run_inv`
-is R5, and `unit_correct` is W2's one call.
+loaded registers to be the datapaths at count 0 (shifts by 0 and by 32, and `lemma2_to64`).
+`run_inv` is R5, and `unit_correct` is W2's one call.
 
 ## Part 3 · `output_stable`
 
@@ -200,10 +200,10 @@ the control conjunct (done excludes busy) does the rest.
   about the busy unit: the registers of the other group are whatever the last start loaded.
 - **The counter bound is needed twice:** the one-cycle lemmas need `count < 32` (the bit facts
   are about the next bit) and `unit_correct` states it.
-- **A zero factor derived in the proof is not multiplied out** (R2). `mplier == 0` at count 32
+- **A zero factor derived in the proof may not be multiplied out** (R2). `mplier == 0` at count 32
   is provable, yet `acc + mcand * mplier == a * b` does not give `acc == a * b` without the
-  nonlinear_arith step. The start branch has one too: the loaded `q` is 0, and `q * b` in the
-  division conjunct needs the same step.
+  nonlinear_arith step. Not every zero factor needs it: the start branch's loaded `q` (the
+  literal 0) and REMU's `b == 0` case verify without it.
 - **The divide-by-zero conjunct is about the quotient, not the remainder.** With `b == 0` every
   trial subtraction succeeds, so every quotient bit so far is 1 (M138's `b == 0` conjunct), and
   that is what makes DIVU latch all ones. The remainder needs no extra fact: the division-so-far
@@ -213,18 +213,22 @@ the control conjunct (done excludes busy) does the rest.
 - **No struct field inside bit_vector** (M134 Traps): `t.acc` there is "unsupported for
   bit-vector". Name it with a `let`, and restate every relation it needs in the assert's
   `requires` (E111).
+- **A `by (nonlinear_arith) requires P` whose P holds in one branch only** goes inside that
+  branch: before the `if`, P is not known, and the assert fails with "requires not satisfied".
+  The multiplier's two regroupings each take one shape of `mplier` (low bit 1 or 0).
 - **`count` is a nat**, which bit_vector rejects. Cast it to a `let` of type u64 or u32 before a
   shift amount uses it, as M138 does with `(31 - s.i) as u64`.
 - **The start branch is a base case.** The loaded registers satisfy the datapath conjuncts at
   count 0 only through bit_vector facts (a shift by 0, the divider's `>> 32u64` of the empty
-  prefix), `lemma2_to64` for `pow2(0)` (M136 Traps, M138 R1), and the loaded `q`'s zero factor
-  (R2).
+  prefix) and `lemma2_to64` for `pow2(0)` (M136 Traps, M138 R1).
 - **MULHU is `(a * b) / 0x1_0000_0000` in `m_spec`, `acc >> 32u64` in `out`.** The bridge from
   the shift to the division is what joins them (R3); the cast `as u32` then fits by itself.
 - **The vstd lemmas, by full path** (no `use` needed): `vstd::arithmetic::power2::pow2(n)`;
-  `vstd::arithmetic::power2::lemma2_to64()` gives `pow2(0)` to `pow2(64)` as literals, which is
-  all the bound on `q` needs across a cycle (the count stays at most 32, so no unfolding or
-  monotonicity lemma is needed); `vstd::arithmetic::div_mod::lemma_fundamental_div_mod_converse(x,
+  `vstd::arithmetic::power2::lemma2_to64()` gives `pow2(0)` to `pow2(32)`, and `pow2(64)`, as
+  literals, which is all the bound on `q` needs across a cycle. vstd's `pow2` never unfolds by
+  itself, but the count stays at most 32, so the solver matches `pow2` at the count and at the
+  count plus 1 against those equations, value by value: no unfolding or monotonicity lemma is
+  needed; `vstd::arithmetic::div_mod::lemma_fundamental_div_mod_converse(x,
   d, q, r)` turns `x == q * d + r` and `0 <= r < d` into `q == x / d` and `r == x % d`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 

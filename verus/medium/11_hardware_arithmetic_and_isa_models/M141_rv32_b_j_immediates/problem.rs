@@ -47,7 +47,7 @@ spec fn j_imm(w: u32) -> int {
   1. Build imm from w with one term per piece of the scramble: shift the piece of w to where it
      sits in the offset, keep it with a mask, and join the terms with `|`. Bit 0 stays 0. Bits
      31..12 are all copies of the sign bit w[31]: E112's arithmetic shift on `w as i32`
-     makes them.                                                                              W2
+     makes them.                                                                              W1
   2. Prove the ensures with one bit-vector fact, and make it the ensures clause itself: the
      bit-vector solver reads signed, bit and field as they are, ints included (R1). The name
      imm means nothing inside it, so its requires restates imm's definition (E111).          R1
@@ -70,7 +70,7 @@ fn decode_b(w: u32) -> (imm: u32)
 
 /* SKELETON · encode_b
   1. Run the scramble backwards: each piece of imm, kept with a mask, shifted to where it sits
-     in w, joined with `|`. Put nothing else into w; then the zero-mask clause holds.         W1
+     in w, joined with `|`. Put nothing else into w; then the zero-mask clause holds.         W2
   2. One bit-vector fact for both ensures clauses, joined with &&. Its requires: w's definition
      (E111), and the fn's own two requires, copied as they are, signed() included: the fn's
      requires never reach the bit-vector solver (R3).                                         R1 R3
@@ -93,7 +93,7 @@ fn encode_b(imm: u32) -> (w: u32)
 
 /* SKELETON · decode_j
   The plan of decode_b with the J layout: the sign copies fill bits 31..20, and one of the four
-  pieces, imm[19:12], does not move at all.                                                  W2 R1
+  pieces, imm[19:12], does not move at all.                                                  W1 R1
   Checkpoints. Without the fact: "postcondition not satisfied" on `signed(imm) == j_imm(w)`.
 */
 // BEGIN SPEC
@@ -106,7 +106,7 @@ fn decode_j(w: u32) -> (imm: u32)
 }
 
 /* SKELETON · encode_j
-  The plan of encode_b with the J layout and its range, -2^20 <= signed(imm) < 2^20.          W1 R3
+  The plan of encode_b with the J layout and its range, -2^20 <= signed(imm) < 2^20.          W2 R3
   Checkpoints. Without the fact: "postcondition not satisfied" on both clauses. Without the
   range requires: "bitvector assertion not satisfied".
 */
@@ -133,10 +133,12 @@ H2. Work per piece: where it is in the word, where it goes in the offset, so whi
     decode_b: w[7] goes up 4 places to imm[11]; w[30:25] down 20 to imm[10:5]; w[11:8]
     down 7 to imm[4:1]; the sign copies are (((w as i32) >> 31u32) as u32) & 0xFFFF_F000.
     encode_b undoes each shift: imm[12] up 19 to w[31], imm[11] down 4 to w[7], and so on.
-H3. decode_b, the key lines (the others follow the same shape):
+H3. decode_b in full (the other three follow the same shape):
         let imm = ((((w as i32) >> 31u32) as u32) & 0xFFFF_F000u32) | ((w << 4u32) & 0x800u32)
             | ((w >> 20u32) & 0x7E0u32) | ((w >> 7u32) & 0x1Eu32);
         proof { assert(signed(imm) == b_imm(w)) by (bit_vector) requires imm == <the same>; }
+        imm
+    where <the same> is the let's expression copied exactly.
     encode_b: the four pieces of imm with the inverse shifts; the fact is both ensures clauses
     joined with &&, its requires are w's definition and the fn's two requires.
     decode_j: sign copies masked to bits 31..20; w[19:12] stays; w[20] goes down 9 to imm[11];

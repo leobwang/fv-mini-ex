@@ -22,33 +22,33 @@ verus! {
 /* SKELETON · booth_correct
   The proof is a fact about run(init(x, y), k) for every k, by induction on k, read at k = 32.
   1. Helper pow2_pos(n): pow2(n) > 0, by induction on n.                                     R2
-  2. Helper lo_step(y, m): the low m + 1 bits of y, (y as nat) % pow2(m + 1), are bit m
-     weighted pow2(m) plus the low m bits. vstd's lemma_mod_breakdown(x, a, b) gives
-     x % (a * b) == a * ((x / a) % b) + x % a: call it by its full path with a = pow2(m),
-     b = 2. Its `requires` needs step 1.                                                 R3 W1
-  3. Helper booth_inv(x, y, k): one `ensures` clause per field of run(init(x, y), k):
+  2. Helper booth_inv(x, y, k): one `ensures` clause per field of run(init(x, y), k):
        x and y unchanged, i == k, prev is bit (k - 1) as nat of y (false when k == 0),
-       acc is signed(x) times (the low k bits of y, minus b2n(prev) * pow2(k)).            R1
+       acc is signed(x) times (the low k bits of y, (y as nat) % pow2(k), minus
+       b2n(prev) * pow2(k)).                                                                R1
      The acc clause is Booth's telescoping sum: the digits so far add up to the low k bits
      of y, less the weight of the bit prev, which the next digit still has to pay back.
-  4. booth_inv, base case first (k == 0): the acc clause is signed(x) times a factor that is 0.
+  3. booth_inv, base case first (k == 0): the acc clause is signed(x) times a factor that is 0.
      Assert that factor's value, written as it appears in the product.                    R5
-  5. booth_inv, step: the hypothesis for m = (k - 1) as nat, then lo_step(y, m). Name the parts
-     with `let` (signed(x), the two b2n values, pow2(m), the low m and low k bits) and prove the
-     new acc by nonlinear_arith, with the hypothesis, lo_step and pow2's unfolding restated
-     over those names in its `requires`.                                                  R1 R4
+  4. booth_inv, step, with m = (k - 1) as nat: the hypothesis for m. Then split off bit m:
+     vstd's lemma_mod_breakdown(x, a, b) gives x % (a * b) == a * ((x / a) % b) + x % a;
+     call it by its full path with a = pow2(m), b = 2, after step 1 on m for its `requires`.
+     That makes the low k bits bit m weighted pow2(m) plus the low m bits.            R3 W1
+  5. Still in the step: name the parts with `let` (signed(x), the two b2n values, pow2(m), the
+     low m and low k bits) and prove the new acc by nonlinear_arith, with the hypothesis, the
+     split from step 4 and pow2's unfolding restated over those names in its `requires`. R1 R4
   6. booth_correct: booth_inv at k = 32, then pow2(31) by compute (pow2(32) unfolds to
      2 * pow2(31) by itself). Then the low 32 bits of y are y, and bit 31 says whether
      y >= 2^31, which is what signed(y) asks.                                               R6
   Checkpoints. Without the booth_inv call, without the compute step, or computing pow2(32)
   alone: "postcondition not satisfied" on booth_correct's clause. Without the prev clause in
-  booth_inv: booth_inv still verifies, and booth_correct fails the same way. Without step 4:
-  "postcondition not satisfied" on the acc clause. Without the hypothesis call in step 5:
+  booth_inv: booth_inv still verifies, and booth_correct fails the same way. Without step 3:
+  "postcondition not satisfied" on the acc clause. Without the hypothesis call in step 4:
   "requires not satisfied" on the nonlinear_arith `requires`, and "postcondition not satisfied"
-  on a field clause. Without lo_step(y, m): "requires not satisfied" only. With the `requires`
-  left off: "assertion failed". Without pow2_pos(m) in lo_step: "precondition not satisfied" on
-  the lemma call. Try a checkpoint on a copy of this file: `tools/check-file <copy>` verifies
-  it as it stands.
+  on a field clause. Without the lemma_mod_breakdown call: "requires not satisfied" only. With
+  the `requires` left off: "assertion failed". Without pow2_pos(m): "precondition not satisfied"
+  on the lemma call. Try a checkpoint on a copy of this file: `tools/check-file <copy>`
+  verifies it as it stands.
 */
 // BEGIN SPEC
 spec fn b2n(x: bool) -> nat {
@@ -110,16 +110,17 @@ proof fn booth_correct(x: u32, y: u32)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Prove what run(init(x, y), k) is for every k, by induction on k, with one clause per field
     the cycle reads (R1, W2). Then read it at k = 32 (R6).
-H2. Two helpers first: pow2_pos by induction (R2), and lo_step from lemma_mod_breakdown (R3, W1).
-    In booth_inv, base first: assert the zero factor (R5). Step: the hypothesis for k - 1, lo_step,
-    `let` names for the parts, one nonlinear_arith assert (R4). In booth_correct: booth_inv(x, y, 32)
-    and pow2(31) by compute.
+H2. One helper first: pow2_pos by induction (R2). In booth_inv, base first: assert the zero
+    factor (R5). Step: the hypothesis for k - 1, pow2_pos and lemma_mod_breakdown on pow2(k - 1)
+    (R3, W1), `let` names for the parts, one nonlinear_arith assert (R4). In booth_correct:
+    booth_inv(x, y, 32) and pow2(31) by compute.
 H3. The last two clauses of booth_inv:
         run(init(x, y), k).prev == (k > 0 && bit(y, (k - 1) as nat)),
         run(init(x, y), k).acc
             == signed(x) * ((y as nat) % pow2(k) - b2n(run(init(x, y), k).prev) * pow2(k)),
-    lo_step: pow2_pos(m); vstd::arithmetic::div_mod::lemma_mod_breakdown(y as int, pow2(m) as int, 2);
-    step, with s = run(init(x, y), m) and the lets sx, c, b, p, lo, lo2:
+    step, with m = (k - 1) as nat, s = run(init(x, y), m), after booth_inv(x, y, m):
+        pow2_pos(m); vstd::arithmetic::div_mod::lemma_mod_breakdown(y as int, pow2(m) as int, 2);
+    then the lets sx, c, b, p, lo, lo2 and
         assert(s.acc + (c - b) * sx * p == sx * (lo2 - b * pow2(k))) by (nonlinear_arith)
             requires s.acc == sx * (lo - c * p), lo2 == p * b + lo, pow2(k) == 2 * p;
 */

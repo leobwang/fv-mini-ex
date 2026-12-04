@@ -103,8 +103,8 @@ proof fn r2_shape(x: u16, k: u16)
     assert((x >> k) >> 1u16 == x >> ((k + 1) as u16)) by (bit_vector) requires k < 16;  // ◀ R2
 }
 
-// R3 · `by (nonlinear_arith) requires ..` (M132 R4) changes the GOAL. The ordinary solver does not
-// multiply out p * q when q == 3 * h + 2. nonlinear_arith does, from its own `requires` only. Write
+// R3 · `by (nonlinear_arith) requires ..` (M132 R4) changes the CONTEXT. The ordinary solver does
+// not multiply out p * q when q == 3 * h + 2. nonlinear_arith does, from its own `requires` only. Write
 // the right side in the shape the goal uses: (3 * p) * h and 3 * (p * h) are different terms to the
 // ordinary solver.
 proof fn r3_regroup(p: nat, q: nat, h: nat)
@@ -118,8 +118,8 @@ proof fn r3_regroup(p: nat, q: nat, h: nat)
     assert(p * q == 2 * p + (3 * p) * h) by (nonlinear_arith) requires q == 3 * h + 2;  // ◀ R3
 }
 
-// R4 · a narrowing cast `(e) as u32` in spec code changes nothing about e: it equals e only where
-// e is KNOWN to fit. For a product of machine integers, `by (nonlinear_arith)` with no `requires`
+// R4 · a bound for a narrowing cast changes the CONTEXT. In spec code `(e) as u32` equals e only
+// where e is KNOWN to fit; otherwise its value is unknown (not e mod 2^32). For a product of machine integers, `by (nonlinear_arith)` with no `requires`
 // proves the bound: it knows the range of each machine-typed variable (x: u16 gives x < 2^16),
 // which the ordinary solver cannot multiply.
 proof fn r4_fits(x: u16, y: u16)

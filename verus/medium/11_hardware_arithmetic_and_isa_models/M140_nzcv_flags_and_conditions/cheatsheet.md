@@ -12,8 +12,8 @@ and E040's ghost parameters `Ghost(x): Ghost<T>` (spec values the body cannot re
 **New here:** bridge facts that turn a bit test into a comparison; one fact for a gate formula
 over several words; which names may stay inside a bit-vector fact; `wrapping_add`/`wrapping_sub`
 as numbers; a struct-valued `ensures` and how its failure prints; an exec `match` checked arm by
-arm against a spec `match`. The flag rules themselves (when does an addition overflow?) are the
-exercise's question: no entry answers them.
+arm against a spec `match`. The flag rules themselves (when does an addition overflow, so what
+does the V gate mean?) are the exercise's question: no entry answers them.
 
 **The model.** AArch32 sets four flags after `ADDS` (r = a + b), `SUBS` and `CMP` (r = a - b),
 on 32-bit words, where r is the wrapped result `wrap(a ± b)` (x mod 2^32 as a `u32`). **N**: r is
@@ -21,13 +21,14 @@ negative read as signed, `signed(r) < 0`. **Z**: r is 0. **C**: the unsigned car
 addition, `a + b >= 2^32`; for a subtraction, ARM sets C to NOT borrow, so C means `a >= b`.
 **V**: signed overflow, the exact `signed(a) ± signed(b)` is outside `[-2^31, 2^31)`
 (`!in_i32(…)`). `adds_flags`/`subs_flags` say this in terms of exact integers. The ALU has no
-exact integers: only the words a, b and the 32-bit result r. So it computes each flag as a test
-on those three words, on their sizes and their signs (bit 31: whether a word is at least
-`0x8000_0000`). The exercise asks for exactly that, and bans the wider and signed integer types
-that would compute the exact sum instead. A condition code (the instruction's 4-bit `cond`
+exact integers: only the words a, b and the 32-bit result r. So it computes each flag as a gate
+on those three words: N is bit 31 of r (a word's sign), V is bit 31 of a formula with `^` and
+`&`. The exercise freezes those gates in the bodies of `adds` and `subs`; your part is the proof
+that each gate is the flag the spec defines. A condition code (the instruction's 4-bit `cond`
 field) asks a question about the last `CMP a, b` using only the flags: `EQ`/`NE` equal or not,
-`HS`/`LO`/`HI`/`LS` (Arm also writes `CS`/`CC` for `HS`/`LO`) unsigned `>=`, `<`, `>`, `<=`, and
-`GE`/`LT`/`GT`/`LE` the signed ones. `holds(c, a, b)` is each question's meaning.
+`HS`/`LO`/`HI`/`LS` (Arm also writes `CS`/`CC` for `HS`/`LO`) unsigned `>=`, `<`, `>`, `<=`,
+`GE`/`LT`/`GT`/`LE` the signed ones, `MI`/`PL` the sign of r, and `VS`/`VC` the overflow.
+`holds(c, a, b)` is each question's meaning.
 
 ## How to read an entry
 
@@ -62,9 +63,10 @@ comparison `lo <= e < hi` as `tmp%%` comparisons.
 
 ## Part 1 · `adds`
 
-Statement: return the four flags of `ADDS a, b`, equal to `adds_flags(a, b)`, computed from the
-words a, b and r only. Finding the rule for C and V is your part; the entries are what the
-verifier needs once you have a rule.
+Statement: the body is frozen. It returns the four flags of `ADDS a, b` as gates on the words a,
+b and r; the `ensures` says they equal `adds_flags(a, b)`. The hole is the proof block. Finding
+what the V gate means in terms of signs is your part; the entries are what the verifier needs
+once you know it.
 
 ### A bit test as a comparison
 
@@ -114,17 +116,19 @@ Placeholders: `x y: u8`, `wrap8(x) = x mod 2^8`.
 | probe `assert(r == x + y);` | ✗ unknown |
 | probe `assert(x + y >= 0x100 ==> r == x + y - 0x100);` | ✓ known |
 
-In the exercise, a flag written as comparisons of a, b and r (sizes, and signs as
-`x >= 0x8000_0000u32`) needs nothing more: the ordinary solver knows r's value (R3), unfolds
-`signed` and splits the cases by itself. A flag written as a bit test needs an R1 or R2 fact,
-with r kept as a name; the ordinary solver then combines the comparisons with r's value. Either
-way, the verifier checks your rule; it does not find it.
+In the exercise, the flags that are comparisons of a, b and r (Z, and C) need nothing: the
+ordinary solver knows r's value (R3) and splits on the wrap by itself. Each bit test (N, V)
+needs an R1 or R2 fact that turns it into comparisons (sizes, and signs as
+`x >= 0x8000_0000u32`), with r kept as a name; the ordinary solver then unfolds `signed` and
+combines the comparisons with r's value. The verifier checks the rule your fact states; it does
+not find it.
 
 ## Part 2 · `subs`
 
-Statement: the same for `SUBS a, b`, equal to `subs_flags(a, b)`. No new entry: R3 with
-`wrapping_sub`, and R1 and R2 if you write bit tests. C is NOT borrow, a comparison of a and b.
-The V rule is the subtraction's own: work it out again rather than reusing the addition's.
+Statement: the same for `SUBS a, b`, equal to `subs_flags(a, b)`, with its own frozen gates. No
+new entry: R3 with `wrapping_sub`, R1 for N and R2 for V's gate. C is NOT borrow, the frozen
+comparison `a >= b`, and needs nothing. The V gate is the subtraction's own: work out what it
+means again rather than reusing the addition's rule.
 
 ## Part 3 · `cond_passed`
 
@@ -167,16 +171,17 @@ or the call's `requires` fails on that field.
 | off W2 `assert((x >> 7u8 == 1u8) == (x >= 0x80u8)) by (bit_vector);` | ✗ precondition `r4_kind(k, &s, Ghost(x))` · ✘ `s.top == seen(x).top` |
 | off W2 `assert((x & 1u8 == 1u8) == (x % 2u8 == 1u8)) by (bit_vector);` | ✗ precondition `r4_kind(k, &s, Ghost(x))` · ✘ `s.odd == seen(x).odd` |
 
-Written with gates, the exercise's `adds` and `subs` are W1's pattern at 32 bits, with one
-bridge fact per bit test (R1 for a single bit, R2 for a formula over several words). Written
-with comparisons they need no fact. `cond_passed` is R4 with the flags as the summary.
+The exercise's `adds` and `subs` are W1's pattern at 32 bits: the frozen gates need one bridge
+fact per bit test (R1 for a single bit, R2 for a formula over several words). `cond_passed` is
+R4 with the flags as the summary.
 
 ## Traps
 
-- **Z and C need no proof** once C is a comparison: both are comparisons of numbers the ordinary
-  solver knows (R3).
-- **No bridge fact rescues a wrong rule.** With a V rule that is wrong in some case, the
-  postcondition fails on `f.v` whatever facts you add. Check the rule on small cases first.
+- **Z and C need no proof:** both frozen flags are comparisons of numbers the ordinary solver
+  knows (R3). Only the bit tests N and V need facts.
+- **A wrong rule fails in the fact itself.** The gate is frozen, so a V fact that states a rule
+  wrong in some case is false: "bitvector assertion not satisfied", and the postcondition still
+  fails on `f.v`. Check the rule on small cases first.
 - **State the V fact as comparisons, not as sign bits.** `(a >> 31u32) == (b >> 31u32)` is true
   in bit_vector and useless outside it: the fact verifies, and the postcondition still fails on
   `f.v`.
@@ -184,8 +189,6 @@ with comparisons they need no fact. `cond_passed` is R4 with the flags as the su
   r's value (for example one with `signed(a) + signed(b)` on the right) is false for an arbitrary
   r: "bitvector assertion not satisfied". With r spelled out as `wrap(a + b)` such a fact does
   verify, if your gate is right (the bit-vector solver sees `wrap`'s and `signed`'s bodies).
-- **Exec `a + b` on `u32` is an overflow goal.** Use `a.wrapping_add(b)` (R3). Widening to a
-  larger type is banned: the carry has to come from r.
 - **Do not hunt for a wrong `match` arm in the tree** (R4): the ✘ marks under `holds(…)` follow
   the spec fn's arms, not your bug. Change one arm at a time on a copy.
 - **GE is not `!N`.** N is the sign of the wrapped difference, which is the wrong sign exactly

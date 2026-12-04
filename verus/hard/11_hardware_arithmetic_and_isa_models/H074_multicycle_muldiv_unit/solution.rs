@@ -317,13 +317,11 @@ proof fn step_inv(s: Unit, inp: Inp)
         }
     } else if inp.start {
         let (a, b) = (inp.a, inp.b);
-        let t = tick(s, inp);
         // WHY: the freshly loaded registers are the datapath at count 0.
         assert((a as u64) << 0u64 == a as u64 && b >> 0u32 == b) by (bit_vector);
         assert((a as u64) >> 32u64 == 0) by (bit_vector);
+        // WHY: q < pow2(0) and, for b == 0, q + 1 == pow2(0) need pow2(0) as a literal.
         vstd::arithmetic::power2::lemma2_to64();
-        // WHY: the loaded q is 0, so q * b is a zero factor again (R2); a plain assert is not stable here.
-        assert(t.q * t.b == 0) by (nonlinear_arith) requires t.q == 0;
     }
 }
 
@@ -346,9 +344,13 @@ proof fn run_inv(inps: Seq<Inp>)
      a nat): from the multiply conjunct and s.count < 32, the conjunct holds for step(s). Name
      the registers with lets (bit_vector takes no struct field, M134 Traps), with h for
      `mplier >> 1u32`. bit_vector gives: `mcand << 1u64` is 2 * mcand and the next shape
-     (restate mcand's shape and the count bound in its requires, E111); h is the next shape;
-     mplier is 2 * h + 1 when its low bit is 1, else 2 * h. nonlinear_arith gives: a * b fits
-     in a u64, and mcand * mplier regroups as mcand + (2 * mcand) * h (or (2 * mcand) * h).
+     (restate mcand's shape and the count bound in its requires, E111); h is the next shape
+     (its requires restates mplier's shape, the count bound and h's own definition, such as
+     `h == mp >> 1u32` for a let mp: a let name is opaque inside bit_vector, E111); mplier is
+     2 * h + 1 when its low bit is 1, else 2 * h. nonlinear_arith gives: a * b fits in a u64,
+     and mcand * mplier regroups as mcand + (2 * mcand) * h when the low bit is 1, and as
+     (2 * mcand) * h when it is 0. Each regrouping's requires is one branch's shape of
+     mplier, so put each inside its branch of an `if` on the low bit.
      When that cycle brings the count to 32, result is latched. With t = step(s):
        t.mplier is `t.b >> 32u32`, which bit_vector shows is 0
        the product still to add then has a factor 0, which the ordinary solver does not
@@ -358,34 +360,39 @@ proof fn run_inv(inps: Seq<Inp>)
   2. div_path. First a one-cycle lemma (M138's step, at the count): one bit_vector fact on
      u64 names for `s.a as u64`, `(31 - s.count) as u64` and `(32 - s.count) as u64` (the
      prefix grows by the next bit, and that bit is 0 or 1); the powers of two as literals,
-     `vstd::arithmetic::power2::lemma2_to64()` (it gives pow2(0) to pow2(64), which covers
-     q's bound one cycle later: no pow2 unfolding lemma is needed); and the two products the
-     branches create, (2 * q + 1) * b and (2 * q) * b, multiplied out by nonlinear_arith. At
-     32: a shift by 0 (bit_vector), the powers of two again (M138 R1), and, when b != 0, the
+     `vstd::arithmetic::power2::lemma2_to64()` (it gives pow2(0) to pow2(32), and pow2(64),
+     as literals). That covers q's bound one cycle later with no pow2 unfolding lemma: vstd's
+     pow2 never unfolds by itself, but s.count < 32 leaves s.count and s.count + 1 inside the
+     literal range, and the solver matches pow2 at each against those equations, value by
+     value. Then the two products the branches create, (2 * q + 1) * b and (2 * q) * b,
+     multiplied out by nonlinear_arith. At 32: a shift by 0 (bit_vector), the powers of two again (M138 R1), and, when b != 0, the
      converse of the division theorem (M138 R6),
      `vstd::arithmetic::div_mod::lemma_fundamental_div_mod_converse(x, d, q, r)`, which turns
      x == q * d + r and r < d into q == x / d and r == x % d. The b == 0 case needs nothing
      more.
   3. step_inv: branch as tick does. Busy: call the path lemma of the op's group, one per
-     branch. Not busy and start: the loaded registers are the datapath at count 0, which
-     needs four facts: the shapes of a shift by 0 and the divider's empty prefix, a shift by
-     32 (both bit_vector); the powers of two; and, with t = tick(s, inp), the loaded q's
-     zero factor `t.q * t.b == 0` by nonlinear_arith (q is 0, so q * b is the R2 situation
-     again). Otherwise the state does not change.                                     R4, R2
+     branch. Not busy and start: the loaded registers are the datapath at count 0, with lets
+     for inp.a and inp.b. Three facts:
+       (i)   a shift by 0 (bit_vector): mcand and mplier have their count-0 shapes
+       (ii)  `a as u64` shifted right by 32 is 0 (bit_vector): the divider's empty prefix
+       (iii) the powers of two (lemma2_to64): q's bound, and q + 1 == pow2(0) for b == 0
+     The loaded q is the literal 0, and q * b needs no R2 step here. Otherwise the state
+     does not change.                                                                     R4
   4. run_inv: induction on inps.len(), peeling the LAST input as run does.                 R5
   5. unit_correct: run_inv at inps; inv gives both clauses.                                 W2
-  Checkpoints (measured on the solution). In mul_path: without the shift-by-32 fact,
-  "requires not satisfied" on the zero factor's `requires`; without the zero factor, or
+  Checkpoints (measured on the solution). In the multiply one-cycle lemma: without h's
+  definition in the requires of h's next-shape fact, "bitvector assertion not satisfied";
+  with both regroupings outside the `if`, "requires not satisfied" on both. In the divide
+  one-cycle lemma: without lemma2_to64, "postcondition not satisfied", ✘ on all three parts
+  that mention q. In mul_path: without the shift-by-32 fact, "requires not satisfied" on the
+  zero factor's `requires`; without the zero factor, or
   without either half's bridge, "postcondition not satisfied" on inv(tick(s, inp)); without
   the one-cycle lemma call, both. In div_path: without the powers of two or the converse,
   "postcondition not satisfied" on inv(tick(s, inp)); without the step lemma call or the
   shift-by-0 fact, that and "precondition not satisfied" at the converse call. In step_inv:
-  without a path lemma call, or without any one of the start branch's first three facts,
-  "postcondition not satisfied" on inv(tick(s, inp)). Without the zero factor this solution
-  still verifies, but the solver is not stable there: a learner's equivalent proof gave
-  "postcondition not satisfied" on inv(tick(s, inp)), ✘ on the divide conjunct, and a plain
-  `assert(t.q * t.b == 0);` (no nonlinear_arith) failed as "assertion failed" once another
-  start fact was missing. Keep the nonlinear_arith form. In run_inv: without the recursive call,
+  without a path lemma call, or without any one of the start branch's facts, "postcondition
+  not satisfied" on inv(tick(s, inp)): ✘ on the multiply conjunct without (i), on the divide
+  conjunct without (ii) or (iii). In run_inv: without the recursive call,
   "precondition not satisfied" at the step_inv call; without the step_inv call,
   "postcondition not satisfied" on inv(run(inps)). Without the run_inv call here:
   "postcondition not satisfied" on both clauses. Try a checkpoint on a copy of this file:
@@ -429,8 +436,7 @@ H2. The datapath conjuncts are M136's regs and M138's inv with i replaced by s.c
     `s.busy ==> !s.done && s.count < 32`. Write the one-cycle lemmas mul_step and div_step
     that the SKELETON describes. At the latching tick: b >> 32u32 is 0, so mcand * mplier is
     0 (R2, nonlinear_arith), so acc is a * b, and its halves are a mask and a shift (R3, W1).
-    The start branch needs the shapes at count 0: shifts by 0 and by 32, lemma2_to64, and the
-    loaded q's zero factor (R2).
+    The start branch needs the shapes at count 0: shifts by 0 and by 32, and lemma2_to64.
 H3. spec fn inv(s: Unit) -> bool {
         &&& s.busy ==> !s.done && s.count < 32
         &&& s.busy && is_mul(s.op) ==> mul_regs(s)
@@ -441,13 +447,31 @@ H3. spec fn inv(s: Unit) -> bool {
     s.acc + s.mcand * s.mplier == s.a * s.b; and div_regs(s):
     s.q * s.b + s.r == (s.a as u64) >> (32 - s.count) as u64, s.q < pow2(s.count),
     s.b != 0 ==> s.r < s.b, s.b == 0 ==> s.q + 1 == pow2(s.count) (vstd's pow2, full path).
-    mul_path, after the one-cycle lemma, with t = step(s) and lets acc, b for t.acc, t.b, when t.count == 32:
+    The one-cycle lemmas (M136's cycle_step and M138's step at s.count):
+        proof fn mul_step(s: Unit)
+            requires mul_regs(s), s.count < 32, is_mul(s.op),
+            ensures mul_regs(step(s)),
+        proof fn div_step(s: Unit)
+            requires div_regs(s), s.count < 32, !is_mul(s.op),
+            ensures div_regs(step(s)),
+    mul_step, with lets a, b, mc, mp for s.a, s.b, s.mcand, s.mplier, i = s.count as u64 and
+    h = mp >> 1u32:
+        assert(mc << 1u64 == 2 * mc && mc << 1u64 == (a as u64) << ((i + 1) as u64)) by (bit_vector)
+            requires mc == (a as u64) << i, i < 32;
+        assert(h == b >> ((i + 1) as u32)) by (bit_vector)
+            requires mp == b >> (i as u32), h == mp >> 1u32, i < 32;
+    then mp is 2 * h + 1 or 2 * h by its low bit (bit_vector), and nonlinear_arith gives
+    a * b <= u64::MAX and the regrouped mc * mp.
+    div_step, with lets x = s.a as u64, a = (31 - s.count) as u64, b = (32 - s.count) as u64:
+        assert(x >> a == 2 * (x >> b) + ((x >> a) & 1u64) && (x >> a) & 1u64 <= 1) by (bit_vector)
+            requires b == a + 1, a < 32;
+    then lemma2_to64 and the two products (2 * s.q + 1) * s.b and (2 * s.q) * s.b (nonlinear_arith).
+    mul_path, after mul_step, with t = step(s) and lets acc, b for t.acc, t.b, when t.count == 32:
         assert(b >> 32u32 == 0u32) by (bit_vector);
         assert(t.mcand * t.mplier == 0) by (nonlinear_arith) requires t.mplier == 0;
         assert(acc & 0xFFFF_FFFFu64 == acc % 0x1_0000_0000 && acc >> 32u64 == acc / 0x1_0000_0000) by (bit_vector);
-    step_inv's start branch, with lets a, b for inp.a, inp.b and t for tick(s, inp):
+    step_inv's start branch, with lets a, b for inp.a, inp.b:
         assert((a as u64) << 0u64 == a as u64 && b >> 0u32 == b) by (bit_vector);
         assert((a as u64) >> 32u64 == 0) by (bit_vector);
         vstd::arithmetic::power2::lemma2_to64();
-        assert(t.q * t.b == 0) by (nonlinear_arith) requires t.q == 0;
 */

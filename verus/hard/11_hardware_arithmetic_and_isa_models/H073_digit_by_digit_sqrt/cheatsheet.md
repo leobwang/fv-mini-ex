@@ -10,32 +10,34 @@ are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 `assert(F) by (bit_vector) requires A;` with `let` names opaque inside it (E111). M138's proof of a
 clocked unit: an invariant of one state, a one-cycle lemma, induction over `run` that carries the
 cycle count, shift amounts from a `nat` named as machine integers, and a product multiplied out
-with `by (nonlinear_arith)`. M136's exec loop that refines `run`. **New here:** a two-bit field
-read across two widths in one bit_vector fact, a shift-or append that is a sum only under a range
-bound, an invariant that is a square, a register's bound taken from its square with
-`nonlinear_arith`, exec registers that refine a spec state field by field, and a narrowing cast
-of the result.
+with `by (nonlinear_arith)`. H072's exec loop (`fn divide`) that follows `run` register by
+register. **New here:** a two-bit field read across two widths in one bit_vector fact, a shift-or
+append that is a sum only under a range bound, an invariant that is a square, a register's bound
+taken from its square with `nonlinear_arith`, a loop-invariant clause for a register that the
+`ensures` never mentions, and a narrowing cast whose bound comes from a lemma about the spec state.
 
 **The model (this topic's convention).** A datapath unit is a frozen spec-level state machine:
 `cycle(s)` is one clock cycle, `run(s, k)` is `k` cycles from `s` (the last cycle applied to the
 first `k - 1`), and `init(n)` is the state at reset. The unit's state `Sqrt` holds the input `n`
 (never changed), the partial root `root: u32`, the partial remainder `rem: u32` and the cycle
-count `i: nat`. Read `n` as 16 base-4 digits of two bits each, most significant first; cycle `i`
-reads digit `dg = (n >> (30 - 2 * i)) & 3`. `top(n, i)`, given in the exercise, is the number
+count `i: nat`. Read `n` as 16 base-4 digits of two bits each, most significant first; the cycle
+that starts with count `i` (the `(i + 1)`-th cycle, `i` from 0 to 15) reads digit
+`dg = (n >> (30 - 2 * i)) & 3`. `top(n, i)`, given in the exercise, is the number
 formed by the digits read after `i` cycles, the top `2 * i` bits of `n`. One cycle appends the
 digit to the remainder, `r1 = (rem << 2) | dg`, which is `4 * rem + dg`, and forms the trial value
 `trial = (root << 2) | 1`, which is `4 * root + 1`. Since `(2 * root + 1)^2 = 4 * root^2 + 4 * root + 1`,
 the test `r1 >= trial` asks whether the next root bit can be 1. If so the unit stores
 `r1 - trial` and shifts a 1 into the root, else it keeps `r1` and shifts a 0 in. After 16 cycles
 `root` is the integer square root of `n`: `root^2 <= n < (root + 1)^2`. This is the recurrence of
-hardware square-root units. An 8-bit run (4 cycles) with `n = 10 01 11 01` (157):
+hardware square-root units. An 8-bit run (4 cycles, `i` from 0 to 3, digit
+`(n >> (6 - 2 * i)) & 3`) with `n = 10 01 11 01` (157):
 
-| cycle | digit | r1 | trial | r1 >= trial? | rem | root |
+| `i` before the cycle | digit | r1 | trial | r1 >= trial? | rem | root |
 |---|---|---|---|---|---|---|
-| 1 | 10 (2) | 2 | 1 | yes | 1 | 1 |
-| 2 | 01 (1) | 5 | 5 | yes | 0 | 11 (3) |
-| 3 | 11 (3) | 3 | 13 | no | 3 | 110 (6) |
-| 4 | 01 (1) | 13 | 25 | no | 13 | 1100 (12) |
+| 0 | 10 (2) | 2 | 1 | yes | 1 | 1 |
+| 1 | 01 (1) | 5 | 5 | yes | 0 | 11 (3) |
+| 2 | 11 (3) | 3 | 13 | no | 3 | 110 (6) |
+| 3 | 01 (1) | 13 | 25 | no | 13 | 1100 (12) |
 
 157 = 12² + 13, and 13 <= 2 · 12, so 157 < 13².
 
@@ -57,14 +59,14 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 
 | Verus says | It means | Usual fix |
 |---|---|---|
-| postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | what the verifier knows at the end does not imply that clause | the missing fact: a bit_vector fact (R1, R2), a square multiplied out (R3), a bound from a square (R4) |
+| postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | what the verifier knows at the end does not imply that clause | the missing fact: a bit_vector fact (R1, R2), a square multiplied out (R3), a bound from a square (R4), the shift by 32 as a bit_vector fact (Traps) |
 | postcondition not satisfied on the one-cycle lemma, one conjunct of the invariant ✘ | that conjunct of the next state does not follow | the fact for that conjunct: the equation needs R1, R2 and R3; the bound needs R4 |
 | requires not satisfied | a `requires` of a `by (nonlinear_arith)` or `by (bit_vector)` assert is not known at that point | the fact it needs first: for the bound from a square, the square multiplied out (R3) and the digits' bound (R1) |
 | bitvector assertion not satisfied | the bit-vector solver could not prove the fact from the assert's own `requires` | the missing relation: the cast between the shift names (R1), the range bound (R2) |
 | possible arithmetic underflow/overflow | an exec `+` or `*` may leave `u32` | the bound from the invariant, by the run lemma called in a `proof { }` block (R6) |
 | invariant not satisfied at end of loop body | the clause is not kept by one pass | a clause for every register the cycle reads (R5) |
 | note: recommendation not met: value may be out of range of the target type | a narrowing cast (`as u16`) whose value may not fit, printed beside the failure it causes | a bound on the value before the cast (R6) |
-| precondition not satisfied | a lemma's `requires` is not known at its call | the fact it needs first: the square multiplied out (W1), or a shift by 0 or 32 as a bit_vector fact (Traps) |
+| precondition not satisfied | a lemma's `requires` is not known at its call | the fact it needs first: the square multiplied out (W1), or the shift by 0 as a bit_vector fact (Traps) |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
 
 In the trees Verus writes `e as nat` as `clip(nat, e)`, `e as u32` as `clip(u32, e)`, `old(x)` for

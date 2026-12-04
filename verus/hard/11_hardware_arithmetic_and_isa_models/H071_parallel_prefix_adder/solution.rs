@@ -287,11 +287,14 @@ H2. ks_span: induct on k. Base: mention fold_comb of the empty rest of the one-p
     full_add(a[0], b[0], cin).1, show that pg(a, b) drops to pg of the tails, and in an
     assert forall, for i > 0, that its window [0, i) drops to the tails' window [0, i - 1).
     Main: an assert forall over the bits, then =~= of the two sums, then the carry out.
-H3. ks_span step, for i >= d with lo = if i + 1 >= 2 * d { i + 1 - 2 * d } else { 0int }:
+H3. ks_span step, with k1 = (k - 1) as nat and d = pow2(k1), for i >= d with
+    lo = if i + 1 >= 2 * d { i + 1 - 2 * d } else { 0int }:
         ks_span(x, k1, i - d);
         fold_concat(x.subrange(lo, i + 1 - d), x.subrange(i + 1 - d, i + 1));
         assert(x.subrange(lo, i + 1) =~= x.subrange(lo, i + 1 - d) + x.subrange(i + 1 - d, i + 1));
-    ripple_lookahead: assert(pg(a, b).subrange(0, i).drop_first() =~= pg(a1, b1).subrange(0, i - 1));
+    ripple_lookahead, with the tails a1 = a.drop_first() and b1 = b.drop_first(), inside the
+    assert forall for i > 0:
+        assert(pg(a, b).subrange(0, i).drop_first() =~= pg(a1, b1).subrange(0, i - 1));
     main, with x = pg(a, b) and n = a.len() as int, after calling ripple_lookahead and
     ripple_value with carry-in false:
         assert forall|i: int| 0 <= i < n implies #[trigger] ks_sum(a, b, levels)[i] == ripple(a, b, false).0[i]

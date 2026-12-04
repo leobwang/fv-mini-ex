@@ -53,6 +53,7 @@ To try a step of the exercise, copy `problem.rs` and run `tools/check-file <copy
 | possible arithmetic underflow/overflow on `n * K` or `n + K`, `n` a masked value | outside bit_vector a masked value has no known bound | its bound as a bit-vector fact (R2) |
 | possible bit shift underflow/overflow (✘ `s < 16`) | an exec `x >> s` needs the shift amount below the width | a `requires` on `s`, or compute `s` so its range is known (`8 * (p % 2)`) |
 | postcondition not satisfied after `(e) as u8`, `e` a masked value | the cast is a clip, and the solver does not know that `e` fits | its bound as a bit-vector fact (W2) |
+| error[E0282]: type annotations needed (cannot infer type) on `0xFF << s` inside `by (bit_vector)` | a literal under `<<` with nothing to fix its width | type the literal: `0xFFu16 << s` (R4) |
 | bitvector assertion not satisfied | the fact is false for some values of its variables, often a shift amount the function's `requires` restrict but the assert's own `requires` do not | restate the range in the assert's `requires` (R4) |
 | assertion failed on an `assert forall … by { … }` | the block does not prove the body for some index | the fact for the case that is missing (R5) |
 | assertion failed on a plain `assert` about `>>`, `&` | the ordinary solver does not know what they compute | add `by (bit_vector)` (R3) |
@@ -142,7 +143,10 @@ pick a part, and its `requires` must say so. The function's own `requires` do no
 bit-vector solver (E111): restate them in the assert. Here the fact says what clearing part `s`
 of a cell does to part `t`: `0` if `t == s`, the old part otherwise. Without either `requires`
 the fact is false (`t = 4` reads half of each part), and the failure is "bitvector assertion not
-satisfied". Placeholders: `x s t: u16`, the mask `!(0xFFu16 << s)`.
+satisfied". The mask's literal carries its width, `0xFFu16 << s`: inside `bit_vector` nothing
+else fixes it, and an untyped `0xFF << s` is a compile error, `error[E0282]: type annotations
+needed` ("cannot infer type"). In exec code the same untyped mask compiles. Placeholders:
+`x s t: u16`, the mask `!(0xFFu16 << s)`.
 
 | Experiment | Verifier |
 |---|---|
@@ -207,6 +211,8 @@ steering, `sb` is W1 + R4 + R5.
   the postcondition fails unless you add a bit-vector fact for it.
 - **A bit-vector fact can name the spec's own lane function.** There is no need to spell lanes
   out as shifts and masks when the fact is about the function itself (R3).
+- **A shifted literal in a bit-vector fact needs its type.** `!(0xFF << s)` compiles in exec
+  code but not inside `by (bit_vector)`: write `0xFFu16 << s` (R4).
 - **Shift amounts in a bit-vector fact need their range in the fact's `requires`.** The
   function's `requires` and `let` names do not reach the bit-vector solver (R4, E111).
 - **Only the written word needs a proof** in a store's `assert forall`; other words come from

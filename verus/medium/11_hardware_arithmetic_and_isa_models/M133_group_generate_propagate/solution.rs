@@ -1,20 +1,16 @@
 // M133 | Group generate and propagate | 15-20 min | structs in spec code, induction with a changing argument, Seq concatenation, =~=, lemmas called at chosen arguments
 // GOAL
-//   Bits are a Seq<bool>, least significant bit first. full_add(a, b, c) = (sum bit a xor b xor c,
-//   carry: at least two of a, b, c true). ripple(a, b, cin) chains a.len() full adders from bit 0
-//   up, each carry feeding the next, and returns (sum bits, carry out); ripple_cout(a, b, cin) is
-//   that carry out. A block of bit positions generates (g) when it sends out a carry even with
-//   carry-in false, and propagates (p) when its carry out equals its carry-in, whichever that is (so
-//   a block that generates does not propagate); GP { g, p } is the pair.
-//   Position i alone has g = a[i] && b[i], p = a[i] xor b[i]. comb(hi, lo) is the pair of block lo
-//   with block hi above it: g = hi.g || (hi.p && lo.g), p = hi.p && lo.p. group(a, b) combines all
-//   positions, bit 0 lowest; the empty block has g = false, p = true. For a.len() == b.len()
-//   (a1, b1 and a2, b2 likewise), prove:
-//   (1) cout_lookahead: the carry out is group(a, b).g || (group(a, b).p && cin);
-//   (2) group_concat: the block a1 + a2 (a2's bits above a1's) has the pair
-//       comb(group(a2, b2), group(a1, b1));
-//   (3) cout_concat: the carry out of a1 + a2 is the carry out of a2 with, as its carry-in, the
-//       carry out of a1.
+//   Bits are a Seq<bool>, least significant bit first; full_add(a, b, c) = (a xor b xor c, carry:
+//   at least two of a, b, c true). ripple(a, b, cin) chains full adders from bit 0 up, each carry
+//   feeding the next, and returns (sum bits, carry out); ripple_cout(a, b, cin) is that carry out.
+//   GP { g, p } is a block's generate/propagate pair (g: it sends out a carry even with carry-in
+//   false; p: its carry out equals its carry-in). One position i has g = a[i] && b[i],
+//   p = a[i] xor b[i]; comb(hi, lo) is the pair of the block made of lo with hi above it:
+//   g = hi.g || (hi.p && lo.g), p = hi.p && lo.p; group(a, b) combines all positions, bit 0
+//   lowest (empty block: g = false, p = true). For a.len() == b.len() (a1, b1 and a2, b2 likewise)
+//   prove: (1) cout_lookahead: the carry out is group(a, b).g || (group(a, b).p && cin);
+//   (2) group_concat: the block a1 + a2 (a2's bits above a1's) has comb(group(a2, b2), group(a1, b1));
+//   (3) cout_concat: the carry out of a1 + a2 is a2's carry out with a1's carry out as its carry-in.
 //
 // GUIDE
 //   Entries R1–R4 and worked combinations W1–W2, each an experiment (toggle its step, see the error it fixes).
@@ -155,9 +151,8 @@ H2. (1): in the step, call the lemma on the tails with bit 0's carry as the carr
     on a1; in the step, call the lemma on the tails of a1 and b1, and tell the verifier what
     a1 + a2 and b1 + b2 drop to (R3); the base and the comb regrouping are free (R2). (3): call (1)
     once for each of the three ripple_cout terms, and (2) once on the whole block.
-H3. (1) if a.len() > 0 { cout_lookahead(a.drop_first(), b.drop_first(), full_add(a[0], b[0], cin).1); }
-    (2) else branch:  group_concat(a1.drop_first(), a2, b1.drop_first(), b2);
-                      assert((a1 + a2).drop_first() =~= a1.drop_first() + a2);  (and for b1 + b2)
-    (3) cout_lookahead(a1 + a2, b1 + b2, cin);  group_concat(a1, a2, b1, b2);
-        cout_lookahead(a1, b1, cin);  and cout_lookahead on a2, b2 with carry-in ripple_cout(a1, b1, cin).
+H3. (1) The carry-in of the step's call is full_add(a[0], b[0], cin).1.
+    (2) The step-3 fact for a1 + a2:  assert((a1 + a2).drop_first() =~= a1.drop_first() + a2);
+    (3) The call with the spec-valued carry-in:  cout_lookahead(a2, b2, ripple_cout(a1, b1, cin));
+        the other three calls take their arguments straight from the ensures.
 */

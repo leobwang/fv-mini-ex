@@ -57,10 +57,11 @@ verus! {
   conjunct. Without the step call in run_inv: "postcondition not satisfied" on
   inv(run(init(n, d), k)). Without the shift-by-32 fact, or without R1 in the base: "assertion
   failed" on the assert at init(n, d). Without R6: "postcondition not satisfied" on both
-  clauses of divu_correct. Without the shift-by-0 fact: "postcondition not satisfied" on the
-  d == 0 clause and "precondition not satisfied" at the R6 call. Without R1 in divu_correct:
-  "postcondition not satisfied" on the d == 0 clause. Try a checkpoint on a copy of this
-  file: `tools/check-file <copy>` verifies it as it stands.
+  clauses of divu_correct, but only the d != 0 parts are ✘: the d == 0 clause is reported
+  along with it, with every part ✔, and R6 alone clears both. Without the shift-by-0 fact:
+  "postcondition not satisfied" on the d == 0 clause and "precondition not satisfied" at the
+  R6 call. Without R1 in divu_correct: "postcondition not satisfied" on the d == 0 clause.
+  Try a checkpoint on a copy of this file: `tools/check-file <copy>` verifies it as it stands.
 */
 // BEGIN SPEC
 pub struct Div {

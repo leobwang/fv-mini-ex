@@ -108,10 +108,10 @@ impl View for Cpu {
      wrapping methods, which the verifier knows equal wrap (M140). XOR, OR, AND, SLTU, SLL and
      SRL: the same operator as in alu. SRA: a cast to i32, shifted, cast back to u32. Mark exec
      casts that may not fit #[verifier::truncate]. It proves nothing: it silences a note that
-     Verus prints only next to another error in the same function.
+     Verus prints only next to another error in the same function.                             W1
   3. SLT: compare a and b as i32 values, the way an emulator does. For an operand >= 2^31 the
-     cast does not fit, and only bit_vector knows its value (E112): one bridge fact per operand
-     that ties the cast's int value to signed().                                                R2
+     cast does not fit, and outside bit_vector the cast's value is unknown (E112): one bridge
+     fact per operand that ties the cast's int value to signed().                              R2
   Checkpoints. Without step 1: "possible bit shift underflow/overflow" on the SLL and SRL arms,
   plus "note: function body check: not all errors may have been reported": the SRA arm fails
   too but is not shown. Without either bridge fact of step 3: "postcondition not satisfied" on
@@ -130,12 +130,12 @@ fn alu_unit(op: &AluOp, a: u32, b: u32) -> (r: u32)
 impl Cpu {
     /* SKELETON · step
       1. Ask for the type invariant of self, a `&mut` reference (E089). It is what makes x0 read
-         as 0 when the code reads the array, and what the write in step 3 must keep.            R3
+         as 0 when the code reads the array, and what the write in step 3 must keep.           R3
       2. match i, one arm per instruction form, giving the destination register and the value.
          Read source registers straight from the array (index `as usize`; wf bounds them); R and
          I call alu_unit, LUI shifts imm20.
       3. Write the value into the array only when the destination is not x0. An element
-         assignment on the array field is allowed, and the invariant is checked right there.     R4
+         assignment on the array field is allowed, and the invariant is checked right there.   R4
       Checkpoints. Without step 1, or with the write in step 3 not skipped for x0: "value may
       fail to meet its declared type invariant after assignment" on the write.
     */

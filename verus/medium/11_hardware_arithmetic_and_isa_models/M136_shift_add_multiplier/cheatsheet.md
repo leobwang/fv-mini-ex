@@ -26,8 +26,9 @@ clock adds `mcand` to `acc` when the low bit of `mplier` is 1 (`mplier & 1u32 ==
 one place (`>>`: every bit moves down one, the low bit is lost) and adds 1 to `i`. After `k`
 clocks, `mcand` is `a` times `2^k` and `mplier` is `b` with its `k` low bits gone, so the product
 still to add, `mcand * mplier`, plus `acc` stays `a * b`. After 32 clocks `mplier` is 0. The cast in
-`(s.acc + s.mcand) as u64` would drop bits if the sum passed `2^64 - 1`. It never does, and proving
-that is part of the work.
+`(s.acc + s.mcand) as u64` is not truncation: in spec code, a cast whose value does not fit is some
+unknown `u64` (R4), so the model says nothing about a sum past `2^64 - 1`. The sum never gets
+there, and proving that is part of the work.
 
 ## How to read an entry
 
@@ -102,8 +103,8 @@ same pair, one bit_vector assert for the doubling and the new shape together.
 
 ### Products
 
-**R3 · `by (nonlinear_arith) requires ..`** changes the **goal**: it multiplies out a product from
-its own `requires` (M132 R4). The ordinary solver does not, and it does not even regroup a constant
+**R3 · `by (nonlinear_arith) requires ..`** changes the **context**: it multiplies out a product
+from its own `requires` (M132 R4), and the result is known afterwards. The ordinary solver does not, and it does not even regroup a constant
 factor: `2 * (p * h)` and `(2 * p) * h` are different terms to it (second probe). So write the fact
 in the shape the goal uses. Placeholders: `p q h: nat` with `q == 3 * h + 2`.
 

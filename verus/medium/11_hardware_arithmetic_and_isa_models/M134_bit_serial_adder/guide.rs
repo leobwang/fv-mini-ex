@@ -108,10 +108,11 @@ proof fn r3_halves(w: u32, lo: u16, hi: u16)
 }
 
 // R4 · the bit-vector solver rejects a field of a struct variable (`st.r` in a bit_vector assert
-// stops the whole run with "unsupported for bit-vector"). So the bit fact is a lemma over plain
-// words (R2's r2_setbit), and the call `r2_setbit(st.r, st.i);` changes the CONTEXT: its
-// requires are checked by the ordinary solver, which reads fields and unfolds fill, and its
-// ensures about the fields is known afterwards.
+// stops the whole run with "unsupported for bit-vector"). `let (r, i) = (st.r, st.i);` copies the
+// fields into plain names, and changes the CONTEXT: the ordinary solver knows r == st.r and
+// i == st.i from then on. To the bit-vector solver r and i are just words (it does not see where
+// they came from), so its requires restate what it needs in those names. After the assert the
+// ordinary solver, which also unfolds fill, has the fact about the fields.
 proof fn r4_cycle(st: Fill)
     requires
         st.i < 16,
@@ -120,14 +121,16 @@ proof fn r4_cycle(st: Fill)
         fill(st).r as u32 == lowbits(fill(st).i as u32),
 {
     // ? assert(fill(st).r == st.r | (1u16 << st.i));
-    r2_setbit(st.r, st.i);  // ◀ R4
+    let (r, i) = (st.r, st.i);
+    // ? assert(r == st.r);
+    assert((r | (1u16 << i)) as u32 == lowbits((i + 1) as u32)) by (bit_vector) requires i < 16, r as u32 == lowbits(i as u32);  // ◀ R4
 }
 
 // ==== Part W ==================================================================================
 
 // W1 · R1 + R2 + R4: after k cycles from the empty register, r has exactly k low bits set.
-//   step: the fact after k - 1 cycles (R1), then the one-cycle lemma on that state's fields
-//   (R4, built on R2); base: lowbits(0) == 0 is a bit fact too.
+//   step: the fact after k - 1 cycles (R1), then R4's one-cycle lemma on that state (its bit
+//   fact over plain names, with R2's bound); base: lowbits(0) == 0 is a bit fact too.
 proof fn w1_fills(k: nat)
     requires
         k <= 16,

@@ -240,7 +240,8 @@ turns the window of node `a.len() - 1` into the whole word.
   `i - d` is a valid index.
 - **Window starts are clipped at 0.** The window of node i after k levels starts at
   `i + 1 - pow2(k)`, or at 0 when that is negative. In `ks_span`'s statement this is an `if`
-  inside the `ensures`, whose literal needs a type suffix: `0int`.
+  inside the `ensures`; its then-branch is an `int`, so the bare `0` is an `int` too (the given
+  `0int` is optional here: measured, `{ 0 }` verifies the same).
 - **The hypothesis call takes the new carry.** `ripple` passes bit 0's carry,
   `full_add(a[0], b[0], cin).1`, to the tails, so `ripple_lookahead` must be called on the tails
   with that carry. With `cin` there, the length clause fails and so does the `assert forall`
@@ -255,8 +256,8 @@ turns the window of node `a.len() - 1` into the whole word.
   read, and the carry out is `false` on both sides with no help.
 - **`a.len()` is a `nat` in spec code,** and `subrange` takes `int`: `let n = a.len() as int;`
   before writing `x.subrange(0, n)` (otherwise E0308 "mismatched types").
-- **`ripple_value` is M132's `ripple_correct`.** With the step first (`if a.len() > 0 { … }` and no
-  else) its base case fails; keep M132's shape, base case first (M132's Traps).
+- **`ripple_value` is M132's `ripple_correct`.** With the step first (`if a.len() > 0 { … }`, with or
+  without an empty `else {}`) its base case fails; keep M132's shape, base case first (M132's Traps).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

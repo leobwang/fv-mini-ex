@@ -57,10 +57,11 @@ verus! {
   conjunct. Without the step call in run_inv: "postcondition not satisfied" on
   inv(run(init(n, d), k)). Without the shift-by-32 fact, or without R1 in the base: "assertion
   failed" on the assert at init(n, d). Without R6: "postcondition not satisfied" on both
-  clauses of divu_correct. Without the shift-by-0 fact: "postcondition not satisfied" on the
-  d == 0 clause and "precondition not satisfied" at the R6 call. Without R1 in divu_correct:
-  "postcondition not satisfied" on the d == 0 clause. Try a checkpoint on a copy of this
-  file: `tools/check-file <copy>` verifies it as it stands.
+  clauses of divu_correct, but only the d != 0 parts are ✘: the d == 0 clause is reported
+  along with it, with every part ✔, and R6 alone clears both. Without the shift-by-0 fact:
+  "postcondition not satisfied" on the d == 0 clause and "precondition not satisfied" at the
+  R6 call. Without R1 in divu_correct: "postcondition not satisfied" on the d == 0 clause.
+  Try a checkpoint on a copy of this file: `tools/check-file <copy>` verifies it as it stands.
 */
 // BEGIN SPEC
 pub struct Div {
@@ -120,33 +121,24 @@ spec fn inv(s: Div) -> bool {
 }
 
 proof fn step(s: Div)
-    requires
-        inv(s),
-        s.i < 32,
-    ensures
-        inv(cycle(s)),
+    requires inv(s), s.i < 32,
+    ensures inv(cycle(s)),
 {
     let x = s.n as u64;
     let a = (31 - s.i) as u64;
     let b = (32 - s.i) as u64;
     // WHY: bit_vector takes no nat and no struct field (s.i, s.n), so all three are u64 names.
     assert(x >> a == 2 * (x >> b) + ((x >> a) & 1u64) && (x >> a) & 1u64 <= 1) by (bit_vector)
-        requires
-            b == a + 1,
-            a < 32,
-    ;
+        requires b == a + 1, a < 32;
     vstd::arithmetic::power2::lemma2_to64();
     assert((2 * s.q + 1) * s.d == 2 * (s.q * s.d) + s.d) by (nonlinear_arith);
     assert((2 * s.q) * s.d == 2 * (s.q * s.d)) by (nonlinear_arith);
 }
 
 proof fn run_inv(n: u32, d: u32, k: nat)
-    requires
-        k <= 32,
+    requires k <= 32,
     ensures
-        run(init(n, d), k).n == n,
-        run(init(n, d), k).d == d,
-        run(init(n, d), k).i == k,
+        run(init(n, d), k).n == n && run(init(n, d), k).d == d && run(init(n, d), k).i == k,
         inv(run(init(n, d), k)),
     decreases k,
 {

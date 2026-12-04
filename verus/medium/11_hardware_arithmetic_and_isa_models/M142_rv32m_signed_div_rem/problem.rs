@@ -25,9 +25,11 @@ use vstd::arithmetic::div_mod::lemma_fundamental_div_mod;
 verus! {
 
 /* SKELETON · div_rem
-  1. The table's two special rows first, each an early `return (…, …);` with both results:
-     b == 0, then the overflow case. Both come before any division: a divisor not known to be
-     nonzero is a "possible division by zero" (R2).
+  1. The table's two special rows first, b == 0 and then the overflow case, both before any
+     division. b == 0 needs an early `return (…, …);` with both results: a divisor not known to
+     be nonzero is a "possible division by zero" (R2). For the overflow row only the case split
+     matters: the general path computes the same words, but the verifier needs the `if` on that
+     case to see it (an early return with the table's values is the plain way to write it).
   2. Signs and magnitudes. a >= 0x8000_0000 says signed(a) < 0. The u32 magnitude of
      signed(a) is a itself when a is non-negative and its wrapping negation when it is
      negative (R1); the same for b. mag(signed(0x8000_0000u32)) is 2^31: it fits a u32 (it
@@ -42,9 +44,11 @@ verus! {
        nonlinear_arith fact per sign case, with that case's values of signed(b) and of the
        tdiv term as its `requires`. When a and b are both non-negative nothing is needed.      R4
   Checkpoints. Without the b == 0 return: "possible division by zero" on the u32 division.
-  Without the overflow-case return: "postcondition not satisfied" on the DIV clause (the
-  general path computes the same word, but the verifier does not see it). Without the R3 call,
-  or without any one of the R4 facts: "postcondition not satisfied" on the REM clause only.
+  Without the overflow-case `if` (the whole branch): "postcondition not satisfied" on the DIV
+  clause (the general path computes the same word, but the verifier does not see it). Deleting
+  only its `return`, so an empty `if` stays, verifies: the branch alone splits the case for
+  the solver. Without the R3 call, or without any one of the R4 facts: "postcondition not
+  satisfied" on the REM clause only.
   With a wrong value in a case's `requires` (t equal to the quotient where the signs differ):
   "requires not satisfied" on it, plus "assertion failed" on the fact. With the i32 route,
   `(a as i32) / (b as i32)`: "precondition not satisfied" on the division, since a cast that

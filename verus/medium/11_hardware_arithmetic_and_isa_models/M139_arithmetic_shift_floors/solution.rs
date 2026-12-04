@@ -5,7 +5,8 @@
 //   of a u32 x: x if x < 2^31, else x - 2^32. sra(x, k) reads x as an i32, shifts it right k places
 //   arithmetically (copying the sign bit, bit 31, into the k bits shifted in) and reads the result
 //   back as a u32. pow2(n) is 2^n (vstd's, on nat). Prove that the shift is division by 2^k
-//   rounded toward minus infinity: `/` on int in spec code is floor division (-7 / 2 == -4).
+//   rounded toward minus infinity. Spec `/` on int is Euclidean division (7 / -2 == -3); for a
+//   positive divisor, the only kind here, that is floor division (-7 / 2 == -4).
 //   Banned: nonlinear_arith and the `nonlinear` attribute. Given the right facts, one such call
 //   proves the floor division of the negative case, which is the step this exercise teaches.
 // BANNED: nonlinear_arith, nonlinear

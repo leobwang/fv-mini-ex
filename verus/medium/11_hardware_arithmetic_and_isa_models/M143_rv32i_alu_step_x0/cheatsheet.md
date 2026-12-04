@@ -46,7 +46,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 |---|---|---|
 | possible bit shift underflow/overflow | an exec `x << k` or `x >> k` whose amount `k` is not known to be below the width (32 for `u32`, 16 for `u16`); a masked `k & 31` is not known to be below 32 outside bit_vector | one bit-vector fact `k & 31u32 < 32u32` before the shift (R1) |
 | postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | what the verifier knows at the end does not imply that clause | the missing fact: a cast bridge (R2), the invariant (R3), the write (R4) |
-| postcondition not satisfied, pointing at a whole `match` | some arm does not give the spec's arm for its variant; the error does not say which | find the arm by deleting the others' steps on a copy, or check arms one at a time (W1) |
+| postcondition not satisfied, pointing at a whole `match` | some arm does not give the spec's arm for its variant; the error does not say which | on a copy, name one arm's value and assert it: `let r = <arm's code>; assert(r == pick(*o, x, y)); r`. A wrong arm gives "assertion failed" on its own `assert`; a right arm verifies (W1) |
 | value may fail to meet its declared type invariant after assignment (with the invariant's `spec fn` line) | an element write `self.a[k] = v` whose new `self` is not shown to satisfy the invariant: the old invariant was never asked for, or the write itself breaks it | `use_type_invariant(&*self)` first (E089); skip the write that would break it (R4) |
 | bitvector assertion not satisfied | the fact is false at that width, or needs a hypothesis it was not given (E111) | check the fact; pass hypotheses in `requires` |
 | note: recommendation not met: value may be out of range of the target type | an exec cast that may not fit, such as `a as i32` with `a` a `u32`. A note, not an error, printed only next to another error in the same function | `#[verifier::truncate]` on the cast silences it; it proves nothing (R2) |
@@ -155,10 +155,14 @@ end of the call to `vec_index_mut`); on an array it is checked like a field assi
 | probe `self.slots[7] = x;` | ✗ unknown: value may fail to meet its declared type invariant after assignment |
 | off R4 `self.slots[k] = x;` | ✗ postcondition `final(self).slots@ == stored(old(self).slots@, k, x)` |
 
-The guide has no step for `use_type_invariant(&*self)` or the skip, because the error they fix has
-no `✗` kind a row can name. Their effect is measured on the exercise instead: without either one,
-`step` gives "value may fail to meet its declared type invariant after assignment" on the write
-(the SKELETON's checkpoints).
+The guide's `use_type_invariant(&*self)` and `if k == 7 { return; }` lines in `r4_store` carry no
+`◀`: an `off` row can only name the error kinds of the table above (postcondition, overflow, ...),
+and the error these two lines fix is not one of them (the probe row only says `✗ unknown`). Toggle
+them anyway: comment out either one and save, and `r4_store` gives "value may fail to meet its
+declared type invariant after assignment" on `self.slots[k] = x;`, with the ✔/✘ tree line
+`(mut_ref_current(self)).slots.view().index(7) == 255`. Without the first, the verifier does not
+know that the untouched slot 7 was 0xFF; without the second, the write may be to slot 7. The
+exercise's `step` gives the same error on its write (the SKELETON's checkpoints).
 
 The exercise combines R3 and R4: ask for the invariant once at the top, match on the instruction
 form to get the destination and the value, then write unless the destination is x0.
@@ -175,15 +179,16 @@ form to get the destination and the value, then write unless the destination is 
   underflow/overflow" until one bit-vector fact says so. One fact before the `match` covers all
   three shift arms. Without it Verus shows two of the three errors and the note "not all errors
   may have been reported": a fix that silences the shown arms can still leave one failing.
-- **A cast that does not fit is unknown outside bit_vector** (R2). `a as i32 < b as i32` says
-  nothing about `signed(a) < signed(b)` until each cast is bridged. `(a ^ 0x8000_0000) <
-  (b ^ 0x8000_0000)` also works, with bridges `(a ^ 0x8000_0000u32) as int == signed(a) +
-  0x8000_0000`.
-- **SRA's casts need parentheses.** `(a as i32) >> (b & 31) as u32` parses as a shift by
-  `(b & 31) as u32` and fails to type-check ("expected `u32`, found `i32`"). Name the shifted
+- **A cast that does not fit is unknown outside bit_vector** (R2). `x as i16 < y as i16` says
+  nothing about `s16(x) < s16(y)` until each cast is bridged. Flipping the sign bit also works:
+  `(x ^ 0x8000) < (y ^ 0x8000)`, with one bridge per operand
+  `assert((x ^ 0x8000u16) as int == s16(x) + 0x8000) by (bit_vector);`.
+- **A cast after a shift needs parentheses.** `(x as i16) >> (k & 15) as u16` parses as a shift by
+  `(k & 15) as u16` and fails to type-check ("expected `u16`, found `i16`"). Name the shifted
   value with a `let`, then cast it.
 - **ADD and SUB need nothing:** `a.wrapping_add(b)` is known to be `wrap(a + b)` (M140).
-- **An error on a `match` does not name the arm** (W1). Fix arms one at a time on a copy.
+- **An error on a `match` does not name the arm** (W1). On a copy, give the arm you suspect a
+  `let` and an `assert` of the spec's value; "assertion failed" there confirms it.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

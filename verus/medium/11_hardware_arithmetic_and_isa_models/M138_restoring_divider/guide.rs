@@ -58,7 +58,8 @@ pub open spec fn winv(s: Walk) -> bool {
 // the verifier knows nothing about it by default, not even pow2(0) == 1. The call adds
 // pow2(0) == 1, pow2(1) == 2, …, pow2(32) == 2^32 (and pow2(64)). When the exponent t is bounded
 // (here t < 31), the verifier uses those literals for a symbolic t too: it gets
-// pow2(t + 1) == 2 * pow2(t) and the bound 2 * pow2(t) < 2^32 by trying the values of t.
+// pow2(t + 1) == 2 * pow2(t) and the bound 2 * pow2(t) < 2^32, because the solver can split on
+// which of the finitely many values 0..30 t has and look each one up.
 proof fn r1_pow(t: nat)
     requires
         t < 31,

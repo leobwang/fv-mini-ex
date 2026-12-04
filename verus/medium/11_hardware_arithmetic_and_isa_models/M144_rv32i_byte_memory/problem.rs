@@ -98,12 +98,12 @@ fn lw(m: &Vec<u32>, a: u32) -> (r: Result<u32, Trap>)
   1. One trap: out of range. A byte access is never misaligned.                               R1
   2. Lane steering: the byte is lane a % 4 of the word at index a / 4. Shift the word right by
      8 times the lane and mask 8 bits.
-  3. Sign-extend: a byte below 0x80 is the result itself; otherwise bits 8..31 become ones. Fill
+  3. The masked byte's bound, before step 4's `+`: nothing outside bit_vector knows it. Either
+     way of holding the byte needs it: kept as a u32, the `+` of step 4 is an overflow goal;
+     cast `as u8`, the cast keeps the value only if it fits (W2).                             R2
+  4. Sign-extend: a byte below 0x80 is the result itself; otherwise bits 8..31 become ones. Fill
      them with `+` (the ordinary solver reads `+`, not `|`).
-  4. The masked byte's bound, and nothing outside bit_vector knows it. Either way of holding the
-     byte needs it: kept as a u32, the `+` of step 3 is an overflow goal; cast `as u8`, the cast
-     keeps the value only if it fits (W2).                                                    R2
-  Checkpoints. Without step 4: "possible arithmetic underflow/overflow" on the addition (byte
+  Checkpoints. Without step 3: "possible arithmetic underflow/overflow" on the addition (byte
   kept as a u32), or "postcondition not satisfied" on the match clause (byte cast `as u8`). With
   the fill written with `|`: "postcondition not satisfied" on the match clause.
 */
@@ -132,7 +132,9 @@ fn lb(m: &Vec<u32>, a: u32) -> (r: Result<u32, Trap>)
        another word: `set` left it alone; nothing to add
        the written word: one bit-vector fact with two shift amounts, the written lane's and
        j's lane's: lane j of the new word is v's low byte if the lanes are the same, and the
-       old lane otherwise. Its `requires` say what the two shift amounts can be.               R4
+       old lane otherwise. Its `requires` say what the two shift amounts can be. Spell the
+       stored word out in it with typed literals (`0xFFu32 << sh`): inside bit_vector an
+       untyped `0xFF << sh` is a compile error, "type annotations needed".                    R4
   Checkpoints. Without the `assert forall`: "postcondition not satisfied" on the match
   clause, with ✘ on `bytes(…) =~= bytes(…).update(…)`. Without the `requires` of the
   bit-vector fact: "bitvector assertion not satisfied".
@@ -160,7 +162,7 @@ H1. Traps are early returns in the spec's order (R1). The view hides the RAM's w
     splits the bytes into the written word and the rest (R5).
 H2. lw: the word itself is the answer; prove it is the weighted sum of lane(x, 0..3) (R3).
     lb: shift by 8 * (a % 4), mask, add 0xFFFF_FF00 when the byte is >= 0x80, with the mask's
-    bound for the overflow goal (R2). sb: new word = (x & !(0xFF << sh)) | ((v & 0xFF) << sh);
+    bound for the overflow goal (R2). sb: new word = (x & !(0xFFu32 << sh)) | ((v & 0xFF) << sh);
     in the forall, the case j / 4 == a / 4 needs the merge fact for t = 8 * (j % 4), with sh
     and t multiples of 8 up to 24 (R4, R5).
 H3. lw: assert(x == lane(x, 0) + 0x100 * lane(x, 1) + 0x1_0000 * lane(x, 2) + 0x100_0000 * lane(x, 3))
@@ -172,5 +174,6 @@ H3. lw: assert(x == lane(x, 0) + 0x100 * lane(x, 1) + 0x1_0000 * lane(x, 2) + 0x
             if j / 4 == a / 4 { let t = (8 * (j % 4)) as u32;
                 assert(((new_word_expr >> t) & 0xFF) == if t == sh { v & 0xFF } else { (x >> t) & 0xFF })
                     by (bit_vector) requires sh % 8 == 0 && sh <= 24, t % 8 == 0 && t <= 24; } }
-        where o = old(m)@ (a `let ghost`) and new_word_expr is the word you stored, spelled out.
+        where o = old(m)@ (a `let ghost`) and new_word_expr is the word you stored, spelled out
+        with the typed literal 0xFFu32 (an untyped 0xFF under `<<` does not compile in bit_vector).
 */

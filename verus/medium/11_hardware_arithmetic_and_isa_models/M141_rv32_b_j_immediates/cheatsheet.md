@@ -35,7 +35,7 @@ To try a step of the exercise, copy `problem.rs` and run `tools/check-file <copy
 | postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | no bit-vector fact gives that clause: the ordinary solver knows nothing about `>>`, `&`, `\|` or a cast that does not fit | one `by (bit_vector)` fact that is the clause itself (R1) |
 | assertion failed | a plain `assert` about shifts and masks went to the ordinary solver | add `by (bit_vector)` (R1) |
 | bitvector assertion not satisfied | the fact is false given only its own `requires`: a `let` name not restated (E111), a fn `requires` not copied in (R3), or a piece of the scramble in the wrong place | restate or copy the missing `requires`; for a wrong piece, one fact per field shows which (R2) |
-| requires not satisfied | a `requires` of the bit-vector fact is not known at that point: usually a typo in a restated `let` | copy the `let`'s expression exactly |
+| requires not satisfied | a `requires` of the bit-vector fact is not known at that point: usually a typo in a restated `let` (if the typo moves a piece, "bitvector assertion not satisfied" comes with it) | copy the `let`'s expression exactly |
 
 In the ✔/✘ tree a parameter `x` prints as `old(x)`, and hex literals print in decimal: the mask
 `0x01FF_F07F` shows as `33550463`, `0xFFF` as `4095`.
@@ -123,39 +123,40 @@ Statement: a jump (J-type) holds an even 21-bit offset, `imm[20:1]` stored as
 `w[31] = imm[20]`, `w[30:21] = imm[10:1]`, `w[20] = imm[11]`, `w[19:12] = imm[19:12]`.
 `j_imm(w)` weighs `imm[20]` by `-2^20`, `imm[19:12]` by `2^12` per unit, `imm[11]` by `2^11`,
 `imm[10:1]` by `2`. Return `imm` with `signed(imm) == j_imm(w)`. No new entry: decode_b's plan
-(W2's masks and shifts, then R1), with the sign copies in bits 31..20.
+(W1's masks and shifts, then R1), with the sign copies in bits 31..20.
 
 ## Part 4 · `encode_j`
 
 Statement: for `-2^20 <= signed(imm) < 2^20` and `imm` even, return `w` with
 `j_imm(w) == signed(imm)` and `w & 0xFFF == 0` (opcode, bits 6..0, and rd, bits 11..7, zero). No
-new entry: encode_b's plan (W1) with the J layout.
+new entry: encode_b's plan (W2) with the J layout.
 
 ### Worked combinations
 
-**W1 · R1 + R3:** pack three channels `r, g, b < 32` into a pixel: shift each to its place, join
+**W1 · R1 + E111:** RGB555 to BGR555: each channel kept with a mask and shifted to its new place
+(green does not move), and the result stated as the input's channels weighed as numbers. The
+clause is the fact (R1), and its `requires` restate the `let` (E111's construct). This is the
+shape of a decoder.
+
+| Experiment | Verifier |
+|---|---|
+| probe `proof { assert(q as int == 1024 * blue(px) + 32 * green(px) + red(px)) by (bit_vector); }` | ✗ unknown |
+| off W1 `proof { assert(q as int == 1024 * blue(px) + 32 * green(px) + red(px)) by (bit_vector) requires q == ((px & 0x1Fu16) << 10u16) \| (px & 0x3E0u16) \| ((px >> 10u16) & 0x1Fu16); }` | ✗ postcondition `q as int == 1024 * blue(px) + 32 * green(px) + red(px),` |
+
+The probe leaves out the `requires`: inside the fact `q` is any halfword (E111).
+
+**W2 · R1 + R3:** pack three channels `r, g, b < 32` into a pixel: shift each to its place, join
 with `|`, put nothing into bit 15. One bit-vector fact proves all four clauses, joined with `&&`.
 Its `requires` restate the `let` (E111) and copy the fn's `requires` (R3). This is the shape of an
 encoder.
 
 | Experiment | Verifier |
 |---|---|
-| off W1 `px == (r << 10u16) \| (g << 5u16) \| b,` | ✗ assertion `assert(red(px) == r && green(px) == g && blue(px) == b && px & 0x8000u16 == 0u16) by (bit_vector)` |
-| off W1 `r < 32u16 && g < 32u16 && b < 32u16,` | ✗ assertion `assert(red(px) == r && green(px) == g && blue(px) == b && px & 0x8000u16 == 0u16) by (bit_vector)` |
+| off W2 `px == (r << 10u16) \| (g << 5u16) \| b,` | ✗ assertion `assert(red(px) == r && green(px) == g && blue(px) == b && px & 0x8000u16 == 0u16) by (bit_vector)` |
+| off W2 `r < 32u16 && g < 32u16 && b < 32u16,` | ✗ assertion `assert(red(px) == r && green(px) == g && blue(px) == b && px & 0x8000u16 == 0u16) by (bit_vector)` |
 
 Both are "bitvector assertion not satisfied": without the `let` the name `px` is an arbitrary
 halfword, and without the range a channel of 32 or more spills into its neighbour.
-
-**W2 · R1:** RGB555 to BGR555: each channel kept with a mask and shifted to its new place (green
-does not move), and the result stated as the input's channels weighed as numbers. The clause is the
-fact, with the `let` restated. This is the shape of a decoder.
-
-| Experiment | Verifier |
-|---|---|
-| probe `proof { assert(q as int == 1024 * blue(px) + 32 * green(px) + red(px)) by (bit_vector); }` | ✗ unknown |
-| off W2 `proof { assert(q as int == 1024 * blue(px) + 32 * green(px) + red(px)) by (bit_vector) requires q == ((px & 0x1Fu16) << 10u16) \| (px & 0x3E0u16) \| ((px >> 10u16) & 0x1Fu16); }` | ✗ postcondition `q as int == 1024 * blue(px) + 32 * green(px) + red(px),` |
-
-The probe leaves out the `requires`: inside the fact `q` is any halfword (E111).
 
 The exercise adds two things to W1 and W2: the pieces move by different amounts in each direction
 (work out each shift from where a piece is and where it goes), and the decoders also fill the top
@@ -164,8 +165,9 @@ bits with copies of the sign bit.
 ## Traps
 
 - **A `let` name is opaque inside bit_vector** (E111). Restate `imm == <its expression>` or
-  `w == <its expression>` as the fact's `requires`, copied exactly; a typo gives "requires not
-  satisfied".
+  `w == <its expression>` as the fact's `requires`, copied exactly. A typo gives "requires not
+  satisfied" on that line, and when it also moves a piece, "bitvector assertion not satisfied" on
+  the fact as well.
 - **The fn's `requires` do not reach the fact** (R3). An encoder's fact without the range or
   without `imm % 2 == 0` is false: a too large or an odd offset does not fit the word.
 - **`signed()` and the weighted sums can go into the fact as they are** (R1). There is no need to
@@ -187,7 +189,7 @@ bits with copies of the sign bit.
 | a signed value inside a bit-vector fact | `s16(h)` as it is | R1 |
 | find which field of a packed word is wrong | one fact per field: `assert(red(q) == blue(px)) by (bit_vector) requires <wires>;` | R2 |
 | a fn `requires` inside the fact | copy it into the fact's `requires`: `requires -128 <= s16(h) < 128` | R3 |
-| several clauses, one fact | join them with `&&` | W1 |
+| several clauses, one fact | join them with `&&` | W2 |
 | move a field from bit `a` to bit `b` | shift by `a - b` (right) or `b - a` (left), keep it with a mask (before or after the shift), join with `\|` | W1 W2 |
 | copies of the sign bit of a `u32` | `((w as i32) >> 31u32) as u32`, then mask | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

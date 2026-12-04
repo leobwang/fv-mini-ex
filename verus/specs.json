@@ -1454,10 +1454,17 @@
   ]
  },
  "H072": {
-  "banned": [],
+  "banned": [
+   "/",
+   "%",
+   "checked_div",
+   "checked_rem",
+   "checked_div_euclid",
+   "checked_rem_euclid"
+  ],
   "spec": [
    "6fdf639fb4dbc208",
-   "a1ac790252c4107f",
+   "0db5785fcaf91d19",
    "201586872c222502"
   ]
  },
@@ -1475,6 +1482,20 @@
    "0a764ef0ab9c29f7",
    "07c542c24153df91",
    "5bd9c92fcd9b718e"
+  ]
+ },
+ "H075": {
+  "banned": [],
+  "spec": [
+   "29dbb30e26bc8f63",
+   "9e2e8895a342efbc"
+  ]
+ },
+ "H076": {
+  "banned": [],
+  "spec": [
+   "f038c6590fd7dd52",
+   "1aa95a33a33e45df"
   ]
  },
  "H077": {
@@ -2773,7 +2794,7 @@
  "M134": {
   "banned": [],
   "spec": [
-   "44151bd2f378978b"
+   "1180f247c34298e6"
   ]
  },
  "M135": {
@@ -2812,18 +2833,13 @@
   ]
  },
  "M140": {
-  "banned": [
-   "i32",
-   "i64",
-   "i128",
-   "u64",
-   "u128",
-   "checked_add"
-  ],
+  "banned": [],
   "spec": [
-   "7b3e48abfa494c00",
-   "2d73794228de0065",
-   "2039fef89ca7053d",
+   "d7e1e53fb2248f9a",
+   "930240102a2a664d",
+   "84e65c3c38ecb4d3",
+   "2de3bb556b2573e0",
+   "e5f515caf2669740",
    "d9cb72f2c732eb4e"
   ]
  },

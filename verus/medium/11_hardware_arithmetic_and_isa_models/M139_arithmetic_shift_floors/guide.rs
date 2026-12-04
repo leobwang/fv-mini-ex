@@ -91,8 +91,9 @@ proof fn r4_identity(a: int, d: int)
 
 // R5 · `lemma_fundamental_div_mod_converse(a, d, q, r);` adds its requires to the GOAL LIST
 // (d != 0, 0 <= r < d, a == q * d + r) and then changes the CONTEXT: q == a / d and r == a % d.
-// It is how to compute a floor quotient you can already name. Spec `/` on int floors, also for
-// a negative a: -1 / d is -1 for every d > 0, not 0 as Rust's i32 `/` would give.
+// It is how to compute a floor quotient you can already name. Spec `/` on int is Euclidean
+// (7 / -2 == -3), which is floor division when the divisor is positive, also for a negative a:
+// -1 / d is -1 for every d > 0, not 0 as Rust's i32 `/` would give.
 proof fn r5_converse(d: int)
     requires
         d > 0,

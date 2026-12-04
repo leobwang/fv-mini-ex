@@ -44,7 +44,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 |---|---|---|
 | postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | what the verifier knows at the end does not imply that clause | the missing fact: the induction call (R1), a factor's value (R5), a computed value (R6) |
 | precondition not satisfied, at a lemma call, with the tree `0 < tmp%` | an argument of the lemma is not known to be positive, as its `requires` asks (`tmp%` is that argument) | call the positivity lemma on it first (R2, R3) |
-| requires not satisfied (on a `requires` line of a `nonlinear_arith` assert) | that fact is not known where the assert stands | the call that supplies it: the induction hypothesis, or the step lemma |
+| requires not satisfied (on a `requires` line of a `nonlinear_arith` assert) | that fact is not known where the assert stands | the call that supplies it: the induction call, or the `lemma_mod_breakdown` call |
 | assertion failed, on `assert(F) by (nonlinear_arith)` | the solver could not prove `F` from its `requires` alone | add the facts `F` depends on to its `requires`, over `let` names (R4) |
 | postcondition not satisfied on a field clause (`x`, `y`, `i` or `prev`), with requires not satisfied on the `nonlinear_arith` assert | nothing is known about the state one cycle earlier | the induction call on `(k - 1) as nat` (R1) |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
@@ -61,13 +61,15 @@ Statement: for all 32-bit words `x`, `y`, the accumulator of the Booth datapath 
 
 ### A fact about every cycle count
 
-**R1 · a lemma about `bumps(Clamp { lim, i: 0, c: 0 }, k)` for every `k`**, by induction on `k`, changes the **goal
-list**: one `ensures` clause per fact, and the call on `(k - 1) as nat` makes all of them known for
-the state one cycle earlier. The last cycle reads some fields of that state (here `bump` reads
-`s.lim` and `s.i`), so the lemma must also say what those fields are after k cycles: the unchanged
-ones are unchanged, and the counter is `k`. Without those clauses the hypothesis says nothing about
-what the last cycle reads. Placeholders: the guide's clamped counter `Clamp { lim, i, c }`, where
-`bump` adds 1 to `c` while `i < lim`, and `bumps(s, k)`.
+Placeholders for R1: the guide's clamped counter `Clamp { lim, i, c }`, where `bump(s)` adds 1 to
+`c` while `i < lim` and always adds 1 to `i`, and `bumps(s, k)` runs `bump` k times.
+
+**R1 · a lemma about `bumps(Clamp { lim, i: 0, c: 0 }, k)` for every `k`**, by induction on `k`,
+changes the **goal list**: one `ensures` clause per fact, and the call on `(k - 1) as nat` makes all
+of them known for the state one cycle earlier. The last cycle reads some fields of that state (here
+`bump` reads `s.lim` and `s.i`), so the lemma must also say what those fields are after k cycles:
+the unchanged ones are unchanged, and the counter is `k`. Without those clauses the hypothesis says
+nothing about what the last cycle reads.
 
 | Experiment | Verifier |
 |---|---|
@@ -191,13 +193,11 @@ clause, and R6 at the end to read the clause at k = 32.
 - **The lemma's product order is the safe one.** On the guide's decimal version (W1) the order
   matters: `t % pow10(i) + digit(t, i) * pow10(i)` after the two calls fails, and so does
   `digit(t, i) * pow10(i) + t % pow10(i)`; `pow10(i) * digit(t, i) + …` verifies. (The other order
-  also verifies once `assert(digit(t, i) * pow10(i) == pow10(i) * digit(t, i));` is added.) On the
-  exercise's binary step lemma all four orders verify, so there it does not matter.
-- **Keep the step lemma's body to the two calls.** Measured in one scratch layout (the lemma stated
-  with `k` and `m = (k - 1) as nat`): adding the true `assert(pow2(k) == pow2(m) * 2);` after the
-  calls made it fail. If it fails after you added lines, delete them first.
-- **`nonlinear_arith` sees neither the hypothesis nor the step lemma** unless they are in its
-  `requires`. Restate them over the `let` names (R4); the facts are checked where the assert stands,
+  also verifies once `assert(digit(t, i) * pow10(i) == pow10(i) * digit(t, i));` is added.) In the
+  exercise the split reaches `nonlinear_arith` as a `requires` fact over `let` names, and all four
+  orders of that fact verify, so there it does not matter.
+- **`nonlinear_arith` sees neither the hypothesis nor the `lemma_mod_breakdown` fact** unless they
+  are in its `requires`. Restate them over the `let` names (R4); the facts are checked where the assert stands,
   where the names have their values.
 - **The base case needs the factor's value** (R5): `acc` is 0, but `signed(x) * (…)` is not
   evaluated to 0 until you assert the second factor, as written in the clause, is 0.

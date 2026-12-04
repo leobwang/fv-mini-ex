@@ -1,4 +1,4 @@
-// H077 | Pipelined datapath with forwarding refines the ISA | 1.5-2 h | refinement by flushing (Burch-Dill), learner-written invariant over Option latches, forwarding priority, load-use stall as a stutter step, x0 hardwired, induction over two runs, milestones [R37]
+// H077 | Pipelined datapath with forwarding refines the ISA | 1-1.5 h | refinement by flushing (Burch-Dill), learner-written invariant over Option latches, bypassed values in the invariant, load-use stall as a stutter step, x0 hardwired, induction over two runs, milestones [R37]
 // GOAL
 //   A four-stage pipeline refines the ISA it implements (RISC-V Unprivileged ISA 20191213, RV32I;
 //   ADD, SUB, AND, OR, XOR, ADDI and LW only, already decoded; no branches, stores or traps).
@@ -33,7 +33,8 @@
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   Your invariant inv and the three proof fns below each have a SKELETON: the order in which
-//   those entries are used. The five milestones between them carry the proof.
+//   those entries are used. The four milestones between them carry the proof; inv_step is a
+//   provided check, not a milestone.
 
 use vstd::prelude::*;
 
@@ -225,12 +226,13 @@ spec fn flush(p: Seq<Instr>, dmem: Seq<u32>, ps: Pipe) -> IsaState {
        with `let` the pc that follows each latch's instruction, then say that latch's pc + 1
        is it: one part per latch                                                             R1
     d. the MEM/WB value is what its instruction writes in the ISA, from the register file rf
-    e. the EX/MEM value is what alu gave its instruction on the operands the ISA reads for it:
-       from the register file once the older MEM/WB instruction has written back (a frozen fn
-       says what that is). Not rf: EX got the MEM/WB value through the bypass network.
+    e. the EX/MEM value is what alu gave its instruction on the operands the ISA reads for it.
+       Work out which register-file state those operands match: EX read them through fwd one
+       cycle earlier, when the instruction now in MEM/WB was in EX/MEM. Name that state with
+       the frozen spec, not with a formula of your own.
     ID/EX holds no value yet: its operands are read in EX, which is where fwd does its work.
-  inv_step (one cycle keeps inv) then needs no proof text: pipe_step is not recursive, and the
-  solver splits its cases by itself (R1). When a part is missing, the ✘ in the tree under
+  inv_step (one cycle keeps inv) is a provided check with no proof text: pipe_step is not
+  recursive, and the solver splits its cases by itself (R1). When a part is missing, the ✘ in the tree under
   inv_step's failure marks the part of the NEW state that inv cannot give back.
   While inv is `true // TODO`, inv_step and run_inv verify with empty bodies; they are done
   only once inv is written.
@@ -240,8 +242,8 @@ spec fn flush(p: Seq<Instr>, dmem: Seq<u32>, ps: Pipe) -> IsaState {
   with ✘ on c's EX/MEM part, and flush_retire. Without c's EX/MEM part: inv_step with ✘ on
   c's MEM/WB part, and flush_retire. Without c's MEM/WB part: flush_retire, stutter and
   commute fail, and inv_step does not. Without d: flush_retire only. Without e: inv_step,
-  with ✘ on d. With rf in e where the written-back register file belongs: inv_step, with ✘
-  on d and on e.
+  with ✘ on d. With e stated against the wrong register-file state: inv_step, with ✘ on d
+  and on e.
 */
 // MILESTONE (optional: change or delete)
 // What holds in every pipeline state reached from init(rf).
@@ -260,8 +262,8 @@ spec fn inv(p: Seq<Instr>, dmem: Seq<u32>, ps: Pipe) -> bool {
             reg(wb_rf(p, ps), p[l.pc as int].rs1), reg(wb_rf(p, ps), p[l.pc as int].rs2))
 }
 
-// MILESTONE (optional: change or delete)
-// One cycle keeps inv.
+// PROVIDED CHECK (keep it; nothing to write): one cycle keeps inv. The empty body verifies once
+// inv is inductive; when inv is too weak, the failure is reported here, part by part.
 proof fn inv_step(p: Seq<Instr>, dmem: Seq<u32>, ps: Pipe)
     requires
         wf(p),
@@ -330,7 +332,9 @@ proof fn flush_retire(p: Seq<Instr>, dmem: Seq<u32>, ps: Pipe)
      and d say so). run_shift at flush's start state turns flush into the rest of the run.   R4
   4. stutter itself: name the reached state, pipe_run(p, dmem, init(rf), n); call run_inv at n;
      when its MEM/WB latch is full, call flush_retire on it. A stall or an empty fetch adds
-     no instruction, and the write-back moves flush's start one pc on: the same run.         W2
+     no instruction. With MEM/WB full, the write-back moves flush's start one pc on, with one
+     instruction fewer to run (flush_retire); with it empty, flush keeps its start and its
+     count. Either way the next flush is the same run.                                       W2
   Checkpoints. Without run_shift's base assert, or without its call: "postcondition not
   satisfied" on run_shift. Without the run_inv call in stutter: "precondition not satisfied"
   at the flush_retire call (✘ inv(p, dmem, ps)) and "postcondition not satisfied". Without

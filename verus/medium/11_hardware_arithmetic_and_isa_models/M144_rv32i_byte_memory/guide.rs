@@ -111,7 +111,8 @@ proof fn r3_cell(w: Seq<u16>, c: int)
 // `requires` say which values they take: here s and t pick a part, so each is 0 or 8. The fact
 // says what clearing part s does to part t. The function's own `requires` do not reach the
 // bit-vector solver (E111): they are restated in the assert's `requires`. Without them the fact
-// is false (t = 4 reads half of each part).
+// is false (t = 4 reads half of each part). The literal under `<<` carries its type, 0xFFu16:
+// inside bit_vector an untyped 0xFF << s does not compile ("type annotations needed").
 proof fn r4_clear(x: u16, s: u16, t: u16)
     requires
         s == 0 || s == 8,

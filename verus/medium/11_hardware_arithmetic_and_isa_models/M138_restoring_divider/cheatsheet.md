@@ -76,7 +76,8 @@ Statement: for every `n` and `d`, 32 cycles of the frozen restoring divider from
 2^e, but by default the verifier knows nothing about it, not even `pow2(0) == 1`. The call adds
 `pow2(0) == 1`, `pow2(1) == 2`, …, `pow2(32) == 2^32` (and `pow2(64)`). When the exponent is
 bounded (here `t < 31`), the verifier uses those literals for a symbolic `t` too: it gets
-`pow2(t + 1) == 2 * pow2(t)` and `2 * pow2(t) < 2^32` by trying the values of `t`. Placeholders:
+`pow2(t + 1) == 2 * pow2(t)` and `2 * pow2(t) < 2^32`, because the solver can split on which of
+the finitely many values `0..30` `t` has and look each one up. Placeholders:
 `t: nat` with `t < 31`.
 
 | Experiment | Verifier |
@@ -134,7 +135,8 @@ even a `u32` one ("unsupported for bit-vector: expression conversion …"): name
 `let x = w.m;`, and write `x` in the fact. The step changes the **goal**: the fact is
 proved about `a` and `b`, and is then known about the shifts in the `ensures`, since `a` and `b`
 are those casts. A second conjunct says a bit taken with `& 1` is 0 or 1, which also only
-bit_vector knows. Placeholders: `x: u16`, `t: nat` with `t < 15`.
+bit_vector knows. Facts about `>>` are named the same way: one `let` per shift amount, their
+relation in the `requires`. Placeholders: `x: u16`, `t: nat` with `t < 15`.
 
 | Experiment | Verifier |
 |---|---|

@@ -87,8 +87,10 @@ call right for every byte.
 **R2 · exec `p / d` and `p % d` on unsigned integers** add the goal `d != 0` to the **goal list**
 ("possible division by zero") and then change the **context**: the results are the int quotient
 and remainder, the same `p / d` and `p % d` as in spec code, with no proof text. Spec `/` on `int`
-is floor division (`-7 / 2 == -4`), but on two non-negative numbers floor and truncation agree:
-that is why a truncating division can be specified on magnitudes. What the verifier does not know
+is **Euclidean** division: the remainder `p % d` is never negative. For a positive divisor that is
+floor division (`-7 / 2 == -4`); for a negative one it is not (`-7 / -2 == 4`, remainder 1, where
+floor and truncation both give 3). On two non-negative numbers all of these agree: that is why a
+truncating division can be specified on magnitudes. What the verifier does not know
 for a variable divisor is how the quotient and remainder fit together (R3). Placeholders:
 `p d: u8`, the pair result `(quotient, remainder)`.
 
@@ -96,6 +98,7 @@ for a variable divisor is how the quotient and remainder fit together (R3). Plac
 |---|---|
 | probe `let bad = (p / d, p % d);` | ✗ unknown: possible division by zero |
 | probe `assert(-7int / 2 == -4);` | ✓ known |
+| probe `assert(-7int / -2 == 4);` | ✓ known |
 | probe `assert(d * (p / d) <= p);` | ✗ unknown |
 
 The first probe sits before the `if d == 0 { return …; }` branch, so `d` may still be 0 there.
@@ -167,7 +170,8 @@ divisor, and W2's shape for the remainder, with more sign cases.
   and `7 REM -2 = 1`.
 - **Keep both special rows.** The zero divisor must be handled before any division. Without the
   overflow row the general path computes the same word, but the DIV clause then fails: the
-  verifier does not see it.
+  verifier does not see it. An `if` on that case with an empty body is enough: it is the case
+  split, not the early return, that the solver needs.
 - **The DIV clause needs no proof text.** Once the code is right, only the REM clause fails, and
   it fails until both the identity (R3) and every needed sign fact (R4) are there.
 - **`nonlinear_arith` sees only its own `requires`** (R4). Give each sign case its own fact, with
@@ -178,8 +182,9 @@ divisor, and W2's shape for the remainder, with more sign cases.
   fails ("assertion failed"), and so does W2's `s == l * d + r`. The same `let` without the
   identity call, or with a plain variable in place of `p / d`, verifies: the trouble is the
   quotient term inside an `if` inside a product, next to the identity's facts about it.
-- **Spec `/` floors, RISC-V DIV truncates.** `-7int / 2` is `-4` in spec code. `tdiv` divides only
-  magnitudes, where the two agree.
+- **Spec `/` is Euclidean, RISC-V DIV truncates.** In spec code the remainder is never negative:
+  `-7int / 2` is `-4` (floor), and `-7int / -2` is `4` (neither floor nor truncation, which give
+  3). `tdiv` divides only magnitudes, where all of them agree.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet
@@ -188,7 +193,7 @@ divisor, and W2's shape for the remainder, with more sign cases.
 |---|---|---|
 | negate a byte, or take a negative byte's magnitude | `0u8.wrapping_sub(x)`; value `wrap8(-s8(x))` | R1 |
 | unsigned quotient and remainder | `if d == 0 { return …; }` first, then `(p / d, p % d)` | R2 |
-| floor vs truncation | spec `-7int / 2 == -4`; on non-negative operands they agree | R2 |
+| spec `/` vs truncation | spec `/` is Euclidean (`-7int / 2 == -4`, `-7int / -2 == 4`); on non-negative operands all agree | R2 |
 | `p == d * (p / d) + p % d` | `lemma_fundamental_div_mod(p as int, d as int);` | R3 |
 | a minus sign through a product | `assert(s * t == d * q) by (nonlinear_arith) requires s == -d, t == -q;` | R4 |
 | one fact per sign case | `if c { assert(…) by (nonlinear_arith) requires …; }` | W2 |

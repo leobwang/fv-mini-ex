@@ -94,10 +94,25 @@ proof fn r3_fits_byte(h: u16)
 
 // ==== Part W ==================================================================================
 
-// W1 · R1 + R3: pack three channels into a pixel. Each channel is shifted to its place and the
+// W1 · R1 + E111: the pixel with red and blue swapped (RGB555 to BGR555), its value stated as
+// the channels of px weighed as numbers. Each channel is kept with a mask and shifted to its new
+// place; green does not move. The clause itself is the bit-vector fact (R1), and its requires
+// restate the `let` (E111's construct). This is the shape of a decoder.
+fn w1_to_bgr(px: u16) -> (q: u16)
+    ensures
+        q as int == 1024 * blue(px) + 32 * green(px) + red(px),
+{
+    let q = ((px & 0x1Fu16) << 10u16) | (px & 0x3E0u16) | ((px >> 10u16) & 0x1Fu16);
+    // ? proof { assert(q as int == 1024 * blue(px) + 32 * green(px) + red(px)) by (bit_vector); }
+    proof { assert(q as int == 1024 * blue(px) + 32 * green(px) + red(px)) by (bit_vector) requires q == ((px & 0x1Fu16) << 10u16) | (px & 0x3E0u16) | ((px >> 10u16) & 0x1Fu16); }  // ◀ W1
+    q
+}
+
+// W2 · R1 + R3: pack three channels into a pixel. Each channel is shifted to its place and the
 // pieces are joined with `|`; nothing goes into bit 15, so it is 0. One bit-vector fact proves
-// all four clauses: its requires restate the `let` (E111) and copy the fn's requires (R3).
-fn w1_pack(r: u16, g: u16, b: u16) -> (px: u16)
+// all four clauses: its requires restate the `let` (E111) and copy the fn's requires (R3). This
+// is the shape of an encoder.
+fn w2_pack(r: u16, g: u16, b: u16) -> (px: u16)
     requires
         r < 32,
         g < 32,
@@ -112,25 +127,11 @@ fn w1_pack(r: u16, g: u16, b: u16) -> (px: u16)
     proof {
         assert(red(px) == r && green(px) == g && blue(px) == b && px & 0x8000u16 == 0u16) by (bit_vector)
             requires
-                px == (r << 10u16) | (g << 5u16) | b,  // ◀ W1
-                r < 32u16 && g < 32u16 && b < 32u16,  // ◀ W1
+                px == (r << 10u16) | (g << 5u16) | b,  // ◀ W2
+                r < 32u16 && g < 32u16 && b < 32u16,  // ◀ W2
         ;
     }
     px
-}
-
-// W2 · R1: the pixel with red and blue swapped (RGB555 to BGR555), its value stated as the
-// channels of px weighed as numbers. Each channel is kept with a mask and shifted to its new
-// place; green does not move. The clause itself is the bit-vector fact (R1), with the `let`
-// restated (E111).
-fn w2_to_bgr(px: u16) -> (q: u16)
-    ensures
-        q as int == 1024 * blue(px) + 32 * green(px) + red(px),
-{
-    let q = ((px & 0x1Fu16) << 10u16) | (px & 0x3E0u16) | ((px >> 10u16) & 0x1Fu16);
-    // ? proof { assert(q as int == 1024 * blue(px) + 32 * green(px) + red(px)) by (bit_vector); }
-    proof { assert(q as int == 1024 * blue(px) + 32 * green(px) + red(px)) by (bit_vector) requires q == ((px & 0x1Fu16) << 10u16) | (px & 0x3E0u16) | ((px >> 10u16) & 0x1Fu16); }  // ◀ W2
-    q
 }
 
 } // verus!

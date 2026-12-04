@@ -2,8 +2,9 @@
 // GOAL
 //   Words are u32. wrap(x) = x mod 2^32 as a u32, the meaning of a 32-bit result. csa(x, y, z) is
 //   a carry-save adder (a 3:2 compressor): 32 full adders side by side with no carry chain, giving
-//   a sum word x ^ y ^ z and a carry word (bit i set when at least two of x, y, z have bit i set)
-//   shifted left one place, so its top bit is dropped. csa_fold(v) feeds the words of v into a
+//   a sum word x ^ y ^ z and a carry word: the bitwise majority of x, y, z (bit i set when at least
+//   two of them have bit i set), then shifted left one place, so the carry out of bit i lands in
+//   bit i + 1 and the carry out of bit 31 is dropped. csa_fold(v) feeds the words of v into a
 //   carry-save accumulator (sum register, carry register), both starting at 0; sum(v) is the
 //   integer total. Prove csa_fold_correct: the two registers add up to the total mod 2^32. Then
 //   implement accumulate with a loop: it returns exactly the registers csa_fold describes, and

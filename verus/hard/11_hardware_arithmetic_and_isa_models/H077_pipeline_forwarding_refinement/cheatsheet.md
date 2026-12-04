@@ -72,7 +72,8 @@ and its `let` lines are printed first.
 
 Statement: none. `inv(p, dmem, ps)` is yours: what holds in every pipeline state reached from
 `init(rf)`. It appears in no frozen line. The theorems speak about `pipe_run(p, dmem, init(rf), n)`,
-and the milestones `inv_step` and `run_inv` turn your `inv` into a fact about those states.
+and the provided check `inv_step` with the milestone `run_inv` turn your `inv` into a fact about
+those states.
 
 ### An invariant over Option fields
 
@@ -111,8 +112,8 @@ is too weak, that lemma is where the failure is short to read. Placeholders: `xs
 
 In the exercise, `inv` has the two jobs that `r1_chain` and `good` have here, for three latches:
 chain the in-flight pcs to `fpc`, and say what value each data latch holds. A value is stated
-against the state its stage saw: the MEM/WB value against `rf`, the EX/MEM value against the
-register file after MEM/WB's write-back, because EX received that value through the bypass network.
+against the register-file state its stage saw when it computed the value. For each data latch,
+work out which state that is, counting the writes `fwd` already handed to EX.
 
 ---
 
@@ -199,10 +200,11 @@ the lemma that applies. In the stutter case `next` stays; in the commute case it
 
 ## Traps
 
-- **The EX/MEM value is not a function of `rf`.** EX read its operands through `fwd`, which already
-  had the MEM/WB value, so the operands are those of the register file after that write-back
-  (`wb_rf`). Stated against `rf`, the invariant fails at `inv_step`, on the MEM/WB value part and
-  on the EX/MEM value part of the new state. That is forwarding priority seen from the proof side: the newest result wins.
+- **A latch value is stated against the register file its stage saw.** EX read its operands
+  through `fwd` one cycle earlier, and `fwd` takes a latch's result before `rf` (the newest result
+  wins), so EX already saw the write of every older instruction still in flight. If `inv_step`
+  fails with ✘ on both value parts of the new state, the EX/MEM part names a state that is
+  missing such a write. That is forwarding priority seen from the proof side.
 - **x0.** `set_reg` drops a write to x0, `fwd` returns 0 for register 0 before it looks at any
   latch, and an LW with `rd == 0` never stalls. Nothing in `inv` mentions x0, but `reg`/`set_reg`
   index the register file, so `inv` needs its length (part a). Without it the EX/MEM value part
@@ -218,7 +220,8 @@ the lemma that applies. In the stutter case `next` stays; in the commute case it
   `run_inv` (R2) is how `inv` gets there. Forget the call and the first symptom is "precondition not
   satisfied" at the next lemma that needs `inv`.
 - **While `inv` is `true // TODO`, `inv_step` and `run_inv` verify** with empty bodies. They are done
-  only once `inv` is written, and they are what tells you whether it is strong enough.
+  only once `inv` is written, and they are what tells you whether it is strong enough. `inv_step`
+  is a provided check, not a milestone: its body stays empty.
 - **The load-use test looks only at real sources.** ADDI and LW have no rs2 source, so an LW in
   `exmem` whose `rd` equals their `rs2` field does not stall them. `fwd` then hands EX the LW's
   address for that field, which is harmless: `alu` ignores `b` for ADDI and LW.
@@ -235,5 +238,5 @@ the lemma that applies. In the stutter case `next` stays; in the commute case it
 | one step moved from the end of a run to its front | induction on `n`; base `assert(run(s, 0) == s);` | R3 |
 | the abstraction after the oldest item leaves | the R3 lemma at the abstraction's start state, for `count - 1` steps | R4 |
 | stutter or commute at a reached state | the reached-state invariant lemma, then the R4 lemma when the oldest slot is full | W1, W2 |
-| `n` steps refine | induction on `n`; `if stutter_condition { stutter(.., m) } else { commute(.., m) }` | W3 |
+| `n` steps refine | induction on `n`; `if stutter_condition { w2_stutter(.., m) } else { w1_commute(.., m) }` | W3 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

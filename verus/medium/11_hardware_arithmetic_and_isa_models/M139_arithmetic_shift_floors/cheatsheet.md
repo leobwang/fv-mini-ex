@@ -25,7 +25,9 @@ SRA/SRAI (RISC-V Unprivileged ISA 20191213) shifts a register right by `k < 32` 
 **arithmetically**: the k bits shifted in at the top are copies of bit 31. The spec writes it the
 way Rust computes it: read `x` as an `i32` (same bits), `>>` on an `i32` (arithmetic), read back as
 a `u32`. The theorem says that the shift divides the signed value by 2^k and rounds toward minus
-infinity (floor). Spec `/` on `int` is floor division: `-7 / 2 == -4`. Rust's `i32` `/` rounds
+infinity (floor). Spec `/` on `int` is Euclidean division (the remainder is never negative:
+`7 / -2 == -3`); for a positive divisor, the only kind here, that is floor division:
+`-7 / 2 == -4`. Rust's `i32` `/` rounds
 toward zero (`-7 / 2 == -3`), which is why compilers do not turn `x / 2` on a signed `x` into a
 plain `x >> 1`.
 
@@ -115,12 +117,12 @@ divisor comes first. Placeholders: `a d: int` with `d > 0`.
 |---|---|
 | probe `assert(d * (a / d) <= a);` | ✗ unknown |
 | off R4 `lemma_fundamental_div_mod(a, d);` | ✗ postcondition `d * (a / d) <= a` |
-| probe `assert(a - d < d * (a / d));` | ✓ known |
+| probe `assert(a - d < d * (a / d));` (after the step) | ✓ known |
 
 **R5 · `lemma_fundamental_div_mod_converse(a, d, q, r);`** first adds its `requires` to the
 **goal list**: `d != 0`, `0 <= r < d` and `a == q * d + r` (here the quotient comes first). Then
 it changes the **context**: `q == a / d` and `r == a % d`. Use it to compute a floor quotient that
-you can already name. Spec `/` on `int` floors also for a negative `a`: `-1 / d` is `-1` for every
+you can already name. With `d > 0`, spec `/` on `int` floors also for a negative `a`: `-1 / d` is `-1` for every
 `d > 0`, with remainder `d - 1`. The verifier evaluates a division of two literals by itself, but
 not one by a variable. Placeholders: `d: int` with `d > 0`.
 
@@ -198,6 +200,8 @@ on a different identity: there the number being divided is negative and the quot
   fail with "precondition not satisfied".
 - **Spec `/` is not Rust's `/`.** In spec code `-7 / 2 == -4` (floor). Rust's `i32` `/` would give
   -3. The theorem is about floor division, and that is what an arithmetic shift computes.
+- **Spec `/` floors only for a positive divisor.** It is Euclidean division: `7 / -2 == -3`, not
+  -4. Here the divisor is always `pow2(k) > 0`, so the two agree.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

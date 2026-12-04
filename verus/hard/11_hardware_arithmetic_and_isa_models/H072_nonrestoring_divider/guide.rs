@@ -16,7 +16,7 @@ HOW TO USE THIS FILE
     stands; `tools/guide_sync.py -v verus H072` runs every experiment and prints what it says.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a lazy-wrap tick counter,
-16-bit words, pages of memory; no divider datapath).
+16-bit words; no divider datapath).
 Assumed: Verus basics (fn, proof fn, requires/ensures, while loops with invariants and decreases,
 structs, spec fn, u16/u32/i64 and casts), loop isolation (M037 R3), `by (bit_vector)` with
 `requires` (E111), and M138 (a clocked datapath proved by an invariant, a one-cycle lemma and an
@@ -93,8 +93,9 @@ proof fn r1_pow(t: nat)
 // changes the GOAL: the fact is proved about a and b, then known about the casts in the ensures.
 // Outside bit_vector a shift has no arithmetic meaning, not even a shift by 0 or by 1 (the
 // probes). So state the fact in the arithmetic form the proof will use, `2 * (..) + ..`:
-// bit_vector accepts spec `*` and `+` on the shifted values, and needs no bound on x here
-// (b >= 1, so 2 * (x >> b) + 1 fits the width). The shift-only form `(x >> a) >> 1u16 == x >> b`
+// bit_vector accepts spec `*` and `+` on the shifted values. The requires needs only the
+// relation b == a + 1: no bound on a (t < 15 is not used inside), and none on x (b >= 1, so
+// 2 * (x >> b) + 1 fits the width). The shift-only form `(x >> a) >> 1u16 == x >> b`
 // also verifies, but it leaves `>> 1` to be bridged to `/ 2` or `2 *` by another bit_vector fact.
 proof fn r2_names(x: u16, t: nat)
     requires
@@ -109,7 +110,7 @@ proof fn r2_names(x: u16, t: nat)
     let b = (t + 1) as u16;
     // ? assert((x >> a) >> 1u16 == (x >> a) / 2);
     // ? assert(x >> a == 2 * (x >> b) + ((x >> a) & 1u16) && (x >> a) & 1u16 <= 1) by (bit_vector);
-    assert(x >> a == 2 * (x >> b) + ((x >> a) & 1u16) && (x >> a) & 1u16 <= 1) by (bit_vector) requires b == a + 1, a < 15;  // ◀ R2
+    assert(x >> a == 2 * (x >> b) + ((x >> a) & 1u16) && (x >> a) & 1u16 <= 1) by (bit_vector) requires b == a + 1;  // ◀ R2
 }
 
 // R3 · `assert(F) by (nonlinear_arith);` changes the GOAL: F is proved by a solver that multiplies
@@ -159,33 +160,16 @@ proof fn r5_count(m: u16, a: u16, k: nat)
     }
 }
 
-// R6 · `lemma_fundamental_div_mod_converse(x, d, q, r)` changes the CONTEXT. Division by a
-// variable is nearly unknown to the verifier: from x == p * size + off with 0 <= off < size it
-// does not get x / size == p. The lemma (in vstd::arithmetic::div_mod) requires d != 0,
-// 0 <= r < d and x == q * d + r, and ensures q == x / d and r == x % d. Here: an address x is
-// page p of a memory with pages of size bytes, at offset off.
-proof fn r6_page(x: nat, size: nat, p: nat, off: nat)
-    requires
-        off < size,
-        x == p * size + off,
-    ensures
-        x / size == p,
-        x % size == off,
-{
-    // ? assert(x / size == p);
-    vstd::arithmetic::div_mod::lemma_fundamental_div_mod_converse(x as int, size as int, p as int, off as int);  // ◀ R6
-}
-
-// R7 · an exec loop that follows the spec counter, field by field. The exec register v is an
+// R6 · an exec loop that follows the spec counter, field by field. The exec register v is an
 // i64 and the spec's v an int, so `st == lrun(..)` cannot be written; `v == lrun(..).v` can,
 // and Verus compares the two as integers. The invariant changes the GOAL LIST: one pass of the
-// body must compute exactly what ltick computes. R8 is the same function.
+// body must compute exactly what ltick computes. R7 is the same function.
 //
-// R8 · the lemma called in a `proof { }` block changes the CONTEXT. The invariant says only that
+// R7 · the lemma called in a `proof { }` block changes the CONTEXT. The invariant says only that
 // the registers are the counter's; the lemma at c says which values those are (-m <= v < m,
 // w <= c) for the exec overflow goals, and that m and a are still the counter's. Called once
 // more after the loop, it bounds the reading, so the cast `as u16` keeps its value.
-fn r7_r8_lazy(m: u16, a: u16, k: u32) -> (res: (u32, u16))
+fn r6_r7_lazy(m: u16, a: u16, k: u32) -> (res: (u32, u16))
     requires
         a < m,
         k <= 1000,
@@ -201,13 +185,13 @@ fn r7_r8_lazy(m: u16, a: u16, k: u32) -> (res: (u32, u16))
             a < m,
             k <= 1000,
             c <= k,
-            v == lrun(lstart(m, a), c as nat).v,  // ◀ R7
-            w == lrun(lstart(m, a), c as nat).w,  // ◀ R7
+            v == lrun(lstart(m, a), c as nat).v,  // ◀ R6
+            w == lrun(lstart(m, a), c as nat).w,  // ◀ R6
         decreases k - c,
     {
         // ? assert(-(m as int) <= v < m);
         proof {
-            r5_count(m, a, c as nat);  // ◀ R8
+            r5_count(m, a, c as nat);  // ◀ R7
         }
         let v1 = if v >= 0 { v + a as i64 - m as i64 } else { v + a as i64 };
         w = if v1 >= 0 { w + 1 } else { w };
@@ -215,7 +199,7 @@ fn r7_r8_lazy(m: u16, a: u16, k: u32) -> (res: (u32, u16))
         c = c + 1;
     }
     proof {
-        r5_count(m, a, k as nat);  // ◀ R8
+        r5_count(m, a, k as nat);  // ◀ R7
     }
     if v < 0 {
         (w, (v + m as i64) as u16)
@@ -260,20 +244,6 @@ proof fn w2_run(m: u16, a: u16, k: nat)
         w2_run(m, a, (k - 1) as nat);  // ◀ W2
         w1_tick(lrun(lstart(m, a), (k - 1) as nat));  // ◀ W2
     }
-}
-
-// W3 · W2 + R6: after k ticks the counter has divided k * a by m: w is the quotient and the
-// reading (not v) is the remainder. linv at k gives the converse's three requires.
-proof fn w3_readout(m: u16, a: u16, k: nat)
-    requires
-        a < m,
-    ensures
-        lrun(lstart(m, a), k).w == (k * a) / (m as int),
-        norm(lrun(lstart(m, a), k).v, m as int) == (k * a) % (m as int),
-{
-    w2_run(m, a, k);  // ◀ W3
-    let s = lrun(lstart(m, a), k);
-    vstd::arithmetic::div_mod::lemma_fundamental_div_mod_converse((k * a) as int, m as int, s.w as int, norm(s.v, m as int));  // ◀ W3
 }
 
 } // verus!

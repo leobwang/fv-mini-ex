@@ -193,10 +193,11 @@ proof fn r1_ready(s: Eng, r: Req)
 {
 }
 
-// R2 · a product with a factor KNOWN to be 0 is not known to be 0. The ordinary solver treats
-// p * z as an opaque term: when z == 0 is derived during the proof (here from a shift), it does
+// R2 · a product with a factor KNOWN to be 0 may not be known to be 0. The ordinary solver treats
+// p * z as an opaque term: when z == 0 is derived during the proof (here from a shift), it may
 // not multiply it out. `assert(p * z == 0) by (nonlinear_arith) requires z == 0;` changes the
-// CONTEXT: the product is 0, and the sum it sits in simplifies.
+// CONTEXT: the product is 0, and the sum it sits in simplifies. It is situational: add the step
+// where a postcondition over such a product fails, not at every product with a zero factor.
 proof fn r2_zero(c: Rg, x: u8)
     requires
         pend(c, x, 5000),

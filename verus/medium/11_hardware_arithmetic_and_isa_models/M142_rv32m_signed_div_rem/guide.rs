@@ -58,8 +58,9 @@ fn r1_negate(x: u8) -> (m: u8)
 
 // R2 · exec `p / d` and `p % d` on unsigned integers add the goal d != 0 to the GOAL LIST
 // ("possible division by zero"), and then change the CONTEXT: the results are the int quotient
-// and remainder, p / d and p % d in spec code, with no proof text. Both are non-negative, so
-// floor and truncation agree there. A zero divisor needs its own branch before the division.
+// and remainder, p / d and p % d in spec code, with no proof text. Spec / on int is Euclidean
+// (the remainder is never negative; that is floor division only for a positive divisor). Both
+// are non-negative here, so all the roundings agree. A zero divisor needs its own branch first.
 fn r2_udiv(p: u8, d: u8) -> (r: (u8, u8))
     ensures
         d == 0 ==> r.0 == 0 && r.1 == p,
@@ -70,6 +71,7 @@ fn r2_udiv(p: u8, d: u8) -> (r: (u8, u8))
         return (0, p);
     }
     // ? assert(-7int / 2 == -4);
+    // ? assert(-7int / -2 == 4);
     // ? assert(d * (p / d) <= p);
     (p / d, p % d)
 }

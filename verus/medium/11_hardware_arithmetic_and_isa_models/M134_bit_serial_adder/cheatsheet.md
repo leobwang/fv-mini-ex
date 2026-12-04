@@ -8,19 +8,21 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `spec fn`, `proof fn` with `requires`/`ensures`, structs, `u16`/`u32`/`u64`
 and the bit operators `& | ^ << >>`; induction by a recursive `proof fn` (M132); and
 `assert(F) by (bit_vector) requires A;` with every wire restated (E111). **New here:** the
-clocked-circuit model `run(st, k)` and induction over cycles, bit-vector facts with a variable shift
-amount, struct fields and the bit-vector solver, sums widened to keep their carry, and the bridge
-that puts the parts of a word back together.
+clocked-circuit model `run(st, k)` and induction over cycles (with a state that holds once done),
+bit-vector facts with a variable shift amount, struct fields copied into plain names for the
+bit-vector solver, sums widened to keep their carry, and the bridge that puts the parts of a word
+back together.
 
 **The model (this topic's convention for datapath units).** A circuit is a frozen state struct and a
 frozen spec fn `cycle(st)`, one clock edge. `run(st, k)` is the state after `k` cycles:
 `run(st, 0) == st`, and `k` cycles are one cycle after `k - 1` cycles,
 `run(st, k) == cycle(run(st, k - 1))`. Time is the integer cycle count `k`. Theorems are about
-`run(init(..), N)`. Bit `i` of a word `x` is `(x >> i) & 1`; `x << i` moves bit 0 up to position `i`,
-and zeros come in from below. In the exercise the circuit is a bit-serial adder: one full adder and
-a carry flip-flop `c`, used once per cycle on bit `i`. The cycle count `n` is a variable (any
-`n <= 32`): after `n` cycles, `s + c * 2^n` must be the sum of the low `n` bits of `a` and `b`, and
-at `n = 32` that is `a + b` itself.
+`run(init(..), N)`. Bit `i` of a word `x` is `(x >> i) & 1`; `x << i` moves every bit of `x` up `i`
+places, zeros come in from below and bits past the top are lost. In the exercise the circuit is a
+bit-serial adder: one full adder and a carry flip-flop `c`, used once per cycle on bit `i` while
+`i < w`, after which the state holds. The cycle count `n` and the width `w <= 32` are variables:
+after `n` cycles, `i` is `n` or `w`, whichever is smaller, and `s + c * 2^i` must be the sum of the
+low `i` bits of `a` and `b`. For `w = 32` and `n >= 32` that is `a + b` itself.
 
 ## How to read an entry
 
@@ -42,12 +44,12 @@ To try a step of the exercise itself, work on a copy of `problem.rs` and run
 
 | Verus says | It means | Usual fix |
 |---|---|---|
-| postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | what the verifier knows at the end does not imply that clause | the missing fact: the induction call (R1), the one-cycle lemma (R4), a bit fact (R2, R3) |
-| precondition not satisfied, at a call of the one-cycle lemma | its `requires` (the fact about the old state) is not known there | call the induction hypothesis for `k - 1` first (R1) |
+| postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | what the verifier knows at the end does not imply that clause | the missing fact: the induction call (R1), the one-cycle bit fact (R4), the base case's or the final bit fact (W1, R3) |
+| precondition not satisfied, at a call of a one-cycle lemma (W1) | its `requires` (the fact about the old state) is not known there | call the induction hypothesis for `k - 1` first (R1) |
 | bitvector assertion not satisfied | the bit-vector solver cannot prove the fact from the assert's own `requires`: a range such as `i < 32` is missing (R2), a wire is missing, or the fact is false at that width | restate the missing equation or bound in the assert's `requires` |
-| requires not satisfied (on a `by (bit_vector) requires A`) | `A` itself is not known at that point (a typo in a restated wire, say) | compare `A` with the fn's `requires` or the definition it copies |
-| unsupported for bit-vector: expression conversion UnaryOpr(Field(…)) | a field of a struct variable (`st.s`) inside a `bit_vector` assert or its `requires`. The run stops: no `verification results` line | copy the field into a plain name (`let s = st.s;`), or prove the fact as a lemma over plain words and call it with the fields (R4) |
-| assert_by_compute exceeded maximum recursion depth (pointing at the recursive call in a spec fn) | a `bit_vector` assert or its `requires` contains a recursive spec fn at a variable argument, such as `run(init(a, b), n as nat)`: the bit-vector solver expands spec fns before solving and cannot stop. The run stops: no `verification results` line | prove the fact by induction (R1) and copy the fields of the state into plain names first |
+| requires not satisfied (on a `by (bit_vector) requires A`) | `A` itself is not known at that point: the old fact before the induction call, a bound such as `i < 32` outside the test that gives it, or a typo in a restated wire | call the hypothesis first (R1), put the assert under the test, or compare `A` with the definition it copies |
+| unsupported for bit-vector: expression conversion UnaryOpr(Field(…)) | a field of a struct value the bit-vector solver cannot take apart inside a `bit_vector` assert or its `requires`: a struct variable (`st.s`), or a state whose `if` it cannot decide. The run stops: no `verification results` line | copy the fields into plain names first (R4) |
+| assert_by_compute exceeded maximum recursion depth (pointing at the recursive call in a spec fn) | a `bit_vector` assert or its `requires` contains a recursive spec fn at a variable argument, such as `run(init(a, b, w), n)`: the bit-vector solver expands spec fns before solving and cannot stop. The run stops: no `verification results` line | prove the fact by induction (R1) and copy the fields of the state into plain names first (R4) |
 | no method named `spec_bitand` (or `spec_shr`) found for struct `int` | a bit operator met the result of spec `+` or `-`, which is an `int` | cast back first: `((1u64 << k) - 1u64) as u64`, `(x + y) as u64` |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
 
@@ -59,9 +61,9 @@ parameters never change), `tmp%` for an argument it computed first, and literals
 
 ## Part 1 · `serial_add_correct`
 
-Statement: from `init(a, b)`, after any `n <= 32` cycles of the bit-serial adder, the sum register
-plus the carry flip-flop at weight `2^n` is `low(a, n) + low(b, n)`, the sum of the low `n` bits of
-`a` and of `b`.
+Statement: from `init(a, b, w)` with `w <= 32`, after any number `n` of cycles of the bit-serial
+adder, the bit counter `i` is `n` or `w`, whichever is smaller, and the sum register plus the carry
+flip-flop at weight `2^i` is `low(a, i) + low(b, i)`, the sum of the low `i` bits of `a` and of `b`.
 
 ### Induction over cycles
 
@@ -118,24 +120,26 @@ the bits it came from, so `lo + (hi << 16)` is `w` again. The ordinary solver kn
 
 ### Struct fields and the bit-vector solver
 
-**R4 · a bit fact as a lemma over plain words, called with the fields:** the call
-`r2_setbit(st.r, st.i);` changes the **context**. The bit-vector solver rejects a field of a struct
-variable: `st.r` inside a `bit_vector` assert stops the whole run with "unsupported for bit-vector"
-(so it cannot be a probe here). A lemma whose parameters are plain words avoids that. At the call,
-the ordinary solver checks its `requires`; it reads fields and unfolds `fill`, so it knows
-`fill(st).r == st.r | (1u16 << st.i)`. After the call the lemma's `ensures`, about the fields, is
-known. Placeholders: the guide's `Fill`, R2's `r2_setbit(r, i)`.
+**R4 · `let (r, i) = (st.r, st.i);` before a bit fact about fields** changes the **context**: from
+there on the ordinary solver knows `r == st.r` and `i == st.i`. The bit-vector solver rejects a field
+of a struct variable: `st.r` inside a `bit_vector` assert stops the whole run with "unsupported for
+bit-vector" (so it cannot be a probe here). To that solver the copies `r` and `i` are just words: it
+does not see where they came from, so the assert's `requires` restate what it needs in those names.
+After the assert the ordinary solver, which also reads fields and unfolds `fill`
+(`fill(st).r == st.r | (1u16 << st.i)`), turns the fact about `r` and `i` into the `ensures` about
+the fields. Placeholders: the guide's `Fill`, its cycle `fill`, R2's bit fact.
 
 | Experiment | Verifier |
 |---|---|
 | probe `assert(fill(st).r == st.r \| (1u16 << st.i));` | ✓ known |
-| off R4 `r2_setbit(st.r, st.i);` | ✗ postcondition `fill(st).r as u32 == lowbits(fill(st).i as u32)` |
+| probe `assert(r == st.r);` | ✓ known |
+| off R4 `assert((r \| (1u16 << i)) as u32 == lowbits((i + 1) as u32)) by (bit_vector) requires i < 16, r as u32 == lowbits(i as u32);` | ✗ postcondition `fill(st).r as u32 == lowbits(fill(st).i as u32)` |
 
 ### Worked combination
 
 **W1 · R1 + R2 + R4:** after `k` cycles from the empty register, `r` has exactly its `k` low bits set,
-for `k <= 16`. Step: the fact after `k - 1` cycles (R1), then the one-cycle lemma on that state's
-fields (R4, built on R2). Base: `lowbits(0) == 0` is a bit fact too, so it needs its own
+for `k <= 16`. Step: the fact after `k - 1` cycles (R1), then R4's one-cycle lemma on that state (its
+bit fact over plain names, with R2's bound). Base: `lowbits(0) == 0` is a bit fact too, so it needs its own
 `bit_vector` assert.
 
 | Experiment | Verifier |
@@ -146,17 +150,20 @@ fields (R4, built on R2). Base: `lowbits(0) == 0` is a bit fact too, so it needs
 
 Without the hypothesis the one-cycle lemma's `requires` is unknown too: a precondition failure at
 its call. The exercise has W1's shape, with a fact about two registers (sum and carry) in place of
-one, and R3's bridge after it at the cycle count the theorem names.
+one, a cycle that may hold the state, and R3's bridge after it at the cycle count the theorem names.
 
 ## Traps
 
-- **A variable cycle count is expanded by no solver.** The ordinary solver unfolds `run` one level.
-  The bit-vector solver expands every spec fn it meets before solving; with a literal count such as
-  `run(init(a, b), 4)` it evaluates all the cycles, but with the theorem's variable `n` it stops
-  with "assert_by_compute exceeded maximum recursion depth". So prove a fact for every `k <= 32` by
-  induction (R1) and use it at `n`. A case split on all 33 values of `n`, one `bit_vector` assert
-  per literal, also verifies, but it is brute force, not the circuit's invariant: the exercise asks
-  for the induction.
+- **The bit-vector solver cannot run the circuit for you.** The ordinary solver unfolds `run` one
+  level. The bit-vector solver expands every spec fn it meets before solving: with the theorem's
+  variable `n` it stops with "assert_by_compute exceeded maximum recursion depth", and even at a
+  literal count such as `run(init(a, b, w), 4)` the test `i < w` in each cycle stays undecided
+  (`w` is a variable), so it stops with "unsupported for bit-vector". So prove a fact for every `k`
+  by induction (R1) and use it at `n`.
+- **The fact is about the state's own counter, not about `k`.** Once `i == w` the cycle returns the
+  state unchanged, so the counter is `k` only while `k < w`. Say what `i` is
+  (`if k < w { k } else { w as nat }`) and state the register fact at `i`; then a held cycle needs
+  no step at all, and only an active cycle (`i < w`, which also gives `i < 32`) needs the bit fact.
 - **The fact must pin the registers down.** The `ensures`' own equation, `s + (c << k)` equals the
   sum so far, is not kept by a cycle: it does not say that `s` is empty above bit `k` or that `c` is
   one bit, and the next sum bit is ORed into bit `k`. With `t` the sum of the low `k` bits of `a`
@@ -169,9 +176,9 @@ one, and R3's bridge after it at the cycle count the theorem names.
   visible to the bit-vector solver; without it: "bitvector assertion not satisfied".
 - **Fields of a struct variable cannot go into `bit_vector`.** `st.s` with `let st = run(…);` stops
   the run ("unsupported for bit-vector"). A field of a call with the variable count,
-  `run(init(a, b), n as nat).s`, stops it too, with the recursion-depth error above. Copy fields into
-  plain names (`let s = run(init(a, b), n as nat).s;`) and use `s`, or use a lemma over plain words
-  (R4).
+  `run(init(a, b, w), n).s`, stops it too, with the recursion-depth error above. Copy the fields into
+  plain names first (R4) and restate in the assert's `requires` everything the bit-vector solver needs
+  about them, the bit reads included.
 - **The base case is a bit fact too.** At `k = 0` the masks are 0 and the registers are 0, but the
   ordinary solver cannot evaluate `&` or `>>`: one small `bit_vector` assert.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
@@ -184,6 +191,6 @@ one, and R3's bridge after it at the cycle count the theorem names.
 | a bit fact with a variable shift | `assert(F) by (bit_vector) requires i < 16, …;` | R2 |
 | a mask of `k` low bits, `k` up to the full width | `((1u32 << k) - 1u32) as u32` for `u16` words | R2 |
 | put the parts of a word back together | one `bit_vector` assert of `lo + ((hi as u32) << 16u32) == w`, the cuts as its `requires` | R3 |
-| a bit fact about struct fields | a lemma over plain words, called as `r2_setbit(st.r, st.i);` | R4 |
-| a fact after every cycle | base: a small `bit_vector` assert; step: the hypothesis for `k - 1`, then the one-cycle lemma | W1 |
+| a bit fact about struct fields | `let (r, i) = (st.r, st.i);`, then the `bit_vector` assert in `r`, `i` | R4 |
+| a fact after every cycle | base: a small `bit_vector` assert; step: the hypothesis for `k - 1`, then the one-cycle bit fact | W1 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |
