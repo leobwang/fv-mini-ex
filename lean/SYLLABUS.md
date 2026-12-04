@@ -474,11 +474,11 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E174 | The naive GEMM kernel is matrix multiplication | Matrix as a function Fin m → Fin n → ℤ, Matrix.mul_apply, Matrix.ext / ext i j, ∑ over Fin k |  | - |
-| E175 | Rescaling a running exponential | Real.exp_add, sub_add_sub_cancel, Finset.sum_mul |  | - |
-| E176 | Global thread id decodes to block and thread | Nat.add_mul_div_left, Nat.add_mul_mod_self_left, Nat.div_eq_of_lt, Nat.mod_eq_of_lt |  | - |
-| E177 | An XOR swizzle is an involution over GF(2) | ZMod 2 arithmetic (1 + 1 = 0), !![..] literals over ZMod 2, `*ᵥ` (open Matrix), decide, funext + fin_cases |  | - |
-| M335 | Tiled GEMM on a CTA grid (divisible sizes) | finProdFinEquiv, Equiv.apply_symm_apply, Equiv.sum_comp, Fintype.sum_prod_type, Matrix.mul_apply |  | - |
+| E174 | The naive GEMM kernel is matrix multiplication | Matrix as a function Fin m → Fin n → ℤ, Matrix.mul_apply, Matrix.ext / ext i j, ∑ over Fin k |  | OK |
+| E175 | Rescaling a running exponential | Real.exp_add, sub_add_sub_cancel, Finset.sum_mul |  | OK |
+| E176 | Global thread id decodes to block and thread | Nat.add_mul_div_left, Nat.add_mul_mod_self_left, Nat.div_eq_of_lt, Nat.mod_eq_of_lt |  | OK |
+| E177 | An XOR swizzle is an involution over GF(2) | ZMod 2 arithmetic (1 + 1 = 0), !![..] literals over ZMod 2, `*ᵥ` (open Matrix), decide, funext + fin_cases |  | OK |
+| M335 | Tiled GEMM on a CTA grid (divisible sizes) | finProdFinEquiv, Equiv.apply_symm_apply, Equiv.sum_comp, Fintype.sum_prod_type, Matrix.mul_apply |  | OK |
 | M336 | Split-K with atomics in any arrival order | List.foldl with a generalized accumulator, List.Perm.sum_eq, Fin.sum_univ_def, finProdFinEquiv reindexing, Matrix.sum_apply |  | - |
 | M337 | Trap: float addition is not associative, so atomics are order-dependent | counterexample witnesses for ¬∀ and ∃, applying a binade lemma with norm_num side conditions, round_eq + norm_num floor evaluation, List.Perm.swap / List.Perm via decide-free construction |  | - |
 | M338 | Shared-memory tree reduction with __syncthreads | induction generalizing the memory, Finset.sum_range_add, pow_succ / mul_two, Finset.sum_add_distrib, foldl over List.range via List.range_succ + List.foldl_append, Function.update_apply with split_ifs |  | - |

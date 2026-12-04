@@ -3066,6 +3066,86 @@
    "2391d265c73f52dd"
   ]
  },
+ "E174": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E174.kernel": "5765a9c8e7edd0e8",
+    "E174.naive": "afa87b4389358090",
+    "E174.naive_eq_mul": "cef613bcf17b1507"
+   },
+   "values": {
+    "E174.kernel": "fdb96c8755f015a1",
+    "E174.naive": "12b2d06af2a5ddfa"
+   }
+  },
+  "spec": [
+   "3e37adb35a4093b9",
+   "b30504862b06996c"
+  ]
+ },
+ "E175": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E175.exp_rescale": "45b025a411f6ca59",
+    "E175.sum_exp_rescale": "0cc1981a18deebd2"
+   },
+   "values": {}
+  },
+  "spec": [
+   "6fffe8366c7cd59f",
+   "9d9391440c43a5af"
+  ]
+ },
+ "E176": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E176.block_of_gid": "1a603abb9d196b46",
+    "E176.gid": "004a3cdcb7023f43",
+    "E176.laneOf": "b450994b8a7cc6ad",
+    "E176.thread_of_gid": "20f457b4603c6ce0",
+    "E176.warpOf": "b5d343eb6d1314a1",
+    "E176.warp_lane_decode": "8b0c4b92ca6856f8"
+   },
+   "values": {
+    "E176.gid": "020bc0f40f318cd7",
+    "E176.laneOf": "f815c89d9a34801d",
+    "E176.warpOf": "af953dee03e14738"
+   }
+  },
+  "spec": [
+   "c66e344d2ffd1d3e",
+   "7ba31e208e3774b9",
+   "03d94538f7d7fd6c",
+   "dabdbd14acb1bc11"
+  ]
+ },
+ "E177": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E177.S": "746af0118987477e",
+    "E177.swizzle_mulVec": "a8d097eb79ee705a",
+    "E177.swizzle_sq": "3b5b88f748ce05d4",
+    "E177.swizzle_twice": "cdbb65858b71a784"
+   },
+   "values": {
+    "E177.S": "06ee4eed0c92471b"
+   }
+  },
+  "spec": [
+   "9893efacb41053b2",
+   "164e299fb0d14a08",
+   "3fba40a62ae900bf",
+   "52e2a7f214cbe1d6"
+  ]
+ },
  "H001": {
   "axioms": null,
   "banned": [],
@@ -11735,6 +11815,31 @@
    "0d9b90a2832af0da",
    "2f289c60b76a3f08",
    "f383114eb610967b"
+  ]
+ },
+ "M335": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M335.kernel": "959529466a8340b0",
+    "M335.kernel_eq_mul_entry": "386a7eaf919f896b",
+    "M335.tileA": "c29916fdef33a6ff",
+    "M335.tileB": "c1be3c956d7fd51a",
+    "M335.tiledGemm": "bd1ad0fb973609d8",
+    "M335.tiledGemm_eq_mul": "997eaa6af7ac17e4"
+   },
+   "values": {
+    "M335.kernel": "b3ec16355d63225c",
+    "M335.tileA": "fa2912dff31f5b34",
+    "M335.tileB": "95f086f54c8b7989",
+    "M335.tiledGemm": "62d34bed9de3509b"
+   }
+  },
+  "spec": [
+   "db26544c0dfed593",
+   "d59aea0b3c14604e",
+   "7b98e7d84ba1d8a9"
   ]
  }
 }
