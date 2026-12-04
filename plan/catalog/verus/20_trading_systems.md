@@ -2,7 +2,49 @@
 
 Catalog section for `verus/medium|hard/20_trading_systems/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1)
+
+- **Shared names (copy them exactly as written).** `Side` uses the E140 form: `#[derive(Clone, Copy)] pub enum Side { Buy, Sell }`. It is passed by value, and patterns are always `Side::Buy` / `Side::Sell`. M240 re-declares it as a bare `enum Side` with no derive. Later problems use the E140 form, and M240 should be aligned with it. The Add Order names come from M240: `struct AddOrder { order_ref: u32, side: Side, shares: u32, price: u32 }`, `spec fn be(s: Seq<u8>) -> int` (recursion over `drop_last`, `* 256 + s.last()`) and `spec fn spec_decode(s: Seq<u8>) -> Option<AddOrder>` (side: `if s[5] == b'B' { Side::Buy } else { Side::Sell }` inside the validity guard). M241 and H134 copy these items word for word. Exec decoders take `(buf: &[u8], off: usize)` and ensure `off <= buf.len() ==> r == spec_decode(buf@.subrange(off as int, buf.len() as int))`.
+- **Struct problems.** `&mut` handlers state their contracts with `old(x)`/`final(x)`. Spec helpers over int (for example `spec fn min(a: int, b: int)`) sit inside the spec region. Every ensures pins the exact result or new state, and each case of the GOAL is one clause `case ==> exact result`, as in E142.
+- **State and channel model (not piloted yet).** Use hand-written `struct` + `spec fn wf`, with ghost fields `Ghost<Set<int>>` / `Ghost<Map<int, u64>>` (M242/H135). A/B handlers accept any `seq`. "Copies carry the same payload" is a frozen `requires`. The seqlock (H136) is a spec struct with `hist: Seq<Seq<int>>`, a step enum and a frozen `next`. There is no crash or leakage model in this topic.
+- **File layout.** Header: `// ID | Title | time | constructs`, then GOAL, then GUIDE (the standard 3-line block). Then `use vstd::prelude::*;` (the only import), `verus! {`, `/* SKELETON · fn_name ... */`, `// BEGIN SPEC` … `// END SPEC`, the stub body `false // TODO` / `None // TODO`, and `} // verus!`. After that comes the HINTS block, H1–H3, where H3 is near-literal code. solution.rs is problem.rs plus a body with `// WHY:` comments. Helper exec fns go after the main fn, outside BEGIN/END SPEC (as in the M240 solution, `read_u32_be` placed after `decode_add_order`).
+- **SKELETON.** Numbered steps, each ending with its right-aligned entry refs (`R1`, `R2 W1`). The block ends with `Checkpoints. With <wrong code>: "<Verus error>" on <clause>, ✘ <tree line>.` Each checkpoint must reproduce exactly; the learner confirmed all of M240's. Fixes the learner asked for:
+  - Every SKELETON that suggests a helper fn adds one line: "helpers go below the function, outside BEGIN/END SPEC".
+  - Do not write a helper's literal signature (`fn name(`) in the SKELETON, because a scripted edit can match it inside the comment. Name the helper in prose: "a helper read_u32_be(buf, i)".
+- **The guide never uses the problem's objects.** It never contains Side, AddOrder, be, prices or order queues in its W entries. Placeholders used so far:
+  - E140: a thermostat `enum Mode { Heat, Cool }` with temp/set.
+  - E141: a record's offset/len, the grid `align`, a capacity `cap`.
+  - E142: `struct Order { id, leaves }` (R entries) and a round-robin run queue of task ids (W1).
+  - M240: `spec fn dec` (base-10 digits, same `drop_last` shape as `be`), and `struct Tick { up: bool, size: u32 }` with direction bytes b'U'/b'D' and `spec_tick`.
+  - Later decoders reuse `dec`/`Tick`, or pick a new non-trading record.
+- **Cheatsheet shape.** Sections in this order: "Assumed / New here", the "How to read an entry" table, then "Reading the verifier output" (error → meaning → fix, plus the tree-notation line). Then Part 1 with entries **Rk** (each saying "changes the goal / context / goal list", with a Placeholders line and an experiment table), W1 ("The exercise is W1 with …"), Traps, and a final `## Cheatsheet` table (Need | Write | Entry). Every row must pass `tools/guide_sync.py verus <ID>`.
+- **Notation in the ✔/✘ trees.**
+  - `old(x)` = parameter as passed.
+  - `mut_ref_current`/`mut_ref_future` = `old`/`final`.
+  - Option equality prints as `=~=`, variant first (`is Some`), then field by field (`r.0.price`).
+  - `tmp%` = a temporary such as `buf.len()`.
+  - New: `X.len%returns_clause_autospec()` means `X.len()`. Say so wherever spec_decode's tree is printed in full; the learner found it unclear.
+- **Measured facts (checked on Verus).**
+  - E142: `Vec::remove(0)` + `push` and the `subrange(1, n).push(x)` equality prove themselves, with an empty proof.
+  - Exec `%` by a variable needs `d > 0` (from `requires`, or tested on the left of `&&`).
+  - Widened `(b as u32) * const + …` is linear and proves without help. Multiplying before widening is a u8 overflow.
+  - `subrange(a, b)[k] == s[a + k]` needs no proof.
+  - Fuel for a `drop_last` fold over n bytes is n + 1 (`be` of 4 bytes: `reveal_with_fuel(be, 5)`; fuel 4 fails).
+  - `reveal_with_fuel` inside an `if` branch, or inside an arm of `let x = if …`, ends with that branch. Put it at the top level of the body.
+  - Under a failed `<==>` the ✘ marks are unreliable (every conjunct is marked). Checkpoints for `<==>` therefore name only the clause.
+  - Bounds idiom: `if off > buf.len() || buf.len() - off < n { return None; }`. `off + n > buf.len()` gives an overflow error with ✘ `off + n < 4294967296` and ✘ `off + n < 18446744073709551616`.
+- **Units.** E141 gives px in $0.0001 units. M240 gives price in "price units (in real ITCH $0.0001)". The catalog says "ticks". Each GOAL states its unit explicitly, and a price in ticks is called ticks.
+- **Recurring traps for Traps sections.**
+  - A boundary is part of the spec (`>=` vs `>`, `<=` vs `<`).
+  - "Always reject" or "always None" must fail the pinned ensures.
+  - An unknown byte must give None.
+  - An unassigned `&mut` field keeps its old value.
+  - Exec `-` can underflow.
+  - A passing `assert` stays a known fact for the lines after it.
+- **Time and difficulty.** M240 took the learner 10–15 min with 0 hints and 6 runs, matching its header. The W1 example plus the Cheatsheet table come close to a copy-paste solution. That is fine for the first medium. Later mediums should leave at least one step, such as a lemma call or an invariant clause, that W1 does not show verbatim.
+
 
 **Scope:** Verus topic 20 (verus/medium|hard/20_trading_systems/, warm-ups in verus/easy/) teaches verified exec code for the parts of an electronic trading stack where a bug costs money right away: bounds-checked parsing of a named ITCH 5.0 / MoldUDP64 subset, A/B feed arbitration, seqlock publication of top of book (as a spec-level interleaving model), pre-trade risk gates and throttles, fixed-point tick, fee and allocation arithmetic, and the book and position data structures. It does not cover market-microstructure theory or PnL identities over probability spaces (Lean 24), the matching engine, auctions, the order state machine or double-entry/token ledgers (Dafny 16), real atomics (Verus 08), or generic encodings and protocol windows (Verus 10, 14). FIFO lot accounting (H7) is position-keeping, not a ledger, and stays here.
 

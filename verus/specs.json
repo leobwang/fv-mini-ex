@@ -786,6 +786,24 @@
    "0c792a0edc9e858e"
   ]
  },
+ "E140": {
+  "banned": [],
+  "spec": [
+   "1ee3d533997bf522"
+  ]
+ },
+ "E141": {
+  "banned": [],
+  "spec": [
+   "9a6f5b52c67f19ad"
+  ]
+ },
+ "E142": {
+  "banned": [],
+  "spec": [
+   "8ce794cd330c6266"
+  ]
+ },
  "E143": {
   "banned": [],
   "spec": [
@@ -1555,6 +1573,54 @@
    "12b65dda68b9cc32",
    "99aa5e911d304000",
    "b8f5aba72461e064"
+  ]
+ },
+ "H134": {
+  "banned": [],
+  "spec": [
+   "d2bad0b848c2f56c",
+   "5f5d5b20e0c58ca2"
+  ]
+ },
+ "H135": {
+  "banned": [],
+  "spec": [
+   "ba95df0d8e2f9000",
+   "8c97f85e8e712ba2",
+   "69bd829951de4981"
+  ]
+ },
+ "H136": {
+  "banned": [],
+  "spec": [
+   "580ca2d30ff14147",
+   "14c5740a1d6b7be8"
+  ]
+ },
+ "H137": {
+  "banned": [],
+  "spec": [
+   "520ea1834bc9b768",
+   "9e9b21cd8f3b916a",
+   "a0f8e45715ce6669",
+   "5004990b030824c7",
+   "99e4dd457ead8555",
+   "fe0134fe8de62f97"
+  ]
+ },
+ "H138": {
+  "banned": [],
+  "spec": [
+   "2e4c1c4dd55c6ea4",
+   "8104ae2f268e8e3c"
+  ]
+ },
+ "H139": {
+  "banned": [],
+  "spec": [
+   "91b01290ceff1c65",
+   "69dcea6eae0a495b",
+   "214a53e51636910c"
   ]
  },
  "H140": {
@@ -2886,6 +2952,77 @@
    "b172fbb89b0b30d4",
    "67be67bea4de9b3a",
    "9ecdcfff88161282"
+  ]
+ },
+ "M240": {
+  "banned": [],
+  "spec": [
+   "f2ca9bb1dec15d24"
+  ]
+ },
+ "M241": {
+  "banned": [],
+  "spec": [
+   "b73bdf76e864613b",
+   "2af7a9e71ae266d2",
+   "fb9b687663830fde"
+  ]
+ },
+ "M242": {
+  "banned": [
+   "broadcast",
+   "lemma_seq_contains_after_push",
+   "lemma_seq_concat_contains_all_elements",
+   "lemma_contains_to_index"
+  ],
+  "spec": [
+   "b019d371eee83fb6"
+  ]
+ },
+ "M243": {
+  "banned": [],
+  "spec": [
+   "1e1fd71e67cbd698"
+  ]
+ },
+ "M244": {
+  "banned": [],
+  "spec": [
+   "84a1eb933881ed4a"
+  ]
+ },
+ "M245": {
+  "banned": [],
+  "spec": [
+   "c0a1641191fdbd83",
+   "33cb10e6ff9fb9b6",
+   "b3abf99c76b5c22f"
+  ]
+ },
+ "M246": {
+  "banned": [
+   "nonlinear"
+  ],
+  "spec": [
+   "c1d22ed8f75b6024"
+  ]
+ },
+ "M247": {
+  "banned": [],
+  "spec": [
+   "1fbab9fa45b0be85"
+  ]
+ },
+ "M248": {
+  "banned": [],
+  "spec": [
+   "41e25d81df3b3ed1"
+  ]
+ },
+ "M249": {
+  "banned": [],
+  "spec": [
+   "95aacf24da38ddde"
   ]
  },
  "M250": {

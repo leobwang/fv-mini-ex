@@ -283,9 +283,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E140 | Does the order cross? | match on an enum in exec and spec code, the domain vocabulary (side, best bid/ask, limit) |  | - |
-| E141 | Tick and lot validation | `%` with a variable divisor (the exec division-by-zero goal is discharged by requires), a conjunction of venue rules |  | - |
-| E142 | Iceberg refresh goes to the back | Vec::remove(0) + push specs (re-queueing), with a three-way case split as straight-line code |  | - |
+| E140 | Does the order cross? | match on an enum in exec and spec code, the domain vocabulary (side, best bid/ask, limit) |  | OK |
+| E141 | Tick and lot validation | `%` with a variable divisor (the exec division-by-zero goal is discharged by requires), a conjunction of venue rules |  | OK |
+| E142 | Iceberg refresh goes to the back | Vec::remove(0) + push specs (re-queueing), with a three-way case split as straight-line code |  | OK |
 
 #### 21_kernel_services
 
@@ -652,16 +652,16 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M240 | Bounds-checked ITCH Add Order decode | slice bounds checks without usize overflow, u32 big-endian assembly (constant multiplication or bit_vector), Option of a struct, subrange indexing (buf@.subrange(off, ..)[k] == buf@[off + k]) |  | - |
-| M241 | Encode/decode identity for Add Order | bit_vector round trip in both directions (shift-extracted bytes vs arithmetic assembly), =~= on Seq<u8>, Vec push loop or 14 pushes, proof fns about frozen spec fns |  | - |
-| M242 | A/B feed arbitration with immediate gap declaration | ghost Set fields updated in proof blocks, vstd::set_lib::set_int_range, assert forall .. implies .. by with choose witnesses on Seq::contains, &mut self struct with a frozen wf |  | - |
-| M243 | Round a limit price to ticks, by side | exec / and % with a variable divisor, lemma_fundamental_div_mod, lemma_mod_bound, nonlinear_arith for (t+1)*tick, overflow-safe round-up |  | - |
-| M244 | Fat-finger gate: size, price band, notional | Result with an error enum, spec absolute distance, nonlinear_arith proofs that each product fits in u64, matching exec machine arithmetic to an int spec |  | - |
-| M245 | Worst-case exposure reserve | #[verifier::type_invariant], use_type_invariant(&*self), pub closed spec observers, &mut self, mixed i64/u64 arithmetic via i128 widening |  | - |
-| M246 | Microprice lies between bid and ask | u128 accumulation (the numerator reaches about 2^65), nonlinear_arith, lemma_div_is_ordered, lemma_div_multiples_vanish, a narrowing cast proved to fit |  | - |
-| M247 | Fee accrual with remainder carry | accumulator invariant (charged * 10_000 + carry == exact, carry < 10_000), recursive sum specs with drop_last, division by a literal (automatic) vs bps*notional (nonlinear), u128 accumulators |  | - |
-| M248 | Fill against one price level, time priority | loop producing two Vecs, recursive sum spec + push/subrange lemma, min, case split on a partial vs full last fill |  | - |
-| M249 | Price ladder with a cached best bid | Vec::set, an Option<usize> cache, a downward rescan loop with an invariant, struct wf, usize/int index arithmetic |  | - |
+| M240 | Bounds-checked ITCH Add Order decode | slice bounds checks without usize overflow, u32 big-endian assembly (constant multiplication or bit_vector), Option of a struct, subrange indexing (buf@.subrange(off, ..)[k] == buf@[off + k]) |  | OK |
+| M241 | Encode/decode identity for Add Order | bit_vector round trip in both directions (shift-extracted bytes vs arithmetic assembly), =~= on Seq<u8>, Vec push loop or 14 pushes, proof fns about frozen spec fns |  | OK |
+| M242 | A/B feed arbitration with immediate gap declaration | ghost Set fields updated in proof blocks, vstd::set_lib::set_int_range, assert forall .. implies .. by with choose witnesses on Seq::contains, &mut self struct with a frozen wf |  | OK |
+| M243 | Round a limit price to ticks, by side | exec / and % with a variable divisor, lemma_fundamental_div_mod, lemma_mod_bound, nonlinear_arith for (t+1)*tick, overflow-safe round-up |  | OK |
+| M244 | Fat-finger gate: size, price band, notional | Result with an error enum, spec absolute distance, nonlinear_arith proofs that each product fits in u64, matching exec machine arithmetic to an int spec |  | OK |
+| M245 | Worst-case exposure reserve | #[verifier::type_invariant], use_type_invariant(&*self), pub closed spec observers, &mut self, mixed i64/u64 arithmetic via i128 widening |  | OK |
+| M246 | Microprice lies between bid and ask | u128 accumulation (the numerator reaches about 2^65), nonlinear_arith, lemma_div_is_ordered, lemma_div_multiples_vanish, a narrowing cast proved to fit |  | OK |
+| M247 | Fee accrual with remainder carry | accumulator invariant (charged * 10_000 + carry == exact, carry < 10_000), recursive sum specs with drop_last, division by a literal (automatic) vs bps*notional (nonlinear), u128 accumulators |  | OK |
+| M248 | Fill against one price level, time priority | loop producing two Vecs, recursive sum spec + push/subrange lemma, min, case split on a partial vs full last fill |  | OK |
+| M249 | Price ladder with a cached best bid | Vec::set, an Option<usize> cache, a downward rescan loop with an invariant, struct wf, usize/int index arithmetic |  | OK |
 
 ### 21_kernel_services
 
@@ -947,12 +947,12 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H134 | MoldUDP64 packet: parse, sequence numbers, round trip | recursive spec parser on Seq<u8> with decreases, a framing lemma over concatenation, induction on Seq<Msg>, an exec loop over an offset with a 'parsed prefix ++ parse(rest)' invariant, implicit sequence numbering, bit_vector or constant-multiply per field (u16, u32, u64) |  | - |
-| H135 | A/B arbitration with a reorder window | Vec<Option<_>> ring indexed by seq % 8 (constant modulus, linear), ghost Map + Set, a helper exec fn with its own contract used inside two loops, a window invariant the learner writes |  | - |
-| H136 | Seqlock top of book: no torn quote | hand-written spec state machine (struct-update syntax, step enum), inductive invariant discovery, a quantified invariant over word indices, =~= on Seq<int>, ghost history |  | - |
-| H137 | Risk gate under cancel/fill races | per-order slots with an enum state, a recursive sum over Seq<Slot> + update lemma, cached counters tied to spec sums, nondeterministic event order via unconstrained handler calls, i64/i128 exposure arithmetic |  | - |
-| H138 | Pro-rata fill allocation with FIFO residual | u128 products (f * w_i up to about 2^70), nonlinear div/mod lemmas, a two-pass loop (bases, then residual), recursive sums over prefixes, a counting argument (residual <= number of nonzero fractions) |  | - |
-| H139 | FIFO position ledger: the books balance | a FIFO consumption loop with a partial front lot, recursive sums of nonlinear per-lot terms, an induction lemma over lots, i128 cash arithmetic, nonlinear_arith for qty*px splits |  | - |
+| H134 | MoldUDP64 packet: parse, sequence numbers, round trip | recursive spec parser on Seq<u8> with decreases, a framing lemma over concatenation, induction on Seq<Msg>, an exec loop over an offset with a 'parsed prefix ++ parse(rest)' invariant, implicit sequence numbering, bit_vector or constant-multiply per field (u16, u32, u64) |  | OK |
+| H135 | A/B arbitration with a reorder window | Vec<Option<_>> ring indexed by seq % 8 (constant modulus, linear), ghost Map + Set, a helper exec fn with its own contract used inside two loops, a window invariant the learner writes |  | OK |
+| H136 | Seqlock top of book: no torn quote | hand-written spec state machine (struct-update syntax, step enum), inductive invariant discovery, a quantified invariant over word indices, =~= on Seq<int>, ghost history |  | OK |
+| H137 | Risk gate under cancel/fill races | per-order slots with an enum state, a recursive sum over Seq<Slot> + update lemma, cached counters tied to spec sums, nondeterministic event order via unconstrained handler calls, i64/i128 exposure arithmetic |  | OK |
+| H138 | Pro-rata fill allocation with FIFO residual | u128 products (f * w_i up to about 2^70), nonlinear div/mod lemmas, a two-pass loop (bases, then residual), recursive sums over prefixes, a counting argument (residual <= number of nonzero fractions) |  | OK |
+| H139 | FIFO position ledger: the books balance | a FIFO consumption loop with a partial front lot, recursive sums of nonlinear per-lot terms, an induction lemma over lots, i128 cash arithmetic, nonlinear_arith for qty*px splits |  | OK |
 
 ### 21_kernel_services
 
