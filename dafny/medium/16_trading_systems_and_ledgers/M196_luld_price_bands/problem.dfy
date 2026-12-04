@@ -3,11 +3,15 @@
 //   Limit Up-Limit Down (LULD) is the US rule that keeps a stock from trading far from a recent
 //   price. This is a frozen subset: Tier 1 (the LULD class of large, liquid stocks; priced above
 //   $3, their bands are 5 percent), one fixed reference price R > 0 (no reference updates), and
-//   bands of PCT = 5 percent, in integer ticks with / rounding down: the lower band
-//   Lo(R) = R - R * PCT / 100 and the upper band Hi(R) = R + R * PCT / 100. The market data is a
-//   stream es of events whose time t (in seconds) never goes down (Mono, stated for every pair).
-//   Quote(t, bid, ask) is the national best bid and offer: bid is the highest price a buyer
-//   offers, ask the lowest price a seller asks. Trade(t, px) is a trade at price px.
+//   bands of PCT = 5 percent. Prices are integers in ticks of one cent, and / rounds down: the
+//   lower band Lo(R) = R - R * PCT / 100 and the upper band Hi(R) = R + R * PCT / 100. Tier 1
+//   means R > 300 (above $3); the spec allows any R > 0, but below R = 20 the offset rounds down
+//   to 0 and the band has zero width, so only R > 300 is the real Tier 1 band. (The checkpoints
+//   use R = 100, one dollar, for small numbers: Lo = 95 and Hi = 105, still exactly 5 percent.)
+//   The market data is a stream es of events whose time t (in seconds) never goes down (Mono,
+//   stated for every pair). Quote(t, bid, ask) is the national best bid and offer: bid is the
+//   highest price a buyer offers, ask the lowest price a seller asks. Trade(t, px) is a trade at
+//   price px.
 //   A quote is AtBand (a limit state) when its ask is at or below the lower band, or its bid is
 //   at or above the upper band. LimitRun(R, es, k, h): es[k] is an AtBand quote, and every quote
 //   from position k to position h (both included) is AtBand; trades in between do not end it.

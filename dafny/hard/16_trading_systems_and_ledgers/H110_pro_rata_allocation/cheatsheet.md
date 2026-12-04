@@ -25,8 +25,9 @@ gets `floor(F * q[i] / T)`. The lots lost to rounding (fewer than one per order,
 topped up to its full size. The exercise is that algorithm cut down to the named subset: no
 minimum-allocation threshold (the CME's version can drop shares below a minimum size) and no
 top-order priority (it can first give a bonus to the order that set the price). The spec pins
-the answer down completely: given the base shares, "extra lots only behind full orders" and
-"exactly `F` lots" leave one allocation.
+the answer down completely: given the base shares, "extra lots only behind full orders",
+"never more than `q[i]`" and "exactly `F` lots" leave one allocation (without the upper bound
+the extra lots could pile onto the first order).
 
 ## How to read an entry
 
@@ -50,7 +51,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H110` checks that.
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | what the verifier knows at the end does not imply that `ensures` | the lemma call or invariant that supplies the missing fact (R3, R6, W2) |
 | Verification out of resource (Name) | the solver gave up inside `Name`: with products and `/` it searches without end. It does not mean false (and not true either): the proof is unfinished | move each product step into its own lemma and call it (R1, R2); in a method, a missing fact often shows this way too |
 | this invariant could not be proved to be maintained by the loop | invariant + guard at the start of the body, then the body, do not give the invariant after the pass | the update lemma call before the change (R6), or a missing invariant it depends on (W2) |
-| assertion might not hold | the asserted fact is not known there | the invariant or lemma that gives it; for a product step, a lemma call instead of the `assert` (R1) |
+| assertion might not hold | the asserted fact is not known there | the invariant or lemma that gives it; for a product step, a lemma call instead of the `assert`: the call does not depend on how the product is written (R1, Traps) |
 | a precondition for this call could not be proved (+ related location: the `requires`) | at the call, the verifier cannot show the lemma's `requires` | the lemma call that gives it, earlier (`SumScaleLe` before `CancelT`) |
 | index out of range | an index not known to be in bounds, in code, an invariant or a lambda | the length invariant first (it is never inferred), or the lambda's `requires` (R4) |
 | value does not satisfy the subset constraints of 'nat' | an `int` that may be negative is stored in a `nat`, here `rem - give` or a `rem` declared as `int` | declare `rem: nat` and cap `give` by `rem` |
@@ -73,10 +74,13 @@ and their total), `FloorLe`, `SumScaleLe`, `CancelT` (three arithmetic facts) an
 **R1 · a lemma call for a nonlinear step, `MulMono(d, k + d, x);`** changes the **context**: the
 product inequality `d * x <= (k + d) * x` is known, without the verifier searching for it. With
 products and `/` together the verifier's nonlinear search often fails or runs out of resources,
-even for a true one-line fact. An `assert` of the step is the same search:
-`assert x * d <= x * (k + d);` in place of the call gives "assertion might not hold". `MulMono`
-itself, alone in a lemma with no division, verifies with an empty body. So: one small lemma per
-step, proved in a clean context, then called. The exercise's `FloorLe` is this shape.
+even for a true one-line fact. An `assert` of the step is the same search: here,
+`assert x * d <= x * (k + d);` in place of the call gives "assertion might not hold", and so do
+the other three ways of ordering the two products (`d * x`, `(k + d) * x`; all four measured).
+Whether such an assert works depends on how the products are written (in the exercise some
+orders verify: see Traps); a lemma call does not. `MulMono` itself, alone in a lemma with no
+division, verifies with an empty body. So: one small lemma per step, proved in a clean context,
+then called. The exercise's `FloorLe` is this shape.
 Placeholders: `x` meals, `d` of every `k + d` vegetarian, `MulMono(y, z, c)`: `y <= z` gives
 `y * c <= z * c`.
 
@@ -188,10 +192,16 @@ the FIFO clause so far (an order with more than its base has only full orders be
 
 ## Traps
 
-- **An `assert` is not a lemma call.** A product step written as an `assert` is the same
-  nonlinear search that failed: `FloorLe` with its product fact asserted in place of the call
-  runs out of resources, and `CancelT` with its product fact asserted gives "assertion might not
-  hold". The same fact as the `ensures` of a lemma with an empty body verifies (R1).
+- **An asserted product step depends on how you write the product; a lemma call does not.**
+  An `assert` makes the verifier search for the product fact in the current context, and the
+  search is sensitive to the order of the factors. Measured in the exercise, in place of the
+  `MulMono` call: in `FloorLe`, `assert F * x <= T * x;` and `assert F * x <= x * T;` run out
+  of resources, while `assert x * F <= x * T;` and `assert x * F <= T * x;` verify; in
+  `CancelT`'s `S > F` branch, `assert (F + 1) * T <= S * T;` gives "assertion might not hold",
+  while `assert T * (F + 1) <= T * S;` (and the two mixed orders) verify. In R1 all four orders
+  fail. `MulMono(y, z, c)` verifies alone with an empty body and works at every call whatever
+  the order, so it is the robust step; an assert that happens to verify is fine too, but a
+  harmless-looking reordering can break it.
 - **"Verification out of resource" does not mean false.** It names the method or lemma whose
   proof the solver gave up on. In `BaseAlloc` and `FloorLe` a missing fact shows this way (no
   `FloorLe` forall, no `CancelT` call, no `MulMono` call), not as a named postcondition.
@@ -216,9 +226,9 @@ the FIFO clause so far (an order with more than its base has only full orders be
 - **Spec terms are `F * q[i] / Sum(q)`.** In `BaseAlloc`, `var T := Sum(q);` is fine: the verifier
   knows `T == Sum(q)` and matches the two forms.
 - **A failed `ensures` or `assert` is assumed afterwards**, so errors that follow from it may not
-  be reported. The empty `ProRata` makes all four `ensures` false but reports only two
-  (`|a| == |q|` and `Sum(a) == F`); the base-share and FIFO ensures show up once those two are
-  fixed. Fix the first error first, then rerun.
+  be reported. With the empty `ProRata` all four `ensures` are unprovable (`a` is
+  unconstrained), but only two are reported (`|a| == |q|` and `Sum(a) == F`); the base-share and
+  FIFO ensures show up once those two are fixed. Fix the first error first, then rerun.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a
   probe can pass only because an earlier probe was assumed.
 

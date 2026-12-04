@@ -250,9 +250,10 @@ Statement: `PrefixView`: at every point `k` on the way, the view `Apply(o, rx[..
 report the exchange sent, never shows more `cum` than the final state, and is the final state
 once it is terminal. `ViewMonotone`: for any `rx`, the view's `cum` never goes down. No induction
 and no new entry: milestone calls. `PrefixView`: `ApplyIn` on the **prefix** `rx[..k]` (R7 moves
-its members to `rx`, the channel model to the log), then `LogUpTo` and `Forward` (with `Newer`'s
-first key `cum`, "not newer" gives the `cum` bound with no step, R1). Without `ApplyIn`, or with it
-on `rx`, one postcondition error on the first `ensures`; without `LogUpTo`, or without `Forward`,
+its members to `rx`, the channel model to the log), then `LogUpTo` and `Forward`. They give
+`v == Run(o, es) || Newer(Run(o, es), v)` for the view `v`, not "v is not newer" (`Newer` is not
+total); with `Newer`'s first key `cum`, either case gives "`cum` at most the final state's" with
+no step (R1). Without `ApplyIn`, or with it on `rx`, one postcondition error on the first `ensures`; without `LogUpTo`, or without `Forward`,
 two, on the second and third. `ViewMonotone`: write `rx[..k]` as `rx[..j] + rx[j..k]` (R4),
 `ApplySplit` there, then `ApplyIn` from the view after `j`. Without any one of the three lines,
 one postcondition error.

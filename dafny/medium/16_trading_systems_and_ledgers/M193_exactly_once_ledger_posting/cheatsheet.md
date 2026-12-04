@@ -34,7 +34,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M193` checks that.
 | this invariant could not be proved to be maintained by the loop | invariant + guard at the start of the body, then the body, do not give the invariant again | a step in the body (R3), or a stronger invariant |
 | assertion might not hold | the asserted fact is not known there | the step or invariant that would supply it (R2, R4, R5) |
 | upper bound below lower bound or above length of sequence | a slice `s[..k]` with `k <= \|s\|` not known | a bound invariant, written above the invariant that slices |
-| Verification out of resource (+ the method's name) | the verifier ran out of budget before it found a proof; this is not a counterexample | state the key fact as an `assert` so the verifier does not have to search for it (the step-3 assert) |
+| Verification out of resource (+ the method's name) | the verifier ran out of budget before it found a proof; this is not a counterexample | look for a `forall` fact that keeps firing on terms its own uses create, and give it a narrower `{:trigger}` (why `FirstCopiesInOrder` has one, see Traps); or state the key fact as an `assert` |
 | ghost variables such as log are allowed only in specification contexts | compiled code reads a ghost parameter | use the message's own copy of the data (`m.op`), and `log` only in invariants and asserts |
 
 ---
@@ -57,7 +57,7 @@ exercise's words:
 |---|---|---|
 | `Faithful(log, rx)` | every message has `1 <= seqNo <= \|log\|` and `rx[k].op == log[rx[k].seqNo - 1]` | a new message's `op` is the log entry to post |
 | `NoLoss(log, rx)` | every seqNo `1 .. \|log\|` is in `SeqNos(rx)` | after the loop, `\|seen\|` reaches `\|log\|` (R5) |
-| `FirstCopiesInOrder(rx)` | message k is seqNo 1, or seqNo − 1 is in `SeqNos(rx[..k])` | a new seqNo is `\|seen\| + 1` (R2) |
+| `FirstCopiesInOrder(rx)` | message k is seqNo 1, or seqNo − 1 is in `SeqNos(rx[..k])` | a new seqNo is `\|seen\| + 1` (R2); used only at a `k` where the term `SeqNos(rx[..k])` occurs (its `{:trigger}`) |
 
 The third clause is what the journal's order needs: on a channel that reorders first copies, the
 journal would list the transfers in arrival order. It also makes the proof short, because a new
@@ -91,8 +91,11 @@ Placeholders: `T: set<nat>`, `x: nat`.
 | off R2 `requires x == 1 \|\| x - 1 in T` | ✗ postcondition `ensures x == \|T\| + 1` |
 | probe `assert \|T + {x}\| == \|T\| + 1;` | ✓ known |
 
-The off row lists one error, but the second `ensures` (T stays dense) fails too. Only the first
-failing `ensures` of a lemma is reported.
+The off row lists one error, although the second `ensures` (T stays dense) does not follow from
+the remaining `requires` either. When the verifier checks a later `ensures`, it assumes the earlier
+ones, even one that failed: with `x == |T| + 1` assumed, `T + {x}` is dense. Delete the first
+`ensures` as well, and the second one fails on its own ("a postcondition could not be proved on
+this return path").
 
 ### The ledger
 
@@ -197,12 +200,24 @@ The channel model's `Faithful` links them: a new message's `op` is `log[|seen|]`
   slice gives "upper bound below lower bound or above length of sequence". The bound is never
   inferred from the guard. This order rule is about well-formedness only: whether the loop keeps
   an invariant is checked with all of them, so the other invariants may go in any order.
-- **The step-3 assert (a new seqNo is `|seen| + 1`) is needed for a stable proof.** It is the
-  fact the new-message branch rests on. Without it the method can still verify, but with about
-  twice the work, at the edge of the verifier's budget: a harmless change elsewhere (or another
-  random seed) can make it fail with "Verification out of resource" on `Consume`. Keep the assert.
-- **Only the first failing `ensures` of a lemma is reported** (R2). Fix it, and the next one may
-  appear.
+- **`FirstCopiesInOrder` carries an explicit trigger**, `{:trigger SeqNos(rx[..k])}` (see
+  "Quantifiers and triggers" in `ANNOTATION_EFFECTS.md`). Dafny's own choice would be `rx[k]` and
+  `rx[..k]` (either one fires it). With `rx[k]`, each use of the fact creates a term
+  `SeqNos(rx[..k])`, and reasoning about its members creates terms `rx[k']` at new indices, which
+  fire the fact again: a matching loop. Over 32 random seeds the reference solution needed up to 7.8 million resource units
+  without the trigger, against at most 2.1 million (over 64 seeds) with it; the budget is 10
+  million for you and 5 million for the reference. With the trigger, the fact is used only at
+  `k = i`, where the invariant `seen == SeqNos(rx[..i])` puts the term. Write that invariant with
+  `SeqNos`: an invariant that spells out the set some other way does not fire the fact unless the
+  term `SeqNos(rx[..i])` appears somewhere else.
+- **The step-3 assert (a new seqNo is `|seen| + 1`) is for you, not for the verifier.** Without
+  it the method still verifies, with about 1.4 times the work. Keep it: it names the fact the
+  new-message branch rests on, and when an invariant is missing the error lands on it (the
+  checkpoints).
+- **A failed `ensures` is assumed when the later ones are checked** (R2). Every `ensures` that
+  fails on its own is reported, but one that only follows from an earlier failed one is not. So
+  one error can hide another: in R2, the dense `ensures` fails once `ensures x == |T| + 1` is
+  deleted too.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a
   probe can pass only because an earlier probe was assumed. R4's second probe is an example: it
   also fixes the lemma.
@@ -222,4 +237,5 @@ The channel model's `Faithful` links them: a new message's `op` is `log[|seen|]`
 | use a `forall` fact at a specific value | mention the term: `assert n > 0 ==> n in T;` | R5 |
 | read data the spec keeps ghost | read it from a faithful message (`m.op`), never from `log` | |
 | exactly once, not just the right balances | change the ledger only through `Post`; its journal records every posting | |
+| a `forall` fact that fires on its own output | narrow it with `{:trigger …}`, as on `FirstCopiesInOrder` | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

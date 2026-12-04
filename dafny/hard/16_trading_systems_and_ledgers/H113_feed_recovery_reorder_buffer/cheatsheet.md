@@ -282,6 +282,14 @@ RunAll is W2 with the handler for the album: `invariant h.Valid()`, the coverage
   Valid() ties to the log. `old(log)` in an ensures gives the warning "Argument to 'old' does not
   dereference the mutable heap, so this use of 'old' has no effect", and warnings fail the
   checker: a `const` never changes, so write `log`.
+- **No `decreases *`.** Dafny proves partial correctness: a method declared `decreases *` whose
+  body loops forever satisfies every `ensures`. The frozen `MustTerminate` at the end of the file
+  calls Receive, Snapshot and RunAll and is itself required to terminate. So `decreases *` on any
+  of them, or on Drain (which they call), is rejected before verification: "a call to a possibly
+  non-terminating method is allowed only if the calling method is also declared (with 'decreases
+  \*') to be possibly non-terminating" at the call. A `while … decreases *` inside a method
+  without it gives "a possibly infinite loop is allowed only if the enclosing method is declared
+  (with 'decreases \*') to be possibly non-terminating".
 - **Write "some received message has seqNo s" through `SeqNos(rx)`.** The spec's requires uses
   `s in SeqNos(rx)`. Written as `exists k :: 0 <= k < |rx| && rx[k].seqNo == s` it gives "Could not
   find a trigger for this quantifier" (a warning, so the checker fails), and the R7 assert no longer

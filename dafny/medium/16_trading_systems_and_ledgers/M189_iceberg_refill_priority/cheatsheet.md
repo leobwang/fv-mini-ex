@@ -45,8 +45,8 @@ exercise, edit a copy and run `tools/check-file <copy>`.
 | Related location: this proposition could not be proved (inside `TimeOrder`) | the failing `ensures` is `TimeOrder(r)`; the related location is the pairwise `forall` in its body: some pair of `r` is out of `ts` order | look at the order you moved: its `ts` must be later than every other (W2) |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 | value does not satisfy the subset constraints of 'nat' | a `nat` field or variable gets a value that may be negative, here a subtraction such as `h.hidden - h.peak` | subtract only what is known to be there: `Min(peak, hidden)` |
-| Verification out of resource | the verifier gave up within its limit. With recursive sums it often means it unfolded them over and over looking for a fact you did not give | the missing step (here: the R3 split); do not raise a limit |
-| Verification of 'FillHead' timed out after 30 seconds | the verifier gave up on the time limit, with no postcondition named. In the exercise this usually means `r` is not the `r` of a per-case ensures: a field of the order you built differs; measured: the refilled order's `id` (`h.id + 1`), which no other ensures checks | compare each field of the refilled order with the third per-case ensures; do not raise the limit |
+| Verification out of resource | the verifier gave up within its limit. With recursive sums it often means it unfolded them over and over looking for a fact you did not give | the missing step (e.g. in the Traps lemma *A missing split can look like a timeout*: the R3 split); do not raise a limit |
+| Verification of 'FillHead' timed out after 30 seconds | the verifier gave up on Dafny's 30 s time limit, with no postcondition named (on another machine the same variant may report "Verification out of resource" instead). In the exercise this usually means `r` is not the `r` of a per-case ensures: a field of the order you built differs; measured: the refilled order's `id` (`h.id + 1`), which no other ensures checks | compare each field of the refilled order with the third per-case ensures; do not raise the limit |
 
 ---
 
@@ -106,8 +106,9 @@ front order `h` (`0 < q <= h.shown`; it cannot trade more than is displayed). Re
 `r`. The three per-case ensures pin `r` down exactly: the front stays with `shown - q`; or it leaves
 (used up, nothing hidden); or it is refilled with `Min(peak, hidden)` from the hidden part, gets
 `ts := clock` and goes to the back. The first four ensures are what must hold whatever the case:
-`Total` drops by exactly `q` (no lot is created or lost), `Depth` grows by at most one `peak`,
-every order stays well formed with `ts <= clock`, and the level stays in time priority.
+`Total` drops by exactly `q` (no lot is created or lost), `Depth` grows by at most `peak - q`
+(`q` lots leave the display, at most one `peak` of new lots joins it), every order stays well
+formed with `ts <= clock`, and the level stays in time priority.
 
 ### Taking the front order off
 
@@ -192,10 +193,11 @@ split or call gives **two** errors, on the Total ensures and on the Depth ensure
   before any ensures is checked: "value does not satisfy the subset constraints of 'nat'" (hidden
   3, peak 10 would leave hidden at -7). `Min(peak, hidden)` is a frozen function you may call in
   code.
-- **A wrong field can look like a timeout.** A refilled order with another `id` (`Iceberg(h.id + 1, m,
-  …)`, the rest as it should be) gives no postcondition error: after about 30 s, "Verification of
-  'FillHead' timed out after 30 seconds". Other wrong fields fail at once with a postcondition
-  error: `peak` on the third per-case ensures, `shown` or `hidden` on the Total ensures,
+- **A wrong field can look like a timeout.** A refilled order with another `id`
+  (`Iceberg(h.id + 1, m, …)`, the rest as it should be) gives no postcondition error: after about
+  30 s, "Verification of 'FillHead' timed out after 30 seconds" (or "Verification out of
+  resource" on another machine). Other wrong fields fail at once with a postcondition error:
+  `peak` on the third per-case ensures, `shown` or `hidden` on the Total ensures,
   `ts := clock + 1` on the `r[k].ts <= clock` ensures. On a timeout, check every field of the
   order you built against the third per-case ensures.
 - **`{:induction false}` is on purpose.** Without it Dafny would add the recursive call of

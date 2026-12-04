@@ -11,8 +11,8 @@ recursive lemma call at the next state (M185); a head-first `Sum` and its update
 `SumUpdate` (M192, given here); a counterexample to induction (E109). **New here:** designing the
 inductive invariant of an interleaving model yourself; a step lemma as a `match` with one guarded
 lemma call per changed sum; a pointwise identity between sums by induction on four tails; the sum
-of a sequence comprehension; generalizing a fold induction over its start state; a bound read off
-an update lemma's `nat` side; a stepping-stone assert for a fold on a symbolic start state; and an
+of a sequence comprehension; generalizing a fold induction over its start state; splitting a fold
+over a concatenation with two extensionality asserts; a bound read off an update lemma's `nat` side; a stepping-stone assert for a fold on a symbolic start state; and an
 existential witness that is one asserted fact about a literal schedule.
 
 **Re-entrancy in one paragraph.** A contract that pays someone makes an external call, and the
@@ -23,8 +23,9 @@ is checks-effects-interactions (CEI): check the request, update your own books, 
 out. The exercise models one refund as two steps, `Begin(k)` and `Finish(k)`, with the re-entry
 point between them, and lets an adversary interleave any steps of any bidders. "Exactly once" is
 two facts: at most once (`Main`: every schedule ends `Safe`, so nobody is paid past the deposit)
-and at least once, in isolation (`Refund`: `Begin(k)` then `Finish(k)` straight from `Init` pays
-`k` in full; it says nothing about `k` after an adversarial prefix of other bidders' steps).
+and at least once (`Refund`: whatever schedule the adversary ran first, `k`'s own `Begin(k)` then
+`Finish(k)` leaves `k` paid in full; the adversary can delay a refund but neither block it nor
+shrink it).
 
 ## How to read an entry
 
@@ -48,12 +49,13 @@ verifier really gives on `guide.dfy`; `tools/guide_sync.py dafny H114` checks th
 |---|---|---|
 | a postcondition could not be proved on this return path, in `StepInv` (+ related location "this proposition could not be proved" at one conjunct of `Inv`) | some step, from a state your `Inv` allows, breaks that conjunct. The state may be one no schedule reaches: a counterexample to induction | find the step and the bad old state; add a conjunct that rules it out (R1). If the conjunct is the books, a `SumUpdate` call may be missing instead (R2) |
 | the same error in `Main` (+ related location at a clause of `Safe`) | `Inv` at the final state does not give that clause, or `Sum3` was not called | the conjunct or the call that gives it (W1) |
-| a precondition for this call could not be proved (+ related location at a conjunct of `Inv`) | a lemma that requires `Inv` is called where `Inv` is not known, such as the recursive call of `RunInv` before `StepInv` | call the lemma that gives it first (R5) |
-| a precondition for this call could not be proved, at a `SumUpdate` call (related location `requires i < \|s\|`) | the call is outside the branch where the index is known in range | move it inside the `if Has(s, p) && …` branch (R2) |
+| a precondition for this call could not be proved (+ related location at a conjunct of `Inv`) | a lemma that requires `Inv` is called where `Inv` is not known, such as the recursive call of `RunInv` before `StepInv`, or `StepInv` in `Refund` before `RunInv` | call the lemma that gives it first (R5) |
+| a precondition for this call could not be proved, at a `SumUpdate` call (related location `requires i < \|s\|`) | the call is outside the branch where the index is known in range, or (in `Refund`) `Inv` has no lengths | move it inside the `if Has(s, p) && …` branch (R2); keep the lengths in `Inv` (R1) |
 | index out of range, inside `Inv` | an index `s.owed[k]` with `k < \|init\|` but no length conjunct | keep the lengths as the first conjunct |
 | Verification out of resource | the verifier gave up: here, an automatic induction that wanders (`Sum3` without `{:induction false}`) | keep `{:induction false}` and write the call (R3) |
-| a postcondition could not be proved, in `Refund` (related location its `ensures`) | `Finish(k)`'s check `flight[k] <= bal` is not known to pass, or `Run` did not unfold through both steps | the bound call (R6) and the stepping stone (R7) |
-| assertion might not hold, on a literal schedule | the fold of that schedule does not give the asserted value: the schedule is not an attack | compute the run by hand, step by step (R8) |
+| a postcondition could not be proved, in `RunAppend`, at the `if \|a\| == 0` or the `else` line | `a + b` is not known to be `b` (empty case), or `(a + b)[1..]` is not known to be `a[1..] + b`, or the call is missing | the two extensionality asserts and the call (R6) |
+| a postcondition could not be proved, in `Refund` (related location its `ensures`) | the run was not split, `Inv` is not known after `Begin(k)`, `Finish(k)`'s check `flight[k] <= bal` is not known to pass, or `Run` did not unfold through both steps | `RunAppend` (R6), `StepInv` (R5), the bound call (R7) and the stepping stone (R8) |
+| assertion might not hold, on a literal schedule | the fold of that schedule does not give the asserted value: the schedule is not an attack | compute the run by hand, step by step (R9) |
 | five errors, and more after fixing them | Dafny lists at most five errors per lemma | fix those, re-run, read the next ones |
 
 ---
@@ -86,8 +88,9 @@ and `Back`; the wanted property is `docked <= total`.
 The first probe is the counterexample to induction: from `Bikes(3, 1, 3)` (3 docked of 3, so
 "docked ≤ total" holds) `Back` docks a fourth bike. The second shows that the strengthened
 invariant excludes that state. In the exercise the same loop finds the roles listed in the `Inv`
-SKELETON. A first guess with the lengths and the books balance fails `StepInv` in the `Begin`
-branch, related location the books. The bad old state has `owed[k] = 3` and `flight[k] = 2`:
+SKELETON. The lengths alone pass `StepInv` (no step changes a length; only `Main` and `Refund`
+fail), so start the loop with a sum fact as well: a first guess with the lengths and the books
+balance fails `StepInv` in the `Begin` branch, related location the books. The bad old state has `owed[k] = 3` and `flight[k] = 2`:
 `Begin(k)` *overwrites* `flight[k]` with 3, and 2 units vanish from the sums while `bal` keeps
 them. No schedule reaches that state, because `Begin(k)` zeroes `owed[k]` and only `Finish(k)`
 clears `flight[k]`. The conjunct that says so is role 3. Role 2, the per-bidder conservation law,
@@ -199,13 +202,43 @@ follows with no step.
 end: `Sum3` on the final state's `owed`, `flight` and `recv` against `init`. Name the final state
 with `var s := Run(Init(init), sched);` so that the call is short.
 
-## Part 7 · `Refund`
+## Part 7 · `RunAppend`
 
-Statement: for a bidder `k`, the schedule `[Begin(k), Finish(k)]` from `Init(init)` pays `k`
-exactly the deposit: `Got(…, k) == init[k]`. This is the "at least once" half, in isolation (from
-`Init`, with no other bidder's steps first); `Main` is "at most once".
+Statement: `Run(s, a + b) == Run(Run(s, a), b)`: running a concatenation is running `b` from
+where `a` ends. `Refund` uses it to split the adversary's schedule `sched` from `k`'s own two
+steps.
 
-**R6 · a lemma call whose `ensures` has a `nat` on one side** changes the **context**: a bound.
+**R6 · two extensionality asserts in an induction over a concatenation** change the
+**context**. A head-first function on `a + b` unfolds to the head `(a + b)[0]`, which the verifier
+knows is `a[0]` (the probe), and to the tail `(a + b)[1..]`, which it does not know is
+`a[1..] + b`. The assert `(a + b)[1..] == a[1..] + b` compares the two element by element; then the
+recursive call at `a[1..]` is about the same sequence. The empty case needs its own assert: for an
+empty `a` the verifier does not see by itself that `a + b` is `b`. All three lines are needed.
+With `{:induction false}` the call is the only induction (without it, Dafny's automatic induction
+proves `RunAppend` from the two asserts alone). Placeholders: the guide's `Tally` over `a + b`, which
+is `Tally(a) + Tally(b)`.
+
+| Experiment | Verifier |
+|---|---|
+| off R6 `assert a + b == b;` | ✗ postcondition `ensures Tally(a + b) == Tally(a) + Tally(b)` |
+| probe `assert (a + b)[0] == a[0];` | ✓ known |
+| off R6 `assert (a + b)[1..] == a[1..] + b;` | ✗ postcondition `ensures Tally(a + b) == Tally(a) + Tally(b)` |
+| off R6 `R6_concat(a[1..], b);` | ✗ postcondition `ensures Tally(a + b) == Tally(a) + Tally(b)` |
+
+`RunAppend` is the same shape on `Run`, generalized over the start state as in R5: the recursive
+call is at the next state, `RunAppend(Exec(s, a[0]), a[1..], b)`.
+
+## Part 8 · `Refund`
+
+Statement: for a bidder `k` and ANY schedule `sched`, running `sched` and then `k`'s own
+`[Begin(k), Finish(k)]` from `Init(init)` leaves `k` paid exactly the deposit:
+`Got(…, k) == init[k]`. This is the "at least once" half; `Main` is "at most once". After `sched`,
+`k` may be owed its deposit, have it in flight, or already have it (in part or in full): `Inv`
+covers every case, and `Begin(k)` followed by `Finish(k)` completes whatever is left.
+`Refund` opens like `Main` (`SumZeros`, then `RunInv` over `sched`), splits the run with
+`RunAppend` (R6), and calls `StepInv` at the state after `sched` to get `Inv` after `Begin(k)`.
+
+**R7 · a lemma call whose `ensures` has a `nat` on one side** changes the **context**: a bound.
 The verifier does not know by itself that one entry is at most the sum. `TallyAt(t, j, 0)` says
 `Tally(t[j := 0]) == Tally(t) - t[j] + 0`, and the left side is a `nat`, so `t[j] <= Tally(t)`.
 Placeholders: the guide's `Tally` and `TallyAt` (the exercise's `Sum` and `SumUpdate`).
@@ -213,14 +246,17 @@ Placeholders: the guide's `Tally` and `TallyAt` (the exercise's `Sum` and `SumUp
 | Experiment | Verifier |
 |---|---|
 | probe `assert t[j] <= Tally(t);` | ✗ unknown |
-| off R6 `TallyAt(t, j, 0);` | ✗ postcondition `ensures t[j] <= Tally(t)` |
+| off R7 `TallyAt(t, j, 0);` | ✗ postcondition `ensures t[j] <= Tally(t)` |
 | probe `assert Tally(t[j := 0]) >= 0;` | ✓ known |
 
-In the exercise `Finish(k)`'s check is `flight[k] > bal`, that is `init[k] > Sum(init)` after
-`Begin(k)`. Without the bound the verifier cannot rule the refusal out.
+In the exercise `Finish(k)`'s check is `flight[k] > bal` at the state `s1` after `Begin(k)`. The
+books give `s1.bal == Sum(s1.owed) + Sum(s1.flight)`, and `SumUpdate(s1.flight, k, 0)` gives
+`s1.flight[k] <= Sum(s1.flight)`. Without the bound the verifier cannot rule the refusal out. The
+bound on `init` (`SumUpdate(init, k, 0)`) does not help: after the adversary's schedule `bal` is no
+longer `Sum(init)`.
 
-**R7 · a stepping-stone assert** changes the **context**. A recursive function on a symbolic
-argument unfolds only a little by itself. On a literal start state and a literal list (R8) the
+**R8 · a stepping-stone assert** changes the **context**. A recursive function on a symbolic
+argument unfolds only a little by itself. On a literal start state and a literal list (R9) the
 fold is computed through; on a symbolic start state `c`, `Coats(c, [Hang(h), Fetch(h)])` does
 not unfold through both steps (the probe). Name the state after the first step and assert what
 the one-step rest of the list is; then the step function unfolds by itself. Placeholders: any
@@ -229,14 +265,14 @@ the one-step rest of the list is; then the step function unfolds by itself. Plac
 | Experiment | Verifier |
 |---|---|
 | probe `assert Coats(c, [Hang(h), Fetch(h)]) == CoatStep(CoatStep(c, Hang(h)), Fetch(h));` | ✗ unknown |
-| off R7 `assert Coats(c1, [Fetch(h)]) == CoatStep(c1, Fetch(h));` | ✗ postcondition `ensures Coats(c, [Hang(h), Fetch(h)]).desk == c.desk` |
+| off R8 `assert Coats(c1, [Fetch(h)]) == CoatStep(c1, Fetch(h));` | ✗ postcondition `ensures Coats(c, [Hang(h), Fetch(h)]).desk == c.desk` |
 
 In the exercise the stepping stone is `assert Run(s1, [Finish(k)]) == Exec(s1, Finish(k));` with
-`var s1 := Exec(Init(init), Begin(k));`. `Refund` needs both the bound and the stepping stone:
-without either, one postcondition error at its `{`. The case `init[k] == 0` (`Begin` refused)
-needs no step.
+`var s := Run(Init(init), sched);` and `var s1 := Exec(s, Begin(k));`. `Refund` needs the split,
+the `StepInv` call, the bound and the stepping stone: without any one of them, one postcondition
+error at its `{`. The cases where `Begin(k)` is refused (`owed[k]` already 0) need no step.
 
-## Part 8 · `Exploit`
+## Part 9 · `Exploit`
 
 Statement: `ExecBad` is the contract with the interaction before the effect. Its `Begin(k)` pays
 `owed[k]` at once (if `bal` covers it), and only its `Finish(k)`, after the call returns, sets
@@ -244,7 +280,7 @@ Statement: `ExecBad` is the contract with the interaction before the effect. Its
 than 5 (`Got(…, 0) > 5`), which `Safe` forbids. Paying bidder 0 more than its deposit needs a second
 `Begin(0)` before its `Finish(0)`: a re-entrant call.
 
-**R8 · `assert P(t);` at a concrete witness** changes the **context**. The verifier never invents
+**R9 · `assert P(t);` at a concrete witness** changes the **context**. The verifier never invents
 a witness for `exists`; it tries only terms already in the proof. An assert about the fold at a
 literal list puts the term in. The fold of a short literal unfolds by itself, and the one fact
 asserted (hook 1 holds two coats) then breaks the predicate there. A wrong list gives "assertion
@@ -254,7 +290,7 @@ Placeholders: `Cloak([0, 0], 2)` and `Tidy(c)`: no hook holds two coats.
 | Experiment | Verifier |
 |---|---|
 | probe `assert Coats(Cloak([0, 0], 2), [Hang(1), Fetch(1), Hang(1)]).hooks[1] == 2;` | ✗ unknown |
-| off R8 `assert Coats(Cloak([0, 0], 2), [Hang(1), Hang(1)]).hooks[1] == 2;` | ✗ postcondition `ensures exists cs :: !Tidy(Coats(Cloak([0, 0], 2), cs))` |
+| off R9 `assert Coats(Cloak([0, 0], 2), [Hang(1), Hang(1)]).hooks[1] == 2;` | ✗ postcondition `ensures exists cs :: !Tidy(Coats(Cloak([0, 0], 2), cs))` |
 
 In the exercise, assert the value of `recv[0]` after your schedule. Schedules with no re-entrancy
 give "assertion might not hold": `[Begin(0)]` (one honest payment of 5), `[Finish(0)]` (a return
@@ -273,8 +309,9 @@ from a call that never began pays nobody) and `[Begin(0), Finish(0), Begin(0)]`.
   first payment is being made, so bidder 0's code can call `Begin(0)` again. The honest order
   `Begin(0), Finish(0), Begin(0)` is not an attack: the second `Begin` sees `owed[0] == 0`.
 - **`{:induction false}` on the milestones.** Without it Dafny proves `RunInv` from the
-  `StepInv` call alone (its automatic induction supplies the recursive call), and an empty `Sum3`
-  runs out of resource instead of giving a postcondition error. The milestones are yours to
+  `StepInv` call alone and `RunAppend` from its two asserts alone (its automatic induction supplies
+  the recursive call), and an empty `Sum3` runs out of resource instead of giving a postcondition
+  error. The milestones are yours to
   change, but the point is to write each induction.
 - **The recursive call goes at the next state.** `RunInv(init, s, sched[1..])` is about the wrong
   state: five postcondition errors, as if the call were missing.
@@ -283,11 +320,14 @@ from a call that never began pays nobody) and `[Begin(0), Finish(0), Begin(0)]`.
   `ensures` mentions. Inside the guarded branch only: outside it the index is not known in range.
 - **Only the first failing clause of a predicate is reported.** `Main`'s error names
   `Sum(s.recv) + s.bal == Sum(init)` even when later clauses of `Safe` fail too. Fix it and re-run.
-- **A literal start state unfolds; a symbolic one does not** (R7, R8). `RunBad(Init([5, 5]), w)`
-  for a literal `w` is computed through, but `Run(Init(init), [Begin(k), Finish(k)])` stops
-  short: `Refund` needs the stepping stone at the state after `Begin(k)`.
-- **An entry is not known to be at most the sum** (R6). `Refund` fails without
-  `SumUpdate(init, k, 0)`: `Finish(k)` could be refused for all the verifier knows.
+- **A literal start state unfolds; a symbolic one does not** (R8, R9). `RunBad(Init([5, 5]), w)`
+  for a literal `w` is computed through, but `Run(s, [Begin(k), Finish(k)])` from the state `s`
+  after `sched` stops short: `Refund` needs the stepping stone at the state after `Begin(k)`.
+- **`a + b` is not known to be `b` for an empty `a`** (R6). `RunAppend` fails at its
+  `if |a| == 0` line without the assert, even though the case looks trivial.
+- **An entry is not known to be at most the sum** (R7). `Refund` fails without
+  `SumUpdate(s1.flight, k, 0)`: `Finish(k)` could be refused for all the verifier knows. The bound
+  must be about the state where the check runs, not about `init`.
 - **Five errors at a time.** Dafny reports at most five errors per lemma. After fixing them, the
   next ones appear.
 - **A passing `assert` is a known fact for the lines after it.** Probes are cumulative: run them
@@ -309,7 +349,8 @@ from a call that never began pays nobody) and `[Begin(0), Finish(0), Begin(0)]`.
 | the sum of a comprehension | `assert seq(n, _ => 0)[1..] == seq(n - 1, _ => 0);` then the call at `n - 1` | R4 |
 | an invariant after any schedule | `if \|sched\| > 0 { StepInv(…, sched[0]); RunInv(init, Exec(s, sched[0]), sched[1..]); }` | R5 |
 | the top-level theorem | the start-state lemma, the fold lemma, then the closing lemma on the final state | W1 |
-| `s[j] <= Sum(s)` | `SumUpdate(s, j, 0);` (its left side is a `nat`) | R6 |
-| a two-step fold from a symbolic state | `var s1 := Exec(s, a); assert Run(s1, [b]) == Exec(s1, b);` | R7 |
-| a witness for `exists sched :: …` | `assert <one fact about the run at a literal schedule>;` | R8 |
+| a run of `a + b` as two runs | `if \|a\| == 0 { assert a + b == b; } else { assert (a + b)[1..] == a[1..] + b; <call at the next state> }` | R6 |
+| `s[j] <= Sum(s)` | `SumUpdate(s, j, 0);` (its left side is a `nat`) | R7 |
+| a two-step fold from a symbolic state | `var s1 := Exec(s, a); assert Run(s1, [b]) == Exec(s1, b);` | R8 |
+| a witness for `exists sched :: …` | `assert <one fact about the run at a literal schedule>;` | R9 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

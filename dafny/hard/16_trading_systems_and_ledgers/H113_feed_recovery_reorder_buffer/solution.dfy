@@ -1,4 +1,4 @@
-// H113 | Feed recovery with reorder buffer and snapshot | 60-120 min | class, ghost const, Valid(), modifies this, drain loop, decreases, old() in invariants, map comprehension, set comprehension, refinement invariant, milestones, trading systems
+// H113 | Feed recovery with reorder buffer and snapshot | 60-120 min | class, ghost const, Valid(), modifies this, drain loop, decreases, old() in invariants, map comprehension, set-comprehension membership, refinement invariant, milestones, trading systems
 // GOAL
 //   A market-data feed handler that tolerates out-of-order and duplicate messages and
 //   resynchronises from book snapshots. The named subset: ITCH-style (Nasdaq's market-data
@@ -27,7 +27,10 @@
 //   up below next (applied, or covered by an installed snapshot) or still buffered. Then write
 //   RunAll. Channel model: reorder + duplicate with no loss. Here that is Faithful(log, rx)
 //   plus: every seqNo in 1..|log| is in SeqNos(rx), the set of seqNos received. A new handler
-//   that receives rx in order must end with the whole log applied.
+//   that receives rx in order must end with the whole log applied. The frozen MustTerminate at
+//   the end calls Receive, Snapshot and RunAll from a method that must terminate, so none of
+//   them may be declared `decreases *`: Dafny proves partial correctness, and a method that never
+//   returns would satisfy every ensures.
 //
 // GUIDE
 //   Entries R1–R7: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -110,15 +113,18 @@ class Handler {
        be a buffered seqNo. Keep Valid's three conjuncts, in the same order.                  R3
     3. Drain (milestone): a loop `while next in buf`. Each pass applies buf[next] to the book
        (call ReplaySnoc at next - 1 first), removes next from buf, and moves next up by one.  R1
-    4. A measure: the guard is not a comparison, so Dafny guesses none. Use |log| + 1 - next
-       (Loose bounds every buffered seqNo by |log|, so the guard keeps it positive).          R2
+    4. A measure: the guard is not a comparison, so Dafny guesses none. Count how far next
+       still is from |log| + 1 (Loose bounds every buffered seqNo by |log|, so while the guard
+       holds that distance is positive).                                                     R2
     5. Two invariants: Loose() itself (Valid() is false on entry, when next is buffered), and
        the no-loss clause in the shape forall t :: t in old(buf) ==> …, with old(buf) for the
        buffer at entry: each such message is below next or still buffered.                   R3, R4
     6. After the loop, next !in buf and Loose() give Valid(): no step. old(next) <= next needs
        no step either, with this measure: Dafny knows a loop measure never exceeds its value on
        entry (W1's probe).
-    Checkpoints (try each on a copy with tools/check-file <copy>). Without the decreases
+    Checkpoints (try each on a copy with tools/check-file <copy>). Without ReplaySnoc's
+    extensionality assert: "a postcondition could not be proved on this return path" on
+    ReplaySnoc's ensures (Replay does not unfold on log[..n + 1]). Without the decreases
     clause: "cannot prove termination; try supplying a decreases clause for the loop" at the
     while. With decreases |buf| instead: "Verification out of resource (Handler.Drain)".
     With invariant Valid() for Loose(): "this loop invariant could not be proved on entry",
@@ -215,10 +221,10 @@ class Handler {
     snapshot applied): "a postcondition could not be proved on this return path" on ensures
     old(next) <= next (s = 0 at next = 3 moves next back to 1). Guard next < s: the
     postcondition error on ensures s < next (a snapshot at s = next is ignored). Without the
-    prune, or pruning with t >= s: "a precondition for this call could not be proved" at
-    Drain(), related location Loose's buf conjunct (message s still buffered below the new
-    next). Pruning with t > s + 1: the postcondition error on the no-loss ensures (buffered
-    message s + 1 is discarded). Without the Drain call: the postcondition error on ensures
+    prune, or with a prune that keeps seqNo s: "a precondition for this call could not be
+    proved" at Drain(), related location Loose's buf conjunct (message s still buffered below
+    the new next). A prune that also drops seqNo s + 1: the postcondition error on the no-loss
+    ensures (buffered message s + 1 is discarded). Without the Drain call: the postcondition error on ensures
     Valid(), related location Valid's buf conjunct.
   */
 
@@ -282,6 +288,23 @@ method RunAll(ghost log: seq<Op>, rx: seq<Msg>) returns (h: Handler)
   }
   assert log[..|log|] == log;
 }
+
+// BEGIN SPEC
+// Every method above must terminate: this caller is required to terminate, so a method it
+// reaches cannot be declared `decreases *` (a non-terminating method proves any ensures).
+method MustTerminate(h: Handler, m: Msg, s: nat, snap: map<nat, Entry>,
+                     ghost log: seq<Op>, rx: seq<Msg>)
+  requires h.Valid() && FaithfulMsg(h.log, m)
+  requires s <= |h.log| && snap == Replay(h.log[..s])
+  requires Faithful(log, rx)
+  requires forall t :: 1 <= t <= |log| ==> t in SeqNos(rx)
+  modifies h
+{
+  h.Receive(m);
+  h.Snapshot(s, snap);
+  var h2 := RunAll(log, rx);
+}
+// END SPEC
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Receive and Snapshot share one piece: Drain, which applies the buffered run starting at

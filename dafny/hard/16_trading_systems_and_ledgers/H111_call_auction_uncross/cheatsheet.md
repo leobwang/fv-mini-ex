@@ -173,10 +173,12 @@ that `Fees` agrees on them. Equal length is not equality; extensionality needs t
 | off W2 `assert s[..k] == s;` | ✗ postcondition `} else {` |
 
 The postcondition error points at the branch that lost its step. DemandPrefix has W2's two
-branches (W2's `row > r` becomes `px < p`, and `Near(s[..k], r)` becomes `SumQ(b[..k])`) plus the
-case W2 has not: the last bid IS in the prefix (`k == |b|`). Then call at `b[..|b| - 1]` with
-`k - 1`, and it needs two slice equations: `assert b[..|b| - 1][..k - 1] == b[..|b| - 1];` (the
-hypothesis' prefix is the whole shorter sequence) and `assert b[..k] == b;`. Write the three cases
+branches (W2's `row > r` becomes `px < p`, and `Near(s[..k], r)` becomes `SumQ(b[..k])`), but the
+case W2 closes without a call needs one here. When the last bid IS in the prefix (`k == |b|`),
+`assert b[..k] == b;` alone leaves `Demand(b, p) == SumQ(b)`, two different recursive functions,
+so call at `b[..|b| - 1]` with `k - 1`. That branch needs two slice equations:
+`assert b[..|b| - 1][..k - 1] == b[..|b| - 1];` (the hypothesis' prefix is the whole shorter
+sequence) and `assert b[..k] == b;`. W2 also has no empty case; here `|b| == 0` comes first. Write the three cases
 in the order `if |b| == 0 { } else if k < |b| { … } else { … }`. Measured: without either
 recursive call or any one of the three slice equations, DemandPrefix fails with the postcondition
 error at the branch that lost it (`} else if k < |b| {` or `} else {`).

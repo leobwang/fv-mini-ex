@@ -1,18 +1,17 @@
 // M190 | Order protection across three venues | 10-15 min | datatypes, simultaneous assignment, compare-swap network, sequence update, greedy allocation, nat subtraction, Reg NMS, trading systems
 // GOAL
-//   A router splits a buy order for one stock across 3 venues (exchanges). Prices are int
-//   ticks, sizes nat lots. Each venue i shows one protected offer v[i] = Quote(px, size): it
-//   sells up to size lots at price px (its best ask, the top of its book; nothing behind it is
-//   modeled). The venues come in any price order. The order wants qty lots and has a limit
-//   price: it pays at most limit per lot. Write RouteBuy3(v, limit, qty): a[i] is how many lots
-//   to buy at venue i (at v[i].px), and left is how many lots stay unrouted. Reg NMS Rule 611
-//   (the US order-protection rule) makes the venue that executes avoid a trade-through: a fill
-//   at a worse price than another venue's protected quote. A router that sends its orders to
-//   all venues at once, as intermarket sweep orders, takes on that duty itself: it must take
-//   out every better protected offer in the same sweep. The frozen subset: one quote per venue,
-//   no rules for locked or crossed markets (locked: one venue's bid equals another venue's
-//   offer; crossed: a bid above another venue's offer; bids are not modeled here), and none of
-//   the rule's other exceptions. The ensures say:
+//   A router splits a buy order for one stock across 3 venues (exchanges). A tick is the
+//   smallest price step and a lot the trading unit: prices are int ticks, sizes nat lots. A
+//   venue's book is its list of resting orders: bids (to buy) and asks, also called offers (to
+//   sell). Each venue i shows one protected offer v[i] = Quote(px, size), its best ask (lowest
+//   ask, the top of its book): it sells up to size lots at px. Nothing behind it is modeled, and
+//   no bids. The venues come in any price order. The order wants qty lots and pays at most limit
+//   per lot. Write RouteBuy3(v, limit, qty): a[i] lots bought at venue i (at v[i].px), left lots
+//   unrouted. Reg NMS Rule 611 (the US order-protection rule) forbids a trade-through: a fill at
+//   a worse price than another venue's protected quote. A router that sends to all venues at
+//   once (intermarket sweep orders) must itself take out every better protected offer in the
+//   same sweep. Not modeled: locked markets (a bid equal to another venue's offer), crossed
+//   markets (a bid above it) and the rule's other exceptions. The ensures say:
 //     every lot is routed or left          a[0] + a[1] + a[2] + left == qty
 //     no venue gives more than it shows    a[i] <= v[i].size
 //     never pay above the limit            a[i] > 0 only at a venue with px <= limit
@@ -35,8 +34,9 @@
      the lowest price and v[r] the highest, and p, q, r are still 0, 1, 2 in some order.  R1, R2, W1
   2. Sweep the venues best first, p, then q, then r, with rem, the lots still to buy
      (start qty). At each venue take 0 if its price is above limit, else the smaller of rem
-     and its size (a small function Take(v[x], limit, rem), x: Quote in its signature,
-     saves writing it three times); then subtract the take from rem before the next venue. R4, W2
+     and its size; then subtract the take from rem before the next venue. A small function
+     Take(x: Quote, limit: int, rem: nat): nat saves writing it three times: call it as
+     Take(v[p], limit, rem), then on v[q], then on v[r].                                   R4, W2
   3. Write each venue's take at that venue's own index: start from [0, 0, 0] and update it
      at p, q and r (they are distinct, step 1).                                            R3, W2
   4. left is the final rem. No ensures needs a step: each if of step 1 splits the paths,

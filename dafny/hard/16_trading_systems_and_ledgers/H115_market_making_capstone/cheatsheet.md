@@ -47,9 +47,10 @@ wrong `OnTick` makes the later lines follow from a false one.
 
 ## Part 1 · `OnTick`
 
-Statement: on a `Tick(mid)`, update the kill flag and re-quote. A Live quote either stays or
-moves to its side's free Old slot (its cancel is then in flight, and it can still fill); an Old
-quote is never touched; pos, cash and fills never change. A new bid goes at `mid - 1` for
+Statement: on a `Tick(mid)`, update the kill flag and re-quote. On a side whose Old slot is free,
+the Live quote always moves there, even when the new quote would be the same (its cancel is then
+in flight, and it can still fill); on a side whose Old slot is busy, Live and Old stay as they
+were; an Old quote is never touched; pos, cash and fills never change. A new bid goes at `mid - 1` for
 `Min(Q, room)` lots, with `room = L - pos - Lv(bid)`, when the Old slot is free, the strategy is
 not killed, `room > 0`, and `mid - 1` is below both of our asks (`Below(mid - 1, s.ask)` and
 `Below(mid - 1, s.askOld)`); otherwise a side with a free Old slot has no Live quote at all
@@ -109,7 +110,9 @@ that cannot happen).
 
 In the exercise the miss shows in `FillInv`: with `Inv = Safe` two errors, related location
 `-L <= s.pos <= L`; counting only the Live slots on both sides, four errors (both halves of
-the pos bound, both worst-case conjuncts); Live-only on the bid side alone, two.
+the pos bound, both worst-case conjuncts: pos 7 with a Live bid of 3 and an Old bid of 3 meets
+the Live-only count, and filling the Old 3 leaves pos 10 with the Live 3 still resting);
+Live-only on the bid side alone, two.
 
 ### The ledger
 
@@ -182,6 +185,9 @@ known, so every conjunct of `Inv` is missing at `TickInv`'s call, at `FillInv`'s
 - **Never drop a Live quote you cannot cancel.** When the Old slot is busy, a second cancel
   cannot be sent, so the Live quote must stay, killed or not. Replacing it (or setting it to
   `None` on a kill) hides an order that still rests at the exchange: `TickKeeps` fails.
+- **Cancel and replace, even an identical quote.** Keeping the Live quote when the new one
+  equals it (`if s.bidOld.None? && nb != s.bid then …`) is safe, but it is not the strategy:
+  `TickKeeps`' Old-slot line says a free Old slot always receives the Live quote. One error.
 - **A kill pulls the quotes.** Leaving the Live quotes resting when killed (they keep filling
   after the loss limit) fails `TickKill`'s second line and `TickNoBid`/`TickNoAsk`. Computing the
   new quote as `None` when killed and moving the Live quote to the free Old slot does it, with

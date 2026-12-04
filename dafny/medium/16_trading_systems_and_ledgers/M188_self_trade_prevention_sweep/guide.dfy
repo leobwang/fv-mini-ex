@@ -49,7 +49,7 @@ module M188Guide {
   // invariants are NOT checked at a `break`, and the body after it does not run on that pass.
   // A variable written only on the path to the `break` is not a loop variable: at the loop head
   // it keeps its value from before the loop, with no invariant. Here `found` is set only just
-  // before `break`, so the first probe (at the head of every pass) is known.
+  // before `break`, so the probe (at the head of every pass) is known.
   method R1_break(s: seq<Parcel>, d: nat) returns (i: nat, found: bool)
     ensures i <= |s|
     ensures found ==> i < |s| && s[i].dest == d

@@ -12,10 +12,13 @@ quantifier about `i - 1`, a `forall` statement that calls a lemma at every index
 an `exists`, and the all-pairs time order behind an earliest-start argument.
 
 **The LULD model** (this problem's frozen subset). **Limit Up-Limit Down** (LULD) is the US rule
-that keeps a stock from trading far from a recent price. Prices are integer ticks and time is in
+that keeps a stock from trading far from a recent price. Prices are integers in ticks of one cent, and time is in
 whole seconds. One fixed **reference price** `R > 0` gives two **price bands**,
 `Lo(R) = R − R·PCT/100` and `Hi(R) = R + R·PCT/100` with `PCT = 5` and `/` rounding down
-(**Tier 1** is the LULD class of large, liquid stocks; priced above $3, their bands are 5%): at `R = 100` they are 95 and 105. The stream `es` mixes two kinds of event, each with a
+(**Tier 1** is the LULD class of large, liquid stocks; priced above $3, their bands are 5%). Tier 1 means
+`R > 300` cents. The spec allows any `R > 0`, but below `R = 20` the offset `R·PCT/100` rounds
+down to 0 and the band has zero width, so only `R > 300` is the real Tier 1 band. The examples use
+`R = 100` (one dollar) for small numbers: the bands are 95 and 105, still exactly 5%. The stream `es` mixes two kinds of event, each with a
 time `t` that never goes down (`Mono`). `Quote(t, bid, ask)` is the national best bid and offer:
 `bid` is the highest price a buyer offers, `ask` the lowest price a seller asks. `Trade(t, px)` is
 a trade at `px`. A quote is **at a band** (`AtBand`, a **limit state**) when the best offer (the

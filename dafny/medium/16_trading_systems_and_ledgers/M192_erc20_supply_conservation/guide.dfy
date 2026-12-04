@@ -16,18 +16,21 @@ Part W: entries combined, on objects that are not the exercise's (lockers, stora
 Assumed: Dafny basics (methods, lemmas, `requires`/`ensures`, sequences `s[1..]` and updates
 `s[i := v]`) and classes: fields, `modifies this`, `old(field)`, a `ghost predicate Valid()
 reads this` class invariant (E065, E067); the induction lemma for one updated entry of a
-head-first sum (M043), which R1 repeats on lockers.
+head-first sum (M043). The guide's SetRented is that lemma on lockers, given complete like the
+exercise's SumUpdate.
 */
 module M192Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
   // A row of lockers is a seq<bool>: true means rented. Rented(s) counts the rented lockers,
-  // peeling off the FIRST element (head-first), like the exercise's Sum. Bit(b) is 1 for true.
+  // peeling off the FIRST element (head-first), like the exercise's Sum. Bit(x) is 1 for true.
+  // SetRented(s, i, x) is the update lemma for Rented: setting locker i to x changes the count by
+  // Bit(x) - Bit(s[i]). It is proved here (M043's induction), as SumUpdate is in the exercise.
   // A LockerBank object keeps the count in a field next to the row, with the class invariant
   // Inv(): the stored count is the real count.
   // A car park is a map from (level, bay) to the plate number parked there; an absent key is an
   // empty bay, and Plate reads it as 0.
-  function Bit(b: bool): nat { if b then 1 else 0 }
+  function Bit(x: bool): nat { if x then 1 else 0 }
 
   function Rented(s: seq<bool>): nat {
     if |s| == 0 then 0 else Bit(s[0]) + Rented(s[1..])
@@ -37,23 +40,16 @@ module M192Guide {
     if (lv, bay) in m then m[(lv, bay)] else 0
   }
 
-  // ==== Part R ===============================================================================
-
-  // R1 · a recursive lemma call `R1_set(s[1..], i - 1, b);` changes the CONTEXT: the lemma's own
-  // ensures for the tail becomes known (the induction hypothesis). With a head-first function,
-  // changing entry i > 0 of s is changing entry i - 1 of the tail s[1..], and Dafny knows that
-  // `s[i := b][1..] == s[1..][i - 1 := b]` by itself (the probe). At i == 0 the tail is
-  // untouched and one unfolding of Rented on each side is enough, so that case needs no step.
-  // `{:induction false}` turns off Dafny's own induction, so the call is the only hypothesis.
-  lemma {:induction false} R1_set(s: seq<bool>, i: nat, b: bool)
+  lemma SetRented(s: seq<bool>, i: nat, x: bool)
     requires i < |s|
-    ensures Rented(s[i := b]) == Rented(s) - Bit(s[i]) + Bit(b)
+    ensures Rented(s[i := x]) == Rented(s) - Bit(s[i]) + Bit(x)
   {
     if i > 0 {
-      // ? assert s[i := b][1..] == s[1..][i - 1 := b];
-      R1_set(s[1..], i - 1, b);   // ◀ R1
+      SetRented(s[1..], i - 1, x);
     }
   }
+
+  // ==== Part R ===============================================================================
 
   class LockerBank {
     var row: seq<bool>
@@ -65,42 +61,42 @@ module M192Guide {
       count == Rented(row)
     }
 
-    // R2 · a lemma call about a field changes the CONTEXT: its ensures at the value the field
+    // R1 · a lemma call about a field changes the CONTEXT: its ensures at the value the field
     // has AT THE CALL. Call it before the assignment, while `row` still names the old row; it
     // then says what Rented of the updated row is, and Inv() for the new fields follows. After
     // `row := …`, `row` names the new row, and the same call would describe a further change.
-    method R2_rent(i: nat)
+    method R1_rent(i: nat)
       requires Inv() && i < |row| && !row[i]
       modifies this
       ensures Inv() && row == old(row)[i := true]
     {
       // ? assert Rented(row[i := true]) == count + 1;
-      R1_set(row, i, true);       // ◀ R2
+      SetRented(row, i, true);    // ◀ R1
       row := row[i := true];
       count := count + 1;
     }
 
-    // R3 · the same lemma call changes the CONTEXT with a lower bound. Rented returns a nat, so
+    // R2 · the same lemma call changes the CONTEXT with a lower bound. Rented returns a nat, so
     // the equation Rented(row[i := false]) == count - 1 also says count - 1 >= 0. That is the
     // fact a nat subtraction `count := count - 1` needs; nothing else gives it, since one
     // unfolding of Rented does not reach locker i.
-    method R3_floor(i: nat)
+    method R2_floor(i: nat)
       requires Inv() && i < |row| && row[i]
       ensures count >= 1
     {
       // ? assert count >= 1;
-      R1_set(row, i, false);      // ◀ R3
+      SetRented(row, i, false);   // ◀ R2
     }
   }
 
-  // R4 · a map update `m[(lv, bay) := p]` with a tuple key changes the CONTEXT: the key (lv, bay)
+  // R3 · a map update `m[(lv, bay) := p]` with a tuple key changes the CONTEXT: the key (lv, bay)
   // is present with value p, and every other key keeps its membership and value. A READ m[k]
   // is allowed only where k in m is known; for a key that may be absent, read through a guarded
   // function such as Plate (`if (lv, bay) in m then … else 0`). The first probe is the bare read:
   // it fails with "element might not be in domain". m2 starts as a copy of m and is then updated
   // in place, the way a map field is (`allow := allow[k := v]`). The second probe asks what the
   // update made known.
-  method R4_repark(m: map<(nat, nat), nat>, lv: nat, bay: nat, p: nat)
+  method R3_repark(m: map<(nat, nat), nat>, lv: nat, bay: nat, p: nat)
     returns (m2: map<(nat, nat), nat>, was: nat)
     ensures was == Plate(m, lv, bay)
     ensures m2 == m[(lv, bay) := p]
@@ -108,25 +104,25 @@ module M192Guide {
     was := Plate(m, lv, bay);
     // ? was := m[(lv, bay)];
     m2 := m;
-    m2 := m2[(lv, bay) := p];     // ◀ R4
+    m2 := m2[(lv, bay) := p];     // ◀ R3
     // ? assert (lv, bay) in m2 && m2[(lv, bay)] == p;
   }
 
   // ==== Part W ===============================================================================
 
-  // W1 · R1 + R2, twice: move a renter from locker i to locker j of a bank b. Two single-entry
+  // W1 · R1, twice: move a renter from locker i to locker j of a bank `bank`. Two single-entry
   // updates, one after the other, each with its own lemma call just before it (on the row as it
-  // is at that moment). The count does not change. (A method outside the class writes b's
-  // fields, so it says `modifies b`; inside the class that is `modifies this`.)
-  method W1_move(b: LockerBank, i: nat, j: nat)
-    requires b.Inv() && i < |b.row| && j < |b.row| && b.row[i] && !b.row[j]
-    modifies b
-    ensures b.Inv() && b.count == old(b.count)
+  // is at that moment). The count does not change. (A method outside the class writes bank's
+  // fields, so it says `modifies bank`; inside the class that is `modifies this`.)
+  method W1_move(bank: LockerBank, i: nat, j: nat)
+    requires bank.Inv() && i < |bank.row| && j < |bank.row| && bank.row[i] && !bank.row[j]
+    modifies bank
+    ensures bank.Inv() && bank.count == old(bank.count)
   {
-    R1_set(b.row, i, false);      // ◀ W1
-    b.row := b.row[i := false];
-    R1_set(b.row, j, true);       // ◀ W1
-    b.row := b.row[j := true];
+    SetRented(bank.row, i, false);   // ◀ W1
+    bank.row := bank.row[i := false];
+    SetRented(bank.row, j, true);    // ◀ W1
+    bank.row := bank.row[j := true];
   }
 
   // W2 · one item moves from storage bin i to bin j (i == j allowed: then nothing changes).

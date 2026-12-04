@@ -45,8 +45,9 @@ module H110Guide {
   // product inequality d * x <= (k + d) * x is known, without the verifier searching for it.
   // With products and `/` together, the verifier's nonlinear search often fails or runs out of
   // resources, even for a true one-line fact, and `assert x * d <= x * (k + d);` in place of the
-  // call fails too ("assertion might not hold"). So: one small lemma per step, proved in a
-  // clean context, then called. A canteen makes d of every k + d meals vegetarian: of x meals,
+  // call fails too ("assertion might not hold"), in all four orders of the factors. Elsewhere
+  // an assert may verify in one order and fail in another; the lemma call works in any. So: one
+  // small lemma per step, proved in a clean context, then called. A canteen makes d of every k + d meals vegetarian: of x meals,
   // x * d / (k + d) (rounded down) are vegetarian, never more than x.
   lemma R1_veg(x: nat, k: nat, d: nat)
     requires d > 0

@@ -17,7 +17,8 @@
 //   them right.) The journal also records order, which is why the channel must deliver first
 //   copies in log order. The seqNo is the idempotency key: keep the set of seqNos already posted
 //   and skip a message whose seqNo is in it. log is a ghost parameter: specs and invariants may
-//   use it, code may not.
+//   use it, code may not. FirstCopiesInOrder carries an explicit {:trigger}: the verifier uses it
+//   only at a k where SeqNos(rx[..k]) already occurs (your invariant on seen puts it there).
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -40,9 +41,10 @@
      The second needs no step: the set of the slice grows by rx[i].seqNo by itself (R1).
   3. In the body, with m := rx[i]: skip m if its seqNo is in seen (a duplicate; no step).
      Otherwise, "no reorder of first copies" says m is the NEXT log entry: its seqNo is
-     |seen| + 1, so m.op is log[|seen|]. Assert that equation first: it is the fact the branch
-     rests on. Without it the proof may still pass, but with twice the work, at the edge of
-     the budget: a harmless change elsewhere can turn it into "Verification out of resource".  R2
+     |seen| + 1, so m.op is log[|seen|]. (FirstCopiesInOrder is used at k = i with no step: its
+     trigger SeqNos(rx[..i]) is in the second invariant.) Assert that equation first: it is the
+     fact the branch rests on. Without it the method still verifies, with about 1.4 times the
+     work, but the checkpoints below point at it.                                             R2
      Then unfold PostAll by one transfer: the R3 step at k = |seen| shows that log[..|seen| + 1]
      without its last element is log[..|seen|]. Post m.op, and add m.seqNo to seen.           R3
   4. After the loop, three steps turn the invariants into the ensures, in this order:
@@ -100,8 +102,10 @@ predicate NoLoss(log: seq<Txn>, rx: seq<Msg>) {
 }
 
 // No reorder of first copies: a message is entry 1, or the entry before it has already arrived.
+// The trigger: the verifier uses this fact only at a k where the term SeqNos(rx[..k]) occurs.
 predicate FirstCopiesInOrder(rx: seq<Msg>) {
-  forall k :: 0 <= k < |rx| ==> (rx[k].seqNo == 1 || rx[k].seqNo - 1 in SeqNos(rx[..k]))
+  forall k {:trigger SeqNos(rx[..k])} ::
+    0 <= k < |rx| ==> (rx[k].seqNo == 1 || rx[k].seqNo - 1 in SeqNos(rx[..k]))
 }
 
 method Consume(ghost log: seq<Txn>, rx: seq<Msg>) returns (L: Ledger)
@@ -123,7 +127,7 @@ method Consume(ghost log: seq<Txn>, rx: seq<Msg>) returns (L: Ledger)
   {
     var m := rx[i];
     if m.seqNo !in seen {
-      // WHY: a new seqNo is the next log entry (no reorder of first copies); keeps the proof stable.
+      // WHY: a new seqNo is the next log entry (no reorder of first copies): the fact this branch rests on.
       assert m.seqNo == |seen| + 1;
       assert log[..|seen| + 1][..|seen|] == log[..|seen|];
       L := Post(L, m.op);

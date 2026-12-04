@@ -6,26 +6,29 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `if` statements, datatypes and field
-access `s.dist`, sequences `s[i]`, `multiset{…}` and set literals `{…}`. **New here:** the
-simultaneous assignment (swap), a three-compare sorting network, ranking indices instead of
-values, sequence update `t[i := x]`, and a greedy take with a `nat` remainder.
+access `s.dist`, sequences `s[i]`, `multiset{…}` and set literals `{…}`; the simultaneous
+assignment (E014) and the three-compare sorting network (E079), recalled in R1 and R2. **New
+here:** ranking *indices* instead of sorting values (W1: the compare-swaps move venue numbers, and
+the values stay where they are), sequence update `t[i := x]`, and a greedy take with a `nat`
+remainder.
 
-**The routing model** (the conventions of this topic). Prices are integer ticks (`int`),
-quantities integer lots (`nat`); there are no floats. One stock trades on several venues
-(exchanges), and each venue shows its best offer: the lowest price at which it sells, and how
+**The routing model** (the conventions of this topic). A **tick** is the smallest price step and a
+**lot** the trading unit: prices are integer ticks (`int`), quantities integer lots (`nat`); there
+are no floats. One stock trades on several venues (exchanges). A venue's **book** is its list of
+resting orders: **bids** (standing orders to buy) and **asks**, also called **offers** (standing
+orders to sell). Each venue shows its best offer: the lowest price at which it sells, and how
 many lots it sells there. **Reg NMS Rule 611** (the US order-protection rule) makes the venue
 that executes an order avoid a **trade-through**: a fill at a price worse than a protected quote
-shown at another venue. The protected quotes are each venue's best bid and best offer (the top of
-its book); deeper levels are not protected. A router that sends its orders to several venues at
-once, as **intermarket sweep orders**, takes on that duty itself: it must take out every better
-protected offer in the same sweep. So here, buying at one venue is allowed only if every venue
+shown at another venue. The protected quotes are each venue's best bid (highest) and best offer
+(lowest), the top of its book; deeper levels are not protected. A router that sends its orders
+to several venues at once, as **intermarket sweep orders**, takes on that duty itself: it must
+take out every better protected offer in the same sweep. So here, buying at one venue is allowed only if every venue
 showing a strictly lower offer is taken in full. The exercise freezes a subset of the setting:
 each venue shows one offer and nothing behind it is modeled, and there are no rules for locked
 markets (one venue's bid equals another venue's offer) or crossed markets (a bid above another
-venue's offer; bids are not modeled here) and none of the rule's other exceptions. A router that obeys it fills an order
-best price first. The guide's
-objects are shelves in a stockroom, filled nearest first: `dist` plays the role of `px` and
-`space` the role of `size`.
+venue's offer; bids are not modeled here) and none of the rule's other exceptions. A router
+that obeys it fills an order best price first. The guide's objects are shelves in a stockroom,
+filled nearest first: `dist` plays the role of `px` and `space` the role of `size`.
 
 ## How to read an entry
 

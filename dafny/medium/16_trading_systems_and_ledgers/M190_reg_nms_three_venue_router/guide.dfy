@@ -14,7 +14,8 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (shelves in a stockroom).
 Assumed: Dafny basics (methods, `requires`/`ensures`, `if` statements, datatypes and field access
-`s.dist`, sequences `s[i]`, `multiset{…}` and set literals `{…}`).
+`s.dist`, sequences `s[i]`, `multiset{…}` and set literals `{…}`); the simultaneous assignment
+(E014) and the three-compare sorting network (E079), recalled in R1 and R2.
 */
 module M190Guide {
 

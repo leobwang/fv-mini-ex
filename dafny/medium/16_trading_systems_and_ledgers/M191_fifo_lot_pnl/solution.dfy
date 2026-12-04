@@ -13,11 +13,13 @@
 //   short sales, that is, never more units than are held). Cash grows by p * q. The units come
 //   out of the OLDEST lots first, and the last lot touched may be split: what is left of it stays
 //   at the front, same price, smaller qty.
-//   FifoTail(lots, r) says exactly that: r is the end of lots, except that r's first lot may have
-//   a smaller qty. Each unit sold out of a lot bought at px adds p - px to realized, and the
-//   ensures say so through the identity: realized2 - Cost(lots2) == cash2. Cost, Pos and
-//   Unrealized are ghost functions (specs may use them, code may not call them), so realized2
-//   cannot be read off Cost(lots2) after the loop: the intended route accumulates it in the loop.
+//   FifoTail(lots, r) says exactly that: r is the end of lots (possibly empty), except that r's
+//   first lot, same px, may have any qty up to the original's. Each unit sold out of a lot
+//   bought at px adds p - px to realized, and the ensures say so through the identity:
+//   realized2 - Cost(lots2) == cash2. Cost, Pos and Unrealized are ghost functions (specs may
+//   use them, code may not call them), so Cost(lots2) cannot be called after the loop to get
+//   realized2. The intended route accumulates realized2 in the loop. (A compiled copy of Cost
+//   you write yourself would also pass, but it skips the ledger invariant this problem is about.)
 //   Then prove MarkToMarket: valuing the position at a market price m, cash plus its market
 //   value Pos(lots) * m equals realized plus the unrealized PnL Unrealized(lots, m), the sum of
 //   (m - px) * qty. The lemma carries {:induction false}: Dafny does not try an induction by

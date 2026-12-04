@@ -1,12 +1,13 @@
 // M185 | Order lifecycle over any event stream | 15-20 min | induction, {:induction false}, fold over a sequence, sequence extensionality, literal sequences, order lifecycle, FIX OrdStatus, trading systems
 // GOAL
-//   One order's life as the exchange reports it: the FIX OrdStatus/CumQty subset of E125 (FIX is
-//   the message protocol between brokers and exchanges). Ord(qty, cum, st): qty is the order size
+//   One order's life as the exchange reports it: the FIX OrdStatus/CumQty subset of the easy
+//   problem E125 (dafny/easy/E125_order_status_transition; FIX is the message protocol between
+//   brokers and exchanges). Ord(qty, cum, st): qty is the order size
 //   in lots, cum the lots executed so far (FIX CumQty), st the status. PendingNew: sent, not yet
 //   acknowledged; New: accepted, nothing filled; PartiallyFilled; and the terminal Filled,
 //   Canceled, Rejected. Working(st) means New or PartiallyFilled. Events: Ack, Reject, Fill(q)
-//   (q more lots executed) and Cancel (a cancel is confirmed). Step(o, e) is given: it is E125's
-//   answer, and it ignores every event the exchange would not send in o's status.
+//   (q more lots executed) and Cancel (a cancel is confirmed). Step(o, e) is given in full (it is
+//   E125's answer), and it ignores every event the exchange would not send in o's status.
 //   Run(o, es) folds Step over the event stream es from the left: the order after every event of
 //   es, in order. Good(o) is the bookkeeping invariant: qty > 0, cum <= qty, and cum fits the
 //   status (0 before any fill, between 0 and qty when partially filled, qty when filled, below
@@ -25,7 +26,8 @@
 //   induction with an empty body (and RunSplit with only its two extensionality steps), and the
 //   point is to write each induction yourself, as a recursive call. The decreases clauses are
 //   given: the recursive call's order argument is the next state Step(o, es[0]), not a smaller
-//   part of o, so the measure is the stream's length.
+//   part of o, so the measure is the stream's length. The checker does not catch a helper lemma
+//   that restates RunGood without the attribute; that skips the exercise (see the Traps).
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -132,8 +134,9 @@ lemma {:induction false} RunSplit(o: Ord, a: seq<Ev>, b: seq<Ev>)
   3. Run(m, [Fill(q), Cancel]) is two Steps, and the verifier unfolds only one by itself.
      Give it the second as a stepping stone: an assert that the run of the one-event tail
      [Cancel], from the middle state Step(m, Fill(q)), is one Step of that state.             R5
-  4. That state t is terminal and Good, so RunGood(t, sfx) (the terminal clause) says sfx
-     changes nothing. Its requires Good(t) needs no step after step 1.                        W3
+  4. The state after both events, t = Run(m, [Fill(q), Cancel]), is terminal and Good, so
+     RunGood(t, sfx) (the terminal clause) says sfx changes nothing. Its requires Good(t)
+     needs no step after steps 1 and 3.                                                       W3
   5. History Cancel, Fill(q): the same steps 2–4 with the two events swapped.
   Checkpoints (try each on a copy with tools/check-file <copy>). Without step 1's call
   RunGood(o, p) (keep the var m line, which later steps use): "a precondition for this call

@@ -20,11 +20,12 @@ first, and among equal prices the queue is first come, first served. Sortedness 
 predicate `forall i, j :: 0 <= i < j < |s| ==> Before(s[i], s[j])`.
 
 **The rule this exercise is about.** A **cancel/replace** (FIX's OrderCancelReplaceRequest; FIX is
-the message protocol between brokers and exchanges) asks the exchange to change a resting order's
-price or size. Exchanges let an order keep its **queue position** only when the change cannot hurt
-the orders queued behind it: the same price and a size that does not grow (`KeepsPriority`). Any
-other change is treated as a cancel followed by a new order: the order gets a fresh timestamp
-`now` and goes to the back of the queue at its (new) price.
+the message protocol between brokers and exchanges) asks the exchange to change the price or size
+of a **resting** order (one already in the book, waiting to trade). Exchanges let an order keep
+its **queue position** only when the change cannot hurt the orders queued behind it: the same
+price and a size that does not grow (`KeepsPriority`). Any other change is treated as a cancel
+followed by a new order: the order gets a fresh timestamp `now` and goes to the back of the queue
+at its (new) price.
 
 **The guide's objects.** `guide.dfy` works on a restaurant waiting list instead of a book, so it
 gives nothing of the exercise away. A `Ticket(num, party)` has a ticket number `num` (unique on the
@@ -198,10 +199,10 @@ three pieces: `assert s == s[..i] + [s[i]] + s[i + 1..];`.
 | off W2 `assert q == q[..i] + q[i..];` | ✗ postcondition `ensures Big(q) == Big(q[i..])` |
 
 The two probes are the point of W2: the lemma's fact is known on the concatenation and unknown on
-`q`, until the split says they are the same sequence. The exercise does this three times: `s`
-around `i`, the in-place `r`, and `t` around `j`, each before a call of your helper lemma
+`q`, until the split says they are the same sequence. The exercise calls your helper lemma
 `WithoutSplice(a, x, b, id)`: `Without(a + [x] + b, id) == Without(a + b, id)` for `x.id == id`
-(three `WithoutAppend` calls).
+three times: on `s` split around `i`, on the in-place `r` (built as those pieces already), and on
+`t` split around `j`. Its own proof is three `WithoutAppend` calls (which ones: HINTS H2).
 
 ## Traps
 
@@ -222,8 +223,8 @@ around `i`, the in-place `r`, and `t` around `j`, each before a call of your hel
   facts in its context, whether the verifier finds a proof can depend on code that has nothing to
   do with it. Measured on a copy of the solution: delete the `CutSorted` and `KeepSorted` calls
   and `Amend` still verifies; then also write `v` inline in the keep branch (`s[i].(qty :=
-  newQty)` in all three places) and the `Insert` call in the OTHER branch fails, "a precondition
-  for this call could not be proved", on `requires BidSorted(t)`. An `assert BidSorted(t);`
+  newQty)` in both remaining places) and the `Insert` call in the OTHER branch fails, "a
+  precondition for this call could not be proved", on `requires BidSorted(t)`. An `assert BidSorted(t);`
   before the call is not a reliable fix: in an earlier version of this solution it failed on 3
   of 25 solver random seeds (a different seed acts like a small change to your code). A lemma
   proves the fact in a context holding only its `requires`, so its proof does not depend on the
@@ -248,6 +249,6 @@ around `i`, the in-place `r`, and `t` around `j`, each before a call of your hel
 | replace one element by one with the same `px` and `ts`, still sorted | `KeepSorted(s, i, v);` gives `BidSorted(s[..i] + [v] + s[i + 1..])` | R5 |
 | a lemma about `a + b` applied to `q` | `assert q == q[..i] + q[i..];` | W2 |
 | the same, one element taken out at `i` | `assert s == s[..i] + [s[i]] + s[i + 1..];` | W2 |
-| `Without` across a splice | `WithoutSplice(a, x, b, id)`: `Without(a + [x] + b, id) == Without(a + b, id)`, from `WithoutAppend` at `(a + [x], b)`, `(a, [x])`, `(a, b)` | W2 |
+| `Without` across a splice | `WithoutSplice(a, x, b, id)`: `Without(a + [x] + b, id) == Without(a + b, id)`, from three `WithoutAppend` calls (HINTS H2) | W2 |
 | try a checkpoint | edit a copy, then `tools/check-file <copy>` | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

@@ -49,7 +49,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H109` checks that.
 | index out of range | `s[k]` with `k` not known to be in range, often inside an invariant | the bound invariant `i <= \|asks\|`, written first |
 | upper bound below lower bound or above length of sequence | a slice `s[..i]` with `i` not known to satisfy `0 <= i <= \|s\|` | the same bound invariant |
 | value does not satisfy the subset constraints of 'nat' | an `int` result (such as `a - b` on two `nat`s) is stored where a `nat` is expected, and it is not known to be `>= 0` | compute it only in the branch where `b <= a` is known |
-| Verification of 'ProcessBuy' timed out after 30 seconds (`0 errors, 1 time out`) | the verifier gave up: the method is **not proved**, exactly as with an error, but no `ensures` is named. A wrong body can end this way: with no trade at all, then `o` rested with `InsertBid` (`fills, rem, asks' := [], o.qty, asks;` before the `if`), `ProcessBuy` times out | on a copy, comment out `ensures` one at a time (or `assert` each before the end) to find the one that fails |
+| Verification of 'ProcessBuy' timed out after 30 seconds (`0 errors, 1 time out`), or Verification out of resource (ProcessBuy) (`0 errors, 1 out of resource`) | the verifier gave up: the method is **not proved**, exactly as with an error, but no `ensures` is named. Which of the two you get depends on how fast the machine is. A wrong body can end this way: with no trade at all, then `o` rested with `InsertBid` (`fills, rem, asks' := [], o.qty, asks;` before the `if`), `ProcessBuy` timed out here | on a copy, comment out `ensures` one at a time (or `assert` each before the end) to find the one that fails |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
 ---
@@ -186,8 +186,10 @@ at `i` (the filled prefix against the rest), then W3's two splits on `asks[i..]`
 ## Traps
 
 - **Fills execute at the resting price.** `Fill(asks[i].id, limit, …)` (the buyer's limit
-  instead of the ask's price) fails `PriorityFills` at its first `forall`: a buy at 105 that
-  meets an ask at 100 trades at 100.
+  instead of the ask's price) in the partial branch fails `PriorityFills` at its first `forall`,
+  at the early return: a buy at 105 that meets an ask at 100 trades at 100. Write it in both
+  `Fill`s, with H3's invariants in place, and the first error is "this invariant could not be
+  proved to be maintained by the loop" on the full-fill invariant, then the `PriorityFills` one.
 - **Stop when the buy is used up.** Without `left > 0` in the guard, a later pass meets an ask
   with more lots than the `0` left and appends a fill of 0 lots: `PriorityFills` fails at the
   early return (qty = 3 against asks of 3 and 2 lots, both crossing).
@@ -208,9 +210,12 @@ at `i` (the filled prefix against the rest), then W3's two splits on `asks[i..]`
 - **Say `Live(r)` in `InsertBid`.** Without it, proving `Live(bids')` through the slices costs
   `ProcessBuy` about twelve times the verifier's work: it passes your limit, but runs out of
   resources at half of it ("out of resource"), so it may fail after any small change.
-- **The partial fill after the loop also works.** A guard that also requires `asks[i].qty <=
-  left`, then `if i < |asks| && asks[i].px <= limit && left > 0 { … } else { rest := asks[i..]; }`
-  after the loop, verifies too. The early return keeps one guard and one exit per case.
+- **The partial fill after the loop also works, instead of the early return.** Add
+  `&& asks[i].qty <= left` to the guard, delete the partial branch from the loop body, and after
+  the loop write `if i < |asks| && asks[i].px <= limit && left > 0 { … } else { rest := asks[i..]; }`
+  with the same three `SumQSplit` calls in the `then` branch: it verifies. Keep the in-loop
+  branch as well (now dead code) and `Sweep` gives "Verification out of resource (Sweep)". The
+  early return keeps one guard and one exit per case.
 - **`SumQ` and `SumF` are ghost.** Code cannot compute them; `left` is the running count, and the
   sums appear only in invariants and `ensures`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe

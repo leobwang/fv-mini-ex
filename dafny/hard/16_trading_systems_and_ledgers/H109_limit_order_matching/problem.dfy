@@ -31,9 +31,10 @@
 
 /* SKELETON · ProcessBuy
   Prove the milestones first; they sit after ProcessBuy, in this order.
-  1. SumQSplit (milestone 1). State an append lemma of your own, SumQ of s + t is SumQ(s) plus
-     SumQ(t), and prove it as R2 does: induction on t, an extensionality step in each case.
-     SumQSplit is then W2: the append lemma at the two slices, and s written as them.  R2, W2
+  1. SumQSplit (milestone 1). State an append lemma of your own, SumQAppend(s, t) with
+     ensures SumQ(s + t) == SumQ(s) + SumQ(t), and prove it as R2 does: induction on t, a body
+     if |t| == 0 { … } else { … } with an extensionality step in each branch. SumQSplit is then
+     W2: SumQAppend at the two slices, and s written as them.                         R2, W2
   2. Sweep (milestone 2): fills, left := [], qty, and one scan loop from i := 0 while i < |asks|,
      asks[i] is priced at most limit, and left > 0.                                  M184 R4
   3. Invariants, the bound i <= |asks| FIRST, then:
@@ -61,10 +62,10 @@
      AskSorted, and the new best bid is bids[0] or o.                                  R4, R5
   Checkpoints (try each on a copy with tools/check-file <copy>). An error on the return path at
   the end of a method is reported at the method's OPENING brace {, with the ensures as related
-  location; one at a return inside the loop is reported at that return. In SumQAppend, without
-  either extensionality step: "a postcondition could not be proved on this return path" on its
-  ensures, reported at the brace that opens the failing branch (if |t| == 0 { for the base step,
-  } else { for the step case). Its recursive call is optional: Dafny's automatic induction
+  location; one at a return inside the loop is reported at that return. In SumQAppend (with
+  step 1's if/else body), without either extensionality step: "a postcondition could not be
+  proved on this return path" on its ensures, reported at the brace that opens the failing branch
+  (if |t| == 0 { for the base step, } else { for the step case). Its recursive call is optional: Dafny's automatic induction
   supplies it (R2 turns that off). In Sweep, without the R1 step: "this invariant could not be
   proved to be maintained by the loop" on the SumF invariant. Without the bound invariant: "index
   out of range" four times in the full-fill invariant, and "upper bound below lower bound or above

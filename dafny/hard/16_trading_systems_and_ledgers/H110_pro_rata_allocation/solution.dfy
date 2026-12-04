@@ -1,4 +1,4 @@
-// H110 | Pro-rata allocation with FIFO remainder | 30-60 min | seq comprehension, nonlinear arithmetic, floor division, lemma calls, proof by contradiction, {:induction false}, sum-update lemma, forall statement, disjunctive invariant, extensionality, milestones, trading systems
+// H110 | Pro-rata allocation with FIFO remainder | 45-90 min | seq comprehension, nonlinear arithmetic, floor division, lemma calls, proof by contradiction, {:induction false}, sum-update lemma, forall statement, disjunctive invariant, extensionality, milestones, trading systems
 // GOAL
 //   One price level of a limit order book: the resting (passive) orders waiting at one price,
 //   in time priority (q[0] arrived first). q[i] is order i's size in integer lots, and
@@ -51,7 +51,8 @@
          index from FloorLe (R5); then the total, from SumScaleLe and CancelT in that order
          (SumScaleLe's requires needs no step: R4's last probe).                    R4, R5, W1
        FloorLe: one product inequality in a lemma of its own (the guide's MulMono: write it
-         next to FloorLe), and one call of it. Which product does F <= T give?             R1
+         next to FloorLe), and one call of it. Which product does F <= T give? (An assert of
+         the product works in some orders and not in others: Traps.)                       R1
        SumScaleLe: the recursive call on the tails.                                          R3
        CancelT: by contradiction, with S > F as the branch: one MulMono call whose product
          contradicts S * T <= F * T.                                                         R2
@@ -74,12 +75,13 @@
   BaseAlloc: without the FloorLe forall, or without CancelT: "Verification out of resource
   (BaseAlloc)". Without SumScaleLe: "a precondition for this call could not be proved" at
   CancelT (related location: S * T <= F * T). The comprehension without
-  requires 0 <= k < |q|: "index out of range" at q[k]. FloorLe with no call, or with the
-  product fact as an assert in its place: "Verification out of resource (FloorLe)". CancelT
-  with no call: the postcondition error on S <= F; with the product fact as an assert in
-  place of the call: "assertion might not hold"; the call outside the if: "a precondition
-  for this call could not be proved" (MulMono's y <= z). SumScaleLe without its recursive
-  call: the postcondition error on its ensures.
+  requires 0 <= k < |q|: "index out of range" at q[k]. FloorLe with no call, or with
+  assert F * x <= T * x; in its place: "Verification out of resource (FloorLe)" (the product
+  order matters: assert x * F <= x * T; in its place verifies). CancelT with no call: the
+  postcondition error on S <= F; with assert (F + 1) * T <= S * T; in place of the call:
+  "assertion might not hold" (assert T * (F + 1) <= T * S; verifies); the call outside the
+  if: "a precondition for this call could not be proved" (MulMono's y <= z). SumScaleLe
+  without its recursive call: the postcondition error on its ensures.
 */
 
 // BEGIN SPEC
@@ -185,7 +187,8 @@ lemma SumUpdate(s: seq<nat>, i: nat, v: nat)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Two phases: the base shares (BaseAlloc), then one FIFO pass that tops orders up with the
     remainder. Every nonlinear fact (a product inequality, cancelling a factor) goes in its own
-    small lemma and is called where needed (R1, R2); the sum fact is an induction (R3).
+    small lemma and is called where needed (R1, R2): the call works however the product is
+    written, an assert only in some orders. The sum fact is an induction (R3).
 H2. The FIFO pass is W2's pour with two more invariants: the base share as a lower bound, and
     "an order with extra has only full orders before it". After the loop, rem > 0 would mean
     a == q, which is W2's last step. BaseAlloc is W1 with a forall statement (R5) and a

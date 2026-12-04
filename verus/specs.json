@@ -822,6 +822,51 @@
    "0c792a0edc9e858e"
   ]
  },
+ "E129": {
+  "banned": [
+   "/",
+   "%",
+   "checked_div",
+   "checked_rem",
+   "checked_div_euclid",
+   "checked_rem_euclid"
+  ],
+  "spec": [
+   "59d415bfd79fa1b4"
+  ]
+ },
+ "E130": {
+  "banned": [],
+  "spec": [
+   "a7f99874b617f858"
+  ]
+ },
+ "E131": {
+  "banned": [],
+  "spec": [
+   "8ffb867ab45faa57",
+   "c34d4fcfd0025548"
+  ]
+ },
+ "E132": {
+  "banned": [],
+  "spec": [
+   "a79550d44fde394b"
+  ]
+ },
+ "E133": {
+  "banned": [],
+  "spec": [
+   "b0b29104a2dad4c5"
+  ]
+ },
+ "E135": {
+  "banned": [],
+  "spec": [
+   "f6d9c831dfbbee96",
+   "9ef3fb0a35f4bdf3"
+  ]
+ },
  "E140": {
   "banned": [],
   "spec": [
@@ -3284,6 +3329,21 @@
    "b172fbb89b0b30d4",
    "67be67bea4de9b3a",
    "9ecdcfff88161282"
+  ]
+ },
+ "M204": {
+  "banned": [],
+  "spec": [
+   "eaf8455011850399",
+   "55faf97ea7ac4ee8",
+   "4d2a16f755a6d71d",
+   "3925c77fc87c1cac"
+  ]
+ },
+ "M217": {
+  "banned": [],
+  "spec": [
+   "69e2e9d676ea8101"
   ]
  },
  "M240": {

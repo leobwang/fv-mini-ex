@@ -13,7 +13,7 @@ loop that stops at the first gap, and a high-water counter whose range comes fro
 precondition.
 
 **The feed model** (the conventions of this topic). Prices are integer ticks (`int`; a tick is the
-minimum price increment), quantities integer lots (`nat`; a lot is the unit of shares); there are
+minimum price increment), quantities integer lots (`nat`; a lot is the exchange's fixed trading unit of shares); there are
 no floats. A market-data feed is the exchange's log of book changes, each with a **sequence
 number** `seqNo` (log entry `j` has seqNo `j + 1`). The subset here is `Add`/`Modify`/`Delete`
 order messages in the style of ITCH (Nasdaq's market-data feed format) only: no executions, no

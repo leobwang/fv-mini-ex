@@ -87,10 +87,11 @@ lemma {:induction false} SumsCons(x: Iceberg, s: seq<Iceberg>)
   keeping the old ts: that error, and one on TimeOrder(r) with a related location in
   TimeOrder's body (with two orders at ts 1 and 2, the refilled ts 1 ends up behind ts 2).
   Refilling a full peak (shown := h.peak, hidden := h.hidden - h.peak): rejected, "value does
-  not satisfy the subset constraints of 'nat'", at the subtraction (hidden 3, peak 10).
-  Refilling with another id (h.id + 1): no postcondition error, but after about 30 s
-  "Verification of 'FillHead' timed out after 30 seconds"; compare each field of the refilled
-  order with the third per-case ensures.
+  not satisfy the subset constraints of 'nat'", at the subtraction (e.g. hidden 3, peak 10 would
+  leave hidden at -7). Refilling with another id (h.id + 1): no postcondition error; the run
+  ends only when the verifier gives up, measured after about 30 s with "Verification of
+  'FillHead' timed out after 30 seconds" (on another machine it may instead run out of
+  resource). Compare each field of the refilled order with the third per-case ensures.
 */
 
 // BEGIN SPEC

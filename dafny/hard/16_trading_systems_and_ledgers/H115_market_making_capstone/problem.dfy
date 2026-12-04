@@ -18,8 +18,10 @@
 //     kill switch: killed is sticky, and becomes true when the mark-to-market value
 //       cash + pos * mid is below -MAXLOSS; once killed, no new quote is placed, and every
 //       Live quote whose Old slot is free is cancelled (it moves to Old; Live becomes None);
-//     no quote vanishes: a Live quote stays, or moves to its side's Old slot when that slot is
-//       free (we cancel it); an Old quote is untouched; pos, cash and fills do not change;
+//     cancel, never drop: on a side whose Old slot is free, the Live quote (or None) always
+//       moves to Old, even when the new quote would be the same (we cancel and replace); on a
+//       side whose Old slot is busy, Live and Old stay exactly as they were (a second cancel
+//       cannot be sent); pos, cash and fills do not change;
 //     re-quote exactly: a side whose Old slot is free gets a new Live quote, or None. The bid
 //       side's room is L - pos - Lv(bid) (Lv(o): the leaves of o, 0 for None; the live bid is
 //       moving to Old and can still fill). If not killed, room > 0 and mid - 1 is below both
@@ -55,24 +57,28 @@
      nat only inside that guard: write it in the then-branch (R2). The new ask mirrors it with
      Above(mid + 1, ·) against s.bid and s.bidOld.       R2, TickMaxAsk, TickNoBid, TickNoAsk
   4. Each side: if its Old slot is free, the Live quote moves to Old and the new quote
-     becomes Live; if the Old slot is busy, the side stays exactly as it was (a second cancel
-     cannot be sent, and dropping the Live quote would hide an order that can still fill).
+     becomes Live, always (an identical new quote still replaces it); if the Old slot is
+     busy, the side stays exactly as it was (a second cancel cannot be sent, and dropping
+     the Live quote would hide an order that can still fill).
      This is also how a kill pulls the quotes: the new quote is None, so TickKill's second
      line needs no step of its own. One update per side, then return; pos, cash and fills
      are never named, so TickKeeps' first line needs no step.                R1, TickKeeps
   Checkpoints (try each on a copy with tools/check-file <copy>; each is "a postcondition could
   not be proved on this return path" at the {} of the frozen lemma named, related location
   the line quoted; only the first failing ensures of a test lemma is reported).
-  - The stub `s`: TickKill (its killed line once, its kill-switch line twice: bid and ask),
-    TickMaxBid, TickMaxAsk, TickNoBid, TickNoAsk, and the first line of QuoteTests, KillTests
-    and CancelTests.
+  - The stub `s`: TickKeeps' two Old-slot lines (a Live quote must move to a free Old slot),
+    TickKill (its killed line once, its kill-switch line twice: bid and ask), TickMaxBid,
+    TickMaxAsk, TickNoBid, TickNoAsk, and the first line of QuoteTests, KillTests and
+    CancelTests (12 errors).
   - The kill test with <= instead of <: TickKill, TickMaxBid, TickMaxAsk, and KillTests' first
     line (cash -50 at pos 0: exactly -MAXLOSS, must still quote).
   - No kill test at all (k := s.killed): TickKill's killed line, TickNoBid, TickNoAsk, and
     KillTests' second line (cash -51).
   - A new bid even when killed: TickKill's second line, TickNoBid, and KillTests' second line.
   - A kill that leaves the quotes resting (`if k then t else` before the two side updates):
-    TickKill's second line twice, TickNoBid and TickNoAsk.
+    TickKeeps' two Old-slot lines, TickKill's second line twice, TickNoBid and TickNoAsk.
+  - An identical quote kept instead of replaced (`if s.bidOld.None? && nb != s.bid then …`):
+    TickKeeps' bid Old-slot line only (Live bid 99, mid 100: the Old slot must get the 99).
   - A 0-lot bid when room <= 0, the room test moved from the guard into the size
     (then Some(Quote(mid - 1, if room > 0 then Min(Q, room) else 0)) else None): TickNoBid
     only. A 0-lot bid in place of every None (else Some(Quote(mid - 1, 0))) gives 5 errors:
@@ -187,10 +193,10 @@ function OnTick(s: St, mid: int): St
 lemma TickKeeps(s: St, mid: int)
   ensures var t := OnTick(s, mid);
     t.pos == s.pos && t.cash == s.cash && t.fills == s.fills
-    && (t.bidOld == s.bidOld || (s.bidOld.None? && t.bidOld == s.bid))
-    && (t.askOld == s.askOld || (s.askOld.None? && t.askOld == s.ask))
-    && (t.bid == s.bid || (s.bidOld.None? && t.bidOld == s.bid))
-    && (t.ask == s.ask || (s.askOld.None? && t.askOld == s.ask))
+    && t.bidOld == (if s.bidOld.None? then s.bid else s.bidOld)
+    && t.askOld == (if s.askOld.None? then s.ask else s.askOld)
+    && (s.bidOld.Some? ==> t.bid == s.bid)
+    && (s.askOld.Some? ==> t.ask == s.ask)
 {}
 
 lemma TickKill(s: St, mid: int)
@@ -280,8 +286,10 @@ lemma CancelTests()
   - Inv = Safe alone: two errors in FillInv, related location -L <= s.pos <= L (pos 9 with a
     Live bid of 3 lots: Filled(Buy, Live, 3) makes pos 12).
   - Inv counting only the Live slots, on both sides: four errors in FillInv, on both halves of
-    pos's bound and on both of your worst-case conjuncts (pos 7, Live bid 3, Old bid 3: both
-    fill, pos 13). Only the bid side Live-only: two errors, on pos <= L and the bid conjunct.
+    pos's bound and on both of your worst-case conjuncts (pos 7, Live bid 3, Old bid 3: the
+    Old 3 fills, pos 10 with the Live 3 still resting, 13 > L; from pos 9, Live bid 1, Old bid 3
+    the same fill takes pos itself to 12). Only the bid side Live-only: two errors, on pos <= L
+    and the bid conjunct.
   - SumsAppend without the assert, or without the recursive call: an error on each ensures.
   - FillInv without the SumsAppend call: two errors, related location Safe's ledger line. The
     call before the `if`: "destructor 'v' can only be applied to datatype values constructed
@@ -315,7 +323,9 @@ lemma {:induction false} SumsAppend(fs: seq<Fill>, f: Fill)
 }
 
 // MILESTONE (optional: change or delete)
-// One lemma per kind of event that needs one: a fill (any side, any slot) and a tick.
+// A fill (any side, any slot) is the one event that needs a lemma in RunInv. TickInv is a test
+// of OnTick against your Inv: RunInv's Tick case verifies without calling it, but its errors
+// say which conjunct OnTick breaks.
 lemma FillInv(s: St, side: Side, slot: Slot, q: nat)
   requires Inv(s)
   ensures Inv(DoFill(s, side, slot, q))
