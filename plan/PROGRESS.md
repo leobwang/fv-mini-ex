@@ -21,6 +21,48 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
+## Resume here (paused 2026-12-03 by the user)
+
+**State.** Everything on `main` is complete and checked (every committed problem passes all four
+§12 checks; rerun by the coordinator before each commit). Work in progress when paused is saved,
+unchecked, on the branch `wip/v3-partial` (see below); it is not on `main`.
+
+**Done on `main`:**
+- Phase 0 (tooling), Phase 1 (all 198 existing Dafny/Verus problems in the folder format; the
+  user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
+  E046–E075 without E056, Verus E046–E076).
+- Phase 3 new entries: Dafny topics 01–05; Verus topics 01–07.
+- Phase 4: Lean topics 16, 17.
+
+**In progress when paused (partial folders on `wip/v3-partial`, not checked):** Dafny 06 (graphs
+and DP), Dafny 07 (strings, parsing, encodings), Verus 09 (graphs and DP), Lean 23 (GPU kernels).
+To continue one: check out those folders from the branch into `main`'s working tree
+(`git checkout wip/v3-partial -- <folders> && git reset -q`), then rerun
+`plan/coordinator/build-topic.workflow.js` with `plan/coordinator/topic_args.sh <lang> <topic>`
+(it skips catalog entries whose folder exists, so delete a partial folder first if it should be
+rebuilt, or keep it and let process_topic decide), then `process_topic.py <output> --commit`.
+Simplest: delete the partial folders and rebuild the four topics from scratch.
+
+**Next, in BUILD_SPEC order:**
+- Phase 3 step 1 rest: Dafny 06, 07, 08, 09; Verus 09, 10. Then steps 2–10 (§8 table).
+- Phase 4: Lean 23, then 21, 22, 24, 18, 13, 15, 11, 12, 14, 25, 19, 20, 26, 27, 28, then topic
+  07's two additions and the seven shared-row NEWs in topic 02.
+- End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
+  E080; plus any later drops).
+- Phase 5 (shared R21–R69 tags and DESIGN §7 table), Phase 6 (docs).
+
+**How the work is run:** see `plan/coordinator/README.md`. About 4–6 topic workflows at once
+fit this machine (32 cores, shared); Lean topics use limit 6.
+
+**Open follow-ups:**
+- Dafny E035: add a guide R entry for the partial lambda `i requires P => e` (dropped E056's
+  construct), with the measured `✗ index` row.
+- Catalog drift listed in each topic's conventions block ("Catalog drift"): update those catalog
+  entries to match what was built when the topic is closed.
+- Topic close-out lines ("done" under each catalog topic file title) and whole-track runs are
+  still to do for the finished topics.
+- Verus topic-08 (concurrency) features must be re-probed before it starts (§14).
+
 ## Phase status
 
 ### Phase 0: tooling and bookkeeping
@@ -77,7 +119,7 @@ Lines that are not a pass: none.
   ./check counted); the learner prompt now counts every verifier call. Re-run learners on 16's
   hards at the end of Phase 4 if the later counts look different.
 - 17 ML theory and LLM math: done (24 problems).
-- 23 GPU kernels: building.
+- 23 GPU kernels: paused mid-build (see Resume here).
 - Learner run counts for Lean hards stay at 1–5 even with every verifier call counted: Lean
   learners check proofs through the LSP tools, which they do not count, so the count says little
   about Lean difficulty. Use the learner's time estimate and the reviewer's tier judgement instead.
@@ -86,7 +128,7 @@ Lines that are not a pass: none.
 
 - Done (new entries built, reviewed, rerun, committed): Dafny 01, 02, 03, 04, 05; Verus 01, 02, 03,
   04, 05, 06. Conventions blocks are at the top of each catalog topic file.
-- Building: Dafny 06, 07; Verus 07, 09. Next: Dafny 08, 09; Verus 10; then step 2 (security).
+- Verus 07: done (22 problems). Paused mid-build: Dafny 06, 07; Verus 09 (see Resume here).
 - 2026-12-03: a spec-fix agent changed tools/check.py (strip_comments skips char literals and raw
   strings); reviewed, regression-tested on every committed problem, kept (commit 72bf767).
 
