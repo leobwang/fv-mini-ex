@@ -49,6 +49,7 @@ cat = R / f"plan/catalog/{lang}/{topic}.md"
 if res.get("conventions") and cat.exists() and "<!-- Topic conventions" in cat.read_text():
     (S / "conv.md").write_text(res["conventions"])
     run("python3", str(S / "put_conventions.py"), str(cat), str(S / "conv.md"), check=True)
+    (S / "conv.md").unlink()  # temporary; never commit it
 def cell(x): return re.sub(r"\s+", " ", x).replace("|", "\\|")[:260]
 cl = []
 for r in rows:
