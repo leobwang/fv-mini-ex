@@ -395,11 +395,11 @@ BUILD_SPEC §12 passes.
 | M083 | Run-length encoding | tuples, a decode spec, an append-at-the-back helper lemma for Decode |  | OK |
 | M084 | Binary round trip | seq<bool>, div/mod induction, canonical forms |  | OK |
 | M085 | Hex encoding round trip | byte newtype and the `as byte` range obligation, nibble arithmetic (/ 16 and % 16), a two-direction round trip by induction in steps of 2 chars |  | OK |
-| M086 | UTF-8: the decoder accepts only shortest forms | RFC 3629 byte table as range tests, a per-length case split, a quotient helper lemma with a literal divisor, `cp / 4096 == cp / 64 / 64` steps, a slice-to-literal assert |  | - |
-| M087 | Prefix-free codes decode uniquely | the prefix operator on seq<bool>, 'two prefixes of one sequence are comparable', cancelling a common prefix, induction on a message |  | - |
-| M088 | Quoted string literals | escaping, a scanner with an escape state, a completeness + soundness pair for a prefix parser, generalising over the rest |  | - |
-| M089 | Parse what you print | a function postcondition used for termination, structural induction on an AST with the rest generalised, seq associativity asserts (x + y)[1..] == ... |  | - |
-| M090 | Borders of a string | prefix/suffix slice equalities, a downward search with a 'nothing longer works' invariant, termination at the trivial border 0, slice-of-slice extensionality |  | - |
+| M086 | UTF-8: the decoder accepts only shortest forms | RFC 3629 byte table as range tests, a per-length case split, a quotient helper lemma with a literal divisor, `cp / 4096 == cp / 64 / 64` steps, a slice-to-literal assert |  | OK |
+| M087 | Prefix-free codes decode uniquely | the prefix operator on seq<bool>, 'two prefixes of one sequence are comparable', cancelling a common prefix, induction on a message |  | OK |
+| M088 | Quoted string literals | escaping, a scanner with an escape state, a completeness + soundness pair for a prefix parser, generalising over the rest |  | OK |
+| M089 | Parse what you print | a function postcondition used for termination, structural induction on an AST with the rest generalised, seq associativity asserts (x + y)[1..] == ... |  | OK |
+| M090 | Borders of a string | prefix/suffix slice equalities, a downward search with a 'nothing longer works' invariant, termination at the trivial border 0, slice-of-slice extensionality |  | OK |
 
 ### 08_languages_compilers_automata
 
@@ -759,13 +759,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H047 | Balanced parentheses: counter = grammar | a ghost existential grammar predicate, depth additivity, strong induction on \|s\|, a ghost 'first return to zero' search, opaque/reveal or {:isolate_assertions} against out-of-resource |  | - |
-| H048 | Precedence parser and minimal-parenthesis printer | mutually recursive lemmas on the same value with lexicographic decreases e, rank; a generalised induction hypothesis ('continue as if e had just been parsed'); left-associativity through tail functions |  | - |
-| H049 | LZ77: decompress inverts compress | overlapping copy semantics, a trigger-friendly position quantifier, induction on \|s\| - i with a growing output prefix, Option-valued decoding |  | - |
-| H050 | Base64 with padding | bit regrouping 3x8 = 4x6 in integer arithmetic, quotient-uniqueness lemmas with literal divisors, padding tails, a canonicity proof, induction in 4-char / 3-byte steps |  | - |
-| H051 | UTF-8 validation by automaton | a byte-level state machine as a spec function, relating automaton states to the decoder's arithmetic range tests, explicit unfolding of a recursive function over a short prefix, strong induction on the buffer, a suffix-form loop invariant |  | - |
-| H052 | Horspool string search | skip soundness (no match in the skipped window), a 'last occurrence' recursive spec with an induction lemma, a map-valued loop invariant (last write wins), frozen code with invariant slots and a lemma hook |  | - |
-| H053 | KMP prefix function | border algebra (a border of a border), an inner fallback loop with decreases j, a maximality invariant over skipped candidates, array writes with a 'prefix of pi correct' invariant that the inner loop must restate, frozen code with lemma hooks |  | - |
+| H047 | Balanced parentheses: counter = grammar | a ghost existential grammar predicate, depth additivity, strong induction on \|s\|, a ghost 'first return to zero' search, opaque/reveal or {:isolate_assertions} against out-of-resource |  | OK |
+| H048 | Precedence parser and minimal-parenthesis printer | mutually recursive lemmas on the same value with lexicographic decreases e, rank; a generalised induction hypothesis ('continue as if e had just been parsed'); left-associativity through tail functions |  | OK |
+| H049 | LZ77: decompress inverts compress | overlapping copy semantics, a trigger-friendly position quantifier, induction on \|s\| - i with a growing output prefix, Option-valued decoding |  | OK |
+| H050 | Base64 with padding | bit regrouping 3x8 = 4x6 in integer arithmetic, quotient-uniqueness lemmas with literal divisors, padding tails, a canonicity proof, induction in 4-char / 3-byte steps |  | OK |
+| H051 | UTF-8 validation by automaton | a byte-level state machine as a spec function, relating automaton states to the decoder's arithmetic range tests, explicit unfolding of a recursive function over a short prefix, strong induction on the buffer, a suffix-form loop invariant |  | OK |
+| H052 | Horspool string search | skip soundness (no match in the skipped window), a 'last occurrence' recursive spec with an induction lemma, a map-valued loop invariant (last write wins), frozen code with invariant slots and a lemma hook |  | OK |
+| H053 | KMP prefix function | border algebra (a border of a border), an inner fallback loop with decreases j, a maximality invariant over skipped candidates, array writes with a 'prefix of pi correct' invariant that the inner loop must restate, frozen code with lemma hooks |  | OK |
 
 ### 08_languages_compilers_automata
 

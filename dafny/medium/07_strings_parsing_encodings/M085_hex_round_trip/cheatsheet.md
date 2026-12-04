@@ -214,7 +214,13 @@ for nibbles are arithmetic the verifier knows.
 - **A function's `ensures` is an induction too.** Dafny proves a recursive function's `ensures` with
   the `ensures` already known at its own recursive calls. A decoder helper `D` with
   `ensures D(s).Some? ==> HexEncode(D(s).value) == s`, and `HexDecode(s)` defined as `D(s)`, makes
-  an empty `Sound` verify (probed). The review rule forbids an `ensures` on functions you add.
+  an empty `Sound` verify (probed). The same `ensures` written on `HexDecode` itself, on the line
+  after its `// END SPEC`, does too (probed): `./check` compares only the text between the markers.
+  The review rule forbids an `ensures` on functions you add and any clause after a `// END SPEC`.
+- **Nothing between `// END SPEC` and the body.** A `requires false` added there to `Sound` (or to
+  `Complete`) makes that hole verify with an empty body, and `./check` prints PASS
+  (probed). The frozen statement is the text between the markers, so a clause after them changes
+  the exercise without failing the spec check; the review rule forbids it.
 - **Both lemmas are needed.** In the stub, `Sound` shows no error: `HexDecode`'s stub `None` makes
   its `requires` false, so it holds for nothing. `Sound` alone allows a decoder that rejects
   everything; `Complete` alone allows one that accepts too much (`"0"` as `Some([])`, `"0A"`).

@@ -11,14 +11,17 @@
 //   outside IsHex). Prove Complete (decoding an encoding gives the bytes back) and Sound
 //   (whatever HexDecode accepts encodes back to the same string): together, HexDecode accepts
 //   exactly the encodings. Both lemmas carry {:induction false}: Dafny's automatic induction
-//   would prove Sound alone, so here the induction hypothesis is a call you write.
-//   Review rule (./check does not test it): every lemma you add carries {:induction false},
-//   no other {:induction ...} attribute appears, and no function you add has an ensures.
-//   Otherwise automatic induction proves a copy of Sound with an empty body, or proves Sound
-//   as the ensures of a decoder helper, and the hole is skipped.
+//   would prove Sound with an empty body, so here the induction hypothesis is a call you write.
+//   Review rule (./check does not test it): every lemma you add carries {:induction false}, no
+//   other {:induction ...} attribute appears, no function you add has an ensures, and nothing
+//   is written between a // END SPEC line and the body's { (no requires, ensures, reads or
+//   modifies added to any function or lemma, the frozen ones included).
+//   Otherwise automatic induction proves a copy of Sound with an empty body, an ensures on
+//   HexDecode or on a decoder helper proves Sound, or a requires false skips a hole.
 //
 // GUIDE
-//   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
+//   Entries R1–R5 and W1: one per construct, each an experiment (toggle its step or uncomment
+//   a probe, see what the verifier says).
 //     cheatsheet.md   read
 //     guide.dfy       run the experiments; Dafny re-verifies as you type
 //   The functions and lemmas below each have a SKELETON: the order in which those entries are used.
@@ -27,7 +30,7 @@
   1. Two cases, as IsHex has two ranges: a decimal digit or a letter 'a' .. 'f'.               R1
   2. In each case the value is the character's code minus the code of the first character of
      its range; a letter adds 10 on top. The frozen ensures then holds by itself: HexDigit
-     undoes the subtraction (as R1's Low and Up undo each other).                             R1
+     undoes the subtraction (as R1_Low and Up undo each other).                               R1
   Checkpoints. The stub 0: "a postcondition could not be proved on this return path", related
   location the HexDigit(HexVal(c)) == c half of the ensures. Every character computed as in
   the digit case: the same error, related location the 0 <= HexVal(c) < 16 half ('f' would be

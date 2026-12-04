@@ -13,7 +13,9 @@ HOW TO USE THIS FILE
     verifies the file as it stands; `tools/guide_sync.py -v dafny M081` runs every experiment and
     prints what it says.
 Part R: one entry per construct the exercise needs, on the guide's own objects (no separator, no
-joining with one). R4 already combines R2 with the loop pattern, so there is no Part W.
+joining with one).
+Part W: entries combined, on objects that are not the exercise's (pieces of two characters, the
+widest piece).
 Assumed: Dafny basics (methods, lemmas, `requires`/`ensures`, `for` loops with invariants,
 sequences and slices; a `string` is a `seq<char>`).
 */
@@ -118,5 +120,37 @@ module M081Guide {
       // ? assert Concat(ws + [cur]) == Concat(ws) + cur;
       ws := ws + [cur];
     }
+  }
+
+  // ==== Part W ===============================================================================
+
+  // W1 · R3 + R4: the open piece inside the list a non-empty-list function sees. Cut s into
+  // pieces of two characters as R4 does, but now close the open piece after the loop even when
+  // it is empty, so the result is never [], and promise that no piece is wider than 2 with
+  // Widest (R3), which needs a non-empty list.
+  //   invariant: Widest of the closed pieces WITH the open piece: ws + [cur] is never empty (R3),
+  //     and it holds at the start, where it is Widest([""]) == 0. Widest(ws) alone is not even
+  //     well-formed before the first pass, where ws == [];
+  //   in the body: Widest(ws + [cur]) unfolds one level by itself (R3), so no step is needed;
+  //   after the loop: close the open piece, whatever its length (R4), and the invariant is the
+  //     ensures.
+  method W1_pairs_widest(s: string) returns (ws: seq<string>)
+    ensures |ws| > 0 && Widest(ws) <= 2
+  {
+    ws := [];
+    var cur := "";
+    for i := 0 to |s|
+      invariant Widest(ws + [cur]) <= 2     // ◀ W1
+      invariant |cur| < 2
+    {
+      // ? assert Widest(ws) <= 2;
+      cur := cur + [s[i]];
+      if |cur| == 2 {
+        ws := ws + [cur];
+        cur := "";
+      }
+    }
+    // ? assert Widest(ws + [cur]) <= 2;
+    ws := ws + [cur];                       // ◀ W1
   }
 }
