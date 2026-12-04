@@ -550,17 +550,17 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | M167 | Internet checksum of a buffer | step-2 while loop with decreases, recursive spec over a word count, odd-length case, u16 `!` related to `0xFFFF - x` by bit_vector |  | OK |
-| M168 | Why the checksum verifies | induction on Seq via drop_last, % by a literal constant, assert forall for the all-zero case, Seq::update vs drop_last, combining lemmas into a theorem |  | - |
-| M169 | Ethernet/IPv4/UDP flow key | Option of a struct, variable offsets (VLAN tag, IHL options skipped), bounds checks ordered before reads, field extraction (IHL nibble, MF bit, 13-bit offset, 12-bit VID) with masks bridged by bit_vector or written as / and %, be16/be32 |  | - |
-| M170 | TCP options are well formed | recursive spec on a suffix (subrange), cursor loop that jumps by a data-dependent length, invariant `wf_opts(o@) == wf_opts(o@.subrange(i, n))`, decreases |  | - |
-| M171 | QUIC variable-length integer | two-bit length prefix via bit_vector (`b >> 6`, `b & 0x3F`) or / %, loop accumulating `v*256 + byte` with a pow2 bound invariant, Option<tuple> in ensures, overflow |  | - |
-| M172 | Segment acceptability and trim | wrapping_sub in two directions, mod-2^32 forall spec with #[trigger], tuple return, case split per RFC table, min via if |  | - |
-| M173 | First-match packet filter | Seq of structs in spec, Option field wildcard, exists/forall first-index spec, loop invariant 'no earlier rule matched', early return with witness |  | - |
-| M174 | Longest-prefix match | vstd::bits::lemma_u32_shr_is_div and pow2 (exec `>>` vs spec division), len == 0 special case (no shift by 32), argmax-with-tie-break loop invariant over a filtered set, Option<usize> |  | - |
-| M175 | Removing a shadowed rule | induction over Seq with drop_first, Seq::remove index shifting (=~=), semantic equivalence lifted by assert forall, helper lemmas (covers ==> (matches b ==> matches a); removing a rule that does not match p preserves eval at p) |  | - |
-| M176 | Learning switch never reflects | table well-formedness predicate (distinct keys), lookup spec over a Vec of pairs, find-then-set-or-push, Seq::update lemma under distinct keys, enum result with case spec |  | - |
-| M177 | Deficit round robin turn | conservation invariant with a recursive subrange sum, 'next packet does not fit' exit condition, overflow bound from deficit < maxp <= quantum, ghost parameter |  | - |
-| M178 | Conntrack admits replies only after a handshake | trace induction with take/drop_last, strengthened invariant relating state to a seen-prefix predicate, existential witnesses carried through induction |  | - |
+| M168 | Why the checksum verifies | induction on Seq via drop_last, % by a literal constant, assert forall for the all-zero case, Seq::update vs drop_last, combining lemmas into a theorem |  | OK |
+| M169 | Ethernet/IPv4/UDP flow key | Option of a struct, variable offsets (VLAN tag, IHL options skipped), bounds checks ordered before reads, field extraction (IHL nibble, MF bit, 13-bit offset, 12-bit VID) with masks bridged by bit_vector or written as / and %, be16/be32 |  | OK |
+| M170 | TCP options are well formed | recursive spec on a suffix (subrange), cursor loop that jumps by a data-dependent length, invariant `wf_opts(o@) == wf_opts(o@.subrange(i, n))`, decreases |  | OK |
+| M171 | QUIC variable-length integer | two-bit length prefix via bit_vector (`b >> 6`, `b & 0x3F`) or / %, loop accumulating `v*256 + byte` with a pow2 bound invariant, Option<tuple> in ensures, overflow |  | OK |
+| M172 | Segment acceptability and trim | wrapping_sub in two directions, mod-2^32 forall spec with #[trigger], tuple return, case split per RFC table, min via if |  | OK |
+| M173 | First-match packet filter | Seq of structs in spec, Option field wildcard, exists/forall first-index spec, loop invariant 'no earlier rule matched', early return with witness |  | OK |
+| M174 | Longest-prefix match | vstd::bits::lemma_u32_shr_is_div and pow2 (exec `>>` vs spec division), len == 0 special case (no shift by 32), argmax-with-tie-break loop invariant over a filtered set, Option<usize> |  | OK |
+| M175 | Removing a shadowed rule | induction over Seq with drop_first, Seq::remove index shifting (=~=), semantic equivalence lifted by assert forall, helper lemmas (covers ==> (matches b ==> matches a); removing a rule that does not match p preserves eval at p) |  | OK |
+| M176 | Learning switch never reflects | table well-formedness predicate (distinct keys), lookup spec over a Vec of pairs, find-then-set-or-push, Seq::update lemma under distinct keys, enum result with case spec |  | OK |
+| M177 | Deficit round robin turn | conservation invariant with a recursive subrange sum, 'next packet does not fit' exit condition, overflow bound from deficit < maxp <= quantum, ghost parameter |  | OK |
+| M178 | Conntrack admits replies only after a handshake | trace induction with take/drop_last, strengthened invariant relating state to a seen-prefix predicate, existential witnesses carried through induction |  | OK |
 
 ### 15_security_sandboxing_crypto_arithmetic
 
@@ -876,14 +876,14 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H093 | NAT rewrite with incremental checksum | ghost-only data forcing an incremental algorithm, residues mod 0xFFFF over a Seq fold, Seq::update sum lemma, the +0/-0 corner, bit_vector for `!`, chaining two updates through an intermediate valid state |  | - |
-| H094 | DHCP options encode/decode round trip | spec encoder/decoder pair, nested Vec views (map_values with data@), Seq concatenation and subrange algebra, cursor loop with data-dependent jumps, both round-trip directions |  | - |
-| H095 | IPsec anti-replay window | u64 bitmap with variable shifts under by (bit_vector), ghost Set as abstract state, forall-over-bits invariant, three-case update (ahead of window with shift or reset, in window, too old), type invariant with a frozen constructor |  | - |
-| H096 | Selective-repeat receiver with wraparound | ghost absolute counter vs wrapping u32, half-space unwrapping lemma, ring slots via `& 7` (bit_vector) or %, delivery loop that clears slots, frozen invariant with Ghost fields, channel model in requires |  | - |
-| H097 | IPv4 fragmentation and reassembly | Vec<Vec<u8>> views via map_values, Seq::flatten with push lemmas and reveal_with_fuel, multiples of 8 (nonlinear_arith), u16 offset overflow bound, three holes linked by spec predicates |  | - |
-| H098 | NAPT translation table | #[verifier::type_invariant] + use_type_invariant, two-way injectivity, Map view of a Vec, linear-scan lookups with not-found ==> absent invariants, counter-based allocation proof |  | - |
-| H099 | DNS name decompression | lexicographic decreases on both a spec fn and a while loop, bit_vector or arithmetic for the 0xC0 tag and 14-bit offset, a spec/exec correspondence across jumps, output-length bound with early exit |  | - |
-| H100 | Token bucket conformance | ghost log as abstract history, quantified interval invariant the learner finds, nonlinear_arith to split rate*(now - t1), min-cap case split, recursive sum over a pushed Seq, type invariant with frozen constructor |  | - |
+| H093 | NAT rewrite with incremental checksum | ghost-only data forcing an incremental algorithm, residues mod 0xFFFF over a Seq fold, Seq::update sum lemma, the +0/-0 corner, bit_vector for `!`, chaining two updates through an intermediate valid state |  | OK |
+| H094 | DHCP options encode/decode round trip | spec encoder/decoder pair, nested Vec views (map_values with data@), Seq concatenation and subrange algebra, cursor loop with data-dependent jumps, both round-trip directions |  | OK |
+| H095 | IPsec anti-replay window | u64 bitmap with variable shifts under by (bit_vector), ghost Set as abstract state, forall-over-bits invariant, three-case update (ahead of window with shift or reset, in window, too old), type invariant with a frozen constructor |  | OK |
+| H096 | Selective-repeat receiver with wraparound | ghost absolute counter vs wrapping u32, half-space unwrapping lemma, ring slots via `& 7` (bit_vector) or %, delivery loop that clears slots, frozen invariant with Ghost fields, channel model in requires |  | OK |
+| H097 | IPv4 fragmentation and reassembly | Vec<Vec<u8>> views via map_values, Seq::flatten with push lemmas and reveal_with_fuel, multiples of 8 (nonlinear_arith), u16 offset overflow bound, three holes linked by spec predicates |  | OK |
+| H098 | NAPT translation table | #[verifier::type_invariant] + use_type_invariant, two-way injectivity, Map view of a Vec, linear-scan lookups with not-found ==> absent invariants, counter-based allocation proof |  | OK |
+| H099 | DNS name decompression | lexicographic decreases on both a spec fn and a while loop, bit_vector or arithmetic for the 0xC0 tag and 14-bit offset, a spec/exec correspondence across jumps, output-length bound with early exit |  | OK |
+| H100 | Token bucket conformance | ghost log as abstract history, quantified interval invariant the learner finds, nonlinear_arith to split rate*(now - t1), min-cap case split, recursive sum over a pushed Seq, type invariant with frozen constructor |  | OK |
 
 ### 15_security_sandboxing_crypto_arithmetic
 
