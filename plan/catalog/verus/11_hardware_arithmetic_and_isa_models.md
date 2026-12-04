@@ -2,7 +2,58 @@
 
 Catalog section for `verus/medium|hard/11_hardware_arithmetic_and_isa_models/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E110, E111, E112, M132. The learner solved M132 in 1 verifier run with no hints, in about 10 min. It then tested 3 checkpoints on scratch copies, R1 off, R3 off and R4 off, and all 3 matched.)
+
+- **Model shape:** so far there is no state machine and no channel, crash or leakage model. Every problem is a bare spec fn or proof fn, or an exec fn with no state. Later datapath units follow the Modeling rules: a frozen `cycle(s) -> s` with `run(s, k: nat)` and `init(..)`, and exec code is specified as `== run(init(..), N).field`. Do not use `state_machine!`.
+- **Frozen names. Copy them verbatim inside BEGIN SPEC:**
+  - `spec fn b2n(x: bool) -> nat { if x { 1 } else { 0 } }`.
+  - `val(s: Seq<bool>) -> nat`, LSB first, with `decreases s.len()`: `if s.len() == 0 { 0 } else { b2n(s[0]) + 2 * val(s.drop_first()) }`.
+  - `pow2(n: nat) -> nat` is local and recursive (`decreases n`, `2 * pow2((n - 1) as nat)`). The pilot chose it over vstd's pow2. Word-level problems that need the vstd `lemma_u32_shl_is_mul` family should use vstd's `pow2` instead. Never define both in one file.
+  - `full_add(a, b, c) -> (bool, bool)` is `(a ^ b ^ c, (a && b) || (c && (a ^ b)))`, in (sum, carry) order. E110's exec fn is named `full_adder`; spec code uses `full_add`.
+  - `ripple(a, b, cin) -> (Seq<bool>, bool)`: base `(Seq::empty(), cin)`, step `(seq![s] + rest, cout)`, built from the tuple lets `let (s, c)` and `let (rest, cout)`.
+  - `wrap(x: int) -> u32 { (x % 0x1_0000_0000) as u32 }`.
+  - `signed(x: u32) -> int { if x < 0x8000_0000 { x as int } else { x as int - 0x1_0000_0000 } }`.
+  - Problem spec fns are plain `spec fn`, not `pub`. Shift amounts carry their type (`<< 1u32`). Literals inside an `if` in an ensures need a suffix: `4096int`, `0int`.
+- **Layout:**
+  - Header: `// ID | Title | time | constructs`, plus ` [Rnn]` for shared rows (M132 is `[R33]`). All four times match the catalog.
+  - The GOAL names the ISA subset (`RV32I ... RISC-V Unprivileged ISA 20191213; I-type format only`).
+  - The only import is `use vstd::prelude::*;`.
+  - `/* SKELETON · <fn>` goes directly above `// BEGIN SPEC`. HINTS H1-H3 go after `} // verus!`, and H3 is a near-solution.
+  - Stubs: `(false, false) // TODO` for exec fns, an empty `{}` for proof fns. Solutions carry `// WHY:` comments.
+  - The ANNOTATION_EFFECTS link is `../../` from easy folders and `../../../` from medium/hard folders.
+  - M132's GUIDE line reads "Entries R1–R5: one per construct" and leaves out W1–W2. Later files should list the W entries, as the easies do.
+- **SKELETON phrasing:**
+  - Numbered steps with right-aligned entry tags (the easies do this; M132 has the tags inline).
+  - Then `Checkpoints.` written as `Without step k: "<msg>" on <clause>` and `With <wrong form>: ...`. Say how many clauses fail ("on both clauses").
+  - Strings used so far: "postcondition not satisfied", "bitvector assertion not satisfied", "requires not satisfied", "assertion failed".
+  - Scratch checkpoints may cite `tools/check-file <copy>`, which runs with `-v` since d70f225.
+  - The learner found M132 to be "mostly transcription": the SKELETON spells out the exact lets, and the cheatsheet's last table quotes exercise code (`ripple(a.drop_first(), ...)`, `pow2(a.len() as nat) == 1`). Later SKELETONs should keep to strategy, and cheatsheet table rows should use guide placeholders only.
+  - Learner gap: M132 writes `m = a.len() - 1` in prose. Write Verus syntax, `(a.len() - 1) as nat`, wherever the SKELETON names a term.
+- **Guide placeholders:** never the exercise's nouns.
+  - E110: `bit(x) -> int` and a half subtractor.
+  - E111: u16 words, `wrap16`, two carry-save rounds.
+  - E112: u16 halfwords with `s16`, `asr4`, and `sext12`, a low-12-bit sign extension.
+  - M132: `ones`, `pow3` and `flip(s) -> (Seq<bool>, nat)`.
+  - E111's carry-save and E112's `sext12` overlap M135 and M141, so those two must not reuse them as guide objects. Pick non-arithmetic objects or other widths, such as u8 or u16 for u32.
+  - Guide spec fns are mixed: `spec fn` in E110/E111, `pub open spec fn` in E112/M132. Use `pub open spec fn` from now on.
+  - Cross-references: E111 cites E029 for plain bit_vector, and E112 cites E107 for bit_vector with `requires`. Within this topic, cite E111.
+- **Measured facts. Cite these, don't re-probe:**
+  - An equation over `b2n` of bools needs no proof: the SMT solver splits all 8 full-adder cases by itself.
+  - A fn's `requires` and `let` names never reach `by (bit_vector)`. Restate every wire back to the inputs.
+  - A 32-bit Kogge-Stone network with 11 wires in one bv assert verifies in under 1 s.
+  - A typo in a restated wire gives "requires not satisfied" on that wire, plus "bitvector assertion not satisfied".
+  - bv proves a fact with `(e) as u32` and with `wrap(e)` alike, but outside bv the two are not equal. State facts with `wrap`.
+  - A cast that does not fit (`w as i32` with w >= 2^31) is unknown outside bv. The fitting case needs nothing.
+  - Guard one-case facts as `A ==> F`. Write sign-fill bits with `+`, not `|`. Spec `+` is int even inside bv.
+  - A cast `as u32` in a bridge fact needs a range fact `(w >> 20u32) < 0x1000u32`, proved by bv.
+  - Seq induction: `(seq![x] + s).drop_first() =~= s` is needed before `val` unfolds on the result.
+  - nonlinear_arith sees only its own `requires`. The carry-out product is regrouped as `b2n(cout) * pow2(n) == 2 * (b2n(cout) * pow2(m))` with `requires pow2(n) == 2 * pow2(m)`.
+  - Shape matters: with the base case first, the base needs nothing. With the step first, the base needs `assert(pow2(n) == 1)`, written exactly as the factor appears in the product. The learner did not test this.
+  - Recursive spec fns unfold one level automatically (`pow3(n)` for n > 0).
+  - How the ✔/✘ tree prints things: `clip(nat, x)`, `old(x)`, `A || B` as `!(A) ==> B`, and `x << 1u32` as `x << 1`.
+
 
 **Scope:** Hardware arithmetic units and instruction-set semantics, modelled at the spec level. Adders: ripple, carry-lookahead algebra, parallel prefix, carry-save, bit-serial. Multipliers: shift-and-add, Booth. Dividers: restoring, non-restoring. Also a square-root unit, NZCV flags and condition codes, and the semantics of RV32I/RV32M, built up to an interpreter, a machine-code program proof and a forwarding pipeline. Boundaries with neighbouring topics: library overflow/wrapping arithmetic and Montgomery/Barrett belong to 02; popcount, CRC and plain byte marshalling belong to 10; caches, DRAM timing and ECC belong to 17.
 

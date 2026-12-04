@@ -208,9 +208,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E110 | Full adder from gates | exec bool gates ^, &&, \|\|; the b2n bit-to-number convention; tuple return |  | - |
-| E111 | 32-bit Kogge-Stone in one bit_vector call | assert(..) by (bit_vector) requires ..; wires passed as hypotheses; let-bound names are opaque inside bit_vector |  | - |
-| E112 | Sign-extend the I-type immediate | the topic's signed(x: u32) -> int convention; u32/i32 casts are known only inside bit_vector; conditional bv facts that carry range bounds |  | - |
+| E110 | Full adder from gates | exec bool gates ^, &&, \|\|; the b2n bit-to-number convention; tuple return |  | OK |
+| E111 | 32-bit Kogge-Stone in one bit_vector call | assert(..) by (bit_vector) requires ..; wires passed as hypotheses; let-bound names are opaque inside bit_vector |  | OK |
+| E112 | Sign-extend the I-type immediate | the topic's signed(x: u32) -> int convention; u32/i32 casts are known only inside bit_vector; conditional bv facts that carry range bounds |  | OK |
 
 #### 12_kernel_memory_management
 
@@ -499,19 +499,19 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M132 | Ripple-carry adder at any width | induction over Seq<bool> via drop_first; pow2 unfolding; spec tuples; drop_first of a pushed-front result (=~=) |  | - |
-| M133 | Group generate and propagate | induction on Seq with concatenation; (a1 + a2).drop_first() =~= a1.drop_first() + a2; carry-lookahead algebra (block carry-out = G \| P*cin, block merge) |  | - |
-| M134 | Bit-serial adder as a clocked circuit | the cycle-function model run(s, k) and its unfolding lemma run(s, k+1) == cycle(run(s, k)); induction over cycles; a bit_vector step lemma with a variable shift, widened to u64; the mask/mod bridge |  | - |
-| M135 | Carry-save accumulation | 3:2 compressor identity by bit_vector (widened to u64); modular sum invariant with vstd lemma_add_mod_noop; exec loop refining a spec fold (invariant (s, c) == csa_fold(v@.subrange(0, i))) |  | - |
-| M136 | Shift-and-add multiplier | nonlinear invariant acc + mcand * mplier == a * b (by (nonlinear_arith)); bit_vector bridges x & 1 == x % 2, x >> 1 == x / 2, x << 1 == 2x; exec loop invariant st == run(init, i); u64 overflow bounds |  | - |
-| M137 | Booth radix-2 signed multiplier | Booth recoding (digits -1, 0, +1) as a telescoping sum; invariant acc == signed(x) * (lo_i(y) - b2n(prev) * 2^i) with lo_i(y) = y % pow2(i); signed(y) == lo_32(y) - y_31 * 2^32; pow2 lemmas; nonlinear_arith |  | - |
-| M138 | Restoring divider | invariant q*d + r == n >> (32 - i) with r < d (and the separate d == 0 shape); bit_vector fact n >> (k-1) == 2*(n >> k) + ((n >> (k-1)) & 1) (probed); vstd lemma_fundamental_div_mod_converse; bound q < 2^i |  | - |
-| M139 | Arithmetic shift right is floor division | case split on the sign bit; bit_vector facts x < 2^31 ==> sra == x >> k and x >= 2^31 ==> sra == !((!x) >> k) (both probed); !x == 2^32 - 1 - x; lemma_u32_shr_is_div; floor of a negative quotient via lemma_fundamental_div_mod_converse |  | - |
-| M140 | NZCV flags and condition codes | signed() bridging by case split on sign bits; bit_vector facts for the V formula; enum match over condition codes; Ghost parameters |  | - |
-| M141 | RISC-V B- and J-type immediates | multi-field bit_vector facts with requires (the B-type scramble round trip is probed); bridging bit fields to int weights; signed() |  | - |
-| M142 | RV32M DIV and REM corner cases | sign/magnitude reduction to u32 / and % (or exec i32 / with the overflow case excluded); truncation vs floor; signed() and wrap() bridging through negation by wrapping_sub; case analysis over the ISA's corner-case table |  | - |
-| M143 | RV32I ALU step with x0 hardwired | #[verifier::type_invariant] + use_type_invariant on a fixed-array register file; SLT by casts or sign-flip bridged with bit_vector; shift-amount masking (b & 31 < 32 needs a bv fact); match over an instruction enum |  | - |
-| M144 | Little-endian loads and stores with traps | byte assembly by shift/or bridged to the int spec (bit_vector on u32); Seq update frame reasoning; Result return for precise traps; alignment via % 4; overflow-safe range checks |  | - |
+| M132 | Ripple-carry adder at any width | induction over Seq<bool> via drop_first; pow2 unfolding; spec tuples; drop_first of a pushed-front result (=~=) |  | OK |
+| M133 | Group generate and propagate | induction on Seq with concatenation; (a1 + a2).drop_first() =~= a1.drop_first() + a2; carry-lookahead algebra (block carry-out = G \| P*cin, block merge) |  | OK |
+| M134 | Bit-serial adder as a clocked circuit | the cycle-function model run(s, k) and its unfolding lemma run(s, k+1) == cycle(run(s, k)); induction over cycles; a bit_vector step lemma with a variable shift, widened to u64; the mask/mod bridge |  | OK |
+| M135 | Carry-save accumulation | 3:2 compressor identity by bit_vector (widened to u64); modular sum invariant with vstd lemma_add_mod_noop; exec loop refining a spec fold (invariant (s, c) == csa_fold(v@.subrange(0, i))) |  | OK |
+| M136 | Shift-and-add multiplier | nonlinear invariant acc + mcand * mplier == a * b (by (nonlinear_arith)); bit_vector bridges x & 1 == x % 2, x >> 1 == x / 2, x << 1 == 2x; exec loop invariant st == run(init, i); u64 overflow bounds |  | OK |
+| M137 | Booth radix-2 signed multiplier | Booth recoding (digits -1, 0, +1) as a telescoping sum; invariant acc == signed(x) * (lo_i(y) - b2n(prev) * 2^i) with lo_i(y) = y % pow2(i); signed(y) == lo_32(y) - y_31 * 2^32; pow2 lemmas; nonlinear_arith |  | OK |
+| M138 | Restoring divider | invariant q*d + r == n >> (32 - i) with r < d (and the separate d == 0 shape); bit_vector fact n >> (k-1) == 2*(n >> k) + ((n >> (k-1)) & 1) (probed); vstd lemma_fundamental_div_mod_converse; bound q < 2^i |  | OK |
+| M139 | Arithmetic shift right is floor division | case split on the sign bit; bit_vector facts x < 2^31 ==> sra == x >> k and x >= 2^31 ==> sra == !((!x) >> k) (both probed); !x == 2^32 - 1 - x; lemma_u32_shr_is_div; floor of a negative quotient via lemma_fundamental_div_mod_converse |  | OK |
+| M140 | NZCV flags and condition codes | signed() bridging by case split on sign bits; bit_vector facts for the V formula; enum match over condition codes; Ghost parameters |  | OK |
+| M141 | RISC-V B- and J-type immediates | multi-field bit_vector facts with requires (the B-type scramble round trip is probed); bridging bit fields to int weights; signed() |  | OK |
+| M142 | RV32M DIV and REM corner cases | sign/magnitude reduction to u32 / and % (or exec i32 / with the overflow case excluded); truncation vs floor; signed() and wrap() bridging through negation by wrapping_sub; case analysis over the ISA's corner-case table |  | OK |
+| M143 | RV32I ALU step with x0 hardwired | #[verifier::type_invariant] + use_type_invariant on a fixed-array register file; SLT by casts or sign-flip bridged with bit_vector; shift-amount masking (b & 31 < 32 needs a bv fact); match over an instruction enum |  | OK |
+| M144 | Little-endian loads and stores with traps | byte assembly by shift/or bridged to the int spec (bit_vector on u32); Seq update frame reasoning; Result return for precise traps; alignment via % 4; overflow-safe range checks |  | OK |
 
 ### 12_kernel_memory_management
 
@@ -839,13 +839,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H071 | Kogge-Stone adder at any width | span invariant over prefix-network levels; induction on k with pow2 offsets; carry = generate of the prefix group; Seq::new extensionality (=~=); the CLA merge rule |  | - |
-| H072 | Non-restoring divider | virtual (restored) remainder abstraction R = (r >= 0 ? r : r + d); invariant q*d + R == n >> (32 - i), 0 <= R < d, -d <= r < d; exec i64 overflow bounds; lemma_fundamental_div_mod_converse |  | - |
-| H073 | Digit-by-digit square-root unit | nonlinear invariant root^2 + rem == top(n, i) with rem <= 2*root (by (nonlinear_arith)); bit_vector bridge for two-bit extraction and append; no-overflow bounds (rem < 2^18, root < 2^16); exec loop refining run |  | - |
-| H074 | Multicycle RV32M unit with a start/done handshake | a learner-written inductive invariant; per-op datapath invariants as a match on op; cycle counter tied to bits consumed; handshake safety; MULHU from the high half of a 64-bit accumulator |  | - |
+| H071 | Kogge-Stone adder at any width | span invariant over prefix-network levels; induction on k with pow2 offsets; carry = generate of the prefix group; Seq::new extensionality (=~=); the CLA merge rule |  | OK |
+| H072 | Non-restoring divider | virtual (restored) remainder abstraction R = (r >= 0 ? r : r + d); invariant q*d + R == n >> (32 - i), 0 <= R < d, -d <= r < d; exec i64 overflow bounds; lemma_fundamental_div_mod_converse |  | OK |
+| H073 | Digit-by-digit square-root unit | nonlinear invariant root^2 + rem == top(n, i) with rem <= 2*root (by (nonlinear_arith)); bit_vector bridge for two-bit extraction and append; no-overflow bounds (rem < 2^18, root < 2^16); exec loop refining run |  | OK |
+| H074 | Multicycle RV32M unit with a start/done handshake | a learner-written inductive invariant; per-op datapath invariants as a match on op; cycle counter tied to bits consumed; handshake safety; MULHU from the high half of a 64-bit accumulator |  | OK |
 | H075 | RV32I interpreter refines the ISA spec | decode by match on opcode/funct3/funct7; I/B/U/J immediates bridged to int specs; pc arithmetic mod 2^32 via wrap(); JALR target (rs1 + imm) & !1; link register pc + 4; precise traps; register-file invariant |  | - |
 | H076 | Verify libgcc's __mulsi3 on the ISA model | program verification over machine semantics; run composition run(s, a + b) == run(run(s, a), b); HALT fixed point to absorb data-dependent step counts; modular nonlinear loop invariant (a0 + a2*a1) % 2^32 == (A*B) % 2^32; bit-length measure a1 < 2^j |  | - |
-| H077 | Pipelined datapath with forwarding refines the ISA | refinement by flushing (Burch-Dill); a learner-written inductive invariant over the latches; forwarding-priority lemma; stall as stutter; x0 exclusion |  | - |
+| H077 | Pipelined datapath with forwarding refines the ISA | refinement by flushing (Burch-Dill); a learner-written inductive invariant over the latches; forwarding-priority lemma; stall as stutter; x0 exclusion |  | OK |
 
 ### 12_kernel_memory_management
 
