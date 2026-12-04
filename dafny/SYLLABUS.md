@@ -151,9 +151,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E099 | Smart constructor for addition | function postconditions over a datatype; .Ctor? discriminators and destructors; a forall over environments in an ensures |  | - |
-| E100 | Evaluation depends only on free variables | structural induction with match and recursive calls whose precondition follows from FV(a) <= FV(e) |  | - |
-| E101 | Running a DFA on a concatenation | lemma by induction on a sequence (recursive call on u[1..]); seq extensionality assert (u + v)[1..] == u[1..] + v |  | - |
+| E099 | Smart constructor for addition | function postconditions over a datatype; .Ctor? discriminators and destructors; a forall over environments in an ensures |  | OK |
+| E100 | Evaluation depends only on free variables | structural induction with match and recursive calls whose precondition follows from FV(a) <= FV(e) |  | OK |
+| E101 | Running a DFA on a concatenation | lemma by induction on a sequence (recursive call on u[1..]); seq extensionality assert (u + v)[1..] == u[1..] + v |  | OK |
 
 #### 09_refinement_modules_coinduction
 
@@ -405,7 +405,7 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M091 | Constant folding | smart constructors (MkAdd/MkMul) with their own ensures; structural induction; a syntactic normal-form postcondition alongside a semantic one |  | - |
+| M091 | Constant folding | smart constructors (MkAdd/MkMul) with their own ensures; structural induction; a syntactic normal-form postcondition alongside a semantic one |  | OK |
 | M092 | Small steps reach the big-step value | multi-step relation; congruence lemmas (Steps(a, a2, n) ==> Steps(Add(a, b), Add(a2, b), n)); transitivity of Steps; building an existential witness by adding step counts |  | - |
 | M093 | Type checker: sound and complete, well-typed never errs | decision procedure against a declarative relation (both directions); existential elimination with :\| over a finite type; type soundness by structural induction |  | - |
 | M094 | Sign analysis: sound and best | abstract interpretation (concretization, best abstract transformer); instantiating a hypothesis quantifier with chosen concrete witnesses; case analysis over a finite datatype; structural induction |  | - |

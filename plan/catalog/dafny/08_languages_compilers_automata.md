@@ -2,7 +2,65 @@
 
 Catalog section for `dafny/medium|hard/08_languages_compilers_automata/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E099, E100, E101 and M091)
+
+- **Model.** None of the §13 channel, crash or leakage models applies. The topic's failure model is the object language's own: an `Option` you declare yourself, or an error constructor, for run-time errors, and `fuel: nat` for divergence (catalog Modeling rules). The pilot language has no errors. M091's Traps bullet ("`x * 0` becomes `0` only because nothing can fail") points ahead to M095. Keep that wording when errors first appear.
+- **Expression language (string variables). Copy these names verbatim:**
+  - `datatype Expr = Const(n: int) | Var(name: string) | Add(a: Expr, b: Expr) | Mul(a: Expr, b: Expr)`, with `Mul` only when it is needed.
+  - `function Eval(e: Expr, env: string -> int): int` defined by `match e`.
+  - The smart constructors are `MkAdd` and `MkMul`, the normal form is `predicate Folded`, and the pass is `Fold`, proved by `FoldCorrect(e, env)`.
+  - The semantic contract is always written `forall env :: Eval(F(..), env) == …`. The shape contract is `Folded(x) && Folded(y) ==> Folded(MkAdd(x, y))`.
+- **Straight-line prelude.** Copy E100's spec region character for character:
+  - `Var = X | Y | Z | W`
+  - `AExp = N(n: int) | V(v: Var) | Plus(a: AExp, b: AExp) | Times(a: AExp, b: AExp)`
+  - `State = State(x: int, y: int, z: int, w: int)`
+  - `Get(s, v)` by `match v`, `Eval(e: AExp, s: State)`, `FV(e): set<Var>`
+  - `lemma {:induction false} EvalAgree(e, s1, s2)`, with `requires forall v :: v in FV(e) ==> Get(s1, v) == Get(s2, v)`
+  
+  `Upd`, `Instr = Asgn(x: Var, e: AExp)` and the program runner are not frozen yet. The first problem that uses them (M097) fixes their text, and later problems copy it. Dafny has no imports here: each problem repeats the prelude inside its own spec region.
+- **Automata.** Copy these verbatim:
+  - `datatype DFA<!S> = DFA(delta: (S, char) -> S, start: S, acc: S -> bool)`
+  - `function Run<S>(d: DFA<S>, q: S, w: seq<char>): S decreases |w|`, which reads `w[0]` first
+  - `lemma {:induction false} RunAppend<S>(d, q, u, v)` as the lemma shape
+  
+  The GOAL explains `<!S>`. Measured: plain `<S>` is a variance error, and `-S` is rejected because S also appears as a plain field.
+- **Layout.** Problem and solution files have no module and sit at top level.
+  - Order: the header `// ID | Title | time | tags`, then GOAL, then GUIDE ("Entries R1–Rk …").
+  - Each hole gets its own `/* SKELETON · <name> */` just before its `// BEGIN SPEC`. M091 has two regions: Fold's region ends at its signature, and FoldCorrect has its own.
+  - Stubs: a function returns a placeholder value marked `// TODO` (`Add(a, b)`, `e`). A lemma has an empty `{ }`.
+  - `/* HINTS */` H1–H3 comes last, and H3 is nearly the solution.
+- **{:induction false}.** Every spec lemma here that auto-induction would close carries it: EvalAgree, FoldCorrect and RunAppend, measured. RunAppend fails with an empty body even without it. The GOAL gives the reason in one clause, and the cheatsheet has a matching Traps bullet. When a learner helper lemma could get auto-induction back, the GOAL says "Write no lemma of your own".
+- **SKELETON phrasing.**
+  - Numbered steps with the entry tags (`R2`, `W1`) in the right margin.
+  - Then "Checkpoints." Quote the message verbatim, give the measured error count, where it lands, and the related location. For `Folded`, give the clause and its column, e.g. `b != Const(0)` (several clauses share one line).
+  - The learner reproduced all three checkpoints it tested exactly. Measure every new count; never estimate one.
+- **Helper placement (the learner asked).** When the learner adds functions outside the spec regions, the SKELETON says where: "after Fold's body, before the FoldCorrect SKELETON; Dafny ignores declaration order".
+- **Guide.** The module is `module <ID>Guide`. Part R covers one construct per entry; Part W combines them on objects that are not the exercise's. Placeholders:
+  - Expression languages: `T = Lit(k: int) | Name(s: string) | Sub(l: T, r: T)` (M091) with `Val(t, env)`. The normal form is `Tidy`, the pass is `Simp`, the smart constructor is `R2_MkSub`, and the lemma is `W1_SimpOk`. Use these from now on. E099's `Term = Lit | Ref | Neg` is a one-off.
+  - Structural induction over two children: `Tree = Leaf | Node(left, key, right)` with `Keys`, `Total` and `MapSum(t, f)`, in place of AExp, FV and State.
+  - Word recursion: the walker `Step(p, c)`, `Walk(p, w)` and `CountR(w)`, in place of DFA and Run.
+  - The guide never uses Expr, Const, Var, Add, Mul, Eval, Folded, Fold, DFA, Run or State.
+  - Carried over from topic 04: the guide header should also give `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>` for scratch copies. The learner tested on scratch copies, and M091 does not have this line yet.
+- **Cheatsheet sections, in order:** Assumed / New here, then Words (mediums only, ending with the modeling rules in one sentence), How to read an entry, Reading the verifier output, the parts in hole order, Worked combinations, Traps, Cheatsheet table.
+- **Measured automation facts.**
+  - Inside a `case Add(a, b)` of a lemma, a function defined by `match` unfolds one level with no step.
+  - A non-recursive smart constructor unfolds at every use. Its `ensures` are optional, but with them a missing case is reported at the constructor and not in the lemma.
+  - The `forall env` ensures needs no step.
+  - EvalAgree's recursive calls need no FV assert: the goals mention `Get(s1, v)`. The fallback is `assert FV(e) == FV(a) + FV(b);`.
+  - In sequence induction, both extensionality asserts are required: `(u + v)[1..] == u[1..] + v` in the step and `u + v == v` in the base case.
+  - A lemma whose state is a type parameter needs no `decreases`. One with an `int` state needs `decreases |w|`.
+  - Calling the lemma on `e` itself gives "cannot prove termination".
+- **Recurring traps.**
+  - A semantic ensures alone does not fix the result's shape. Pair it with a syntactic normal form.
+  - Read fields through patterns (`Const(m)`) or behind `.Const?`.
+  - Commutative operators need their identity cases on both sides.
+  - Fold the children before calling the smart constructor.
+  - A redundant `match` branch is a warning, and the checker treats warnings as errors. Put the most specific pattern first, and give the full non-redundant order. For MkMul: `(Const(m), Const(k))`, `(Const(0), _)`, `(_, Const(0))`, `(Const(1), _)`, `(_, Const(1))`, `_`. Say that `(Const(1), Const(0))` is caught by the both-Const case. The learner wondered about this.
+- **Timing.** M091's header says 12–20 min, the catalog row says 8–12, and the learner measured about 10–15. The coordinator should make the catalog match the header. M091's W1 has the same shape as its solution, so solving it is "close to a translation". That is acceptable for mediums, but later mediums should change at least the operator arity or the number of cases between W and the exercise.
+- **Learner-simulation note.** HINTS are the last lines of problem.dfy, so `tail` on the file shows them; this is how the M091 learner saw H1. Learner prompts should say to find the block with `grep -n 'HINTS'`, not `tail`.
+
 
 **Scope:** Dafny topic 08 covers object languages and machines written as Dafny datatypes: expression and imperative semantics (big-step, small-step, fuel interpreters), type checking and type safety, compilers and optimizations (constant folding, peephole, dead-code elimination, register-allocation validation, stack and jump compilers), static analyses (sign analysis with best transformers, liveness, VC generation), lexing and CYK parsing, and finite automata and regular languages (DFA runs, product and subset constructions, a designed DFA, pumping, regex emptiness). Boundaries: regex matching by Brzozowski derivatives, string encodings and parser/printer round trips are topic 07 (07 H040 already owns derivatives); a bytecode VM with a stack-map verifier, taint and noninterference are topic 15; graph algorithms (greedy colouring, least-predicate reachability) are topic 06; termination and trigger tooling are topic 01; refinement modules and coinduction are topic 09.
 
