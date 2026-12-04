@@ -30,15 +30,14 @@ Lines that are not a pass: none.
 - Phase 0 (tooling), Phase 1 (all 198 existing Dafny/Verus problems in the folder format; the
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
-- Phase 3 new entries: Dafny topics 01–11, 13, 14, 15 (10: all but H070, whose learner run is being redone); Verus topics 01–07, 09, 10, 11, 12, 14,
+- Phase 3 new entries: Dafny topics 01–11, 13, 14, 15; Verus topics 01–07, 09, 10, 11, 12, 14,
   15, 16, 20, 21. Partly: Dafny 16 (all but M195).
 - Phase 4: Lean topics 16, 17, 21, 22, 23.
 
 **Running** (BUILD_SPEC script `build-topic-wf_26a4f668-6d7.js`, unchanged; resume with
 `resumeFromRunId` and the run's stored args in `workflows/<runId>.json`, then process the whole
 topic): Dafny 16 `wf_b9365af9-4b2`, Lean 24 `wf_1568badf-977` (both resumed), Dafny 12
-`wf_b8dca1de-886`, Verus 17 `wf_45145ba6-08e`, Verus 18 `wf_862c76b3-d16`. Dafny 10 H070 is in the
-working tree, waiting on a single learner run. Unfinished folders
+`wf_b8dca1de-886`, Verus 17 `wf_45145ba6-08e`, Verus 18 `wf_862c76b3-d16`. Unfinished folders
 are in the working tree only. A new session cannot resume these: delete each unfinished topic's
 uncommitted folders and specs.json keys and rerun `build-topic` with fresh `topic_args.sh`.
 
