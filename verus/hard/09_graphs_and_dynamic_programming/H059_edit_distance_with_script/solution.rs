@@ -29,42 +29,49 @@ verus! {
 /* SKELETON · edit_script
   Most of the work is in the four milestones below edit_script. Do them first, in this order.
   A. lemma_ed_le: ed(x, y) <= x.len() + y.len(), by induction. When both are nonempty, call the
-     lemma on the two tails: min3 is at most its first branch, so that one call is enough.      R4
+     lemma on the two tails: min3 is at most its first branch, so that one call is enough.      R1
   B. lemma_lower_bound: no script costs less than ed. Induction on the script: when ops is
      nonempty, match on ops[0] and call the lemma once per arm, on ops.drop_first() and what that
-     op leaves of x and y (Keep, Sub: both tails; Ins: x and y's tail; Del: x's tail and y).      R1
+     op leaves of x and y (Keep, Sub: both tails; Ins: x and y's tail; Del: x's tail and y).      R2
      For Keep, Sub and Ins the rest's output is a payload r = apply(…)->0 with
-     Some(seq![c] + r) == Some(y); the call needs it as y.drop_first(), so assert that with =~=.  R2
+     Some(seq![c] + r) == Some(y); the call needs it as y.drop_first(), so assert that with =~=.  R3
   C. next_row: row i of the table, entries ed(suf(a@, i), suf(b@, j)) for j in 0..=m.
      1. A new Vec, push the column-0 entry i, then for j in 1..m + 1.
      2. Invariants: the `requires` restated (loop isolation), row.len() == j, and every entry so
         far is right (the second `ensures` with <= m replaced by < j).
-     3. Body: in row 0 the entry is j. Otherwise unfold suf one element on both sides (R3), bound
-        the two table entries you add 1 to (R4's call in a proof block), and push the smallest of
-        the three branches of ed (an exec if-else; std::cmp::min is not supported).          R3, R4
+     3. Body: in row 0 the entry is j. Otherwise unfold suf one element on both sides (R4), bound
+        the diagonal entry t[i - 1][j - 1] (R1's call in a proof block; the other two entries
+        unfold to at most the diagonal + 1), and push the smallest of the three branches of ed
+        (an exec if-else; std::cmp::min is not supported).                                   R1, R4
   D. trace: a cheapest script from suf(a@, i) to suf(b@, j), read off the table, by recursion
-     toward (0, 0). At (0, 0): the empty Vec. Otherwise unfold suf and bound entries as in C,
-     then pick an op whose branch of ed gives t[i][j]: Ins when i == 0, Del when j == 0; inside,
-     Keep or Sub toward (i - 1, j - 1), Del toward (i - 1, j), Ins toward (i, j - 1). Call trace
-     on that cell (`decreases i + j`, in the statement, accepts it: R7) and put the op in front
-     with ops.insert(0, op), then tell the verifier what the rest of ops is (R6).    R3, R4, R6, R7
+     toward (0, 0). At (0, 0): the empty Vec. Otherwise unfold suf and bound the diagonal as in
+     C, then pick an op whose branch of ed gives t[i][j]: Ins when i == 0, Del when j == 0;
+     inside, Keep or Sub toward (i - 1, j - 1), Del toward (i - 1, j), Ins toward (i, j - 1).
+     Call trace on that cell (`decreases i + j`, in the statement, accepts it: R6) and put the op
+     in front with ops.insert(0, op), then tell the verifier what the rest of ops is (R5).
+                                                                                     R1, R4, R5, R6
   E. edit_script itself.
      1. The table: for i in 0..n + 1 { let row = next_row(a, b, &t, i); t.push(row); }, with
         invariants: the `requires` restated, t.len() == i, every row so far has length m + 1
-        (trigger it on t[x]@.len(): R5), every entry so far is right.                          R5
-     2. ops = trace(a, b, &t, n, m), d = t[n][m]. suf(a@, n) is a@ only after an =~= (R3's
-        move), and the same for b.                                                              R3
+        (trigger it on t[x]@.len(): R7), every entry so far is right.                          R7
+     2. ops = trace(a, b, &t, n, m), d = t[n][m]. suf(a@, n) is a@ only after an =~= (R4's
+        move), and the same for b.                                                              R4
      3. The optimality `ensures`: assert forall over every script, the body calling
         lemma_lower_bound (R8).                                                                 R8
   Checkpoints. In lemma_ed_le, without the call: "postcondition not satisfied" on its `ensures`.
   In lemma_lower_bound, without any one of the four calls: "postcondition not satisfied" on
   ed(x, y) <= cost(ops); without one of the =~= asserts: "precondition not satisfied" at the
-  call after it (on apply(ops, x) == Some(y)). In next_row, without either suf assert:
-  "invariant not satisfied at end of loop body" on the entries invariant; without the bound on
-  the diagonal entry: "possible arithmetic underflow/overflow" on its + 1. In trace, without the
-  =~= after insert: "postcondition not satisfied" on both `ensures`. In edit_script, with the
-  row-length invariant triggered on t[x].len(): "precondition not satisfied" at t[n][m]; without
-  the =~= for a@: "postcondition not satisfied" on apply(res.1@, a@) == Some(b@); without the
+  call after it (on apply(ops, x) == Some(y)). In next_row, without the suf assert for b:
+  "invariant not satisfied at end of loop body" on the entries invariant and "possible
+  arithmetic underflow/overflow" on t[i - 1][j] + 1; without the one for a: that invariant and
+  the overflow on row[j - 1] + 1; without the lemma_ed_le call: the overflow on the diagonal's +
+  and on t[i - 1][j] + 1. In trace, without the =~= after insert, or without the suf assert for
+  a: "postcondition not satisfied" on both `ensures`; without the one for b: on the cost clause,
+  and the overflow on t[i - 1][j] + 1; without the lemma_ed_le call: the overflow on the two
+  + 1 in the comparisons. In edit_script, with the row-length invariant triggered on
+  t[x].len(): "precondition not satisfied" at the next_row and trace calls and at t[n][m];
+  without the =~= for a@: "postcondition not satisfied" on apply(res.1@, a@) == Some(b@) and
+  "assertion failed" on the assert forall; without the one for b@, or without the
   lemma_lower_bound call: "assertion failed" on the assert forall.
 */
 // BEGIN SPEC
@@ -255,7 +262,6 @@ fn next_row(a: &Vec<u8>, b: &Vec<u8>, t: &Vec<Vec<u64>>, i: usize) -> (row: Vec<
             proof {
                 assert(suf(a@, i as int).drop_first() =~= suf(a@, i - 1));
                 lemma_ed_le(suf(a@, i - 1), suf(b@, j - 1));
-                lemma_ed_le(suf(a@, i - 1), suf(b@, j as int));
             }
             let diag = t[i - 1][j - 1] + if a[n - i] == b[m - j] { 0 } else { 1 };
             let del = t[i - 1][j] + 1;
@@ -298,7 +304,6 @@ fn trace(a: &Vec<u8>, b: &Vec<u8>, t: &Vec<Vec<u64>>, i: usize, j: usize) -> (op
         }
         if i > 0 && j > 0 {
             lemma_ed_le(suf(a@, i - 1), suf(b@, j - 1));
-            lemma_ed_le(suf(a@, i - 1), suf(b@, j as int));
         }
     }
     let (op, i1, j1) = if i == 0 {
@@ -325,15 +330,15 @@ fn trace(a: &Vec<u8>, b: &Vec<u8>, t: &Vec<Vec<u64>>, i: usize, j: usize) -> (op
 } // verus!
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Four milestones, in order: a bound on ed (R4), the lower bound by induction on the script
-    (R1, R2), the table row by row (R3, R4), and the traceback by recursion with insert(0, ..)
-    (R6, R7). edit_script then builds the table (R5), traces from (n, m), and proves optimality
-    with an assert forall (R8). W1 is the whole plan in miniature (a shortest script of moves).
+H1. Four milestones, in order: a bound on ed (R1), the lower bound by induction on the script
+    (R2, R3), the table row by row (R1, R4), and the traceback by recursion with insert(0, ..)
+    (R5, R6). edit_script then builds the table (R7), traces from (n, m), and proves optimality
+    with an assert forall (R8). W1 is the lower bound in miniature, W2 the traceback.
 H2. lemma_lower_bound: one call per arm of match ops[0], each after naming the rest's output
     r = apply(rest, ..)->0 and asserting r =~= y.drop_first() (not for Del). next_row/trace: the
     entry at (i, j) reads a[n - i] and b[m - j]; assert suf(s, i).drop_first() =~= suf(s, i - 1)
-    for a and b, and call lemma_ed_le on (i - 1, j - 1) and (i - 1, j) before adding 1. trace
-    ends with let ghost rest = ops@; ops.insert(0, op); assert(ops@.drop_first() =~= rest).
+    for a and b, and call lemma_ed_le on (i - 1, j - 1) before adding 1. trace ends with
+    let ghost rest = ops@; ops.insert(0, op); assert(ops@.drop_first() =~= rest).
 H3. Table loop invariant (edit_script; next_row's inner loop restates the same two foralls):
         forall|x: int| 0 <= x < i ==> #[trigger] t[x]@.len() == m + 1,
         forall|x: int, k: int| 0 <= x < i && 0 <= k <= m ==>

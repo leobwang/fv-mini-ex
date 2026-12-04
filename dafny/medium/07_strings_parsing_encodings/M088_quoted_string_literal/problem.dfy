@@ -1,4 +1,4 @@
-// M088 | Quoted string literals | 15-20 min | string, escaping, prefix parser, escape state, completeness and soundness, generalised rest
+// M088 | Quoted string literals | 15-20 min | string, escaping, prefix parser, two-character escape token, completeness and soundness, generalised rest
 // GOAL
 //   Escape(s) is the string s with a backslash '\\' put in front of every '"' and every '\\'; every
 //   other character stays as it is. Quote(s) is '"', then Escape(s), then '"': how a string
@@ -10,9 +10,10 @@
 //   literal or a backslash before any other character is rejected). Both lemmas carry
 //   {:induction false}: Dafny's automatic induction is off, so every induction hypothesis is a
 //   call you write. Review rule (./check cannot enforce it): every lemma you add carries
-//   {:induction false} too, no other {:induction ...} attribute appears, and no function you add
-//   has an ensures clause. Otherwise Dafny proves the soundness induction by itself and that
-//   hole is skipped.
+//   {:induction false} too, no other {:induction ...} attribute appears, no function you add
+//   has an ensures clause, and neither Unquote nor any function you add calls Escape or Quote
+//   (your lemmas may mention them). Otherwise Dafny proves the soundness induction by itself,
+//   or Unquote checks its answer by re-encoding it, and the soundness hole is skipped.
 //
 // GUIDE
 //   Entries R1–R6: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -24,7 +25,7 @@
 /* SKELETON · Unquote
   1. Unquote checks the opening '"' and hands everything after it to a recursive helper function
      of your own (outside the spec), here called Body: Body reads the contents up to and
-     including the closing '"' and returns (contents, rest), or None.                         R2
+     including the closing '"' and returns (contents, rest), or None.             (no entry)
   2. Body reads one token per call. Three kinds of token: the closing '"' (contents "", the rest
      after it); an escape, a backslash and then a second character, which must exist and must
      be '"' or '\\' (anything else: None); any other character, which stands for itself. An
@@ -96,7 +97,8 @@ lemma {:induction false} Complete(s: string, rest: string)
   Checkpoints. An empty body: "a postcondition could not be proved on this return path",
   related location ensures t == Quote(s) + rest. In the helper, a missing hypothesis call: the
   same error at the `if` of that case, related location the helper's ensures. A helper without
-  {:induction false} verifies with an empty body: that is why the review rule exists.
+  {:induction false} verifies with an empty body, and so does Sound itself when Unquote accepts
+  only if t == Quote(c) + r: that is why the review rule exists.
 */
 
 // BEGIN SPEC

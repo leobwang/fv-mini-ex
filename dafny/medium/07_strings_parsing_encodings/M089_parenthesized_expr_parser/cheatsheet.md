@@ -191,6 +191,10 @@ regrouping is on the slices `Parse` takes.
 - **Guard `.value` by `Some?`.** `ensures |Parse(s).value.1| < |s|` reads `.value` of a `None`:
   "destructor 'value' can only be applied to datatype values constructed by 'Some'", and the
   postcondition fails at a `None`. The promise is about successful parses only.
+- **The hole in `Parse` takes clauses, not code.** Text there is outside the frozen regions, so
+  a `{ … }` body plus a new `function` header would hand the frozen body to that other function,
+  and `./check` would not notice. The card's review rule forbids it: only `decreases` and
+  `ensures` go there.
 - **Both termination clauses are needed.** The measure alone: "decreases clause might not
   decrease" at `Parse(t[1..])`. The postcondition alone: "cannot prove termination" there, as in
   the stub.

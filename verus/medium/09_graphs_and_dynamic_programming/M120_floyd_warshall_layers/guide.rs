@@ -21,7 +21,7 @@ Part W: entries combined, on objects that are not the exercise's (no distances, 
 pivots).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, u64/usize, Vec and v@,
 Vec::new and push, spec fn, recursive spec fns), loop isolation and "every entry pushed so far
-is right" (M037), nested views t[x][k] and t.deep_view() (M109).
+is right" (M037), nested views t[x][k] and t.deep_view() (M109), loop_isolation(false) (M010).
 */
 use vstd::prelude::*;
 

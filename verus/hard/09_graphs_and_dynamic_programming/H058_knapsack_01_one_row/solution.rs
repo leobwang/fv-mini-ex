@@ -53,13 +53,15 @@ verus! {
   arithmetic underflow/overflow" on `dp[c - wi] + vi`; without the restated
   `i < v.len() <= 1_000_000`, or without v's bound forall, "precondition not satisfied" on the
   lemma call and that overflow; without `wi == w[i as int]`, "invariant not satisfied at end of
-  loop body" on the done part; without `c <= cap + 1`, "precondition not satisfied" on the reads
-  dp[c] and dp[c - wi]; without the done part, "postcondition not satisfied" on the entries
-  clause of `ensures`; without the untouched part, that, "invariant not satisfied at end of loop
-  body" on the done part, and the overflow; without `decreases c`, "loop must have a decreases
-  clause". In knapsack: without a restated `requires`, "precondition not satisfied" on the
-  item_pass call; without the row invariant, that and "postcondition not satisfied" on
-  `ensures r == …`.
+  loop body" on the done part (without `vi == v[i as int]`: that and the overflow); without
+  `c <= cap + 1`, "precondition not satisfied" on the reads dp[c] and dp[c - wi] (without
+  `dp.len() == cap + 1`: those and "postcondition not satisfied" on the length clause of
+  `ensures`); without the done part, "postcondition not satisfied" on the entries clause of
+  `ensures`; without the untouched part, that, "invariant not satisfied at end of loop body" on
+  the done part, and the overflow; without `decreases c`, "loop must have a decreases clause".
+  In knapsack: without a restated `requires`, "precondition not satisfied" on the item_pass call
+  (without `dp.len() == cap + 1`: that and the read dp[cap]); without the row invariant, that and
+  "postcondition not satisfied" on `ensures r == …`.
 */
 // BEGIN SPEC
 spec fn max(x: int, y: int) -> int {

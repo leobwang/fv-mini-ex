@@ -29,8 +29,13 @@ read left to right, one op at a time, each looking at the first remaining elemen
 script edits only `[]` into `[]`). It is **relational**: it checks a given script, it computes
 nothing. `Cost(ops)` counts the ops that are not `Keep`. The **edit distance** of `a` and `b` is
 the least cost of a script; the spec says it with a witness and a bound: `Edits(ops, a, b)`,
-`Cost(ops) == d`, and every `ops'` with `Edits(ops', a, b)` has `Cost(ops') >= d`. `s[i..]` is
-the suffix of `s` from index `i` (`s[|s|..]` is empty). The milestone table `T` has a row per
+`Cost(ops) == d`, and every `ops'` with `Edits(ops', a, b)` has `Cost(ops') >= d`. The spec also
+gives the **recurrence** `ED(a, b)`, which looks at the first elements: `|b|` if `a` is empty,
+`|a|` if `b` is empty, else the `Min3` (the smallest of three naturals) of three branches: Keep
+or Sub (0 or 1, then both tails), Del (1, then `a[1..]` and `b`), Ins (1, then `a` and
+`b[1..]`). The frozen lemma `LowerBound` says no script costs less than `ED`; a script whose cost
+is `ED(a, b)` is therefore a cheapest one. `s[i..]` is the suffix of `s` from index `i`
+(`s[|s|..]` is empty). The milestone table `T` has a row per
 suffix of `a` and a column per suffix of `b`: `T[i, j]` is the edit distance of `a[i..]` and
 `b[j..]`, so row `|a|` and column `|b|` are the empty suffixes.
 
@@ -66,22 +71,12 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H044` checks that.
 
 ---
 
-## Part 1 · `EditDistance`
+## Part 1 · `LowerBound`
 
-Statement: return `d` and `ops` with `Edits(ops, a, b)`, `Cost(ops) == d`, and
-`Cost(ops') >= d` for every script `ops'` that turns `a` into `b`. `Edits` and `Cost` are ghost:
-code cannot compute them, so `d` comes from code (the table) and the bound from a lemma. The
-milestones split the work: `ED` (the recurrence), `LowerBound` (no script beats `ED`),
-`FillTable` (the table of `ED` over suffix pairs) and `Trace` (a script that achieves the table's
-value). `Min3(x, y, z)` is the smallest of three naturals; the verifier unfolds it by itself.
-
-### The recurrence and the lower bound (milestones `ED`, `LowerBound`)
-
-`ED(a, b)` looks at the first elements: `|b|` if `a` is empty, `|a|` if `b` is empty, else the
-`Min3` of three branches: Keep or Sub (0 or 1, then both tails), Del (1, then `a[1..]` and `b`),
-Ins (1, then `a` and `b[1..]`). Dafny's default termination measure (the arguments in order,
-slices count as smaller) accepts all three calls. `LowerBound` proves `Cost(ops) >= ED(a, b)` for
-any script, by induction on the script.
+Statement: every script `ops` with `Edits(ops, a, b)` has `Cost(ops) >= ED(a, b)`. The lemma
+carries `{:induction false}`, so the proof is an induction on the script that you write: one
+recursive call per kind of first op. `Edits`, `Cost` and `ED` all peel off the first element,
+and the verifier unfolds each of them one level by itself (and `Min3` too).
 
 **R1 · `match cs[0]` with one recursive lemma call per case** changes the **context**. In each case
 the verifier knows which constructor comes first, so a predicate or function defined by `match` on
@@ -102,7 +97,15 @@ takes `x` to `y`), `Moves(cs)` (how many commands move), `Gap(x, y)` (the distan
 The second probe is the gap the call closes: before it, the induction hypothesis is not known.
 In `LowerBound`, `Keep` and `Sub` drop both heads, `Ins` drops `b`'s, `Del` drops `a`'s, and each
 case's call follows. The empty script needs no call. Deleting a whole `case` line instead of its
-call is "missing case in match statement", a resolution error: comment out the call only.
+call gives "missing case in match statement: Keep" at the `match`: comment out the call only.
+
+## Part 2 · `EditDistance`
+
+Statement: return `d` and `ops` with `Edits(ops, a, b)`, `Cost(ops) == d`, and
+`Cost(ops') >= d` for every script `ops'` that turns `a` into `b`. `Edits`, `Cost` and `ED` are
+ghost: code cannot compute them, so `d` comes from code (the table) and the bound from
+`LowerBound`. The milestones split the work: `FillTable` (the table of `ED` over suffix pairs)
+and `Trace` (a script that achieves the table's value).
 
 ### The table (milestone `FillTable`)
 
@@ -199,10 +202,11 @@ still to cover.
 
 | Experiment | Verifier |
 |---|---|
-| off W2 `decreases Gap(x, y)` | ✗ termination `var rest := W2_route(x + 1, y);` · ✗ termination `var rest := W2_route(x - 1, y);` |
+| off W2 `decreases Gap(x, y)` | ✗ termination `var rest := W2_route(x + 1, y);` · ✗ termination `method W2_route(x: int, y: int) returns (cs: seq<Cmd>)` · ✗ termination `var rest := W2_route(x - 1, y);` |
 
-Without the clause Dafny reports both "cannot prove termination" and "decreases expression at index
-0 must be bounded below by 0" (its guess is the `int` parameter). `Trace` is this shape with the
+Without the clause Dafny reports three errors: "cannot prove termination" at the call on `x + 1`,
+and twice "decreases expression at index 0 must be bounded below by 0" (its guess is the `int`
+parameter `x`), at the method line and at each of the two calls. `Trace` is this shape with the
 table: at a border one op is forced; inside, the branch whose cost matches `T[i, j]`.
 
 **W3 · W2 + R6:** a cheapest run: the witness from W2, the bound over every run from R6 (through
@@ -217,15 +221,15 @@ statement with `LowerBound` in its body. `a[0..]` is `a` with no step.
 
 ## Traps
 
-- **`LowerBound` carries `{:induction false}`.** Without it Dafny proves the lemma with an empty
-  body, by an induction of its own. The attribute keeps the milestone an exercise: its induction
-  hypothesis is known only where the body calls it on `ops[1..]` (R1). The milestone is optional;
-  you may drop the attribute.
-- **Keep is one branch of `Min3`, not forced.** It is tempting to write `ED` as "if
-  `a[0] == b[0]` then `ED(a[1..], b[1..])`". That value is still the edit distance, but
-  `LowerBound` then fails ("a postcondition could not be proved", in the `Del` case): it needs
-  `ED(a, b) <= 1 + ED(a[1..], b)`, a fact that would need its own induction. With all three
-  branches inside `Min3`, every case of `LowerBound` is one call.
+- **`LowerBound` carries `{:induction false}`.** Without it Dafny would prove the lemma with an
+  empty body, by an induction of its own. With it, the lemma's own `ensures` at a shorter script
+  is known only where the body calls it on `ops[1..]` (R1). The attribute is part of the frozen
+  spec: the induction is the exercise.
+- **Why `ED` keeps Keep inside `Min3`.** The usual textbook recurrence forces Keep: "if
+  `a[0] == b[0]` then `ED(a[1..], b[1..])`". That value is still the edit distance, but with it
+  `LowerBound` fails ("a postcondition could not be proved", in the `Del` case): it would need
+  `ED(a, b) <= 1 + ED(a[1..], b)`, a fact with an induction of its own. With all three branches
+  inside `Min3`, every case of `LowerBound` is one call.
 - **`Sub(c)` with `c == a[0]` is a legal script step** and costs 1. The spec allows it; a cheapest
   script never needs it, and `Trace` writes `Keep` there.
 - **The table is `|a| + 1` by `|b| + 1`.** With `new nat[|a|, |b|]` the invariants themselves fail:
@@ -242,8 +246,9 @@ statement with `LowerBound` in its body. `a[0..]` is `a` with no step.
 - **`Trace` reads `T` but never writes it**, so it needs no `modifies`, and the table facts in its
   `requires` stay known through every recursive call.
 - **The spec does not force the table.** A recursive method that computes the best script for
-  `a` and `b` directly, recursing on the three branches, also verifies, in exponential time. The
-  milestones suggest the table because its invariants are the lesson.
+  `a` and `b` directly, recursing on `ED`'s three branches, also verifies, in exponential time
+  (`LowerBound` is still needed for the bound). The milestones use the table because it is the
+  algorithm, quadratic in time, and its invariants are the lesson.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
   can pass only because an earlier probe was assumed.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with what
@@ -254,7 +259,7 @@ statement with `LowerBound` in its body. `a[0..]` is `a` with no step.
 
 | Need | Write | Entry |
 |---|---|---|
-| the edit distance of two sequences | `ghost function ED(a, b)`: `\|b\|`, `\|a\|`, or `Min3` of the three branches | |
+| the edit distance of two sequences | given: `ED(a, b)` is `\|b\|`, `\|a\|`, or `Min3` of the three branches | |
 | induction on a script | `if \|ops\| > 0 { match ops[0] case Keep => L(ops[1..], a[1..], b[1..]); … }` | R1 |
 | a loop that fills from the far end | `for i := n + 1 downto 0 invariant forall p :: i <= p <= n ==> …` | R2 |
 | unfold a front-recursive function on a suffix | no step: `F(s[i..])` unfolds to `s[i]` and `F(s[i + 1..])` | R2 |

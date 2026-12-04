@@ -1,13 +1,8 @@
 // M120 | All-pairs shortest paths (Floyd-Warshall) | 15-20 min | Floyd-Warshall, three-index recurrence, matrix rebuilt per round, saturating_add, loop_isolation(false), row-length trigger, nested loops
 // GOAL
-//   d0 is an n x n distance matrix (n = d0.len(), every row of length n): d0[u][v] is the weight
-//   of the edge u -> v, and INF = u64::MAX means "no edge". plus_inf(a, b) adds two distances,
-//   with INF when either is INF or the sum reaches INF; min2 is the smaller of two. fw(d0, k, u, v)
-//   is the Floyd-Warshall recurrence: round 0 is d0[u][v], and round k is the better of round
-//   k-1's u -> v and round k-1's u -> k-1 -> v (that it is the weight of a shortest walk whose
-//   inner vertices are all below k is stated in words only). Return d with n rows of length n
-//   and d[u][v] == fw(d0.deep_view(), n, u, v), computed round by round, each round a fresh
-//   matrix built from the previous one. d0.deep_view() is d0 as a Seq<Seq<u64>>.
+//   d0 is an n x n matrix of edge weights (n = d0.len(); INF = u64::MAX means "no edge"). Return d,
+//   n x n, with d[u][v] == fw(d0.deep_view(), n, u, v): the Floyd-Warshall recurrence (in words, a
+//   shortest u -> v walk's weight, capped at INF), computed round by round into fresh matrices.
 //
 // GUIDE
 //   Entries R1–R5 and W1: one per construct, each an experiment (toggle its step, see the error it
@@ -58,10 +53,11 @@ spec fn fw(d0: Seq<Seq<u64>>, k: int, u: int, v: int) -> u64
      c = d[u][v], and push the smaller. fw at round k + 1 unfolds one level by itself.        R5
   5. After the round loop its invariants at k = n are the postconditions: return d.
   Checkpoints. Without step 1: "precondition not satisfied" at the reads d[u] and d[u][k] (the
-  inner loops no longer know d's rows). With the row-length trigger on d[x].len() instead of
-  d[x]@: "precondition not satisfied" at d[u][k] and d[k][v]. Without the u loop's row-length
-  invariant: "invariant not satisfied at end of loop body" on the round loop's row-length
-  invariant. Without the v loop's entries invariant: the same on the u loop's entries
+  inner loops no longer know d's length or its rows). With both row-length invariants (d's and
+  nd's) triggered on d[x].len() and nd[x].len(), as in the ensures, instead of on the rows d[x]@
+  and nd[x]@: "precondition not satisfied" at d[u][k] and d[k][v]. Without the u loop's
+  row-length invariant: "invariant not satisfied at end of loop body" on the round loop's
+  row-length invariant. Without the v loop's entries invariant: the same on the u loop's entries
   invariant. With d[u][k] + d[k][v] instead of saturating_add: "possible arithmetic
   underflow/overflow".
 */

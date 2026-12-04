@@ -67,7 +67,7 @@ module M089Guide {
 
   // R2 · `ensures` on a function changes the CONTEXT at every call of it, its own recursive
   // calls included: there the promise is already known, and the termination check may use it.
-  // Skip(s) skips one block in prefix notation ('<' is followed by two blocks; any other
+  // R2_Skip(s) skips one block in prefix notation ('<' is followed by two blocks; any other
   // character is a block). Its outer call is on what the inner call returned: with no promise
   // about that, Dafny cannot see it is shorter than s. The promise must hold on every path: the
   // probe, a strict promise, fails where nothing is consumed.

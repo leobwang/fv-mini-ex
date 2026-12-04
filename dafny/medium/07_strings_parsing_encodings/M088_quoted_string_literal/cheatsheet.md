@@ -18,10 +18,11 @@ soundness lemma proved by induction on the input.
 **Words.** In Dafny source `'\\'` is the one character backslash and `'"'` the double quote; the
 string `"\""` is the one-character string `"`. **Escaping** writes a character that has a special
 meaning (here `"`, which would end the literal, and the backslash itself) as a backslash followed
-by that character. So `Escape(['a', '"'])` is `['a', '\\', '"']` and `Quote` of it is the five
-characters `"a\""`. An **escape state** is what the reader remembers after a backslash: the next
-character is taken literally, and must be one of the two that can be escaped. **Complete** (for a
-parser): every printed value reads back. **Sound**: everything the parser accepts was printed.
+by that character. So `Escape(['a', '"'])` is `['a', '\\', '"']`, and `Quote(['a', '"'])` is the
+five characters `"a\""`. A reader takes an **escape** as one token of two characters: the
+backslash and the character after it, which must exist and must be one of the two that can be
+escaped; no flag or state variable is needed. **Complete** (for a parser): every printed value
+reads back. **Sound**: everything the parser accepts was printed.
 
 ## How to read an entry
 
@@ -197,6 +198,10 @@ input after the opening quote: the rest of the equation Dafny sees by itself.
 - **No `ensures` on the helper function.** `ensures Body(t).Some? ==> t == Escape(…) + "\"" + …` on
   the recursive helper is proved with the recursive call's `ensures` assumed, which is the same
   automatic induction: `Sound` then verifies with an empty body. The review rule forbids it.
+- **No re-encoding check in `Unquote`.** An `Unquote` that runs the helper and then accepts only
+  `if t == Quote(c) + r` makes `Sound` verify with an empty body: its soundness is checked at run
+  time instead of proved, and Part 3 is skipped. The review rule forbids `Unquote`, and every
+  function you add, to call `Escape` or `Quote`; your lemmas may still state them.
 - **`None` is a promise, not a safe default.** The stub `None` makes `Sound` hold vacuously, and
   `Complete` fails. Answering `None` on input that a printed literal could start would break
   `Complete` the same way.

@@ -1,4 +1,4 @@
-// M086 | UTF-8: the decoder accepts only shortest forms | 12-18 min | byte newtype, Option of a tuple, div/mod helper lemma, out of resource [R30]
+// M086 | UTF-8: the decoder accepts only shortest forms | 15-20 min | byte newtype, Option of a tuple, div/mod helper lemma, out of resource [R30]
 // GOAL
 //   UTF-8 (RFC 3629, sections 3-4) writes a Unicode scalar value as 1 to 4 bytes. A scalar
 //   (IsScalar(cp)) is an int cp in 0 .. 0x10FFFF outside the surrogates 0xD800 .. 0xDFFF; a byte
@@ -13,7 +13,10 @@
 //       0x10FFFF, bad continuation bytes and truncated input.
 //     Complete: EncodeCp(cp) followed by any bytes decodes to cp and reads |EncodeCp(cp)| bytes.
 //   Nothing here is recursive. Both lemmas are arithmetic with / and %, where the verifier runs
-//   out of resource unless you hand it the right facts.
+//   out of resource unless you hand it the right facts. Banned: the attributes `resource_limit`
+//   and `rlimit`, because they raise the verifier's budget, and a helper with Complete's
+//   statement, an empty body and a bigger budget would skip the lesson.
+// BANNED: resource_limit, rlimit
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).

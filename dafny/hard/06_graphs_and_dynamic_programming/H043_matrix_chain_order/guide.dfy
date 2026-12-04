@@ -54,7 +54,7 @@ module H043Guide {
   {
     // ? assert Br(r, c) == BrFrom(r, c, r + 1);
     // ? assert BrFrom(r, c, c - 1) == Br(r, c - 1);
-    // ? assert Br(r, r + 3) == 5;
+    // ? assert Br(r, r + 3) == 2;
   }
 
   // R2 · filling a table by LENGTH changes the GOAL LIST of the two loops. Hi(x, r, c) = the

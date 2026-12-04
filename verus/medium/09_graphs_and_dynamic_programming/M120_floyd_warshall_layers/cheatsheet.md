@@ -8,10 +8,10 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants,
 `u64`/`usize`, `Vec` and its view `v@`, `Vec::new`/`push`, `spec fn`, recursive spec fns; loop
 isolation and "every entry pushed so far is right" (M037); nested views `t[x][k]` and
-`t.deep_view()` (M109). **New here:** `#[verifier::loop_isolation(false)]` for loops that only
-read a table; `clone` of a `Vec<Vec<u64>>`; which term a row-length fact must be triggered on; a
-round loop that rebuilds a whole matrix and replaces it (`d = nd;`); `saturating_add` as the
-INF-aware addition.
+`t.deep_view()` (M109); `#[verifier::loop_isolation(false)]` (M010, recalled in R1 for loops
+that only read a table). **New here:** `clone` of a `Vec<Vec<u64>>`; which term a row-length
+fact must be triggered on; a round loop that rebuilds a whole matrix and replaces it (`d = nd;`);
+`saturating_add` as the INF-aware addition.
 
 **The INF convention of this topic:** `u64::MAX` (INF) means "no edge / no walk". The frozen
 `plus_inf(a, b)` is INF when `a` or `b` is INF or when `a + b` reaches INF, and `a + b` otherwise.
@@ -37,7 +37,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 |---|---|---|
 | postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | what the verifier knows at the end does not imply that clause | an invariant that supplies the missing fact (W1) |
 | invariant not satisfied at end of loop body | invariant + guard at the start of the body, then the body, do not give the invariant for the next pass | an invariant of the inner loop that describes what it built (R4, W1) |
-| precondition not satisfied, at a read `d[u][k]` or `t[i][j]` | the column index is not known to be below the row's length | `loop_isolation(false)` so the inner loop sees the row lengths (R1), and a row-length fact triggered on `t[x]@` (R3) |
+| precondition not satisfied, at a read `d[u]`, `d[u][k]` or `t[i][j]` | the row index is not known to be below the table's length, or the column index below the row's length (the ✘ part says which) | `loop_isolation(false)` so the inner loop sees the table's length and row lengths (R1), and a row-length fact triggered on `t[x]@` (R3) |
 | possible arithmetic underflow/overflow, on `d[u][k] + d[k][v]` | an entry may be INF (or the sum may pass `u64::MAX`) | `saturating_add` (R5) |
 | assertion failed | the asserted fact is not known at that point | the step that would supply it |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
@@ -54,8 +54,9 @@ Statement: `d0` is an `n x n` matrix (`n = d0.len()`, every row of length `n`): 
 weight of the edge `u -> v`, INF for "no edge". `fw(d0, k, u, v)` is the Floyd-Warshall
 recurrence: round 0 is `d0[u][v]`; round `k` is `min2` (the smaller) of round `k - 1`'s `u -> v`
 and `plus_inf` of round `k - 1`'s `u -> k-1` and `k-1 -> v`. In words, round `k` is the weight of
-a shortest walk from `u` to `v` whose inner vertices are all below `k` (the spec does not state
-this; the recurrence is the specification). Return `d` with `n` rows of length `n` and
+a shortest walk from `u` to `v` whose inner vertices are all below `k`, capped at INF: a walk whose
+weight reaches `u64::MAX` is reported as INF, like no walk (the spec does not state this; the
+recurrence is the specification). Return `d` with `n` rows of length `n` and
 `d[u][v] == fw(d0.deep_view(), n, u, v)`. Each round reads only the previous round, so it is
 computed into a fresh matrix.
 
@@ -156,8 +157,9 @@ are `d[u][k]`, `d[k][v]` and `d[u][v]` instead of W1's `t[i][j]` and `t[0][j]`.
 ## Traps
 
 - **A row-length fact triggered on `d[x].len()` does not fire at `d[u][k]`** (R3). The read needs
-  `k < d[u]@.len()`. Write the invariant `#[trigger] d[x]@.len() == n`. In the exercise the wrong
-  trigger gives "precondition not satisfied" at `d[u][k]` and `d[k][v]`.
+  `k < d[u]@.len()`. Write the invariants `#[trigger] d[x]@.len() == n` and
+  `#[trigger] nd[x]@.len() == n`. In the exercise, writing both with `.len()` triggers (the form
+  of the `ensures`) gives "precondition not satisfied" at `d[u][k]` and `d[k][v]`.
 - **Loop isolation hides the round invariant from the inner loops.** Without
   `#[verifier::loop_isolation(false)]` (R1) the reads `d[u]` and `d[u][k]` in the `v` loop give
   "precondition not satisfied", unless `d`'s three invariants (and `k < n`, plus `u < n` in the
@@ -185,5 +187,5 @@ are `d[u][k]`, `d[k][v]` and `d[u][v]` instead of W1's `t[i][j]` and `t[0][j]`.
 | "the table is round k" | `forall\|x: int, y: int\| 0 <= x < n && 0 <= y < n ==> #[trigger] d[x][y] == fw(d0.deep_view(), k as int, x, y)` | R4 |
 | next round into a fresh matrix | `let mut nd = Vec::new(); for u … { let mut row = Vec::new(); for v … { row.push(…); } nd.push(row); } d = nd;` | R4 W1 |
 | INF-aware sum of two distances | `a.saturating_add(b)` | R5 |
-| the smaller of two `u64`s | `if a < b { a } else { b }` (std::cmp::min is unsupported) | |
+| the smaller of two `u64`s | `a.min(b)` or `if a < b { a } else { b }` (`std::cmp::min(a, b)` is unsupported) | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

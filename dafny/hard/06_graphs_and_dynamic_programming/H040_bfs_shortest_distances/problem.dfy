@@ -22,7 +22,8 @@
   the queue once, when it is discovered: its label dist goes from -1 to a value >= 0.
   1. Allocate dist (every entry -1) and q, then put s in: dist[s] := 0; q[0] := s;
      head, tail := 0, 1. Three ghost variables: D, the set of discovered vertices; pos, where
-     pos[v] is v's place in q; P, where P[v] is a walk from s to v (start with [v] for every v).
+     pos[v] is v's place in q; P, where P[v] is a walk from s to v once v is discovered (start
+     with seq(|g|, x => [x]): at first only P[s] == [s] matters).                          R2, R3
   2. The outer loop `while head < tail`. The body appends to q, so tail moves: write
      `decreases |g| - head`, kept >= 0 by the invariant tail <= |g|.                           R1
   3. Outer invariants, by role (the formulas are in H3):
@@ -40,7 +41,7 @@
      dist, q, tail and the ghosts, so it restates every outer invariant (M068), plus: head < tail,
      q[head] == u, the layer bound with dist[u] for dist[q[head]], and "the edges scanned so
      far": every w in g[u][..i] has 0 <= dist[w] <= dist[u] + 1. At i == |g[u]| that is all of
-     g[u], with no assert (an `in` fact over a prefix carries over).
+     g[u], with no assert (an `in` fact over a prefix carries over).                            R3
   5. If dist[v] < 0, v is new: call CardBelow on D + {v}, so tail < |g| and q[tail] is in
      range (R2). Assert the new witness, WalkFromTo(g, P[u] + [v], s, v). Then dist[v] gets
      dist[u] + 1, q[tail] gets v, pos[v] gets tail, tail grows by one, v joins D, and P[v]
@@ -90,8 +91,9 @@ method {:isolate_assertions} BFS(g: seq<seq<nat>>, s: nat) returns (dist: array<
 }
 
 // MILESTONE (optional: change or delete)
-// A set of naturals that are all below n has at most n members (M072). Called on D + {v} just
-// before v is appended, it gives |D| + 1 <= n, so tail < n.
+// A set of naturals that are all below n has at most n members. This is M072's CardBelow,
+// reused (its one-step proof is in M072's H3). Called on D + {v} just before v is appended, it
+// gives |D| + 1 <= n, so tail < n.
 lemma CardBelow(S: set<nat>, n: nat)
   requires forall x :: x in S ==> x < n
   ensures |S| <= n

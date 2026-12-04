@@ -1,17 +1,14 @@
-// H043 | Matrix-chain order | 40-60 min | interval DP, array2, length-indexed invariant, downto loop, mutual recursion, milestones
+// H043 | Matrix-chain order | 40-75 min | interval DP, array2, length-indexed invariant, downto loop, mutual recursion, milestones
 // GOAL
-//   A chain of matrices A_0, ..., A_{m-1}, m = |d| - 1: matrix A_t has d[t] rows and d[t + 1]
-//   columns. Multiplying a p x q matrix by a q x r matrix costs p * q * r scalar
-//   multiplications. Cost(d, i, j), for i < j, is the fewest scalar multiplications that
-//   compute the product A_i ... A_{j-1} (the piece of the chain from i to j): 0 for a single
-//   matrix (j == i + 1), otherwise Best(d, i, j, i + 1). Best(d, i, j, k0) is the minimum, over
-//   the last split k with k0 <= k < j, of Cost(d, i, k) + Cost(d, k, j) + d[i] * d[k] * d[j]:
-//   compute both halves, then multiply the d[i] x d[k] result by the d[k] x d[j] one. Cost and
-//   Best are ghost functions, so code may not call them. Return Cost(d, 0, |d| - 1), computed
-//   bottom-up in a 2-D table T (T[p, q] is the cell in row p, column q) whose cell T[p, q], for
-//   p < q, holds Cost(d, p, q). The spec cannot force the table: a compiled copy of Cost, which
-//   takes exponential time, also verifies (cheatsheet Traps). The milestone BestLe carries
-//   {:induction false}: Dafny would prove it by itself, and the exercise is the call you write.
+//   d lists the shapes of a matrix chain: matrix t is d[t] x d[t + 1]. Cost(d, i, j), for i < j,
+//   is the classic matrix-chain recurrence for the piece of matrices i, ..., j - 1: 0 for one
+//   matrix, otherwise Best(d, i, j, i + 1), where Best(d, i, j, k0) is the minimum over the last
+//   splits k0 <= k < j of Cost(d, i, k) + Cost(d, k, j) + d[i] * d[k] * d[j] (the last term
+//   multiplies the d[i] x d[k] result by the d[k] x d[j] one). Return Cost(d, 0, |d| - 1) by
+//   filling a 2-D table T (T[p, q] = Cost(d, p, q) for p < q) in O(|d|^3) time. REVIEW RULE:
+//   ./check cannot see running time, and a compiled copy of the ghost Cost and Best (exponential)
+//   also verifies (cheatsheet Traps); that is not a solution. BestLe carries {:induction false}:
+//   Dafny would prove it by itself, and the exercise is the call you write.
 //
 // GUIDE
 //   Entries R1–R4 and W1: one per construct, each an experiment (toggle its step, see the error
@@ -185,10 +182,5 @@ H2. Done(d, T, len, i): T is |d| x |d|, and T[p, q] == Cost(d, p, q) for every p
     down to i + 1. BestLe: recurse at k0 + 1 while k0 < k; CostLe: one BestLe call.
 H3. Done:  T.Length0 == |d| && T.Length1 == |d| && forall p, q :: 0 <= p < q < |d| &&
              (q - p < len || (q - p == len && p < i)) ==> T[p, q] == Cost(d, p, q)
-    BestOf:  if j == i + 1 { return 0; }  v := T[i, j - 1] + T[j - 1, j] + d[i] * d[j - 1] * d[j];
-             for k := j - 1 downto i + 1  invariant v == Best(d, i, j, k)
-               { v := Min(T[i, k] + T[k, j] + d[i] * d[k] * d[j], v); }
-    ChainCost:  for len := 1 to n  invariant Done(d, T, len, 0)
-                  { for i := 0 to n - len  invariant Done(d, T, len, i)  { ...BestOf...; T[i, i + len] := v; } }
-    BestLe:  if k0 < k { BestLe(d, i, j, k0 + 1, k); }    CostLe:  BestLe(d, i, j, i + 1, k);
+    BestOf's loop:  for k := j - 1 downto i + 1  invariant v == Best(d, i, j, k)
 */

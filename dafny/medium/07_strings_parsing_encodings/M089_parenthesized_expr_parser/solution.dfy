@@ -7,7 +7,8 @@
 //   Option, Expr, WF, Print and Parse's body are frozen. Two holes:
 //   (1) Parse's second recursive call is on t[1..], where t is the rest returned by its first
 //       call, so Dafny cannot see that the input got shorter. Write the termination clauses on
-//       the open line between Parse's signature and its body.
+//       the open line between Parse's signature and its body. That line takes clauses only:
+//       no '{' and no new declaration (review rule: ./check cannot see it).
 //   (2) Prove Complete: parsing Print(e) followed by any text rest gives back e and exactly rest.
 //       Complete carries {:induction false}: with Dafny's automatic induction on, even a correct
 //       proof runs out of resources, and with it off the induction hypothesis is a call you

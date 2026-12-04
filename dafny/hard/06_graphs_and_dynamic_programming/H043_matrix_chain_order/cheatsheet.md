@@ -18,11 +18,14 @@ rows and `d[t + 1]` columns, so neighbours fit together. Multiplying a `p × q` 
 `(i, j)` with `i < j` is the product `A_i ⋯ A_{j-1}`; its **length** is `j - i`, the number of
 matrices. Computing a piece means choosing the **last split** `k` (`i < k < j`): compute
 `(i, k)` and `(k, j)`, then multiply the `d[i] × d[k]` result by the `d[k] × d[j]` one, for
-`d[i] · d[k] · d[j]` more. `Cost(d, i, j)` is the fewest multiplications for the piece: `0` for
+`d[i] · d[k] · d[j]` more. `Cost(d, i, j)` is the classic recurrence for the piece: `0` for
 one matrix, otherwise `Best(d, i, j, i + 1)`, where `Best(d, i, j, k0)` is the minimum over the
 splits `k` from `k0` to `j - 1`, recursive in `k0`. Example: `d = [10, 30, 5, 60]` (shapes
 10×30, 30×5, 5×60). Splitting at `k = 2` costs `10·30·5 + 10·5·60 = 4500`; at `k = 1`,
-`30·5·60 + 10·30·60 = 27000`. So `Cost(d, 0, 3) = 4500`. The table `T` holds `Cost(d, p, q)`
+`30·5·60 + 10·30·60 = 27000`. So `Cost(d, 0, 3) = 4500`. That this recurrence gives the fewest
+multiplications over *all* bracketings (optimal substructure) is the textbook argument; the spec
+does not state it. The exercise proves that the table computes the recurrence, and `CostLe` that
+it is at most every single split. The table `T` holds `Cost(d, p, q)`
 in cell `T[p, q]` for `p < q`; cells with `p >= q` are never used.
 
 **Symbols in the guide.** `x` is a list of positions on a number line. `M[r, c]` is the cell of
@@ -65,7 +68,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H043` checks that.
 
 ## Part 1 · `ChainCost`
 
-Statement: return `Cost(d, 0, |d| - 1)`, the fewest scalar multiplications for the whole chain.
+Statement: return `Cost(d, 0, |d| - 1)`, the recurrence's value for the whole chain.
 `Cost` and `Best` are ghost, so the value must be computed by code: a `|d| × |d|` table `T`,
 filled so that every cell is written after the cells it reads, with the milestone `Done` as its
 invariant.
@@ -87,12 +90,14 @@ several unfoldings on a symbolic `r` is not found. Placeholders: `r c k0: nat`.
 | off R1 `decreases c - r, c - k0` | ✗ termination `if c == r + 1 then 1 else BrFrom(r, c, r + 1)` · ✗ termination `Br(r, k0) * Br(k0, c) + (if k0 == c - 1 then 0 else BrFrom(r, c, k0 + 1))` |
 | probe `assert Br(r, c) == BrFrom(r, c, r + 1);` | ✓ known |
 | probe `assert BrFrom(r, c, c - 1) == Br(r, c - 1);` | ✓ known |
-| probe `assert Br(r, r + 3) == 5;` | ✗ unknown |
+| probe `assert Br(r, r + 3) == 2;` | ✗ unknown |
 
 Without `BrFrom`'s `decreases`, its measure is the default (the parameters `r, c, k0` in order),
 which cannot be compared with `Br`'s `(c - r, c - r)`: all four calls fail. The first message
-says "decreases clause might not decrease", the other three "cannot prove termination". The table
-never needs more than one unfolding per cell, so the last probe is not a problem for the exercise.
+says "decreases clause might not decrease", the other three "cannot prove termination". The last
+probe is true (three factors bracket in two ways, and `assert Br(0, 3) == 2;` with concrete numbers
+verifies), yet on a symbolic `r` it needs several unfoldings, which the verifier does not chain.
+The table never needs more than one unfolding per cell, so this is not a problem for the exercise.
 
 ### Filling by length
 
@@ -161,7 +166,7 @@ loop would have `j - 1 < i + 1` ("lower bound must not exceed upper bound").
 ## Part 3 · `BestLe` and `CostLe` (milestones)
 
 Statement: `Best(d, i, j, k0)` is at most the cost of every split `k` from `k0` on, and so
-`Cost(d, i, j)` is at most the cost of every split: the recurrence really is the minimum.
+`Cost(d, i, j)` is at most the cost of every split: the recurrence takes the minimum.
 `BestLe` carries `{:induction false}`, so its proof is the call you write. `CostLe` is one call of
 `BestLe` at `k0 = i + 1` (`Cost` unfolds to `Best` by itself, R1).
 
@@ -197,9 +202,11 @@ the call would not be needed. Placeholders: `x: seq<int>`, `k0 <= k < |x|`.
   `k + 1` (R3's first probe), and the body adds the split at `k` itself.
 - **A single matrix needs its own case** in `BestOf`: `for k := j - 1 downto i + 1` with
   `j == i + 1` has its bounds the wrong way round ("lower bound must not exceed upper bound").
-- **The spec cannot force the table.** A compiled copy of `Cost` and `Best` (two `function`s with
-  `ensures r == Cost(d, i, j)` and `ensures r == Best(d, i, j, k0)`, the same bodies and
-  `decreases`) makes `c := CostC(d, 0, |d| - 1);` verify, in exponential time. Write the table.
+- **The spec cannot force the table** (the GOAL's review rule). A compiled copy of `Cost` and
+  `Best` (two `function`s with `ensures r == Cost(d, i, j)` and `ensures r == Best(d, i, j, k0)`,
+  the same bodies and `decreases`) makes `c := CostC(d, 0, |d| - 1);` verify, in exponential time.
+  Dafny cannot state running time, and a `BANNED:` line cannot stop it: the guide needs
+  `function`, `method` and `decreases` itself. Write the table.
 - **Milestone `BestLe`: `{ }` would verify without `{:induction false}`.** Dafny finds this
   induction by itself; the attribute turns that off so that the exercise is the call (R4).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a

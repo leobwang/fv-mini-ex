@@ -13,7 +13,7 @@ HOW TO USE THIS FILE
     verifies the file as it stands; `tools/guide_sync.py -v dafny H047` runs every experiment and
     prints what it says.
 Part R: one entry per construct the exercise needs, on the guide's own objects. Several entries
-already combine earlier ones (R2 uses R1, R3 uses R2, R7 uses R1), so there is no Part W.
+already combine earlier ones (R2 uses R1, R3 uses R2, R6 uses R1), so there is no Part W.
 Assumed: Dafny basics (methods, lemmas, `requires`/`ensures`, `for` and `while` loops with
 invariants, sequences and slices; a `string` is a `seq<char>`), and M020's unfolding step
 `assert s[..k + 1][..k] == s[..k];`.
@@ -83,23 +83,24 @@ module H047Guide {
   }
 
   // R4 · a `while` loop inside a lemma (a ghost loop) changes the GOAL LIST like any loop, and
-  // can search for a witness: here the first ' ' of s, returned as the out-parameter i. The loop
-  // reads s[i], so it keeps i < |s| as an invariant. That bound is the subtle part: the step
-  // i := i + 1 could reach |s|, and that case is ruled out by a contradiction. At i == |s| the
-  // invariant would say Spaces(s[..|s|]) == 0, against the requires Spaces(s) > 0; the verifier
-  // sees the clash once it knows s[..|s|] == s.
-  lemma R4_first(s: string) returns (i: nat)
-    requires Spaces(s) > 0
-    ensures i < |s| && s[i] == ' ' && Spaces(s[..i]) == 0
+  // can search for a witness: here the first prefix s[..i + 1] that holds at least n spaces,
+  // returned as the out-parameter i. The guard reads s[..i + 1], so the loop keeps the bound
+  // i < |s| as an invariant. Keeping it is the subtle part: a pass could reach i + 1 == |s|, and
+  // that case is ruled out because the whole string holds n spaces (the requires). But the
+  // requires is about Spaces(s), the guard about Spaces(s[..|s|]): the verifier connects the two
+  // only after the extensionality step `assert s[..|s|] == s;`.
+  lemma R4_first(s: string, n: nat) returns (i: nat)
+    requires 0 < n <= Spaces(s)
+    ensures i < |s| && Spaces(s[..i + 1]) >= n
   {
+    // ? assert Spaces(s[..|s|]) >= n;
+    assert s[..|s|] == s;                        // ◀ R4
     i := 0;
-    while s[i] != ' '
-      invariant i < |s| && Spaces(s[..i]) == 0
+    while Spaces(s[..i + 1]) < n
+      invariant i < |s|
       decreases |s| - i
     {
-      assert s[..i + 1][..i] == s[..i];          // ◀ R4
       i := i + 1;
-      if i == |s| { assert s[..|s|] == s; }      // ◀ R4
     }
   }
 
@@ -121,24 +122,14 @@ module H047Guide {
     }
   }
 
-  // R6 · an `exists` goal (here inside Tree(s)) changes the GOAL: the verifier tries as the
-  // witness only terms already in the proof. Mentioning Tree(s[1..i]) and Tree(s[i..]) at the
-  // split point i puts them in, and the exists follows. A lemma call whose ensures mention them
-  // does the same.
-  lemma R6_node(s: string, i: int)
-    requires 1 < i < |s| && s[0] == '*' && s[1..i] == "." && s[i..] == "."
-    ensures Tree(s)
-  {
-    assert Tree(s[1..i]);                        // ◀ R6
-    assert Tree(s[i..]);                         // ◀ R6
-  }
-
-  // R7 · `return` inside a loop changes the GOAL LIST: at that return every ensures is a goal,
+  // R6 · `return` inside a loop changes the GOAL LIST: at that return every ensures is a goal,
   // proved from what is known there (the invariants and the facts of this pass), and the
   // invariants are not checked. Here the first ' ' answers "s has a space": it is in the prefix
-  // s[..i + 1], and a whole string has at least as many spaces as its prefix (R1).
-  method R7_has_space(s: string) returns (b: bool)
-    ensures b <==> Spaces(s) > 0
+  // s[..i + 1], and a whole string has at least as many spaces as its prefix (R1). The return
+  // after the loop knows the invariant at i == |s|, about s[..|s|]; as in R4, the step
+  // `assert s[..|s|] == s;` makes it a fact about s.
+  method R6_has_space(s: string) returns (found: bool)
+    ensures found <==> Spaces(s) > 0
   {
     for i := 0 to |s|
       invariant Spaces(s[..i]) == 0
@@ -146,12 +137,12 @@ module H047Guide {
       assert s[..i + 1][..i] == s[..i];
       if s[i] == ' ' {
         // ? assert Spaces(s[..i + 1]) > 0;
-        R1_mono(s[..i + 1], s[i + 1..]);         // ◀ R7
-        assert s == s[..i + 1] + s[i + 1..];     // ◀ R7
+        R1_mono(s[..i + 1], s[i + 1..]);         // ◀ R6
+        assert s == s[..i + 1] + s[i + 1..];     // ◀ R6
         return true;
       }
     }
-    assert s[..|s|] == s;                        // ◀ R7
+    assert s[..|s|] == s;                        // ◀ R6
     return false;
   }
 }
