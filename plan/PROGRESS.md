@@ -31,21 +31,28 @@ unchecked, on the branch `wip/v3-partial` (see below); it is not on `main`.
 - Phase 0 (tooling), Phase 1 (all 198 existing Dafny/Verus problems in the folder format; the
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
-- Phase 3 new entries: Dafny topics 01–05; Verus topics 01–07.
-- Phase 4: Lean topics 16, 17.
+- Phase 3 new entries: Dafny topics 01–05; Verus topics 01–07. Partly: Dafny 06 (all but H040,
+  H043, H044, H045), Dafny 07 (E096–E098, M080, M081, M085), Dafny 08 (E099–E101, M091),
+  Verus 09 (all but M120, H058–H063).
+- Phase 4: Lean topics 16, 17; Lean 23 partly (E174–E177, M335).
 
-**In progress when paused (partial folders on `wip/v3-partial`, not checked):** Dafny 06 (graphs
-and DP), Dafny 07 (strings, parsing, encodings), Verus 09 (graphs and DP), Lean 23 (GPU kernels).
-To continue one: check out those folders from the branch into `main`'s working tree
-(`git checkout wip/v3-partial -- <folders> && git reset -q`), then rerun
-`plan/coordinator/build-topic.workflow.js` with `plan/coordinator/topic_args.sh <lang> <topic>`
-(it skips catalog entries whose folder exists, so delete a partial folder first if it should be
-rebuilt, or keep it and let process_topic decide), then `process_topic.py <output> --commit`.
-Simplest: delete the partial folders and rebuild the four topics from scratch.
+**Stopped on 2026-12-03 by the subagent weekly limit (resets 2026-12-05 13:00 Chicago).** The rest
+of those five topics is unfinished; their partial folders are in the working tree (not on `main`)
+and snapshotted on `wip/v3-partial`:
+- Dafny 06: H040 (needs learner), H043, H044 (need fix + learner), H045 (not written).
+- Dafny 07: M086 (review), M087, M088, M089, M090 (fix), H047, H048, H051, H053 (review +
+  learner), H049, H052 (fix + learner), H050 (not written).
+- Dafny 08: M092–M103, H055–H060 (not written).
+- Verus 09: M120 (fix), H058 (fix + learner), H059, H062 (review + learner), H060, H061, H063
+  (not written).
+- Lean 23: M336–M347, H198–H204 (not written).
+To finish: rerun `build-topic.workflow.js` for each topic with `topic_args.sh` (it skips entries
+whose folder exists, so first delete the unfinished folders listed above), then
+`process_topic.py <output> --commit`.
 
 **Next, in BUILD_SPEC order:**
-- Phase 3 step 1 rest: Dafny 06, 07, 08, 09; Verus 09, 10. Then steps 2–10 (§8 table).
-- Phase 4: Lean 23, then 21, 22, 24, 18, 13, 15, 11, 12, 14, 25, 19, 20, 26, 27, 28, then topic
+- Phase 3 step 1 rest: finish Dafny 06, 07, 08 and Verus 09 (above); then Dafny 09, Verus 10. Then steps 2–10 (§8 table).
+- Phase 4: finish Lean 23, then 21, 22, 24, 18, 13, 15, 11, 12, 14, 25, 19, 20, 26, 27, 28, then topic
   07's two additions and the seven shared-row NEWs in topic 02.
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
   E080; plus any later drops).
