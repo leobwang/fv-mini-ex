@@ -167,7 +167,7 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E105 | Register file with hardwired x0 | seq update `s[i := v]`, if-then-else expression, the x0 convention |  | - |
+| E105 | Register file with hardwired x0 | seq update `s[i := v]`, if-then-else expression, the x0 convention |  | OK |
 | E106 | Sign-extend a 12-bit immediate | bv12/bv32 types, widening `as bv32`, `&`/`\|` with hex literals, `as int` gives the unsigned value |  | - |
 | E107 | Little-endian byte lanes | narrowing `as bv8` needs a mask first, shift amount type |  | - |
 
