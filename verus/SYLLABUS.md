@@ -175,9 +175,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E097 | Move a permission between keys | tracked Map: tracked_remove, tracked_insert; tracked &mut parameters; *final(m) |  | - |
-| E098 | Bump a PCell through its permission | vstd::cell::pcell::{PCell, PointsTo}, Tracked(&perm)/Tracked(&mut perm) arguments, cell.read/write, *perm.value() |  | - |
-| E099 | A points-to agrees with its authority | vstd::resource::map::{GhostMapAuth, GhostPointsTo}, calling a resource lemma (agree), Loc ids |  | - |
+| E097 | Move a permission between keys | tracked Map: tracked_remove, tracked_insert; tracked &mut parameters; *final(m) |  | OK |
+| E098 | Bump a PCell through its permission | vstd::cell::pcell::{PCell, PointsTo}, Tracked(&perm)/Tracked(&mut perm) arguments, cell.read/write, *perm.value() |  | OK |
+| E099 | A points-to agrees with its authority | vstd::resource::map::{GhostMapAuth, GhostPointsTo}, calling a resource lemma (agree), Loc ids |  | OK |
 
 #### 08_concurrency
 
@@ -434,18 +434,18 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | M086 | Tracked permission token | tracked struct, Tracked<T>, Ghost<T>, let tracked, Tracked(&k) re-borrowing, Tracked(k) patterns |  | OK |
-| M087 | Coins that cannot be forged or copied | module privacy for unforgeable tracked tokens, closed spec accessors, splitting/joining tracked values inside &mut fields (borrow_mut), exec/ghost consistency invariant |  | - |
-| M088 | Lazy initialization with an uninit permission | pcell_maybe_uninit::{PCell, PointsTo}, is_init/is_uninit, put/take/borrow, exec flag mirrored to permission state |  | - |
-| M089 | DMA buffer handoff | Tracked<Option<PointsTo>> field, tracked_take / Some(p) moves, ownership transfer to a device model, Ghost bookkeeping field |  | - |
-| M090 | Slot arena with per-slot permissions | Vec<PCell> + tracked Map of permissions, tracked_remove/put/tracked_insert round trip, Map::new(dom, f) view, =~= on views |  | - |
-| M091 | Carve a raw region into pages | vstd::raw_ptr::PointsToRaw split/join, vstd::set_lib::set_int_range, recursive proof fn returning tracked values, tracked Seq (tracked_empty/tracked_push/tracked_pop), decreases |  | - |
-| M092 | Device bring-up typestate with a ghost variable | vstd::resource::ghost_var::{GhostVarAuth, GhostVar}, agree/update through a Tracked field, wf ties exec registers to the auth, typestate |  | - |
-| M093 | Per-key ownership of a table | GhostMapAuth/GhostPointsTo/GhostSubmap::split_points_to, update with auth, key in-bounds via agree, frame reasoning |  | - |
-| M094 | Name registry with duplicable receipts | persistent (duplicable) ghost fragments: persist/duplicate/agree, linear scan with invariant, receipts that prove presence |  | - |
-| M095 | Recycled IDs stay unique | vstd::resource::set::{GhostSetAuth, GhostSingleton}, insert/delete_singleton/agree/disjoint, free-list invariant, Option result |  | - |
-| M096 | Fractional read shares of a config | FracGhost split_to/combine/agree/update inside a Tracked field, spec real fractions, full permission needed for update, exec field mirrored by a fractional ghost |  | - |
-| M097 | Semaphore permits as a resource algebra | vstd::resource::pcm::{PCM, Resource}, algebra::ResourceAlgebra, Resource extract/split/join/validate/validate_2, loc ids |  | - |
-| M098 | Design a write-once register algebra | defining op/valid/unit, ResourceAlgebra/PCM laws, frame-preserving update, idempotent (duplicable) elements, validate_2 |  | - |
+| M087 | Coins that cannot be forged or copied | module privacy for unforgeable tracked tokens, closed spec accessors, splitting/joining tracked values inside &mut fields (borrow_mut), exec/ghost consistency invariant |  | OK |
+| M088 | Lazy initialization with an uninit permission | pcell_maybe_uninit::{PCell, PointsTo}, is_init/is_uninit, put/take/borrow, exec flag mirrored to permission state |  | OK |
+| M089 | DMA buffer handoff | Tracked<Option<PointsTo>> field, tracked_take / Some(p) moves, ownership transfer to a device model, Ghost bookkeeping field |  | OK |
+| M090 | Slot arena with per-slot permissions | Vec<PCell> + tracked Map of permissions, tracked_remove/put/tracked_insert round trip, Map::new(dom, f) view, =~= on views |  | OK |
+| M091 | Carve a raw region into pages | vstd::raw_ptr::PointsToRaw split/join, vstd::set_lib::set_int_range, recursive proof fn returning tracked values, tracked Seq (tracked_empty/tracked_push/tracked_pop), decreases |  | OK |
+| M092 | Device bring-up typestate with a ghost variable | vstd::resource::ghost_var::{GhostVarAuth, GhostVar}, agree/update through a Tracked field, wf ties exec registers to the auth, typestate |  | OK |
+| M093 | Per-key ownership of a table | GhostMapAuth/GhostPointsTo/GhostSubmap::split_points_to, update with auth, key in-bounds via agree, frame reasoning |  | OK |
+| M094 | Name registry with duplicable receipts | persistent (duplicable) ghost fragments: persist/duplicate/agree, linear scan with invariant, receipts that prove presence |  | OK |
+| M095 | Recycled IDs stay unique | vstd::resource::set::{GhostSetAuth, GhostSingleton}, insert/delete_singleton/agree/disjoint, free-list invariant, Option result |  | OK |
+| M096 | Fractional read shares of a config | FracGhost split_to/combine/agree/update inside a Tracked field, spec real fractions, full permission needed for update, exec field mirrored by a fractional ghost |  | OK |
+| M097 | Semaphore permits as a resource algebra | vstd::resource::pcm::{PCM, Resource}, algebra::ResourceAlgebra, Resource extract/split/join/validate/validate_2, loc ids |  | OK |
+| M098 | Design a write-once register algebra | defining op/valid/unit, ResourceAlgebra/PCM laws, frame-preserving update, idempotent (duplicable) elements, validate_2 |  | OK |
 
 ### 08_concurrency
 
@@ -790,13 +790,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H042 | Generational arena with stale-handle safety | Vec<PCell> + tracked permission map, free-list invariant (distinct, exactly the reusable uninit slots), u32 generation counters, ghost issued set, Option results, Map views |  | - |
-| H043 | Bump allocator over a raw region with marks | PointsToRaw split/join/empty with set_int_range, tracked_swap on a Tracked field, nonlinear align-up with vstd::arithmetic::div_mod lemmas, usize overflow, contiguous-chunk joins |  | - |
-| H044 | Zero-copy buffer handoff through submission and completion queues | tracked Seq aligned with exec Vec (tracked_push/tracked_pop_front vs push/remove(0)), tracked Map for the device stage, ghost bookkeeping map, frozen device model, multi-stage ownership invariant |  | - |
-| H045 | RefCell borrow flags with permissions and reader tokens | Tracked<Option<PointsTo>> moved in and out, GhostMapAuth reader tokens with fresh keys (insert/delete_points_to/agree), dom().len() counting, exec flags tied to resource state |  | - |
-| H046 | Sharded table with submap ownership | GhostSubmap split/combine/update/agree, loop invariant over exec Vec + auth + submap simultaneously, restrict/remove_keys, frame reasoning |  | - |
-| H047 | Monotonic log sequence numbers as a resource algebra | designing an authoritative/fragment RA, law proofs, the unit and invalid elements under a frozen carrier, frame-preserving update (advance auth; raise frag before splitting), Resource extract/update/split/validate_2 inside an exec struct |  | - |
-| H048 | Epoch-based reclamation, sequential model | ghost-map guard tokens with epochs, tracked permission map with frees, exec min over a Vec, invariant linking freed nodes to all active guards, delete_points_to on unpin |  | - |
+| H042 | Generational arena with stale-handle safety | Vec<PCell> + tracked permission map, free-list invariant (distinct, exactly the reusable uninit slots), u32 generation counters, ghost issued set, Option results, Map views |  | OK |
+| H043 | Bump allocator over a raw region with marks | PointsToRaw split/join/empty with set_int_range, tracked_swap on a Tracked field, nonlinear align-up with vstd::arithmetic::div_mod lemmas, usize overflow, contiguous-chunk joins |  | OK |
+| H044 | Zero-copy buffer handoff through submission and completion queues | tracked Seq aligned with exec Vec (tracked_push/tracked_pop_front vs push/remove(0)), tracked Map for the device stage, ghost bookkeeping map, frozen device model, multi-stage ownership invariant |  | OK |
+| H045 | RefCell borrow flags with permissions and reader tokens | Tracked<Option<PointsTo>> moved in and out, GhostMapAuth reader tokens with fresh keys (insert/delete_points_to/agree), dom().len() counting, exec flags tied to resource state |  | OK |
+| H046 | Sharded table with submap ownership | GhostSubmap split/combine/update/agree, loop invariant over exec Vec + auth + submap simultaneously, restrict/remove_keys, frame reasoning |  | OK |
+| H047 | Monotonic log sequence numbers as a resource algebra | designing an authoritative/fragment RA, law proofs, the unit and invalid elements under a frozen carrier, frame-preserving update (advance auth; raise frag before splitting), Resource extract/update/split/validate_2 inside an exec struct |  | OK |
+| H048 | Epoch-based reclamation, sequential model | ghost-map guard tokens with epochs, tracked permission map with frees, exec min over a Vec, invariant linking freed nodes to all active guards, delete_points_to on unpin |  | OK |
 
 ### 08_concurrency
 

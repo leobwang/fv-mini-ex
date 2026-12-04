@@ -2,7 +2,58 @@
 
 Catalog section for `verus/medium|hard/07_ghost_and_tracked_resources/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E097, E098, E099, M087; learner on M087: solved in 8 runs, no hints used)
+
+- **Shape, no channel/crash model.** Every problem is sequential. The "other party" (device, reader, receiver) is just a separate owner of tracked tokens. Leaks are a spec matter, because tracked values are affine and get dropped silently. The spec makes a displaced or moved permission come back: a `-> (tracked evicted: Option<T>)` result with `Some(old(m)[k])` / `is None` clauses (E097), or `wf()` on the receiving struct (M087).
+- **Unforgeable tokens** (copy these names). Use `mod <name> { use vstd::prelude::*; pub tracked struct T { ghost f: nat } impl T { pub closed spec fn f(self) -> nat {..} } }`, with no exported constructor. Write `mod`, not `pub mod`, as in M086 and M087 (E097 is the exception). Changes go through `pub proof fn op(tracked &mut self, ..)`, whose ensures are stated on `old(self)`/`final(self)`. A restricted mint takes `tracked cap: &MintCap`, where `pub tracked struct MintCap { ghost sealed: () }` and no problem function is given one. After the module, import it with `use <name>::T;`. If the learner writes code inside the module, add `// BANNED: pub, impl` (M086).
+- **Exec and tracked state together.** Write `struct S { bal: u64, coins: Tracked<Coins> }` with `impl S { spec fn wf(&self) -> bool { self.bal == self.coins@.amt() } }`. Put `wf()` in requires and ensures. Never use `type_invariant`.
+- **Spec idioms.** Mutable parameters use `old(x)` and `final(x)`. A whole tracked map is compared as `*final(m) == old(m).remove(a).insert(b, v)`. PCell problems use `vstd::cell::pcell`: write `perm.id() == c.id()` and `*perm.value()`. Every fn that takes `Tracked<&mut PointsTo<_>>` must ensure `final(p).id() == c.id()`, or the caller loses the link (E098 R4). Ghost resources use `pt.id() == auth.id()` (a `Loc`).
+- **Layout.** The first line is `// ID | Title | time | constructs`, then GOAL, then GUIDE ("Entries R1–Rn: one per construct, each an experiment …"). Outside `verus!`, write `use vstd::prelude::*;` plus named imports only (`use vstd::cell::pcell::{PCell, PointsTo};`, `use vstd::resource::map::{GhostMapAuth, GhostPointsTo};`). Never `vstd::resource::impls::*`, and never a glob import.
+- **Folders.** `verus/easy/E0NN_<slug>/` and `verus/medium/07_ghost_and_tracked_resources/M0NN_<slug>/`, with the slug taken from the catalog's backticked name. Cheatsheets link `../../ANNOTATION_EFFECTS.md` from easy folders and `../../../ANNOTATION_EFFECTS.md` from medium ones.
+- **SPEC blocks.** The frozen module and structs go in their own `// BEGIN SPEC … // END SPEC` block. Each function then gets `/* SKELETON · fn */`, followed by a BEGIN/END SPEC block holding just the signature and contract.
+- **SKELETONs.** Numbered steps, each ending with its right-aligned entry tags (`R2 → R1`). A first paragraph says what is known about closed fns (only the ensures of the ops) and where the tracked state sits (borrowed vs owned). End with `Checkpoints (measured on the solution).`: each one gives the exact error kind and the clause it lands on, and covers the wrong turns a learner will try:
+  - `x@.op(..)`
+  - `let Tracked(c) = borrowed.field;`, including rustc's `&field` help line
+  - a missing `if contains_key`
+- **HINTS.** After `} // verus!`, using the `HINTS (spoilers below)` rule line. H1 is the idea, H2 the structure with entry refs, H3 near-code.
+- **Guide placeholder objects** (never the problem's). Each problem's guide uses its own versions of the same constructs:
+  - E097: `mod desk` with `Pass { ghost door: nat }` in a slot map.
+  - E098: `c`/`pc` cells with functions `r1_is_small`/`r2_reset`/`r3_double` (×2 instead of +1).
+  - E099: `a`/`p` over `GhostMapAuth<nat, int>` (the problem uses `auth`/`pt` over `<u64, u64>`).
+  - M087: `mod water`, with `Water { ghost ml: nat }`, `pour_off`/`pour_in`, and `Jug { ml: u32, water: Tracked<Water> }` with `ok()`.
+
+  Later problems pick a new everyday metaphor of this kind and rename `wf` to something like `ok`. The guide header says what Part W avoids ("no Coins, no Wallet"), and the Assumed line names earlier problems (E071, M086).
+- **Measured facts: moving tracked values.**
+  - `tracked_insert` overwrites and drops the old value with no error. Only the evicted/receiver clause fails.
+  - `tracked_remove` outside `if m.contains_key(k)` gives "precondition not satisfied".
+  - Building a token outside its module gives "disallowed: constructor for an opaque datatype".
+  - `final(m) == ..` without `*` gives "The result of `final` must be dereferenced".
+  - `*m.tracked_borrow(k)` used as a value gives E0507 "cannot move out of a shared reference".
+- **Measured facts: modes and borrows.**
+  - A proof fn called in a plain exec statement gives "cannot call function … with mode proof". Use `proof { }`, or a bare `let tracked x = …;`, which is legal in an exec body.
+  - Changing tracked state in a field behind `&mut` works through `s.f.borrow_mut().op(..)`. Using `s.f@.op(..)` instead gives "cannot take mutable borrow of ghost-mode place", a mode error with no verification-results line.
+  - `let Tracked(c) = s.f;` on a borrowed struct gives E0507, and rustc's suggested `&s.f`/`&mut s.f` is E0507 again.
+  - On an owned struct, `let S { bal: x, coins: Tracked(mut c) } = s;` works, and `wf()` then carries over to the parts.
+  - A u64 passed to a `nat` parameter gives E0308. Write `k as nat`.
+  - Without `mut`, a changed `let tracked` in a proof fn gives E0596. Inside an exec `proof { }` block Verus accepts it anyway, so document `mut` as style.
+- **Measured facts: PCell and ghost resources.**
+  - `p.value()` in exec code gives "cannot call function … with mode spec".
+  - `c.borrow(..)` returns `&u64`, while `read` returns `u64`.
+  - `*` is optional in spec code. Read before you write, because write forgets the old value.
+  - Exec arithmetic on the value read needs a bound on `*old(p).value()` in requires.
+  - `pt.agree(auth)` is required: nothing links the two before it. Its only precondition is the id equality.
+- **How the ✔/✘ tree prints things.**
+  - `mut_ref_current(old(x))` is `old(x)`, and `mut_ref_future(old(x))` is `final(x)`.
+  - `m.contains_key(k)` prints as `m.dom().to_iset().contains(k)`.
+  - A by-value parameter `k` prints as `old(k)`.
+  - A failed map `==` prints as `=~=` with "datatype is opaque here". That note is not a separate error.
+- **What the learner flagged.** rustc's E0507 help suggests `let Tracked(c) = &from.coins;`. Every checkpoint or trap row that triggers E0507 must also cover that help line; M087 has since been fixed to do so. When an exercise chains two R entries on different borrowed fields in one `proof { }` block (split on one, join on another), the cheatsheet must say so in its "The exercise is …" line. A guide W entry may show the chain on placeholders, but must not give away the exercise.
+- **Running checks.** `tools/check-file` accepts only problem.rs, solution.rs and guide.rs paths. Scratch files are rejected with "not a problem file". Learner docs should send experiments to the guide's `// ?` probes, not to scratch files.
+
+Sources read: the four files each of `/home/leobwang/code/learn/fv-mini-ex/verus/easy/E097_move_tracked_map_entry/`, `/home/leobwang/code/learn/fv-mini-ex/verus/easy/E098_pcell_bump/`, `/home/leobwang/code/learn/fv-mini-ex/verus/easy/E099_ghost_map_points_to_agree/` and `/home/leobwang/code/learn/fv-mini-ex/verus/medium/07_ghost_and_tracked_resources/M087_linear_coins_ledger/`; the top of `/home/leobwang/code/learn/fv-mini-ex/plan/catalog/verus/07_ghost_and_tracked_resources.md`; and `/home/leobwang/code/learn/fv-mini-ex/plan/BUILD_SPEC.md` §8.1 and §13.
+
 
 **Scope:** Topic 07 teaches proof-mode ownership in single-threaded Verus code: Ghost<T> and Tracked<T> wrappers, linear (tracked) tokens that cannot be duplicated or forged, permission-carrying cells (PCell/PointsTo, maybe-uninit cells, raw byte-range PointsToRaw), tracked collections of permissions, the vstd ghost resources (GhostVar, GhostMap auth/points-to/submap, GhostSet, persistent fragments, FracGhost) and hand-built resource algebras (ResourceAlgebra + PCM + Resource). Boundaries: plain View/type_invariant structs are topic 04; PPtr-linked structures and hash maps are 06; anything with threads, atomics, AtomicInvariant/LocalInvariant or locks is 08. Every problem here is sequential, and the resource reasoning is the point of the problem.
 
