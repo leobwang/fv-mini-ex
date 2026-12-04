@@ -143,9 +143,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E096 | Starts with | seq prefix operators `<=` / `<`, refuting a prefix with a differing index |  | - |
-| E097 | Parse one character | Option of a tuple, `.value.0`/`.value.1` projections, the parser contract s == consumed + rest |  | - |
-| E098 | Cancel a common prefix | slice of a concatenation `(a + x)[\|a\|..] == x` as an extensionality hint |  | - |
+| E096 | Starts with | seq prefix operators `<=` / `<`, refuting a prefix with a differing index |  | OK |
+| E097 | Parse one character | Option of a tuple, `.value.0`/`.value.1` projections, the parser contract s == consumed + rest |  | OK |
+| E098 | Cancel a common prefix | slice of a concatenation `(a + x)[\|a\|..] == x` as an extensionality hint |  | OK |
 
 #### 08_languages_compilers_automata
 
@@ -389,12 +389,12 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | M079 | Palindrome check | two pointers on a string, mirror-index invariant j == \|s\| - 1 - i | R17 | OK |
-| M080 | Lexicographic order on strings | char `<`, induction over three strings at once, a common-prefix loop invariant s[..i] == t[..i], a 'drop the common prefix' helper lemma |  | - |
-| M081 | Split on a separator | seq<string>, `!in` on a string, the invariant 'closed fields + current field' (Join(parts + [cur], sep) == s[..i]) |  | - |
+| M080 | Lexicographic order on strings | char `<`, induction over three strings at once, a common-prefix loop invariant s[..i] == t[..i], a 'drop the common prefix' helper lemma |  | OK |
+| M081 | Split on a separator | seq<string>, `!in` on a string, the invariant 'closed fields + current field' (Join(parts + [cur], sep) == s[..i]) |  | OK |
 | M082 | Word frequency | map<string, nat> update and membership, a spec count, the 'absent keys have count 0' invariant |  | OK |
 | M083 | Run-length encoding | tuples, a decode spec, an append-at-the-back helper lemma for Decode |  | OK |
 | M084 | Binary round trip | seq<bool>, div/mod induction, canonical forms |  | OK |
-| M085 | Hex encoding round trip | byte newtype and the `as byte` range obligation, nibble arithmetic (/ 16 and % 16), a two-direction round trip by induction in steps of 2 chars |  | - |
+| M085 | Hex encoding round trip | byte newtype and the `as byte` range obligation, nibble arithmetic (/ 16 and % 16), a two-direction round trip by induction in steps of 2 chars |  | OK |
 | M086 | UTF-8: the decoder accepts only shortest forms | RFC 3629 byte table as range tests, a per-length case split, a quotient helper lemma with a literal divisor, `cp / 4096 == cp / 64 / 64` steps, a slice-to-literal assert |  | - |
 | M087 | Prefix-free codes decode uniquely | the prefix operator on seq<bool>, 'two prefixes of one sequence are comparable', cancelling a common prefix, induction on a message |  | - |
 | M088 | Quoted string literals | escaping, a scanner with an escape state, a completeness + soundness pair for a prefix parser, generalising over the rest |  | - |

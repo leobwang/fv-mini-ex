@@ -2,7 +2,49 @@
 
 Catalog section for `dafny/medium|hard/07_strings_parsing_encodings/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1)
+
+- **Shape: no state machine, channel, crash or leakage model.** Each problem is a pure `string`/`seq<char>` statement: spec functions and predicates, then lemmas or one method. ASCII literals only. Chars compare by code (`x < y`, `'0' <= ch <= '9'`). `Std` and `real` are not used.
+- **Shared text, copied verbatim into the spec region of every problem that needs it:** `datatype Option<T> = None | Some(value: T)`. Prefix parsers have type `string -> Option<(T, string)>` and use E097's two-clause contract: `P(s).Some? ==> … && s == <printed value> + P(s).value.1` and `P(s).None? ==> !(<prefix> <= s)`. Prefixes are always stated with Dafny's `p <= s` / `p < s`, never a hand-rolled predicate. Orders use M080's `ghost predicate Lt(s: string, t: string) { |t| > 0 && (|s| == 0 || s[0] < t[0] || (s[0] == t[0] && Lt(s[1..], t[1..]))) }`. Round trips cancel the consumed prefix in E098's way: `Cancel(a, x, y)`, with step `assert x == (a + x)[|a|..];`.
+- **File layout.** `problem.dfy` and `solution.dfy` have no `module` and no `import`. The order is:
+  - header `// ID | Title | time | tags`, then `// GOAL`, then `// GUIDE` (entries R1–Rn, cheatsheet, guide);
+  - one `/* SKELETON · <Name> */` directly above each spec item, then `// BEGIN SPEC` … `// END SPEC`, then the body (stub `{ }` or `None // TODO`);
+  - the HINTS block H1–H3 at the end, with H3 near-complete code.
+  - Cheatsheets link `ANNOTATION_EFFECTS.md` as `../../` from easy problems and `../../../` from medium/hard problems.
+- **`{:induction false}`** goes on every frozen lemma that automatic induction would prove. The pilot probed three that it does: StartsWithIsPrefix, Trans, and the guide's AllSame lemma, all with empty bodies. The GOAL says why in one sentence. When a problem lets the learner add lemmas, its GOAL also carries M080's review rule: every added lemma has `{:induction false}`, and no other `{:induction …}` attribute is allowed. Probed loophole: a helper with Trans's statement and an empty body, or a helper marked `{:induction a, b, c}`, verifies under `./check`. Each problem gets a matching Traps bullet.
+- **Guide objects (never the exercise's own).** The guide is `module <ID>Guide { … }`. It opens with a "the guide's own objects" block, then Part R (one construct per entry, its step marked `// ◀ Rk`, probes written `// ? `), then Part W. Part W is left out when R already combines the entries, as in E098. Placeholders already in use:
+  - E096: `AllSame(s, c)` and `Comparable(p, s)`.
+  - E097: `datatype Maybe<T> = Nothing | Just(get: T)`, which stands in for Option in every later guide; also `IsDigit`, `R2_Any`, `R3_Digit` and `W1_AorB`.
+  - E098: `NoSpace(s)`, and the common-suffix mirror `s + c == t + c`.
+  - M080: `Dom(s, t)`, `Pre(p, s)` (a recursive prefix test) and `Num(s)` (leading spaces, then a digit).
+  - Reuse these for constructs that recur. A new problem picks fresh objects for the construct it teaches.
+- **SKELETON phrasing.** Number the steps and end each with right-aligned entry refs (`R2, W1`). Then write a `Checkpoints.` paragraph that quotes exact verifier text and the clause or related location it points to. Error texts measured so far:
+  - "a postcondition could not be proved on this return path";
+  - "lower bound out of range" / "index out of range" / "upper bound below lower bound or above length of sequence";
+  - "a precondition for this call could not be proved";
+  - "cannot prove termination; try supplying a decreases clause";
+  - "assertion might not hold";
+  - "wrong number of arguments (got 2, but datatype constructor 'Some' expects 1: (value: T))", from `Some(c, rest)`;
+  - "a call to a ghost predicate is allowed only in specification contexts".
+  - For `A ==> B && C` Dafny marks the `&&` and does not say which half failed. Say so whenever a checkpoint lands there.
+- **Measured facts** (`./check` uses `--resource-limit 10000000 --cores 2` for the learner and 5M for solutions). These need no step:
+  - From `p <= s`: `|p| <= |s|`, `s[..|p|] == p`, `s == p + s[|p|..]`, and, for nonempty `p`, `p[0] == s[0] && p[1..] <= s[1..]`.
+  - `[c] <= s` is read as `|s| > 0 && s[0] == c`, in both directions.
+  - `s == [s[0]] + s[1..]` and `|s[1..]| < |s|`.
+  - A recursive ghost predicate unfolds one level, sometimes two, so every case that the first characters decide is free.
+  - A loop body `i := i + 1` keeps `P(s, t) <==> P(s[i..], t[i..])`. After the loop, `s[..i] == t[..i]` with `i == |s| == |t|` gives `s == t`.
+  - These need a step:
+    - `p < s` from `p <= s`;
+    - refuting a prefix of fitting length on literals, which needs one `assert x[i] != y[i];`;
+    - any fact about `v` derived from a fact about `u + v`, which needs the slice term `(u + v)[|u|..]` to be written down (once written, it is known to equal `v`);
+    - `Lt(t, s)`, which needs its own invariant, separate from `Lt(s, t)`'s.
+- **Recurring traps.** Put the bound tests first in a `&&` loop guard, and test `i == |s|` before reading `s[i]` after the loop. A recursive call must be guarded on every string it slices: `|p| > 0` alone gives "lower bound out of range", and Trans needs all three first characters equal. A tuple inside Option needs double parentheses. `None` is a promise, not a safe default. Ghost specs plus frozen equivalence lemmas keep the "compilable shortcut" closed (catalog Modeling rules).
+- **From the M080 learner (4 runs, about 12 min, no hints):**
+  - It "mostly tests transcription": the SKELETON gave two of the four invariants verbatim, plus the role of the other two and the exact if-chain order. W1/W2 had the exercise's shape: Pre-transitivity is Trans, and the is-prefix loop is Compare's loop. In later mediums, the SKELETON names each invariant's role and leaves the formula text to H2/H3. It does not give the case order. No W entry may be the exercise with a renamed predicate.
+  - The learner also reported that `tools/check-file` refuses scratch files outside a problem folder ("not a problem file"). Each cheatsheet's "see what the verifier knows" row names the scratch-copy command `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>`.
+
 
 **Scope:** Strings as seq<char>, prefix parsers and printers with round-trip theorems, text and binary encodings (hex, base64, UTF-8, run-length, LZ77, prefix-free codes, escaping), and string algorithms (palindrome, lexicographic order, borders/KMP, Horspool search, Dyck recognition by a counter). Boundary: regex (derivatives, NFA/DFA constructions), CYK, interpreters, type checkers and compilers belong to 08 Languages, compilers, automata (BUILD_SPEC's topic table lists regex derivatives there). An AST appears here only as a parser target. Number bases other than binary, and bignums, belong to 05. bv8 bit-twiddling stays in 05 (old M30).
 
