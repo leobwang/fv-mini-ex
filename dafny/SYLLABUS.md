@@ -797,7 +797,7 @@ BUILD_SPEC §12 passes.
 | H067 | Parallel-prefix (Sklansky) adder | associativity of a monoid on circuit signals, divide-and-conquer recursion on seq, scan concatenation lemma, `{:isolate_assertions}` |  | OK |
 | H068 | Verifying a machine-code loop | inductive assertion method on machine code (an assertion per pc), loop invariant over machine registers, Wrap identity under bounds, induction over steps |  | OK |
 | H069 | Four-stage pipeline with load-use stall | stuttering refinement, drain order in Flush, load-use hazard, data memory in the abstraction, existential step count |  | OK |
-| H070 | Speculative fetch with any branch predictor | control-hazard squash inside the abstraction, refinement universally quantified over a predictor function, stuttering with a disjunctive step |  | - |
+| H070 | Speculative fetch with any branch predictor | control-hazard squash inside the abstraction, refinement universally quantified over a predictor function, stuttering with a disjunctive step |  | OK |
 | H071 | Directory MSI with invalidation messages | transient states, message-set invariants, quantified invariants over N caches, set comprehension of messages |  | OK |
 | H072 | TSO store buffers and message passing | FIFO buffer as seq with snoc lemmas, view preservation under internal steps, invariant on buffer contents vs program order |  | OK |
 
