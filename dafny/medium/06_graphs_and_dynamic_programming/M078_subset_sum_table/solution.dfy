@@ -21,8 +21,8 @@
   2. Below it, a lemma Step(items, i, s) with requires i < |items|: Makes at i + 1 holds exactly
      when s is made without item i, or items[i] <= s and s - items[i] is made without it.
      One `if` per known fact, each starting with var m :| … (R2):
-       a mask of length i + 1: its prefix m[..i] is the witness; one assert that unfolds
-       Picked(items, m) one bit names it;                                                    R4
+       a mask of length i + 1: its prefix m[..i] is the witness; one assert, unfolding
+       Picked(items, m) by one bit, names it;                                                R4
        a mask of length i: extend it by false, or by true; one extensionality assert each.   R3
      W1 is this lemma for a frog that rests or hops.                                          W1
   3. Row 0: row := seq(target + 1, s => s == 0). With no items only s = 0 is made, and the

@@ -6,8 +6,8 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, sequences and slices `s[..k]`, sets
-(`{}`, `{x}`, `+`, `-`, `in`), ghost predicates and functions, and induction on a prefix with
-`{:induction false}` (E030, E093). **New here:** a recursive function that builds a set, the size
+(`{}`, `{x}`, `+`, `-`, `in`), ghost predicates and functions, and induction with
+`{:induction false}`: on a natural number (E017) and on a sequence prefix (E093). **New here:** a recursive function that builds a set, the size
 `|S|` of a set and which size facts the verifier knows by itself, induction on the width of a range
 of values, proof by contradiction (a branch that cannot happen), and segments `p[i..j + 1]`.
 
@@ -183,8 +183,12 @@ makes the cycle clause free.
 - **Size facts are few** (R2). `|S| <= n` from "all members below `n`" needs the induction of R3,
   and the subset rule `A <= B ==> |A| <= |B|` is not known either (it needs a lemma, or
   `assert B == A + (B - A);`).
-- **Recurse on the bound, not the set.** `CardBelow(S - {n - 1}, n)` keeps `n`: "cannot prove
-  termination". The argument that goes down is `n`.
+- **Recurse on the bound, not only the set.** `CardBelow` has no written `decreases`, so Dafny
+  uses its parameters in order, `S` then `n`: a call must make `S` a strict subset, or keep `S`
+  and make `n` smaller. `CardBelow(S - {n - 1}, n)` keeps `n`, and `S - {n - 1}` is a strict
+  subset only when `n - 1` is in `S`, so nothing is known to go down: "cannot prove termination;
+  try supplying a decreases clause". With `n - 1` as the second argument one of the two always
+  goes down (R3 writes its measure, the width `hi - lo`, explicitly).
 - **`{:induction false}` on LongWalkRepeats.** It turns Dafny's automatic induction off for the
   frozen lemma, as on every frozen lemma of this topic. Here it changes nothing (that induction
   would not find the proof), but your own lemmas keep it: the membership lemma verifies with an

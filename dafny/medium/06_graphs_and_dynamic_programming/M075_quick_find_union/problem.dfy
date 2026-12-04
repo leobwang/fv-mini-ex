@@ -5,8 +5,8 @@
 //   classes of a and b by relabelling, in place, with ONE loop over id. Join(s, t, a, b) says the
 //   classes of t are those of s with a's and b's classes merged: t[x] == t[y] exactly when
 //   s[x] == s[y], or x is in a's class and y in b's (s[x] == s[a] && s[y] == s[b]), or the other
-//   way round. old(id[..]) is the contents of id when Union starts. The loop is a review rule:
-//   the spec cannot require one (see Traps in cheatsheet.md).
+//   way round. old(id[..]) is the contents of id when Union starts. The spec cannot force a loop
+//   (see Traps in cheatsheet.md); writing one loop is part of the exercise.
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -29,12 +29,13 @@
      pointwise invariant).                                                                     W2
   Checkpoints. Without the untouched-part invariant: one error, "this invariant could not be
   proved to be maintained by the loop", on the done part. Without the done-part invariant: "a
-  postcondition could not be proved on this return path" on the Join ensures (related location:
-  the forall in Join's body). Skipping step 1, reading id[a] and id[b] in the body and writing
-  old(id[a]), old(id[b]) in the done part instead: "this invariant could not be proved to be
-  maintained by the loop" on the done part, and this time the program is really wrong. Using
-  old(id[a]) in the body: rejected before verification, "assignment to array element is not
-  allowed in this context, because the statement is in a ghost context".
+  postcondition could not be proved on this return path", reported at the for line, with related
+  locations at the Join ensures and at the forall in Join's body. Skipping step 1, reading id[a]
+  and id[b] in the body and writing old(id[a]), old(id[b]) in the done part instead: "this
+  invariant could not be proved to be maintained by the loop" on the done part, and this time the
+  program is really wrong. Using old(id[a]) in the body: rejected before verification,
+  "assignment to array element is not allowed in this context, because the statement is in a
+  ghost context".
 */
 
 // BEGIN SPEC

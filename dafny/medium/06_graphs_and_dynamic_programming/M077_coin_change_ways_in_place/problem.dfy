@@ -9,8 +9,10 @@
 //   once, and then the rest pays x - coins[i-1] with the same i kinds. Ways is ghost: specs,
 //   invariants and asserts may use it, code may not. T is a given array with arbitrary contents
 //   and T.Length cells. Fill it IN PLACE so that T[x] = Ways(coins, |coins|, x) for every amount
-//   x < T.Length, with no second array or copy of T (the BANNED line forbids allocating an
-//   array and building a seq or map: no slices T[..], no seq(...), no map comprehensions).
+//   x < T.Length, with no second array or copy of T. The BANNED names are forbidden outside
+//   the spec: no new array (new), no slice T[..] (..), no seq or map built from T, and no
+//   helper function, method or lemma over coins, not even a ghost one, since its type would
+//   name seq. None is needed: Ways unfolds one step by itself.
 // BANNED: new, .., map, imap, seq
 //
 // GUIDE
@@ -32,10 +34,11 @@
        the cells not yet rewritten hold generation i:      forall y :: x <= y < T.Length ==> …
      The second also carries the outer invariant into the inner loop, which writes T and so
      forgets every cell (R4).                                                                 R3, R4
-  4. The body. With c := coins[i], Ways(coins, i + 1, x) unfolds by itself to
-     Ways(coins, i, x), which is T[x] before the write, plus, when c <= x,
-     Ways(coins, i + 1, x - c). Which cell holds that value, and in which generation, when x
-     runs upward? R3's probes answer it. W1 runs the other way: Pascal's rule needs the OLD
+  4. The body. With c := coins[i], Ways(coins, i + 1, x) equals Ways(coins, i, x), which is
+     T[x] before the write, plus, when c <= x, Ways(coins, i + 1, x - c). For x > 0 that is
+     its unfolding; at x = 0 both sides are 1 (c > 0). The verifier sees it with no step.
+     Which cell holds Ways(coins, i + 1, x - c), and in which generation, when x runs
+     upward? R3's probes answer it. W1 runs the other way: Pascal's rule needs the OLD
      neighbour, so it goes downward.                                                          R3, W1
   5. Nothing after the inner loop: its first invariant at x = T.Length is the outer invariant
      at i + 1 (R4's probe), and the outer invariant at i = |coins| is the ensures.            R4
@@ -81,5 +84,6 @@ H2. Outer invariant: every cell holds Ways(coins, i, ·). Inner invariants: belo
 H3. outer:  invariant forall y :: 0 <= y < T.Length ==> T[y] == Ways(coins, i, y)
     inner:  invariant forall y :: 0 <= y < x ==> T[y] == Ways(coins, i + 1, y)
             invariant forall y :: x <= y < T.Length ==> T[y] == Ways(coins, i, y)
-    body:   var c := coins[i]; before the inner loop, then  if c <= x { T[x] := T[x] + T[x - c]; }
+    body:   one guarded update of T[x] that adds one other cell. Which cell already holds
+            Ways(coins, i + 1, x - c)? R3's second and third probes.
 */

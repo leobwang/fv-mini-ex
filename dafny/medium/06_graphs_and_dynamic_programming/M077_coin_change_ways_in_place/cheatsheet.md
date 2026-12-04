@@ -9,8 +9,9 @@ step and watch the same errors appear. Generic annotations are in
 `modifies`, `old(e)`, ghost functions, and nested loops. **New here:** a DP spec given as a frozen
 recursive function of two arguments, the aggregate `forall` statement for a whole-array
 initialization, a function `requires` that its termination depends on, updating an array in
-place so that it holds two generations at once, and the nested loop that does one such pass per
-generation.
+place so that it holds two generations at once, and, in a nested loop that does one such pass
+per generation, the inner invariant on the not-yet-rewritten cells that carries the outer
+invariant (R4).
 
 **The DP model** (the topic's "recurrence" kind of DP spec). The answer is a recursive ghost
 function, frozen in the spec, and the code must fill a table with its values without calling it.

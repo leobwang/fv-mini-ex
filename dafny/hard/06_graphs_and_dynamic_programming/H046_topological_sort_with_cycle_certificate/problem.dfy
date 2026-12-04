@@ -40,11 +40,12 @@
      The outer invariant "every y in S below x has a predecessor in S" uses HasPred.  R3, R4, W2
   5. Not found: every vertex of S has a predecessor in S. k < n, so |S| > 0 and a member x can
      be picked: ghost var x :| x in S; BackwardWalk (milestone 2) from x with n gives a walk of
-     n + 1 vertices; RepeatGivesCycle (milestone 4) turns it into the certificate. Then
-     return false; order may be anything, since the spec says nothing about it when !ok. R2, R5, W1
+     n + 1 vertices, kept as ghost var p := BackwardWalk(…); (R5's R5_call); RepeatGivesCycle
+     (milestone 4) turns it into the certificate. Then return false; order may be anything,
+     since the spec says nothing about it when !ok.                                     R2, R5, W1
   6. BackwardWalk: recursion on k. Pick a predecessor u of x in S from HasPred, call
      BackwardWalk on (u, k - 1), append x. The pick gets only the facts you write in it (R4's
-     last probe). HasPred is a named predicate on purpose: written as an inline `exists`, its
+     fourth probe). HasPred is a named predicate on purpose: written as an inline `exists`, its
      requires is a matching loop (R4).                                                    R4, R5
   7. DistinctBelow (milestone 3): M072's counting, with your own Elems, its member lemma, the
      size lemma for no repeats and the range lemma (R7). RepeatGivesCycle (milestone 4): split

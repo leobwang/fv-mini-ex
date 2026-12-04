@@ -7,11 +7,12 @@
 //   and avoid blocked cells, given by its recurrence: 0 on a blocked cell, 1 at the origin,
 //   otherwise the value above plus the value to the left (0 off the grid). It is ghost: code
 //   cannot call it. A memo is a map from cells (i, j) to numbers; MemoOK(blocked, memo): every
-//   key is a cell and its value is that cell's Paths. Compute Paths(blocked, i, j) top-down, by
-//   recursion that threads the memo through every call: look the cell up first, store it last,
-//   return the grown memo. Honest caveat: the spec forces a hit to return the memo unchanged
-//   (recomputing would add keys), but not that v comes from the memo: a compiled copy of Paths,
-//   called directly, also passes.
+//   key is a cell and its value is that cell's Paths. PathsMemo returns v, the number
+//   Paths(blocked, i, j), and memo', the grown memo. Compute v top-down, by recursion that
+//   threads the memo through every call: look the cell up first, store it last. Honest caveat:
+//   the spec cannot force the memo to be read. On a hit it only forces memo' == memo, so any
+//   correct computation that returns memo itself on a hit passes, e.g. a compiled copy of
+//   Paths, or recursion with fresh empty memos.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -31,8 +32,9 @@
   3. Thread the memo: each call gets the memo' the previous call returned and assigns the
      one it returns back to memo'. Then the second call finds what the first one stored.    W1
   4. Store last: memo' := memo'[(i, j) := v]. MemoOK survives because v is already
-     Paths(blocked, i, j) (R2), and MemoOK carries InGrid for every key (R4). No invariant
-     and no assert is needed: the calls' ensures carry MemoOK and the growing keys.         R2, R4
+     Paths(blocked, i, j) (R2). InGrid for the new key (i, j) comes from the requires; the
+     old keys keep theirs from the calls' MemoOK (R4: MemoOK needs InGrid for every key).
+     No invariant and no assert is needed: the calls' ensures carry MemoOK and the keys.    R2, R4
   Checkpoints. Without step 1: "a postcondition could not be proved on this return path" on
   (i, j) in memo ==> memo' == memo (recomputing a hit adds the neighbours' keys). Without the
   store of step 4: "a postcondition could not be proved on this return path" on (i, j) in

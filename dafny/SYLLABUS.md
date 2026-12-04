@@ -747,12 +747,12 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | H039 | Maximum subarray | Kadane's two-layer invariant (best ending here / best so far), optimality over all slices, witness indices |  | OK |
-| H040 | BFS shortest distances | FIFO queue in a fixed-size array with head/tail, a ghost discovered set with a cardinality bound, ghost witness walks, a layered queue invariant, termination measure n - head, a final walk-induction lemma |  | - |
+| H040 | BFS shortest distances | FIFO queue in a fixed-size array with head/tail, a ghost discovered set with a cardinality bound, ghost witness walks, a layered queue invariant, termination measure n - head, a final walk-induction lemma |  | OK |
 | H041 | Union-find with ranks and path compression | ghost abstraction (root map) of a pointer forest in arrays, a termination measure from a ghost bound (MaxRank - rank[r]), a lemma that rank increases toward the root, path compression that preserves the invariant, ghost seq update with `seq(n, i requires ... => ...)` |  | OK |
 | H042 | Longest common subsequence | array2 DP table equal to a recursive spec, nested-loop invariants (rows above, row prefix), `{:trigger T[p, q]}` against matching loops, loop modifies frames |  | OK |
-| H043 | Matrix-chain order | interval DP filled by increasing length (not row-major) in an array2, a length-indexed table invariant, an inner min loop running downward to match a recursive helper, `{:trigger T[p, q]}` on table invariants |  | - |
-| H044 | Edit distance with an optimal script | semantic optimality over a datatype of scripts, a lower-bound lemma by induction on the script with match, an array2 table filled backward (downto) over suffixes, a recursive traceback that builds the witness script, suffix-slice extensionality |  | - |
-| H045 | Dijkstra on a dense graph | greedy invariant over a settled set (bool array plus ghost set), ghost witness paths, splitting a path at its first exit from a set, cardinality to show that an unsettled vertex exists, relaxation loop |  | - |
+| H043 | Matrix-chain order | interval DP filled by increasing length (not row-major) in an array2, a length-indexed table invariant, an inner min loop running downward to match a recursive helper, `{:trigger T[p, q]}` on table invariants |  | OK |
+| H044 | Edit distance with an optimal script | semantic optimality over a datatype of scripts, a lower-bound lemma by induction on the script with match, an array2 table filled backward (downto) over suffixes, a recursive traceback that builds the witness script, suffix-slice extensionality |  | OK |
+| H045 | Dijkstra on a dense graph | greedy invariant over a settled set (bool array plus ghost set), ghost witness paths, splitting a path at its first exit from a set, cardinality to show that an unsettled vertex exists, relaxation loop |  | OK |
 | H046 | Topological sort with a cycle certificate | remaining-set bookkeeping (a removed flag seq plus ghost set R), a source scan with a 'no predecessor' invariant, a backward walk built by prepending, pigeonhole to extract a cycle, early exit with a failure certificate, a named predicate to break a matching loop |  | OK |
 
 ### 07_strings_parsing_encodings

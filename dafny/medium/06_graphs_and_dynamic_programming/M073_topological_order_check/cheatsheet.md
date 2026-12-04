@@ -6,13 +6,14 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: methods and lemmas, `requires`/`ensures`, `for` loops with invariants,
-arrays and `new` (M020), sequences, slices `s[..k]`, membership `x in s`; the topic's graph model
-(adjacency lists and `ValidGraph`, stated in M068) and walks with induction on a walk by dropping
-its last vertex (E093). **New here:** orders of the vertices (permutations and topological orders),
-the inverse array of a permutation and its invariant, turning "every value occurs" into an index
-with `assert v in s;`, an early `return` under an `ok <==> P` postcondition, a nested loop that
-restates nothing, a ghost function that picks a witness with `:|`, and strengthening a statement
-that is not inductive.
+arrays and `new` (M020), sequences, slices `s[..k]`, membership `x in s`; an early `return` under
+an `ok <==> P` postcondition (E008, M017); nested loops (M017, M068); assign such that `:|` and its
+existence obligation (E026); the topic's graph model (adjacency lists and `ValidGraph`, stated in
+M068) and walks with induction on a walk by dropping its last vertex (E093). **New here:** orders
+of the vertices (permutations and topological orders), the inverse array of a permutation and its
+invariant, turning "every value occurs" into an index with `assert v in s;`, `:|` inside a ghost
+function (its `requires` pays the existence obligation), and strengthening a statement that is not
+inductive. R3 and R4 recall the early return and the nested loop in this setting.
 
 **The order model.** The graph is M068's: vertices `0 .. n - 1` with `n = |g|`, an edge `u -> v`
 when `v in g[u]`. An **order** is a list `order` of vertices. `IsPermutation(order, n)` says it lists
@@ -173,7 +174,7 @@ Placeholders: `p: seq<int>` with `StrictUp(p)` (each element below the next).
 |---|---|
 | off R6 `R6_rises(p);` | ✗ postcondition `ensures p[0] != p[\|p\| - 1]` |
 | off R6 `if \|p\| > 2 { R6_rises(p[..\|p\| - 1]); }` | ✗ postcondition `ensures p[0] < p[\|p\| - 1]` |
-| probe `lemma {:induction false} R6_direct(p: seq<int>) requires \|p\| >= 2 && StrictUp(p) ensures p[0] != p[\|p\| - 1] decreases \|p\| { if \|p\| > 2 { R6_direct(p[..\|p\| - 1]); } }` | ✗ postcondition `R6_direct(p[..\|p\| - 1])` |
+| probe `lemma {:induction false} R6_direct(p: seq<int>) requires \|p\| >= 2 && StrictUp(p) ensures p[0] != p[\|p\| - 1] decreases \|p\| { if \|p\| > 2 { R6_direct(p[..\|p\| - 1]); } }` | ✗ postcondition `ensures p[0] != p[\|p\| - 1]` |
 
 ### Worked combination
 

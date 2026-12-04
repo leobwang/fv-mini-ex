@@ -192,6 +192,17 @@ the result is the numbers `x - k, …, x`.
 |---|---|
 | probe `assert c[k - 1] == x - 1 && \|c\| == k;` | ✓ known |
 | off R5 `c := c + [x];` | ✗ postcondition `ensures \|c\| == k + 1 && c[k] == x` |
+| probe `assert \|c\| == 3 && c[2] == x && c[0] <= x;` | ✓ known |
+
+The last probe is in `R5_call`, a **method** that calls the lemma: TopoSort's situation. A lemma
+call is a statement of its own, and its out-parameter goes in a variable that only the verifier
+sees: `ghost var c := R5_down(x, 2);`. A plain `var c := R5_down(x, 2);` is accepted too: Dafny
+infers that `c` is ghost because its value comes from a lemma (measured on the exercise:
+`var p := BackwardWalk(M, S, x, n);` verifies). What compiled code may not do is read it:
+`return false, p;` is rejected before verification with "ghost variables such as p are allowed
+only in specification contexts. p was inferred to be ghost based on its declaration or
+initialization." The same holds for the pick: `ghost var x :| x in S;` and plain
+`var x :| x in S;` both verify in TopoSort (measured), since `S` is an ordinary set.
 
 In BackwardWalk the entry appended is `x` and the recursive call starts at a predecessor `u` of
 `x`, picked with `var u :| …` from `HasPred(M, S, x)` (R4's third probe). The pick must keep what
@@ -281,7 +292,9 @@ and `CycleIn` for `Loop`.
   from every placed vertex only if those are known to be out of `S`. Keeping only `order[i] < n`
   gives "not maintained" on `Distinct(order)`.
 - **The certificate is ghost.** `x`, the walk and the cycle live in `ghost var`s and lemmas; the
-  method returns only `ok` and `order`. A lemma call cannot appear in an expression:
+  method returns only `ok` and `order`. Keep the walk as `ghost var p := BackwardWalk(…);` (a plain
+  `var` is inferred ghost and also works, R5); returning it or reading it in compiled code is
+  rejected ("ghost variables such as p are allowed only in specification contexts"). A lemma call cannot appear in an expression:
   `p := BackwardWalk(M, S, u, k - 1) + [x];` is rejected before verification ("lemma call is not
   allowed to be used in an expression context"). Write the call as its own statement, then
   `p := p + [x];`.
@@ -311,9 +324,10 @@ and `CycleIn` for `Loop`.
 | take the witness out of a named `exists` | `var u :\| …;` with every conjunct you will use after it | R4 |
 | a lemma that returns a value | `lemma {:induction false} L(..) returns (p: seq<nat>) … decreases k` | R5 |
 | build a walk by recursion | `p := L(.., k - 1); p := p + [x];` | R5 |
+| keep a lemma's result inside a method | `ghost var p := L(..);` (plain `var` is inferred ghost; compiled code may not read `p`) | R5 |
 | prove `exists c :: P(c)` | `assert P(t);` for a concrete `t` | R6 |
 | a segment between two equal entries | `p[i..j + 1]` keeps `forall`-defined walk facts | R6 |
 | no repeats + all below `n` ⇒ length `<= n` | Elems + member lemma + size lemma + range lemma | R7, W3 |
 | a repeat from too many entries | `if Distinct(p) { /* counting lemmas */ }` then `var i, j :\| …` | W3 |
-| no edge from `S` back into `order` | `invariant forall y, i :: y in S && 0 <= i < k ==> !M[y][order[i]]` | |
+| no edge from `S` back into `order` | `invariant forall y, i :: y in S && 0 <= i < k ==> …` (no edge `y -> order[i]`; SKELETON step 3) | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

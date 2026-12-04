@@ -63,9 +63,9 @@ Statement: given a cell `(i, j)` and a right memo, return `v == Paths(blocked, i
 `memo'` that is still right, contains `(i, j)`, and keeps every key of `memo`; if `(i, j)` was
 already a key, `memo'` is `memo` itself. Memoization means: a cell already in the memo is answered
 by a lookup; any other cell is computed from its two neighbours by recursive calls that pass the
-memo along, and then stored. The last `ensures`, `(i, j) in memo ==> memo' == memo`, forces the
-hit to return the memo unchanged, because recomputing a hit would add the neighbours' keys. It does
-not force `v` to come from the memo: see Traps.
+memo along, and then stored. The last `ensures`, `(i, j) in memo ==> memo' == memo`, forces a
+hit to return `memo` itself, and nothing more: the spec cannot force the memo to be read. Any
+correct computation of `v` that returns `memo` on a hit passes. See Traps.
 
 ### A memo hit
 
@@ -165,10 +165,12 @@ smaller staircases, a blocked case, and pair keys (R4).
 ## Traps
 
 - **The spec forces a hit to return `memo`, not to read it.** Without the memo-hit line, the
-  `ensures (i, j) in memo ==> memo' == memo` fails: recomputing a hit stores the neighbours, a
-  bigger memo. But a compiled copy of `Paths` (a non-ghost function with
-  `ensures P(…) == Paths(…)`), called directly and stored, still verifies, and takes time
-  exponential in `i + j`. It is correct and skips the exercise. Write the lookup first.
+  solution fails `ensures (i, j) in memo ==> memo' == memo`: it recomputes the hit and stores the
+  neighbours, a bigger memo. But any correct computation that returns `memo` itself on a hit
+  still verifies: a compiled copy of `Paths` (a non-ghost function with
+  `ensures P(…) == Paths(…)`), called directly; or recursion on every call, hits included, with
+  fresh empty memos `map[]` whose returned maps are dropped. Both take time exponential in
+  `i + j`. They are correct and skip the exercise. Write the lookup first.
 - **Thread the memo.** Passing `memo` instead of `memo'` to the second call also verifies, and throws
   away everything the first call stored. Specs state correctness, never time.
 - **Store last.** Storing a placeholder for `(i, j)` before the calls ("in progress") makes the memo

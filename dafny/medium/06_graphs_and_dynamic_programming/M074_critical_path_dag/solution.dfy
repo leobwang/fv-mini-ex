@@ -1,4 +1,4 @@
-// M074 | Critical path in a task DAG | 20 min | DAG, DP in topological order, ghost witness table, {:trigger}, exists by a named witness, walk induction, forall statement
+// M074 | Critical path in a task DAG | 15-20 min | DAG, DP in topological order, ghost witness table, {:trigger}, exists by a named witness, chain induction (E093's walk induction), forall statement
 // GOAL
 //   A project has tasks 0..n-1. M is an n-by-n boolean matrix (SquareB(M): every row has n
 //   entries); M[u][v] means task u must finish before task v starts. The tasks are numbered in
@@ -8,11 +8,13 @@
 //   time the chain needs before its last task can start. Achieved(M, dur, v, t): some chain
 //   ending at v has Before equal to t. Return es, where es[v] is the earliest start of task v:
 //   the largest Before over all chains ending at v. The spec says both halves: es[v] is achieved
-//   by a chain, and no chain needs more. (The project takes the largest es[v] + dur[v]; a
-//   critical path is a chain p ending at such a v with Before(dur, p) + dur[v] equal to it.)
+//   by a chain, and no chain needs more. The spec asks only for es; the rest of the critical
+//   path method follows from it: the project takes the largest es[v] + dur[v], and a critical
+//   path is a chain p ending at such a v with Before(dur, p) + dur[v] equal to it.
 //
 // GUIDE
-//   Entries R1–R6 and W1: one per construct, each an experiment (toggle its step, see the error it fixes).
+//   Entries R1–R6 and W1: one per construct, each an experiment: toggle its step and see the error
+//   it fixes, or (R1 and R3, which have no step) uncomment its probes.
 //     cheatsheet.md   read
 //     guide.dfy       run the experiments; Dafny re-verifies as you type
 //   The method below has a SKELETON: the order in which those entries are used.
@@ -44,9 +46,13 @@
      Before(dur, p) <= es[p[|p| - 1]]. Then a forall statement calls it for every chain p.  R5, R6
   Checkpoints. Steps 1–4 alone: two errors, "a postcondition could not be proved on this
   return path", on the Achieved ensures and on the upper-bound ensures; step 5 removes the
-  first, step 6 the second. Without both triggers of step 3: "Verification out of resource
-  (EarliestStart)", located at the method's declaration line, not at a clause; without only the
-  edge trigger, the same as long as step 6 is missing. With step 5's body empty: "possible violation of postcondition
+  first, step 6 the second. Without either trigger of step 3 (neither one written):
+  "Verification out of resource (EarliestStart)", located at the method's declaration line, not
+  at a clause. Without only the edge trigger {:trigger M[u][x]}: the same while step 6 is
+  missing; the finished method verifies. Without only the witness trigger {:trigger P[x]}: the
+  same while step 5 or step 6 is missing, and the finished method passes ./check (10M resource
+  units) but runs out of resource at the 5M limit of ./check --solutions (it needs about 6.5M),
+  so write both. With step 5's body empty: "possible violation of postcondition
   of forall statement". Without the inner invariant about every y < u: "this invariant could
   not be proved to be maintained by the loop" on the edge invariant. Without the edge
   invariant: "a precondition for this call could not be proved" at the lemma call of step 6, on
@@ -138,7 +144,8 @@ H1. Compute es in task order: es[v] is the best es[u] + dur[u] over the tasks u 
 H2. Outer invariants: the lengths, the witness table, and "every edge into a finished task is
     respected", with the triggers {:trigger P[x]} and {:trigger M[u][x]} (R4). Inner: best with its chain p (R2), and best beats every
     predecessor y < u. After the loop: a forall statement naming P[v] (R4), and a helper lemma
-    by walk induction for the upper bound, called in a forall statement (R5, R6).
+    by chain induction (E093's walk induction: drop the last task) for the upper bound, called
+    in a forall statement (R5, R6).
 H3. outer:  invariant forall x {:trigger P[x]} :: 0 <= x < v ==>
               IsChain(M, P[x]) && P[x][|P[x]| - 1] == x && Before(dur, P[x]) == es[x]
             invariant forall u, x {:trigger M[u][x]} :: 0 <= u < x < v && M[u][x] ==>

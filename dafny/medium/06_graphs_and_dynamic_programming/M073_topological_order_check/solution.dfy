@@ -120,7 +120,9 @@ lemma {:induction false} TopoNoCycle(g: seq<seq<nat>>, order: seq<nat>, p: seq<n
   decreases |p|
 // END SPEC
 {
-  Rises(g, order, p);  // WHY: p[0] != p[|p| - 1] is not inductive; the rising position is
+  // WHY: p[0] != p[|p| - 1] is not inductive (the prefix call cannot reach the last vertex);
+  // "the position rises" is, so Rises proves it by induction and one call finishes.
+  Rises(g, order, p);
 }
 
 ghost function Pos(order: seq<nat>, v: nat): nat

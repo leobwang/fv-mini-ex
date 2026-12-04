@@ -987,18 +987,45 @@
    "594c6f47117ec61e"
   ]
  },
+ "H040": {
+  "banned": [],
+  "spec": [
+   "8663a910d1d57dec"
+  ]
+ },
  "H041": {
   "banned": [],
   "spec": [
    "304feede511dcd23",
-   "288e2a697deac63f",
-   "789112c944e3d846"
+   "c38f51c763a1c5de",
+   "9ead8fd275c268f6"
   ]
  },
  "H042": {
   "banned": [],
   "spec": [
    "b56362cb9dd5121f"
+  ]
+ },
+ "H043": {
+  "banned": [],
+  "spec": [
+   "be6a60af2a3726af",
+   "3e37273e50672fc6",
+   "42a0e9739bb30ed6"
+  ]
+ },
+ "H044": {
+  "banned": [],
+  "spec": [
+   "208f6dee4b2e7339",
+   "16cb86787aba943e"
+  ]
+ },
+ "H045": {
+  "banned": [],
+  "spec": [
+   "d31b44c3c7f5da3e"
   ]
  },
  "H046": {

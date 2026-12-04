@@ -9,10 +9,11 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 invariants, sequences and slices `s[..k]`, ghost functions, sequence extensionality
 (`assert s == t;`); `x :| P(x)` (E026, recapped in R2); rows built with
 `seq(n, i requires 0 <= i < n => e)` (M033, recapped in R5); a `forall` statement with an
-`ensures` (M010). **New here:** the topic's first DP whose spec is an existence statement over
-explicit objects (masks), decided by rows of booleans whose meaning is a ghost predicate that
-wraps an `exists`; witnesses for that `exists` one element longer or shorter (R3, R4); and the
-lemma plus `forall … ensures` that carries a row's meaning to the next row (W1, W2).
+`ensures` (M010). **New here:** the topic's first DP that decides an existential: its spec is
+an iff with an `exists` over masks, so a `false` answer must be proved too. It is decided by
+rows of booleans whose meaning is a ghost predicate that wraps an `exists`; witnesses for that
+`exists` one element longer or shorter (R3, R4); and the lemma plus `forall … ensures` that
+carries a row's meaning to the next row (W1, W2).
 
 ## How to read an entry
 
@@ -46,8 +47,9 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M078` checks that.
 
 ## Part 1 · `SubsetSum`
 
-**The DP model** (the topic's second kind of DP spec: existence over explicit objects). The answer
-is not given by a recurrence. It is a statement about masks: `items[k]` is the size of item `k`;
+**The DP model** (a spec over explicit objects, like M074's chains; M074 states a witness plus
+a bound, this one is an iff with an `exists`, which the DP decides). The answer is not given by
+a recurrence. It is a statement about masks: `items[k]` is the size of item `k`;
 a **mask** `mask: seq<bool>` picks item `k` when `mask[k]` is true; `Picked(items, mask)` is the
 sum of the picked sizes, defined on the last bit (`Picked(items, mask[..|mask| - 1])` plus the
 last item if its bit is set). The ensures says `ok` is true exactly when some mask of length

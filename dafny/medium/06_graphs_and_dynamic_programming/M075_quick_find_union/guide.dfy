@@ -27,8 +27,8 @@ module M075Guide {
 
   // R1 · `old(e)` changes the GOAL it appears in: it is e evaluated in the state where the METHOD
   // started, in an ensures, an invariant or an assert alike. Inside a loop it is still the
-  // method's start, not the loop's. `old(a[..])` is the whole starting contents as a sequence,
-  // and old(…) around a comparison is the comparison of the old values.
+  // method's start, not the loop's. `old(a[..])` is the whole starting contents as a sequence:
+  // its cell k is old(a[k]).
   method R1_old(a: array<int>)
     requires a.Length > 0
     modifies a
@@ -42,7 +42,6 @@ module M075Guide {
       a[0] := a[0] + 1;
     }
     // ? assert old(a[..])[0] == old(a[0]);
-    // ? assert old(a[0] == 5) == (old(a[0]) == 5);
   }
 
   // R2 · a snapshot `var v := a[j];` changes the CONTEXT: v == a[j] at that point, and v is a

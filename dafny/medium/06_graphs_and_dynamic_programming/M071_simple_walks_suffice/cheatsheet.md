@@ -9,7 +9,7 @@ step and watch the same errors appear. Generic annotations are in
 and induction with `{:induction false}` and `decreases`: a lemma body that calls the lemma on
 something smaller (E030), here along a walk (E093). **New here:** lemmas with an out-parameter
 (`returns (q)`) that build their result by recursion, strong induction (the recursive call is on
-any shorter sequence, not just one element shorter), naming the witnesses of a failed `forall`
+any strictly shorter sequence, not just one element shorter: R2 halves), naming the witnesses of a failed `forall`
 with `:|`, and what the verifier knows about a cut `p[..a] + p[b..]` by itself.
 
 ## How to read an entry
@@ -71,7 +71,7 @@ of a repeated vertex. Placeholders: `Rising(p)` = every element is `<` every lat
 
 | Experiment | Verifier |
 |---|---|
-| probe `a, b :\| a < b < \|p\| && p[a] >= p[b];` | ✗ unknown |
+| probe `a, b :\| a < b < \|p\| && p[a] >= p[b];` | ✗ fails: cannot establish the existence of LHS values |
 | probe `assert exists x, y :: 0 <= x < y < \|p\| && p[x] >= p[y];` | ✓ known |
 | probe `assert p[a] >= p[b];` | ✓ known |
 | probe `assert a == 0;` | ✗ unknown |
@@ -84,25 +84,27 @@ establish the existence of LHS values". The second shows that the failed `forall
 
 **R2 · `q := L(smaller);`** inside lemma `L` with an out-parameter `q` changes the **context**: it
 is the induction hypothesis, so `L`'s `ensures` hold of the returned `q` at the smaller argument.
-With `decreases |p|` the argument may be *any* shorter sequence (here `p` with its second element
-cut out): that is strong induction on the length. The base case is `q := p;` before the recursive
-branch, so `q` is assigned on every path. Without a written `decreases`, Dafny's default measure
-on a sequence accepts a cut written with slices, `p[..1] + p[2..]`, but not the same sequence
-written `[p[0]] + p[2..]` (the two one-line lemma probes). Placeholders: the lemma
-`|p| >= 1 ==> q == [p[0]]`, which drops `p`'s second element until one is left.
+With `decreases |p|` the argument may be *any* strictly shorter sequence, not just one element
+shorter: here the front half `p[..|p| / 2]`, which drops `|p| / 2` or more elements at once. That
+is strong induction on the length. The base case is `q := p;` before the recursive branch, so `q`
+is assigned on every path. Placeholders: the lemma `|p| >= 1 ==> q == [p[0]]`, which halves `p`
+until one element is left.
 
 | Experiment | Verifier |
 |---|---|
-| probe `assert \|p[..1] + p[2..]\| < \|p\|;` | ✓ known |
+| probe `assert \|p[..\|p\| / 2]\| < \|p\|;` | ✓ known |
 | probe `q := R2_first(p);` | ✗ termination `q := R2_first(p);` |
-| off R2 `q := R2_first(p[..1] + p[2..]);` | ✗ postcondition `ensures q == [p[0]]` |
-| probe `q := R2_first([p[0]] + p[2..]);` | ✓ known |
-| probe `assert q == [(p[..1] + p[2..])[0]];` | ✓ known |
-| probe `lemma R2_default_cut(p: seq<int>) returns (q: seq<int>) requires \|p\| >= 1 ensures q == [p[0]] { q := p; if \|p\| > 1 { q := R2_default_cut(p[..1] + p[2..]); } }` | ✓ known |
-| probe `lemma R2_default_lit(p: seq<int>) returns (q: seq<int>) requires \|p\| >= 1 ensures q == [p[0]] { q := p; if \|p\| > 1 { q := R2_default_lit([p[0]] + p[2..]); } }` | ✗ termination `R2_default_lit([p[0]] + p[2..])` |
+| probe `q := R2_first(p[..\|p\| / 2 + 1]);` | ✗ termination `q := R2_first(p[..\|p\| / 2 + 1]);` |
+| off R2 `q := R2_first(p[..\|p\| / 2]);` | ✗ postcondition `ensures q == [p[0]]` |
+| probe `q := R2_first(p[..\|p\| - 1]);` | ✓ known |
+| probe `assert q == [p[..\|p\| / 2][0]];` | ✓ known |
 
-Off R2, `q` stays `p`, which is `[p[0]]` only when `|p| == 1`. The probe after the call shows what
-the call added: the `ensures` at the cut, whose first element is `p[0]` (R3).
+The termination errors read "decreases clause might not decrease". The third row calls on
+`p[..|p| / 2 + 1]`, which is shorter for `|p| >= 3` but is `p` itself when `|p| == 2`: the argument
+must be strictly shorter for *every* `p` that reaches the call. The one-element-shorter call
+`p[..|p| - 1]` is accepted too; `decreases |p|` does not care by how much the length drops. Off R2,
+`q` stays `p`, which is `[p[0]]` only when `|p| == 1`. The last probe shows what the call added:
+the `ensures` at the half, whose first element is `p[0]`.
 
 ### What the verifier knows about a cut
 
@@ -169,9 +171,10 @@ endpoints.
 - **No step for the cut.** The verifier re-proves `IsWalk` of the cut, its endpoints and its length
   by itself, because `IsWalk` is defined by `forall`s over positions (R3). A recursively defined
   walk predicate would need lemmas here.
-- **`decreases |p|` is frozen.** It lets the call be on any shorter walk. Dafny's default measure
-  happens to accept the exercise's cut, written with slices, too, but not, for example,
-  `[p[0]] + p[2..]` (R2's probes).
+- **`decreases |p|` is frozen.** It is what makes every strictly shorter walk an allowed
+  argument, however many vertices the cut drops (R2). Without a written `decreases`, Dafny uses a
+  default measure that is not the length: it can reject a call on a sequence that is provably
+  shorter, with "cannot prove termination; try supplying a decreases clause". Do not rely on it.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
   can pass only because an earlier probe was assumed.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with what

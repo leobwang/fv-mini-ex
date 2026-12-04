@@ -40,21 +40,35 @@ module H041Guide {
     forall i :: 0 <= i < |s| ==> s[i] < n
   }
 
+  // t follows the table: each entry but the last is a position, and the next entry is its move.
+  ghost predicate Follows(up: seq<nat>, t: seq<nat>)
+  {
+    forall j :: 0 <= j < |t| - 1 ==> t[j] < |up| && up[t[j]] == t[j + 1]
+  }
+
   // ==== Part R ===============================================================================
 
   // R1 · a ghost parameter `ghost s` and a ghost out-parameter `ghost t` change the GOAL LIST:
   // the caller passes s and gets t, but neither exists at run time. Specs and ghost code may read
-  // them; compiled code may not (`v := s[j];` is rejected before verification). Assigning t is
-  // ghost code, and ghost code may read compiled values such as v. A ghost out-parameter must
-  // be assigned like any other; here it starts as a copy of s.
-  method R1_ghost(a: array<nat>, ghost s: seq<nat>, j: nat) returns (v: nat, ghost t: seq<nat>)
+  // them; compiled code may not. At the call, every out-parameter gets a name (or `_`); a name
+  // bound to a ghost out-parameter is a ghost local. The caller knows about t only what the
+  // callee's ensures say.
+  method Pick(a: array<nat>, ghost s: seq<nat>, j: nat) returns (v: nat, ghost t: seq<nat>)
     requires s == a[..] && j < a.Length
-    ensures v == s[j] && t == s + [v]
+    ensures v == s[j]
+    ensures t == s + [v]   // ◀ R1
   {
     v := a[j];
-    // ? assert v == s[j];
-    t := s;
-    t := t + [v];   // ◀ R1
+    t := s + [v];
+  }
+
+  method R1_ghost(a: array<nat>, j: nat) returns (w: nat, ghost u: seq<nat>)
+    requires j < a.Length
+    ensures |u| == a.Length + 1 && u[a.Length] == w
+  {
+    w, u := Pick(a, a[..], j);
+    // ? var w2, _ := Pick(a, a[..], j);
+    // ? assert w == a[j];
   }
 
   // R2 · `seq(n, i requires R(i) => e)` changes the CONTEXT: afterwards the length is n and
@@ -103,7 +117,27 @@ module H041Guide {
     }
   }
 
-  // R5 · a call to a method that modifies an array changes the CONTEXT: afterwards the caller
+  // R5 · the same measure on a recursive lemma changes its GOAL LIST: the recursive call must make
+  // `B - h[i]` smaller and keep it >= 0. The lemma below walks to the peak by recursion instead of
+  // a loop, and returns it (a lemma's out-parameter is ghost). Its ensures has the shape "the
+  // start itself, or strictly higher": a recursive call on up[i] gives it for up[i], and one more
+  // step up gives it for i.
+  lemma {:induction false} R5_peak(up: seq<nat>, h: seq<nat>, i: nat) returns (k: nat)
+    requires Climbs(up, h) && i < |up|
+    ensures k < |up| && up[k] == k && (k == i || h[k] > h[i])
+    decreases Total(h) - h[i]   // ◀ R5
+  {
+    if up[i] == i {
+      k := i;
+    } else {
+      R3_below_total(h);   // ◀ R5
+      k := R5_peak(up, h, up[i]);
+      // ? assert h[k] > h[up[i]];
+      // ? assert h[k] > h[i];
+    }
+  }
+
+  // R6 · a call to a method that modifies an array changes the CONTEXT: afterwards the caller
   // knows the callee's ensures and nothing else about that array, not even cells it did not
   // write. Values outside the heap (locals, ghost values) keep everything known about them.
   // Inside the callee, writing one cell changes a[..] to old(a[..]) with that cell replaced, and
@@ -111,14 +145,14 @@ module H041Guide {
   method Clear(a: array<nat>, j: nat)
     requires AllBelow(a[..], a.Length) && j < a.Length
     modifies a
-    ensures AllBelow(a[..], a.Length)   // ◀ R5
+    ensures AllBelow(a[..], a.Length)   // ◀ R6
     ensures a[j] == 0
   {
     a[j] := 0;
     // ? assert a[..] == old(a[..])[j := 0];
   }
 
-  method R5_two_calls(a: array<nat>, j: nat, k: nat)
+  method R6_two_calls(a: array<nat>, j: nat, k: nat)
     requires AllBelow(a[..], a.Length) && j < a.Length && k < a.Length
     modifies a
     ensures AllBelow(a[..], a.Length)
@@ -130,26 +164,56 @@ module H041Guide {
     // ? assert a[j] == 0;
   }
 
+  // R7 · a declared type `var j: nat := x;` changes the CONTEXT: `j >= 0` is known at every
+  // point, the loop head included. Without the type, Dafny infers one from ALL the uses of j,
+  // and a comparison with |up| (an int) or a walk j := up[j] makes j an int, even though x and
+  // every value assigned are naturals. A loop forgets j's value, so inside it nothing says
+  // j >= 0, and up[j] is "index out of range" although the invariant says j < |up|.
+  // (The step is the `: nat` line alone; commented out, the declaration reads `var j := x;`.)
+  method R7_steps(up: seq<nat>, x: nat, n: nat) returns (v: nat)
+    requires x < |up| && AllBelow(up, |up|)
+    ensures v < |up|
+  {
+    var j
+      : nat   // ◀ R7
+      := x;
+    for t := 0 to n
+      invariant j < |up|
+    {
+      // ? assert 0 <= j;
+      j := up[j];
+    }
+    v := up[j];
+  }
+
   // ==== Part W ===============================================================================
 
-  // W1 · R3 + R4: climb to a peak and say how high it is. The peak is the start itself, or
-  // strictly higher than the start; the invariant has the same shape. `h[k] >= h[x]` would hold
-  // too, but it cannot tell "moved" from "stayed".
-  method W1_climb(up: seq<nat>, ghost h: seq<nat>, x: nat) returns (k: nat)
-    requires Climbs(up, h) && x < |up|
-    ensures k < |up| && up[k] == k
-    ensures k == x || h[k] > h[x]
+  // W1 · R1 + R4 + R6: walk to a peak, mark every position passed on the way in the array seen,
+  // and return the ghost trail t of the walk. The loop writes an array, so it forgets that
+  // array's old contents: one invariant says which cells are marked, and a FRAME invariant says
+  // that every cell off the trail still has its old value. The trail is extended by a ghost line.
+  method W1_mark(up: seq<nat>, ghost h: seq<nat>, seen: array<bool>, x: nat) returns (k: nat, ghost t: seq<nat>)
+    requires Climbs(up, h) && x < |up| && seen.Length == |up|
+    modifies seen
+    ensures |t| >= 1 && t[0] == x && t[|t| - 1] == k && k < |up| && up[k] == k && Follows(up, t)
+    ensures forall j :: 0 <= j < |t| - 1 ==> seen[t[j]]
+    ensures forall i :: 0 <= i < seen.Length && i !in t ==> seen[i] == old(seen[i])
   {
     R3_below_total(h);
     k := x;
+    t := [x];
     while up[k] != k
-      invariant k < |up|
-      invariant k == x || h[k] > h[x]   // ◀ W1
+      invariant k < |up| && |t| >= 1 && t[0] == x && t[|t| - 1] == k && Follows(up, t)
+      invariant forall j :: 0 <= j < |t| - 1 ==> seen[t[j]]   // ◀ W1
+      invariant forall i :: 0 <= i < seen.Length && i !in t ==> seen[i] == old(seen[i])   // ◀ W1
       decreases Total(h) - h[k]
     {
+      seen[k] := true;
       k := up[k];
+      t := t + [k];
     }
-    // ? assert h[k] > h[x];
+    // ? assert seen[x];
+    // ? assert x == k || seen[x];
   }
 
   // W2 · R1 + R2: compiled code changes ONE cell, ghost code changes a whole view. Every entry

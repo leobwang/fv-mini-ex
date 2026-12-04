@@ -125,6 +125,15 @@ module H046Guide {
     }
   }
 
+  // R5, called from a method (compiled code): the call is its own statement and its result
+  // goes in a ghost variable. `var c := …` is accepted too: Dafny infers c is ghost from the
+  // lemma call. The ensures are known about c right after the call.
+  method R5_call(x: int)
+  {
+    ghost var c := R5_down(x, 2);
+    // ? assert |c| == 3 && c[2] == x && c[0] <= x;
+  }
+
   // R6 · a goal `exists c :: P(c)` needs the witness written down: `assert P(t);` puts the term
   // t in the CONTEXT, and the verifier then finds the `exists`. A segment p[i..j + 1] keeps
   // every property defined by a `forall` over neighbours (Linked) with no step.

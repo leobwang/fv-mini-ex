@@ -40,7 +40,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M075` checks that.
 
 | Dafny says | It means | Usual fix |
 |---|---|---|
-| a postcondition could not be proved on this return path (+ related location: the `ensures`) | what the verifier knows at the end does not imply that `ensures` | an invariant that describes every cell at the end (the done part, R3) |
+| a postcondition could not be proved on this return path (shown at the return point, here the `for` line when the loop ends the method; related location: the `ensures`) | what the verifier knows at the end does not imply that `ensures` | an invariant that describes every cell at the end (the done part, R3) |
 | Related location: this proposition could not be proved (pointing into `Join`) | the failing goal is `Join(…)`, and the part shown is the `forall` in its body | the done-part invariant: from it the verifier gets `Join` by itself (W2) |
 | this invariant could not be proved to be maintained by the loop | invariant + guard at the start of the body, then the body, do not give the invariant again | the untouched-part invariant (R3), or a value the loop changes was read inside it: take a snapshot before the loop (R2, W1) |
 | this loop invariant could not be proved on entry | the invariant is false before the first pass | `old` in an invariant is the method's start, not the loop's (R1); fix the invariant at `i = 0` |
@@ -61,20 +61,20 @@ that `Join(old(id[..]), id[..], a, b)` holds: the classes afterwards are the cla
 **R1 · `old(e)`** changes the **goal** it appears in: it is `e` evaluated in the state where the
 **method** started, in an `ensures`, an invariant or an `assert` alike. Inside a loop it is still the
 method's start, not the loop's: in the guide `a[0]` is incremented once before the loop, and the
-invariant must count that increment. `old(a[..])` is the whole starting contents as a sequence,
-and `old` around a comparison compares the old values. Placeholders: `a: array<int>` with
-`a.Length > 0`, the loop counter `i`.
+invariant must count that increment. `old(a[..])` is the whole starting contents as a sequence:
+its cell `k` is `old(a[k])`. Placeholders: `a: array<int>` with `a.Length > 0`, the loop counter
+`i`.
 
 | Experiment | Verifier |
 |---|---|
 | off R1 `invariant a[0] == old(a[0]) + 1 + i` | ✗ postcondition `ensures a[0] == old(a[0]) + 3` |
 | probe `invariant a[0] == old(a[0]) + i` | ✗ invariant on entry `invariant a[0] == old(a[0]) + i` |
 | probe `assert old(a[..])[0] == old(a[0]);` | ✓ known |
-| probe `assert old(a[0] == 5) == (old(a[0]) == 5);` | ✓ known |
 
 The probed invariant fails on entry because the loop starts one increment after the method does.
-The last two probes are why the exercise's `Join(old(id[..]), id[..], a, b)` can be proved from
-invariants about single cells `old(id[k])`: the verifier converts between the forms by itself.
+The last probe is why the exercise's `Join(old(id[..]), id[..], a, b)` can be proved from
+invariants about single cells `old(id[k])`: the verifier reads cell `k` of `old(id[..])` as
+`old(id[k])` by itself.
 
 ### Reading a value that will change
 
@@ -169,8 +169,8 @@ The exercise combines the two: W1's snapshot of a cell the loop will change (two
 - **The spec cannot require a loop.** An aggregate `forall` statement (one simultaneous
   assignment to every cell, with no loop) also meets it, because all its right-hand sides are read
   in the state before the statement. That is correct code, but it is not the exercise: write the
-  loop. In-place loops over a cell that changes are what this problem teaches, and the next
-  union-find problem needs them.
+  loop: an in-place loop that overwrites a cell it still needs is what this problem teaches. (The
+  hard union-find problem, H041, reuses the `Join` spec, not this loop.)
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with
   what it knows. Look for the missing fact (the W1 probe `v := a[j];` is the exception: there the

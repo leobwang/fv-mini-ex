@@ -53,11 +53,10 @@ module M071Guide {
 
   // R2 · `q := L(smaller);` inside lemma L with an out-parameter q changes the CONTEXT: it is the
   // induction hypothesis, so L's `ensures` hold of the returned q at the smaller argument. With
-  // `decreases |p|` the argument may be ANY shorter sequence, here p with its second element cut
-  // out: that is strong induction on the length. The base case is `q := p;` before the recursive
-  // branch, so q is assigned on every path. (Without a written `decreases`, Dafny's default
-  // measure accepts a cut written with slices, `p[..1] + p[2..]`, but not the same sequence
-  // written `[p[0]] + p[2..]`: the two one-line probes below.)
+  // `decreases |p|` the argument may be ANY strictly shorter sequence, not just one element
+  // shorter: here the front half p[..|p| / 2], which is |p| / 2 or more elements shorter. That is
+  // strong induction on the length. The base case is `q := p;` before the recursive branch, so q
+  // is assigned on every path.
   lemma {:induction false} R2_first(p: seq<int>) returns (q: seq<int>)
     requires |p| >= 1
     ensures q == [p[0]]
@@ -65,15 +64,14 @@ module M071Guide {
   {
     q := p;
     if |p| > 1 {
-      // ? assert |p[..1] + p[2..]| < |p|;
+      // ? assert |p[..|p| / 2]| < |p|;
       // ? q := R2_first(p);
-      q := R2_first(p[..1] + p[2..]);            // ◀ R2
-      // ? q := R2_first([p[0]] + p[2..]);
-      // ? assert q == [(p[..1] + p[2..])[0]];
+      // ? q := R2_first(p[..|p| / 2 + 1]);
+      q := R2_first(p[..|p| / 2]);               // ◀ R2
+      // ? q := R2_first(p[..|p| - 1]);
+      // ? assert q == [p[..|p| / 2][0]];
     }
   }
-  // ? lemma R2_default_cut(p: seq<int>) returns (q: seq<int>) requires |p| >= 1 ensures q == [p[0]] { q := p; if |p| > 1 { q := R2_default_cut(p[..1] + p[2..]); } }
-  // ? lemma R2_default_lit(p: seq<int>) returns (q: seq<int>) requires |p| >= 1 ensures q == [p[0]] { q := p; if |p| > 1 { q := R2_default_lit([p[0]] + p[2..]); } }
 
   // R3 · a cut `p[..a] + p[b..]` (positions a .. b - 1 removed) changes the CONTEXT with no step:
   // the verifier knows its length |p| - (b - a), that its first part is p's prefix and that its
