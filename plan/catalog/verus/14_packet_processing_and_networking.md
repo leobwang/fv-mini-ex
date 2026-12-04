@@ -2,7 +2,62 @@
 
 Catalog section for `verus/medium|hard/14_packet_processing_and_networking/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1; pilot E120–E122, M167)
+
+- **Shared spec names (copy the text exactly).** `spec fn oc_add(a: int, b: int) -> int { if a + b > 0xFFFF { a + b - 0xFFFF } else { a + b } }` (E120). `spec fn be16(b: Seq<u8>, i: int) -> int { b[i] * 256 + b[i + 1] }` (E122). `spec fn seq_lt(a: int, b: int) -> bool { 0 < (b - a) % 0x1_0000_0000 < 0x8000_0000 }` (E121). Byte-buffer checksums use M167's `word_at(b: Seq<u8>, k: int)` (zero-pads an odd last byte with `if 2 * k + 1 < b.len() { b[2 * k + 1] as int } else { 0 }`) and `ocsum_words(b, k)` (`decreases k`, `if k <= 0 { 0 } else { oc_add(ocsum_words(b, k - 1), word_at(b, k - 1)) }`). Word-sequence problems (M168, H093) use the catalog's `ocsum(s: Seq<u16>)` (a `drop_last` fold of the same `oc_add`) and `sum`. Literals are always `0xFFFF`, `0x1_0000_0000` and `0x8000_0000`. Spec arithmetic is over `int`, with `as int` in the ensures.
+- **The catalog differs from what was built (coordinator to fix):** E121's exercise is `fn seq_diff(a: u32, b: u32) -> (r: i32) ensures (r - (b - a)) % 0x1_0000_0000 == 0, r > 0 <==> seq_lt(a as int, b as int)`, not a bool `seq_lt`, and its header says 2-3 min. Later problems reuse the spec `seq_lt`. The exec bool form `let d = b.wrapping_sub(a); 0 < d && d < 0x8000_0000` verifies with no proof.
+- **Exec idioms that later problems repeat.**
+  - Bounds test: `buf.len() >= k && off <= buf.len() - k`, with the length test on the left of `&&`.
+  - Field read: `(buf[off] as u16) * 256 + buf[off + 1] as u16`. Widen first, then `* 256 +`. Never `<< 8 |` unless there is a bit_vector bridge.
+  - Step-2 word loop: `invariant n == b.len(), n <= 0xFFFF, i % 2 == 0, i <= n + 1, acc <= 0xFFFF, acc == ocsum_words(b@, i as int / 2)`, with `decreases n + 1 - i`.
+  - Accumulator and carry: accumulate in `u32` and fold the carry with `if s > 0xFFFF { s - 0xFFFF } else { s }`.
+  - Final complement: `let a = acc as u16; assert(!a == 0xFFFFu16 - a) by (bit_vector); !a`.
+- **Channel, time and leakage model.** Not piloted yet: follow the catalog's Modeling rules word for word. The receiver channel is a frozen `requires` over a ghost `sent: Seq<u8>`. Absolute sequence numbers are ghost `nat` with `seq == abs % 0x1_0000_0000`. Time is `u64` with `requires now >= self.last`. The topic has no crash model and no leakage model.
+- **File layout.**
+  - Paths: `verus/easy/E###_slug/` and `verus/medium|hard/14_packet_processing_and_networking/M###_slug/`.
+  - Header: `// ID | Title | time | constructs`. The GOAL names the RFC and gives a "Subset:" sentence. When a problem introduces a shared spec fn, the GOAL ends with "X is this topic's …; later problems reuse it".
+  - Then the 3-line GUIDE block, which reads "Entries R1–Rn and worked combination W1", or "R1–Rn: one per construct" when there is no W.
+  - Then `use vstd::prelude::*;` (the only import), `verus! {`, `/* SKELETON · fn_name … */`, `// BEGIN SPEC` (spec fns plus the exec signature) `// END SPEC`, the stub `0 // TODO` / `None // TODO`, `} // verus!`, and the HINTS block H1–H3, where H3 is near-literal code.
+  - solution.rs is problem.rs with the body filled in and `// WHY:` comments. Problem spec fns are plain `spec fn`; guide spec fns are `pub open spec fn`.
+  - The cheatsheet links `ANNOTATION_EFFECTS.md` as `../../` from easy and `../../../` from medium/hard.
+- **SKELETON.** Numbered steps, each with its entry refs right-aligned (`R1`, `R3`). Write loop invariants as a two-column list: the clause on the left, why it is needed on the right. End with `Checkpoints (try them on a copy with tools/check-file <copy>). Without X: "<error>" on <clause>, and "<error>".` All of M167's checkpoints reproduced exactly. Fixes for later problems:
+  - When a checkpoint drops a loop invariant, also mention the extra note "while loop: not all errors may have been reported; rerun with a higher value for --multiple-errors".
+  - When an exercise checkpoint shows more errors than the matching guide `off` row (M167 R2: the acc invariant fails as well), add one line in the cheatsheet saying so.
+  - The M167 SKELETON could be copied clause by clause, so the learner only had to read and never had to discover anything (solved in 1 run, about 10 min). From M168 on, state each invariant's fact in words with its entry ref, and leave the literal clauses to H2/H3.
+- **The guide never uses the problem's objects.** No `oc_add`, `be16`, `word_at`, `ocsum_words`, `seq_lt`, 16-bit fields or sequence numbers in R or W entries. Placeholders used so far:
+  - E120: `mod_add` (mod 251) on `u8`, widened to `u16`.
+  - E121: `u16`/`i16` words, with `i32` as the wider type, and a two's-complement field decode.
+  - E122: the last byte of a buffer, a 4-byte field (`k = 4`, an IPv4 address) and a 12-bit VLAN ID.
+  - M167: `pair_at`, `msum` (pair sums mod 1000), `mod_add` (mod 1000) and `bsum` (one byte at a time).
+  - Later checksum guides use sums mod a small constant. Sequence guides use mod-2^16 counters. Parsers use other fields. Do not redefine `mod_add` with a third modulus: choose a new name.
+- **Measured facts (checked on Verus).**
+  - A non-recursive spec fn unfolds automatically and evaluates on constants. A recursive fold unfolds only one level, so its range (`acc <= 0xFFFF`) needs its own invariant or an induction.
+  - A narrowing cast never reports overflow. If the value may not fit, the result is unknown, the ensures fails, and Verus prints the note "recommendation not met: value may be out of range of the target type". The same holds for `u32 as i32`.
+  - Fix for a value that may not fit: subtract in `i64`, then cast. Or assert `d >= 0x8000_0000 ==> (d as i32) == d - 0x1_0000_0000` by (bit_vector).
+  - Compile errors that stop Verus before verification:
+    - `0x1_0000_0000` in a `u32` expression: "integer literal out of range U(32)".
+    - `buf[off] * 256` in `u8`: "integer literal out of range U(8)".
+    - `ocsum_words(b@, i / 2)` with `i: usize`: E0308. Write `i as int / 2`.
+  - `&`, `>>`, `<<`, `|` and `!` have no arithmetic meaning without `by (bit_vector)`. `!a == 0xFFFFu16 - a` holds only at `u16` width; it is false on `u32`.
+  - `decreases n - i` fails for an odd `n`.
+  - Each `usize` overflow check is printed twice (for 32-bit and for 64-bit).
+- **Tree notation to explain in "Reading the verifier output".**
+  - `index(b, i)` is `b[i]`, and `length(b)` is `b.len()`.
+  - `clip(u32, x)` is `x as u32`, and `tmp%` is an operand computed earlier.
+  - `old(buf).view().index(k)` is `buf@[k]`, and `X.len%returns_clause_autospec()` is `X.len()`.
+  - Hex literals print in decimal (`4294967296`).
+- **Recurring traps for the Traps sections.**
+  - `a < b` across wraparound gives the wrong answer.
+  - `off + k <= len` is the CVE overflow pattern.
+  - `len - k` without a length test first underflows.
+  - The boundary is part of the spec: `> 0xFFFF` not `>=`, `<=` not `<`, and `d < 0x8000_0000` not `<=`.
+  - Subtract `0xFFFF`, not `0x10000`.
+  - Reading `b[i + 1]` on the odd last byte is out of bounds.
+  - Facts from before a loop are lost inside it unless restated (loop isolation).
+  - A passing probe `assert` stays a known fact for the lines after it, so run probes one at a time.
+
 
 **Scope:** Exec packet-processing code over byte buffers and the safety facts it must keep: bounds-checked header parsing (Ethernet/802.1Q/IPv4/UDP, TCP options, QUIC varints, DNS names), one's-complement checksums and their incremental update, mod-2^32 sequence-number windows and receivers, rule and route tables (first-match filters, longest-prefix match, learning switch, NAPT tables), stateful-firewall traces, and traffic shaping and scheduling counters (token bucket, DRR). Boundaries: generic varint/marshalling/CRC encodings belong to Verus 10; 24-bit RDMA PSN arithmetic and credits to Verus 18; order-entry throttles to Verus 20; virtqueue and NIC descriptor rings to Verus 21; hash-map internals to Verus 06. Protocol-level state-machine proofs (Go-Back-N, full TCP state machine) are Dafny 12, and liveness is Lean 14.
 

@@ -233,9 +233,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E120 | End-around carry | widening to u32 to avoid overflow, narrowing `as u16` known only when the value fits |  | - |
-| E121 | Serial-number comparison | wrapping_sub and its mod-2^32 spec |  | - |
-| E122 | Bounds-checked big-endian read | slices, Option with ->Some_0, overflow-safe bounds check (off <= len - 2 after len >= 2) |  | - |
+| E120 | End-around carry | widening to u32 to avoid overflow, narrowing `as u16` known only when the value fits |  | OK |
+| E121 | Serial-number comparison | wrapping_sub and its mod-2^32 spec |  | OK |
+| E122 | Bounds-checked big-endian read | slices, Option with ->Some_0, overflow-safe bounds check (off <= len - 2 after len >= 2) |  | OK |
 
 #### 15_security_sandboxing_crypto_arithmetic
 
@@ -549,7 +549,7 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M167 | Internet checksum of a buffer | step-2 while loop with decreases, recursive spec over a word count, odd-length case, u16 `!` related to `0xFFFF - x` by bit_vector |  | - |
+| M167 | Internet checksum of a buffer | step-2 while loop with decreases, recursive spec over a word count, odd-length case, u16 `!` related to `0xFFFF - x` by bit_vector |  | OK |
 | M168 | Why the checksum verifies | induction on Seq via drop_last, % by a literal constant, assert forall for the all-zero case, Seq::update vs drop_last, combining lemmas into a theorem |  | - |
 | M169 | Ethernet/IPv4/UDP flow key | Option of a struct, variable offsets (VLAN tag, IHL options skipped), bounds checks ordered before reads, field extraction (IHL nibble, MF bit, 13-bit offset, 12-bit VID) with masks bridged by bit_vector or written as / and %, be16/be32 |  | - |
 | M170 | TCP options are well formed | recursive spec on a suffix (subrange), cursor loop that jumps by a data-dependent length, invariant `wf_opts(o@) == wf_opts(o@.subrange(i, n))`, decreases |  | - |
