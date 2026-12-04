@@ -31,20 +31,19 @@ topics the weekly limit interrupted were resumed and finished in full.
 - Phase 0 (tooling), Phase 1 (all 198 existing Dafny/Verus problems in the folder format; the
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
-- Phase 3 new entries: Dafny topics 01–09, 11, 13, 15; Verus topics 01–07, 09, 10, 15, 16.
+- Phase 3 new entries: Dafny topics 01–09, 11, 13, 15; Verus topics 01–07, 09, 10, 12, 15, 16, 21.
 - Phase 4: Lean topics 16, 17, 21, 23.
 
 **In flight when last updated** (`build-topic` runs; if a session dies, rerun each with
 `topic_args.sh`, which skips entries whose folder exists, after deleting unfinished folders, then
-`process_topic.py <output> --commit`): Dafny 14, Dafny 16, Verus 12, Verus 21, Lean 22.
+`process_topic.py <output> --commit`): Dafny 14, Dafny 16, Verus 11, Verus 20, Lean 22.
 
 **Resumed runs:** a `resumeFromRunId` rerun can re-run agents for problems already committed and
 edit them; process such a topic in full (no `--only`), so the coordinator rechecks and commits
 every folder.
 
 **Next, in BUILD_SPEC order:**
-- Phase 3 steps 5–10 (§8 table): Verus 20;
-  Dafny 10+12, Verus 11+14; Dafny 17+18, Verus 17+18; Dafny 19, Verus 19+13; Dafny 20+21, Verus 08
+- Phase 3 steps 6–10 (§8 table): Dafny 10+12, Verus 14; Dafny 17+18, Verus 17+18; Dafny 19, Verus 19+13; Dafny 20+21, Verus 08
   (re-probe its features first); Dafny 22+23, Verus 22+23.
 - Phase 4: after 22: 24, 18, 13, 15, 11, 12, 14, 25, 19, 20, 26, 27, 28, then topic 07's two
   additions and the seven shared-row NEWs in topic 02.
