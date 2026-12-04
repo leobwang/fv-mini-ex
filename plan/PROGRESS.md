@@ -21,36 +21,25 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (stopped 2026-12-04 by the weekly subagent limit; resets 2026-12-07 06:00 Chicago)
+## Resume here (2026-12-04 afternoon: build running again after the weekly-limit reset)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
-§12 checks; rerun by the coordinator before each commit). `wip/v3-partial` is obsolete: the five
-topics the weekly limit interrupted were resumed and finished in full.
+§12 checks; rerun by the coordinator before each commit).
 
 **Done on `main`:**
 - Phase 0 (tooling), Phase 1 (all 198 existing Dafny/Verus problems in the folder format; the
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
-- Phase 3 new entries: Dafny topics 01–09, 11, 13, 14, 15; Verus topics 01–07, 09, 10, 12, 15, 16, 20, 21.
-  Partly: Dafny 16 (all but M195), Verus 11 (all but H075, H076), Verus 14 (E120–E122, M167).
+- Phase 3 new entries: Dafny topics 01–09, 11, 13, 14, 15; Verus topics 01–07, 09, 10, 11, 12, 14,
+  15, 16, 20, 21. Partly: Dafny 16 (all but M195).
 - Phase 4: Lean topics 16, 17, 21, 22, 23.
 
-**Stopped 2026-12-04 by the weekly subagent limit** (resets 2026-12-07 06:00 Chicago). The
-unfinished folders are in the working tree (not on `main`; `<lang>/specs.json` and `INDEX.md`
-carry their uncommitted freezes) and snapshotted, unchecked, on `wip/v3-limit-2026-12-04`
-(`51166c0`). What is left, from the workflow journals:
-- Dafny 16 (run `wf_b9365af9-4b2`): M195 (fix).
-- Verus 11 (run `wf_e642320a-915`): H075 (review, fix, learner), H076 (fix after learner).
-- Verus 14 (run `wf_1ba73afa-bfe`): M168–M178 (written; review, fix), H093–H100 (not written).
-- Dafny 10 (run `wf_ff9f3e4d-7dc`): pilot unfinished: E105–E107 written, M117 (learner), no
-  conventions yet; M118–M126, H067–H072 not written.
-- Lean 24 (run `wf_1568badf-977`): pilot unfinished: E178, E179, E181 written, E180 not, M348
-  (review, learner), no conventions yet; M349–M358, H205–H211 not written.
-To finish (same session): resume each run with `resumeFromRunId` and the args it was launched
-with (BUILD_SPEC script `build-topic-wf_26a4f668-6d7.js`, unchanged), then process each topic in
-full. New session: delete each topic's unfinished folders (and their specs.json keys), rerun
-`build-topic` with fresh `topic_args.sh`. `wip/v3-paused-2026-12-04` and `wip/v3-partial` are
-obsolete.
+**Running** (BUILD_SPEC script `build-topic-wf_26a4f668-6d7.js`, unchanged; resume with
+`resumeFromRunId` and the run's stored args in `workflows/<runId>.json`, then process the whole
+topic): Dafny 16 `wf_b9365af9-4b2`, Dafny 10 `wf_ff9f3e4d-7dc`, Lean 24 `wf_1568badf-977`
+(all three resumed), Dafny 12 `wf_b8dca1de-886`, Verus 17 `wf_45145ba6-08e`. Unfinished folders
+are in the working tree only. A new session cannot resume these: delete each unfinished topic's
+uncommitted folders and specs.json keys and rerun `build-topic` with fresh `topic_args.sh`.
 
 **Resumed runs:** a `resumeFromRunId` rerun can re-run agents for problems already committed and
 edit them; process such a topic in full (no `--only`), so the coordinator rechecks and commits
