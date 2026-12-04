@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (updated 2026-12-03, build running)
+## Resume here (paused 2026-12-04 by the user)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit). `wip/v3-partial` is obsolete: the five
@@ -34,18 +34,46 @@ topics the weekly limit interrupted were resumed and finished in full.
 - Phase 3 new entries: Dafny topics 01–09, 11, 13, 15; Verus topics 01–07, 09, 10, 12, 15, 16, 21.
 - Phase 4: Lean topics 16, 17, 21, 23.
 
-**In flight when last updated** (`build-topic` runs; if a session dies, rerun each with
-`topic_args.sh`, which skips entries whose folder exists, after deleting unfinished folders, then
-`process_topic.py <output> --commit`): Dafny 14, Dafny 16, Verus 11, Verus 20, Lean 22.
+**Paused 2026-12-04 by the user.** Five topics were stopped mid-build. Their folders are in the
+working tree (not on `main`; `dafny|verus|lean/specs.json` and `INDEX.md` also carry their
+uncommitted freezes) and snapshotted, unchecked, on the branch `wip/v3-paused-2026-12-04`
+(`005db48`). Stage of each problem, from the workflow journals ("complete" = every pipeline step
+finished; none of them has had the coordinator's §12 rerun yet):
+
+- **dafny 14_transactions_and_recovery** (run `wf_807e7300-130`): pipeline complete for 21: E116, E117, E118, E119, H096, H097, H098, H099, H100, H101, M161, M162, M163, M164, M165, M166, M167, M168, M169, M170, M171.
+  Unfinished: H102 (write✓ review✓ fix✓ learner…).
+- **dafny 16_trading_systems_and_ledgers** (run `wf_b9365af9-4b2`): pipeline complete for 22: E123, E124, E125, H109, H110, H111, H112, H113, H114, H115, M184, M185, M186, M187, M188, M189, M190, M191, M192, M193, M194, M196.
+  Unfinished: M195 (write…).
+- **verus 11_hardware_arithmetic_and_isa_models** (run `wf_e642320a-915`): pipeline complete for 4: E110, E111, E112, M132.
+  Unfinished: M133–M140 (writers were running; folders partial). Not started: M141–M144, H071–H077.
+- **verus 20_trading_systems** (run `wf_6b84ae0a-f4f`): pipeline complete for 13: E140, E141, E142, H136, M240, M241, M242, M244, M245, M246, M247, M248, M249.
+  Unfinished: H134 (write✓ review…); H135 (write✓ review✓ fix✓ learner…); H137 (write✓ review✓ fix✓ learner…); H138 (write✓ review✓ fix…); H139 (write✓ review✓ fix✓ learner…); M243 (write✓ review✓ fix…).
+- **lean 22_interconnects_and_collectives** (run `wf_1261f753-b88`): pipeline complete for 18: E170, E171, E172, E173, H192, H196, M323, M324, M325, M326, M327, M328, M329, M330, M331, M332, M333, M334.
+  Unfinished: H193 (write✓ review✓ fix✓ learner✓ fix-learner…); H194 (write✓ review✓ fix✓ learner…); H195 (write✓ review✓ fix✓ learner…); H197 (write✓ review✓ fix…).
+
+**To finish them:**
+- *Same Claude session:* resume each run with `Workflow({scriptPath: <session>/workflows/scripts/
+  build-topic-wf_26a4f668-6d7.js, resumeFromRunId: <run>, args: <the topic_args.sh output it was
+  launched with>})`. Do not edit that script first: every agent call after an edit runs again.
+  Then `process_topic.py <output> --commit` for the whole topic.
+- *New session* (resume is per session): for each topic, delete the unfinished folders listed
+  above (and their keys in `<lang>/specs.json`), run `build-topic` with fresh `topic_args.sh`
+  output (it builds only entries without a folder), then process the topic. The complete folders
+  are kept, but `process_topic.py` only commits what a run reports, so also rerun §12 on the
+  complete IDs (`./check`, `--stubs`, `--solutions`, `guide_sync.py`) and commit them with
+  `stage_specs.py` + `set_status.py OK` by hand.
+  Each topic's pilot already finished, so its Topic conventions block is the `conventions`
+  agent's result in `<session>/subagents/workflows/<run>/journal.jsonl`; put it into the catalog
+  topic file with `put_conventions.py`.
 
 **Resumed runs:** a `resumeFromRunId` rerun can re-run agents for problems already committed and
 edit them; process such a topic in full (no `--only`), so the coordinator rechecks and commits
 every folder.
 
 **Next, in BUILD_SPEC order:**
-- Phase 3 steps 6–10 (§8 table): Dafny 10+12, Verus 14; Dafny 17+18, Verus 17+18; Dafny 19, Verus 19+13; Dafny 20+21, Verus 08
+- Phase 3 steps 6–10 (§8 table), after the paused topics: Dafny 10+12, Verus 14; Dafny 17+18, Verus 17+18; Dafny 19, Verus 19+13; Dafny 20+21, Verus 08
   (re-probe its features first); Dafny 22+23, Verus 22+23.
-- Phase 4: after 22: 24, 18, 13, 15, 11, 12, 14, 25, 19, 20, 26, 27, 28, then topic 07's two
+- Phase 4: after 22 (paused): 24, 18, 13, 15, 11, 12, 14, 25, 19, 20, 26, 27, 28, then topic 07's two
   additions and the seven shared-row NEWs in topic 02.
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
   E080; plus any later drops).
