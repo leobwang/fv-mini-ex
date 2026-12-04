@@ -2,7 +2,60 @@
 
 Catalog section for `verus/medium|hard/21_kernel_services/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E143, E144, E145, M250. The learner solved M250 in 1 verifier run with no hints, in about 10-15 min. It then tested all 5 checkpoints on scratch copies and every one matched.)
+
+- **Model shape:** so far there is no state machine and no channel, crash or leakage model. Every problem is a single-CPU exec fn with safety and functional ensures, and user values (`fd`, `set`, `src`, `n`) are arbitrary with no `requires`. Later state machines follow the catalog Modeling rules: a frozen struct plus spec fns `init`/`next_*`/`safety` and proof fns, never `state_machine!`. Mutable tables use `spec fn well_formed(&self)` in requires/ensures, or a learner-written closed `inv` in hards.
+- **Frozen text. Copy it verbatim inside BEGIN SPEC:**
+  - `pub const TASK_SIZE: u64 = 0x0000_7fff_ffff_f000;  // x86-64 TASK_SIZE_MAX = 2^47 - 4096`. It is a plain `const`, not `spec const`, because code tests it.
+  - For user memory, M250's whole block: `pub const USER_LEN: u64 = 65536;`, `pub struct UserMem { pub bytes: Vec<u8>, pub mapped: Vec<bool> }`, `pub open spec fn byte(&self, a: int) -> Option<u8>`, the exec `pub fn get_user_u8(um: &UserMem, a: u64) -> (r: Option<u8>) ensures r == um.byte(a as int)` with its body, and `pub open spec fn access_ok(addr: u64, len: u64) -> bool { addr + len <= TASK_SIZE }`.
+  - In copy problems `access_ok` is a spec fn (E143's exec `access_ok` is the warm-up). Exec code inlines `if n > TASK_SIZE || src > TASK_SIZE - n { return …; }`.
+  - Errno: `#[derive(Clone, Copy)] pub enum Errno` with all 12 variants in E144's order, each with its `// number` comment. Exec `==` on Errno has no spec, so code tells variants apart with `match` and specs use `==`.
+  - Signals: signal n is bit n-1 of a u64, with `spec fn bit(b: u64, i: u64) -> bool { (b >> i) & 1 == 1 }` and the trigger `#[trigger] bit(r, i)`.
+  - A copied byte is always written `um.byte(src + k) == Some(out[k])`, never with `.unwrap()`. Results that count bytes use Linux's "bytes NOT copied" pair `(out, left)`.
+- **Layout:**
+  - Header line: `// ID | Title | time | constructs`. The time must equal the catalog Time column. E143 drifted: its header says `1-2 min`, the catalog says `1-3 min`. Fix one of them.
+  - Then the GOAL, which names the Linux function, gives the model in prose and says where it is stricter than or a subset of Linux (M250: "stricter than Linux, which may stop short … zero-fills"). Then the standard GUIDE block.
+  - The only import so far is `use vstd::prelude::*;` outside `verus!`. Add one explicit `use` line per lemma (div_mod) when needed.
+  - `/* SKELETON · <fn>` goes directly above `// BEGIN SPEC`. HINTS H1-H3 go after `} // verus!`, and H3 is a near-solution.
+  - The stub is a well-typed value that fails the ensures: `false // TODO`, `Err(Errno::EBADF) // TODO`, `0 // TODO`, `(Vec::new(), n) // TODO`. Solutions carry `// WHY:` comments.
+  - Paths: `verus/easy/E14x_slug/` and `verus/medium|hard/21_kernel_services/<ID>_slug/`. The ANNOTATION_EFFECTS link is `../../` from easy folders and `../../../` from medium/hard folders.
+- **Cheatsheet order:** Assumed/New here, then (in user-memory problems) a **The model** Name/Meaning table, then How to read, Reading the verifier output, one Part per fn, Traps, and `## Cheatsheet`. Say once that addresses in `[USER_LEN, TASK_SIZE)` pass `access_ok` but always fault.
+- **SKELETON phrasing:**
+  - Numbered steps, each ending with a right-aligned entry tag. Then `Checkpoints.` in the forms `Without step k: "<exact message>" on <code>` and `With <wrong form>: …`.
+  - Strings used so far: "possible arithmetic underflow/overflow", "postcondition not satisfied", "precondition not satisfied", "invariant not satisfied before loop", "invariant not satisfied at end of loop body", "bitvector assertion not satisfied", and the note "value may be out of range of the target type".
+  - Count failures per exit. A postcondition clause fails once at each return, so M250's `out.len() == i` checkpoint gives 4 errors, not the 3 it lists. Write "on the length clause (at both exits)".
+  - Point scratch checkpoints at `./check -v --scratch <copy>`, not `tools/check-file <copy>`. `check-file` runs a scratch copy without `-v`, and the 25-line tail can cut the first error headers ("errors above the tail; ./check -v shows everything"). The learner lost 4 reruns to this.
+- **Guide placeholders:** never the exercise's nouns. So far:
+  - E143: pipe buffer `PIPE_BUF: u32 = 4096`, `used`/`n`/`cap`.
+  - E144: a process table by pid with its own `PidErr { ESRCH, EINVAL }`.
+  - E145: 32 interrupt lines, `on(w: u32, k: u32)`.
+  - M250: an `Option<u32>` slot table, `slot(t: Seq<Option<u32>>, a: int)`, exec `read_slot`, `LIMIT: u64 = 1_000_000`.
+  - Process tables and interrupt lines are now this topic's own domain (H142, M254/M255), so do not reuse them. Use non-kernel objects (shelves, parking bays, seats, timetables, inventories) and say in "Part W: … objects that are not the exercise's (…)" what stands in for what. The guide uses u32 where the exercise uses u64.
+- **Measured facts. Cite these, don't re-probe:**
+  - Arithmetic and guards:
+    - An exec `+` gives an overflow error whose tree shows `x + y < 18446744073709551616`. An exec `-` uses the same message, with tree `0 <= c - y`.
+    - The left side of `&&`/`||`, or an early return, guards what follows. `n > TASK_SIZE || src > TASK_SIZE - n` verifies.
+    - `wrapping_add` turns the overflow into a wrong answer, which the `<==>` catches.
+    - The u128 widening form and `checked_add` also verify.
+  - Loops:
+    - Loop isolation forgets a check made before the loop. Restating `src + n <= TASK_SIZE` in the invariant makes `src + i` safe, and it also supplies `access_ok(src, n)` at early returns inside the loop.
+    - Without `out.len() == i` the forall invariant fails at the end of the body.
+    - A `return false` inside a loop against an ensures with `!forall` finds the witness automatically, because the getter's result mentions `slot(lo + i)`.
+  - Casts: `i32 as usize` is unknown for a negative value. Do the sign test before the cast. The tree prints a chained `0 <= fd < len` as `tmp%% <= tmp%%`.
+  - `v[i]` without a length test gives "precondition not satisfied" pointing into `std_specs/vec.rs`.
+  - Bit-vector solver:
+    - `by (bit_vector)` sees only its own `requires`, so restate `r == …`.
+    - The ordinary solver does not know `<<`, `|` or `&`, even on literals.
+    - One bit_vector assert proves a 64-bit per-bit `<==>` forall.
+  - `.unwrap()` of `None` is an arbitrary value, and trees show it as `x.0 =~= …`.
+  - How trees print names: `old(param)`, `TASK_SIZE()`, `spec_vec_len(v)`, `v.view().index(k)`.
+- **Calibration:**
+  - M250's SKELETON listed every invariant verbatim, so solving it was transcription: 1 run and about 2 min of writing.
+  - Later mediums should still give the invariant (catalog rule), but move one formula to H3. Have the SKELETON state that invariant's role ("every byte copied so far is the user byte at its address") without the formula.
+  - Hards give only the safety property and the operation contracts.
+
 
 **Scope:** Verus topic 21 covers kernel services at the system-call and device boundary: validating user pointers and syscall arguments, per-process descriptor and process tables, interrupt-nesting state, run-queue bookkeeping, virtio rings, IOMMU/DMA protection, ELF program loading, and hypervisor guest-memory isolation (KVM memslots, Xen grant tables). Neighbouring topics own the rest: page tables, W^X mappings, frame allocators and page refcounts go to topic 12; spinlocks, ticket locks and atomics go to topic 08; packet parsing goes to topic 14; path canonicalization and policy checkers go to topic 15; byte marshalling and generic bitmaps go to topic 10. Verus has no processes-and-scheduling topic, so the process table and the O(1) run queue belong here.
 

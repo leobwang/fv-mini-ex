@@ -291,9 +291,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E143 | access_ok without wraparound | overflow-safe comparison (rearranged to `len <= T && addr <= T - len`), spec const |  | - |
-| E144 | fget rejects bad descriptors | i32 -> usize cast after a sign check, Result with the frozen Errno enum |  | - |
-| E145 | SIGKILL and SIGSTOP cannot be blocked | by (bit_vector) with a requires clause tying r to the exec expression |  | - |
+| E143 | access_ok without wraparound | overflow-safe comparison (rearranged to `len <= T && addr <= T - len`), spec const |  | OK |
+| E144 | fget rejects bad descriptors | i32 -> usize cast after a sign check, Result with the frozen Errno enum |  | OK |
+| E145 | SIGKILL and SIGSTOP cannot be blocked | by (bit_vector) with a requires clause tying r to the exec expression |  | OK |
 
 #### 22_robot_control_software
 
@@ -667,18 +667,18 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M250 | copy_from_user with faults | loop with early break on fault, Option from the frozen getter, overflow-safe access_ok reuse, two-component tuple result |  | - |
-| M251 | strncpy_from_user | three-way outcome spec, exists witness for the EFAULT case, scan loop with a nonzero-prefix invariant, u64 address arithmetic without overflow |  | - |
-| M252 | mmap argument validation | Result with frozen error precedence, by (bit_vector) bridging the mask round-up `(len + 4095) & !4095` to the int ceiling, overflow-safe round-up and range check |  | - |
-| M253 | F_DUPFD: lowest free descriptor | search loop with an 'all occupied before i' invariant, &mut Vec with old/final, errno precedence, not-found ==> none free |  | - |
-| M254 | preempt_count across nested interrupts | by (bit_vector) field lemmas with requires, recursive balance spec over Seq<bool>, loop invariant carrying the field equalities |  | - |
-| M255 | APIC in-service priority stack | Vec push/pop with a pairwise forall predicate, by (bit_vector) for 2 <= v >> 4 <= 15, induction lemma (class(s[i]) >= i + 2) |  | - |
-| M256 | O(1) scheduler priority bitmap | trailing_zeros spec, by (bit_vector) set/clear-bit lemmas with forall, nested Vec mutation (qs[p].push, remove(0)), struct well_formed predicate |  | - |
-| M257 | Consuming an adversarial avail ring | u16 wrapping_sub/wrapping_add, % 8 slot indexing, Ghost nat counter linked to a free-running u16 index, validation loop, Result |  | - |
-| M258 | virtio descriptor chain validation | recursive spec over an index function, bounded loop (loop detection by counting to QSZ), overflow-safe range check, phase flag (seen_write) in the invariant |  | - |
-| M259 | IOMMU: DMA reaches only mapped pages | page arithmetic with / and % (vstd div_mod lemmas), loop over pages with an all-checked invariant, by (bit_vector) on perm bits, a witness byte for the reject direction |  | - |
-| M260 | ELF PT_LOAD header checks | overflow-safe sums and rounding, % congruence, pairwise property from adjacent checks (transitivity), flag bits |  | - |
-| M261 | KVM memslot insertion and gfn -> hva | overflow-safe validation of untrusted u64 fields (npages*4096 bounded before multiplying), overlap-check loop whose invariant extends a pairwise predicate to a push, linear search with exists witness and not-found invariant, &mut Vec |  | - |
+| M250 | copy_from_user with faults | loop with early break on fault, Option from the frozen getter, overflow-safe access_ok reuse, two-component tuple result |  | OK |
+| M251 | strncpy_from_user | three-way outcome spec, exists witness for the EFAULT case, scan loop with a nonzero-prefix invariant, u64 address arithmetic without overflow |  | OK |
+| M252 | mmap argument validation | Result with frozen error precedence, by (bit_vector) bridging the mask round-up `(len + 4095) & !4095` to the int ceiling, overflow-safe round-up and range check |  | OK |
+| M253 | F_DUPFD: lowest free descriptor | search loop with an 'all occupied before i' invariant, &mut Vec with old/final, errno precedence, not-found ==> none free |  | OK |
+| M254 | preempt_count across nested interrupts | by (bit_vector) field lemmas with requires, recursive balance spec over Seq<bool>, loop invariant carrying the field equalities |  | OK |
+| M255 | APIC in-service priority stack | Vec push/pop with a pairwise forall predicate, by (bit_vector) for 2 <= v >> 4 <= 15, induction lemma (class(s[i]) >= i + 2) |  | OK |
+| M256 | O(1) scheduler priority bitmap | trailing_zeros spec, by (bit_vector) set/clear-bit lemmas with forall, nested Vec mutation (qs[p].push, remove(0)), struct well_formed predicate |  | OK |
+| M257 | Consuming an adversarial avail ring | u16 wrapping_sub/wrapping_add, % 8 slot indexing, Ghost nat counter linked to a free-running u16 index, validation loop, Result |  | OK |
+| M258 | virtio descriptor chain validation | recursive spec over an index function, bounded loop (loop detection by counting to QSZ), overflow-safe range check, phase flag (seen_write) in the invariant |  | OK |
+| M259 | IOMMU: DMA reaches only mapped pages | page arithmetic with / and % (vstd div_mod lemmas), loop over pages with an all-checked invariant, by (bit_vector) on perm bits, a witness byte for the reject direction |  | OK |
+| M260 | ELF PT_LOAD header checks | overflow-safe sums and rounding, % congruence, pairwise property from adjacent checks (transitivity), flag bits |  | OK |
+| M261 | KVM memslot insertion and gfn -> hva | overflow-safe validation of untrusted u64 fields (npages*4096 bounded before multiplying), overlap-check loop whose invariant extends a pairwise predicate to a push, linear search with exists witness and not-found invariant, &mut Vec |  | OK |
 
 ### 22_robot_control_software
 
@@ -958,13 +958,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H140 | readv-style iovec gather | overflow-safe running sum over untrusted lengths, recursive Seq spec over a Vec of pairs, nested loops with a flattened-index invariant, early exit on fault, Result |  | - |
-| H141 | Descriptor tables with shared open-file refcounts | recursive count spec over Seq<Option<u32>>, a count-after-update lemma (broadcast group), nested Vec mutation, refcount overflow bound, errno precedence |  | - |
-| H142 | Process table: fork, exit, wait, reparent to init | learner-found inductive invariant, enum state in a Vec<struct>, reparenting loop with invariant, lowest-index search, Result<Option<_>> |  | - |
-| H143 | virtqueue driver: driver xor device ownership | learner-found struct invariant (distinct free list, set-vs-Vec length), Set views, u16 wrapping indices, validation of adversarial device input, &mut self ops |  | - |
-| H144 | ELF loader: copy segments and zero bss | recursive segment-lookup spec, nested copy loops over Vec<Phdr>, vec![0u8; n], disjointness lemma derived from page-rounded ordering, int vs usize index arithmetic |  | - |
-| H145 | IOMMU domains: map, unmap, isolation | learner-found invariant with a reverse-map (each Dev-owned frame is mapped by exactly one entry), two-table state with an ownership Vec, reuse of page arithmetic, Result errnos |  | - |
-| H146 | Hypervisor isolation with grant tables | plain struct + spec fn state machine (no state_machine! macro), Map with tuple keys and struct update, learner-found inductive invariant, per-transition preservation lemmas |  | - |
+| H140 | readv-style iovec gather | overflow-safe running sum over untrusted lengths, recursive Seq spec over a Vec of pairs, nested loops with a flattened-index invariant, early exit on fault, Result |  | OK |
+| H141 | Descriptor tables with shared open-file refcounts | recursive count spec over Seq<Option<u32>>, a count-after-update lemma (broadcast group), nested Vec mutation, refcount overflow bound, errno precedence |  | OK |
+| H142 | Process table: fork, exit, wait, reparent to init | learner-found inductive invariant, enum state in a Vec<struct>, reparenting loop with invariant, lowest-index search, Result<Option<_>> |  | OK |
+| H143 | virtqueue driver: driver xor device ownership | learner-found struct invariant (distinct free list, set-vs-Vec length), Set views, u16 wrapping indices, validation of adversarial device input, &mut self ops |  | OK |
+| H144 | ELF loader: copy segments and zero bss | recursive segment-lookup spec, nested copy loops over Vec<Phdr>, vec![0u8; n], disjointness lemma derived from page-rounded ordering, int vs usize index arithmetic |  | OK |
+| H145 | IOMMU domains: map, unmap, isolation | learner-found invariant with a reverse-map (each Dev-owned frame is mapped by exactly one entry), two-table state with an ownership Vec, reuse of page arithmetic, Result errnos |  | OK |
+| H146 | Hypervisor isolation with grant tables | plain struct + spec fn state machine (no state_machine! macro), Map with tuple keys and struct update, learner-found inductive invariant, per-transition preservation lemmas |  | OK |
 
 ### 22_robot_control_software
 
