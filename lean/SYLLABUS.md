@@ -447,28 +447,28 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E170 | Collectives as functions: all-gather after reduce-scatter is all-reduce | collective semantics as functions, ∑ j notation, funext, rfl |  | - |
-| E171 | Ring addressing with ZMod n | ZMod n, NeZero, ring, ZMod.natCast_self / simp, Equiv.addRight |  | - |
-| E172 | Tensor-parallel shards: a column split gathers, a row split reduces | Fin k × Fin m index splitting, rfl, Matrix.mul_apply, Matrix.sum_apply, Fintype.sum_prod_type, ext + simp |  | - |
-| E173 | A unidirectional 4-ring has a cyclic channel dependency graph | Relation.TransGen, TransGen.single/tail, show … from rfl |  | - |
-| M323 | Design the 4-node ring all-reduce schedule | schedule design as a def hole, step composition, fin_cases, simp +decide with Fin literals, Fin.sum_univ_four, ring |  | - |
-| M324 | Backward pass of collectives: reduce-scatter is the adjoint of all-gather | Finset.sum_mul, Finset.mul_sum, Finset.sum_comm (targeted rw, not simp), dotProduct, Finset.sum_apply / dotProduct_sum |  | - |
-| M325 | Megatron MLP: column-then-row split needs one all-reduce, and the other split is wrong | Matrix.map, shard reindexing, reuse of the warm-up's row-split identity, counterexample witnesses with fun-defined matrices, congrFun, Fin.sum_univ_two, max |  | - |
-| M326 | The shift all-to-all schedule delivers every block exactly once | ZMod.val, ZMod.natCast_zmod_val, ZMod.natCast_eq_natCast_iff', ZMod.val_natCast_of_lt, ∃!, Equiv.addRight, Nat.mod_eq_of_lt |  | - |
-| M327 | All-gather: every node must receive n−1 blocks | List.foldl traces, induction on the trace generalizing the state, Finset.card_insert_le, Function.update_apply, Finset.card_univ / Fintype.card_fin, omega, casts to ℚ |  | - |
-| M328 | Broadcast in the telephone model needs ⌈log₂ n⌉ rounds, and 3 suffice for 8 nodes | Finset.card_union_le, Finset.card_image_le, induction on a List generalizing S, calc with Nat.mul_le_mul_left, Nat.clog_le_iff_le_pow, decide on Finset (Fin 8) |  | - |
-| M329 | Pipeline fill: m microbatches on p stages need m + p − 1 cycles | Set.InjOn / Finset.card_le_card_of_injOn into Finset.range, pigeonhole, induction along stages, omega |  | - |
-| M330 | Dally–Seitz with a channel numbering: no circular wait | Finset.exists_max_image, extremal argument, Finset.Nonempty, obtain/rcases, omega |  | - |
-| M331 | XY routing on a mesh admits a channel numbering; adaptive minimal routing does not | inductive Dir, structure Chan, ranking-function design, route characterisation lemmas with split_ifs, cases on directions, omega/grind, Relation.TransGen with explicit witnesses |  | - |
-| M332 | Dateline virtual channels break the ring's dependency cycle | Fin n × Fin 2 channels, existential path definition, a rank-of-hop helper lemma, Nat.mod_eq_sub_mod, Nat.mod_eq_of_lt, by_cases on n ≤ s + k, omega |  | - |
-| M333 | Credit-based flow control never overflows the receiver buffer | inductive step relation, Relation.ReflTransGen induction, strengthening to an inductive invariant (credits + wire + buf + ret = B), structure update syntax, cases on Step, omega |  | - |
-| M334 | A Clos network with m ≥ 2n − 1 never blocks | Finset.image and card_image_le, card_union_le, Finset.exists_mem_notMem_of_card_lt_card, filter_insert / card_insert_of_notMem |  | - |
-| H192 | Ring all-reduce is correct for every n | ZMod n arithmetic with ring, ZMod.natCast_eq_natCast_iff', recursion on steps, induction generalizing the node, Finset.sum_range_succ, Finset.sum_nbij' reindexing range n ≃ ZMod n |  | - |
-| H193 | Recursive-doubling (butterfly) all-reduce on 2^k nodes and a warp of 32 | bit-vector nodes, Function.update, Finset.filter, Finset.sum_union with disjointness, involution flip ∘ flip = id, induction on rounds, Finset.sum_nbij' / Equiv for reindexing the partner's set |  | - |
-| H194 | Reduce-scatter: every node must send n−1 chunks | provenance invariant over traces (List.reverseRecOn / foldl_concat), existential witnesses in a list, injection chunk ↦ message, Finset.card_le_card_of_injOn, List.toFinset_card_le, Finset.card_erase_of_mem |  | - |
-| H195 | Dally–Seitz: an acyclic CDG guarantees wormhole progress | Relation.TransGen as a strict order, Finite.wellFounded_of_trans_of_irrefl with local IsTrans/Std.Irrefl instances, WellFounded.has_min, List.IsChain, List.relationReflTransGen_of_exists_isChain, TransGen.trans_left |  | - |
-| H196 | Credit loop: the buffer must cover the round trip for full throughput | structure state + recursion on cycles, List.count_append/count_tail/count_replicate, shift-register characterisation, Finset.sum_range_succ of indicators, case analysis, omega |  | - |
-| H197 | 1F1B: a valid pipeline order with at most p − s activations in flight | inductive Op, List.flatMap, List.take_append, List.countP_append/countP_flatMap, List.perm_iff_count, prefix reasoning, induction on steady-state pairs |  | - |
+| E170 | Collectives as functions: all-gather after reduce-scatter is all-reduce | collective semantics as functions, ∑ j notation, funext, rfl |  | OK |
+| E171 | Ring addressing with ZMod n | ZMod n, NeZero, ring, ZMod.natCast_self / simp, Equiv.addRight |  | OK |
+| E172 | Tensor-parallel shards: a column split gathers, a row split reduces | Fin k × Fin m index splitting, rfl, Matrix.mul_apply, Matrix.sum_apply, Fintype.sum_prod_type, ext + simp |  | OK |
+| E173 | A unidirectional 4-ring has a cyclic channel dependency graph | Relation.TransGen, TransGen.single/tail, show … from rfl |  | OK |
+| M323 | Design the 4-node ring all-reduce schedule | schedule design as a def hole, step composition, fin_cases, simp +decide with Fin literals, Fin.sum_univ_four, ring |  | OK |
+| M324 | Backward pass of collectives: reduce-scatter is the adjoint of all-gather | Finset.sum_mul, Finset.mul_sum, Finset.sum_comm (targeted rw, not simp), dotProduct, Finset.sum_apply / dotProduct_sum |  | OK |
+| M325 | Megatron MLP: column-then-row split needs one all-reduce, and the other split is wrong | Matrix.map, shard reindexing, reuse of the warm-up's row-split identity, counterexample witnesses with fun-defined matrices, congrFun, Fin.sum_univ_two, max |  | OK |
+| M326 | The shift all-to-all schedule delivers every block exactly once | ZMod.val, ZMod.natCast_zmod_val, ZMod.natCast_eq_natCast_iff', ZMod.val_natCast_of_lt, ∃!, Equiv.addRight, Nat.mod_eq_of_lt |  | OK |
+| M327 | All-gather: every node must receive n−1 blocks | List.foldl traces, induction on the trace generalizing the state, Finset.card_insert_le, Function.update_apply, Finset.card_univ / Fintype.card_fin, omega, casts to ℚ |  | OK |
+| M328 | Broadcast in the telephone model needs ⌈log₂ n⌉ rounds, and 3 suffice for 8 nodes | Finset.card_union_le, Finset.card_image_le, induction on a List generalizing S, calc with Nat.mul_le_mul_left, Nat.clog_le_iff_le_pow, decide on Finset (Fin 8) |  | OK |
+| M329 | Pipeline fill: m microbatches on p stages need m + p − 1 cycles | Set.InjOn / Finset.card_le_card_of_injOn into Finset.range, pigeonhole, induction along stages, omega |  | OK |
+| M330 | Dally–Seitz with a channel numbering: no circular wait | Finset.exists_max_image, extremal argument, Finset.Nonempty, obtain/rcases, omega |  | OK |
+| M331 | XY routing on a mesh admits a channel numbering; adaptive minimal routing does not | inductive Dir, structure Chan, ranking-function design, route characterisation lemmas with split_ifs, cases on directions, omega/grind, Relation.TransGen with explicit witnesses |  | OK |
+| M332 | Dateline virtual channels break the ring's dependency cycle | Fin n × Fin 2 channels, existential path definition, a rank-of-hop helper lemma, Nat.mod_eq_sub_mod, Nat.mod_eq_of_lt, by_cases on n ≤ s + k, omega |  | OK |
+| M333 | Credit-based flow control never overflows the receiver buffer | inductive step relation, Relation.ReflTransGen induction, strengthening to an inductive invariant (credits + wire + buf + ret = B), structure update syntax, cases on Step, omega |  | OK |
+| M334 | A Clos network with m ≥ 2n − 1 never blocks | Finset.image and card_image_le, card_union_le, Finset.exists_mem_notMem_of_card_lt_card, filter_insert / card_insert_of_notMem |  | OK |
+| H192 | Ring all-reduce is correct for every n | ZMod n arithmetic with ring, ZMod.natCast_eq_natCast_iff', recursion on steps, induction generalizing the node, Finset.sum_range_succ, Finset.sum_nbij' reindexing range n ≃ ZMod n |  | OK |
+| H193 | Recursive-doubling (butterfly) all-reduce on 2^k nodes and a warp of 32 | bit-vector nodes, Function.update, Finset.filter, Finset.sum_union with disjointness, involution flip ∘ flip = id, induction on rounds, Finset.sum_nbij' / Equiv for reindexing the partner's set |  | OK |
+| H194 | Reduce-scatter: every node must send n−1 chunks | provenance invariant over traces (List.reverseRecOn / foldl_concat), existential witnesses in a list, injection chunk ↦ message, Finset.card_le_card_of_injOn, List.toFinset_card_le, Finset.card_erase_of_mem |  | OK |
+| H195 | Dally–Seitz: an acyclic CDG guarantees wormhole progress | Relation.TransGen as a strict order, Finite.wellFounded_of_trans_of_irrefl with local IsTrans/Std.Irrefl instances, WellFounded.has_min, List.IsChain, List.relationReflTransGen_of_exists_isChain, TransGen.trans_left |  | OK |
+| H196 | Credit loop: the buffer must cover the round trip for full throughput | structure state + recursion on cycles, List.count_append/count_tail/count_replicate, shift-register characterisation, Finset.sum_range_succ of indicators, case analysis, omega |  | OK |
+| H197 | 1F1B: a valid pipeline order with at most p − s activations in flight | inductive Op, List.flatMap, List.take_append, List.countP_append/countP_flatMap, List.perm_iff_count, prefix reasoning, induction on steady-state pairs |  | OK |
 
 ### 23_gpu_kernels
 

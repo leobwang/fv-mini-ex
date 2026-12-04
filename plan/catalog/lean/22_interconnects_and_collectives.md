@@ -2,7 +2,65 @@
 
 Catalog section for `lean/medium|hard/22_interconnects_and_collectives/` (warm-ups in `lean/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../lean.md`](../lean.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions (lean 22_interconnects_and_collectives, fixed by the pilot E170–E173 and M323)**
+
+- **Files and header.** Every problem has four files: `problem.lean`, `solution.lean`, `guide.lean`, `cheatsheet.md`.
+  - The header is `/- ID | Title | time | tags…[, mathlib]`, then `GOAL`, then the standard `GUIDE` block (R-range, cheatsheet.md, guide.lean, "Each theorem below has a SKELETON").
+  - Write `import Mathlib`, then `namespace <ID>`. The guide uses `namespace <ID>Guide`. Matrix problems put `open Matrix` between the import and `namespace` in all three .lean files (E172).
+  - A problem that needs only `Relation.TransGen`/`Fin` (the E173 kind) is core-only: no import and no `mathlib` tag.
+  - HINTS H1–H3 go after `end <ID>`, under the `HINTS (spoilers below)` banner. The solution carries `-- WHY:` comments.
+- **Frozen vocabulary. Later problems copy these verbatim.**
+  - **Collectives (E170):** the state is `x : Fin n → Fin n → ℝ`, read (node, chunk). The definitions are `allReduce x _i c := ∑ j, x j c`, `reduceScatter x i := ∑ j, x j i` and `allGather y _i c := y c`, each with implicit `{n : ℕ}`. M324 reuses them over ℝ as they stand.
+  - **Ring addressing (E171):** `next i := i + 1` and `prev i := i - 1` on `ZMod n`. The defs take only `{n : ℕ}`; the theorems add `[NeZero n]`.
+  - **Shards (E172):** `colShard A s := Matrix.of fun i j => A i (s, j)` and `rowShard B s := Matrix.of fun i j => B (s, i) j`, over `Fin k × Fin m`. Never `submatrix` or `s * m + j`.
+  - **CDG (E173):** `dep (c c' : Fin 4) : Prop := c' = c + 1`, and `Acyclic {C : Type} (r : C → C → Prop) : Prop := ∀ c, ¬ Relation.TransGen r c c`. M330, M332 and H195 keep the names `dep` and `Acyclic`.
+  - **Ring schedule (M323):** `pred j := j + 3`, never `j - 1`.
+    - `rsSched s i` and `agSched s i` are "the chunk node `i` sends at step `s`".
+    - Reduce-scatter adds: `rsStep s b j c := if c = rsSched s (pred j) then b j c + b (pred j) c else b j c`.
+    - All-gather overwrites: `agStep s b j c := if c = agSched s (pred j) then b (pred j) c else b j c`.
+    - `final := agStep 2 ∘ agStep 1 ∘ agStep 0 ∘ rsStep 2 ∘ rsStep 1 ∘ rsStep 0`.
+    - Reference closed forms: `rsSched s i = i - Fin.ofNat 4 s` and `agSched s i = i + 1 - Fin.ofNat 4 s`.
+    - General-n and later schedule problems keep these step names. When they need a run by recursion, name it `run`.
+  - **Data types:** concrete `Fin 4`/`Fin 8` instances use data over ℤ, so `#eval` works (ℝ is not computable). General statements use ℝ or `[AddCommMonoid R]`.
+- **Model blocks.**
+  - Put a `/- MODEL: <real system>, reduced to this subset.` comment with `·` bullets before the first `BEGIN SPEC`. It states, in this order:
+    - the node and chunk types;
+    - the links ("directed ring `pred j → j`, reliable and synchronous … every step takes one time unit. No crashes, no losses");
+    - the phase semantics, with ADDS and OVERWRITES in capitals;
+    - the step count;
+    - "the only freedom is …".
+  - Pure-semantics easies say "fault-free, synchronous, stated by their result only (no schedule)" in a spec comment.
+  - The topic has no crash, loss or leakage model. Do not add one.
+- **SKELETONs.**
+  - Head them `/- SKELETON · <name>`, or `<name> (definition body)` for a design hole. Use numbered steps with right-aligned R-numbers.
+  - Checkpoints are written lowercase: `checkpoint   ⊢ …` (as in E171). E173's `Checkpoint: the goal is then …` is the outlier, so do not copy it.
+  - Design holes state the rule as a recurrence first ("write `rsSched (s+1)` in terms of `rsSched s`"), then ask for the closed form. The learner said this alone was enough to design M323.
+  - A design SKELETON's first proof step is the `#eval` test table on `x j c = 10 ^ j` (digit j counts node j's data), pointing to the cheatsheet entry that explains it (R3 in M323, not a W-entry).
+  - Learner trap, which later problems must avoid: a spec theorem ends in `:=` and the hole is `sorry` after `-- END SPEC`. Say in the SKELETON that you replace the `sorry` with `by` and indented tactics, using the wording of lean 23 H198.
+- **Guide placeholder objects. Never the problem's own objects.** Used so far:
+  - E170: `allToAll` and `broadcast root`.
+  - E171: `fwd2`, `back2` and `mirror`.
+  - E172: `swapCols`, a split dot product, and `fromCols_mul_fromRows`.
+  - E173: `NoLoops r` and `hop2` on `Fin 6`.
+  - M323: `toyStep`/`toyRun` (a 3-node reduce) and `copyStep`/`bcast` (a 3-node broadcast).
+  - Pick new 3-node or 6-node toys, or other relations.
+- **Measured facts (at the pin).**
+  - `ring` fails on `Fin n` and works on `ZMod n` after `rw [next, prev]`.
+  - `ZMod.val_lt` and `ZMod.natCast_zmod_val` need `[NeZero n]`.
+  - There is no coercion ℕ → `Fin 4`. Write `Fin.ofNat 4 s`. `simp` turns `Fin.ofNat 4 1` into `↑1`.
+  - Concrete schedules: `fin_cases i <;> fin_cases c <;> simp +decide [run names, steps, pred, Fin.sum_univ_four] <;> ring`.
+    - Plain `simp` leaves guards such as `0 = 2 - ↑1`. `ring` on the leftover `if`-tower hits the heartbeat limit; it does not fail quickly.
+  - `simp` makes no progress and `grind` fails on E170 and on E172(b).
+  - E172(a) is `rfl`. (b) needs `rw [Matrix.mul_apply, Matrix.sum_apply, Fintype.sum_prod_type]`, then `simp only` under `∑ s`, where `rw` cannot reach.
+  - CDG hops:
+    - `decide` fails because `dep` has no Decidable instance.
+    - aesop, grind and simp do not close `TransGen`.
+    - Write `refine Relation.TransGen.tail (b := m) ?_ (by rfl)`, peeling hops from the end of the chain.
+    - A bare `rfl` argument is a type mismatch, or elaborates as `TransGen Eq`. Use `(by rfl)` or `(show dep a b from rfl)`.
+- **Time.** The M323 learner took about 10 min (2 verifier runs, no hints) against a header of 10–15 min. Design mediums of this size should keep the 10–15 min header.
+
 
 **Scope:** Topic 22 is about whether the communication layer of distributed ML and HPC is correct and what it costs. It covers the semantics of the collectives (reduce-scatter, all-gather, all-reduce, all-to-all, broadcast) and the schedules that implement them (ring, hypercube/butterfly, shift). It covers per-node traffic and round lower bounds, tensor- and pipeline-parallel identities and schedules, deadlock freedom of routing (Dally–Seitz channel-dependency graphs, XY turn restriction, dateline virtual channels, wormhole progress), and credit-based link flow control (no overflow, and buffer ≥ round trip for full throughput). Boundary: everything is fault-free and synchronous unless a problem says otherwise. Crash/consensus protocols, transport reliability (sequence numbers, retransmission) and cache coherence belong to neighbouring systems topics. Dense numerical linear algebra belongs to 07. The basic Matrix API was introduced in E074/E109.
 
