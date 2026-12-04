@@ -167,6 +167,9 @@ End of Phase 1 (spec, BANNED or tier changes to existing problems; BUILD_SPEC §
 | lean M250 (16 pilot) | solved | 1 | the final Cheatsheet table spelled out the proof; conventions now keep it at shape level |
 | verus M008 (01 pilot) | solved, no hints | 7 | unclear which nonlinear_arith form to state; SKELETON fixed |
 | verus H001–H007 | solved | 6, 8, 8, 14, 4, 4, 8 | H005 review found 2 spec findings, fixed in its fix pass |
+- Lean M313 (21_memory_hierarchy): learner measured 25–35 min against the 15–20 header; the fixer
+  then shortened the proof (≈33 → 29 lines) and spelled out the SKELETON gaps, keeping 15–20 min.
+  Re-time it in the Lean densify pass; if it is still over 20 min, it is a hard (§12 item 5).
 
 ## Notes for the user's branch
 
