@@ -76,14 +76,19 @@ Lines that are not a pass: none.
 - 16 security: done (23 problems). Note: hard learners reported 1–2 runs each (likely only
   ./check counted); the learner prompt now counts every verifier call. Re-run learners on 16's
   hards at the end of Phase 4 if the later counts look different.
-- 17 ML theory and LLM math: building.
+- 17 ML theory and LLM math: done (24 problems).
+- 23 GPU kernels: building.
+- Learner run counts for Lean hards stay at 1–5 even with every verifier call counted: Lean
+  learners check proofs through the LSP tools, which they do not count, so the count says little
+  about Lean difficulty. Use the learner's time estimate and the reviewer's tier judgement instead.
 
 ### Phase 3: new topics in Dafny and Verus
 
-- Verus 01: new entries done (E078, E079, M008, M011–M013, H001–H007; E080 dropped as a duplicate
-  of E070). Conventions in the catalog topic file.
-- Dafny 01: new entries done (E076–E078, M006–M008, M011, H001–H007).
-- Dafny 02, Dafny 03, Verus 02, Verus 03: building.
+- Done (new entries built, reviewed, rerun, committed): Dafny 01, 02, 03, 04, 05; Verus 01, 02, 03,
+  04, 05, 06. Conventions blocks are at the top of each catalog topic file.
+- Building: Dafny 06, 07; Verus 07, 09. Next: Dafny 08, 09; Verus 10; then step 2 (security).
+- 2026-12-03: a spec-fix agent changed tools/check.py (strip_comments skips char literals and raw
+  strings); reviewed, regression-tested on every committed problem, kept (commit 72bf767).
 
 ### Phase 5, 6
 
