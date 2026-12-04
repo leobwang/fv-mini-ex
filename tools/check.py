@@ -6,6 +6,8 @@ Learner use:
   ./check dafny                 check every Dafny problem
   ./check lean E007 M012        check specific problems
   ./check -v verus E003         also print the verifier output
+  ./check --scratch FILE        verify any .dfy/.rs file (e.g. a copy of problem.<ext> for a
+                                checkpoint experiment) with the learner settings; no spec check
 
 Author use:
   ./check --freeze [lang]       record spec hashes of the stubs in <lang>/specs.json
@@ -690,6 +692,26 @@ def tail(out: str, n: int = 25) -> str:
     return "\n".join(shown)
 
 
+def scratch(f: Path, verbose: bool) -> None:
+    """Verify a file outside the problem folders with the learner's settings (same flags and limits
+    as `./check <lang> ID`): for checkpoint experiments on a copy. No spec or BANNED check."""
+    if not f.is_file():
+        sys.exit(f"error: {f} is not a file")
+    f = f.resolve()
+    if f.suffix == ".dfy":
+        cmd = [tool("dafny"), "verify", "--resource-limit", str(DAFNY_RLIMIT["learner"]), "--cores", "2", str(f)]
+    elif f.suffix == ".rs":
+        cmd = [tool("verus"), "--crate-type=lib", "--no-cheating", "--rlimit", str(VERUS_RLIMIT["learner"]),
+               "--num-threads", "2", "--expand-errors", str(f)]
+    else:
+        sys.exit("error: --scratch takes a .dfy or .rs file (Lean experiments: use the infoview)")
+    code, out = run(cmd, cwd=ROOT)
+    status = "PASS" if code == 0 else ("TODO" if re.search(r"\berrors?\b", out) else "FAIL")
+    print(f"{ICON[status]}  {f}  (scratch: verifier only, no spec check)")
+    print(tail(out, 1000 if verbose else 25))
+    sys.exit(0 if status == "PASS" else 1)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("targets", nargs="*", help="[lang] [ID ...]")
@@ -698,9 +720,12 @@ def main() -> None:
     g.add_argument("--stubs", action="store_true")
     g.add_argument("--freeze", action="store_true")
     g.add_argument("--index", action="store_true")
+    g.add_argument("--scratch", metavar="FILE", help="verify one .dfy/.rs file as the learner would")
     ap.add_argument("-j", "--jobs", type=int, default=4)
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
+    if a.scratch:
+        return scratch(Path(a.scratch), a.verbose)
 
     targets = list(a.targets)
     langs = list(LANGS.values())

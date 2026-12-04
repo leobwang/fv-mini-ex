@@ -80,6 +80,8 @@ modules the exercises use (physlib has no prebuilt cache; about 10–20 minutes,
 ./check verus              # a whole track, with a pass/todo/fail summary
 ./check                    # everything
 ./check -v dafny M020      # show the full verifier output
+./check --scratch try.dfy  # any .dfy/.rs file (a copy of problem.<ext> for an experiment):
+                           #   the verifier with the same settings, no spec check
 ```
 
 Status: **PASS** (verified, nothing forbidden, spec untouched), **TODO** (holes or verification

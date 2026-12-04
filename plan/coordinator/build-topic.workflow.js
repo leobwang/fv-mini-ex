@@ -36,8 +36,8 @@ const folderOf = (e) => e.tier === 'easy' ? `${L}/easy/${e.id}_${e.slug}` : `${L
 
 const VERIFY = {
   lean: `cd ${REPO}/lean && lake env lean <file>   (any path works; put probe files in your scratch dir)`,
-  dafny: `${REPO}/.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`,
-  verus: `${REPO}/.toolchain/verus/verus --crate-type=lib --no-cheating --rlimit 10 --expand-errors <file>`,
+  dafny: `cd ${REPO} && ./check --scratch <file> (learner settings, verifier only; any path). Learner-facing text (guide HOW TO USE, cheatsheet, SKELETON) tells the learner to try checkpoints on a copy with \`tools/check-file <copy>\` (same as \`./check --scratch <copy>\`), never a raw dafny/verus command line`,
+  verus: `cd ${REPO} && ./check --scratch <file> (learner settings, verifier only; any path). Learner-facing text (guide HOW TO USE, cheatsheet, SKELETON) tells the learner to try checkpoints on a copy with \`tools/check-file <copy>\` (same as \`./check --scratch <copy>\`), never a raw dafny/verus command line`,
 }[L]
 
 const LANG_RULES = {
