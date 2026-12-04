@@ -3318,6 +3318,98 @@
    "52e2a7f214cbe1d6"
   ]
  },
+ "E178": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E178.Quote": "dc86c08f541b8521",
+    "E178.Quote.spread": "f1e0635858058342",
+    "E178.cashChange": "226ddab912e9690e",
+    "E178.roundTrip": "0598c297a42d32b6",
+    "E178.roundTrip_eq_neg_spread": "941fe99e43813c51",
+    "E178.roundTrip_neg": "4d64d613a552d26f"
+   },
+   "values": {
+    "E178.Quote.spread": "dea404dd7be3c764",
+    "E178.cashChange": "531496103db7fb1b",
+    "E178.roundTrip": "af9e6e6f78098556"
+   }
+  },
+  "spec": [
+   "2c998d39efb5659b",
+   "6861fd1d69de138b",
+   "9aa3063f80f74abe"
+  ]
+ },
+ "E179": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E179.Account": "38e305b81a0ee00c",
+    "E179.Account.trade": "5fa00ae9ec1c506e",
+    "E179.wealth": "90f59147a03f46e6",
+    "E179.wealth_trade": "affdb0fa442b0d9b",
+    "E179.wealth_trade_at_mark": "86e0e2f6060d93e0"
+   },
+   "values": {
+    "E179.Account.trade": "4a045356f72374a4",
+    "E179.wealth": "a06c48dd2f4d7c01"
+   }
+  },
+  "spec": [
+   "0d9613b8bc6dcdb0",
+   "40de90a3ace28391",
+   "404cafba3b3ff971"
+  ]
+ },
+ "E180": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E180.arbitrage_iff_negative_log_cycle": "f6d35ea1c09e325b"
+   },
+   "values": {}
+  },
+  "spec": [
+   "f882127e6bd4306a"
+  ]
+ },
+ "E181": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E181.E": "8ec448a3192aa809",
+    "E181.dp1": "d214ab942ed03a67",
+    "E181.dp2": "33fde8862a53ae46",
+    "E181.p0": "050add08f5b4d936",
+    "E181.p1": "5bd26be6827db2bd",
+    "E181.p2": "81ffa8d098b80102",
+    "E181.roll_bounce_finite": "f8b9a4fdff93c309",
+    "E181.roll_means": "bff2909bb88e0ea5",
+    "E181.sgn": "81b11ad2aa287a92",
+    "E181.\u03a9": "1947cf8a6f8bd28f"
+   },
+   "values": {
+    "E181.E": "45d950d36b86c0f8",
+    "E181.dp1": "12e028f3e9f3f707",
+    "E181.dp2": "18d2f0cf902a8e44",
+    "E181.p0": "10eed9cfeb6b56ef",
+    "E181.p1": "2699d797e9c94a22",
+    "E181.p2": "dc8ba2930f7857d7",
+    "E181.sgn": "a1aa10abe25a7b8f",
+    "E181.\u03a9": "4af8df2a8ea19755"
+   }
+  },
+  "spec": [
+   "ac18891962c0a08a",
+   "4d9437202c025d33",
+   "63eef00a52e317db"
+  ]
+ },
  "H001": {
   "axioms": null,
   "banned": [],
@@ -13394,6 +13486,35 @@
    "ec2b27ba5f872489",
    "20a14e8cfad6643a",
    "88f124f5e208bbe6"
+  ]
+ },
+ "M348": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M348.St": "a85904a497177b34",
+    "M348.Step": "41a3bd048cb3f918",
+    "M348.exec": "f3193a777643693b",
+    "M348.inventoryPnl": "8b2bca06faf19a0c",
+    "M348.pnl_decomposition": "659a2f8e3b7fc33c",
+    "M348.pnl_fills_at_mid": "544ffc471e6b13bb",
+    "M348.run": "8a16d027bc7f9dad",
+    "M348.spreadCapture": "28ea8279153c0517",
+    "M348.wealth": "5a91c298c8ecfabb"
+   },
+   "values": {
+    "M348.exec": "850eeed33aa1dc6a",
+    "M348.inventoryPnl": "53478382d61c06e2",
+    "M348.run": "96956b07ddea9c48",
+    "M348.spreadCapture": "20cfbce1b3fe8b0b",
+    "M348.wealth": "a7d221c189338ca5"
+   }
+  },
+  "spec": [
+   "6fdc67a5ae0b80d5",
+   "8cf3bdafce1400c1",
+   "74e4d46416d6a2a7"
   ]
  }
 }
