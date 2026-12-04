@@ -2,7 +2,76 @@
 
 Catalog section for `lean/medium|hard/17_ml_theory_and_llm_math/` (warm-ups in `lean/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../lean.md`](../lean.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E151–E153 and M263. Learner run on M263: solved on the first verifier run, no hints opened, about 15–20 min)
+
+- **Layout.** Easy problems go in `lean/easy/E…_<slug>/`. Medium and hard problems go in `lean/<tier>/17_ml_theory_and_llm_math/<ID>_<slug>/`. Each folder has 4 files: problem, solution, guide, cheatsheet.
+  - Header: `/- <ID> | <Title> | <time> | <tags>, mathlib`. Copy `<time>` exactly from the catalog's Time column. E151's header says "3 min" against "2-3 min" in the catalog, so it does not do this.
+  - GOAL names every object and says it is over ℝ ("reals, never floats"). The GUIDE block uses the standard 4-line wording.
+- **Imports and opens.** `import Mathlib`, then `open`, then `namespace <ID>`. The guide uses the same opens and `namespace <ID>Guide`.
+  - Softmax, lse and sums: `open Finset Real`.
+  - Matrices: `open Matrix`, which `*ᵥ`, `ᵥ*` and `⬝ᵥ` need in order to parse.
+  - Dual numbers: `open DualNumber TrivSqZeroExt`.
+  - ⟪·,·⟫_ℝ: `open scoped InnerProductSpace`.
+- **Frozen bodies.** Each problem redefines these inside its own `BEGIN SPEC`, word for word. Never import them from another problem.
+  - `noncomputable def softmax {n : ℕ} (x : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ := fun i => exp (x i) / ∑ j, exp (x j)`
+  - `noncomputable def lse {n : ℕ} (x : Fin (n + 1) → ℝ) : ℝ := log (∑ j, exp (x j))`
+  - `def relu (t : ℝ) : ℝ := max t 0`
+  - `def reluLayer {m n : ℕ} (W : Matrix (Fin m) (Fin n) ℝ) (x : Fin n → ℝ) : Fin m → ℝ := fun i => relu ((W *ᵥ x) i)`
+  - Other forms:
+    - The max is `univ.sup' univ_nonempty x`, which the infoview prints as `univ.sup' ⋯ x`.
+    - A shift is `fun i => x i - c`.
+    - Dual numbers are `DualNumber ℝ` (printed `ℝ[ε]`) with `inl`, `ε`, `fst`, `snd`.
+    - Write `Fin (n + 1)` with spaces.
+- **Theorems.** Each spec part (a), (b), (c) is its own snake_case theorem named after its claim: `softmax_sub_const`, `lse_sub_const`, `shifted_exp_bounds`, `lse_between_max`, `reluLayer_smul`, `square_carries_derivative`.
+  - Binder order: implicit sizes `{n : ℕ}`, then data `x W c`, then hypotheses `hc h`.
+  - A later part may use an earlier one. Its SKELETON then starts "Use the theorems above".
+  - Only spec-level bound lemmas live inside `BEGIN SPEC`.
+- **Model.** No channel, crash or leakage model applies here.
+  - Stability is a real bound: exponents ≤ 0, terms in (0,1], sum in [1, n+1].
+  - Randomness is an explicit total-probability sum, or a `bernoulliMeasure` / `Measure.pi`.
+  - The KV cache is a given `List (key × value)` state machine, one `step` per token. The learner proves facts about it and does not write it.
+- **SKELETONs.** Format: `/- SKELETON · <thm>`, then numbered steps in plain words, with entry refs right-aligned (`R1 → R2`, `R2, R3`).
+  - Name generic tactics directly: `funext i`, `refine ⟨h1, ?_, ?_⟩`, `constructor`, `ring`.
+  - A fact to prove before splitting is shown indented with its exact type, e.g. `hS : 0 < ∑ j, exp (x j)`.
+  - Abbreviations are declared once ("Below, M is …").
+  - Every step that closes a goal says how: "`rw` closes `1 = 1`", "then `exact` it", or "finish with `linarith`". If the obvious closer fails, the step says why.
+  - Solutions put `-- WHY:` only at non-obvious steps. Hints go H1 → H3, and H3 is near-complete.
+- **Guide placeholders.** Never the exercise's names. Every cheatsheet says which guide object plays which role.
+  - `nrm f i = f i / ∑ j, f j` over `{ι : Type} [Fintype ι]` stands in for softmax and lse.
+  - `double` / `doubleAll` stand in for relu / reluLayer.
+  - `M v b` stand in for `W x c`. `{R : Type} [Semiring R]` and `(inl a + ε) * (inl b + ε)` stand in for the dual square.
+  - `Fin (m + 1)` with `y f g` replaces `n x`.
+  - Worked examples change one thing: shift by 2 instead of c, bound 2 instead of 1, `inf'`/min instead of max, `a - log S`.
+  - Entries use the `P : ℝ → Prop` "rest of goal" pattern, or `G` with `g : … → G` for steps that add a hypothesis.
+- **Measured facts.**
+  - Opening definitions and signs:
+    - `unfold softmax` works; `rw [softmax]` fails ("equation theorems").
+    - `positivity` closes `0 < ∑ j, exp …` only over `Fin (n + 1)`; over `Fin n` it proves only `0 ≤`. It does not unfold definitions.
+    - `unfold softmax; gcongr` closes monotonicity, where `grind` and `simp_all` fail.
+  - Sums and nonzero side conditions:
+    - `rw [exp_sub]` cannot rewrite under `∑`; use `simp only [exp_sub]`. Then `rw [← sum_div]`, which fails without the `←`.
+    - `div_self`, `log_div` and `div_div_div_cancel_right₀` take `.ne'` facts. `log_le_log` takes `(by positivity)`.
+    - `single_le_sum (fun j _ => (exp_pos _).le)` fails; write the full `exp_pos` term out.
+    - `sum_le_sum` needs `(fun j (_ : j ∈ univ) => h j)`.
+    - `simp at h` turns `∑ 1` into `↑m + 1`, and `exact` then works. A sum of a constant c becomes `(↑m + 1) * c`, which needs `linarith`.
+  - `unfold` and `linarith`:
+    - `unfold` leaves `(fun i => …) j` coming from the argument, and `simp only` reduces it.
+    - `linarith` handles that redex (guide R22 shows it) but never unfolds definitions: `unfold lse` first.
+  - ReLU layer:
+    - `simp`, `simp_all`, `aesop`, `grind` and `exact?` all fail on `reluLayer_smul`.
+    - Use `funext` before `simp [reluLayer]`, otherwise it makes no progress.
+    - Use `rw [Pi.smul_apply]` once per scaled vector, and `mul_max_of_nonneg _ _ hc`.
+  - Dual numbers:
+    - Write `DualNumber.snd_mul` in full; the bare name is ambiguous.
+    - `ext <;> simp <;> ring` trips the `unnecessarySeqFocus` linter; use one `·` block per goal.
+    - Plain `simp` closes powers through `snd_pow`, so teach the product rule by name.
+- **Avoid (learner notes).**
+  - Write every tactic in cheatsheet tables fully inside backticks (`` `rw [hk] at h ⊢` ``). M263's R14 row still leaves `⊢` outside.
+  - The "Assumed" line names the actual source problems (`positivity` is E037, `linarith` is E035), not a vague "up to E0xx".
+  - Any "X sees through Y" claim needs a guide example that shows it.
+
 
 **Scope:** Topic 17 teaches the mathematics that ML and LLM code relies on, proved over ℝ (ℂ for RoPE) against Mathlib. It covers numerically stable softmax, log-sum-exp and cross-entropy; derivatives (forward-mode AD with dual numbers, backprop, the descent lemma, gradient-descent rates); int8 quantization and stochastic rounding; interval-bound certification of ReLU networks; transformer structure (causal masks, permutation equivariance, RoPE, LayerNorm, linear attention as an RNN, KV-cache and sliding-window decoding); autoregressive and speculative-decoding probability; and learning theory (VC dimension, the perceptron bound, PAC for finite classes). It does not cover GPU-kernel equivalences (online softmax, FlashAttention tiling, Welford), which belong to topic 23. It also leaves out generic probability inequalities (topic 06, e.g. M080 union bound), floating-point error models (topic 07: M103, M104, H069), scalar interval arithmetic (M105) and Boltzmann/partition-function facts (topic 09: M150, M160, H091, H092).
 
