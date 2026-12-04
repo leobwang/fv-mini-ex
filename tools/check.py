@@ -654,9 +654,40 @@ _TTY = sys.stdout.isatty()
 ICON = {k: (f"\033[{c}m{k}\033[0m" if _TTY else k) for k, c in (("PASS", 32), ("TODO", 33), ("FAIL", 31))}
 
 
+_DIAG_HEAD = re.compile(r"^(error|warning|note)\b|^verification results::")
+
+
+def _drop_trigger_notes(lines: list[str]) -> tuple[list[str], int]:
+    """Drop Verus 'note: … trigger …' blocks (header at column 0 plus its indented body) so that
+    trigger-selection notes cannot push the real errors out of the short tail."""
+    kept, hidden, skipping = [], 0, False
+    for l in lines:
+        if _DIAG_HEAD.match(l):
+            skipping = l.startswith("note") and "trigger" in l
+            hidden += skipping
+        if not skipping:
+            kept.append(l)
+    return kept, hidden
+
+
 def tail(out: str, n: int = 25) -> str:
     lines = [l for l in out.strip().splitlines() if l.strip()]
-    return "\n".join(("    " + l) for l in lines[-n:])
+    hidden = 0
+    if n < 1000:  # the short tail only; -v shows everything
+        lines, hidden = _drop_trigger_notes(lines)
+    shown = [("    " + l) for l in lines[-n:]]
+    if n < 1000 and len(lines) > n:
+        # error headers cut off by the window (long ✔/✘ trees): list each with its location first
+        cut = []
+        for k, l in enumerate(lines[:-n]):
+            if l.startswith("error") and "aborting due to" not in l:
+                loc = lines[k + 1].strip() if k + 1 < len(lines) and lines[k + 1].strip().startswith("-->") else ""
+                cut.append(f"    {l}  {loc}".rstrip())
+        if cut:
+            shown = ["    (errors above the tail; ./check -v shows everything)", *cut, "    …", *shown]
+    if hidden:
+        shown.append(f"    ({hidden} trigger-selection note(s) hidden; ./check -v shows them)")
+    return "\n".join(shown)
 
 
 def main() -> None:
