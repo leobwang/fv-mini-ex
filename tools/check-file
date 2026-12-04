@@ -8,7 +8,7 @@
 #   .../M013_foo/guide.lean       tools/guide_sync.py lean M013  (Lean: guide.lean or cheatsheet.md)
 #   .../M020_foo/guide.dfy        verify the guide as it stands, so the learner's toggles show
 #   .../M020_foo/cheatsheet.md    tools/guide_sync.py dafny M020 (Dafny/Verus: every experiment)
-#   any other .dfy / .rs file     ./check --scratch <file>  (learner settings, no spec check)
+#   any other .dfy / .rs file     ./check -v --scratch <file>  (learner settings, no spec check)
 set -eu
 
 f=${1:?usage: tools/check-file <path from the repo root>}
@@ -23,7 +23,7 @@ case "$lang/$id" in
     # Any other .dfy/.rs file (e.g. a scratch copy of problem.<ext> for a checkpoint experiment):
     # the verifier with the learner's settings, no spec check.
     case "$f" in
-      *.dfy | *.rs) exec "$here/../check" --scratch "$f" ;;
+      *.dfy | *.rs) exec "$here/../check" -v --scratch "$f" ;;
     esac
     echo "not a problem file: $f (problem/solution/guide/cheatsheet in a problem folder, or any .dfy/.rs)" >&2
     exit 2 ;;
@@ -40,7 +40,7 @@ case "$id" in
       solution.*) exec "$here/../check" -v --solutions "$lang" "$id" ;;
       guide.lean | cheatsheet.md) exec python3 "$here/guide_sync.py" "$lang" "$id" ;;
       guide.dfy | guide.rs) exec python3 "$here/guide_sync.py" --verify "$f" ;;
-      *.dfy | *.rs) exec "$here/../check" --scratch "$f" ;;
+      *.dfy | *.rs) exec "$here/../check" -v --scratch "$f" ;;
       *) echo "not a problem file: $f" >&2; exit 2 ;;
     esac ;;
 esac
