@@ -1,12 +1,13 @@
-// M119 | Longest palindromic subsequence (interval DP) | 15-20 min | interval DP, rows by window length, rolling rows, nested loops, bound in a row invariant
+// M119 | Longest palindromic subsequence (interval DP) | 10-15 min | interval DP, rows by window length, rolling rows, nested loops, bound in a row invariant
 // GOAL
 //   a is a byte string of length n <= 10_000. A subsequence of a keeps some of its bytes in their
 //   order; a palindrome reads the same backwards. lps_spec(a, i, len) is the length of the
 //   longest palindromic subsequence of the window a[i], …, a[i+len-1], by the interval
-//   recurrence: 0 for an empty window, 1 for one byte, the inner window a[i+1], …, a[i+len-2] plus 2
-//   when the two end bytes are equal, else the larger (larger(x, y) = max(x, y)) of the window
-//   without its first byte and the window without its last byte. Return lps_spec(a@, 0, n), the
-//   answer for the whole string, as a u64.
+//   recurrence: 0 for an empty window (len = 0) and 1 for one byte (len = 1); when the two end
+//   bytes a[i] and a[i+len-1] are equal, lps_spec of the inner window (start i+1, length len-2)
+//   plus 2; else the larger (larger(x, y) = max(x, y)) of lps_spec of the window without its
+//   first byte (start i+1, length len-1) and lps_spec of the window without its last byte
+//   (start i, length len-1). Return lps_spec(a@, 0, n), the answer for the whole string, as a u64.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -40,7 +41,9 @@ verus! {
   satisfied" at a[i] and "possible arithmetic underflow/overflow" on i + len - 1. Without the
   outer prev1 invariant: "postcondition not satisfied" on r == lps_spec(…), and the inner prev1
   invariant is "not satisfied before loop". Without cur.len() == i: "invariant not satisfied at
-  end of loop body" on cur's entries invariant and on the outer prev1.len() invariant.
+  end of loop body" on cur's entries invariant, and a second one on the outer prev1.len()
+  invariant. Plain ./check prints only the last 25 lines, so it shows the first error and the
+  count "2 errors"; run ./check -v verus M119 to see both.
 */
 // BEGIN SPEC
 spec fn larger(x: int, y: int) -> int {

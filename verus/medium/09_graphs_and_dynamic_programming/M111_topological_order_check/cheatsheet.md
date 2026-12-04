@@ -88,10 +88,11 @@ entry placed so far is found (`who[s[j]] == j` for `j < i`), and every slot is e
 | off R2 `forall\|j: int\| 0 <= j < i ==> #[trigger] who[s[j] as int] == j,` | ✗ postcondition `forall\|j: int\| 0 <= j < s.len() ==> #[trigger] who[s[j] as int] == j,` · ✘ `who.view().index(old(s).view().index(j)) == j` |
 | off R2 `forall\|x: int\| 0 <= x < n ==> #[trigger] who[x] == m \|\| (who[x] < i && s[who[x] as int] == x),` | ✗ postcondition `forall\|x: int\| 0 <= x < n ==> #[trigger] who[x] == s.len() \|\| (who[x] < s.len() && s[who[x] as int] == x),` · ✘ `old(s).view().index(who.view().index(x)) == x` |
 
-In the exercise the sentinel is `m = ord.len()` and the loop checks before it writes:
-`ord[i] >= n` (out of range) and `pos[v] != m` (a duplicate: the slot is taken, by the second
-invariant at the position `pos[v] < i`) both `return false`. Those two need no witness: the
-reads `ord[i]` and `pos[v]` already put the trigger terms in the context.
+In the exercise the sentinel is `m = ord.len()` and the loop checks before it writes, in one
+`if v >= n || pos[v] != m { return false; }`: `v >= n` is out of range, and `pos[v] != m` is a
+duplicate (the slot is taken, by the second invariant at the position `pos[v] < i`). This
+`return false` needs no witness: the reads `ord[i]` and `pos[v]` already put the trigger terms
+in the context.
 
 ### Every `return false` needs a counterexample
 
@@ -188,9 +189,10 @@ rows of `g`, whose outer loop also does W2's missing-vertex check (`pos[u] == m`
   every-slot invariant cannot tell an empty slot from position `n` when `ord.len() > n`, and ruling
   that case out is a counting argument. `m = ord.len()` is above every position, so it never
   clashes.
-- **Two of the four `return false` need an assert, two do not.** Out of range and duplicate are
-  found by the verifier from the reads `ord[i]` and `pos[v]`. A missing vertex needs
-  `assert(!ord@.contains(u))` and a backward edge needs `assert(edge(…))` (R3).
+- **Two of the four ways to fail need an assert, two do not.** Out of range and duplicate (the
+  first loop's one `return false`) are found by the verifier from the reads `ord[i]` and `pos[v]`.
+  A missing vertex needs `assert(!ord@.contains(u))` and a backward edge needs `assert(edge(…))`
+  (R3).
 - **The backward-edge witness has two positions.** `edge` is asserted at `ord[pos[u]]` and
   `ord[pos[v]]`, which the every-slot invariant makes `u` and `v`; `pos[v] <= pos[u]` is the
   failing `i < j`. A self-loop `u -> u` is caught here too (`pos[u] <= pos[u]`).

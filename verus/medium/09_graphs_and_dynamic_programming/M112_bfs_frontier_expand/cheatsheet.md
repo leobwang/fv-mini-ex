@@ -60,8 +60,8 @@ and a bounded `exists|j| 0 <= j < i && …` as `exists |j| let tmp%% = 0 in … 
 Statement: `vis` has one mark per vertex and `frontier` lists vertices. After the call, a vertex
 `v` is marked exactly when it was marked before or some `frontier[j]` has an edge to `v`; nothing
 else changes, and the length of `vis` stays `n`. The result `next` holds every vertex that this
-call marked and that was unmarked before, each once. The first clause is an `==`, so marking every
-vertex fails; the `contains` clause is an `<==>` with `no_duplicates`, so returning extra vertices,
+call marked and that was unmarked before, each once. The vis clause (the second) is an `==`, so marking
+every vertex fails; the `contains` clause is an `<==>` with `no_duplicates`, so returning extra vertices,
 missing one, or listing one twice fails. A frontier vertex with no out-edges marks nothing, and a
 vertex reached from two frontier vertices is listed once.
 
@@ -143,17 +143,19 @@ and `i` with `rs[i]` a row.
 
 ### Worked combinations
 
-**W1 · R1 + R2 + R5:** mark in `m` every entry of every row of the table `t`. Outer invariant: `m[a]`
-is `old(m)[a]`, or `a` is in one of the rows `0..i`. Inner invariant: the same with a third
-disjunct, "`a` is one of the first `k` entries of row `i`", plus `i < t.len()` (R1). Body: the
-bridge assert (R2), then `m.set(a, true)`. After the inner loop the third disjunct, now over the
-whole row, is turned into the term `in_row(.., i, a)` (R5), which is the outer invariant at `i + 1`.
+**W1 · R1 + R2 + R5:** mark in `m` the **even** entries of every row of the table `t`; odd entries
+are read and skipped. Outer invariant: `m[a]` is `old(m)[a]`, or `a` is even and in one of the rows
+`0..i`. Inner invariant: the same, with a second way to be found, "`a` is one of the first `k`
+entries of row `i`", plus `i < t.len()` (R1). Body: the bridge assert (R2), then `m.set(a, true)`
+if `a` is even. After the inner loop the row part, now over the whole row, is turned into the term
+`in_row(.., i, a)` (R5), which gives the outer invariant at `i + 1`. Unlike the exercise, W1 scans
+every row (no list of rows to visit) and returns no list of new marks.
 
 | Experiment | Verifier |
 |---|---|
-| off W1 `forall\|a: int\| 0 <= a < m.len() ==> #[trigger] m[a] == (old(m)[a] \|\| exists\|x: int\| 0 <= x < i && #[trigger] in_row(t.deep_view(), x, a)),` | ✗ invariant on entry `(exists\|y: int\| 0 <= y < k && #[trigger] t.deep_view()[i as int][y] == a)` · ✗ postcondition `forall\|a: int\| 0 <= a < old(m).len() ==> #[trigger] final(m)[a] == (old(m)[a]` |
+| off W1 `forall\|a: int\| 0 <= a < m.len() ==> #[trigger] m[a] == (old(m)[a] \|\| (a % 2 == 0 && exists\|x: int\| 0 <= x < i && #[trigger] in_row(t.deep_view(), x, a))),` | ✗ invariant on entry `(exists\|y: int\| 0 <= y < k && #[trigger] t.deep_view()[i as int][y] == a)` · ✗ postcondition `forall\|a: int\| 0 <= a < old(m).len() ==> #[trigger] final(m)[a] == (old(m)[a]` |
 | off W1 `i < t.len(),` | ✗ precondition `let a = t[i][k];` · ✗ assertion `assert(t.deep_view()[i as int][k as int] == a);` |
-| off W1 `forall\|a: int\| 0 <= a < m.len() ==> #[trigger] m[a] == (old(m)[a] \|\| (exists\|x: int\| 0 <= x < i && #[trigger] in_row(t.deep_view(), x, a)) \|\| (exists\|y: int\| 0 <= y < k && #[trigger] t.deep_view()[i as int][y] == a)),` | ✗ assertion `assert forall\|a: int\| 0 <= a < m.len() implies` |
+| off W1 `forall\|a: int\| 0 <= a < m.len() ==> #[trigger] m[a] == (old(m)[a] \|\| (a % 2 == 0 && ((exists\|x: int\| 0 <= x < i && #[trigger] in_row(t.deep_view(), x, a)) \|\| (exists\|y: int\| 0 <= y < k && #[trigger] t.deep_view()[i as int][y] == a)))),` | ✗ assertion `assert forall\|a: int\| 0 <= a < m.len() implies` |
 | off W1 `assert(t.deep_view()[i as int][k as int] == a);` | ✗ precondition `m.set(a, true);` · ✗ invariant maintained `(exists\|y: int\| 0 <= y < k && #[trigger] t.deep_view()[i as int][y] == a)` |
 | off W1 `assert(in_row(t.deep_view(), i as int, a));` | ✗ assertion `assert forall\|a: int\| 0 <= a < m.len() implies` |
 
@@ -177,8 +179,9 @@ contains exactly the new marks so far. R4 stands at the top of the loop body, be
 unmarked `m[a]` must mean an unmarked `old(m)[a]`. In the exercise the vis invariant already says
 that (`old(vis)[v]` is one of its disjuncts), so it needs no separate line.
 
-The exercise combines the two: W1's loops over the frontier's rows, with W2's `next` kept beside
-them, in both loops.
+The exercise combines the two: W1's loops, run over the frontier's rows instead of every row and
+with no evenness test (every target is marked), and W2's `if !vis[v]` and `next` kept beside them,
+in both loops.
 
 ## Traps
 

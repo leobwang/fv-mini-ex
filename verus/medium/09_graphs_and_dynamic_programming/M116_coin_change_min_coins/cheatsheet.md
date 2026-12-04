@@ -51,11 +51,13 @@ In the trees Verus writes `v.len()` as `spec_vec_len(v)`, and an `==` between tw
 
 Statement: for `n = coins.len()` coin values `coins` (each usable any number of times) and
 `amount <= 1_000_000`, return `r` with `decode(r) == mc(coins@, amount)`: the fewest coins that add
-up to exactly `amount`, or `u64::MAX` when no choice of coins does. `mc(coins, c)` is
-`mcj(coins, c, n)`. For `c >= 1`, `mcj(coins, c, j)` is the fewest coins for `c` when the **last
-coin used** is one of the first `j` values `coins[0], …, coins[j-1]`; the other coins may be any
-value. It is not "the fewest using only the first `j` values": with `coins = [1, 5]`,
-`mcj(coins, 10, 1)` is `Some(6)` (one coin 1 last, then `mc(9) = Some(5)`), while the value 1 alone
+up to exactly `amount`, or `u64::MAX` when no choice of coins does. `mc` is the usual
+recurrence: `1 + mc(coins, c - coin)`, minimized over the last coin used. `mc(coins, c)` is
+`mcj(coins, c, n)`, and `mcj(coins, c, j)` is that minimum taken over the first `j` values only:
+for `c >= 1`, the fewest coins for `c` when the **last coin used** is one of `coins[0], …,
+coins[j-1]`; the other coins may be any value. It is not "the fewest using only the first `j`
+values": with `coins = [1, 5]`, `mcj(coins, 10, 1)` is `Some(6)` (one coin 1 last, then
+`mc(coins, 9) = Some(5)`), while the value 1 alone
 needs 10 coins. So `mcj` is `Some(0)` for `c == 0`, `None` for `j == 0`, else `fewer` of
 `mcj(coins, c, j - 1)` (last coin among the first `j - 1`) and `one_more(mc(coins, c - coins[j-1]))`
 (last coin `coins[j-1]`). That is the inner loop: after `k` steps, `best` is the smallest

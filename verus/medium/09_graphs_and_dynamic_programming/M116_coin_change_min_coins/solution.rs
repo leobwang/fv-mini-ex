@@ -3,15 +3,16 @@
 //   coins holds n = coins.len() coin values coins[0], …, coins[n-1], each usable any number of
 //   times (a value 0 is never used). mc(coins@, c) is the fewest coins whose values add up to
 //   exactly c: Some(m), or None when no choice of coins does. The frozen recursion below is taken
-//   as the definition of that fewest (it is the usual DP recurrence; that it is the true optimum is
-//   not proved here). It goes through mcj(coins, c, j): for c >= 1, the fewest coins for c when
-//   the last coin used is one of the first j values coins[0], …, coins[j-1] and the others may be
-//   any coin. So mcj is Some(0) for c == 0 and None when j == 0; else it is `fewer` (the smaller
-//   Some; None loses) of mcj(c, j-1) (last coin among the first j-1 values) and, when
-//   1 <= coins[j-1] <= c, `one_more` of mc(c - coins[j-1]) (last coin coins[j-1]; None stays None,
-//   Some(m) becomes Some(m + 1)). mc(c) is mcj(c, n). Return the answer as a u64, with
-//   INF = u64::MAX for "impossible": decode(r) reads r back as an Option<nat>, and the
-//   postcondition is decode(r) == mc(coins@, amount). amount <= 1_000_000.
+//   as the definition of that fewest: it is the usual DP recurrence "1 + the fewest for c - coin,
+//   minimized over the last coin used" (that it is the true optimum is not proved here). It goes
+//   through mcj(coins, c, j), that minimum taken over the first j values only: for c >= 1, the
+//   fewest coins for c when the last coin used is one of coins[0], …, coins[j-1] and the others
+//   may be any coin. So mcj(coins, c, j) is Some(0) for c == 0 and None when j == 0; else it is
+//   `fewer` (the smaller Some; None loses) of mcj(coins, c, j-1) (last coin among the first j-1
+//   values) and, when 1 <= coins[j-1] <= c, `one_more` of mc(coins, c - coins[j-1]) (last coin
+//   coins[j-1]; None stays None, Some(m) becomes Some(m + 1)). mc(coins, c) is mcj(coins, c, n).
+//   Return the answer as a u64, with INF = u64::MAX for "impossible": decode(r) reads r back as
+//   an Option<nat>, and the postcondition is decode(r) == mc(coins@, amount). amount <= 1_000_000.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -135,7 +136,8 @@ H1. Bottom-up: dp[x] for every amount x = 0..amount, one u64 cell each with u64:
 H2. Outer invariants: the cap, restated; dp.len() == i; every entry decodes to mc(coins@, x) and
     is u64::MAX or <= x (R1, R3). Inner invariants: the same three, restated for the inner loop
     (R4, with the cap as i <= 1_000_000), and best decodes to mcj(coins@, i as int, k as int) and
-    is u64::MAX or <= i. mcj recurses on the index k, so it unfolds by itself: no assert needed.
+    is u64::MAX or <= i. mcj recurses on its index j (here the loop's k), so it unfolds by
+    itself: no assert needed.
 H3. outer: invariant amount <= 1_000_000, dp.len() == i,
         forall|x: int| 0 <= x < i ==> decode(#[trigger] dp[x]) == mc(coins@, x) && (dp[x] == u64::MAX || dp[x] <= x),
     inner: invariant i <= 1_000_000, dp.len() == i, (the same forall),

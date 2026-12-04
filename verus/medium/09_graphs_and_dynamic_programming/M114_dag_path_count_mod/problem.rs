@@ -39,10 +39,10 @@ verus! {
   satisfied" on the line that adds c[v]. Without "every entry above u is final" in step 4:
   "invariant not satisfied at end of loop body" on the acc invariant, and the overflow error.
   Without forward restated in step 4: the same invariant error, and "precondition not
-  satisfied" on the line that adds c[v]. Without u < g.len() in step 4: "precondition not
-  satisfied" on the read of g[u][k], and "assertion failed" on the bridge. Without the entries
-  invariant of step 2: "postcondition not satisfied" on the c[u] clause and "invariant not
-  satisfied before loop" on the row loop's entries invariant.
+  satisfied" on the line that adds c[v]. Without u < g.len() in step 4: "assertion failed" on
+  the bridge (some runs also show "precondition not satisfied" on the read of g[u][k]). Without
+  the entries invariant of step 2: "postcondition not satisfied" on the c[u] clause and
+  "invariant not satisfied before loop" on the row loop's entries invariant.
 */
 // BEGIN SPEC
 spec fn forward(g: Seq<Seq<usize>>) -> bool {
@@ -98,10 +98,8 @@ H2. Outer invariants: forward restated, i <= g.len(), c.len() == g.len(), and ev
     from outside, restated (R3). After reading v = g[u][k], bridge it to g.deep_view() (R4). Reduce
     mod 1_000_000_007 after each addition (R5). acc < P comes from nsum's `% P`, and c[v] < P too,
     because npaths is 1, 0 or a value of nsum.
-H3. outer: invariant forward(g.deep_view()), i <= g.len(), c.len() == g.len(),
-        forall|x: int| i <= x < g.len() ==> #[trigger] c[x] == npaths(g.deep_view(), t as int, x),
-    inner: invariant forward(g.deep_view()), u < g.len(), c.len() == g.len(),
+H3. The row loop's two new invariants (the other three are restated from outside):
         forall|x: int| u < x < g.len() ==> #[trigger] c[x] == npaths(g.deep_view(), t as int, x),
         acc == nsum(g.deep_view(), t as int, u as int, k as int),
-    inner body, after `let v = g[u][k];`: assert(g.deep_view()[u as int][k as int] == v);
+    and in its body, after `let v = g[u][k];`: assert(g.deep_view()[u as int][k as int] == v);
 */

@@ -477,7 +477,7 @@ BUILD_SPEC §12 passes.
 | M117 | Maximum subarray sum (Kadane) | DP proved against the real optimum (exists witness + forall bound) rather than a recurrence, ghost witness indices, suffix-sum lemma sum(i..k+1) == sum(i..k) + a[k], i64 bound lemma |  | OK |
 | M118 | Subset-sum table | 2D table built by pushing completed rows, nested-view invariant t@[k]@[s], row construction reading the previous row by index |  | OK |
 | M119 | Longest palindromic subsequence (interval DP) | interval DP iterated by length, rows indexed by length with row len of size n - len + 1, dependency two rows back, index arithmetic i + len - 1 with usize |  | OK |
-| M120 | All-pairs shortest paths (Floyd-Warshall) | three-index recurrence, matrix of rows rebuilt per round (rolling 2D table), INF-aware saturating min-plus step, triple-nested invariants over deep_view |  | - |
+| M120 | All-pairs shortest paths (Floyd-Warshall) | three-index recurrence, matrix of rows rebuilt per round (rolling 2D table), INF-aware saturating min-plus step, triple-nested invariants over deep_view |  | OK |
 
 ### 10_bits_bytes_encodings
 
@@ -816,12 +816,12 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | H057 | LCS length by DP | recursive spec on prefixes with decreases i + j, rolling rows replaced whole, table invariant over a row, bound lemma lcs <= i for the + 1 |  | OK |
-| H058 | 0/1 knapsack in one array | in-place DP with a descending inner loop, mixed-level split invariant, value bound lemma knap(i, c) <= i * 1_000_000_000 (literal multiplier, linear) |  | - |
-| H059 | Edit distance with an edit script | full 2D table (rows pushed), traceback loop from (n, m) to (0, 0) prepending ops with Vec::insert(0, op), suffix invariant over apply, cost accounting against the table, Copy enum in Vec |  | - |
-| H060 | BFS shortest distances | layered or queue BFS, potential certificate dist[w] <= dist[u] + 1 on processed edges, walk induction, choose witnesses, ghost visited Set + set_lib for termination |  | - |
-| H061 | Union-find with path compression | learner-written struct invariant over a parent forest, recursive &mut self method with decreases on Ghost fields, ghost rank/rep updates with Seq::new, trigger management on parent[x], single-write link spec that rules out a quick-find representation |  | - |
-| H062 | Dijkstra, dense O(n^2) version | settled flags with min-scan selection, settled <= unsettled invariant, edge constraint for settled vertices, weighted walk witnesses via choose, ghost counter bound dist <= cnt * 1_000_000 (linear), weighted potential lemma, ghost settled Set for termination |  | - |
-| H063 | Kahn's algorithm with a cycle certificate | in-degree array tracking edges from not-yet-removed vertices (two-level count spec), queue of zero in-degree vertices, removed/queued flags giving distinctness and coverage, positive count ==> exists predecessor lemma, ghost Set termination |  | - |
+| H058 | 0/1 knapsack in one array | in-place DP with a descending inner loop, mixed-level split invariant, value bound lemma knap(i, c) <= i * 1_000_000_000 (literal multiplier, linear) |  | OK |
+| H059 | Edit distance with an edit script | full 2D table (rows pushed), traceback loop from (n, m) to (0, 0) prepending ops with Vec::insert(0, op), suffix invariant over apply, cost accounting against the table, Copy enum in Vec |  | OK |
+| H060 | BFS shortest distances | layered or queue BFS, potential certificate dist[w] <= dist[u] + 1 on processed edges, walk induction, choose witnesses, ghost visited Set + set_lib for termination |  | OK |
+| H061 | Union-find with path compression | learner-written struct invariant over a parent forest, recursive &mut self method with decreases on Ghost fields, ghost rank/rep updates with Seq::new, trigger management on parent[x], single-write link spec that rules out a quick-find representation |  | OK |
+| H062 | Dijkstra, dense O(n^2) version | settled flags with min-scan selection, settled <= unsettled invariant, edge constraint for settled vertices, weighted walk witnesses via choose, ghost counter bound dist <= cnt * 1_000_000 (linear), weighted potential lemma, ghost settled Set for termination |  | OK |
+| H063 | Kahn's algorithm with a cycle certificate | in-degree array tracking edges from not-yet-removed vertices (two-level count spec), queue of zero in-degree vertices, removed/queued flags giving distinctness and coverage, positive count ==> exists predecessor lemma, ghost Set termination |  | OK |
 
 ### 10_bits_bytes_encodings
 

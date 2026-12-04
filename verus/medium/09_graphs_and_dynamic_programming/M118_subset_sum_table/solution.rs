@@ -6,7 +6,8 @@
 //   ss(w, i-1, s - w[i-1])) (leave item i-1 out, or put it in). That it means "some subset" is
 //   stated in words only. Build the whole table bottom-up: t has w.len() + 1 rows, each of length
 //   s_max + 1, and t[x][k] == ss(w@, x, k) for every row x <= w.len() and every sum k <= s_max.
-//   The caps w.len() <= 1_000 and s_max <= 100_000 keep the table small.
+//   The cap s_max <= 100_000 keeps the exec s_max + 1 from overflowing. The cap w.len() <= 1_000
+//   only bounds the input: the proof never uses it (t.len() == i + 1 is spec arithmetic).
 //
 // GUIDE
 //   Entries R1–R4 and W1: one per construct, each an experiment (toggle its step, see the error it
@@ -44,6 +45,10 @@ verus! {
   length. Without prev's length in step 4: "precondition not satisfied" on both reads of prev.
   Without prev's entries, or without wi == w[i as int], in step 4: "invariant not satisfied at
   end of loop body" on row's entries invariant.
+  Optional, also measured: guard second (prev[s - wi] && wi <= s) in step 3: "possible
+  arithmetic underflow/overflow" on `s - wi`. Without row.len() == s in step 4: "invariant not
+  satisfied at end of loop body" on row's entries invariant and on the outer row-length
+  invariant.
 */
 // BEGIN SPEC
 spec fn ss(w: Seq<usize>, i: int, s: int) -> bool

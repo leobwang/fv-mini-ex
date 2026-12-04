@@ -77,7 +77,7 @@ H1. Read a's and b's labels once, before the loop (R4): the loop overwrites id[b
     over id relabels every member of b's set with a's label, using id.set (R1).
 H2. Three invariants: the length (R2); the scanned part relabelled and the rest untouched, both
     against old(id) (R3). After the loop nothing more is needed: the pair clause follows from the
-    per-entry facts at x and at y, as W1's pair clause does.
+    per-entry facts at x and at y, in both directions of the <==>, as W1's pair clauses do.
 H3. let ra = id[a]; let rb = id[b]; let n = id.len();
     for i in 0..n
         invariant

@@ -57,8 +57,9 @@ Statement: given `a: &Vec<i32>` with `a.len() <= 0x7FFF_FFFF`, return `r: i64` s
 `a[x..k)` has `sum(a@.subrange(x, k)) == r` and every slice has `sum(a@.subrange(x, k)) <= r`.
 `sum` peels off the last element, like `net` in the guide. The empty slice is allowed, so `r >= 0`.
 Every slice sum lies between `-2^31 * len` and `(2^31 - 1) * len`, inside `i64` because
-`len < 2^31`. The `exists` clause rules out returning a too-large number, and the `forall` clause
-rules out returning `0` or the sum of all of `a`.
+`len < 2^31`. The `exists` clause rules out returning too large a number (one that no slice sums
+to), and the `forall` clause rules out returning too small a number, such as `0` when some slice
+has a positive sum.
 
 ### Ghost witnesses
 

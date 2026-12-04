@@ -71,15 +71,21 @@ fns that call each other needs one call per recursive call in the body it unfold
 `part(n, k)` calls `part(n, k - 1)` (`n` kept, `k` smaller) and `pile(k - 1)`, which is
 `part(k - 1, k - 1)` (first part `k - 1 < n`). In the exercise, `lpmax(g, u, k)` calls
 `lpmax(g, u, k - 1)` and `lp(g, v)`, which is `lpmax(g, v, g[v].len())` with `g.len() - v < g.len() - u`.
-Placeholders: `n k: int`, the guide's `pile`/`part`.
+The calls alone are not enough: the second call's `ensures` is about `part(k - 1, k - 1)`, but the
+unfolding of `part(n, k)` produced `pile(k - 1)`, which stays folded. The third line of
+`r1_part_ge`, `assert(pile(k - 1) == part(k - 1, k - 1));`, links the two; it is the next entry's
+construct (R2), so it is marked `// ◀ R2` and its row is below. Placeholders: `n k: int`, the
+guide's `pile`/`part`.
 
 | Experiment | Verifier |
 |---|---|
 | off R1 `r1_part_ge(n, k - 1);` | ✗ postcondition `part(n, k) + 5 >= 4 * k` |
 | off R1 `r1_part_ge(k - 1, k - 1);` | ✗ postcondition `part(n, k) + 5 >= 4 * k` |
+| off R2 `assert(pile(k - 1) == part(k - 1, k - 1));` | ✗ postcondition `part(n, k) + 5 >= 4 * k` |
 | probe `r1_part_ge(n, k);` | ✗ termination `r1_part_ge(n, k);` |
 
-The probe calls the lemma on the same arguments: the measure does not drop.
+The probe calls the lemma on the same arguments: the measure does not drop. The `off R2` row is
+`r1_part_ge`'s third line: R2 below explains it on its own.
 
 ### Unfolding a call that an unfolding produced
 

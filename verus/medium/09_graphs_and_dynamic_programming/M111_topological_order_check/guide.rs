@@ -19,7 +19,8 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no graph, no order of vertices).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, u32/usize, Vec and v@,
-Vec::new, push, vec![x; n] and set, spec fn), and M109's nested views t[x][k] and t.deep_view().
+Vec::new, push, vec![x; n] and set, spec fn), M109's nested views t[x][k] and t.deep_view(), and
+M010's #[verifier::loop_isolation(false)] (R1 shows its new use: later loops that only read).
 */
 use vstd::prelude::*;
 

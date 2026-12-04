@@ -99,8 +99,9 @@ fn r3_cap(t: &mut Vec<u32>, c: u32)
 
 // R4 · a value saved before the loop, `let c = t[p];`, changes the CONTEXT. c is a plain local the
 // loop never writes, while t[p] may be overwritten by the loop. Inside the loop nothing ties t[p]
-// to c, nor c to old(t)[p] (loop isolation). After the loop, facts from before it about variables
-// it does not modify are known again, so `c == old(t)[p]` holds there with no invariant.
+// to c, nor c to old(t)[p], and even reading t[p] fails: p < t.len() came from `requires`, which
+// the loop does not see (loop isolation). After the loop, facts from before it about variables it
+// does not modify are known again, so `c == old(t)[p]` holds there with no invariant.
 fn r4_saved(t: &mut Vec<u32>, p: usize) -> (c: u32)
     requires
         p < old(t).len(),
@@ -115,6 +116,7 @@ fn r4_saved(t: &mut Vec<u32>, p: usize) -> (c: u32)
     {
         // ? assert(t[p as int] == c);
         // ? assert(c == old(t)[p as int]);
+        // ? let d = t[p];
         t.set(i, 0);
     }
     // ? assert(old(t)[p as int] == c);
@@ -123,29 +125,34 @@ fn r4_saved(t: &mut Vec<u32>, p: usize) -> (c: u32)
 
 // ==== Part W ==================================================================================
 
-// W1 · R1 + R2 + R3 + R4: erase the colour of pixel p. Every pixel with p's old colour becomes 0,
-//   the others keep theirs. p's colour is saved first (R4), because t[p] itself is erased.
-//   Invariants: the length (R2), the scanned part and the rest (R3). The two-variable clause
-//   (pixels that shared p's colour now share a colour) needs no step of its own: the verifier
-//   uses the per-pixel clause at x and at y.
-fn w1_erase(t: &mut Vec<u32>, p: usize)
+// W1 · R1 + R2 + R3 + R4: erase the bright pixels. Every pixel at least as bright as pixel p was
+//   becomes 0, the others keep theirs. p's colour is saved first (R4): t[p] itself is erased, so a
+//   loop that compared against t[p] would, once past p, compare against 0 and erase everything.
+//   Invariants: the length (R2), the scanned part and the rest (R3). The two clauses over pairs
+//   (bright pixels now share a colour; two dark pixels are alike now iff they were before) need
+//   no step of their own: the verifier uses the per-pixel clause at x and at y, in both directions.
+fn w1_erase_bright(t: &mut Vec<u32>, p: usize)
     requires
         p < old(t).len(),
     ensures
         final(t).len() == old(t).len(),
-        forall|k: int| 0 <= k < old(t).len() ==> #[trigger] final(t)[k] == if old(t)[k] == old(t)[p as int] { 0 } else { old(t)[k] },
+        forall|k: int| 0 <= k < old(t).len() ==> #[trigger] final(t)[k] == if old(t)[k] >= old(t)[p as int] { 0 } else { old(t)[k] },
         forall|x: int, y: int| 0 <= x < old(t).len() && 0 <= y < old(t).len()
-            && alike(old(t)@, x, p as int) && alike(old(t)@, y, p as int) ==> #[trigger] alike(final(t)@, x, y),
+            && old(t)[x] >= old(t)[p as int] && old(t)[y] >= old(t)[p as int] ==> #[trigger] alike(final(t)@, x, y),
+        forall|x: int, y: int| 0 <= x < old(t).len() && 0 <= y < old(t).len()
+            && old(t)[x] < old(t)[p as int] && old(t)[y] < old(t)[p as int]
+            ==> (#[trigger] alike(final(t)@, x, y) <==> alike(old(t)@, x, y)),
 {
     let c = t[p];
     let n = t.len();
     for i in 0..n
         invariant
             t.len() == n,  // ◀ W1
-            forall|k: int| 0 <= k < i ==> #[trigger] t[k] == if old(t)[k] == c { 0 } else { old(t)[k] },  // ◀ W1
+            forall|k: int| 0 <= k < i ==> #[trigger] t[k] == if old(t)[k] >= c { 0 } else { old(t)[k] },  // ◀ W1
             forall|k: int| i <= k < n ==> #[trigger] t[k] == old(t)[k],  // ◀ W1
     {
-        if t[i] == c {
+        // ? if t[i] >= t[p] { t.set(i, 0); }
+        if t[i] >= c {
             t.set(i, 0);
         }
     }

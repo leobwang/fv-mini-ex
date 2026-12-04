@@ -18,7 +18,8 @@ HOW TO USE THIS FILE
     `./check -v verus M112` (the whole output; plain `./check` shows only the last 25 lines), then
     undo. tools/check-file accepts only the problem's own files, not a scratch copy.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
-Part W: entries combined, on objects that are not the exercise's (no graph, no frontier).
+Part W: entries combined, on objects that are not the exercise's (W1 scans every row of a table
+and marks only its even entries; W2 marks the values of a flat list).
 This guide has NO `broadcast use` at file level, so that R4 can show what it adds.
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, usize, Vec and v@,
 Vec::new, push and set, old(v)/final(v) on a `&mut` parameter, spec fn, proof fn), nested
@@ -136,38 +137,41 @@ proof fn r5_witness(t: Seq<Seq<usize>>, rs: Seq<int>, i: int)
 
 // ==== Part W ==================================================================================
 
-// W1 · R1 + R2 + R5: mark in m every entry of every row of the table t.
-//   outer invariant: m[a] is old(m)[a] or a is in one of the rows 0..i;
-//   inner invariant: the same, plus a third disjunct, "a is one of the first k entries of row
-//   i", and i < t.len() restated (R1); body: the bridge assert (R2), then mark;
-//   after the inner loop: turn "a is in row i" into the term in_row(.., i, a) (R5).
-fn w1_mark_all(t: &Vec<Vec<usize>>, m: &mut Vec<bool>)
+// W1 · R1 + R2 + R5: mark in m the EVEN entries of every row of the table t (odd entries are
+//   read and skipped).
+//   outer invariant: m[a] is old(m)[a], or a is even and in one of the rows 0..i;
+//   inner invariant: the same, with "a is one of the first k entries of row i" as a second way
+//   to be found, and i < t.len() restated (R1); body: the bridge assert (R2), then mark a if it
+//   is even; after the inner loop: turn "a is in row i" into the term in_row(.., i, a) (R5).
+fn w1_mark_even(t: &Vec<Vec<usize>>, m: &mut Vec<bool>)
     requires
         below(t.deep_view(), old(m).len() as int),
     ensures
         final(m).len() == old(m).len(),
         forall|a: int| 0 <= a < old(m).len() ==> #[trigger] final(m)[a] == (old(m)[a]
-            || exists|x: int| 0 <= x < t.len() && #[trigger] in_row(t.deep_view(), x, a)),
+            || (a % 2 == 0 && exists|x: int| 0 <= x < t.len() && #[trigger] in_row(t.deep_view(), x, a))),
 {
     for i in 0..t.len()
         invariant
             below(t.deep_view(), old(m).len() as int),
             m.len() == old(m).len(),
-            forall|a: int| 0 <= a < m.len() ==> #[trigger] m[a] == (old(m)[a] || exists|x: int| 0 <= x < i && #[trigger] in_row(t.deep_view(), x, a)),  // ◀ W1
+            forall|a: int| 0 <= a < m.len() ==> #[trigger] m[a] == (old(m)[a] || (a % 2 == 0 && exists|x: int| 0 <= x < i && #[trigger] in_row(t.deep_view(), x, a))),  // ◀ W1
     {
         for k in 0..t[i].len()
             invariant
                 i < t.len(),  // ◀ W1
                 below(t.deep_view(), old(m).len() as int),
                 m.len() == old(m).len(),
-                forall|a: int| 0 <= a < m.len() ==> #[trigger] m[a] == (old(m)[a] || (exists|x: int| 0 <= x < i && #[trigger] in_row(t.deep_view(), x, a)) || (exists|y: int| 0 <= y < k && #[trigger] t.deep_view()[i as int][y] == a)),  // ◀ W1
+                forall|a: int| 0 <= a < m.len() ==> #[trigger] m[a] == (old(m)[a] || (a % 2 == 0 && ((exists|x: int| 0 <= x < i && #[trigger] in_row(t.deep_view(), x, a)) || (exists|y: int| 0 <= y < k && #[trigger] t.deep_view()[i as int][y] == a)))),  // ◀ W1
         {
             let a = t[i][k];
             assert(t.deep_view()[i as int][k as int] == a);  // ◀ W1
-            m.set(a, true);
+            if a % 2 == 0 {
+                m.set(a, true);
+            }
         }
         assert forall|a: int| 0 <= a < m.len() implies #[trigger] m[a] == (old(m)[a]
-            || exists|x: int| 0 <= x < i + 1 && #[trigger] in_row(t.deep_view(), x, a)) by {
+            || (a % 2 == 0 && exists|x: int| 0 <= x < i + 1 && #[trigger] in_row(t.deep_view(), x, a))) by {
             if t.deep_view()[i as int].contains(a as usize) {
                 assert(in_row(t.deep_view(), i as int, a));  // ◀ W1
             }

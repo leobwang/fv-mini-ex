@@ -104,7 +104,8 @@ be extended to `i + 1`.
 
 **R4 · `let c = t[p];` before the loop** changes the **context**. `c` is a plain local that the loop
 never writes, while `t[p]` itself may be overwritten by the loop. Inside the loop nothing ties
-`t[p]` to `c`, nor `c` to `old(t)[p]` (loop isolation). After the loop, facts from before it about
+`t[p]` to `c`, nor `c` to `old(t)[p]`, and even reading `t[p]` fails: `p < t.len()` came from
+`requires`, which the loop does not see (loop isolation). After the loop, facts from before it about
 variables it does not modify are known again, so `c == old(t)[p]` holds there with no invariant.
 Placeholders: `t`, the pixel `p`, its saved colour `c`.
 
@@ -112,26 +113,35 @@ Placeholders: `t`, the pixel `p`, its saved colour `c`.
 |---|---|
 | probe `assert(t[p as int] == c);` | ✗ unknown |
 | probe `assert(c == old(t)[p as int]);` | ✗ unknown |
+| probe `let d = t[p];` | ✗ precondition `let d = t[p];` |
 | probe `assert(old(t)[p as int] == c);` | ✓ known |
 
-The first probe is in the loop body, and it is not just unproved: once the loop has passed `p`,
-`t[p]` really is 0. The third probe is after the loop.
+The first three probes are in the loop body. The first is not just unproved: once the loop has
+passed `p`, `t[p]` really is 0. The third reads `t[p]` in the body: its index goal `p < t.len()`
+came from `requires`, which the loop does not see. The last probe is after the loop.
 
 ### Worked combination
 
-**W1 · R1 + R2 + R3 + R4:** erase the colour of pixel `p`. Every pixel with `p`'s old colour becomes
-0, the others keep theirs. `p`'s colour is saved first (R4), since `t[p]` itself is erased. The
-loop keeps the length (R2) and the two halves (R3). The last `ensures` clause, over pairs
-`forall|x: int, y: int|` with `alike(s, x, y)` = "pixels `x` and `y` have the same colour in `s`",
-needs no step of its own: to prove it for an arbitrary pair the verifier unfolds
-`alike(final(t)@, x, y)` into `final(t)[x] == final(t)[y]` and uses the per-pixel fact at `x` and at
-`y`.
+**W1 · R1 + R2 + R3 + R4:** erase the bright pixels. Every pixel at least as bright as pixel `p`
+was becomes 0, the others keep theirs. `p`'s colour `c` is saved first (R4): `t[p]` itself is
+erased, so a loop that compared against `t[p]` would, once past `p`, compare against 0 and erase
+everything. The loop keeps the length (R2) and the two halves (R3). The two `ensures` clauses over
+pairs `forall|x: int, y: int|`, with `alike(s, x, y)` = "pixels `x` and `y` have the same colour in
+`s`", need no step of their own. One says two bright pixels now share a colour (`==>`); the other
+says two dark pixels are alike now exactly when they were before (`<==>`, both directions). For an
+arbitrary pair the verifier unfolds `alike(final(t)@, x, y)` into `final(t)[x] == final(t)[y]` and
+uses the per-pixel fact at `x` and at `y`.
 
 | Experiment | Verifier |
 |---|---|
-| off W1 `t.len() == n,` | ✗ precondition `if t[i] == c {` · ✗ precondition `t.set(i, 0);` · ✗ postcondition `final(t).len() == old(t).len()` |
-| off W1 `forall\|k: int\| 0 <= k < i ==> #[trigger] t[k] == if old(t)[k] == c { 0 } else { old(t)[k] },` | ✗ postcondition `forall\|k: int\| 0 <= k < old(t).len() ==> #[trigger] final(t)[k] == if old(t)[k] == old(t)[p as int] { 0 } else { old(t)[k] }` · ✗ postcondition `alike(old(t)@, x, p as int) && alike(old(t)@, y, p as int) ==> #[trigger] alike(final(t)@, x, y)` |
-| off W1 `forall\|k: int\| i <= k < n ==> #[trigger] t[k] == old(t)[k],` | ✗ invariant maintained `forall\|k: int\| 0 <= k < i ==> #[trigger] t[k] == if old(t)[k] == c { 0 } else { old(t)[k] }` |
+| off W1 `t.len() == n,` | ✗ precondition `if t[i] >= c {` · ✗ precondition `t.set(i, 0);` · ✗ postcondition `final(t).len() == old(t).len()` |
+| off W1 `forall\|k: int\| 0 <= k < i ==> #[trigger] t[k] == if old(t)[k] >= c { 0 } else { old(t)[k] },` | ✗ postcondition `forall\|k: int\| 0 <= k < old(t).len() ==> #[trigger] final(t)[k] == if old(t)[k] >= old(t)[p as int] { 0 } else { old(t)[k] }` · ✗ postcondition `&& old(t)[x] >= old(t)[p as int] && old(t)[y] >= old(t)[p as int] ==> #[trigger] alike(final(t)@, x, y)` |
+| off W1 `forall\|k: int\| i <= k < n ==> #[trigger] t[k] == old(t)[k],` | ✗ invariant maintained `forall\|k: int\| 0 <= k < i ==> #[trigger] t[k] == if old(t)[k] >= c { 0 } else { old(t)[k] }` |
+| probe `if t[i] >= t[p] { t.set(i, 0); }` | ✗ precondition `if t[i] >= t[p] { t.set(i, 0); }` · ✗ invariant maintained `forall\|k: int\| 0 <= k < i ==> #[trigger] t[k] == if old(t)[k] >= c { 0 } else { old(t)[k] }` |
+
+The probe is the broken alternative to R4: it compares against `t[p]` read inside the loop. It has
+both of the errors the union trap below has: the index goal of `t[p]` is not known in the loop, and
+once past `p` the comparison is against 0, so the scanned-part invariant is not maintained.
 
 ## Traps
 

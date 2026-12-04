@@ -101,7 +101,9 @@ proof fn steps_bound(s: Seq<Seq<usize>>, i: int)
 // recursive call must lower (a, b) in order, either a smaller (b may then be anything) or a kept
 // and b smaller. Each call's ensures is an induction hypothesis. A lemma about part needs one call
 // per recursive call in part's body: part(n, k - 1) keeps n and lowers k, while pile(k - 1),
-// which is part(k - 1, k - 1), lowers the first part.
+// which is part(k - 1, k - 1), lowers the first part. The two calls are not enough on their own:
+// the second one's ensures is about part(k - 1, k - 1), but unfolding part(n, k) produced
+// pile(k - 1), which stays folded. The third line is the next entry's step (R2): it links them.
 proof fn r1_part_ge(n: int, k: int)
     requires
         0 <= k <= n,
@@ -112,7 +114,7 @@ proof fn r1_part_ge(n: int, k: int)
     if k > 0 {
         r1_part_ge(n, k - 1);  // ◀ R1
         r1_part_ge(k - 1, k - 1);  // ◀ R1
-        assert(pile(k - 1) == part(k - 1, k - 1));
+        assert(pile(k - 1) == part(k - 1, k - 1));  // ◀ R2
         // ? r1_part_ge(n, k);
     }
 }

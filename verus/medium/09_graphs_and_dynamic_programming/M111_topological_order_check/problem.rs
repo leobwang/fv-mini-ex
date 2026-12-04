@@ -43,11 +43,11 @@ spec fn is_topo(g: Seq<Seq<usize>>, ord: Seq<usize>) -> bool {
      the `requires`, pos's facts and the outer loop's invariant with nothing restated.        R1
   2. A position array: n = g.len(), m = ord.len(), pos = vec![m; n]; m means "not placed yet"
      (every position is < m). One loop for i in 0..m with v = ord[i]: return false if v >= n
-     (out of range) or if pos[v] != m (a duplicate); otherwise pos.set(v, i). Invariants:     R2
+     (out of range) || pos[v] != m (a duplicate); otherwise pos.set(v, i). Invariants:        R2
        pos.len() == n
        every entry placed so far is a vertex and is found:  forall|j: int| 0 <= j < i ==> …
        every slot is empty or right:  forall|x: int| 0 <= x < n ==> pos[x] == m || (…)
-     (Neither `return false` here needs a witness: the reads ord[i] and pos[v] supply it.)
+     (This `return false` needs no witness: the reads ord[i] and pos[v] supply it.)
   3. The edge loops: for u in 0..n, and inside it for i in 0..g[u].len() with v = g[u][i].
        pos[u] == m: u is missing. Assert the counterexample !ord@.contains(u); return false. R3
        Right after reading v, bridge the read to wf (so pos[v] is in bounds) and to edge.    R4
@@ -61,10 +61,10 @@ spec fn is_topo(g: Seq<Seq<usize>>, ord: Seq<usize>) -> bool {
      clauses of is_topo then follow by themselves.                                            R5
   Checkpoints. Without step 1 (6 errors; isolated loops forget m == ord.len(), pos.len() == n and
   the `requires`): "precondition not satisfied" at `ord[i]`, `pos[u]` and `g[u][i]`;
-  "postcondition not satisfied" at the out-of-range `return false`; and "assertion failed" at the
+  "postcondition not satisfied" at the first loop's `return false`; and "assertion failed" at the
   missing-vertex assert and at the R4 bridge. Without pos.len() == n: "precondition not satisfied"
   at `pos[v]` and `pos[u]`. Without the every-slot invariant: "postcondition not satisfied" at the
-  duplicate's `return false`, and the R5 witness gets "assertion failed". Without the R3 assert on
+  first loop's `return false`, and the R5 witness gets "assertion failed". Without the R3 assert on
   a missing vertex, or the one on a backward edge: "postcondition not satisfied" on r <==>
   is_topo(…), at that `return false`. Without the R4 bridge: "precondition not satisfied" at
   `pos[v]`, and the backward-edge assert gets "assertion failed". Without the inner invariant:

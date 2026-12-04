@@ -184,8 +184,8 @@ W2's fold over `g[u]`, where `c` plays the role of `w`. The entries invariant re
 
 - **The inner loop forgets the outer loop** (R3). The row loop needs `forward`, `u < g.len()`,
   `c.len() == g.len()` and the entries above `u`, all restated. Missing ones show up as
-  "precondition not satisfied" on a read, or as the `acc` invariant "not satisfied at end of loop
-  body".
+  "precondition not satisfied" on a read, as the `acc` invariant "not satisfied at end of loop
+  body", or (a missing `u < g.len()`) as "assertion failed" on the bridge assert of R4.
 - **An exec read does not fire `forward`** (R4). After `let v = g[u][k];`, write
   `assert(g.deep_view()[u as int][k as int] == v);`. Asserting `g[u as int][k as int] == v` verifies
   but fires nothing.

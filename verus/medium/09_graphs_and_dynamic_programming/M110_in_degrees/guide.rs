@@ -26,7 +26,8 @@ use vstd::prelude::*;
 verus! {
 
 // ---- the guide's own objects ---------------------------------------------------------------
-// fits(t, m) = every entry of every row of the table t is below m. Its trigger is t[x][k].
+// fits(t, m) = every entry of every row of the table t is below m. Its trigger is t[x][k] on the
+// Seq it is given: for fits(t.deep_view(), m) that is t.deep_view()[x][k].
 pub open spec fn fits(t: Seq<Seq<usize>>, m: int) -> bool {
     forall|x: int, k: int| 0 <= x < t.len() && 0 <= k < t[x].len() ==> #[trigger] t[x][k] < m
 }
@@ -93,9 +94,10 @@ fn r2_nested(t: &Vec<Vec<u32>>) -> (z: bool)
 }
 
 // R3 · `assert(t.deep_view()[r as int][k as int] == v);` after the exec read `let v = t[r][k];`
-// changes the CONTEXT. The read gives a fact about t@[r]@[k]. A requires on t.deep_view() whose
-// trigger is t[x][k] (here fits) is not instantiated by that term: the assert mentions the
-// deep_view term, the forall fires, and v < m becomes known.
+// changes the CONTEXT. The read gives a fact about t@[r]@[k]. fits(t.deep_view(), m) is a forall
+// whose trigger, on that argument, is t.deep_view()[x][k]: a term about t@[r]@[k] does not
+// instantiate it, and neither does the spec Vec index t[r as int][k as int] (second probe). The
+// assert mentions the deep_view term, the forall fires, and v < m becomes known.
 fn r3_bridge(t: &Vec<Vec<usize>>, h: &Vec<u64>, r: usize, k: usize) -> (y: u64)
     requires
         fits(t.deep_view(), h.len() as int),
@@ -104,6 +106,7 @@ fn r3_bridge(t: &Vec<Vec<usize>>, h: &Vec<u64>, r: usize, k: usize) -> (y: u64)
 {
     let v = t[r][k];
     // ? assert(v < h.len());
+    // ? assert(t[r as int][k as int] < h.len());
     assert(t.deep_view()[r as int][k as int] == v);  // ◀ R3
     h[v]
 }

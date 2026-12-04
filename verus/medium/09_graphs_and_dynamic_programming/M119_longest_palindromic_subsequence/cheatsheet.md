@@ -46,6 +46,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | precondition not satisfied, at `a[i]` | the index may be past the end of `a` | restate `n == a.len()` and the outer range (R3) |
 | assertion failed | the asserted fact is not known at that point | the step that would supply it |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
+| `verification results:: N verified, M errors`, but fewer than M errors printed | plain `./check` prints only the last 25 lines of output, so an earlier error can scroll out | `./check -v verus M119` prints the whole output |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall`, not an error; only the `verification results:: N verified, M errors` line counts | nothing; `#[trigger]` on the term you mean silences it |
 
 In the trees Verus writes `v.len()` as `spec_vec_len(v)` and `v[k]` as `v.view().index(k)`; a

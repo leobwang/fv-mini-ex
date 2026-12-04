@@ -18,7 +18,9 @@ sequence (`count`); an overflow bound with two loop counters.
 `0..n-1` with `n = g.len()`; `g[u]` is the list of `u`'s out-neighbours (adjacency lists), and
 repeats (multi-edges) and `u` itself (self-loops) are allowed. The spec looks at `g` through
 `g.deep_view()`, a `Seq<Seq<usize>>`, and `wf(g.deep_view())` (well-formed) says every entry of
-every row is a vertex: `g[u][k] < g.len()`, with trigger `g[u][k]`.
+every row is a vertex: `g[u][k] < g.len()` for the `Seq` `g` it is given. Applied to
+`g.deep_view()`, its trigger is therefore `g.deep_view()[u][k]`, not the exec read `g[u][k]` and not
+the spec Vec index `g[u as int][k as int]` (R3).
 
 ## How to read an entry
 
@@ -98,17 +100,24 @@ inner loop does not know it.
 ### Reading an entry of a row
 
 **R3 · `assert(t.deep_view()[r as int][k as int] == v);`** after the exec read `let v = t[r][k];`
-changes the **context**. The read gives a fact about `t@[r]@[k]`. A `requires` stated on
-`t.deep_view()` with trigger `t[x][k]` (here `fits`, in the exercise `wf`) is not instantiated by
-that term. The assert mentions the `deep_view` term, the `forall` fires, and `v < m` becomes
-known. Placeholders: `t: &Vec<Vec<usize>>` with `fits(t.deep_view(), h.len())`, the buckets `h`.
+changes the **context**. The read gives a fact about `t@[r]@[k]`. A `requires` on
+`t.deep_view()` (here `fits`, in the exercise `wf`) is a `forall` whose trigger, on that argument,
+is `t.deep_view()[x][k]`. Neither the read's term nor the spec Vec index `t[r as int][k as int]`
+instantiates it (second probe). The assert mentions the `deep_view` term, the `forall` fires, and
+`v < m` becomes known. Placeholders: `t: &Vec<Vec<usize>>` with `fits(t.deep_view(), h.len())`, the
+buckets `h`.
 
 | Experiment | Verifier |
 |---|---|
 | probe `assert(v < h.len());` | ✗ unknown |
+| probe `assert(t[r as int][k as int] < h.len());` | ✗ unknown |
 | off R3 `assert(t.deep_view()[r as int][k as int] == v);` | ✗ precondition `h[v]` |
 
-The probe sits above the step: before the bridge, `v < h.len()` is not known.
+Both probes sit above the step: before the bridge, `v < h.len()` is not known, and stating the
+entry with the Vec index does not help. This is one-way. M109's R5 went the other direction: there
+an invariant with trigger `t[x][k]` on the Vec proved `below(t.deep_view(), 100)`, because the
+verifier rewrites a `deep_view` entry into the Vec entry. It never rewrites a Vec entry into a
+`deep_view` entry, so reading an entry needs the `deep_view` term written out.
 
 ### Unfolding `count` along a row
 
@@ -186,12 +195,15 @@ over row `u`, added to the counts `in_upto(…, u, x)` of the rows before it.
   or the inner copies are "not satisfied before loop".
 - **An exec read does not fire `wf`** (R3). After `let v = g[u][k];` write
   `assert(g.deep_view()[u as int][k as int] == v);`, or `d[v]` has "precondition not satisfied".
-- **`count` does not unfold by itself** on the longer prefix of row `u` (R4); without the step the
-  inner counts invariant is "not satisfied at end of loop body", even though it is true.
+- **`count` on the longer prefix of row `u` unfolds one level, but to the wrong sequence** (R4).
+  It gives `count(prefix(k + 1).drop_last(), x) + …`, and the verifier does not know that
+  `prefix(k + 1).drop_last()` is `prefix(k)`. Without the `=~=` step the inner counts invariant is
+  "not satisfied at end of loop body", even though it is true.
 - **After the inner loop the prefix is not yet the row** (R5). Without the full-length `=~=` the
   outer counts invariant is "not satisfied at end of loop body".
-- **`in_upto` at `u + 1` needs no step.** It recurses on the index, so one automatic unfolding
-  gives `in_upto(…, u, x) + count(row u, x)` (W2's probe).
+- **`in_upto` at `u + 1` needs no step.** The same one-level unfolding as for `count` gives
+  `in_upto(…, (u + 1) - 1, x) + count(row u, x)`, and `(u + 1) - 1` is `u` by arithmetic, with no
+  sequence equality to supply (W2's probe).
 - **Overflow needs both bounds** (R6): `d[x] <= u * 1_000_000` outside and
   `d[x] <= u * 1_000_000 + k` inside, with the row bound restated in the inner loop.
 - **Write the row as `g.deep_view()[u as int]`** in the invariants, the form `in_upto` and `count`

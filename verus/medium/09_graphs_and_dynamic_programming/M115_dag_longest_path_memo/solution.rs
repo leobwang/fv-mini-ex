@@ -1,13 +1,13 @@
-// M115 | Longest path in a DAG, memoized | 20 min | top-down recursion, decreases on an exec fn, &mut memo through recursion, Vec<Option<u64>>, lexicographic decreases, bound lemma, graph DP
+// M115 | Longest path in a DAG, memoized | 15-20 min | top-down recursion, decreases on an exec fn, &mut memo through recursion, Vec<Option<u64>>, lexicographic decreases, bound lemma, graph DP
 // GOAL
 //   A graph g on the vertices 0 .. n - 1 (n = g.len()) is a list of adjacency lists: g[u] lists
 //   the targets of u's edges. forward(g) says every edge u -> v has u < v < n, so g has no cycle.
 //   lp(g, u) is the number of edges of a longest walk from u: 0 if u has no edge, else the
-//   largest lp(g, v) + 1 over the targets v in g[u]. The frozen spec computes it with lpmax(g, u, k),
-//   that maximum over the first k entries of g[u] only. Compute lp(g, u) top-down by recursion,
-//   with a memo: memo[x] is None (not computed yet) or Some(lp(g, x)); memo_ok says so, and that
-//   memo has one entry per vertex. First prove lpmax_bound, which keeps every `+ 1` from
-//   overflowing. The `decreases` of longest is yours to write.
+//   largest lp(g, v) + 1 over the targets v in g[u]. The frozen spec computes it with
+//   lpmax(g, u, k), that maximum over the first k entries of g[u] only. Compute lp(g, u)
+//   top-down by recursion, with a memo: memo[x] is None (not computed yet) or Some(lp(g, x));
+//   memo_ok says so, and that memo has one entry per vertex. First prove lpmax_bound, which
+//   keeps every `+ 1` from overflowing. The `decreases` of longest is yours to write.
 //
 // GUIDE
 //   Entries R1–R6: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -97,9 +97,9 @@ proof fn lpmax_bound(g: Seq<Seq<usize>>, u: int, k: int)
   satisfied" at g[u][i] and "assertion failed" on the bridge. Without the lemma call: "possible
   arithmetic underflow/overflow" on c + 1. Without the memo_ok invariant: "precondition not
   satisfied" on memo_ok at the call, and on the index bound at memo.set (memo.len() == g.len()
-  came from memo_ok), and "postcondition not satisfied" on final(memo)[u as int] == Some(r). Without the best invariant: "postcondition not satisfied"
-  on r == lp(…) and on memo_ok(…). Without memo.set: "postcondition not satisfied" on
-  final(memo)[u as int] == Some(r).
+  came from memo_ok), and "postcondition not satisfied" on final(memo)[u as int] == Some(r).
+  Without the best invariant: "postcondition not satisfied" on r == lp(…) and on memo_ok(…).
+  Without memo.set: "postcondition not satisfied" on final(memo)[u as int] == Some(r).
 */
 // BEGIN SPEC
 spec fn memo_ok(g: Seq<Seq<usize>>, m: Seq<Option<u64>>) -> bool {
