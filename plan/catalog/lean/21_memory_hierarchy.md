@@ -2,7 +2,71 @@
 
 Catalog section for `lean/medium|hard/21_memory_hierarchy/` (warm-ups in `lean/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../lean.md`](../lean.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions (lean 21_memory_hierarchy, fixed by the pilot E166–E169 and M313)**
+
+- **Files and header.** Each problem has four files: `problem.lean`, `solution.lean`, `guide.lean` and `cheatsheet.md`. The header line is `/- ID | Title | time | tags…, mathlib`, followed by `GOAL` and then a `GUIDE` block. The GUIDE block lists the R-range, points to cheatsheet.md and guide.lean, and says "Each theorem below has a SKELETON".
+  - Imports and namespaces: `import Mathlib`, then `namespace <ID>` (for example `namespace M313`). The guide uses `namespace <ID>Guide`.
+  - If a problem uses `*ᵥ`, put `open Matrix` after the import and before `namespace` in all three .lean files.
+  - Spec text sits between `-- BEGIN SPEC`/`-- END SPEC`, each definition with a one-line comment that says what it models. `HINTS` H1–H3 come after `end <ID>`.
+  - The solution carries `-- WHY:` comments on the non-obvious steps.
+- **Frozen vocabulary. Later problems copy these verbatim.**
+  - **Roofline (E166):** `def attainable (P β I : ℝ) : ℝ := min P (β * I)` and `noncomputable def ridge (P β : ℝ) : ℝ := P / β`. The memory roof is always written `β * I`, never `I * β`.
+  - **Run (E167):** `inductive Run {α : Type} [DecidableEq α] (k : ℕ) : Finset α → List α → ℕ → Prop`.
+    - Constructors: `nil (C)`, `hit (hx) (rest)`, `load (hx) (hroom : C.card < k) (rest)` and `evict {x v} (hx) (hv : v ∈ C) (hfull : C.card = k) (rest)`.
+    - The cache after `evict` is `insert x (C.erase v)`, and the miss count is `c + 1`.
+    - Keep the premise names exactly as given, because cheatsheets refer to `case hx`, `case hroom` and `case rest`.
+    - Every card that uses `Run` says that "demand paging loses nothing" is assumed and not proved.
+  - **FIFO (E168):** `fifoStep k q x := if x ∈ q then q else if q.length < k then q ++ [x] else q.tail ++ [x]`, and `fifoMisses k : List α → List α → ℕ` with the pattern `| q, x :: σ => (if x ∈ q then 0 else 1) + …`. Belady's sequence is `beladySeq`.
+  - **LRU:** `lruStep k c x := (x :: c.erase x).take k`, and `lruMisses` has the same shape as `fifoMisses`. E168's guide W2 already defines both and measures LRU = 10 misses with k = 3 and 8 with k = 4 on Belady's sequence. LRU problems must reproduce that text exactly, with the type variable `α`.
+  - **ECC (E169):** `H : Matrix (Fin 3) (Fin 7) (ZMod 2)` as a `!![…]` literal, with row 0 holding the least significant bit. `enc m` is a `![…]` with data at Lean positions 2, 4, 5, 6. An error is `+ Pi.single j 1`.
+    - Positions are 0-based in Lean and 1-based in the Hamming layout. Every ECC card has to say so.
+  - **Layout (M313):** an address `x` lies in line `x / B`. A scan is `scanLines B a L := (Finset.Ico a (a + L)).image (· / B)`.
+    - Bounds are multiplied out rather than divided (`card * B ≤ L + 2 * B - 1`).
+    - Write products as `ℓ * B`, the form R9/R10 produce (`x / B * B`). Use `B * z` only where `Nat.add_mul_div_left` needs it.
+- **SKELETONs.**
+  - Format: numbered steps, with R-numbers right-aligned, and each step says which hypothesis or goal it acts on.
+  - Checkpoints use the form `checkpoint   h : …` or `checkpoint   ⊢ …`, lowercase as in E166. E167 writes `Checkpoint:`, so make it consistent.
+  - Every SKELETON gives the "on paper" plan first: the trace table, or the witness idea.
+- **Lessons from the M313 learner run. Do not repeat these gaps.**
+  - When a SKELETON cites floor or monotonicity facts, name the term each one is applied to, for example "R9 on `a`, R10 on `a + L - 1`, R11 on `h1` and `h2`".
+  - When one `rw [lemma _ h]` has to fire on several occurrences, say "twice" or have the entry name the argument. R20 now does this.
+  - When a trap names an idea, show its concrete form in the SKELETON. Example: "the first word of line ℓ, not below a: `max a (ℓ * B)`".
+  - Time: the learner measured 25–35 min against a header of 15–20 min. For Nat-division and witness mediums, budget the upper end or more.
+- **Guide placeholder objects.** Never use the problem's own objects in the guide.
+  - Used so far:
+    - E166: `capped c x = min c (x + 1)` and `perUnit x n = x / n`.
+    - E167: `Route E a b n` with constructors `arrive`, `road` and `via (m := …)`.
+    - E168: `coldMisses`, an unbounded cache.
+    - E169: the 3-bit repetition code `R`/`rep`.
+    - M313: generic Finset/Nat placeholders, with the shift `(· + 1)` as W3.
+  - Reuse these where they fit. Where the problem has a peak `P`, the cheatsheet must say that the entry's `P` means "rest of goal" and is not the peak.
+- **Measured automation facts.**
+  - `decide` works on:
+    - the FIFO and LRU simulators on 12 requests;
+    - `Finset` `∈`, `∉` and `card` built from `insert`/`erase`/`∅`;
+    - `∀ m : Fin 4 → ZMod 2` and `∀ j : Fin 7` on `*ᵥ` (both checked);
+    - 112 cases for revert m j.
+  - Where `decide` fails:
+    - It needs `revert` (or `decide +revert`) when variables are in the context.
+    - It fails on `?v` metavariables, so name implicits like `(v := 2)`.
+    - It cannot decide `∀` over lists. Use `push Not` (not `push_neg`), then `refine ⟨w, ?_⟩`.
+  - `native_decide` is banned.
+  - `simp`, `grind`, `linarith` and `nlinarith` cannot clear `P / β`. The fix is `rw [ridge, div_le_iff₀ hβ, mul_comm] at h`, or `le_div_iff₀` for the mirrored case, because both lemmas put the divisor last.
+  - On `Run` goals, `repeat' constructor`, `aesop` and `grind` all fail. Apply the constructors explicitly, with `(by decide)` for the side conditions.
+  - `omega` and simulators: `omega` treats `x / B`, `ℓ * B` and `max` as atoms, but it does not run a simulator; `decide` is the tool for that. Two caveats:
+    - It fails on `(y + 1 - x) * B` until you `rw [Nat.sub_mul, Nat.add_mul]`.
+    - `ℓ * B` and `B * ℓ` are different atoms to it.
+  - Lemma signature quirks:
+    - `Nat.lt_div_mul_add (a := x) hB` needs the named argument.
+    - In `Nat.mul_le_mul_right k h`, the factor `k` comes first.
+    - `Nat.div_eq_iff hB` produces `ℓ * B ≤ x ∧ x ≤ ℓ * B + B - 1`.
+  - `simp [scanLines]` closes the empty-scan case.
+- **ℕ subtraction trap.** `a + L - 1` is the last address only when `0 < L`. Specs either assume `0 < L` or split off the `L = 0` (or `m = 0`) case on its own.
+
+No files were edited.
+
 
 **Scope:** Topic 21 proves what caches and memory hierarchies guarantee. It covers address-to-line and set mapping and paging theory: demand-paging runs, compulsory and conflict misses, LRU's stack and marking properties, LRU's worst case on loops, Belady's OPT, Sleator-Tarjan k-competitiveness and the deterministic lower bound. It also covers ideal-cache I/O bounds (scans, cache-oblivious transpose under the tall-cache assumption, tiled matmul traffic), roofline and bandwidth-bound LLM decode (dense and MoE), SECDED Hamming ECC, and consistent hashing. Out of scope, because they belong to systems or concurrency topics: cache coherence protocols (MESI and the like), DRAM timing and concurrency. Unlike topic 07 there is no floating point. Every performance quantity is a real number in a frozen roofline model, and every cache is a spec-level state machine over Finset or List.
 
