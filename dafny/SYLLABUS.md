@@ -190,9 +190,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E113 | Read through a memtable | map membership `k in m`, datatype discriminator `.Put?` / match, user-defined Option |  | - |
-| E114 | Bloom filter insert | seq update `s[i := v]`, chained updates |  | - |
-| E115 | B+-tree leaf split (copy-up) | seq slices `s[..i]`, `s[i..]`, tuple return |  | - |
+| E113 | Read through a memtable | map membership `k in m`, datatype discriminator `.Put?` / match, user-defined Option |  | OK |
+| E114 | Bloom filter insert | seq update `s[i := v]`, chained updates |  | OK |
+| E115 | B+-tree leaf split (copy-up) | seq slices `s[..i]`, `s[i..]`, tuple return |  | OK |
 
 #### 14_transactions_and_recovery
 
@@ -488,18 +488,18 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M149 | Slotted page insert | datatype record update, seq slice assembly `data[..s] + rec + data[free..]`, slice-equality reasoning, pairwise-disjoint invariant |  | - |
-| M150 | Slotted page compaction keeps RowIds stable | building a fresh page by prepending records, ghost sum over a seq with a prefix/monotonicity lemma, invariant relating processed slots to offsets measured from the end, the slot-indirection lesson |  | - |
-| M151 | Range scan on a sorted secondary index | calling a contract-only method, existential ensures with witnesses, coverage argument with `r in idx` and `:\|` to get the position, slice indexing `idx[b..e][p-b]` |  | - |
-| M152 | Hash index refines map<K, set<RowId>> | nested set comprehension as abstraction function, bucket invariant, pointwise map refinement, set-of-seq accumulation, 'only one bucket matters' lemma |  | - |
-| M153 | Bloom filter: exact bits, no false negatives | array<bool> with modifies, nested loop over keys and K, an exists-valued <==> invariant with a lexicographic progress bound, witnesses across k1 + k2, seq comprehension for bitwise OR |  | - |
-| M154 | B+-tree search (fan-out 3) refines a sorted map | structural recursion on a multi-constructor datatype, bound-parameterised invariant, helper lemma 'keys of a child lie in its range', map union reasoning |  | - |
-| M155 | LSM read path: newest run wins | loop running opposite to the spec's fold, 'k absent from runs[..i]' invariant, induction lemma: absent from the newer runs ==> Logical(runs) agrees with Logical(runs[i..]) at k, tombstone case |  | - |
-| M156 | LSM merge of two sorted runs with shadowing | two-pointer merge with an equal-key case, strict sortedness invariant 'every out key < both heads', append-then-Find lemma, 'key below head is absent' lemma from sortedness |  | - |
-| M157 | Buffer pool: page table and frames stay in sync | learner-designed data invariant over two redundant indexes (page table and frame array), state-machine steps as functions, abstraction function through the page table, map extensionality |  | - |
-| M158 | Nested-loop join equals the relational join | doubly nested while loops, outer invariant out == Join(R[..i], S), inner invariant on Matches(R[i], S[..j]), two concatenation lemmas proved by induction |  | - |
-| M159 | Hash join: build on S, probe with R | map<int, seq<int>> build-phase invariant (ht lookup == PayloadsOf(S[..i], k), absent means empty), lemma Matches(r, S) == Pair(r, PayloadsOf(S, r.0)), probe-phase invariant |  | - |
-| M160 | Two-phase GROUP BY with AVG partials | seq induction on the right operand, map extensionality over a key union, induction over a seq of partitions, existential counterexample lemma |  | - |
+| M149 | Slotted page insert | datatype record update, seq slice assembly `data[..s] + rec + data[free..]`, slice-equality reasoning, pairwise-disjoint invariant |  | OK |
+| M150 | Slotted page compaction keeps RowIds stable | building a fresh page by prepending records, ghost sum over a seq with a prefix/monotonicity lemma, invariant relating processed slots to offsets measured from the end, the slot-indirection lesson |  | OK |
+| M151 | Range scan on a sorted secondary index | calling a contract-only method, existential ensures with witnesses, coverage argument with `r in idx` and `:\|` to get the position, slice indexing `idx[b..e][p-b]` |  | OK |
+| M152 | Hash index refines map<K, set<RowId>> | nested set comprehension as abstraction function, bucket invariant, pointwise map refinement, set-of-seq accumulation, 'only one bucket matters' lemma |  | OK |
+| M153 | Bloom filter: exact bits, no false negatives | array<bool> with modifies, nested loop over keys and K, an exists-valued <==> invariant with a lexicographic progress bound, witnesses across k1 + k2, seq comprehension for bitwise OR |  | OK |
+| M154 | B+-tree search (fan-out 3) refines a sorted map | structural recursion on a multi-constructor datatype, bound-parameterised invariant, helper lemma 'keys of a child lie in its range', map union reasoning |  | OK |
+| M155 | LSM read path: newest run wins | loop running opposite to the spec's fold, 'k absent from runs[..i]' invariant, induction lemma: absent from the newer runs ==> Logical(runs) agrees with Logical(runs[i..]) at k, tombstone case |  | OK |
+| M156 | LSM merge of two sorted runs with shadowing | two-pointer merge with an equal-key case, strict sortedness invariant 'every out key < both heads', append-then-Find lemma, 'key below head is absent' lemma from sortedness |  | OK |
+| M157 | Buffer pool: page table and frames stay in sync | learner-designed data invariant over two redundant indexes (page table and frame array), state-machine steps as functions, abstraction function through the page table, map extensionality |  | OK |
+| M158 | Nested-loop join equals the relational join | doubly nested while loops, outer invariant out == Join(R[..i], S), inner invariant on Matches(R[i], S[..j]), two concatenation lemmas proved by induction |  | OK |
+| M159 | Hash join: build on S, probe with R | map<int, seq<int>> build-phase invariant (ht lookup == PayloadsOf(S[..i], k), absent means empty), lemma Matches(r, S) == Pair(r, PayloadsOf(S, r.0)), probe-phase invariant |  | OK |
+| M160 | Two-phase GROUP BY with AVG partials | seq induction on the right operand, map extensionality over a key union, induction over a seq of partitions, existential counterexample lemma |  | OK |
 
 ### 14_transactions_and_recovery
 
@@ -831,13 +831,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H089 | B+-tree insert with splits (fan-out 3) | learner-designed intermediate result datatype (Fit(t) \| Split(l, sep, r)), nested match on recursive results, per-case lemmas, map-update algebra over disjoint unions, balance invariant |  | - |
-| H090 | Extendible hashing: bucket split under a directory | bitstring-indexed directory (map over AllBits), map comprehension repointing, seq<Bucket> with fresh id \|buckets\|, partition of a map by a bit, multi-part data invariant, refinement of map update |  | - |
-| H091 | LSM write path and compaction refine a map | state machine of map-valued runs, induction over a seq of runs at an arbitrary position, seq slicing algebra (runs[..i] + [x] + runs[i+2..]), overlay associativity, counterexample by explicit witness |  | - |
-| H092 | Log-structured hash store: keydir, recovery, compaction | append-only log as seq, index as derived state, snoc lemmas for a left fold, last-occurrence function, iteration over a map's keys with `:\|`, crash model (volatile index rebuilt from the durable log) |  | - |
-| H093 | Buffer pool with LRU, pins and crash safety | general-F state machine, argmin with a filter (unpinned) and tie-break, logical clock, composition of verified steps, crash as a state reset, durability theorem, loop over frames (FlushAll) |  | - |
-| H094 | Grace hash join: partition, then join each partition | partition loop building seq<seq<(int,int)>> with a snoc lemma for a front-recursive filter, 'matching tuples land in the same partition' lemma, multiset reasoning over a fixed 4-way split, reuse of a per-partition join loop |  | - |
-| H095 | Sort-merge join with duplicate keys | two-pointer loop with group boundaries, three nested loops, sortedness-based skipping lemmas, Join distributing over prefix/suffix splits, Matches restricted to a key group |  | - |
+| H089 | B+-tree insert with splits (fan-out 3) | learner-designed intermediate result datatype (Fit(t) \| Split(l, sep, r)), nested match on recursive results, per-case lemmas, map-update algebra over disjoint unions, balance invariant |  | OK |
+| H090 | Extendible hashing: bucket split under a directory | bitstring-indexed directory (map over AllBits), map comprehension repointing, seq<Bucket> with fresh id \|buckets\|, partition of a map by a bit, multi-part data invariant, refinement of map update |  | OK |
+| H091 | LSM write path and compaction refine a map | state machine of map-valued runs, induction over a seq of runs at an arbitrary position, seq slicing algebra (runs[..i] + [x] + runs[i+2..]), overlay associativity, counterexample by explicit witness |  | OK |
+| H092 | Log-structured hash store: keydir, recovery, compaction | append-only log as seq, index as derived state, snoc lemmas for a left fold, last-occurrence function, iteration over a map's keys with `:\|`, crash model (volatile index rebuilt from the durable log) |  | OK |
+| H093 | Buffer pool with LRU, pins and crash safety | general-F state machine, argmin with a filter (unpinned) and tie-break, logical clock, composition of verified steps, crash as a state reset, durability theorem, loop over frames (FlushAll) |  | OK |
+| H094 | Grace hash join: partition, then join each partition | partition loop building seq<seq<(int,int)>> with a snoc lemma for a front-recursive filter, 'matching tuples land in the same partition' lemma, multiset reasoning over a fixed 4-way split, reuse of a per-partition join loop |  | OK |
+| H095 | Sort-merge join with duplicate keys | two-pointer loop with group boundaries, three nested loops, sortedness-based skipping lemmas, Join distributing over prefix/suffix splits, Matches restricted to a key group |  | OK |
 
 ### 14_transactions_and_recovery
 

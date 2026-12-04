@@ -2,7 +2,47 @@
 
 Catalog section for `dafny/medium|hard/13_storage_engines_and_indexes/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E113, E114, E115, M149; learner on M149: solved, 7 verifier runs, no hints, no misleading checkpoints)
+
+- **Frozen names, repeat verbatim.** `datatype Option<T> = None | Some(value: T)` and `datatype Entry = Put(v: int) | Del`, each defined in the file because there is no stdlib. Use `Row(key: int, val: int)` and `StrictlySorted(s)` (all pairs, `ghost predicate`). The slotted page is `const PageSize: nat := 32`, `datatype Slot = Live(off: nat, len: nat) | Dead` and `datatype Page = Page(data: seq<int>, slots: seq<Slot>, free: nat)`, with ghost `InRecordArea`, `Disjoint`, `PageOk` (2*|slots| <= free <= PageSize; live slots in [free, 32) and pairwise disjoint) and `Read(p, i)`. M150 must copy these and only add its `LiveBytes` conjunct. Bloom: `const M: nat := 16`, `const K: nat := 3`, `H(i, key)` with a body.
+- **M149 as built differs from its catalog card.** It has Live/Dead slots, reuses the first `Dead` entry (otherwise it appends), and has a third result `ok` with `ok <==> 2*(entries after insert) + |rec| <= p.free` and `!ok ==> p' == p`. Update the card. Later page problems follow the built version.
+- **Semantics shape.** Operations are pure functions, or methods returning a new value (`returns (p', slot, ok)`); no heap except the Bloom `array<bool>`. A newer layer is tested first (`if k in mem then match mem[k] … else …`), and `Del` stops the read. Results are pinned by one `ensures` per case, or by a per-element `<==>`. Frame clauses are written as `forall k :: … && !(lo <= k < hi) ==> new[k] == old[k]`. Crash problems (none in the pilot) use a frozen `Crash(s)` that keeps the durable fields and empties the volatile ones, and state `Recover(Crash(s))` per §13.
+- **Layout.** Problem files are top-level with no module. Header: `// ID | Title | time | tags`, then GOAL, then GUIDE (fixed three-line text), then `/* SKELETON · <Fn> … */`, then `// BEGIN SPEC … // END SPEC`, then the body (`// TODO` stub: an empty `{}` for methods, a wrong value for functions), then HINTS H1–H3. The solution carries one `// WHY:` comment. The guide is `module <ID>Guide { … }` with Part R (one construct per entry, `// ◀ Rk` step lines and `// ? ` probes) and Part W (combined).
+- **GOAL** defines every domain term (memtable, tombstone, copy-up, RowId, Dead = unused) and states which functions are ghost ("PageOk and Read are ghost: code cannot call them").
+- **SKELETON.** Numbered steps, with the entry IDs right-aligned on the step line. It names invariants in words plus a code shape, never the full answer. It says explicitly which ensures need "no step"; the learner said this was the one non-obvious point. Then a `Checkpoints.` paragraph: each wrong variant quotes the exact Dafny message and the ensures it points to ("a postcondition could not be proved on this return path", related location …). Every checkpoint must be re-run; all M149 ones were confirmed by the learner.
+- **Guide placeholder objects** (never reuse the names Entry/Option/Page/Slot/Row/H in a guide):
+  - E113: an office directory `Status = Desk(room) | Away` plus `Maybe<T> = Nothing | Just(x)`
+  - E114: an 8-slot occupancy map, `Slot(i, x) = (x + 3i) % 8`. Avoid `Slot` from now on: it collides with the page datatype.
+  - E115: `Ascending` plus a B-tree `Node` (push-up, as the contrast to copy-up)
+  - M149: theatre seats `Seat = Taken(guest) | Open`, plus a plain `seq<int>` buffer
+  
+  Later guides pick fresh everyday objects of the same shape: seats, shelves, lockers, badges.
+- **Measured automation (no step needed):**
+  - `%` with a literal is in range even for negative keys.
+  - Chained `s[i := v]` updates give the per-bit `<==>` ensures.
+  - Slices: `s[..k] + s[k..] == s` and `s[k..][0] == s[k]`.
+  - All-pairs `StrictlySorted` gives `x in s[..k] ==> x < s[k]`.
+  - `if j < |s| then s[j := v] else s + [v]`: `t[j]` and the other elements are known; the length is known only per case.
+  - Slice assembly `d[..a] + r + d[b..]` gives the length, `t[a..b] == r`, the cell-wise frame below `a` and from `b` on, and the slice-wise frame. So M149's frame ensures and "old live slots read the same" verify with no assert or lemma.
+  - A search loop needs both `i <= |s|` and `forall k < i` invariants. The bound is never inferred from the guard.
+- **Recurring traps, each with its exact message:**
+  - `m[k]` without `k in m`: "element might not be in domain"
+  - Field read on the wrong constructor: "destructor 'v' can only be applied…"
+  - A missing `match` case: "missing case in match expression"
+  - A nat field built from a possibly negative int before the fit check: "value does not satisfy the subset constraints of 'nat'"
+  - Branching on a ghost predicate in code: "return statement is not allowed in this context (because it is guarded by a specification-only expression)"
+  - A tuple `ensures var (l, sep, r) := F(..); A && B && …` reports only the first failing conjunct.
+  - Probes are cumulative: a passing assert is assumed afterwards. Every cheatsheet repeats this trap.
+- **Learner friction to avoid.** `tools/check-file` rejects files outside a problem folder ("not a problem file"). Every guide's HOW TO USE block must carry M149's line: for a scratch copy, run `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`. E113–E115 guides still lack it; add it there too.
+- **Cheatsheet.** Sections in this order: Assumed / New here, a domain paragraph (M149 cites PostgreSQL `LP_UNUSED`), How to read an entry, Reading the verifier output (a table of message, meaning and fix), `Part 1 · \`Fn\``, `###` subsections per entry with Experiment/Verifier tables, Worked combination, Traps, then `## Cheatsheet` (a Need / Write / Entry table). The M149 learner's measured time matched the stated 10–15 min, mostly spent reading the cheatsheet, so keep medium cheatsheets at about M149's length.
+
+Files read:
+- /home/leobwang/code/learn/fv-mini-ex/dafny/medium/13_storage_engines_and_indexes/M149_slotted_page_insert/{problem,solution,guide}.dfy, cheatsheet.md
+- /home/leobwang/code/learn/fv-mini-ex/dafny/easy/E113_tombstone_read, E114_bloom_insert, E115_bplus_leaf_split
+- /home/leobwang/code/learn/fv-mini-ex/plan/catalog/dafny/13_storage_engines_and_indexes.md
+
 
 **Scope:** How storage engines lay data out and find it again: slotted pages, sorted and hash secondary indexes, Bloom filters, fan-out-3 B+-trees, extendible hashing, LSM read and compaction paths, a buffer pool with a page table, pins, LRU and write-back, a log-structured hash store with crash recovery, and the relational operators built on them (nested-loop, hash, grace hash and sort-merge join, two-phase aggregation). Each structure is proved to refine a frozen logical model: a map, a map<K, set<RowId>>, an exact output sequence, or a multiset. Boundaries: transactions, isolation and WAL/ARIES recovery belong to topic 14. Generic cache policies (write-back cache refining memory, the LRU recency list, CLOCK) belong to topic 17. External merge sort over runs is topic 02's H011. In-heap hash tables with frames belong to topic 04. The only crash models here lose volatile state (buffer frames, page table, memtable, keydir) and rebuild it.
 
