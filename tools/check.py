@@ -143,8 +143,50 @@ def run(cmd: list[str], cwd: Path | None = None, timeout: int = 1800) -> tuple[i
 # ---------------------------------------------------------------- source scanning
 
 
+# Char literals: `'x'`, `'\''`, `'"'`, `'\n'`, `'\u{1F600}'`, `'\x41'`. A `'` right
+# after an identifier character is a prime (`x'` in Dafny and Lean), never the start of a char.
+CHAR_LIT_RE = re.compile(r"'(?:\\u\{[0-9a-fA-F]{1,6}\}|\\U\{[0-9a-fA-F]{1,6}\}|\\u[0-9a-fA-F]{4}"
+                         r"|\\x[0-9a-fA-F]{2}|\\.|[^'\\\n])'")
+PRIME_BEFORE = {"lean": r"[\w'!?.»]", "dafny": r"[\w'?]", "verus": r"\w"}
+# Strings in which `\` is not an escape: Dafny `@"..."` (only `""` escapes a quote),
+# Rust `r"..."` / `r#"..."#` / `br"..."`, Lean `r"..."` / `r#"..."#`.
+RAW_STR_RE = {"verus": re.compile(r'b?r(#*)"'), "lean": re.compile(r'r(#*)"')}
+
+
+def _literal_end(src: str, i: int, lang: Lang) -> tuple[int, str] | None:
+    """If a char literal, verbatim string or raw string starts at i: (end index, text to emit)."""
+    prev = src[i - 1] if i else " "
+    if src[i] == "'" and not (lang.name == "verus" and src.startswith("b'", i - 1)) \
+            and re.match(PRIME_BEFORE[lang.name], prev):
+        return None
+    if src[i] == "'":
+        m = CHAR_LIT_RE.match(src, i)
+        return (m.end(), m[0]) if m else None  # kept as written: one char opens nothing
+    if re.match(r"\w", prev):
+        return None
+    if lang.name == "dafny" and src.startswith('@"', i):
+        j = i + 2
+        while j < len(src):
+            if src.startswith('""', j):
+                j += 2; continue
+            if src[j] == '"':
+                break
+            j += 1
+        return j + 1, '""' + "\n" * src.count("\n", i, j)
+    rx = RAW_STR_RE.get(lang.name)
+    m = rx.match(src, i) if rx else None
+    if m:
+        close = '"' + m[1]
+        j = src.find(close, m.end())
+        j = len(src) if j < 0 else j + len(close)
+        return j, '""' + "\n" * src.count("\n", i, j)
+    return None
+
+
 def strip_comments(src: str, lang: Lang) -> str:
-    """Blank out comments (keeping newlines, so line numbers survive) and string bodies."""
+    """Blank out comments (keeping newlines, so line numbers survive) and string bodies. Char
+    literals, verbatim and raw strings are each skipped whole, so the `"` in `'"'` or the `\\` in
+    `@"\\"` cannot open or extend a string that hides the code after it."""
     out, i, n, depth = [], 0, len(src), 0
     lc, bo, bc = lang.line_comment, lang.block_open, lang.block_close
     while i < n:
@@ -154,6 +196,10 @@ def strip_comments(src: str, lang: Lang) -> str:
             if lang.nested_blocks and src.startswith(bo, i):
                 depth += 1; i += len(bo); continue
             out.append("\n" if src[i] == "\n" else " "); i += 1; continue
+        if src[i] in "'@rb":
+            lit = _literal_end(src, i, lang)
+            if lit:
+                out.append(lit[1]); i = lit[0]; continue
         if src.startswith(bo, i):
             depth = 1; i += len(bo); continue
         if src.startswith(lc, i):
