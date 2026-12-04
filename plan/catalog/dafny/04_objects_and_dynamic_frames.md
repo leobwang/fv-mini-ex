@@ -2,7 +2,61 @@
 
 Catalog section for `dafny/medium|hard/04_objects_and_dynamic_frames/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E086–E088 and M045)
+
+- **Model (no channel, crash or leakage model).** The §13 domains do not apply here, and the only "model" is the heap. Each ADT class uses these exact names: a concrete field `data: array<int>` (or other named fields), `ghost var Contents` (a seq, set or map of ints) and `ghost var Repr: set<object>`. Its invariant is `ghost predicate Valid() reads this, Repr ensures Valid() ==> this in Repr`, with the body starting `this in Repr && data in Repr && …`. Contracts:
+  - constructor: `ensures Valid() && fresh(Repr) && Contents == …`
+  - mutator: `requires Valid() …`, `modifies Repr`, `ensures Valid() && fresh(Repr - old(Repr))`, plus one `ensures Contents == old(Contents)…`
+  - query: no `modifies`
+  - returned copy: `ensures s.Valid() && fresh(s.Repr) && s.Contents == Contents`
+- **Frozen Client.** A top-level `method Client()` after the class. It builds two objects (`b` plus a second one, `s`), interleaves calls, and ends with `assert X.Valid() && X.Contents == [literal]` on each object. Easies with frame-only holes use `Client(a, b, c)` with explicit `requires c != a && c != b` instead.
+- **Layout.** Problem and solution files have no module and sit at top level.
+  - Header line: `// ID | Title | time | tags`. Then GOAL, an optional `// BANNED: …` line, and GUIDE ("Entries R1–Rk …").
+  - Before each hole's `// BEGIN SPEC`: a block `/* SKELETON · <member> */` with numbered steps, each step tagged with its entry (`R2`, `W1`) in the right margin.
+  - Holes are empty bodies `{ }`.
+  - At the end: `/* HINTS */` H1–H3, where H3 is nearly the full solution.
+  - A frame-only hole uses the split-region layout: the one editable `reads`/`modifies` line sits between `// END SPEC` and `// BEGIN SPEC`. The stub is the widest frame (`reads *`, `reads s`, `modifies s`).
+  - When a frame lesson relies on the caller not seeing the body, ban `ensures`.
+- **Checkpoints.**
+  - Quote Dafny's message verbatim, give the error count, and say where it lands. Name the failing `Valid()` conjunct, e.g. "one 'a postcondition could not be proved on this return path', on Valid's Contents == data[..]".
+  - List every error of a multi-error checkpoint. The learner had to ask why "index out of range" was among the five. Measure every count; do not estimate it.
+- **Guide.** `module <ID>Guide`. It never uses the exercise's class, field or method names (no Cell, Buffer, Node, Contents, Valid, Set, Snapshot). Placeholders:
+  - `Box` with `var w` or `var v`. For dynamic frames: a one-slot `cell: array<int>`, `ghost var Val`, `ghost var Repr` and `Inv()` (not `Valid`).
+  - `Lamp` (`watts`, `on`) for field frames.
+  - Each R entry gets its own copy of the class (`R2_Box`, `R3_Box`, `R5_Box`, `W1_Box`) so its errors stay local.
+  - Part W uses objects that are not the exercise's.
+  - The guide header gives `tools/check-file <repo path>`. It must also say that check-file takes only repo problem, solution and guide files, and give `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>` for scratch copies. M045 has this line; E086–E088 do not yet.
+- **Cheatsheet sections, in order:**
+  - Assumed / New here
+  - Terms (mediums)
+  - How to read an entry
+  - Reading the verifier output (table: Dafny says | It means | Usual fix)
+  - Part per hole
+  - Traps
+  - `## Cheatsheet` (table: Need | Write | Entry)
+- **ANNOTATION_EFFECTS link:** `../../ANNOTATION_EFFECTS.md` from easy, `../../../ANNOTATION_EFFECTS.md` from medium and hard.
+- **Measured facts: frames.**
+  - A frame lesson needs an `opaque` function or predicate. With a visible body, Dafny unfolds it and `reads *` or `reads s` passes (E087, E088).
+  - `reads *` combined with anything else is a resolution error.
+  - A field frame `s`f` needs no `s !! t`.
+  - A callee's frame must lie inside the caller's. An `ensures …unchanged` does not fix "call might violate context's modifies clause".
+- **Measured facts: fresh and loops.**
+  - `fresh` in a loop invariant counts from method entry.
+  - At a loop head, Dafny forgets the fields of every object allocated in the method (the R3 probe `a.w == 5` fails).
+  - Distinctness lessons use equal values (`val == 0`): with `val == i`, distinctness follows from the values.
+- **Measured facts: arrays and constructors.**
+  - `new int[n]` gives unknown elements, so write `new int[n](_ => 0)` with `seq(n, _ => 0)`.
+  - Before `new;`, a constructor may only assign fields of `this`, never read them, so `Contents := data[..]` there is a resolution error.
+  - Copy arrays with a `forall` statement, which needs no invariants. A `for` loop writing a fresh object's array without invariants gives 5 errors: the modifies error and index out of range at the write, and 3 postcondition errors at the return.
+- **Measured facts: footprints.**
+  - A shallow copy, or `s := this`, fails only on `fresh(s.Repr)`.
+  - Dropping a mutator's `fresh(Repr - old(Repr))` breaks only the second and later calls: "call might violate context's modifies clause", and the second object's `Valid()` and `Contents` are lost.
+  - Every one of these verified with no `{:autocontracts}` and no extra asserts.
+- **Spell out derived facts.** The learner flagged that `s.data.Length == data.Length` is never explained. It follows from the constructor's `Contents == seq(n, _ => 0)` plus `Valid()`'s `Contents == data[..]`. Later SKELETONs must state every such derived fact and say that it needs no assert, as M045's SKELETON now does.
+- **Catalog drift to fix.** The built E088 differs from its card. It is `Node {next: Node?, marked: bool}`, `opaque ghost predicate Closed(s)` with `reads s`next`, and `MarkAll(s)` with `modifies s`marked`, at 2-3 min. The card describes Reset and tag at 1-2 min. H031 (mark phase) should reuse the names `Node`, `next` and `marked`. The migrated problems keep their own field names: M044 `Stack` uses `data` and `size`, H025 `Queue` uses `buf`, `head`, `count` and `Capacity()`. New problems follow M044/M045's field order and contract text word for word.
+
 
 **Scope:** Dafny's heap: classes and objects, frames (reads, modifies, field-granular frames o`f, fresh, unchanged, old, labels), the dynamic-frames idiom (Valid() plus ghost Repr plus ghost abstract state that clients reason about), traits with frames, and heap-linked structures (node chains, queues, doubly linked lists, mutable trees, hash tables, object graphs). Boundaries: immutable datatype structures belong to 03 (H05's BST stays there), module `refines` and abstract-to-concrete refinement belong to 09, storage-engine indexes (open addressing, persistence, the buffer pool) belong to 13. This topic is about getting heap ownership and frames right.
 

@@ -118,9 +118,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E086 | Fresh cells in a loop | fresh in a loop invariant, new inside a loop, object distinctness |  | - |
-| E087 | The reads clause is the frame | reads clause on a function, frame axiom, opaque function (known from M009) |  | - |
-| E088 | Frames that name a field | field-granular frame expression o`f in modifies |  | - |
+| E086 | Fresh cells in a loop | fresh in a loop invariant, new inside a loop, object distinctness |  | OK |
+| E087 | The reads clause is the frame | reads clause on a function, frame axiom, opaque function (known from M009) |  | OK |
+| E088 | Frames that name a field | field-granular frame expression o`f in modifies |  | OK |
 
 #### 05_number_theory_and_arithmetic
 
@@ -339,15 +339,15 @@ BUILD_SPEC §12 passes.
 | M042 | Counter class | class, fields, constructor, this, modifies this, modifies a, b, old on fields, fresh, aliasing |  | OK |
 | M043 | Two-state lemma | twostate lemma, old in lemmas, seq update s[i := v], helper induction lemma |  | OK |
 | M044 | Growable stack | Valid(), ghost Repr, ghost Contents, fresh(Repr - old(Repr)), copying into a fresh array |  | OK |
-| M045 | Snapshot keeps its own frame | fresh(s.Repr) for a returned object, client-side disjointness, writing fields of a freshly allocated object |  | - |
-| M046 | Array-backed set with autocontracts | {:autocontracts} (what it generates: Repr, requires/ensures Valid(), modifies Repr, fresh(Repr - old(Repr)), Repr update after a field swap), set comprehension over an array prefix, learner-designed Valid |  | - |
-| M047 | Grow-and-shrink vector: amortized copy cost | ghost cost instrumentation tied to reallocation by a two-state ensures, potential-function invariant, Valid composed of a learner-written conjunct |  | - |
-| M048 | Linked nodes with a recursive Valid | nullable class types, recursive Valid with decreases Repr, recursive method with decreases Repr, updating ghost state after a recursive call |  | - |
-| M049 | Iterator over a linked list | an object whose Valid reads another object's Repr, ghost const field, modifies this only, client loop with invariants on another object's ghost state, old@label |  | - |
-| M050 | Node pool: ownership transfer | moving objects into and out of Repr, fresh-or-previously-owned postconditions, set extensionality on owned sets |  | - |
-| M051 | Subject and observers | invariant spanning objects the class does not own, modifies a ghost set of objects, loop over a seq with distinctness and a loop modifies clause, frame of an unrelated invariant |  | - |
+| M045 | Snapshot keeps its own frame | fresh(s.Repr) for a returned object, client-side disjointness, writing fields of a freshly allocated object |  | OK |
+| M046 | Array-backed set with autocontracts | {:autocontracts} (what it generates: Repr, requires/ensures Valid(), modifies Repr, fresh(Repr - old(Repr)), Repr update after a field swap), set comprehension over an array prefix, learner-designed Valid |  | OK |
+| M047 | Grow-and-shrink vector: amortized copy cost | ghost cost instrumentation tied to reallocation by a two-state ensures, potential-function invariant, Valid composed of a learner-written conjunct |  | OK |
+| M048 | Linked nodes with a recursive Valid | nullable class types, recursive Valid with decreases Repr, recursive method with decreases Repr, updating ghost state after a recursive call |  | OK |
+| M049 | Iterator over a linked list | an object whose Valid reads another object's Repr, ghost const field, modifies this only, client loop with invariants on another object's ghost state, old@label |  | OK |
+| M050 | Node pool: ownership transfer | moving objects into and out of Repr, fresh-or-previously-owned postconditions, set extensionality on owned sets |  | OK |
+| M051 | Subject and observers | invariant spanning objects the class does not own, modifies a ghost set of objects, loop over a seq with distinctness and a loop modifies clause, frame of an unrelated invariant |  | OK |
 | M052 | Shapes trait | trait, extends, override specs, dynamic dispatch, upcast with as |  | OK |
-| M053 | Composite accumulator through a trait | dynamic frames through a trait interface, Valid of children by dynamic dispatch, decreases Repr, 1, compositional Repr with disjointness |  | - |
+| M053 | Composite accumulator through a trait | dynamic frames through a trait interface, Valid of children by dynamic dispatch, decreases Repr, 1, compositional Repr with disjointness |  | OK |
 
 ### 05_number_theory_and_arithmetic
 
@@ -723,12 +723,12 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | H025 | Circular buffer queue | learner-designed Valid, modular ring indices without %, ghost Contents abstraction |  | OK |
-| H026 | Linked queue with a tail pointer and O(1) concat | ghost spine seq<Node> owned by the container, invariants tying head/tail to the spine, moving nodes between two Reprs |  | - |
-| H027 | Doubly linked list with removal by handle | bidirectional link invariant, ghost index parameter, old-heap link facts, index-shift reasoning over Nodes[..i] + Nodes[i + 1..] |  | - |
-| H028 | In-place list reversal | loop that mutates the heap, loop invariants over two node segments, framing of the untouched suffix, seq lemma about Rev |  | - |
-| H029 | Mutable binary search tree with object nodes | recursive ownership tree (child Repr inside parent Repr, siblings disjoint), learner-designed recursive Valid, iterative pointer descent with frame invariants |  | - |
-| H030 | Hash table with chaining refines a map | abstraction to a ghost map, array of value-type buckets, rehash into a fresh array (Repr change), nested loop invariants over processed buckets |  | - |
-| H031 | Mark phase of a mark-sweep collector | object graph with cycles, worklist loop over heap objects, field-granular frames (modifies heap`marked), ghost path witnesses, completeness by a closure lemma, older parameters |  | - |
+| H026 | Linked queue with a tail pointer and O(1) concat | ghost spine seq<Node> owned by the container, invariants tying head/tail to the spine, moving nodes between two Reprs |  | OK |
+| H027 | Doubly linked list with removal by handle | bidirectional link invariant, ghost index parameter, old-heap link facts, index-shift reasoning over Nodes[..i] + Nodes[i + 1..] |  | OK |
+| H028 | In-place list reversal | loop that mutates the heap, loop invariants over two node segments, framing of the untouched suffix, seq lemma about Rev |  | OK |
+| H029 | Mutable binary search tree with object nodes | recursive ownership tree (child Repr inside parent Repr, siblings disjoint), learner-designed recursive Valid, iterative pointer descent with frame invariants |  | OK |
+| H030 | Hash table with chaining refines a map | abstraction to a ghost map, array of value-type buckets, rehash into a fresh array (Repr change), nested loop invariants over processed buckets |  | OK |
+| H031 | Mark phase of a mark-sweep collector | object graph with cycles, worklist loop over heap objects, field-granular frames (modifies heap`marked), ghost path witnesses, completeness by a closure lemma, older parameters |  | OK |
 
 ### 05_number_theory_and_arithmetic
 

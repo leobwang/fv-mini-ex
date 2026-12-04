@@ -546,6 +546,30 @@
    "fb404d01ecced09d"
   ]
  },
+ "E086": {
+  "banned": [],
+  "spec": [
+   "5998d53bfb9fa66c",
+   "d9c62014e81d6aeb"
+  ]
+ },
+ "E087": {
+  "banned": [
+   "ensures"
+  ],
+  "spec": [
+   "ff1435bcc944cc59",
+   "973564e82f441faf"
+  ]
+ },
+ "E088": {
+  "banned": [],
+  "spec": [
+   "90f25fe66a42cbcc",
+   "e9af1c613648037b",
+   "5c33bd07f185e479"
+  ]
+ },
  "H001": {
   "banned": [],
   "spec": [
@@ -750,6 +774,82 @@
    "f6a006f35865a7f4",
    "9df57411106ee4f4",
    "cdd27c4762f2e9e0"
+  ]
+ },
+ "H026": {
+  "banned": [
+   "while",
+   "for",
+   "decreases"
+  ],
+  "spec": [
+   "a578e0911306924f",
+   "511e97d4b43c3be6",
+   "a4b0cfda7d20b165",
+   "fd9917188d6030f9",
+   "f6a006f35865a7f4",
+   "f6af40420d2b5627",
+   "21f0f44cc9b4d4cf",
+   "8bf986188ffc9d12"
+  ]
+ },
+ "H027": {
+  "banned": [
+   "while",
+   "for",
+   "decreases"
+  ],
+  "spec": [
+   "fb252379312855ac",
+   "3eadc15e638a9ea6",
+   "55dca14ac3fad390",
+   "4449e0bf51ffaf9b",
+   "232bb33ec6f78882",
+   "c416dface0c5ef24",
+   "bd1d29f86698ce00"
+  ]
+ },
+ "H028": {
+  "banned": [],
+  "spec": [
+   "56a4f1080fe9910a",
+   "1935a3c9ddae0755",
+   "2a39a41c3f361ac0"
+  ]
+ },
+ "H029": {
+  "banned": [],
+  "spec": [
+   "c1639bc76188d5a1",
+   "ba7f84fe7c60b263",
+   "19976776a62c2d48",
+   "6d4ccfc886bf7a31",
+   "fb9632591e68c5e1",
+   "d5aa1cd2908ebdb2",
+   "b947e292ef98dd5a",
+   "82d31bc6a1af6af9",
+   "cbc4f97570e7cf3c",
+   "6adbbc9ea74ad10b"
+  ]
+ },
+ "H030": {
+  "banned": [],
+  "spec": [
+   "b6f0928e4bcac616",
+   "e26bdff637474326",
+   "d7a1c413496d7062",
+   "71f5f4ebc386414c",
+   "6ad42761157353e4",
+   "9635bafeaab62d07",
+   "d6603de46ecaea4f"
+  ]
+ },
+ "H031": {
+  "banned": [],
+  "spec": [
+   "1b514af959ff5df4",
+   "92cb611ea4ae05a7",
+   "f28a2499d47091aa"
   ]
  },
  "H039": {
@@ -1090,6 +1190,77 @@
    "be2ad7421b327ae8"
   ]
  },
+ "M045": {
+  "banned": [],
+  "spec": [
+   "2e27e590709ae528",
+   "ff413147fc8053bb",
+   "8c5a2081c5e644bd",
+   "f148cd8f34edf784"
+  ]
+ },
+ "M046": {
+  "banned": [],
+  "spec": [
+   "e4ed5809e5fff68f",
+   "28e5253bdd0e2caf",
+   "f78527aa81e1726d",
+   "f8a73cdab0cb6c01",
+   "39af02c99ed8e739"
+  ]
+ },
+ "M047": {
+  "banned": [],
+  "spec": [
+   "152f3b2f8fbdf497",
+   "7ffb38a2f24ea3af",
+   "30f90708f46a760e",
+   "49c757efc6e5d628",
+   "027ba849cda3093d"
+  ]
+ },
+ "M048": {
+  "banned": [],
+  "spec": [
+   "5a2eb3ea3d2b0901",
+   "d7078c1b176a13d7",
+   "899e0543ec669723",
+   "5b958de3c889ae65",
+   "d0056e89a355d415",
+   "73c33cf23271d882"
+  ]
+ },
+ "M049": {
+  "banned": [],
+  "spec": [
+   "ff9112f6cd101b1f",
+   "0d884b237e154aae",
+   "7372d7426632c0d7",
+   "9506484a79e8b193",
+   "63d2ef6afb645e62",
+   "4f20fff5619a30c7"
+  ]
+ },
+ "M050": {
+  "banned": [],
+  "spec": [
+   "487d8ebebaa17fa6",
+   "6a1a28c708de2509",
+   "f05bdf78dcd0c869",
+   "a23c1d66f826f917",
+   "65c9baaab7dbc9eb"
+  ]
+ },
+ "M051": {
+  "banned": [],
+  "spec": [
+   "8c80239c71b2d254",
+   "cd8b5e6b28c24b63",
+   "58e006bb1b816cbf",
+   "ef1e74e4add9db0c",
+   "55b9ec8597b33ffa"
+  ]
+ },
  "M052": {
   "banned": [],
   "spec": [
@@ -1100,6 +1271,16 @@
    "8aed010ece7785db",
    "ef7cfc7c61b78926",
    "fa4fb6bcf9a4610c"
+  ]
+ },
+ "M053": {
+  "banned": [],
+  "spec": [
+   "fa82432905ddba09",
+   "a20b450fad7c8e67",
+   "e6c239fbf4a28f53",
+   "4c20152dc77ee5fa",
+   "1893288f295b21eb"
   ]
  },
  "M054": {
