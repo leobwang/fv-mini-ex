@@ -649,6 +649,25 @@
    "cf0d3122d31d03c7"
   ]
  },
+ "E120": {
+  "banned": [],
+  "spec": [
+   "0e360b56b5d09ca7"
+  ]
+ },
+ "E121": {
+  "banned": [],
+  "spec": [
+   "160f8c077c788d12"
+  ]
+ },
+ "E122": {
+  "banned": [],
+  "spec": [
+   "2cbb58c9e0a00d96",
+   "b326f1cd8f8f209e"
+  ]
+ },
  "H001": {
   "banned": [],
   "spec": [
@@ -1140,6 +1159,51 @@
   "spec": [
    "8dedbf512a32a92c",
    "29716b7acade17f3"
+  ]
+ },
+ "H103": {
+  "banned": [],
+  "spec": [
+   "0da5fe00ac8ce7e3",
+   "c537bef61bbb7105"
+  ]
+ },
+ "H104": {
+  "banned": [],
+  "spec": [
+   "c26aefc485aa3f60",
+   "1cbfd24f9e295d40",
+   "c82a9d1fa388f64a",
+   "ab1bfb63d8340db6"
+  ]
+ },
+ "H105": {
+  "banned": [],
+  "spec": [
+   "be12cc70d38f52a3",
+   "b6c5038c4377af12",
+   "0558c8a7508da3cd",
+   "4067fadd6c7df541"
+  ]
+ },
+ "H106": {
+  "banned": [],
+  "spec": [
+   "896529533bc50410",
+   "147e4428c1b3af12"
+  ]
+ },
+ "H107": {
+  "banned": [],
+  "spec": [
+   "b4820de06cad0ad3",
+   "5354a4269dc5418c"
+  ]
+ },
+ "H108": {
+  "banned": [],
+  "spec": [
+   "a94171da51fb2d87"
   ]
  },
  "M001": {
@@ -1944,6 +2008,88 @@
    "84d73648fcbde086",
    "b5b826a889a24165",
    "392b17aecf4ffd0b"
+  ]
+ },
+ "M172": {
+  "banned": [],
+  "spec": [
+   "97211252990322e6"
+  ]
+ },
+ "M173": {
+  "banned": [],
+  "spec": [
+   "f36a228b5bb5a67c"
+  ]
+ },
+ "M174": {
+  "banned": [],
+  "spec": [
+   "795bc8503041fdbd"
+  ]
+ },
+ "M175": {
+  "banned": [],
+  "spec": [
+   "4e4c5b50c4216506"
+  ]
+ },
+ "M176": {
+  "banned": [],
+  "spec": [
+   "823b9330dbd05cc8",
+   "0894bf8fec12e30c",
+   "db2f571574a70a8c"
+  ]
+ },
+ "M177": {
+  "banned": [],
+  "spec": [
+   "527e034748afafe3"
+  ]
+ },
+ "M178": {
+  "banned": [],
+  "spec": [
+   "c62f17ca50848014"
+  ]
+ },
+ "M179": {
+  "banned": [],
+  "spec": [
+   "72354d03d314b5c1"
+  ]
+ },
+ "M180": {
+  "banned": [],
+  "spec": [
+   "19a5ed4d3e23d666"
+  ]
+ },
+ "M181": {
+  "banned": [],
+  "spec": [
+   "cb8748905a72ef41",
+   "f9235b8e9d46261c"
+  ]
+ },
+ "M182": {
+  "banned": [
+   "contents",
+   "trace"
+  ],
+  "spec": [
+   "4dcff7e8884144ba",
+   "3eb8a56d0d1913c5"
+  ]
+ },
+ "M183": {
+  "banned": [],
+  "spec": [
+   "368325f28717ed81",
+   "304e2e55670ae3c9",
+   "c599d2108a23ad0e",
+   "0cab756fee14e491"
   ]
  }
 }

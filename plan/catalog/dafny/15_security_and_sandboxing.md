@@ -2,7 +2,52 @@
 
 Catalog section for `dafny/medium|hard/15_security_and_sandboxing/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1)
+
+- **Files and layout:** easy files go in `dafny/easy/E1NN_slug/`; medium and hard in `dafny/{medium,hard}/15_security_and_sandboxing/XNNN_slug/`. Each folder holds exactly `problem.dfy`, `solution.dfy`, `guide.dfy` and `cheatsheet.md`. There are no imports, no stdlib and no `module` around the problem: declarations are top-level between `// BEGIN SPEC` and `// END SPEC`. The guide is wrapped in `module <ID>Guide { … }`. A medium cheatsheet links `../../../ANNOTATION_EFFECTS.md`; an easy one links `../../ANNOTATION_EFFECTS.md`.
+- **problem.dfy order:** header `// ID | Title | time | tags` (append `[Rnn]` when the problem is shared) → `GOAL` → `GUIDE` (entries R1–Rk) → `/* SKELETON · <Name>` → spec → stub → `HINTS` H1–H3 after the spoiler banner. A function stub returns a wrong value that type-checks, followed by `// TODO` (`cur // TODO`, `a // TODO`). A lemma or method stub is an empty body. In solution.dfy the key line carries a `// WHY: …` comment.
+- **Shared declarations (copy them byte for byte, never re-word):**
+  - Path model, from M172's spec block: `datatype Seg = Dot | Up | Name(n: string)`, `ghost function Step` (the match body, with the root clamp `if |cur| == 0 then [] else cur[..|cur| - 1]`), `ghost function Resolve(cur, p) decreases |p|` (a front-to-back fold: `Resolve(Step(cur, p[0]), p[1..])`), `ghost function Classify(c: string): Seg`, and `ghost function Parse(raw)` as `seq(|raw|, i requires 0 <= i < |raw| => Classify(raw[i]))`. Include `ghost predicate Clean` too when the problem needs it.
+  - Only E120 has the non-ghost, ensures-specified `Step`. Every later problem copies the ghost version from M172.
+  - `Jail`/`JailStep` (M173) and the front-recursive `Depth`/`Beneath` (M174) are defined by their first problem. H103 copies those lines verbatim.
+  - Landlock, from E121 including its comment line: `datatype Right = Execute | WriteFile | ReadFile | ReadDir`, `datatype Rule = Rule(parent: seq<string>, access: set<Right>)` and `Granted` = `set x, i | 0 <= i < |rules| && rules[i].parent <= path && x in rules[i].access :: x`. Always write the prefix test as `parent <= path`.
+  - Lattice, from E122: `datatype Level = Low | Left | Right | High` and `predicate Flows(a, b) { a == Low || b == High || a == b }`. M181 reuses it. H108 declares its own two-point `Low | High` lattice.
+- **Ghost spec, compiled code:** spec functions that methods are checked against are `ghost`, so code tests the raw data (string literals, fields) itself. `if Clean(c) { r := … }` is rejected before verification with "assignment to non-ghost variable is not allowed in this context". The GOAL says so.
+- **Loop shape for a fold spec:**
+  - Use the done + remaining invariant `F(state, M(input)[i..]) == F(init, M(input))`. It needs no assert.
+  - The prefix form `state == F(init, M(input)[..i])` is "not maintained" for a front fold.
+  - The form `M(input[i..])` needs `assert M(input[i..])[1..] == M(input[i + 1..]);`.
+  - Sequence stack: push `r + [c]`, pop `if |r| > 0 { r := r[..|r| - 1]; }`. Without the guard: "upper bound below lower bound or above length of sequence".
+- **Measured automation facts:**
+  - A predicate over a finite enum is decided by an empty lemma body (JoinIsLub `{}`). A wrong function then shows as a postcondition error on the lemma, and the related location inside `Flows` (at `a == b`) is misleading.
+  - Comprehension membership never gets a witness invented. You must write the term, e.g. `assert (rules + [r])[i] == rules[i];`.
+  - A `:|` predicate must copy the comprehension's range with the bound check first. Otherwise you get "index out of range" or "cannot establish the existence of LHS values".
+  - `s[i..][1..] == s[i+1..]` and `s[|s|..] == []` are known automatically.
+  - Two different string literals are known to differ, and `w != ""` gives `|w| > 0`.
+  - Put `{:induction false}` only on lemmas that are inductive.
+- **Models not yet exercised by the pilot (follow the catalog Modeling rules exactly):**
+  - Crash, for M177/H106: durable steps are atomic and a crash may fall between any two, including during recovery. Recovery is stated with the frozen `Run`/`Rollback` over `ops[..k]`, not with a §13 `Crash(s)` function.
+  - Leakage, for M182: a ghost `trace` is appended only by the frozen `Read`, and contents are visible to specs only through the ghost `Cells()`. The storage and trace fields go on the BANNED line. The GOAL says the leakage model is the address trace only.
+  - Information flow: 2-safety `LowEq` over two runs with equal fuel, termination-insensitive.
+  - Attackers are universally quantified inputs or schedules `seq<bool>`, and the GOAL lists their moves.
+- **Guide placeholders:** never use the problem's objects (no `Seg`, path, `Rule`, `Right`, `Level` or string path in a guide). The pilots used:
+  - E120: a ticket queue `Cmd = Wait | Serve | Join(id)`.
+  - E121: `Pos(s)` and `Box(open, items)`/`Visible`.
+  - E122: `Grant = NoGrant | Net | Disk | Gpu | AllGrant` with `Sub`.
+  - M172: `Walk` (an int fold clamped at 0), `Sign`, `Neg`, and `Op = Skip | Undo | Push(v)` with `Do`/`Replay`.
+  - Reuse these families for the same construct (Grant/Sub for lattices and rights, Op/Replay for logs and folds). The W entry is the exercise with one change, named in the cheatsheet ("the exercise is W1 with …").
+- **SKELETON phrasing:**
+  - Numbered steps, with the R/W entries flush right.
+  - Then `Checkpoints.`, quoting Dafny's exact message ("a postcondition could not be proved on this return path", "this invariant could not be proved to be maintained by the loop", "possible violation of postcondition of forall statement") and the clause or related location it points to.
+  - Cover the stub plus each typical wrong variant. Every checkpoint must be reproduced on a scratch copy.
+- **Learner feedback, to apply from M173 on:**
+  - M172 took about 10 minutes with 1 check run and no hints. The learner rated it closer to an easy: the SKELETON plus the cheatsheet Traps spelled out every invariant.
+  - For later mediums, the SKELETON names each invariant's role ("finishing from here gives the answer", "every stacked item is clean") and the entry that teaches it, never the problem-specific formula.
+  - Traps describe the failing form and its error, not the fixed line for the exercise. The exact formulas stay in H3 only.
+  - When the order of branches or tests matters, or one order is clearly simplest (e.g. test `".."` first), the SKELETON says so.
+
 
 **Scope:** Topic 15 teaches security properties a sandbox relies on, stated as Dafny safety specs: path containment (canonicalization, chroot, openat2 RESOLVE_BENEATH / RESOLVE_IN_ROOT with symlinks), Landlock-style allow-list layers, a rollback log for an agent's patches and its crash recovery, a type-checking bytecode verifier, capabilities (CHERI provenance, seL4-style revocation), mandatory access control (Bell-LaPadula over a compartment lattice), information flow (dynamic taint, Volpano-Smith noninterference), address-trace obliviousness, and a TOCTOU race. It stays at the model level: no cryptography, no probabilistic security, no liveness or termination claims, and no real kernel code. General interpreter and compiler correctness belongs to topic 08. Database logging, ARIES and CLR-based recovery belong to topic 14, so the rollback problems here are about undoing an untrusted agent's file patches, not about transactions. Every problem here proves a security property of the machine: it never gets stuck, refs cannot be forged, paths cannot escape, data cannot leak, rights cannot be amplified.
 

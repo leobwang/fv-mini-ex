@@ -207,9 +207,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E120 | One path resolution step | match on the sandbox's Seg datatype, seq slice `cur[..\|cur\|-1]`, the POSIX '/..' = '/' clamp |  | - |
-| E121 | Adding a rule never removes access | forall statement over set members, `:\|` to extract the witness rule index, `(rules + [r])[i] == rules[i]` |  | - |
-| E122 | Join in a diamond security lattice | function with case analysis over a finite datatype; a frozen lemma as the specification |  | - |
+| E120 | One path resolution step | match on the sandbox's Seg datatype, seq slice `cur[..\|cur\|-1]`, the POSIX '/..' = '/' clamp |  | OK |
+| E121 | Adding a rule never removes access | forall statement over set members, `:\|` to extract the witness rule index, `(rules + [r])[i] == rules[i]` |  | OK |
+| E122 | Join in a diamond security lattice | function with case analysis over a finite datatype; a frozen lemma as the specification |  | OK |
 
 #### 16_trading_systems_and_ledgers
 
@@ -521,18 +521,18 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M172 | Canonicalize a raw path | 'done + remaining' invariant `Resolve(r, Parse(raw)[i..]) == Resolve([], Parse(raw))`, seq extensionality `Parse(raw)[i..][1..] == Parse(raw)[i+1..]`, string equality tests |  | - |
-| M173 | A chroot jail is a virtual root | generalized induction lemma (root + c for an arbitrary c), seq slice algebra `(root + c)[..\|root + c\|-1] == root + c[..\|c\|-1]`, `decreases \|p\|` |  | - |
-| M174 | RESOLVE_BENEATH checker | running-depth loop with a prefix-quantified invariant, snoc lemma `Depth(q + [s]) == Depth(q) + D(s)` (needed because Depth recurses from the front), `p[..i+1] == p[..i] + [p[i]]` |  | - |
-| M175 | Landlock layer check | set accumulation invariant `g == Granted(l.rules[..i], path)` over a set comprehension, `for` loop, seq prefix test, final slice `l.rules[..\|l.rules\|] == l.rules` |  | - |
-| M176 | Stacked Landlock layers only restrict | characterization lemma `Allows(ls) <==> forall l :: l in ls ==> LayerAllows(l)` by induction, multiset membership `l in a <==> l in multiset(a)`, reuse of one lemma for two theorems |  | - |
-| M177 | Undo log restores the file tree | map update/removal and map extensionality, a 'rollback of a cons' lemma `Rollback(s, [u] + rest) == ApplyUndo(Rollback(s, rest), u)` that bridges front-recursive Run and back-recursive Rollback, induction on ops |  | - |
-| M178 | Stack-map bytecode checker | loop with early exit and a forall invariant over the checked pcs, a diagnostic witness output with a minimality clause, a match-heavy predicate used as the spec |  | - |
-| M179 | Dynamic taint tracking is sound | two-run (relational) induction, a generalized agreement invariant (equal taints, equal out and ok, equal values on untainted registers), datatype update `s.(val := ..., taint := ...)` |  | - |
-| M180 | CHERI capabilities cannot be forged | machine-state invariant over registers AND memory (generalizing from the initial state), induction over the program, record update on nested datatypes |  | - |
-| M181 | Bell-LaPadula reference monitor | local checks with bounded quantifiers `forall t \| t in b && t.0 == s && t.2 == W :: ...`, a `:\|` witness to show that a refused request really was insecure, induction over request sequences |  | - |
-| M182 | Oblivious table lookup | ghost trace invariant `m.Trace() == t0 + Scan(i)`, value-capture invariant `i > secret ==> v == m.Cells()[secret]`, `modifies m`, `old(...)` on a ghost function, seq comprehension snoc step, a no-early-exit accumulator for constant-time compare |  | - |
-| M183 | TOCTOU: check the fd, not the path | the three obligations over a frozen Inv, induction on the schedule, a concrete counterexample existential with step-by-step asserts |  | - |
+| M172 | Canonicalize a raw path | 'done + remaining' invariant `Resolve(r, Parse(raw)[i..]) == Resolve([], Parse(raw))`, seq extensionality `Parse(raw)[i..][1..] == Parse(raw)[i+1..]`, string equality tests |  | OK |
+| M173 | A chroot jail is a virtual root | generalized induction lemma (root + c for an arbitrary c), seq slice algebra `(root + c)[..\|root + c\|-1] == root + c[..\|c\|-1]`, `decreases \|p\|` |  | OK |
+| M174 | RESOLVE_BENEATH checker | running-depth loop with a prefix-quantified invariant, snoc lemma `Depth(q + [s]) == Depth(q) + D(s)` (needed because Depth recurses from the front), `p[..i+1] == p[..i] + [p[i]]` |  | OK |
+| M175 | Landlock layer check | set accumulation invariant `g == Granted(l.rules[..i], path)` over a set comprehension, `for` loop, seq prefix test, final slice `l.rules[..\|l.rules\|] == l.rules` |  | OK |
+| M176 | Stacked Landlock layers only restrict | characterization lemma `Allows(ls) <==> forall l :: l in ls ==> LayerAllows(l)` by induction, multiset membership `l in a <==> l in multiset(a)`, reuse of one lemma for two theorems |  | OK |
+| M177 | Undo log restores the file tree | map update/removal and map extensionality, a 'rollback of a cons' lemma `Rollback(s, [u] + rest) == ApplyUndo(Rollback(s, rest), u)` that bridges front-recursive Run and back-recursive Rollback, induction on ops |  | OK |
+| M178 | Stack-map bytecode checker | loop with early exit and a forall invariant over the checked pcs, a diagnostic witness output with a minimality clause, a match-heavy predicate used as the spec |  | OK |
+| M179 | Dynamic taint tracking is sound | two-run (relational) induction, a generalized agreement invariant (equal taints, equal out and ok, equal values on untainted registers), datatype update `s.(val := ..., taint := ...)` |  | OK |
+| M180 | CHERI capabilities cannot be forged | machine-state invariant over registers AND memory (generalizing from the initial state), induction over the program, record update on nested datatypes |  | OK |
+| M181 | Bell-LaPadula reference monitor | local checks with bounded quantifiers `forall t \| t in b && t.0 == s && t.2 == W :: ...`, a `:\|` witness to show that a refused request really was insecure, induction over request sequences |  | OK |
+| M182 | Oblivious table lookup | ghost trace invariant `m.Trace() == t0 + Scan(i)`, value-capture invariant `i > secret ==> v == m.Cells()[secret]`, `modifies m`, `old(...)` on a ghost function, seq comprehension snoc step, a no-early-exit accumulator for constant-time compare |  | OK |
+| M183 | TOCTOU: check the fd, not the path | the three obligations over a frozen Inv, induction on the schedule, a concrete counterexample existential with step-by-step asserts |  | OK |
 
 ### 16_trading_systems_and_ledgers
 
@@ -855,12 +855,12 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H103 | RESOLVE_BENEATH paths cannot escape | induction generalized over cur with a depth slack (\|cur\| - \|root\|), prefix-of-prefix extensionality `p[..k+1][1..] == p[1..][..k]`, forall statement to transfer the prefix hypothesis to p[1..], an existential counterexample |  | - |
-| H104 | RESOLVE_IN_ROOT with symlinks | while loop with lexicographic `decreases fuel, \|pending\|`, 'done + remaining' invariant against a recursive spec, generalized containment induction, fuel-monotonicity induction, concrete map counterexample |  | - |
-| H105 | Compile a Landlock ruleset to a trie | recursive datatype nested in a map (termination via `t.kids[k]`), a lemma about Insert for every query, prefix case analysis on p[0] == q[0], Granted snoc, iterative tree walk invariant `acc + Lookup(node, path[i..]) == Lookup(t, path)` |  | - |
-| H106 | Crash-safe patch rollback | general lemma 'Rollback(s, log) equals s outside Touched(log) and fs0 on Touched(log)', bounded map comprehension `map p \| p in (s.Keys - T) + (fs0.Keys * T) :: ...`, reasoning over the set of touched paths, prefix decomposition of Run, three corollaries |  | - |
-| H107 | Verified bytecode never gets stuck | learner-designed inductive invariant (pointwise value typing against the frame at pc, ref validity, heap object shape), preservation lemma by case split on the instruction, induction on fuel n, invariant implies not Stuck |  | - |
-| H108 | Noninterference for a security type system | expression lemma by induction, confinement lemma (a High-context command leaves low variables unchanged), relational induction with lexicographic `decreases fuel, c` and a generalized pc, Option destructuring of intermediate states |  | - |
+| H103 | RESOLVE_BENEATH paths cannot escape | induction generalized over cur with a depth slack (\|cur\| - \|root\|), prefix-of-prefix extensionality `p[..k+1][1..] == p[1..][..k]`, forall statement to transfer the prefix hypothesis to p[1..], an existential counterexample |  | OK |
+| H104 | RESOLVE_IN_ROOT with symlinks | while loop with lexicographic `decreases fuel, \|pending\|`, 'done + remaining' invariant against a recursive spec, generalized containment induction, fuel-monotonicity induction, concrete map counterexample |  | OK |
+| H105 | Compile a Landlock ruleset to a trie | recursive datatype nested in a map (termination via `t.kids[k]`), a lemma about Insert for every query, prefix case analysis on p[0] == q[0], Granted snoc, iterative tree walk invariant `acc + Lookup(node, path[i..]) == Lookup(t, path)` |  | OK |
+| H106 | Crash-safe patch rollback | general lemma 'Rollback(s, log) equals s outside Touched(log) and fs0 on Touched(log)', bounded map comprehension `map p \| p in (s.Keys - T) + (fs0.Keys * T) :: ...`, reasoning over the set of touched paths, prefix decomposition of Run, three corollaries |  | OK |
+| H107 | Verified bytecode never gets stuck | learner-designed inductive invariant (pointwise value typing against the frame at pc, ref validity, heap object shape), preservation lemma by case split on the instruction, induction on fuel n, invariant implies not Stuck |  | OK |
+| H108 | Noninterference for a security type system | expression lemma by induction, confinement lemma (a High-context command leaves low variables unchanged), relational induction with lexicographic `decreases fuel, c` and a generalized pc, Option destructuring of intermediate states |  | OK |
 
 ### 16_trading_systems_and_ledgers
 
