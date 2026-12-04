@@ -2,7 +2,44 @@
 
 Catalog section for `dafny/medium|hard/10_computer_architecture/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from pilot E105–E107, M117; learner-checked on M117)
+
+- **Frozen names; repeat them exactly.** The register file is `Rd(rf: seq<int>, r: nat): int` (`if r == 0 then 0 else rf[r]`) and `Wr(rf, rd, v)`, whose solution is `if rd == 0 then rf else rf[rd := v]`. Use these names, not the catalog's `ReadReg`/`WriteReg`. Both require `|rf| == 32 && r < 32`. ISA problems may add `Wrap` to the value inside `Wr`, but the x0 arm stays `rf` itself. Never write `rf[0 := 0]`.
+- **Signed values are ghost and named by width.** `ghost function Signed(x: bv8): int { if x < 0x80 then x as int else x as int - 256 }`, plus `Signed12`/`Signed32` for other widths. `x as int` is always the unsigned value; say so in the GOAL.
+- **Flag and condition shapes.** Flags are `datatype Flags = Flags(n: bool, z: bool, c: bool, v: bool)`, returned as `(s: bv8, f: Flags)`, not as five separate outputs. Conditions are `datatype Cond = EQ | NE | LT | GE | GT | LE | LO | HS | HI | LS`, with `ghost predicate Holds(cc, a, b)` and `function Taken(cc, f)`. Use ARM conventions: C means no borrow (`a as int >= b as int`). V is pinned only by `(f.n != f.v) == (Signed(a) < Signed(b))`.
+- **Channel, crash and leakage models: none in the pilot.** Nondeterminism follows the Modeling rules: every choice is a step or lemma parameter. Arithmetic and flags use bv8. bv32 is used only for pure masking and shifting. Shift amounts are bitvectors (`(i as bv5) * 8`), never nat.
+- **File layout.** problem.dfy and solution.dfy have no module and no includes; the guide is `module <ID>Guide { … }`.
+  - Header line: `// <ID> | <Title> | <time> | <constructs…>, computer architecture`.
+  - Then `// GOAL`, an optional `// BANNED: …` line, and `// GUIDE`. Signatures, frozen functions and frozen lemmas go between `// BEGIN SPEC` and `// END SPEC`. The hole is a body like `rf // TODO`, `0 // TODO`, `false // TODO`, or an empty method body.
+  - HINTS: H1 is a nudge, H2 the plan, H3 the literal answer. The solution adds one `// WHY:` comment.
+- **Tests are frozen lemmas with empty bodies `{}`** (`WrSpec`, `SignExtendSpec`, `RoundTrip`, `LaneOfAssemble`). The hole is the function, so errors appear at the lemma.
+  - Put `ensures |F(..)| == 32` first: it is needed before any indexing.
+  - A slot that no reader sees needs its own `ensures` on `F(..)[0]`. Without it, `rf[rd := v]` passes every read.
+  - A multi-flag method carries `{:isolate_assertions}` so that each wrong flag is reported on its own `ensures`.
+- **Bans.** Use `BANNED: as` when the code needs no width conversion (M117). Use `BANNED: int, nat` when it must widen or narrow (E106). The catalog's plain `BANNED: int` is too weak. A compiled copy of the ghost function that adds up bit weights still dodges `as`; name it as a Trap.
+- **SKELETON.** Write `/* SKELETON · <Name>` with numbered steps, each ending in right-aligned entry refs (`R1`, `R2, R4, W1`).
+  - Then a `Checkpoints.` paragraph. Each checkpoint gives a concrete wrong body and the exact verifier text, usually "a postcondition could not be proved on this return path", plus the `ensures` it points to.
+  - Other exact messages: "value to be converted might not fit in bv8"; "literal (8) is too large for the bitvector type bv2"; "ghost variables such as v are allowed only in specification contexts"; `./check`'s "banned for this problem: as".
+  - Point learners to `tools/check-file <copy>` for trying checkpoints.
+- **Guide objects are narrower, or the dual of the exercise.** Never use the exercise's own formula.
+  - Pilot pairs: a bv4 ALU with ghost `U4`/`S4` written as bit-weight sums (no `as` when the exercise bans it); the flags of `+` (W1) for an exercise on `-`; `Sign = Neg | Zero | Pos` instead of `Cond`.
+  - Also: a 1-based table `At(s, k)` with padding slot 0 instead of the register file; bv8→bv16 instead of bv12→bv32; 16-bit halves (`Half`, `Join`, a bv1 index) instead of byte lanes.
+- **Measured facts** (5M; numbered probes are in the catalog's probe table):
+  - Pure bitvector goals at bv8, and pure mask/shift goals at bv32, close with empty bodies.
+  - Mixing bitvectors with int (nat lane index, int round trip, bv32 flags, a separate `V == (Signed(a)-Signed(b) != Signed(s))` ensures, probe p49) runs out of resource.
+  - Callers see only a method's ensures (R5). A function's body unfolds.
+  - An empty method stub gives "out-parameter … might be uninitialized".
+- **Recurring traps for every Traps section:**
+  - Precedence, tightest first: `as`, then `& | ^`, `*`, `+ -`, `<< >>`, comparisons. Parenthesise every shift.
+  - Narrowing needs a mask. `>>` is a logical shift.
+  - `<` on bitvectors is unsigned order.
+  - A frozen multi-case method gives one error for all its cases. Show the `TryGT` copy trick for testing one case.
+- **What the learner flagged.** M117 passed on the first run, in 10–15 min: use measured times in headers, not the catalog's 8–12. But the R4 text and the Traps bullet stated the subtraction overflow rule in words, so V became a translation, not a derivation.
+  - Later problems: do not state the exercise's own rule in R entries or Traps. Give the dual and let the learner derive it.
+  - If the derivation needs an xor between two operands (rather than between an operand and the result), include such an example in the guide.
+
 
 **Scope:** Computer architecture as verified state machines in Dafny: bit-level datapath pieces (sign extension, byte lanes, ALU flags, adders, ECC), the semantics and encoding of a tiny RISC ISA and a machine-code proof on it, pipelines that refine the single-cycle ISA (Burch-Dill flushing with bypass, stalls and speculation), register renaming and caches that refine plain storage (one level, then an inclusive two-level hierarchy), MSI/MESI and directory coherence, SC vs TSO litmus tests, a GPU SIMT reconvergence stack, and a DRAM open-page scheduler under named timing rules. Out of scope: generic bit tricks (existing M30), binary encodings as such (existing M42), stack-machine compilers (existing H07), virtual memory/OS, lock algorithms and distributed protocols (other topics), and anything about liveness or performance beyond what a safety spec can state.
 

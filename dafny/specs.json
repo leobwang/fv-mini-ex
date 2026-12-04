@@ -678,6 +678,24 @@
    "a1d08fe78ba7eb7d"
   ]
  },
+ "E106": {
+  "banned": [
+   "int",
+   "nat"
+  ],
+  "spec": [
+   "b704fa4a6a6915f0",
+   "9ffc6cdea21cfba1"
+  ]
+ },
+ "E107": {
+  "banned": [],
+  "spec": [
+   "45ff616e74e5fec9",
+   "3c3fb73e37aa8b3b",
+   "35511e3a775ff4b7"
+  ]
+ },
  "E108": {
   "banned": [],
   "spec": [
@@ -1345,6 +1363,49 @@
    "a9124847efb3fa71",
    "4bf92d70b6c4aff7",
    "f50386b2b86e641f"
+  ]
+ },
+ "H067": {
+  "banned": [],
+  "spec": [
+   "3fedb7cbd52d4462",
+   "b917c5fdc35aaf33"
+  ]
+ },
+ "H068": {
+  "banned": [
+   "Axiom"
+  ],
+  "spec": [
+   "11cff3f0609bf83c",
+   "956dad250d9befec"
+  ]
+ },
+ "H069": {
+  "banned": [],
+  "spec": [
+   "7cb0c8940ecad4e4",
+   "cf540ea35db08196",
+   "f9a9851512008b54",
+   "4ca1b7edb2c57035",
+   "67ed52ec652489ff"
+  ]
+ },
+ "H071": {
+  "banned": [],
+  "spec": [
+   "dc560b22d6d9846b",
+   "47c34ea10fcb9a40"
+  ]
+ },
+ "H072": {
+  "banned": [],
+  "spec": [
+   "bd324b05c3bfae6c",
+   "700820fa1f3fdd8d",
+   "07dae90abb893bdc",
+   "31dcf36bd7909ba9",
+   "da1c6d415b9e205a"
   ]
  },
  "H073": {
@@ -2564,6 +2625,97 @@
    "29a1170f6a9ee1df",
    "79e6ea8433489916",
    "5d91bf52b67c2f2b"
+  ]
+ },
+ "M117": {
+  "banned": [
+   "as"
+  ],
+  "spec": [
+   "cc1cff0e6c52741c",
+   "5c1273725d4ca79c",
+   "b5d0ac23750beece",
+   "302f8c0e9f07b3f0"
+  ]
+ },
+ "M118": {
+  "banned": [],
+  "spec": [
+   "7feb3f45bf6ef0b7",
+   "234ba3f6acba9f23"
+  ]
+ },
+ "M119": {
+  "banned": [
+   "as"
+  ],
+  "spec": [
+   "93400faa25ab4f08",
+   "b46e0316a0a41f9c",
+   "c797d679d45a67b3",
+   "c34d2803b58472c5"
+  ]
+ },
+ "M120": {
+  "banned": [],
+  "spec": [
+   "c852da2a22c9baa4",
+   "b45bab69ee072d95",
+   "c05636cb81df2e70",
+   "9dbd19c1252ae2b8"
+  ]
+ },
+ "M121": {
+  "banned": [],
+  "spec": [
+   "4ae7ef715105c52a",
+   "cf540ea35db08196",
+   "f9a9851512008b54",
+   "26eb7ec57f1a47e2"
+  ]
+ },
+ "M122": {
+  "banned": [],
+  "spec": [
+   "425ecf20ede5dcb4",
+   "a77cb39c2218101e",
+   "e1262a5cd00d0eca"
+  ]
+ },
+ "M123": {
+  "banned": [
+   "Owner"
+  ],
+  "spec": [
+   "974f1b2b1f2695db",
+   "81c199e372c3f01e",
+   "d3adac8fa844e5c8",
+   "95aab9d9554e07a8"
+  ]
+ },
+ "M124": {
+  "banned": [],
+  "spec": [
+   "8d0990ebc02cd8ba",
+   "d513fe43b8eff41b",
+   "3d1faf05b8513018",
+   "3313ec26a0dca996"
+  ]
+ },
+ "M125": {
+  "banned": [],
+  "spec": [
+   "c8eabc30baba5c2d",
+   "f10376c13c3541ba",
+   "101059feced97f9a"
+  ]
+ },
+ "M126": {
+  "banned": [],
+  "spec": [
+   "4ac06d4c3f69a200",
+   "eed85e4d339fb474",
+   "1220dbecc227231b"
   ]
  },
  "M127": {

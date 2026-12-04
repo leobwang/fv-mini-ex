@@ -168,8 +168,8 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | E105 | Register file with hardwired x0 | seq update `s[i := v]`, if-then-else expression, the x0 convention |  | OK |
-| E106 | Sign-extend a 12-bit immediate | bv12/bv32 types, widening `as bv32`, `&`/`\|` with hex literals, `as int` gives the unsigned value |  | - |
-| E107 | Little-endian byte lanes | narrowing `as bv8` needs a mask first, shift amount type |  | - |
+| E106 | Sign-extend a 12-bit immediate | bv12/bv32 types, widening `as bv32`, `&`/`\|` with hex literals, `as int` gives the unsigned value |  | OK |
+| E107 | Little-endian byte lanes | narrowing `as bv8` needs a mask first, shift amount type |  | OK |
 
 #### 11_distributed_protocols
 
@@ -441,16 +441,16 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M117 | ALU subtract flags and signed branches | bv8 xor/and/shift, ghost spec functions vs compiled code, unsigned vs signed order on bitvectors |  | - |
-| M118 | Ripple-carry adder equals + | structural induction on seq<bool>, full-adder case lemma, seq slice extensionality |  | - |
-| M119 | Instruction decode round trip | bit-field extraction with shift/mask, datatype construction from fields, splitting bitvector proofs into per-opcode lemmas |  | - |
-| M120 | ISA invariants: x0, PC alignment, traps | match over an instruction datatype, modular-arithmetic helper lemma, induction over a step count |  | - |
-| M121 | Three-stage pipeline with a bypass | Burch-Dill flushing abstraction, commuting diagram, bypass design, Option latches, induction over cycles |  | - |
-| M122 | Register renaming and the free list | invariant design with injectivity, set difference/union, set cardinality, abstraction function to the ISA register file |  | - |
-| M123 | MSI coherence: single writer, many readers | inductive invariant strengthening (SWMR + data-value invariant), enum datatype states, ghost history variable |  | - |
-| M124 | MESI without a ghost history | refinement mapping instead of a ghost variable, seq comprehension for broadcast state changes, silent transitions |  | - |
-| M125 | Store buffering: SC forbids, TSO allows | invariant over an interleaving semantics, existential witness by an explicit event trace, recursive function unfolding (fuel) |  | - |
-| M126 | SIMT reconvergence stack | strengthening a non-inductive safety property (laminar family), set operations on lane masks, seq concatenation reasoning |  | - |
+| M117 | ALU subtract flags and signed branches | bv8 xor/and/shift, ghost spec functions vs compiled code, unsigned vs signed order on bitvectors |  | OK |
+| M118 | Ripple-carry adder equals + | structural induction on seq<bool>, full-adder case lemma, seq slice extensionality |  | OK |
+| M119 | Instruction decode round trip | bit-field extraction with shift/mask, datatype construction from fields, splitting bitvector proofs into per-opcode lemmas |  | OK |
+| M120 | ISA invariants: x0, PC alignment, traps | match over an instruction datatype, modular-arithmetic helper lemma, induction over a step count |  | OK |
+| M121 | Three-stage pipeline with a bypass | Burch-Dill flushing abstraction, commuting diagram, bypass design, Option latches, induction over cycles |  | OK |
+| M122 | Register renaming and the free list | invariant design with injectivity, set difference/union, set cardinality, abstraction function to the ISA register file |  | OK |
+| M123 | MSI coherence: single writer, many readers | inductive invariant strengthening (SWMR + data-value invariant), enum datatype states, ghost history variable |  | OK |
+| M124 | MESI without a ghost history | refinement mapping instead of a ghost variable, seq comprehension for broadcast state changes, silent transitions |  | OK |
+| M125 | Store buffering: SC forbids, TSO allows | invariant over an interleaving semantics, existential witness by an explicit event trace, recursive function unfolding (fuel) |  | OK |
+| M126 | SIMT reconvergence stack | strengthening a non-inductive safety property (laminar family), set operations on lane masks, seq concatenation reasoning |  | OK |
 
 ### 11_distributed_protocols
 
@@ -794,12 +794,12 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H067 | Parallel-prefix (Sklansky) adder | associativity of a monoid on circuit signals, divide-and-conquer recursion on seq, scan concatenation lemma, `{:isolate_assertions}` |  | - |
-| H068 | Verifying a machine-code loop | inductive assertion method on machine code (an assertion per pc), loop invariant over machine registers, Wrap identity under bounds, induction over steps |  | - |
-| H069 | Four-stage pipeline with load-use stall | stuttering refinement, drain order in Flush, load-use hazard, data memory in the abstraction, existential step count |  | - |
+| H067 | Parallel-prefix (Sklansky) adder | associativity of a monoid on circuit signals, divide-and-conquer recursion on seq, scan concatenation lemma, `{:isolate_assertions}` |  | OK |
+| H068 | Verifying a machine-code loop | inductive assertion method on machine code (an assertion per pc), loop invariant over machine registers, Wrap identity under bounds, induction over steps |  | OK |
+| H069 | Four-stage pipeline with load-use stall | stuttering refinement, drain order in Flush, load-use hazard, data memory in the abstraction, existential step count |  | OK |
 | H070 | Speculative fetch with any branch predictor | control-hazard squash inside the abstraction, refinement universally quantified over a predictor function, stuttering with a disjunctive step |  | - |
-| H071 | Directory MSI with invalidation messages | transient states, message-set invariants, quantified invariants over N caches, set comprehension of messages |  | - |
-| H072 | TSO store buffers and message passing | FIFO buffer as seq with snoc lemmas, view preservation under internal steps, invariant on buffer contents vs program order |  | - |
+| H071 | Directory MSI with invalidation messages | transient states, message-set invariants, quantified invariants over N caches, set comprehension of messages |  | OK |
+| H072 | TSO store buffers and message passing | FIFO buffer as seq with snoc lemmas, view preservation under internal steps, invariant on buffer contents vs program order |  | OK |
 
 ### 11_distributed_protocols
 
