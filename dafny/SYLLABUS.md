@@ -134,10 +134,10 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E092 | Adjacency matrix from an edge set | array2 allocation with a two-argument initializer lambda `new bool[n, n]((i, j) => ...)`, Length0/Length1, fresh, tuple membership in a set |  | - |
-| E093 | A closed set traps every walk | induction on a walk by dropping its last vertex (recursive call on p[..\|p\| - 1]) |  | - |
-| E094 | Weight of an extended walk | induction lemma on a seq (recursive call on p[1..]) plus the seq extensionality step `(p + [v])[1..] == p[1..] + [v]` |  | - |
-| E095 | DP table borders | aggregate `forall i \| ... { T[i, 0] := i; }` statement on an array2 (no loop invariants), old on array2 cells |  | - |
+| E092 | Adjacency matrix from an edge set | array2 allocation with a two-argument initializer lambda `new bool[n, n]((i, j) => ...)`, Length0/Length1, fresh, tuple membership in a set |  | OK |
+| E093 | A closed set traps every walk | induction on a walk by dropping its last vertex (recursive call on p[..\|p\| - 1]) |  | OK |
+| E094 | Weight of an extended walk | induction lemma on a seq (recursive call on p[1..]) plus the seq extensionality step `(p + [v])[1..] == p[1..] + [v]` |  | OK |
+| E095 | DP table borders | aggregate `forall i \| ... { T[i, 0] := i; }` statement on an array2 (no loop invariants), old on array2 cells |  | OK |
 
 #### 07_strings_parsing_encodings
 
@@ -372,17 +372,17 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M068 | Transpose a graph | seq-of-seq construction `seq(n, _ => [])`, nested update `h[v := h[v] + [u]]`, nested for loops with membership invariants over a prefix `g[u][..i]` |  | - |
+| M068 | Transpose a graph | seq-of-seq construction `seq(n, _ => [])`, nested update `h[v := h[v] + [u]]`, nested for loops with membership invariants over a prefix `g[u][..i]` |  | OK |
 | M069 | Reachability | least predicate, least lemma (induction on derivations), building derivations by recursion |  | OK |
-| M070 | Shortest-path certificate | walk induction on a prefix (lower bound), a lemma with an out-parameter that builds a walk by recursion on `decreases dist[v]`, `:\|` to pick the tight predecessor |  | - |
-| M071 | Simple walks suffice | strong induction on \|p\| through a lemma out-parameter (`decreases \|p\|`), `:\|` on a negated universal (`var i, j :\| 0 <= i < j < \|p\| && p[i] == p[j]`), cutting `p[..i] + p[j..]` |  | - |
-| M072 | Long walks repeat a vertex | set cardinality `\|S\|` with a recursive element-set function, a CardBelow induction (\|S\| <= n when S lies below n), a distinctness-implies-cardinality lemma, proof by contradiction on Distinct(p) |  | - |
-| M073 | Topological order check | inverse-position array `pos[order[i]] := i` with its invariant (suggested), nested loop over adjacency lists, a potential function along a walk (position strictly increases), ghost index lookup `var k :\| 0 <= k < n && order[k] == v` |  | - |
-| M074 | Critical path in a task DAG | DP over a DAG in topological order, inner max loop over predecessors carrying a ghost witness chain, a ghost seq of witnesses W, the seq extensionality step `w[..\|w\| - 1] == W[u]`, a walk-induction upper-bound lemma, `{:trigger}` on the pair invariant |  | - |
-| M075 | Quick-find union | partition-join spec with old, a relabelling loop with a single 'processed prefix vs untouched suffix' invariant, snapshotting values before a loop |  | - |
-| M076 | Memoized grid paths | top-down memoization: a map invariant threaded through recursive method calls, map update `m[k := v]`, method recursion with decreases, early return on a memo hit |  | - |
-| M077 | Coin change ways, in place | in-place 1-D rolling DP: a two-generation invariant (the prefix holds generation i+1, the suffix still holds generation i), reading an already-updated cell T[x - c], a BANNED keyword |  | - |
-| M078 | Subset sum | boolean DP that decides an existential spec, a row-by-row table as `seq<bool>` built with `seq(n, s requires ... => ...)`, a two-direction step lemma (`:\|` elimination on the last bit, witness extension `m + [b]` with `(m + [b])[..i] == m`) |  | - |
+| M070 | Shortest-path certificate | walk induction on a prefix (lower bound), a lemma with an out-parameter that builds a walk by recursion on `decreases dist[v]`, `:\|` to pick the tight predecessor |  | OK |
+| M071 | Simple walks suffice | strong induction on \|p\| through a lemma out-parameter (`decreases \|p\|`), `:\|` on a negated universal (`var i, j :\| 0 <= i < j < \|p\| && p[i] == p[j]`), cutting `p[..i] + p[j..]` |  | OK |
+| M072 | Long walks repeat a vertex | set cardinality `\|S\|` with a recursive element-set function, a CardBelow induction (\|S\| <= n when S lies below n), a distinctness-implies-cardinality lemma, proof by contradiction on Distinct(p) |  | OK |
+| M073 | Topological order check | inverse-position array `pos[order[i]] := i` with its invariant (suggested), nested loop over adjacency lists, a potential function along a walk (position strictly increases), ghost index lookup `var k :\| 0 <= k < n && order[k] == v` |  | OK |
+| M074 | Critical path in a task DAG | DP over a DAG in topological order, inner max loop over predecessors carrying a ghost witness chain, a ghost seq of witnesses W, the seq extensionality step `w[..\|w\| - 1] == W[u]`, a walk-induction upper-bound lemma, `{:trigger}` on the pair invariant |  | OK |
+| M075 | Quick-find union | partition-join spec with old, a relabelling loop with a single 'processed prefix vs untouched suffix' invariant, snapshotting values before a loop |  | OK |
+| M076 | Memoized grid paths | top-down memoization: a map invariant threaded through recursive method calls, map update `m[k := v]`, method recursion with decreases, early return on a memo hit |  | OK |
+| M077 | Coin change ways, in place | in-place 1-D rolling DP: a two-generation invariant (the prefix holds generation i+1, the suffix still holds generation i), reading an already-updated cell T[x - c], a BANNED keyword |  | OK |
+| M078 | Subset sum | boolean DP that decides an existential spec, a row-by-row table as `seq<bool>` built with `seq(n, s requires ... => ...)`, a two-direction step lemma (`:\|` elimination on the last bit, witness extension `m + [b]` with `(m + [b])[..i] == m`) |  | OK |
 
 ### 07_strings_parsing_encodings
 
@@ -748,12 +748,12 @@ BUILD_SPEC §12 passes.
 |---|---|---|---|---|
 | H039 | Maximum subarray | Kadane's two-layer invariant (best ending here / best so far), optimality over all slices, witness indices |  | OK |
 | H040 | BFS shortest distances | FIFO queue in a fixed-size array with head/tail, a ghost discovered set with a cardinality bound, ghost witness walks, a layered queue invariant, termination measure n - head, a final walk-induction lemma |  | - |
-| H041 | Union-find with ranks and path compression | ghost abstraction (root map) of a pointer forest in arrays, a termination measure from a ghost bound (MaxRank - rank[r]), a lemma that rank increases toward the root, path compression that preserves the invariant, ghost seq update with `seq(n, i requires ... => ...)` |  | - |
+| H041 | Union-find with ranks and path compression | ghost abstraction (root map) of a pointer forest in arrays, a termination measure from a ghost bound (MaxRank - rank[r]), a lemma that rank increases toward the root, path compression that preserves the invariant, ghost seq update with `seq(n, i requires ... => ...)` |  | OK |
 | H042 | Longest common subsequence | array2 DP table equal to a recursive spec, nested-loop invariants (rows above, row prefix), `{:trigger T[p, q]}` against matching loops, loop modifies frames |  | OK |
 | H043 | Matrix-chain order | interval DP filled by increasing length (not row-major) in an array2, a length-indexed table invariant, an inner min loop running downward to match a recursive helper, `{:trigger T[p, q]}` on table invariants |  | - |
 | H044 | Edit distance with an optimal script | semantic optimality over a datatype of scripts, a lower-bound lemma by induction on the script with match, an array2 table filled backward (downto) over suffixes, a recursive traceback that builds the witness script, suffix-slice extensionality |  | - |
 | H045 | Dijkstra on a dense graph | greedy invariant over a settled set (bool array plus ghost set), ghost witness paths, splitting a path at its first exit from a set, cardinality to show that an unsettled vertex exists, relaxation loop |  | - |
-| H046 | Topological sort with a cycle certificate | remaining-set bookkeeping (a removed flag seq plus ghost set R), a source scan with a 'no predecessor' invariant, a backward walk built by prepending, pigeonhole to extract a cycle, early exit with a failure certificate, a named predicate to break a matching loop |  | - |
+| H046 | Topological sort with a cycle certificate | remaining-set bookkeeping (a removed flag seq plus ghost set R), a source scan with a 'no predecessor' invariant, a backward walk built by prepending, pigeonhole to extract a cycle, early exit with a failure certificate, a named predicate to break a matching loop |  | OK |
 
 ### 07_strings_parsing_encodings
 

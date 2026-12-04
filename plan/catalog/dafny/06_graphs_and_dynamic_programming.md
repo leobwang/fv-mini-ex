@@ -2,7 +2,50 @@
 
 Catalog section for `dafny/medium|hard/06_graphs_and_dynamic_programming/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1)
+
+- **Status:** the pilot built E092–E095 and M068. E092 differs from its catalog card. As built it is `function AdjMatrix(g: seq<seq<nat>>): (M: seq<seq<bool>>)` with `requires ValidGraph(g)` and `ensures |M| == |g| && SquareB(M)`. It has no `array2` and no `set<(nat, nat)>`. Fix the card. The `array2` initializer lambda is still untaught: a later problem that needs it must teach it in its own R entry. M068's header time is 15-20 min, and the learner confirmed it.
+- **Frozen names, repeated verbatim inside each spec region (never imported):**
+  - `ValidGraph(g)`, with the body `forall u, i :: 0 <= u < |g| && 0 <= i < |g[u]| ==> g[u][i] < |g|`.
+  - `SquareB(M)`, `forall u :: 0 <= u < |M| ==> |M[u]| == |M|`, for `seq<seq<bool>>`.
+  - `Square(W)`, the same shape for `seq<seq<nat>>`.
+  - `IsWalk`: exactly E093's quantifier text. `WalkFromTo`, `Reachable`, `Distinct` as in the Modeling rules.
+  - `Weight`: a `ghost function` with `requires Square(W)` and `requires forall i :: 0 <= i < |p| ==> p[i] < |W|`, body `if |p| <= 1 then 0 else W[p[0]][p[1]] + Weight(W, p[1..])`.
+  - `Closed(g, S)` as in E093.
+  - Spec predicates are `ghost predicate`. Counts with multiplicity are `multiset(s)[x]`: membership (`in`) is too weak once parallel edges matter.
+- **Variable names:** `g` (graph), `h` (built graph), `u`, `v`, `x` (vertices), `i` (index into `g[u]`), `p` (walk), `W` (weights), `M` (matrix), `T` (DP `array2`), `S` (vertex set).
+  - Graph loops are `for u := 0 to |g|`, then `for i := 0 to |g[u]|` with `var v := g[u][i];`.
+  - A row is updated as `h := h[v := h[v] + [u]];`. Writing `h[v] := …` on a seq is a resolution error.
+- **Files:**
+  - Easy problems go in `dafny/easy/E0NN_slug/`, mediums and hards in `dafny/<tier>/06_graphs_and_dynamic_programming/<ID>_slug/`. Each folder has `problem.dfy`, `solution.dfy`, `guide.dfy` and `cheatsheet.md`.
+  - No `include`s and no module in problem or solution. The guide is `module <ID>Guide { … }`.
+  - The cheatsheet links `ANNOTATION_EFFECTS.md` via `../../` (easy) or `../../../` (medium/hard).
+  - The header line is `// ID | Title | time | tags`, followed by GOAL, GUIDE, `/* SKELETON · Name … */`, `// BEGIN SPEC` … `// END SPEC`, the stub body, and HINTS H1–H3.
+  - The stub is an empty body, or `[] // TODO` for a function.
+  - Frozen lemmas carry `{:induction false}` and an explicit `decreases`.
+  - In the solution, mark non-obvious lines with `// WHY:`.
+- **SKELETON:**
+  - Numbered steps, each ending in its R/W entry tags.
+  - Then one `Checkpoints.` paragraph. It quotes Dafny's exact message (e.g. "a postcondition could not be proved on this return path", "this invariant could not be proved to be maintained by the loop", "this loop invariant could not be proved on entry", "index out of range", "a precondition for this call could not be proved", "decreases clause might not decrease") and names the clause it lands on.
+  - **Learner lesson:** error counts and kinds depend on how the learner writes the invariant guards (`v < |g|` vs `v < |h|`). A checkpoint must either name the exact invariant form it assumes or list both outcomes, as M068 now does. Better still, checkpoint a removal whose result does not depend on how invariants are phrased.
+  - When an outer invariant survives an inner update with no assert, say so in the step and point at the guide probe that shows why. M068 step 4 ties this to R2's second and third probes.
+- **Guide placeholders (never the exercise's graph or table):** tables `T` built by `seq(r, i => seq(c, j => 10 * i + j))`; `Up`/`Linked`/`Shut` over `seq<int>` and an edge set `E: set<(int, int)>`; `Dist`/`Travel` (positions on a number line) as the front-recursive sum over consecutive pairs; `M: array2<int>` with row `r`, column `c`, block `k`; `AllBelow`, buckets `b`, and a flat edge list `e: seq<(nat, nat)>`. Part W's header says which exercise objects it avoids ("no graphs, no adjacency lists", "no transpose").
+- **Facts measured with Dafny 4.11.0:**
+  - **Nested `seq` comprehensions:** only the lambda that indexes with its own parameter needs a `requires`. The inner lambda sees the outer one's.
+  - **Slices:** predicates defined by `forall` (IsWalk, Up) carry over to `p[..|p| - 1]` with no step. This is why `IsWalk` is quantifier-based. A recursive definition would need lemmas.
+  - **Closure facts:** a closure `forall` fires one edge at a time, so a fixed number of edges chains by itself. A walk of unknown length needs induction: the call on the prefix, guarded by `if |p| > 1`.
+  - **Auto-induction:** Dafny's automatic induction does not prove ClosedTraps. It does prove WeightSnoc once the extensionality assert is there. That is why frozen lemmas get `{:induction false}`. Guide lemmas about recursive functions also carry it: without it a failed proof shows "Verification out of resource" instead of the postcondition error.
+  - **Front-recursive Weight past an append:** needs `assert (p + [v])[1..] == p[1..] + [v];` plus the call on `p[1..]` under `if |p| >= 2`. Either step alone fails. Dijkstra reuses WeightSnoc.
+  - **`multiset` over a prefix:** needs two asserts, `s[..i + 1] == s[..i] + [s[i]]` before the update and `s[..|s|] == s` after the loop. `in` needs neither.
+  - **Nested loops:** an inner loop that assigns `h` forgets the outer facts about `h`. Restate `|h| == |g|` and each bound or count. The bound is `< u` in the outer loop and `<= u` in the inner one.
+  - **`array2`:** an aggregate `forall i | 0 <= i < T.Length0 { … }` frames the unwritten cells (`old`) for free. A `for` loop without invariants loses every cell, so all `ensures` fail. A `forall` range with no lower bound is rejected before verification. Length0 counts rows, Length1 columns. Nothing says the table is square.
+- **Cheatsheet:**
+  - Sections in order: Assumed/New here, How to read an entry, Reading the verifier output, Part 1 · Name, Rk sections with Experiment|Verifier tables, Worked combinations, Traps, `## Cheatsheet`.
+  - The first problem that uses a model states it in prose. M068 has a "graph model" paragraph, and E094 states the Weight model in Part 1.
+  - Include the Traps entries "A passing `assert` is a known fact…" and "Could not be proved does not mean false".
+
 
 **Scope:** Dafny topic 06 covers verified graph algorithms and dynamic programming. It teaches graph representations (adjacency lists, boolean and weight matrices, walks as vertex sequences), induction over walks, pigeonhole and cardinality arguments, ghost witnesses and certificates, optimality specs (a witness plus a bound over all candidates), DP tables (1-D in place, array2 row-major and interval order, memo maps) and union-find with a ghost partition. Boundaries: sorting and plain array algorithms belong to 02. Set-valued worklist termination (H005) and generic opaque/trigger engineering belong to 01. Distance-vector routing and Bellman-Ford belong to 12, precedence-graph serializability and waits-for cycles to 14, register-allocation coloring to 08. String DP with its own encodings (KMP and similar) belongs to 07.
 
