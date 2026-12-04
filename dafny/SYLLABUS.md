@@ -198,10 +198,10 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E116 | Losers at a crash | set comprehension over seq indices in a compiled function, named function result, ensures with <==> |  | - |
-| E117 | Conflicting operations | predicate over a datatype, discriminators .Read?/.Write?, shared destructors, test lemma |  | - |
-| E118 | Lock grant check | while loop with an iff invariant over a prefix and an early-exit witness, tuple .0/.1 |  | - |
-| E119 | Write skew under snapshot isolation | existential witness, assert to unfold concrete function values |  | - |
+| E116 | Losers at a crash | set comprehension over seq indices in a compiled function, named function result, ensures with <==> |  | OK |
+| E117 | Conflicting operations | predicate over a datatype, discriminators .Read?/.Write?, shared destructors, test lemma |  | OK |
+| E118 | Lock grant check | while loop with an iff invariant over a prefix and an early-exit witness, tuple .0/.1 |  | OK |
+| E119 | Write skew under snapshot isolation | existential witness, assert to unfold concrete function values |  | OK |
 
 #### 15_security_and_sandboxing
 
@@ -505,17 +505,17 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M161 | Build the precedence graph | nested while loops, set-accumulation invariant over a pair comprehension, set extensionality assert between loop levels |  | - |
-| M162 | Swapping non-conflicting neighbours | ReadsOf composition lemma over p + q (state-passing), seq slicing/extensionality, case analysis on R/W pairs |  | - |
-| M163 | A two-cycle rules out conflict serializability | existential elimination `var i, j :\| ...` from comprehension membership, proof by contradiction with the contiguity quantifier, concrete witness asserts |  | - |
-| M164 | Strict 2PL lock table | map update and filtered map comprehension, data-invariant predicate, ensures stated through an observer function, witness `:\|` for a non-empty set difference |  | - |
-| M165 | Strict 2PL prevents dirty reads | learner-designed inductive invariant, state-machine step case split, reasoning through a map comprehension in Commit |  | - |
-| M166 | Wait-die has no deadlock cycle | induction on path length via p[1..], strengthening the goal to ts[p[0]] < ts[p[\|p\|-1]], invariant preservation over set update |  | - |
-| M167 | Snapshot read visibility | backward while loop with a 'suffix is invisible' invariant, Option discrimination, max-witness spec |  | - |
-| M168 | First-committer-wins commit | `var k :\| k in rem` set iteration with decreases \|rem\|, sorted-chain lemma (last version has the max cts), map comprehension for the append |  | - |
-| M169 | Log before page | learner inductive invariant, seq prefix reasoning across truncation, crash as an ordinary step |  | - |
-| M170 | Redo-only recovery (no-steal) | two sequential loops, set-building invariant `C == CommittedSet(L[..i])`, prefix-fold invariant with L[..i+1][..i] == L[..i] extensionality |  | - |
-| M171 | Crash during redo: pageLSN makes redo idempotent | generalized per-page induction lemmas (decreases \|L\| - i and decreases m), forall statement + `var m :\|` lifting a per-page lemma to a map comprehension |  | - |
+| M161 | Build the precedence graph | nested while loops, set-accumulation invariant over a pair comprehension, set extensionality assert between loop levels |  | OK |
+| M162 | Swapping non-conflicting neighbours | ReadsOf composition lemma over p + q (state-passing), seq slicing/extensionality, case analysis on R/W pairs |  | OK |
+| M163 | A two-cycle rules out conflict serializability | existential elimination `var i, j :\| ...` from comprehension membership, proof by contradiction with the contiguity quantifier, concrete witness asserts |  | OK |
+| M164 | Strict 2PL lock table | map update and filtered map comprehension, data-invariant predicate, ensures stated through an observer function, witness `:\|` for a non-empty set difference |  | OK |
+| M165 | Strict 2PL prevents dirty reads | learner-designed inductive invariant, state-machine step case split, reasoning through a map comprehension in Commit |  | OK |
+| M166 | Wait-die has no deadlock cycle | induction on path length via p[1..], strengthening the goal to ts[p[0]] < ts[p[\|p\|-1]], invariant preservation over set update |  | OK |
+| M167 | Snapshot read visibility | backward while loop with a 'suffix is invisible' invariant, Option discrimination, max-witness spec |  | OK |
+| M168 | First-committer-wins commit | `var k :\| k in rem` set iteration with decreases \|rem\|, sorted-chain lemma (last version has the max cts), map comprehension for the append |  | OK |
+| M169 | Log before page | learner inductive invariant, seq prefix reasoning across truncation, crash as an ordinary step |  | OK |
+| M170 | Redo-only recovery (no-steal) | two sequential loops, set-building invariant `C == CommittedSet(L[..i])`, prefix-fold invariant with L[..i+1][..i] == L[..i] extensionality |  | OK |
+| M171 | Crash during redo: pageLSN makes redo idempotent | generalized per-page induction lemmas (decreases \|L\| - i and decreases m), forall statement + `var m :\|` lifting a per-page lemma to a map comprehension |  | OK |
 
 ### 15_security_and_sandboxing
 
@@ -843,13 +843,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H096 | Acyclic precedence graph implies serializable | equivalence relation on schedules closed under context, repeated adjacent swaps, recursive 'conflicts go forward' characterization, induction on ord |  | - |
-| H097 | Strict 2PL orders conflicts by commit | ghost replay function over prefixes, prefix invariants with h[..n+1][..n] extensionality, ghost predicates with unbounded TxId quantifiers, contradiction with the Valid lock invariant |  | - |
-| H098 | Basic timestamp ordering | replayed scheduler state, monotone max-invariants over prefixes, three-case edge lemma |  | - |
-| H099 | Optimistic concurrency control | function-typed datatype fields, map restriction and merge, frame lemma by induction from start to p, induction on the history |  | - |
-| H100 | MVCC readers see a consistent snapshot | per-key chains built from a global history, sorted-chain invariant, prefix-of-history lemma, latest-writer characterization of a fold |  | - |
-| H101 | ARIES-lite: redo then undo | page projection of a global replay, redo-from-prefix lemma, reverse-order undo induction, strictness reasoning about a suffix of a page's records |  | - |
-| H102 | Crash during undo: compensation log records | log extended by recovery's own records, 'already compensated' reasoning, redo from any consistent prefix, composition of partial and full undo |  | - |
+| H096 | Acyclic precedence graph implies serializable | equivalence relation on schedules closed under context, repeated adjacent swaps, recursive 'conflicts go forward' characterization, induction on ord |  | OK |
+| H097 | Strict 2PL orders conflicts by commit | ghost replay function over prefixes, prefix invariants with h[..n+1][..n] extensionality, ghost predicates with unbounded TxId quantifiers, contradiction with the Valid lock invariant |  | OK |
+| H098 | Basic timestamp ordering | replayed scheduler state, monotone max-invariants over prefixes, three-case edge lemma |  | OK |
+| H099 | Optimistic concurrency control | function-typed datatype fields, map restriction and merge, frame lemma by induction from start to p, induction on the history |  | OK |
+| H100 | MVCC readers see a consistent snapshot | per-key chains built from a global history, sorted-chain invariant, prefix-of-history lemma, latest-writer characterization of a fold |  | OK |
+| H101 | ARIES-lite: redo then undo | page projection of a global replay, redo-from-prefix lemma, reverse-order undo induction, strictness reasoning about a suffix of a page's records |  | OK |
+| H102 | Crash during undo: compensation log records | log extended by recovery's own records, 'already compensated' reasoning, redo from any consistent prefix, composition of partial and full undo |  | OK |
 
 ### 15_security_and_sandboxing
 

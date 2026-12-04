@@ -2,7 +2,71 @@
 
 Catalog section for `dafny/medium|hard/14_transactions_and_recovery/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E116–E119 and M161; learner on M161: solved, 4 runs, no hints, 10–15 min)
+
+- **Op datatype, copied verbatim.** Constructors are spelled `Read`/`Write`/`Commit`/`Abort` in the files. The catalog's `R`/`W` is shorthand only. Fields are `.t`, `.k`, `.v`. Two forms exist:
+  - Data-only histories (M162, M163, H096, H098) use M161's `datatype Op = Read(t: nat, k: nat) | Write(t: nat, k: nat, v: int)` with `predicate Conflict(a: Op, b: Op) { a.t != b.t && a.k == b.k && (a.Write? || b.Write?) }`.
+  - Histories with endings add `Commit(t)`/`Abort(t)` as in E116. Conflict then needs E117's guard first: `&& (a.Read? || a.Write?) && (b.Read? || b.Write?) && a.t != b.t && a.k == b.k && (a.Write? || b.Write?)`.
+  - `type TxId = nat` / `type Key = nat` aliases (E117) only where a frozen type names them (LockTable in M164, M165, H097). Otherwise use plain `nat`.
+- **History and edges.** `h: seq<Op>`, where index = time. The edge type is `set<(nat, nat)>`. The edge is `(h[i].t, h[j].t)` for `i < j`. Re-declare `ghost function PrecEdges(h)` exactly as in M161: `set i, j | 0 <= i < j < |h| && Conflict(h[i], h[j]) :: (h[i].t, h[j].t)`.
+- **Compiled vs ghost.** Conflict, Compatible and Inv are compiled `predicate`s. Spec sets and anything that quantifies over TxId are `ghost`, as with `Started` and `PrecEdges`.
+- **Locks.** `datatype Mode = S | X` and `predicate Compatible(held: Mode, req: Mode) { held == S && req == S }` (E118). The single-key holder list is `seq<(nat, Mode)>`, read with `.0`/`.1`. A txn's own entries are ignored, so it never waits for itself.
+- **SI / write skew** (E119). Use a subset type `type DB = m: map<nat, int> | 0 in m && 1 in m witness map[0 := 1, 1 := 1]`. Writes are a `map<nat, int>` merged with `+`. FCW is the `!!` of the write-set `.Keys`. Write skew uses fixed names: `Writes(i, snap)`, `SerialRun(first, db)`, `SIRun(db)`, `FCWAllows(db)`, `Inv(db)`. Inv bounds each value to 0..1, or serial runs also break it.
+- **Crash model: no pilot evidence yet.** E116 only says "crashes after h". The recovery problems (M169–M171, H101–H102) must follow the catalog Modeling rules and BUILD_SPEC §13:
+  - a frozen `Crash(s)` that keeps the durable log, disk and acked, and drops the cache;
+  - the pageLSN `n` convention, with no -1 sentinel;
+  - "recovers" means `Recover(Crash(s)) == CommittedState(...)`.
+- **File layout.**
+  - No imports. `problem.dfy` and `solution.dfy` have no module and declare everything themselves.
+  - Header line: `// ID | Title | time | tags`. Then `GOAL`, then `GUIDE` (entries R1–Rn), then `/* SKELETON · <Name> */`, then `// BEGIN SPEC … // END SPEC`.
+  - Stub body: `{}`, `{} // TODO` or `false // TODO`.
+  - The HINTS block is H1–H3 after the `─── HINTS (spoilers below) ───` rule.
+  - Solution comments are `// WHY:` lines. Frozen lemmas with empty bodies go in a second BEGIN/END SPEC block.
+- **SKELETON style.** Numbered steps, each with its entry refs (`R2`, `R1, W1`) right-aligned. The block ends with a `Checkpoints.` paragraph that quotes exact verifier strings and names the clause each error lands on.
+  - The learner reproduced 3 of 3 M161 checkpoints exactly, so keep measuring every one.
+  - E118 adds "Try a checkpoint on a copy: tools/check-file <copy>". Later problems should include that line.
+- **Learner confusion to avoid: helpers after END SPEC.** M161 asks for a ghost helper (`Into`) "below the method (outside the spec)", and the learner wondered whether `./check` accepts code after END SPEC. It does. Every problem that wants a learner helper must say so plainly: "./check accepts your own declarations after END SPEC".
+- **Reward hacks.** If the spec is a position-bounded comprehension, a compiled copy of it verifies without loops. Put a `REVIEW RULE (./check cannot enforce it)` line in the GOAL and a matching Traps bullet (M161).
+- **Guide shape.**
+  - Wrapped in `module <ID>Guide`. HOW TO USE header, Part R (one entry per construct), Part W (combinations).
+  - `// ◀ Rk` marks a step, `// ? ` a probe.
+  - A "the guide's own objects" block comes first.
+- **Guide placeholder objects.** Never use Op, txn, key or lock in a guide. The pilot used:
+  - E116: a ping/ack network log, `Ev = Ping(id) | Ack(id)`.
+  - E117: a parking garage, `Ev = Park(car, spot) | Leave(car, spot) | Honk(car)`, where the shared field is `car` and the partial field is `spot`.
+  - E118: sensor readings `seq<(nat, int)>`.
+  - E119: register stores `Reg`/`Pair`, subset types of `map<nat, int>`, with `Dec`, `Halve` and a swap.
+  - M161: integer sequences with `Pos(s)`, `Cross(s, u)` and `R3_Above(s, i, j)`.
+- **Cheatsheet shape.** How to read an entry, then Reading the verifier output (a table), then Part 1 (domain paragraph and entries with experiment tables), then Traps (always ending with the two stock bullets: a passing assert is a fact; "could not be proved" ≠ false), then `## Cheatsheet` (a Need/Write/Entry table).
+- **Measured facts** (Dafny 4.11):
+  - Set comprehensions over positions split at the last index by themselves, so position-set loops need no asserts:
+    - `g == Spec(h[..j])` and `h[..|h|] == h` are known after the loop;
+    - nested-loop seams are known;
+    - this differs from recursive Sum (M020) and from seqs built at the back (M158).
+  - Compiled `set t: nat | …` fails with "the result of a set comprehension must be finite". Range over `i < |h|` and project `h[i].t`. `set op | op in h …` also works.
+  - A ghost call in code fails with "a call to a ghost predicate is allowed only in specification contexts".
+  - An unguarded `.k` fails with "destructor 'k' can only be applied to datatype values constructed by 'Read' or 'Write'". `!a.Commit?` is not a guard, because Abort has no `k`.
+  - Witnesses:
+    - the `exists` in an assumed ghost predicate supplies its own witness;
+    - for an `exists` goal, assert the WHOLE conjunction at the witness (`assert Inv(db);` alone is not enough);
+    - membership in a literal needs the position named (`assert [3, 7][1] == 7;`);
+    - map literals with `+`/`!!` compute by themselves.
+  - Loops:
+    - an inner loop that assigns `g` must restate the outer part, `g == PrecEdges(h[..j]) + Into(h, i, j)`;
+    - a ghost helper indexing `h` needs `requires i <= j < |h|`, otherwise "index out of range";
+    - a "first index" result needs a loop with an early `return`, because a compiled `forall` plus `:|` gives "cannot establish the existence of LHS values".
+- **Timing.** The M161 header says 10–15 min (catalog: 12–18), and the learner confirmed it, mostly spent reading. Set header times from the learner run, not the catalog.
+
+Sources:
+- `/home/leobwang/code/learn/fv-mini-ex/dafny/easy/E116_losers_at_a_crash/`
+- `/home/leobwang/code/learn/fv-mini-ex/dafny/easy/E117_conflicting_operations/`
+- `/home/leobwang/code/learn/fv-mini-ex/dafny/easy/E118_lock_grant_check/`
+- `/home/leobwang/code/learn/fv-mini-ex/dafny/easy/E119_write_skew_witness/`
+- `/home/leobwang/code/learn/fv-mini-ex/dafny/medium/14_transactions_and_recovery/M161_precedence_graph_builder/`
+- `/home/leobwang/code/learn/fv-mini-ex/plan/catalog/dafny/14_transactions_and_recovery.md`
+
 
 **Scope:** Topic 14 covers the safety theory of database transactions and crash recovery, written as Dafny state machines and history predicates. On the concurrency side it covers conflict serializability (precedence graph, adjacent swaps), locking (strict 2PL lock table, wait-die), timestamp ordering, optimistic and multi-version concurrency control (SI visibility, first-committer-wins, write skew). On the recovery side it covers write-ahead logging (WAL rule, redo-only recovery, pageLSN idempotence under a crash during redo, ARIES-lite redo/undo, CLRs) and crash-safe rename by journaling. Two-phase commit and other distributed protocols belong to topic 11 (distributed protocols). Buffer-pool eviction, B+-trees and LSM compaction belong to topic 13 (storage engines). Here the buffer pool appears only as volatile state that a crash drops.
 
