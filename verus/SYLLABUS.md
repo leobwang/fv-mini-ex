@@ -159,9 +159,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E091 | Closure with a contract | closure literal `\|x: u64\| -> (r: u64) requires .. ensures .. { .. }`, f.requires / f.ensures |  | - |
-| E092 | Generic min through Ord::cmp | vstd::std_specs::cmp::OrdSpec, obeys_cmp_spec, cmp_spec, match on core::cmp::Ordering |  | - |
-| E093 | Loop over v.iter() with its ghost index | `for x in it: v.iter()`, it.index@, `*x == v@[it.index@]` inside the body |  | - |
+| E091 | Closure with a contract | closure literal `\|x: u64\| -> (r: u64) requires .. ensures .. { .. }`, f.requires / f.ensures |  | OK |
+| E092 | Generic min through Ord::cmp | vstd::std_specs::cmp::OrdSpec, obeys_cmp_spec, cmp_spec, match on core::cmp::Ordering |  | OK |
+| E093 | Loop over v.iter() with its ghost index | `for x in it: v.iter()`, it.index@, `*x == v@[it.index@]` inside the body |  | OK |
 
 #### 06_heap_data_structures
 
@@ -399,19 +399,19 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | M061 | Counter trait | trait with spec fn, method contracts inherited by impls, &mut self old/final, generic client using only trait contracts |  | OK |
-| M062 | Default method verified once | default method body in a trait, verification against abstract spec fns, loop with subrange invariant, impl inheriting the default |  | - |
-| M063 | Newest version via a total-order trait | proof fn laws in a trait, calling T::le_trans / T::le_total from proof blocks in a generic loop, implementing laws for a concrete type |  | - |
-| M064 | Chunked reduction over a monoid | generic induction proof over a trait's laws, =~= on concatenations, newtype impls, by (bit_vector) for OrU8 laws |  | - |
-| M065 | Lookup with a custom equality | vstd::std_specs::cmp::{PartialEqSpec, PartialEqSpecImpl}, obeys_eq_spec, eq_spec versus spec ==, generic search loop |  | - |
-| M066 | Invoice total over trait objects | Box<dyn Trait>, dynamic dispatch of spec and exec methods, checked_add, monotone-prefix helper lemma, nonlinear overflow bound for qty * unit_cents |  | - |
+| M062 | Default method verified once | default method body in a trait, verification against abstract spec fns, loop with subrange invariant, impl inheriting the default |  | OK |
+| M063 | Newest version via a total-order trait | proof fn laws in a trait, calling T::le_trans / T::le_total from proof blocks in a generic loop, implementing laws for a concrete type |  | OK |
+| M064 | Chunked reduction over a monoid | generic induction proof over a trait's laws, =~= on concatenations, newtype impls, by (bit_vector) for OrU8 laws |  | OK |
+| M065 | Lookup with a custom equality | vstd::std_specs::cmp::{PartialEqSpec, PartialEqSpecImpl}, obeys_eq_spec, eq_spec versus spec ==, generic search loop |  | OK |
+| M066 | Invoice total over trait objects | Box<dyn Trait>, dynamic dispatch of spec and exec methods, checked_add, monotone-prefix helper lemma, nonlinear overflow bound for qty * unit_cents |  | OK |
 | M067 | Higher-order all-satisfy | closure parameters, f.requires / f.ensures, loop invariant restating closure preconditions, closure literal with contract |  | OK |
-| M068 | Fold with a caller-supplied invariant | Ghost<spec_fn> parameter, quantified closure obligations with triggers, loop invariant re-stating requires, assert forall .. implies .. by in the client |  | - |
-| M069 | Compose a fee and a tax closure | returning impl Fn, move closures capturing closures, existential intermediate in ensures, nested-forall closure preconditions, loop invariants carrying closure facts |  | - |
-| M070 | Binary search with a comparator closure | closure over &T returning core::cmp::Ordering, Ghost<spec_fn> tie between closure and spec key, match on Ordering, overflow-safe midpoint |  | - |
-| M071 | Memoize a closure | closure stored in a struct field, (self.f)(x), struct invariant quantifying self.f.ensures, &mut self with old/final |  | - |
-| M072 | Mark-to-market with zip | std iterator adapter zip in a for loop, `*p.0 == qty@[it.index@]` / `*p.1 == px@[it.index@]`, prefix invariant via subrange, nonlinear overflow bound |  | - |
-| M073 | Drive a std iterator by hand | vstd::std_specs::iter::IteratorSpec, prophetic remaining(), obeys_prophetic_iter_laws, decrease()->Some_0 as termination measure, loop + match it.next(), `(*final(it))` in ensures |  | - |
-| M074 | A page-range iterator for for-loops | vstd::std_specs::iter::IteratorSpecImpl (obeys_prophetic_iter_laws, remaining, will_return_none, decrease, peek), user type in a std for loop, total next without requires |  | - |
+| M068 | Fold with a caller-supplied invariant | Ghost<spec_fn> parameter, quantified closure obligations with triggers, loop invariant re-stating requires, assert forall .. implies .. by in the client |  | OK |
+| M069 | Compose a fee and a tax closure | returning impl Fn, move closures capturing closures, existential intermediate in ensures, nested-forall closure preconditions, loop invariants carrying closure facts |  | OK |
+| M070 | Binary search with a comparator closure | closure over &T returning core::cmp::Ordering, Ghost<spec_fn> tie between closure and spec key, match on Ordering, overflow-safe midpoint |  | OK |
+| M071 | Memoize a closure | closure stored in a struct field, (self.f)(x), struct invariant quantifying self.f.ensures, &mut self with old/final |  | OK |
+| M072 | Mark-to-market with zip | std iterator adapter zip in a for loop, `*p.0 == qty@[it.index@]` / `*p.1 == px@[it.index@]`, prefix invariant via subrange, nonlinear overflow bound |  | OK |
+| M073 | Drive a std iterator by hand | vstd::std_specs::iter::IteratorSpec, prophetic remaining(), obeys_prophetic_iter_laws, decrease()->Some_0 as termination measure, loop + match it.next(), `(*final(it))` in ensures |  | OK |
+| M074 | A page-range iterator for for-loops | vstd::std_specs::iter::IteratorSpecImpl (obeys_prophetic_iter_laws, remaining, will_return_none, decrease, peek), user type in a std for loop, total next without requires |  | OK |
 
 ### 06_heap_data_structures
 
@@ -766,13 +766,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H028 | Generic sorted container | generic struct over a law-carrying trait, wf predicate, closed View, Vec::insert/remove, to_multiset with subrange split, law calls inside assert forall, binary search over an abstract order |  | - |
-| H029 | Sort price levels with a comparator closure | comparator closure with relational contract, laws as quantified requires on a Ghost spec_fn, multi-trigger instantiation, in-place swaps on &mut Vec<T>, to_multiset permutation |  | - |
-| H030 | Cache safe under any eviction policy | generic struct parameterized by a policy trait, Ghost pattern params in trait methods, &mut field method calls on self.pol, parametric safety (holds for every lawful policy), no-duplicate-keys invariant, Option tuples in Vec |  | - |
-| H031 | Composable binary codecs | blanket generic impl over trait-bounded parameters, static trait spec fns (no self), proof obligations composed from component proofs, Seq associativity and subrange-shift reasoning, &mut Vec out-parameter with ghost snapshot |  | - |
-| H032 | Iterator adapters with a ghost view | user-designed iterator abstraction with non-prophetic ghost view, associated types and Item-equality bounds, generic structs over trait + closure + Ghost<spec_fn>, Seq::filter (opaque) reasoning, loops inside next with decreases on the inner view |  | - |
-| H033 | A generic runner for transition systems | associated State type, proof fn members as inductive-invariant obligations, generic exec loop using S::next_inv, choice decoding (choice % 3, choice / 3), stutter steps |  | - |
-| H034 | Simplifier correct for every lawful algebra | generic spec fn parameterized by a trait with an associated type, proof by structural induction generic in the algebra, exec recursion over Box enum with decreases e, trait laws as rewrite justifications |  | - |
+| H028 | Generic sorted container | generic struct over a law-carrying trait, wf predicate, closed View, Vec::insert/remove, to_multiset with subrange split, law calls inside assert forall, binary search over an abstract order |  | OK |
+| H029 | Sort price levels with a comparator closure | comparator closure with relational contract, laws as quantified requires on a Ghost spec_fn, multi-trigger instantiation, in-place swaps on &mut Vec<T>, to_multiset permutation |  | OK |
+| H030 | Cache safe under any eviction policy | generic struct parameterized by a policy trait, Ghost pattern params in trait methods, &mut field method calls on self.pol, parametric safety (holds for every lawful policy), no-duplicate-keys invariant, Option tuples in Vec |  | OK |
+| H031 | Composable binary codecs | blanket generic impl over trait-bounded parameters, static trait spec fns (no self), proof obligations composed from component proofs, Seq associativity and subrange-shift reasoning, &mut Vec out-parameter with ghost snapshot |  | OK |
+| H032 | Iterator adapters with a ghost view | user-designed iterator abstraction with non-prophetic ghost view, associated types and Item-equality bounds, generic structs over trait + closure + Ghost<spec_fn>, Seq::filter (opaque) reasoning, loops inside next with decreases on the inner view |  | OK |
+| H033 | A generic runner for transition systems | associated State type, proof fn members as inductive-invariant obligations, generic exec loop using S::next_inv, choice decoding (choice % 3, choice / 3), stutter steps |  | OK |
+| H034 | Simplifier correct for every lawful algebra | generic spec fn parameterized by a trait with an associated type, proof by structural induction generic in the algebra, exec recursion over Box enum with decreases e, trait laws as rewrite justifications |  | OK |
 
 ### 06_heap_data_structures
 

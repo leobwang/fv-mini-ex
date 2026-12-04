@@ -2,7 +2,42 @@
 
 Catalog section for `verus/medium|hard/05_traits_generics_closures_iterators/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E091, E092, E093 and M062. The learner solved M062 in 3 verifier runs (1 to solve, 2 to test checkpoints), used no hints, took about 10-12 min, and both checkpoints it tested matched.)
+
+- **Model shape:** there is no state machine, channel, crash or leakage model. Problems are generic code plus frozen contracts. Repeat these shapes exactly:
+  - Higher-order fn: `fn apply<F: Fn(A) -> B>(f: F, x: A) -> (r: B) requires f.requires((x,)), ensures f.ensures((x,), r),`. The closure literal is `|x: u64| -> (y: u64) requires … ensures … { … }`. The closure result's name must differ from the enclosing fn's (`x`/`y` against `p`/`r`). A fact about results is written `forall|z| g.ensures((a,), z) ==> Q`, never `g.ensures((a,), v)`.
+  - Std Ord: `T: Ord + Copy`, `requires T::obeys_cmp_spec()`, the ensures written over `a.cmp_spec(&b)`, exec code `match a.cmp(&b) { Ordering::Greater => …, _ => … }`.
+  - Iterator loop: `for x in it: v.iter() invariant forall|j: int| 0 <= j < it.index@ ==> P(v[j]),`. Read the element as `*x`. Add no `it.index@ <= v.len()` invariant and no `decreases`.
+  - Trait with abstract state: `spec fn` getters with no body (`contents()`, `cap()`), exec readers `len_exec()`/`cap_exec()` with `ensures n == self.f()`, and a `&mut self` mutator whose ensures use `final(self)`/`old(self)` and keep every other getter (`final(self).cap() == old(self).cap()`). The impl's spec fns are plain `spec fn` with bodies, frozen in their own `// BEGIN SPEC`/`// END SPEC` inside the impl. Impl methods restate no contract and write only `fn put(&mut self, b: u8) { … }` (named results such as `-> (n: usize)` are kept).
+- **Files:** `use vstd::prelude::*;` goes outside `verus!`, plus `use vstd::std_specs::cmp::OrdSpec;` and `use core::cmp::Ordering;` when Ord is used. Leaving out OrdSpec is a compile error ("no method named `cmp_spec`"); the GOAL or SKELETON shows the line. Easy problems go in flat `verus/easy/`; mediums and hards go in `verus/medium|hard/05_traits_generics_closures_iterators/<ID>_<slug>/`.
+  - Header: `// ID | Title | time | tags`, then GOAL, then GUIDE, then one `/* SKELETON · <fn> */` above each learner item, then `} // verus!`. HINTS H1–H3 go **after** `} // verus!` (the learner relied on this to cut them safely).
+  - A frozen trait sits whole in a spec region. A default method's body sits between an `// END SPEC` after its ensures and a `// BEGIN SPEC` before the trait's closing `}`.
+  - Frozen clients (`client()`, `fill_four`) are spec regions. A frozen second impl (M062's `Closed`) pins the trait's items.
+  - Stubs fail on purpose: `0 // TODO`, `a // TODO`, `false // TODO`, `{}` for unit methods.
+  - The solution carries trailing `// WHY:` comments on invariants that are not obvious.
+- **SKELETON phrasing:** numbered steps in plain sentences, each ending in a right-aligned entry tag (`R2`, `R1, W1`).
+  - Say which facts arrive "by itself" (`*x == v@[it.index@]`; a push extends a `subrange` prefix, no `=~=`).
+  - End with a `Checkpoints.` paragraph: each deletion, the quoted error, the clause it points at (for a trait method, "pointing at … in the trait"), and the `✘` tree line when useful, all measured on the solution.
+  - Calibration: M062's SKELETON gave every guard and invariant formula, and the learner called solving it "almost transcription". In later mediums, give each invariant's role and entry, and leave at least one formula for the learner to work out.
+- **GOAL:** when the spec cannot force a construct (calling `apply`, the iterator form, a helper), the GOAL says so: "`p + p / 10` alone also passes, and teaches nothing" or "An index loop also verifies".
+- **Guide placeholders:** never the problem's objects or types.
+  - E091: `run` over `u32` lots with closures `dbl`, `tri` and a 50-cent fee.
+  - E092: generic `T` only (`r1_compare`, `r2_below`).
+  - E093: plain `&Vec<u64>` tasks (`has_seven`, `max`, `capped`).
+  - M062: trait `Tank` (`level`/`limit`/`level_exec`/`limit_exec`/`fill_one`) and impl `Cup {ml, max}`, standing for `Sink`/`BoundedLog`. Default-method entries go inside the trait; free-fn entries (`r4_append_prefix` on `Vec<u8>`) and concrete-type entries (`r6_two_more`, `w2_fill_small`) go below it.
+  - Entries are named `rN_*`/`wN_*`, with `// ◀ Rk` steps and `// ? ` probes.
+- **Measured traps (cite these, don't re-probe):**
+  - A closure with no `ensures` gives "postcondition not satisfied". A closure with no `requires` gives an overflow inside its body. A closure `requires` tighter than the caller's gives "precondition not satisfied" at the call, pointing at `f.requires`. A `requires`/`ensures` keyword left with no clause gives "type annotations needed".
+  - On a generic `T`, `<=` fails (it needs `obeys_partial_cmp_spec`), exec `==` on `Ordering` fails (it has no spec), and `a.min(b)` fails (its spec uses `b.cmp_spec(&a)`). No `cmp_spec` law is known for a generic `T`. For `u64`, `obeys_cmp_spec()` and `cmp_spec` compute.
+  - `it.index@` in exec code gives "cannot perform operation with mode spec". `it` after the loop gives rustc E0425.
+  - A loop over `&mut self` forgets everything not in the invariant, even a getter the mutator keeps (R3).
+  - A negated room guard gives `>=`, not `==`, without the restated bound `contents().len() <= cap()` (R5).
+  - `subrange` takes `int` (`k as int`).
+  - Adding a method with no body to a trait that a frozen impl doesn't implement panics with "no entry found for key" (`--no-verify` shows "missing … in implementation").
+  - Overriding a default method means its contract must be proved again.
+
 
 **Scope:** How to specify and verify code that is generic over behaviour. This covers traits whose methods carry contracts and whose laws are proof fn obligations, default methods, associated types, trait objects, and the vstd specs of std traits (PartialEq, Ord, Iterator). It also covers exec closures specified through f.requires / f.ensures (tied to Ghost spec_fns when a function value is needed) and iterator ghost state: for-loop `it.index@`, prophetic `remaining()`, user iterators via IteratorSpecImpl, and a user-designed non-prophetic iterator trait. Boundaries: View, type_invariant and struct well-formedness belong to topic 04, Box/PPtr data structures to topic 06, concrete byte encodings to topic 10, and replacement-policy guarantees to topic 17. Sorting and searching algorithms belong to topic 03; this topic revisits them only where the lesson is the generic comparator or the closure contract.
 
