@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (paused 2026-12-04 by the user)
+## Resume here (resumed 2026-12-04 11:40; build running)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit). `wip/v3-partial` is obsolete: the five
@@ -34,7 +34,7 @@ topics the weekly limit interrupted were resumed and finished in full.
 - Phase 3 new entries: Dafny topics 01–09, 11, 13, 15; Verus topics 01–07, 09, 10, 12, 15, 16, 21.
 - Phase 4: Lean topics 16, 17, 21, 23.
 
-**Paused 2026-12-04 by the user.** Five topics were stopped mid-build. Their folders are in the
+**Paused 2026-12-04 01:30 by the user; resumed 11:40 in the same session** (`resumeFromRunId`, runs below). Five topics were stopped mid-build. Their folders are in the
 working tree (not on `main`; `dafny|verus|lean/specs.json` and `INDEX.md` also carry their
 uncommitted freezes) and snapshotted, unchecked, on the branch `wip/v3-paused-2026-12-04`
 (`005db48`). Stage of each problem, from the workflow journals ("complete" = every pipeline step
