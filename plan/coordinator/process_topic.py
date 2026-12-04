@@ -3,6 +3,7 @@ Summarize a build-topic workflow result, rerun the §12 checks for every built I
 only if every check passes) write the topic conventions, change-log rows, SYLLABUS statuses, stage the
 folders + only these specs.json keys, and commit."""
 import json, re, subprocess, sys
+from datetime import date
 from pathlib import Path
 R = Path(__file__).resolve().parents[2]
 S = Path(__file__).resolve().parent  # the other coordinator scripts
@@ -56,7 +57,10 @@ for r in rows:
 if cl:
     p = R / f"plan/catalog/{lang}.md"; s = p.read_text().rstrip("\n").split("\n")
     i = max(k for k, l in enumerate(s) if l.startswith("| 20"))
-    s[i + 1:i + 1] = [f"| 2026-12-03 | {c.split('|',2)[0]} | {c.split('|',2)[1]} | {c.split('|',2)[2]} |" for c in cl]
+    existing = "\n".join(s)
+    add = [f"| {date.today().isoformat()} | {c.split('|',2)[0]} | {c.split('|',2)[1]} | {c.split('|',2)[2]} |" for c in cl]
+    add = [a for a in add if a.split(" | ", 1)[1] not in existing]  # skip rows already logged (same ID and text)
+    s[i + 1:i + 1] = add
     p.write_text("\n".join(s) + "\n")
 syl = R / f"{lang}/SYLLABUS.md"; s = syl.read_text()
 s = "\n".join(l for l in s.split("\n") if not any(l.startswith(f"| {d['id']} |") for d in dropped))
