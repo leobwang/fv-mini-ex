@@ -2,7 +2,53 @@
 
 Catalog section for `verus/medium|hard/09_graphs_and_dynamic_programming/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E104, E105, E106, M109; learner on M109: solved on the first `./check` run, 0 hints, about 10-12 min)
+
+- **Graph shape.** Exec graphs are `g: &Vec<Vec<usize>>`. Specs are stated over `g.deep_view()` (`Seq<Seq<usize>>`). Lemmas about graphs take `g: Seq<Seq<usize>>` directly (E105, E106). Use the names `n`, `u`, `v`, `k` (k = position in a row), `p` (walk) and `s`, `t` (endpoints, in spec code). An edge list is `edges: &Vec<(usize, usize)>` with `edges[i] = (u, v)`.
+- **Frozen spec fns.** Copy these verbatim from the pilot: `wf` (E104/M109 text, trigger `#[trigger] g[u][k]`), `edge` and `walk_from_to`/`reachable` (E105), `forward` (E106: `u < #[trigger] g[u][k] < g.len()`) and `targets(es, u)` (M109, recursive on `drop_last`). Problems declare plain `spec fn`, not `pub open`.
+- **`is_walk` trigger: needs a decision.** E106 has `#[trigger] edge(g, p[i], p[i + 1])`. E105 and the catalog's Modeling rules have `edge(g, #[trigger] p[i], p[i + 1])`. I measured both on scratch copies:
+  - E105's solution verifies under E106's trigger.
+  - Under E105's trigger, E106's solution needs only the recursive call, so its R3 lesson (the named-index edge assert) disappears.
+  - Recommendation: use E106's form everywhere and change E105 and the catalog rule to match.
+- **File layout.**
+  - Paths: `verus/easy/E1NN_name/` and `verus/medium|hard/09_graphs_and_dynamic_programming/XNNN_name/`. The cheatsheet links `ANNOTATION_EFFECTS.md` with `../../` (easy) or `../../../` (medium/hard).
+  - `problem.rs` in order: header line `// ID | Title | time | tags`, GOAL, GUIDE (lists entries R1–Rn), `use vstd::prelude::*;`, `verus! {`, `/* SKELETON · fn_name … */`, `// BEGIN SPEC` … `// END SPEC`, stub, `} // verus!`, HINTS H1–H3 (H3 = the whole solution).
+  - Preferred SKELETON position is directly above a BEGIN SPEC block that holds the spec fns plus the signature (E104, M109). The split form (E105, E106) is also accepted.
+  - Stubs: `false // TODO`, `Vec::new() // TODO`, or an empty proof body.
+  - The solution carries `// WHY:` comments on its non-obvious asserts.
+- **SKELETON phrasing.**
+  - Numbered steps, with the entry tags (R1 …, W1) right-aligned at the end of each step.
+  - Then one paragraph `Checkpoints.`: "Without step N: <Verus message> on <clause>", one per removable step. The learner confirmed all five M109 checkpoints.
+  - Quote Verus's headline: "postcondition not satisfied" (Verus also labels the clause "failed this postcondition"), "precondition not satisfied", "invariant not satisfied before loop" / "at end of loop body", "assertion failed".
+- **Loop and bound-variable names.** Exec loop index: `i`. Bound variable for a restated requires: `j`. Bound variables over rows and entries: `x`, `k`. Never reuse the loop variable as a `forall` bound variable. The learner hit `forall|x| 0 <= x < x` when a draft SKELETON said "for x in 0..n"; it is fixed in M109 now.
+- **Guide placeholder objects.** A guide never uses `g`, `edge`, `wf`, `walk` or `targets`. Its own spec fns are `pub open spec fn`.
+  - E104: table `t: Vec<Vec<u8>>`, `all_small`, a price list.
+  - E105: adjacency matrix `m: Seq<Seq<bool>>` with `linked`, `trail`, `trail_from_to`, `connected`.
+  - E106: jump lengths `d: Seq<int>` with `hop`, `positive`, `hops`.
+  - M109: `evens(s: Seq<u32>)`, `below(t, b)`, `t: Vec<Vec<u32>>`, `v`.
+  - Later problems: tables are `t`, filter or recurrence specs get a non-graph name, and weighted or DP stand-ins use `u32`/`u64` cells.
+- **Measured: bridge assert for exec reads.** An exec read `g[u][k]` does not fire `wf(g.deep_view())`. Bridge it with `assert(g.deep_view()[u as int][k as int] == v);`. Asserting the plain view `g[u as int][k as int] == v` verifies but fires nothing. The same bridge term is the witness for `g.deep_view()[u].contains(v)`.
+- **Measured: no bridge for spec-level `g[x][k]`.** An invariant or `requires` with trigger `g[x][k]` (spec index on the Vec) gives `wf(g.deep_view())` with no bridge (M109 R5). Give every "entries < n" invariant that trigger.
+- **Measured: `g[u].push(v)`.** It needs `u < g.len()`. The row count and every other row are known unchanged with no help (frame is automatic).
+- **Measured: last-element recursive specs** (`targets`, and any DP spec over prefixes).
+  - Each iteration needs `assert(s.subrange(0, i + 1).drop_last() =~= s.subrange(0, i as int));`.
+  - After the loop: `assert(s.subrange(0, s.len() as int) =~= s);`.
+  - Write `subrange(0, i as int)`: a bare `usize` there mis-types, while `i + 1` is already `int`.
+- **Measured: loop isolation.** `for` loops do not see the function's `requires`; restate them in the invariant.
+- **Measured: rows built by push.** A loop that pushes `n` rows needs `g.len() == i` plus `forall|x: int| 0 <= x < i ==> #[trigger] g[x]@ == Seq::<usize>::empty()`. Without it the next loop's invariants fail "before loop".
+- **Measured: walks and `drop_last`.**
+  - `p.drop_last()`'s entries, length and `is_walk` are automatic.
+  - Prove `reachable` by asserting the trigger term `walk_from_to(g, p, s, t)` at a concrete witness (e.g. `seq![a, b, c]`). Asserting its unfolded body gives no witness.
+  - Name indices with `let i: int = p.len() - 2;` before `p[i + 1]`; `p[0 + 1]` mis-types.
+  - Guard a recursive call with `if p.len() > 2` when the lemma `requires p.len() >= 2`.
+- **`&mut` contracts** in guides are written `old(t)` / `final(t)` (verifies at this pin).
+- **Learner friction to avoid.** `tools/check-file` accepts only problem, solution, guide and cheatsheet paths. It rejects scratch copies ("not a problem file"), so 5 learner calls ran nothing. Add one line to the guide header: "to try a checkpoint, edit problem.rs in place and restore it."
+- **Timing.** M109 was measured at 1 verifier run, about 10-12 min, so the 10-15 min label is right. Mediums of similar size should need at most 5 SKELETON steps and at most 4 loop invariants each.
+
+I edited no repository files. The trigger test used scratch copies under `/tmp/claude-1000/-home-leobwang-code-learn-fv-mini-ex/5935efc7-6df7-4337-b446-a02cf334d427/scratchpad/` (`e105a.rs`, `e106a.rs`, `e106b.rs`, `e106c.rs`).
+
 
 **Scope:** Verified graph algorithms and dynamic programming on Vec-based inputs: adjacency lists (Vec<Vec<usize>>, weighted Vec<Vec<(usize, u64)>>), walks and reachability as spec predicates with ghost witnesses, search with termination arguments, union-find over a parent forest with a ghost representative map, and bottom-up, rolling-row, one-row, memoized, interval and all-pairs DP tables matched against frozen recurrence specs (or against the real optimum where it has a direct meaning). Boundary: generic Vec/slice sorts and searches belong to 03; Box/PPtr heaps and the binary heap itself to 06 (Dijkstra here uses an O(n^2) min-scan); Tracked/PCell resources to 07; bit-level encodings to 10.
 

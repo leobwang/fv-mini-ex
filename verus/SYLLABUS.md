@@ -192,9 +192,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E104 | Neighbour lookup in adjacency lists | nested Vec view g@[u]@[k], deep_view, bridge assert to instantiate a two-variable wf forall and a contains witness |  | - |
-| E105 | Reachability by an explicit walk | reachable as an exists over walks, supplying the walk witness seq![a, b, c] so the walk_from_to trigger fires |  | - |
-| E106 | Forward edges never return | induction over a walk with decreases p.len() and p.drop_last(), naming the index as int to fire the edge trigger |  | - |
+| E104 | Neighbour lookup in adjacency lists | nested Vec view g@[u]@[k], deep_view, bridge assert to instantiate a two-variable wf forall and a contains witness |  | OK |
+| E105 | Reachability by an explicit walk | reachable as an exists over walks, supplying the walk witness seq![a, b, c] so the walk_from_to trigger fires |  | OK |
+| E106 | Forward edges never return | induction over a walk with decreases p.len() and p.drop_last(), naming the index as int to fire the edge trigger |  | OK |
 
 #### 10_bits_bytes_encodings
 
@@ -466,17 +466,17 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M109 | Adjacency lists from an edge list | nested mutation g[u].push(v), vec of empty rows built by push, drop_last =~= unfolding of a recursive spec, per-row forall invariant |  | - |
-| M110 | In-degree of every vertex | nested loops over ragged rows, two nested recursive count specs, per-bucket invariant with one bucket changing, overflow bound by lemma |  | - |
-| M111 | Check a topological order | position array vec![n; n] with n as the 'not yet seen' sentinel, duplicate and coverage detection, double loop over all edges, <==> with explicit counterexample witnesses on each false branch |  | - |
-| M112 | Expand one BFS frontier | &mut Vec<bool> marked set, nested loop frontier x ragged row, exists-witness invariant (index pair), no_duplicates of a pushed Vec via 'every entry already marked' |  | - |
-| M113 | Quick-find union | relabelling loop with &mut Vec, saving id[a]/id[b] before the loop, two-variable forall postcondition over old/final |  | - |
-| M114 | Count paths in a DAG, bottom-up | table filled in decreasing u (reverse topological order), inner fold over an adjacency list matching a mutually recursive spec, mod arithmetic keeping u64 sums < 2P |  | - |
-| M115 | Longest path in a DAG, memoized | top-down recursive exec fn with decreases g.len() - u, &mut memo threaded through recursion, memo-soundness invariant, bound lemma lp(u) <= n - u for the + 1 |  | - |
-| M116 | Minimum number of coins | 1D table with INF sentinel mirroring an Option-valued spec, inner min over coins, bound invariant dp[c] != INF ==> dp[c] <= c |  | - |
-| M117 | Maximum subarray sum (Kadane) | DP proved against the real optimum (exists witness + forall bound) rather than a recurrence, ghost witness indices, suffix-sum lemma sum(i..k+1) == sum(i..k) + a[k], i64 bound lemma |  | - |
-| M118 | Subset-sum table | 2D table built by pushing completed rows, nested-view invariant t@[k]@[s], row construction reading the previous row by index |  | - |
-| M119 | Longest palindromic subsequence (interval DP) | interval DP iterated by length, rows indexed by length with row len of size n - len + 1, dependency two rows back, index arithmetic i + len - 1 with usize |  | - |
+| M109 | Adjacency lists from an edge list | nested mutation g[u].push(v), vec of empty rows built by push, drop_last =~= unfolding of a recursive spec, per-row forall invariant |  | OK |
+| M110 | In-degree of every vertex | nested loops over ragged rows, two nested recursive count specs, per-bucket invariant with one bucket changing, overflow bound by lemma |  | OK |
+| M111 | Check a topological order | position array vec![n; n] with n as the 'not yet seen' sentinel, duplicate and coverage detection, double loop over all edges, <==> with explicit counterexample witnesses on each false branch |  | OK |
+| M112 | Expand one BFS frontier | &mut Vec<bool> marked set, nested loop frontier x ragged row, exists-witness invariant (index pair), no_duplicates of a pushed Vec via 'every entry already marked' |  | OK |
+| M113 | Quick-find union | relabelling loop with &mut Vec, saving id[a]/id[b] before the loop, two-variable forall postcondition over old/final |  | OK |
+| M114 | Count paths in a DAG, bottom-up | table filled in decreasing u (reverse topological order), inner fold over an adjacency list matching a mutually recursive spec, mod arithmetic keeping u64 sums < 2P |  | OK |
+| M115 | Longest path in a DAG, memoized | top-down recursive exec fn with decreases g.len() - u, &mut memo threaded through recursion, memo-soundness invariant, bound lemma lp(u) <= n - u for the + 1 |  | OK |
+| M116 | Minimum number of coins | 1D table with INF sentinel mirroring an Option-valued spec, inner min over coins, bound invariant dp[c] != INF ==> dp[c] <= c |  | OK |
+| M117 | Maximum subarray sum (Kadane) | DP proved against the real optimum (exists witness + forall bound) rather than a recurrence, ghost witness indices, suffix-sum lemma sum(i..k+1) == sum(i..k) + a[k], i64 bound lemma |  | OK |
+| M118 | Subset-sum table | 2D table built by pushing completed rows, nested-view invariant t@[k]@[s], row construction reading the previous row by index |  | OK |
+| M119 | Longest palindromic subsequence (interval DP) | interval DP iterated by length, rows indexed by length with row len of size n - len + 1, dependency two rows back, index arithmetic i + len - 1 with usize |  | OK |
 | M120 | All-pairs shortest paths (Floyd-Warshall) | three-index recurrence, matrix of rows rebuilt per round (rolling 2D table), INF-aware saturating min-plus step, triple-nested invariants over deep_view |  | - |
 
 ### 10_bits_bytes_encodings
