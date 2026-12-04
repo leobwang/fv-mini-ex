@@ -2,7 +2,56 @@
 
 Catalog section for `verus/medium|hard/12_kernel_memory_management/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E113, E114, E115, M145; the learner solved M145 with 5 runs and no hints)
+
+- **The frozen paging model is M145's spec region, not map_page_in_l1's.** Copy everything from `// ---- Paging model 'x86-64 4KP+2MP' ...` down to the end of `wf` verbatim into every page-table problem. That covers:
+  - the decoders `pte_present/pte_rw/pte_us/pte_ps/pte_nx(e: u64) -> bool`, written as `e & 0x..u64 != 0`;
+  - `pte_frame(e) -> nat`, defined as `((e & 0x000F_FFFF_FFFF_F000u64) >> 12u64) as nat`;
+  - the indices `l4i..l1i(va: nat) -> nat`, the accessor `ent(mem: Seq<u64>, f: nat, i: nat)`, and the structs `pub struct Perm { pub w, pub u, pub x }` and `pub struct Tr { pub pa: nat, pub perm: Perm }`;
+  - `pte_perm`, `and_perm`, `walk(mem, cr3: nat, va: nat) -> Option<Tr>` and `wf(mem, cr3: nat, lvl: Map<nat, nat>)`.
+  - `wf` contains `mem.len() <= 0x2_0000_0000_0000` and the 2 MiB clause `ent & 0x1F_F000u64 == 0`. It does NOT say that non-present entries are 0 or that stray bits are 0.
+  - Never edit this text. Add new facts as separate, named predicates after `wf`: `tree`, `isolation`, `permissive_upper`, `view`, and, when needed, an `entries_clean`-style predicate for "non-present == 0, no stray bits". The first problem that defines one of these fixes its text (catalog names, `IMap::new` keyed by vpn < 2^35), and every later problem copies it.
+- **E113 and E114 are standalone warm-ups and do not use the frozen text.** E113's `l4i(va: u64)` uses `va as nat`. E114 uses `(e >> k) & 1 == 1` decoders and `pte_addr -> u64`. Mediums and hards must not copy these forms.
+- **Exec signature shape:**
+  - Take `mem: &Vec<u64>` or `&mut Vec<u64>`, `cr3: u64`, `va: u64` and `Ghost(lvl): Ghost<Map<nat, nat>>`. Exec code never mentions `lvl`.
+  - Write requires as `wf(mem@, cr3 as nat, lvl)` and `va < 0x8000_0000_0000`.
+  - Return results as tuples, such as `(u64, bool, bool, bool)`, tied to `Tr` with `ensures match r { Some(t) => walk(..) == Some(Tr{..}), None => walk(..) is None }`.
+  - Spec fns are private `spec fn` in problem files and `pub open spec fn` in guides.
+- **Allocator shape (E115):**
+  - A private struct with exec fields, a `Ghost<Set<nat>>` field (`used` or `free`) and `spec fn wf(&self)`. Never `#[verifier::type_invariant]`.
+  - Methods take `requires old(self).wf()` and give `ensures final(self).wf()`, plus `match r { Some(f) => fresh && exact ghost change, None => exhaustion && *final(self) == *old(self) }`.
+  - The None arm must rule out an always-None stub.
+  - Update ghost state with `proof { self.used@ = self.used@.insert(f as nat); }`.
+- **Concurrency, crash and leakage:** this topic has no channel, crash or leakage model. The only multi-CPU content is H078's spec-level TLB state machine, and its step relation is frozen in the spec.
+- **File layout:**
+  - Header line: `// ID | Title | time | constructs`. Then GOAL, optional `BANNED:` (E113 bans `/ % checked_div checked_rem` and the `_euclid` forms), then the GUIDE block.
+  - The only import is `use vstd::prelude::*;` (add `vstd::imap::IMap` etc. only when used), and everything sits inside `verus! { }`.
+  - The SKELETON block goes directly above `// BEGIN SPEC` for free fns. For methods it goes inside the `impl`, above the method's `// BEGIN SPEC`.
+  - Hints H1–H3 go after the closing `} // verus!`. Solutions carry `// WHY:` comments.
+- **SKELETON phrasing:**
+  - Numbered steps in plain words, with the entry tags (`R1`, `R3 W1`) right-aligned on each step line.
+  - The block ends with `Checkpoints. Without <step>: "<exact Verus message>" on `<exact source text>`; ...`, quoting the error kinds verbatim: "possible arithmetic underflow/overflow", "postcondition not satisfied", "precondition not satisfied", "assertion failed", "bitvector assertion not satisfied".
+  - Every listed checkpoint must actually be measured by the writer. The learner confirmed three; the lower-level-bridge and offset-bridge checkpoints have not been tested by a learner.
+  - Say when an order is free. Example: computing the frame before the PS test and reusing it for the 2 MiB leaf is fine.
+- **Guide placeholder objects** (never the exercise's x86 objects):
+  - Page-table guides use M145's toy two-level table: 16-entry tables, 16-bit addresses, one permission bit, names `valid`, `writable`, `frame16` (bits 8..23), `slot(mem, f, i) = mem[f*16+i]`, `look`, `tables_ok`.
+  - Bit-encoding guides use 16/32-bit words: `join`/`join3` (an i386 2-level split), or a made-up 32-bit descriptor with `on(d, k)` and `fld(d)`.
+  - Allocator guides use counters and pools (`Meter{count, limit, marks}`, `Stock{left}`, `Pool{low, free}` with `ok()`), never frames.
+- **Measured facts:**
+  1. `>>` and `&` mean nothing outside `by (bit_vector)`. Each table index needs its own bridge, written on u64, e.g. `assert((va >> 39u64) & 0x1ffu64 == (va / 0x80_0000_0000u64) % 512u64) by (bit_vector);`. The nat-typed `l4i` cannot appear inside bit_vector; the u64-arg spec fns of E113 can, and the solver unfolds them.
+  2. The bit-vector solver sees only the assert's own `requires`, not the `let`s or the fn's requires (E113, E114).
+  3. Literals inside an if-expression in a bit_vector `requires` need a suffix (`2u64`). Otherwise Verus reports "type annotations needed".
+  4. Exact `u64 as usize` casts: one `assert(k < mem.len());` before the first read is enough for every later read. `wf`'s `mem@.len()` bound alone is not, because usize may be 32-bit. `global size_of usize` is rejected under --no-cheating.
+  5. Table frames need no bound assert: the `ent`-triggered quantifiers in `wf` fire when `walk` unfolds. Leaf frames do need `assert(((e & 0x000F_FFFF_FFFF_F000u64) >> 12u64) < 0x100_0000_0000u64) by (bit_vector);`, plus an offset bridge (`0x1f_ffff` or `0xfff`).
+  6. Permissions are ANDed over every level read, with `x = x && e & NX == 0` (NX has inverted polarity).
+  7. E115 needs no assert: freshness and `wf` follow from `wf` at entry.
+- **Avoid (learner feedback):**
+  - M145's W1 was almost a template, so the exercise was "nearly mechanical". Later mediums should not give a W entry with the same shape as the exercise. Leave at least one real combination step (a new branch, a frame argument, a refinement step) for the learner to assemble.
+  - Keep the R3 usize-cast subtlety in Traps for every page-table problem that reads `mem`.
+  - Do not reintroduce the inconsistency between E113's "literals need no suffix" and M145's "use u64 suffixes in bit_vector". Write the suffix on every literal in a bit_vector assert.
+
 
 **Scope:** Verus 12 teaches verified kernel memory management on a frozen x86-64 subset. Part one is address translation: VA index extraction, PTE encoding, a 4-level page-table walk over flat physical memory, and map/unmap/split/collapse proved against an abstract IMap view in the NrOS style. It also covers W^X, page-table isolation, kernel-half sharing, and TLB shootdown as a spec-level state machine. Part two is physical and virtual allocators: bump, bitmap, buddy, slab, refcounts/COW, VMA gap search and the boot memory map. Boundaries: generic bit and bitmap encodings go to topic 10. User-pointer validation, IOMMU, ELF loading and hypervisor isolation go to 21. Cache/DRAM modelling goes to 17. PPtr/PCell heaps go to 06/07. Real concurrency (atomics, locks) goes to 08, so here the only multi-CPU content is the spec-level TLB machine.
 

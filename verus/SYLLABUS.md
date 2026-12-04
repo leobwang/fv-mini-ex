@@ -216,9 +216,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E113 | Split a virtual address | by (bit_vector) on shifts/masks; u64 literals in bit_vector |  | - |
-| E114 | Build a page-table entry | by (bit_vector) requires ... (bit_vector forgets the context) |  | - |
-| E115 | Bump frame allocator | Ghost<Set<nat>> field, ghost update in proof { } inside a &mut self method |  | - |
+| E113 | Split a virtual address | by (bit_vector) on shifts/masks; u64 literals in bit_vector |  | OK |
+| E114 | Build a page-table entry | by (bit_vector) requires ... (bit_vector forgets the context) |  | OK |
+| E115 | Bump frame allocator | Ghost<Set<nat>> field, ghost update in proof { } inside a &mut self method |  | OK |
 
 #### 13_storage_engines
 
@@ -517,18 +517,18 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M145 | Translate a virtual address | bit_vector index bridge, u64->usize indexing bounded by wf, Option, effective-permission AND across levels |  | - |
-| M146 | Write-protect 512 GiB with one bit | bit clear e & !2, field preservation by bit_vector, x86 AND semantics of RW across levels, frame reasoning for a non-leaf write |  | - |
-| M147 | Map a page into an existing PT | make_pte, one-word Vec::set, same-page lemma by bit_vector, IMap =~= with assert forall + #[trigger] |  | - |
-| M148 | Split a 2 MiB page | push loop with a per-entry table invariant, bit_vector on (h & !0x80) \| (i << 12) under the 2 MiB alignment requires, offset split arithmetic |  | - |
-| M149 | W^X hardening pass | for loop with Vec::set, old(t) in invariants with #[trigger], per-entry bit_vector, case split; effective-permission reasoning |  | - |
-| M150 | Share the kernel half | 512-iteration loop with a two-range invariant, writes into a fresh frame are invisible to existing walks, upper half <-> l4i >= 256 (bit_vector or div), Ghost lvl |  | - |
-| M151 | Find an unmapped area | sorted-interval invariant, 'no valid start below cur' invariant, interval overlap reasoning, overflow-safe a + n |  | - |
-| M152 | Usable frames from the E820 map | nested loops with exists/forall invariants, interval containment vs intersection, multiplication-by-4096 overflow bound, ghost witness |  | - |
-| M153 | Bitmap frame allocator | word-scan loop with an 'earlier words full' invariant, (!w).trailing_zeros(), set/clear-bit bit_vector lemmas with a variable shift, the all-ones lemma via forall in a bit_vector requires |  | - |
-| M154 | Buddy and parent of a block | vstd::bits::lemma_u64_shl_is_mul + lemma_u64_pow2_no_overflow (shift <-> pow2), lemma_u64_low_bits_mask_is_mod (mask <-> mod), bit_vector with variable shifts and sub()/add() |  | - |
-| M155 | Slab on one page | wf with Seq::no_duplicates + ghost Set, push loop in new, Vec pop/push with ghost updates, by (nonlinear_arith) for slot*size bounds and range disjointness |  | - |
-| M156 | Frame reference counts | recursive count spec on Seq, inductive helper lemmas for count over push and remove and count == 0 <==> !contains, overflow check, Vec::set |  | - |
+| M145 | Translate a virtual address | bit_vector index bridge, u64->usize indexing bounded by wf, Option, effective-permission AND across levels |  | OK |
+| M146 | Write-protect 512 GiB with one bit | bit clear e & !2, field preservation by bit_vector, x86 AND semantics of RW across levels, frame reasoning for a non-leaf write |  | OK |
+| M147 | Map a page into an existing PT | make_pte, one-word Vec::set, same-page lemma by bit_vector, IMap =~= with assert forall + #[trigger] |  | OK |
+| M148 | Split a 2 MiB page | push loop with a per-entry table invariant, bit_vector on (h & !0x80) \| (i << 12) under the 2 MiB alignment requires, offset split arithmetic |  | OK |
+| M149 | W^X hardening pass | for loop with Vec::set, old(t) in invariants with #[trigger], per-entry bit_vector, case split; effective-permission reasoning |  | OK |
+| M150 | Share the kernel half | 512-iteration loop with a two-range invariant, writes into a fresh frame are invisible to existing walks, upper half <-> l4i >= 256 (bit_vector or div), Ghost lvl |  | OK |
+| M151 | Find an unmapped area | sorted-interval invariant, 'no valid start below cur' invariant, interval overlap reasoning, overflow-safe a + n |  | OK |
+| M152 | Usable frames from the E820 map | nested loops with exists/forall invariants, interval containment vs intersection, multiplication-by-4096 overflow bound, ghost witness |  | OK |
+| M153 | Bitmap frame allocator | word-scan loop with an 'earlier words full' invariant, (!w).trailing_zeros(), set/clear-bit bit_vector lemmas with a variable shift, the all-ones lemma via forall in a bit_vector requires |  | OK |
+| M154 | Buddy and parent of a block | vstd::bits::lemma_u64_shl_is_mul + lemma_u64_pow2_no_overflow (shift <-> pow2), lemma_u64_low_bits_mask_is_mod (mask <-> mod), bit_vector with variable shifts and sub()/add() |  | OK |
+| M155 | Slab on one page | wf with Seq::no_duplicates + ghost Set, push loop in new, Vec pop/push with ghost updates, by (nonlinear_arith) for slot*size bounds and range disjointness |  | OK |
+| M156 | Frame reference counts | recursive count spec on Seq, inductive helper lemmas for count over push and remove and count == 0 <==> !contains, overflow check, Vec::set |  | OK |
 
 ### 13_storage_engines
 
@@ -851,13 +851,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H078 | TLB shootdown and deferred free | learner-found inductive invariant, Seq of Maps, per-CPU quantifiers with triggers, generation counters, Map/Set reasoning |  | - |
-| H079 | Map a page, allocating tables | exec walk with table allocation from a free list, Ghost lvl updates (lvl.insert(n, l)), IMap refinement, zeroed-table lemma, tree/isolation preservation |  | - |
-| H080 | Unmap and reclaim empty tables | all-zero check loop, removing a table from the ghost level map, tree uniqueness to show unreachability, set conservation |  | - |
-| H081 | Collapse 512 pages into 2 MiB | checking loop establishing a contiguity/uniformity predicate, huge-entry construction by bit_vector, converse of split equivalence, zeroing an unreachable frame, IMap equality |  | - |
-| H082 | Buddy allocator | buddy bit lemmas from buddy_block_arithmetic, Vec::remove, split loop, coalescing loop with a 'coalesced except the carried block' invariant, alignment-based disjointness |  | - |
-| H083 | Slab cache with double-free detection | u16 bitmaps with bit_vector, u16::trailing_zeros, address decomposition a = page*4096 + 256*j, page lookup by a/4096, set <-> bitmap correspondence lemma, Err-based double-free detection |  | - |
-| H084 | Copy-on-write fork | count over two Vecs with update lemmas, writable ==> exclusive invariant, allocation from a free list, ghost abstract contents, loop invariant for fork |  | - |
+| H078 | TLB shootdown and deferred free | learner-found inductive invariant, Seq of Maps, per-CPU quantifiers with triggers, generation counters, Map/Set reasoning |  | OK |
+| H079 | Map a page, allocating tables | exec walk with table allocation from a free list, Ghost lvl updates (lvl.insert(n, l)), IMap refinement, zeroed-table lemma, tree/isolation preservation |  | OK |
+| H080 | Unmap and reclaim empty tables | all-zero check loop, removing a table from the ghost level map, tree uniqueness to show unreachability, set conservation |  | OK |
+| H081 | Collapse 512 pages into 2 MiB | checking loop establishing a contiguity/uniformity predicate, huge-entry construction by bit_vector, converse of split equivalence, zeroing an unreachable frame, IMap equality |  | OK |
+| H082 | Buddy allocator | buddy bit lemmas from buddy_block_arithmetic, Vec::remove, split loop, coalescing loop with a 'coalesced except the carried block' invariant, alignment-based disjointness |  | OK |
+| H083 | Slab cache with double-free detection | u16 bitmaps with bit_vector, u16::trailing_zeros, address decomposition a = page*4096 + 256*j, page lookup by a/4096, set <-> bitmap correspondence lemma, Err-based double-free detection |  | OK |
+| H084 | Copy-on-write fork | count over two Vecs with update lemmas, writable ==> exclusive invariant, allocation from a free list, ghost abstract contents, loop invariant for fork |  | OK |
 
 ### 13_storage_engines
 
