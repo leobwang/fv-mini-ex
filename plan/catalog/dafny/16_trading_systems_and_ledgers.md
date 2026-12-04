@@ -2,7 +2,60 @@
 
 Catalog section for `dafny/medium|hard/16_trading_systems_and_ledgers/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E123, E124, E125, M184. Learner on M184: solved, 5 verifier runs, no hints, all 4 checkpoints confirmed, about 10-15 min.)
+
+- **Frozen names: repeat them verbatim.**
+  - Grid: `const TICK: int := 5` and `predicate OnGrid(p: int) { p % TICK == 0 }`. E123's cheatsheet promises "byte for byte". E124 deviates (`const TICK := 5`, inline `o.px % TICK == 0`), so fix E124 or that cheatsheet line. Later problems use E123's form.
+  - Book order: `datatype Order = Order(id: nat, owner: nat, px: int, qty: nat, ts: nat)`.
+  - Bid priority: `Before(a, b) := a.px > b.px || (a.px == b.px && a.ts < b.ts)` and `BidSorted(s)`, the all-pairs form `forall i, j :: 0 <= i < j < |s| ==> Before(s[i], s[j])`. Ask problems use `AskSorted` with the mirrored `px <`.
+  - Newest-order precondition: `requires forall k :: 0 <= k < |s| ==> s[k].ts < o.ts`.
+  - Lifecycle (M185, H112): copy E125 exactly. That is `Status = PendingNew | New | PartiallyFilled | Filled | Canceled | Rejected`, `Ord(qty: nat, cum: nat, st: Status)`, `Ev = Ack | Reject | Fill(q: nat) | Cancel`, `Working`, `Terminal`, and E125's solution body as the frozen `Step`.
+  - Side, only where needed: E124's `datatype Side = Buy | Sell`.
+- **Semantics shape.**
+  - Operations are pure functions, or methods returning a new seq. No heap so far.
+  - A forbidden event is a no-op guard, `if <not allowed> then o else o.(f := v)`, never a precondition.
+  - Write a `match` with all cases and no catch-all `case _`.
+  - Pin a predicate or function down with frozen-`{}` test lemmas: boundary value accepted and one step past it rejected, one lemma per rule. Add at least one universally quantified lemma (`Absorbing`, `NoOverfill`, `PartialFillSafe`). Single tests pass by luck: `Ack` on `New` passes without the guard.
+- **Channel / crash model.** The pilot has none. The first channel problem (M193/M194) must use the Modeling rules' four channel models with their exact wording and the `rx[k].op == log[rx[k].seqNo - 1]` fidelity clause. It also writes any trigger-less `exists` through a named set function such as `SeqNos(rx)`. This topic has no crash model (§13 storage rules do not apply).
+- **Layout.**
+  - Problem files are top level, with no module.
+  - Header: `// ID | Title | time | tags…, trading systems` (the last tag is the topic). Then GOAL (defines every domain term: bid/ask, passive, CumQty, FIX), then the fixed three-line GUIDE text, then one `/* SKELETON · <Fn> */` per function, then `// BEGIN SPEC … // END SPEC`, then the stub (empty `{}` for methods, `o // TODO` or `true // TODO` for functions and predicates), then HINTS H1-H3.
+  - Frozen lemmas sit in a second SPEC block after the body.
+  - The guide is `module <ID>Guide { … }` with Part R (`// ◀ Rk` steps, `// ? ` probes) and Part W.
+  - Medium paths use `../../../ANNOTATION_EFFECTS.md`.
+- **SKELETON.**
+  - Numbered steps with the entry IDs right-aligned.
+  - Invariants are given in words, plus the shape `forall k :: 0 <= k < i ==> …`, never the full body.
+  - Each step says outright which ensures need "no step".
+  - Then a `Checkpoints.` paragraph. Every wrong variant quotes the exact message and the related location ("a postcondition could not be proved on this return path", "index out of range", "upper bound below lower bound or above length of sequence"), and names the concrete counterexample input (p = -7 gives -5; Fill(7) at cum = 4).
+  - Mediums add "(try each on a copy with tools/check-file <copy>)".
+- **Guide placeholder objects.** These were used, so do not reuse them: a calendar `WEEK`/`IsMonday` (E123), a lift `Move(dir: Dir, floors)` (E124), a loading-dock `Truck(cap, load, st: Dock)`/`Act` (E125), and the ask side `Offer(px, ts)`/`Better`/`AskSorted` (M184).
+  - Do not use the frozen problem names Order/Before/BidSorted/Ord/Status/Ev/Step/Side in a guide.
+  - Avoid `AskSorted` in later guides too: M187 and H109 freeze it as a spec name.
+  - Mirror images (ask for bid) are allowed only when the cheatsheet has a trap that says "mirror every comparison". Prefer fresh everyday objects: queues, lockers, tickets.
+- **Measured automation (no step needed):**
+  - Euclidean `%`/`/`: `p - p % TICK` rounds down even for negative `p`, and `OnGrid` unfolds by itself.
+  - A let plus if-then-else predicate with chained ranges proves `PartialFillSafe` with an empty body.
+  - E125-style `Step` lemmas (`Absorbing`, `NoOverfill`) verify with `{}`.
+  - All-pairs sortedness gives any pair once both terms appear.
+  - `BidSorted(s[..i] + [o] + s[i..])` is automatic from the scan invariant plus the timestamp precondition.
+  - The multiset ensures needs `assert s == s[..i] + s[i..];` (and `s[..i] + [s[i]] + s[i+1..]` for removal).
+  - A scan needs both `i <= |s|` and the `forall k < i` invariant, with the bound written FIRST. The bound is never inferred from the guard.
+- **Recurring traps, with exact messages:**
+  - An if-then-else inside a chain without parentheses: "the two branches of an if-then-else expression must have the same type (got int and bool)".
+  - `var left: nat := o.qty - o.cum`: "value does not satisfy the subset constraints of 'nat'".
+  - Using a field the case does not bind: "unresolved identifier: q".
+  - A misspelled constructor pattern silently matches everything, with no warning.
+  - A strict scan guard puts the new order ahead of its own price level (time priority broken).
+  - Only the first failing ensures of a lemma is reported.
+  - Probes are cumulative. Every cheatsheet repeats this trap.
+- **Avoid (learner feedback):**
+  - Every cheatsheet `off` row must match the problem's actual shape. M184's R4 row lists "✗ postcondition `ensures i <= |s|`", which the problem does not have, so the learner sees one error fewer. Either say "the guide only" or give the problem's own count.
+  - When the exercise mirrors a guide entry, state the exercise's exact guard or relation once (for example "the guide's `<= lim` becomes `s[i].px >= o.px`, equality kept").
+  - Header times must include reading time. M184's header says 5-10 min, the catalog says 8-12 and the learner measured 10-15, so set M184 to 10-15 and calibrate later mediums the same way.
+
 
 **Scope:** Topic 16 teaches how to verify exchange and ledger logic in Dafny. It covers matching-engine invariants (an uncrossed book, price-time priority, conservation of quantity), the meaning of order types and the order lifecycle, the main market-structure rules (pre-trade risk checks, self-trade prevention, iceberg orders, Reg NMS order protection, LULD bands, throttles, kill switches), market-data feed handling, and ledger identities (FIFO PnL, ERC-20 supply, exactly-once posting, escrow under re-entrancy). Everything is safety-only and stays at spec level, with fixed integer constants, adversarial event sequences and frozen channel models. Other topics own the neighbouring material. Generic sorting and data structures are H01-H09. Distributed consensus and crash recovery belong to the distributed-systems topics. The topic models nothing below the message level and no smart-contract VM.
 

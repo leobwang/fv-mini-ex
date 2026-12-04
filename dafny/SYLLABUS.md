@@ -215,9 +215,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E123 | Tick-grid rounding | %, integer division by a const, if/else |  | - |
-| E124 | Pre-trade risk check | predicate over a datatype, test lemmas |  | - |
-| E125 | Order status transition | datatype update o.(f := v), match on events |  | - |
+| E123 | Tick-grid rounding | %, integer division by a const, if/else |  | OK |
+| E124 | Pre-trade risk check | predicate over a datatype, test lemmas |  | OK |
+| E125 | Order status transition | datatype update o.(f := v), match on events |  | OK |
 
 #### 17_memory_hierarchy
 
@@ -538,19 +538,19 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M184 | Price-time priority insert | two-key pairwise sortedness predicate, scan loop to find the insertion point, slice concatenation + extensionality, multiset |  | - |
-| M185 | Order lifecycle over any event stream | induction over an event sequence with {:induction false}, fold-split lemma with seq extensionality, unfolding a fold on literal sequences (fuel) |  | - |
-| M186 | Cancel/replace priority rules | find-by-id loop, removal preserving sortedness, reinsert with a new timestamp, filter spec function + append lemma |  | - |
-| M187 | Market, IOC, FOK and post-only | loop computing a filtered sum with a split lemma, case analysis on a datatype, min |  | - |
-| M188 | Self-trade prevention modes | partition loop by owner, early exit with break, multiset invariant, 3-way quantity conservation with a sum-append lemma |  | - |
-| M189 | Iceberg refill loses priority | datatype with hidden state, rotation of a seq, cons lemma for snoc-defined sums ({:induction false}) |  | - |
-| M190 | Order protection across three venues | compare-swap sorting network on indices, greedy straight-line allocation, sequence update |  | - |
-| M191 | FIFO lots and the PnL identity | loop over a FIFO queue with a partial head, ledger invariant, induction lemma with products |  | - |
-| M192 | ERC-20 supply conservation | class + Valid() + modifies this, Sum-update lemma by induction, map with tuple keys |  | - |
-| M193 | Exactly-once posting from an at-least-once feed | seen-set (idempotency key) loop, recursive dedup spec, snoc lemmas for map-valued folds, using a no-alteration channel precondition |  | - |
-| M194 | Feed handler with gap detection | refinement invariant against a ghost log, map-valued book, prefix extensionality |  | - |
+| M184 | Price-time priority insert | two-key pairwise sortedness predicate, scan loop to find the insertion point, slice concatenation + extensionality, multiset |  | OK |
+| M185 | Order lifecycle over any event stream | induction over an event sequence with {:induction false}, fold-split lemma with seq extensionality, unfolding a fold on literal sequences (fuel) |  | OK |
+| M186 | Cancel/replace priority rules | find-by-id loop, removal preserving sortedness, reinsert with a new timestamp, filter spec function + append lemma |  | OK |
+| M187 | Market, IOC, FOK and post-only | loop computing a filtered sum with a split lemma, case analysis on a datatype, min |  | OK |
+| M188 | Self-trade prevention modes | partition loop by owner, early exit with break, multiset invariant, 3-way quantity conservation with a sum-append lemma |  | OK |
+| M189 | Iceberg refill loses priority | datatype with hidden state, rotation of a seq, cons lemma for snoc-defined sums ({:induction false}) |  | OK |
+| M190 | Order protection across three venues | compare-swap sorting network on indices, greedy straight-line allocation, sequence update |  | OK |
+| M191 | FIFO lots and the PnL identity | loop over a FIFO queue with a partial head, ledger invariant, induction lemma with products |  | OK |
+| M192 | ERC-20 supply conservation | class + Valid() + modifies this, Sum-update lemma by induction, map with tuple keys |  | OK |
+| M193 | Exactly-once posting from an at-least-once feed | seen-set (idempotency key) loop, recursive dedup spec, snoc lemmas for map-valued folds, using a no-alteration channel precondition |  | OK |
+| M194 | Feed handler with gap detection | refinement invariant against a ghost log, map-valued book, prefix extensionality |  | OK |
 | M195 | Order throttle and kill switch | counting spec function + snoc lemma, window-roll lemma, latch invariant with nested quantifiers |  | - |
-| M196 | Limit up-limit down bands and pause | timer state machine tracking the run start in an Option<nat>, existential witness, earliest-start argument with monotone time, explicit triggers |  | - |
+| M196 | Limit up-limit down bands and pause | timer state machine tracking the run start in an Option<nat>, existential witness, earliest-start argument with monotone time, explicit triggers |  | OK |
 
 ### 17_memory_hierarchy
 
@@ -866,13 +866,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H109 | Limit order matching | matching sweep with break and partial last fill, prefix-sum split lemma, priority insert, uncrossed-book invariant |  | - |
-| H110 | Pro-rata allocation with FIFO remainder | nonlinear floor-division reasoning, calc with lemma hints, sum-update lemma, two-phase loop with a ghost copy of the base allocation |  | - |
-| H111 | Call auction uncross | argmax loop with a lexicographic tie-break invariant, recursive demand/supply functions, prefix-equals-filter lemma on a sorted side, greedy allocation |  | - |
-| H112 | Order-state reconciliation under reordered reports | characterizing a fold by max/exists, witness extraction with :\|, set-equality transfer, monotone-sequence lemma |  | - |
-| H113 | Feed recovery with reorder buffer and snapshot | class invariant against a ghost log, drain loop with a weakened loop invariant, map comprehension to prune the buffer, completeness argument (every seqNo seen is below next or buffered) |  | - |
-| H114 | Escrow refunds under re-entrant interleavings | learner-designed inductive invariant over an interleaving model, sum-update and pointwise-sum lemmas, induction over schedules, existential witness by computation |  | - |
-| H115 | Market maker against an adversarial market | strategy design under a frozen exchange model, exposure-based risk invariant, per-case step lemmas, ledger-from-fills identity, induction over adversarial event sequences |  | - |
+| H109 | Limit order matching | matching sweep with break and partial last fill, prefix-sum split lemma, priority insert, uncrossed-book invariant |  | OK |
+| H110 | Pro-rata allocation with FIFO remainder | nonlinear floor-division reasoning, calc with lemma hints, sum-update lemma, two-phase loop with a ghost copy of the base allocation |  | OK |
+| H111 | Call auction uncross | argmax loop with a lexicographic tie-break invariant, recursive demand/supply functions, prefix-equals-filter lemma on a sorted side, greedy allocation |  | OK |
+| H112 | Order-state reconciliation under reordered reports | characterizing a fold by max/exists, witness extraction with :\|, set-equality transfer, monotone-sequence lemma |  | OK |
+| H113 | Feed recovery with reorder buffer and snapshot | class invariant against a ghost log, drain loop with a weakened loop invariant, map comprehension to prune the buffer, completeness argument (every seqNo seen is below next or buffered) |  | OK |
+| H114 | Escrow refunds under re-entrant interleavings | learner-designed inductive invariant over an interleaving model, sum-update and pointwise-sum lemmas, induction over schedules, existential witness by computation |  | OK |
+| H115 | Market maker against an adversarial market | strategy design under a frozen exchange model, exposure-based risk invariant, per-case step lemmas, ledger-from-fills identity, induction over adversarial event sequences |  | OK |
 
 ### 17_memory_hierarchy
 
