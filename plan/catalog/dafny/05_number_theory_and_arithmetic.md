@@ -2,7 +2,53 @@
 
 Catalog section for `dafny/medium|hard/05_number_theory_and_arithmetic/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1)
+
+- **Shape: no state machine, channel, crash or leakage model.** The topic models one thing: Dafny's Euclidean `/` and `%`, with a positive divisor (`m > 0`, `m >= 2` or `d >= 1`) in every `requires` that uses them. Use int/nat only, never real or float. Every GOAL says "Integers only" and states the Euclidean-vs-C difference whenever `%` appears (`-7 / 3 == -3`, `-7 % 3 == 2`).
+- **Shared text, copied verbatim** (catalog Modeling rules): `ghost predicate Divides(d: int, n: int) { exists k :: n == d * k }` (it is not `%`, and `d` may be 0 or negative), `ghost predicate IsPrime(n: int) { n >= 2 && forall d :: 2 <= d < n ==> n % d != 0 }`, plus `Product`, `Coprime`, `Digits`, `Value` and `Val` exactly as the catalog gives them. Put a shared definition inside the `// BEGIN SPEC` region of the problem that first needs it, as E089 and E091 do.
+- **Mod toolkit, exact names and signatures** (proved in `division_is_unique`):
+  - `lemma MulLe(a: int, b: int, c: int) requires a <= b && c >= 0 ensures a * c <= b * c {}`
+  - `DivModUnique(x, m, q, r)`: requires `m > 0 && 0 <= r < m && x == q * m + r`, ensures `x / m == q && x % m == r`
+  - `ModAddMul(a, k, m)`: ensures `(a + k * m) % m == a % m`
+  - `ModMul(a, b, m)`: ensures `(a * b) % m == ((a % m) * (b % m)) % m`
+  - `DividesLinear(d, a, b, x, y)`, from `divides_linear_combination`.
+  - A GIVEN copy of the toolkit must include `MulLe`, because `DivModUnique`'s proof calls it. Place the copy below `// GIVEN (proved in division_is_unique)`, outside the spec regions. The banner names the slug, never the ID.
+- **File layout.** problem/solution have no `module` and no `import`. `Std` is unavailable: `import opened Std.Arithmetic.DivMod` gives "module Std does not exist". The parts come in this order:
+  - header `// ID | Title | time | tags`, then `// GOAL`, then `// GUIDE` naming the entries Rn (and Wn);
+  - one `/* SKELETON · <Lemma> */` directly above each spec lemma;
+  - the `// BEGIN SPEC` / `// END SPEC` region;
+  - the body;
+  - the HINTS block H1–H3 at the end. H3 is near-complete code.
+  - Helper lemmas the learner writes go above the spec lemma, outside the spec. Each solution has one `// WHY:` comment on the key step.
+- **Guide file.** The guide is `module <ID>Guide { ... }`, with a "the guide's own objects" block, then Part R (one construct per entry, step marked `// ◀ Rk`, probes as `// ? `), then Part W. Leave Part W out when the exercise itself is the combination of the R entries (E090 does this). Placeholder objects the guide uses instead of the exercise's:
+  - E089: `Reach(p, o, s)`, positions on a track, not divisors.
+  - E090: other remainder ranges (`d .. 2d-1` and the balanced range), divisor named `d`, never the C range.
+  - E091: `SevenFree(lo, hi)` and `AllRem1(n, hi)`, no primes.
+  - M060: `MulLe`, used for `x / m <= x`, quotient monotonicity and `((x % m) * y) / m <= (x * y) / m`. It never proves uniqueness or the `%` of a sum.
+  - Later guides must not prove the exercise's own fact (gcd, CRT, primality) on renamed variables.
+- **SKELETON phrasing.** Number the steps; each step names what to do, not the arguments, with the entry refs right-aligned (`R2, W1`). End with a `Checkpoints.` paragraph that quotes exact verifier text: "Verification out of resource (L)", "a postcondition could not be proved on this return path" on `ensures …`, "assertion might not hold", "unresolved identifier: i". Every checkpoint must be probed at the learner limit. The learner confirmed all of M060's.
+- **The learner found the M060 SKELETON plus guide R3 "almost spell out" the calls.** R3's `MulLe(y / m + 1, x / m, m)` is one renaming away from the solution's `MulLe(x / m + 1, q, m)`. In later mediums, keep the call arguments for H2/H3, and do not give a guide entry the exercise's call shape with renamed variables.
+- **When several answers work, say so.** ModMul accepts more than one `k`: H3 uses `qa * b + ra * qb`, and the learner used `qa * qb * m + qa * rb + ra * qb`. Both verify. SKELETONs and hints must not suggest a unique witness, multiplier or helper.
+- **Measured facts at 10M** (strict 5M for solutions; checker flags `--resource-limit N --cores 2`):
+  - Known with no step: `x == (x / m) * m + x % m` and `0 <= x % m < m` for symbolic `m > 0`; the literals `-7 / 3 == -3` and `-7 % 3 == 2`; shifting the pair `q, r := q + 1, r - m` keeps the equation.
+  - Not known: uniqueness (`x / m == q` runs out of resource, `x % m == r` gives "assertion might not hold"); `(x + m) % m == x % m` runs out of resource; `Divides(d, n) ==> n % d == 0` runs out of resource even with the witness named.
+  - Witnesses for `exists`: the verifier checks small polynomial identities, such as `a * x + b * y == d * (i * x + j * y)`, by itself, but never invents the term. Witnesses for separate pieces do not combine into one.
+  - Bounded `forall` with literal bounds: holding is checked automatically (`IsPrime(13)`, `IsPrime(97)` need no step). Refuting needs the trigger term `n % d` at a literal `d`. `assert 91 == 7 * 13;` does not help. "Even n > 2 is not prime" verifies with an empty body because its `requires` mentions `n % 2`. Such statements must never be spec regions; use them as passing probes.
+  - Nonlinear facts: an inline `assert 1 * (x / m) <= m * (x / m);` runs out of resource. `MulLe` on bare variables verifies with an empty body. The order forms `(q + 1) * m <= (x / m) * m` happen to verify inline. The subtraction form `(q - x / m) * m >= m` runs out of resource. Only the subtraction form was tested on its own; probe any other inline claim one at a time before a Trap states it.
+  - A decomposition `assert a * b == ra * rb + k * m;` checks `k`: a wrong `k` gives "assertion might not hold", which tells the learner more than "out of resource".
+- **Traps every cheatsheet in the topic repeats:**
+  - "Out of resource" is the expected first error and does not mean the statement is false. The fix is one nonlinear fact per lemma, a case split, or a regrouping assert.
+  - Euclidean, not truncating.
+  - A positive divisor in every `requires`.
+  - A passing `assert` becomes a known fact for the lines after it, so run probes one at a time.
+  - "Could not be proved" does not mean false.
+- **Cheatsheet sections, in order:** Assumed / New here, How to read an entry, Reading the verifier output, one Part per lemma (each R entry with its Placeholders sentence and its experiment table), Traps, and a final `## Cheatsheet` table with columns Need / Write / Entry.
+- **Learner friction to avoid:**
+  - Every guide's HOW TO USE block must include M060's scratch-file line. `tools/check-file` rejects paths outside a problem folder. The line must use the checker's exact flags, `--resource-limit 10000000 --cores 2`; M060's line currently says `--cores 1`, so fix it to match.
+  - Learner runs must strip the HINTS block before the agent opens `problem.dfy`. In this run, `cat`-ing the file printed H1–H3 before any solving.
+
 
 **Scope:** Dafny topic 05 is about verified number theory and integer arithmetic. It covers divisibility and Euclidean division, gcd with Bezout certificates, modular inverse, the Chinese remainder theorem (CRT), primality (trial division, the sieve, existence and uniqueness of prime factorization), Fibonacci and powers (the absorbed M06/M07), fixed-width numerics (newtype ranges, bv8), multi-digit (bignum) arithmetic on digit sequences, and Montgomery reduction. Boundaries: binary, base64 and UTF-8 encodings, and M42, stay in topic 07 (strings, parsing, encodings). Gate-level adders, ISA flags and caches belong to topic 10 (computer architecture). Generic proof engineering, including fast-doubling Fibonacci (topic 01 H006 in the catalog), stays in topic 01. Bignums here are about carry, borrow and normalization invariants, not serialization.
 

@@ -126,9 +126,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E089 | Common divisors divide linear combinations | Divides as an exists predicate (the topic-wide definition), two `:\|` unpackings, a witness assert with distributivity `assert a * x + b * y == d * (i * x + j * y);` |  | - |
-| E090 | C-style truncated division | Dafny's Euclidean `/` and `%` (0 <= a % m < m even for a < 0) vs truncation, multiple returns |  | - |
-| E091 | A composite witness | refuting a bounded forall with an instance (`assert 91 % 7 == 0;`), the topic-wide IsPrime predicate |  | - |
+| E089 | Common divisors divide linear combinations | Divides as an exists predicate (the topic-wide definition), two `:\|` unpackings, a witness assert with distributivity `assert a * x + b * y == d * (i * x + j * y);` |  | OK |
+| E090 | C-style truncated division | Dafny's Euclidean `/` and `%` (0 <= a % m < m even for a < 0) vs truncation, multiple returns |  | OK |
+| E091 | A composite witness | refuting a bounded forall with an instance (`assert 91 % 7 == 0;`), the topic-wide IsPrime predicate |  | OK |
 
 #### 06_graphs_and_dynamic_programming
 
@@ -359,14 +359,14 @@ BUILD_SPEC §12 passes.
 | M057 | Sum of cubes | nonlinear induction, calc with lemma hints, a helper lemma (Gauss) |  | OK |
 | M058 | Byte newtype | newtype with a range, `as int` / `as u8` conversions, range checks as verification errors (no wrap-around), a saturation invariant over a prefix sum |  | OK |
 | M059 | Bit tricks | bv8, & \| ^ ! << >>, two's-complement negation `x & -x`, `x & (x - 1)` | `, `<<`, `as` | OK |
-| M060 | Euclidean division is unique (mod toolkit) | case split on the quotient difference, a monotonicity helper `d * m >= m`, calling DivModUnique with chosen q and r, a decomposition assert |  | - |
+| M060 | Euclidean division is unique (mod toolkit) | case split on the quotient difference, a monotonicity helper `d * m >= m`, calling DivModUnique with chosen q and r, a decomposition assert |  | OK |
 | M061 | GCD by Euclid | invariant quantified over all divisors, a % step lemma, forall statement calling the lemma, witness repacking | R13 | OK |
-| M062 | Extended Euclid (Bezout coefficients) | recursive method with multiple returns and a frozen `decreases b`, the coefficient update (y', x' - (a / b) * y') proved in its own lemma or calc, Divides witness repacking through a = b * q + a % b, lifting DividesLinear with a forall statement |  | - |
-| M063 | Modular inverse | calling a specified method (ExtGcd), an Option result, the 'None implies no inverse exists' forall, a 'g >= 2 divides a and m, so it divides 1' contradiction lemma, normalizing x % m |  | - |
-| M064 | Chinese remainder: construct the solution | the CRT combination formula x = (a*n*v + b*m*u) % (m*n), rewriting with the certificate (n*v == 1 - m*u), ModAddMul with chosen multipliers, regrouping asserts |  | - |
-| M065 | Euclid's lemma and CRT uniqueness | the Bezout trick k == k*(m*u + n*v), equal residues give Divides(m, x - y), 'a multiple of p strictly between -p and p is 0' lemma, an explicit associativity hint |  | - |
-| M066 | Trial division up to sqrt(n) | cofactor argument (n == j*k, j < k, j*j <= n), a monotone-product helper lemma, forall statement with a contradiction, a loop with the nonlinear guard `d * d <= n`, bridging 'no divisor below d and d*d > n' to the d-free premise |  | - |
-| M067 | Short division of a bignum | for loop with a value invariant `Val(q, B) * d + r == Val(a[..i], B)`, seq extensionality `a[..i+1][..i] == a[..i]`, nonlinear helper lemmas (t < d*B implies t/d < B; the step calc) |  | - |
+| M062 | Extended Euclid (Bezout coefficients) | recursive method with multiple returns and a frozen `decreases b`, the coefficient update (y', x' - (a / b) * y') proved in its own lemma or calc, Divides witness repacking through a = b * q + a % b, lifting DividesLinear with a forall statement |  | OK |
+| M063 | Modular inverse | calling a specified method (ExtGcd), an Option result, the 'None implies no inverse exists' forall, a 'g >= 2 divides a and m, so it divides 1' contradiction lemma, normalizing x % m |  | OK |
+| M064 | Chinese remainder: construct the solution | the CRT combination formula x = (a*n*v + b*m*u) % (m*n), rewriting with the certificate (n*v == 1 - m*u), ModAddMul with chosen multipliers, regrouping asserts |  | OK |
+| M065 | Euclid's lemma and CRT uniqueness | the Bezout trick k == k*(m*u + n*v), equal residues give Divides(m, x - y), 'a multiple of p strictly between -p and p is 0' lemma, an explicit associativity hint |  | OK |
+| M066 | Trial division up to sqrt(n) | cofactor argument (n == j*k, j < k, j*j <= n), a monotone-product helper lemma, forall statement with a contradiction, a loop with the nonlinear guard `d * d <= n`, bridging 'no divisor below d and d*d > n' to the d-free premise |  | OK |
+| M067 | Short division of a bignum | for loop with a value invariant `Val(q, B) * d + r == Val(a[..i], B)`, seq extensionality `a[..i+1][..i] == a[..i]`, nonlinear helper lemmas (t < d*B implies t/d < B; the step calc) |  | OK |
 
 ### 06_graphs_and_dynamic_programming
 
@@ -734,13 +734,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H032 | Prime factorization by trial division | loop with lexicographic `decreases m, m - d`, invariants Product(fs) * m == n and 'm has no divisor in [2, d)', 'the smallest divisor is prime' lemma, divisor transfer through a quotient, a seq-append product lemma |  | - |
-| H033 | Uniqueness of prime factorization | Euclid's lemma for primes from a Bezout certificate (gcd(p, \|a\|) is 1 or p), lemma with an out-parameter (`lemma ... returns (j: nat)`) as a constructive witness, induction peeling the largest factor, sortedness to compare last elements, cancellation of a positive factor, mutual lemmas with lexicographic decreases |  | - |
-| H034 | Sieve of Eratosthenes | frozen-algorithm correctness, generalizing a recursion into an invariant predicate, a characterization lemma for Cross by induction on \|marks\| - j, 'a non-prime p adds nothing' via its smaller factor, the sqrt-cutoff argument at exit |  | - |
-| H035 | Chinese remainder for k pairwise-coprime moduli | fold over moduli with invariant 'x solves the prefix modulo M == Prod(ms[..i])', obtaining a Bezout certificate for (M, ms[i]) from ExtGcd (g == 1 because g \| 1), coprimality of a product by induction, transferring residues from M to a factor of M |  | - |
-| H036 | Montgomery reduction (REDC) | the REDC algorithm m := ((T % R) * Np) % R; t := (T + m * N) / R; conditional subtraction; divisibility of T + m*N by R; bounding t < 2N; congruence mod N; extracting the certificate N*(-Np) + R*((N*Np)/R + 1) == 1 for Euclid's lemma |  | - |
-| H037 | Bignum addition and subtraction | carry invariant `Value(r) + carry * Pow(B, i) == Value(a[..min(i, \|a\|)]) + Value(b[..min(i, \|b\|)])` (missing digits read as 0), borrow invariant, a prefix-extension lemma, a value bound showing the final borrow is 0, seq extensionality, variables-only carry algebra lemmas |  | - |
-| H038 | Bignum schoolbook multiplication | unnormalized digit vector (entries may exceed B), a seq-update value lemma, nested loop invariant over (i, j), carry normalization with an unbounded carry, Pow(B, x + y) == Pow(B, x) * Pow(B, y), showing the final carry is 0 from a value bound |  | - |
+| H032 | Prime factorization by trial division | loop with lexicographic `decreases m, m - d`, invariants Product(fs) * m == n and 'm has no divisor in [2, d)', 'the smallest divisor is prime' lemma, divisor transfer through a quotient, a seq-append product lemma |  | OK |
+| H033 | Uniqueness of prime factorization | Euclid's lemma for primes from a Bezout certificate (gcd(p, \|a\|) is 1 or p), lemma with an out-parameter (`lemma ... returns (j: nat)`) as a constructive witness, induction peeling the largest factor, sortedness to compare last elements, cancellation of a positive factor, mutual lemmas with lexicographic decreases |  | OK |
+| H034 | Sieve of Eratosthenes | frozen-algorithm correctness, generalizing a recursion into an invariant predicate, a characterization lemma for Cross by induction on \|marks\| - j, 'a non-prime p adds nothing' via its smaller factor, the sqrt-cutoff argument at exit |  | OK |
+| H035 | Chinese remainder for k pairwise-coprime moduli | fold over moduli with invariant 'x solves the prefix modulo M == Prod(ms[..i])', obtaining a Bezout certificate for (M, ms[i]) from ExtGcd (g == 1 because g \| 1), coprimality of a product by induction, transferring residues from M to a factor of M |  | OK |
+| H036 | Montgomery reduction (REDC) | the REDC algorithm m := ((T % R) * Np) % R; t := (T + m * N) / R; conditional subtraction; divisibility of T + m*N by R; bounding t < 2N; congruence mod N; extracting the certificate N*(-Np) + R*((N*Np)/R + 1) == 1 for Euclid's lemma |  | OK |
+| H037 | Bignum addition and subtraction | carry invariant `Value(r) + carry * Pow(B, i) == Value(a[..min(i, \|a\|)]) + Value(b[..min(i, \|b\|)])` (missing digits read as 0), borrow invariant, a prefix-extension lemma, a value bound showing the final borrow is 0, seq extensionality, variables-only carry algebra lemmas |  | OK |
+| H038 | Bignum schoolbook multiplication | unnormalized digit vector (entries may exceed B), a seq-update value lemma, nested loop invariant over (i, j), carry normalization with an unbounded carry, Pow(B, x + y) == Pow(B, x) * Pow(B, y), showing the final carry is 0 from a value bound |  | OK |
 
 ### 06_graphs_and_dynamic_programming
 
