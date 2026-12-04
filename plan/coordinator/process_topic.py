@@ -1,4 +1,4 @@
-"""process_topic.py <task.output> [--commit] [--only ID,ID,...]
+"""process_topic.py <task.output> [--commit] [--only ID[,ID...] [ID...]]
 Summarize a build-topic workflow result, rerun the §12 checks for every built ID, and (with --commit,
 only if every check passes) write the topic conventions, change-log rows, SYLLABUS statuses, stage the
 folders + only these specs.json keys, and commit."""
@@ -11,13 +11,20 @@ out = json.load(open(sys.argv[1]))
 res = out["result"]; commit = "--commit" in sys.argv
 only = None
 if "--only" in sys.argv:
-    only = set(sys.argv[sys.argv.index("--only") + 1].split(","))
-# args are not in the output: infer lang/topic from folders
-rows = res["results"]
-if only is not None:
-    rows = [r for r in rows if r["id"] in only]
-lang = rows[0]["folder"].split("/")[0]
-topics = {r["folder"].split("/")[2] for r in rows if r["tier"] != "easy"}
+    k = sys.argv.index("--only") + 1
+    only = set()
+    while k < len(sys.argv) and re.fullmatch(r"[EMH]\d{3}(,[EMH]\d{3})*", sys.argv[k]):
+        only |= set(sys.argv[k].split(",")); k += 1
+    if not only:
+        sys.exit("--only needs IDs (comma- or space-separated)")
+# args are not in the output: infer lang/topic from the folders of the WHOLE run (an --only subset
+# may hold only easy problems, which sit outside the topic folder)
+allrows = res["results"]
+rows = allrows if only is None else [r for r in allrows if r["id"] in only]
+if only is not None and len(rows) != len(only):
+    sys.exit(f"--only IDs not in this run: {sorted(only - {r['id'] for r in rows})}")
+lang = allrows[0]["folder"].split("/")[0]
+topics = {r["folder"].split("/")[2] for r in allrows if r["tier"] != "easy"}
 topic = sorted(topics)[0] if topics else "00_tour"
 built = [r for r in rows if r["status"] != "drop" and (R / r["folder"] / "problem.dfy").exists() | (R / r["folder"] / "problem.rs").exists() | (R / r["folder"] / "problem.lean").exists()]
 dropped = [r for r in rows if r["status"] == "drop"]
@@ -75,6 +82,6 @@ msg = (f"{lang} {topic}: {', '.join(ids)} (new{', part of the topic' if only is 
        f" every hard a learner run (verifier runs: {', '.join(learn) or 'n/a'}).\n"
        + (f"Dropped: {', '.join(d['id'] for d in dropped)} (see the catalog change log).\n" if dropped else "")
        + "All §12 checks rerun by the coordinator.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
-       "Claude-Session: https://claude.ai/code/session_01QTpo6wgNuh5e9vYsjCbXdr")
+       "Claude-Session: https://claude.ai/code/session_01QTpo6ytGaJzGunsEhbeHRX")
 c = run("git", "commit", "-q", "-m", msg)
 print(c.stdout, c.stderr, run("git", "log", "--oneline", "-1").stdout)
