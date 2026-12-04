@@ -241,9 +241,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E123 | Constant-time select | by (bit_vector) on a mask identity, BANNED branching keywords, constant-time select idiom |  | - |
-| E124 | SFI address masking | bit_vector with requires, sandbox region invariant (in-region, and identity on in-region addresses) |  | - |
-| E125 | Split a wide limb at bit 51 | u128 bit_vector with requires, & and >> instead of % and /, radix-2^51 limbs |  | - |
+| E123 | Constant-time select | by (bit_vector) on a mask identity, BANNED branching keywords, constant-time select idiom |  | OK |
+| E124 | SFI address masking | bit_vector with requires, sandbox region invariant (in-region, and identity on in-region addresses) |  | OK |
+| E125 | Split a wide limb at bit 51 | u128 bit_vector with requires, & and >> instead of % and /, radix-2^51 limbs |  | OK |
 
 #### 16_ml_llm_systems
 
@@ -566,18 +566,18 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M179 | Constant-time conditional swap | wrapping_sub mask from a bit, XOR-swap under a mask with bit_vector, &mut arrays with old/final and =~=, syntactic constant-time discipline |  | - |
-| M180 | Constant-time compare, specified by its trace | secret types behind module privacy, ghost leakage log, OR-of-XOR accumulator invariant with bit_vector, subrange equality invariant, =~= on logs |  | - |
-| M181 | Oblivious table lookup | secret index type (memory access pattern as leakage), mask-and-OR accumulation, loop invariant with a case split on idx@ < i, bit_vector select facts (MAX & x == x, 0 & x == 0, x \| 0 == x) |  | - |
-| M182 | Field subtraction with bias and weak reduction | u64 underflow avoidance with bias constants, u64 bit_vector split lemma (>> and & as / and %), carry chain, linear val with inline literal weights, lemma_mod_multiples_vanish with a variable multiple |  | - |
-| M183 | X25519 scalar clamping | &mut [u8; 32] with a@, recursive LE value spec, two induction lemmas (le < 256^len; le split at the last byte), by (compute) for 256^31, bit_vector for the byte masks |  | - |
-| M184 | Heartbeat echo that trusts no length field | attacker length field vs actual record length, overflow-safe check (n > rec.len() - 19 after rec.len() >= 19), copy loop with a subrange invariant, Seq concatenation and Seq::new with =~= |  | - |
-| M185 | Canonical DER length | bounds checks on an attacker-controlled offset, case analysis on the first byte, completeness proof by assert forall over n, Seq subrange equality |  | - |
-| M186 | RESOLVE_BENEATH path normalisation | Vec<Vec<u8>> stack with push(clone)/pop and deep_view, exec component classification (== on Vec<u8>), fold invariant on take(i), lemma linking the fold to the declarative depth condition |  | - |
-| M187 | Resolve a byte path inside the root | byte scan with a partial-component buffer, invariant relating split(path.take(i)) to (stack, current), clamped '..', root-prefix (never-escapes) lemma |  | - |
-| M188 | Landlock rule check | nested loops (rules × components) with an exec component-prefix check, OR-accumulator invariant over a fold, bitmask subset test, Vec of structs holding Vec<Vec<u8>> |  | - |
-| M189 | Landlock policies only restrict | induction over rule sequences, Seq prefix transitivity via =~= on subranges, bit_vector OR-monotonicity and base case, insert-at-index reasoning |  | - |
-| M190 | Capsicum rights only shrink | #[verifier::type_invariant], use_type_invariant, Ghost field, bit_vector subset preservation, &mut self with final |  | - |
+| M179 | Constant-time conditional swap | wrapping_sub mask from a bit, XOR-swap under a mask with bit_vector, &mut arrays with old/final and =~=, syntactic constant-time discipline |  | OK |
+| M180 | Constant-time compare, specified by its trace | secret types behind module privacy, ghost leakage log, OR-of-XOR accumulator invariant with bit_vector, subrange equality invariant, =~= on logs |  | OK |
+| M181 | Oblivious table lookup | secret index type (memory access pattern as leakage), mask-and-OR accumulation, loop invariant with a case split on idx@ < i, bit_vector select facts (MAX & x == x, 0 & x == 0, x \| 0 == x) |  | OK |
+| M182 | Field subtraction with bias and weak reduction | u64 underflow avoidance with bias constants, u64 bit_vector split lemma (>> and & as / and %), carry chain, linear val with inline literal weights, lemma_mod_multiples_vanish with a variable multiple |  | OK |
+| M183 | X25519 scalar clamping | &mut [u8; 32] with a@, recursive LE value spec, two induction lemmas (le < 256^len; le split at the last byte), by (compute) for 256^31, bit_vector for the byte masks |  | OK |
+| M184 | Heartbeat echo that trusts no length field | attacker length field vs actual record length, overflow-safe check (n > rec.len() - 19 after rec.len() >= 19), copy loop with a subrange invariant, Seq concatenation and Seq::new with =~= |  | OK |
+| M185 | Canonical DER length | bounds checks on an attacker-controlled offset, case analysis on the first byte, completeness proof by assert forall over n, Seq subrange equality |  | OK |
+| M186 | RESOLVE_BENEATH path normalisation | Vec<Vec<u8>> stack with push(clone)/pop and deep_view, exec component classification (== on Vec<u8>), fold invariant on take(i), lemma linking the fold to the declarative depth condition |  | OK |
+| M187 | Resolve a byte path inside the root | byte scan with a partial-component buffer, invariant relating split(path.take(i)) to (stack, current), clamped '..', root-prefix (never-escapes) lemma |  | OK |
+| M188 | Landlock rule check | nested loops (rules × components) with an exec component-prefix check, OR-accumulator invariant over a fold, bitmask subset test, Vec of structs holding Vec<Vec<u8>> |  | OK |
+| M189 | Landlock policies only restrict | induction over rule sequences, Seq prefix transitivity via =~= on subranges, bit_vector OR-monotonicity and base case, insert-at-index reasoning |  | OK |
+| M190 | Capsicum rights only shrink | #[verifier::type_invariant], use_type_invariant, Ghost field, bit_vector subset preservation, &mut self with final |  | OK |
 
 ### 16_ml_llm_systems
 
@@ -889,12 +889,12 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H101 | Field multiplication in radix 2^51 | u128 wide products, nonlinear bounds, row-by-row polynomial expansion with nonlinear_arith, congruence folding 2^255 ≡ 19, u128 carry chain with bit_vector splits |  | - |
-| H102 | Canonical field representative | carry chain computing a quotient, two-sided bounds val(h) < 2p, branch-free conditional subtraction, bit_vector splits, exact equality with % p |  | - |
-| H103 | Symlink resolution that never escapes the root | worklist loop with lexicographic decreases (hops, rest length), remaining-computation loop invariant (spec(state) == spec(initial)), Map-backed model behind a frozen exec lookup, prefix-preservation lemma over a nested recursion |  | - |
-| H104 | Seccomp classic-BPF filter verifier | exec checker loop over an enum Vec with overflow-safe jump arithmetic, interpreter spec with fuel, soundness theorem (checked ==> never faults and halts within len steps), induction on len - pc with fuel >= len - pc |  | - |
-| H105 | DER SEQUENCE children stay inside their parent | header parsing inside a parent window (the bound is end, not buf.len()), consumed-prefix loop invariant, prefix-freeness and uniqueness of DER headers, exists/forall completeness proof |  | - |
-| H106 | Noninterference for a while-free language | exec recursion over Box ASTs with decreases, structural induction proofs, a confinement lemma (implicit flows), two-run relational statement, spec_fn memories with pointwise update |  | - |
+| H101 | Field multiplication in radix 2^51 | u128 wide products, nonlinear bounds, row-by-row polynomial expansion with nonlinear_arith, congruence folding 2^255 ≡ 19, u128 carry chain with bit_vector splits |  | OK |
+| H102 | Canonical field representative | carry chain computing a quotient, two-sided bounds val(h) < 2p, branch-free conditional subtraction, bit_vector splits, exact equality with % p |  | OK |
+| H103 | Symlink resolution that never escapes the root | worklist loop with lexicographic decreases (hops, rest length), remaining-computation loop invariant (spec(state) == spec(initial)), Map-backed model behind a frozen exec lookup, prefix-preservation lemma over a nested recursion |  | OK |
+| H104 | Seccomp classic-BPF filter verifier | exec checker loop over an enum Vec with overflow-safe jump arithmetic, interpreter spec with fuel, soundness theorem (checked ==> never faults and halts within len steps), induction on len - pc with fuel >= len - pc |  | OK |
+| H105 | DER SEQUENCE children stay inside their parent | header parsing inside a parent window (the bound is end, not buf.len()), consumed-prefix loop invariant, prefix-freeness and uniqueness of DER headers, exists/forall completeness proof |  | OK |
+| H106 | Noninterference for a while-free language | exec recursion over Box ASTs with decreases, structural induction proofs, a confinement lemma (implicit flows), two-run relational statement, spec_fn memories with pointwise update |  | OK |
 
 ### 16_ml_llm_systems
 

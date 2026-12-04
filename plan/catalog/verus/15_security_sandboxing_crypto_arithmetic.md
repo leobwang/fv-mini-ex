@@ -2,7 +2,49 @@
 
 Catalog section for `verus/medium|hard/15_security_sandboxing_crypto_arithmetic/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E123, E124, E125, M179)
+
+- **Layout.** Easy problems go in `verus/easy/E1xx_<slug>/`. Medium and hard go in `verus/<tier>/15_security_sandboxing_crypto_arithmetic/<ID>_<slug>/`. Each problem has `problem.rs`, `solution.rs`, `guide.rs` and `cheatsheet.md`. The header is `// ID | Title | time | constructs`, then `// GOAL`, an optional `// BANNED:` line, and a `// GUIDE` block. After that comes `use vstd::prelude::*;`, `verus! { … } // verus!`, and HINTS H1–H3 after the closing brace. Put the measured time in the header and update the catalog row to match: M179's header says 10-15 min, the catalog says 5-10, and the learner took 10-15.
+- **SKELETON.** Write `/* SKELETON · <fn> */` right before the `// BEGIN SPEC` that has the hole. Use numbered steps with the entry tags (`R1`, `R2, R3`) right-aligned. End with `Checkpoints.`, quoting the exact Verus message and which ensures it lands on, e.g. "postcondition not satisfied" on the two `swap@ == 1` ensures. Run every checkpoint before writing it down.
+- **Two constant-time disciplines.**
+  - (a) Plain-integer easies use a `BANNED:` line. E123 has `if, match, while, loop, for, &&, ||, usize`, E124 has `…, min, max, clamp`, E125 has `%, /, checked_rem, checked_div`. The ban covers learner proofs too, so each case is its own assert, never joined with `&&`.
+  - (b) Secret-data problems (M179 onward) have **no BANNED line**. Rust privacy is the discipline instead: reading `.v` is E0616, `x@` is spec-only ("cannot call function `vstd::view::View::view` with mode spec"), and building the struct is "disallowed: constructor for an opaque datatype". M179 was reshaped from the catalog's u64-plus-BANNED spec to this form, so update its catalog Spec line.
+- **Frozen `mod ct`. Copy it verbatim, inside the first BEGIN/END SPEC region.**
+  - `mod ct { use vstd::prelude::*; pub struct SecretU64 { v: u64 } impl View for SecretU64 { type V = u64; closed spec fn view(&self) -> u64 { self.v } } … }`
+  - The pub fns are `zero()`, `wrapping_sub(x, y)`, `and`, `xor`. Each takes `&SecretU64` and has one ensures, `r@ == x@.wrapping_sub(y@)` / `x@ & y@` / `x@ ^ y@` (`zero` has `r@ == 0`).
+  - Later problems add only the fns they need (for example `or`, `not`, an eq-mask) in the same one-line-ensures style. They never rename these four.
+  - The `ct::Leak` / `Ev::Load(i)` / `Ev::Declassify` trace is new in M180. M180's writer fixes those names, using the same private-field pattern with a private `Ghost<Seq<Ev>>`.
+- **Array specs.** `spec fn limbs(a: [ct::SecretU64; 5]) -> Seq<u64> { a@.map_values(|x: ct::SecretU64| x@) }`, kept in the spec region. Ensures are one implication per case and per output, e.g. `swap@ == 1 ==> limbs(*final(a)) == limbs(*old(b))`. Use `==` in the ensures. Equality is proved entry by entry with no extra proof once every entry is known.
+- **Masks and constants.**
+  - In secret problems, write all-ones as `0xFFFF_FFFF_FFFF_FFFF`. Only E123 uses `u64::MAX`.
+  - Powers of two are `#[verifier::inline] spec fn pow2_51() -> int { 0x8_0000_0000_0000int }`. Reuse the name `pow2_51` verbatim. Bounds are hex literals with a `// 2^115 = …` comment. Never write `2^k`, because `^` is XOR.
+- **Measured: the default solver** knows nothing about `& | ^ ! >>` or narrowing casts, not even `x & u32::MAX == x` or `!0u32 == u32::MAX`. Every bit fact goes through `by (bit_vector)`.
+- **Measured: the bit_vector solver** sees only its own formula plus an attached `requires`. It does not see `let` bindings, the function's `requires`, or earlier facts. There are two working styles:
+  - State the fact about the expression itself (E123).
+  - Name the values in the assert's `requires` (E124, E125: `requires r == base | (a & 0xFFFF), base & 0xFFFF == 0`).
+  - A fact that holds for one case only gets `m == K ==> …` on the left.
+- **Measured: what bit_vector rejects.**
+  - A secret's view inside the formula: "unsupported for bit-vector: expression conversion Call(… view …)".
+  - `old(a)`: "`old` is not supported in `bit_vector` assert".
+  - `a[0]@`: this Verus version panics.
+  - The pattern that works: a `proof fn` on plain `u64` words, called as `proof { lemma(mask@, a[i]@, b[i]@); }` **before** that limb is written. No ghost copies are needed, which supersedes the catalog note on M179.
+- **Measured: what closes without help.**
+  - `ct::wrapping_sub(&ct::zero(), s)` under `s@ <= 1` gives both mask cases with no lemma. The reversed operands give `mask@ == swap@`, which is a checkpoint.
+  - Exec `%` and `/` by a literal prove the split with no proof at all, so ban them whenever the point is `&`/`>>`.
+  - `|` instead of `+` adds no overflow goal.
+  - Spec arithmetic inside bit_vector (`lo + 0x100`) is over `int` and does not wrap.
+  - "recommendation not met: value may be out of range" next to a narrowing cast is not an error.
+- **Guide placeholders. `guide_sync` rejects any line copied from the spec, and the guide must obey the BANNED line.**
+  - Easies use other widths and objects: u32 masks `m`; a 256-byte region `lo` and a 4 KiB page `0xFFF`; `pow2_12()` with a page/offset split.
+  - Secret-type guides reuse M179's `mod toy { pub struct Word { v: u64 } … }` with `toy::zero/sub/and/or/not`, plus `[toy::Word; 3]` and `spec fn words3`. Toy deliberately has no `xor`, so the exercise's own op is absent.
+  - W1 must use a different identity than the exercise (M179 used a select for a swap exercise), so the learner still has to substitute.
+- **What the learner found confusing.** Copy both fixes now in M179 into every later problem:
+  - Every secret-type cheatsheet's "Reading the verifier output" table needs the row for `limbs(…) =~= limbs(…) ✘  datatype is opaque here`. The note only means the sequence cannot be split further. The real cause is a missing lemma call, the wrong mask, or a missing write. Keep the note that `mut_ref_future(old(a))` = `final(a)` and `mut_ref_current(old(a))` = `old(a)`.
+  - Every guide's HOW TO USE block needs the line: "To try a SKELETON checkpoint, edit problem.rs in place and restore it". `tools/check-file` takes only the problem/solution/guide/cheatsheet paths. On a scratch copy it prints "not a problem file" and exits 0, which looks like a silent pass. E123–E125 still lack this line.
+- **Not piloted yet.** The path, policy, parser, anti-replay and noninterference models follow the catalog's Modeling rules unchanged. The first writer of each fixes its exact names and should record them here.
+
 
 **Scope:** Verus 15 covers security code whose correctness depends on bits and bounds. That means constant-time code (secret types behind module privacy plus a ghost leakage log, or syntactically branch-free code), arithmetic in the field 2^255-19 (the curve25519-dalek u64 backend: 5 limbs of 51 bits), sandbox path resolution (openat2 RESOLVE_BENEATH and RESOLVE_IN_ROOT, symlinks), access-policy checkers (Landlock ABI v1, Capsicum rights, a seccomp classic-BPF filter verifier, SFI masking), attacker-controlled length fields (the RFC 6520 heartbeat, canonical DER lengths and nested TLV), the ESP anti-replay window, and a while-free noninterference type system. Several things belong to neighbouring topics: generic Montgomery/Barrett reduction and 128-bit multiply stay in 02, LEB128/CRC/base64 encodings stay in 10, flat TLV, IPv4 and packet filters stay in 14, and user-pointer validation and fd tables stay in 21. Problems here always prove the security property itself (no escape, no amplification, no replay, no out-of-record read, no secret-dependent trace, canonical encoding), never a generic algorithm.
 
