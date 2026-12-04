@@ -151,9 +151,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E088 | Read a struct through its view | impl View, self@ with a tuple view, overflow-safe comparison |  | - |
-| E089 | Use a type invariant | use_type_invariant(self) |  | - |
-| E090 | Write the type invariant | #[verifier::type_invariant], invariant checked at every construction |  | - |
+| E088 | Read a struct through its view | impl View, self@ with a tuple view, overflow-safe comparison |  | OK |
+| E089 | Use a type invariant | use_type_invariant(self) |  | OK |
+| E090 | Write the type invariant | #[verifier::type_invariant], invariant checked at every construction |  | OK |
 
 #### 05_traits_generics_closures_iterators
 
@@ -383,16 +383,16 @@ BUILD_SPEC §12 passes.
 |---|---|---|---|---|
 | M049 | Stack with a Seq view | impl View, closed spec fn view, &mut self, final(self), Option in ensures |  | OK |
 | M050 | Running statistics | well_formed struct invariant (Style W), Ghost field, &mut self, recursive sum spec, =~= inside arguments |  | OK |
-| M051 | Wall clock behind a module | learner-written type invariant, mod privacy with a pub struct and private fields, nat view, field assignments re-checked one at a time |  | - |
-| M052 | Mutating a type-invariant struct | type invariant mutation rules, Vec::push/set rejected on fields, IndexMut checked before the store, whole-struct std::mem::swap, destructure and rebuild, loop over a local Vec |  | - |
-| M053 | Min-stack with a prefix-min column | learner-designed well_formed, auxiliary representation state, forall + exists in a postcondition, witness maintenance under push |  | - |
-| M054 | Epoch-stamped array with O(1) clear | view through a validity filter, learner-designed well_formed, Seq::new extensional equality |  | - |
-| M055 | Sorted-Vec map: lookup | Map view via Map::new, choose plus uniqueness from strict sortedness, to_set membership |  | - |
-| M056 | Compressed sparse row graph | variable-length Seq<Seq> view defined by an offset array, subrange views, copy loop with a concatenation invariant, pointwise =~= on unchanged rows |  | - |
-| M057 | Row-major matrix | type invariant, by (nonlinear_arith) index bound, nested Seq view, assert forall + =~= on nested sequences |  | - |
-| M058 | Canonical polynomial | canonical-form type invariant, use_type_invariant on two values, witness for inequality, trimming loop before construction |  | - |
-| M059 | Interval set: membership and validation | ISet<int> view, named membership predicate for triggers, runtime validation before construction, use_type_invariant |  | - |
-| M060 | Two-stack queue over a verified stack | layered abstraction (reasoning only through an inner type's view), Seq::reverse, transfer loop invariant, module privacy |  | - |
+| M051 | Wall clock behind a module | learner-written type invariant, mod privacy with a pub struct and private fields, nat view, field assignments re-checked one at a time |  | OK |
+| M052 | Mutating a type-invariant struct | type invariant mutation rules, Vec::push/set rejected on fields, IndexMut checked before the store, whole-struct std::mem::swap, destructure and rebuild, loop over a local Vec |  | OK |
+| M053 | Min-stack with a prefix-min column | learner-designed well_formed, auxiliary representation state, forall + exists in a postcondition, witness maintenance under push |  | OK |
+| M054 | Epoch-stamped array with O(1) clear | view through a validity filter, learner-designed well_formed, Seq::new extensional equality |  | OK |
+| M055 | Sorted-Vec map: lookup | Map view via Map::new, choose plus uniqueness from strict sortedness, to_set membership |  | OK |
+| M056 | Compressed sparse row graph | variable-length Seq<Seq> view defined by an offset array, subrange views, copy loop with a concatenation invariant, pointwise =~= on unchanged rows |  | OK |
+| M057 | Row-major matrix | type invariant, by (nonlinear_arith) index bound, nested Seq view, assert forall + =~= on nested sequences |  | OK |
+| M058 | Canonical polynomial | canonical-form type invariant, use_type_invariant on two values, witness for inequality, trimming loop before construction |  | OK |
+| M059 | Interval set: membership and validation | ISet<int> view, named membership predicate for triggers, runtime validation before construction, use_type_invariant |  | OK |
+| M060 | Two-stack queue over a verified stack | layered abstraction (reasoning only through an inner type's view), Seq::reverse, transfer loop invariant, module privacy |  | OK |
 
 ### 05_traits_generics_closures_iterators
 
@@ -756,11 +756,11 @@ BUILD_SPEC §12 passes.
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
 | H022 | Ring buffer queue | learner-written well_formed, Seq::new view, wrap-around indices without %, &mut self |  | OK |
-| H023 | Editor with an undo log | Ghost<Seq<Seq<u8>>> history, invariant over the whole history, Vec<enum> log with match, quantifier maintenance under push/drop_last |  | - |
-| H024 | Sorted-Vec map: insert and remove | Map view under Vec::insert/Vec::remove index shifting, choose uniqueness, =~= on maps, lower-bound search |  | - |
-| H025 | Gap buffer text editor | type invariant over indices only (IndexMut writes allowed), assignment order under per-write invariant checks, subrange-concatenation view, copy loops |  | - |
-| H026 | Sparse set (Briggs-Torczon) | type invariant with garbage-tolerant cells, IndexMut legality depends on which cells are constrained, swap-and-rebuild, injectivity to no_duplicates, set cardinality, pigeonhole via vstd::set_lib |  | - |
-| H027 | Interval set: insert with coalescing | functional rebuild under a type invariant, three-phase scan with region invariants, ISet extensional equality, merging touching intervals |  | - |
+| H023 | Editor with an undo log | Ghost<Seq<Seq<u8>>> history, invariant over the whole history, Vec<enum> log with match, quantifier maintenance under push/drop_last |  | OK |
+| H024 | Sorted-Vec map: insert and remove | Map view under Vec::insert/Vec::remove index shifting, choose uniqueness, =~= on maps, lower-bound search |  | OK |
+| H025 | Gap buffer text editor | type invariant over indices only (IndexMut writes allowed), assignment order under per-write invariant checks, subrange-concatenation view, copy loops |  | OK |
+| H026 | Sparse set (Briggs-Torczon) | type invariant with garbage-tolerant cells, IndexMut legality depends on which cells are constrained, swap-and-rebuild, injectivity to no_duplicates, set cardinality, pigeonhole via vstd::set_lib |  | OK |
+| H027 | Interval set: insert with coalescing | functional rebuild under a type invariant, three-phase scan with region invariants, ISet extensional equality, merging touching intervals |  | OK |
 
 ### 05_traits_generics_closures_iterators
 
