@@ -133,6 +133,13 @@ See the Status column of `<lang>/SYLLABUS.md` (`-` planned, `S`, `G`, `OK`).
 
 - guide_sync's SMT_HOLE_DECL does not match a Dafny `constructor`, so a constructor body cannot be
   a hole with a SKELETON (E067 froze its constructor body instead).
+- 2026-12-03: `./check --scratch FILE` (and `tools/check-file` on any .dfy/.rs) verifies a copy with
+  the learner settings. 141 Dafny/Verus files written before this still tell the learner to run a
+  raw `dafny verify --resource-limit …` line or to edit problem.<ext> in place and restore it. Both
+  still work; switch them to `tools/check-file <copy>` in the Phase 6 docs pass
+  (`grep -rlE 'dafny verify --resource-limit|edit problem\.(rs|dfy) in place' dafny verus`).
+- 2026-12-03: `./check`'s 25-line failure tail now hides Verus trigger-selection notes and lists
+  errors cut off by long ✔/✘ trees (a learner lost 6 runs to this on verus H067).
 
 ## Known stale references
 
