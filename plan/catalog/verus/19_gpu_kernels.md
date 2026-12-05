@@ -2,7 +2,68 @@
 
 Catalog section for `verus/medium|hard/19_gpu_kernels/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions (verus 19, fixed by the pilot E136, E137, E138, E139, M229. Learner on M229: solved in 2 verifier runs with no hints, in about 10-15 min, which matches the card. Run 2 tested 3 of the SKELETON's checkpoints, and all 3 matched.)**
+
+- **Frozen vocabulary. Later problems copy these verbatim and do not redefine them.**
+  - **Launch (M229):** `pub open spec fn gid(b: int, t: int, bd: int) -> int { b * bd + t }` and `pub open spec fn cdiv(n: int, bd: int) -> int { (n + bd - 1) / bd }`. The block comes first, the thread second, and the product is written `b * bd`.
+  - **Warp ids (E137):** `warp = tid >> 5`, `lane = tid & 31`, with `tid: u32`. A pair is returned as `(warp, lane)`.
+  - **Masked load (E136):** `r == if offs < n { x[offs as int] } else { other }` with `requires n <= x.len()`. The mask is always `offs < n` and never `offs < x.len()`.
+  - **mma accumulator layout (E138):** `crow(lane, i) = lane / 4 + 8 * (i / 2)`, `ccol(lane, i) = 2 * (lane % 4) + i % 2`. Pairs are ordered `(lane, register)`. M238 reuses these.
+  - **Coalescing (E139):** `sector(x) = x / 32`, and `touches(base, e, s) = exists|x| base <= x < base + 32 * e && #[trigger] sector(x) == s`. Lane `l` reads `e` bytes at `base + l * e`.
+- **State machine, channel, crash and leakage models.** The pilot used none of them: all five problems are pure fns or proof fns over `int`.
+  - The first exec launch, M230, fixes the `mod gmem` `Buf` exactly as the Modeling rules give it: `data()`/`writes()` are closed, `wf` is open, and `store` increments `writes[i]`. Later launches copy M230.
+  - Ownership (M229 `lemma_unique`) and write-once (`writes[k] == 1`) are separate facts. Cards cite M229 for the first and M230 for the second.
+  - The catalog's write-counter rule replaces §13's GPUVerify reduction lemma. If a problem does state that lemma, its proof goes after END SPEC, already verified.
+  - H133 freezes only `init`, `next` and `safe`.
+  - There is no crash model, no leakage model, no `state_machine!`, and there are no real threads.
+- **Layout:**
+  - The header is `// ID | Title | time | constructs`, and the time equals the catalog's Time column.
+  - The GOAL opens with `Model: <named source subset>` and states the fixed instance (warp = 32, sector = 32 bytes, and so on).
+  - An optional `// BANNED:` line comes next, mirrored in `specs.json` `banned`.
+  - Then the GUIDE block: "Entries R1–Rn and worked combinations W1–Wk".
+  - `use vstd::prelude::*;` comes first. Then one `use vstd::arithmetic::{div_mod,mul}::{…}` line per module, listing exactly the lemmas used, all outside `verus!`. The guide repeats the same `use` lines.
+  - Shared spec fns sit in their own `// BEGIN SPEC`/`// END SPEC` block at the top.
+  - Each fn gets `/* SKELETON · <fn> */`, then BEGIN SPEC, a `// MODELS: <source>: <code line>` comment directly above each frozen spec fn or kernel fn, the signature, and END SPEC. The body is an empty `{ }` (proof) or a failing stub such as `0 // TODO` or `(0, 0) // TODO`.
+  - HINTS H1–H3 go after the macro, and H3 is the full answer. The solution adds only the bodies and optional `// WHY:` lines.
+- **Naming:**
+  - Easy problems use plain `spec fn`. Mediums and hards use `pub open spec fn`.
+  - Proof fns are `lemma_<fact>` (`lemma_gid_bound`, `lemma_covered`, `lemma_unique`, `lemma_sector_touched`).
+  - Parameter names are fixed: `b t bd g n i` for launches, `lane i` for fragments, `base e s x` for bytes and sectors, `offs n other` for masked loads.
+  - Every value is `int` in specs. Exec code uses u32/usize/i32 with overflow checks on, and every size bound is a frozen `requires`.
+- **SKELETONs:**
+  - Write numbered steps with entry tags (R/W) right-aligned. Where a goal has an opaque product, open with a short "why it holds" line (`(b + 1) * bd <= g * bd`).
+  - End with `Checkpoints.`, giving the exact Verus string and the clause it points at, plus "Try a checkpoint on a copy: `tools/check-file <copy>`".
+  - **Run every checkpoint you state.** The learner tested only 3 of the 6 checkpoints M229 states. None of these were tested: `lemma_gid_bound` with only the distributive call, `lemma_covered` without step 2, and `lemma_covered` without step 3.
+- **Guide placeholders.** The guide never uses the exercise's own objects.
+  - E136: a `Vec<u8>` table whose first `k` entries are filled, and a `u32` with a soft and a hard cap.
+  - E137: groups of 8 threads (`x >> 3`, `x & 7`), and a 16x16 block (`t >> 4`, `t & 15`).
+  - E138: the B operand of mma.m16n8k8 (`brow`, `bcol`).
+  - E139: blocks of 128 threads, `block_of(t) = t / 128`.
+  - M229: memory pages, `page_start(p, s) = p * s`.
+  - Later guides pick sibling objects: pages, framebuffer rows, other mma operands or shapes, other bank or sector widths. They never use `gid`, `sector`, 32-lane warps or the exercise's own layout.
+- **Measured facts, arithmetic:**
+  - `/` and `%` by a literal are automatic, including reading a digit back (`(4q + t) / 4 == q` given `0 <= t < 4`). E138 needs no proof lines at all.
+  - With a variable `bd`, Verus knows only `0 <= a % d < d`. Every other fact is a vstd lemma.
+  - After `lemma_fundamental_div_mod(i, bd)` (which gives `bd * (i / bd)`), Verus does not match that with `(i / bd) * bd`, so call `lemma_mul_is_commutative(bd, i / bd)`.
+  - `lemma_fundamental_div_mod_converse(x, d, q, r)` needs `x == q * d + r`, which is already in `gid`'s order.
+  - `lemma_mul_inequality(x, y, z)` gives `x * z <= y * z`.
+  - `lemma_mul_is_distributive_add_other_way(x, y, z)` gives `(y + z) * x == y * x + z * x`.
+  - `x + d <= y` gives `x / d < y / d` via `lemma_div_plus_one(x, d)` followed by `lemma_div_is_ordered(d + x, y, d)`.
+  - One `nonlinear_arith` call closes each M229 lemma, so ban `nonlinear_arith, nonlinear` wherever the named lemmas are the lesson.
+- **Measured facts, bit_vector:** one bridge per operation is enough (`assert(tid >> 5 == tid / 32) by (bit_vector);`, then the same for `&`). After that the rest is linear. The bit-vector solver sees only the assert's own `requires`.
+- **Measured facts, exists:**
+  - Verus never invents a witness. The witness assert must mention the body's `#[trigger]` term (`gid(i / bd, i % bd, bd)`, `sector(base)`).
+  - A trigger term that already appears in a frozen `requires` counts as a candidate. That is why E139's `requires` spells out `base / 32` rather than `sector(base)`. Keep that discipline, or the witness step goes away.
+  - For a missing witness Verus reports "postcondition not satisfied" on the exists. A wrong witness shows up as "assertion failed" on its own assert.
+- **Measured facts, error reporting:**
+  - Verus can stop early ("not all errors may have been reported") and mark a false clause ✔ (E138 W1). Never list a checkpoint clause you have not seen fail.
+  - The ✔/✘ tree writes every parameter as `old(x)`, even by-value ones.
+- **Learner feedback on M229:** nothing was misleading or missing. But the SKELETON and cheatsheet named almost every call with its arguments, so the exercise became "careful argument substitution". The only real thinking step was turning `i < n` into `bd + i <= n + bd - 1`.
+  - In later mediums the SKELETON names the lemma and the fact it yields. It should leave out the argument tuple at least where choosing the arguments is the lesson.
+  - The cheatsheet's W rows show the pattern on guide objects, never the exact exercise instantiation.
+
 
 **Scope:** Verus topic 19 teaches how to verify GPU kernels written as index functions and small spec-level machines. It covers grid and thread coverage (each element exactly once), masked loads, int8/int32 accumulator overflow, split-K partitions, warp-request sectors, shared-memory bank conflicts and swizzles, MMA fragment layouts, warp-shuffle reductions and scans, stream-compaction scatter, and one cp.async pipeline safety model. Boundary with topic 17 (memory hierarchy): global and shared memory appear only as kernel-visible byte-to-sector and word-to-bank maps, with no caches, DRAM timing or LRU. Boundary with topic 08 (concurrency): threads are never real Verus threads. A launch is a sequential simulation whose write-disjointness is proved through frozen write counters, warp intrinsics are lockstep pure functions on Seq, and liveness is out of scope.
 

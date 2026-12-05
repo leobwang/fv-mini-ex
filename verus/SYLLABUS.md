@@ -274,10 +274,10 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E136 | Masked load with a fill value | bounds-guarded indexing, if-expression in ensures |  | - |
-| E137 | Lane and warp id by bit operations | by (bit_vector) |  | - |
-| E138 | Who owns accumulator element (r, c) | tuple return, inverting an index map (literal / and % are automatic) |  | - |
-| E139 | A misaligned warp request touches a fifth sector | exists with an explicit witness (x = max(base, 32*s)) |  | - |
+| E136 | Masked load with a fill value | bounds-guarded indexing, if-expression in ensures |  | OK |
+| E137 | Lane and warp id by bit operations | by (bit_vector) |  | OK |
+| E138 | Who owns accumulator element (r, c) | tuple return, inverting an index map (literal / and % are automatic) |  | OK |
+| E139 | A misaligned warp request touches a fifth sector | exists with an explicit witness (x = max(base, 32*s)) |  | OK |
 
 #### 20_trading_systems
 
@@ -636,17 +636,17 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M229 | Each element owned by exactly one thread | exists with witnesses i / bd and i % bd, vstd div_mod lemmas, nonlinear_arith, #[trigger] on the gid term |  | - |
-| M230 | vectorAdd launch writes each output once | frozen write-counting buffer, two-level loop invariants with #![trigger] multi-triggers, masked tail, overflow of blk*128 + t |  | - |
-| M231 | Grid-stride loop visits its residue class | loop with a variable step, % by a variable (vstd div_mod lemmas), completeness invariant with Seq::contains, overflow-safe stepping |  | - |
-| M232 | Masked 2D tile load stays in bounds | 2D row-major flattening with a variable row stride, nonlinear in-bounds proof (r*k + c < m*k), mask conjunction, nested loops |  | - |
-| M233 | int8 dot product never overflows int32 | i8 -> i32 casts, nonlinear product bound before the multiply, accumulator invariant \|acc\| <= i*16129, induction on a constant Seq::new for the witness |  | - |
-| M234 | Split-K partials add up to the full dot | range-split induction (dot(lo, hi) == dot(lo, mid) + dot(mid, hi)), min clamping, ceil-div cover lemma via lemma_fundamental_div_mod + nonlinear_arith, induction on the slice count |  | - |
-| M235 | Bank-conflict checker with broadcast | <==> result spec, per-bank table (Vec<bool> used + Vec<u32> first word) with an exists-based invariant, early return with a witness pair |  | - |
-| M236 | Odd strides are conflict-free | vstd lemma_add_mod_noop / lemma_mul_mod_noop_right to reduce mod 32, int -> u32 bridge for by (bit_vector), even witness via lemma_mod_multiples_basic |  | - |
-| M237 | XOR-swizzled shared-memory tile | by (bit_vector) for the XOR facts, bridging % 8 and & 7, combining bit facts with linear int arithmetic |  | - |
-| M238 | Store the mma accumulator fragment | lane-major loop invariant stated through the inverse layout, frozen write counter, Vec<Vec<i32>> indexing (probed r08) |  | - |
-| M239 | Warp shuffle-down reduction | =~= on subranges, induction over powers of two (o in {1,2,4,8,16} as a disjunction), recursion on o / 2 |  | - |
+| M229 | Each element owned by exactly one thread | exists with witnesses i / bd and i % bd, vstd div_mod lemmas, nonlinear_arith, #[trigger] on the gid term |  | OK |
+| M230 | vectorAdd launch writes each output once | frozen write-counting buffer, two-level loop invariants with #![trigger] multi-triggers, masked tail, overflow of blk*128 + t |  | OK |
+| M231 | Grid-stride loop visits its residue class | loop with a variable step, % by a variable (vstd div_mod lemmas), completeness invariant with Seq::contains, overflow-safe stepping |  | OK |
+| M232 | Masked 2D tile load stays in bounds | 2D row-major flattening with a variable row stride, nonlinear in-bounds proof (r*k + c < m*k), mask conjunction, nested loops |  | OK |
+| M233 | int8 dot product never overflows int32 | i8 -> i32 casts, nonlinear product bound before the multiply, accumulator invariant \|acc\| <= i*16129, induction on a constant Seq::new for the witness |  | OK |
+| M234 | Split-K partials add up to the full dot | range-split induction (dot(lo, hi) == dot(lo, mid) + dot(mid, hi)), min clamping, ceil-div cover lemma via lemma_fundamental_div_mod + nonlinear_arith, induction on the slice count |  | OK |
+| M235 | Bank-conflict checker with broadcast | <==> result spec, per-bank table (Vec<bool> used + Vec<u32> first word) with an exists-based invariant, early return with a witness pair |  | OK |
+| M236 | Odd strides are conflict-free | vstd lemma_add_mod_noop / lemma_mul_mod_noop_right to reduce mod 32, int -> u32 bridge for by (bit_vector), even witness via lemma_mod_multiples_basic |  | OK |
+| M237 | XOR-swizzled shared-memory tile | by (bit_vector) for the XOR facts, bridging % 8 and & 7, combining bit facts with linear int arithmetic |  | OK |
+| M238 | Store the mma accumulator fragment | lane-major loop invariant stated through the inverse layout, frozen write counter, Vec<Vec<i32>> indexing (probed r08) |  | OK |
+| M239 | Warp shuffle-down reduction | =~= on subranges, induction over powers of two (o in {1,2,4,8,16} as a disjunction), recursion on o / 2 |  | OK |
 
 ### 20_trading_systems
 
@@ -935,13 +935,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H127 | 2D ragged tiling covers the matrix once | row-major flattening with a variable width n, k / n and k % n via vstd lemmas, four-level loop invariants over a non-prefix written set, frozen write counters, ragged edges in both dimensions |  | - |
-| H128 | Grouped program ordering is a bijection | div/mod by variable divisors (lemma_fundamental_div_mod, lemma_fundamental_div_mod_converse, lemma_div_multiples_vanish, lemma_mod_multiples_vanish), min, explicit inverse function, nonlinear_arith, full-group vs ragged-last-group case split |  | - |
-| H129 | Masked int8 K-loop for a 4x4 output tile | frozen per-step contract plus frozen outer loop that pin the tiled structure, masked zero-fill, nested loops (i, jn, j), asymmetric int8 product bounds (-16256 <= p <= 16384), prefix-bound invariant, nonlinear_arith |  | - |
-| H130 | Warp inclusive scan by shuffle-up | window-sum invariant with max(0, l - 2d + 1), induction on doubling d, window concatenation lemma, Seq::new closures, case split l >= d |  | - |
-| H131 | XOR butterfly all-reduce | by (bit_vector) lane facts for l ^ o, strided residue-class sums, induction with index r + k*o, recursion on o / 2 over powers of two, u32 <-> int lane casts |  | - |
-| H132 | Stream compaction scatter is race-free | Seq::filter with reveal, count/scan spec, injectivity of the scatter map, surjectivity onto [0, cnt), frozen write counters, existential loop invariant |  | - |
-| H133 | Three-stage cp.async pipeline is safe | spec enum/struct state machine with struct-update syntax, trace induction over Seq<St> (drop_last recursion), learner-found inductive invariant, existential counterexample trace |  | - |
+| H127 | 2D ragged tiling covers the matrix once | row-major flattening with a variable width n, k / n and k % n via vstd lemmas, four-level loop invariants over a non-prefix written set, frozen write counters, ragged edges in both dimensions |  | OK |
+| H128 | Grouped program ordering is a bijection | div/mod by variable divisors (lemma_fundamental_div_mod, lemma_fundamental_div_mod_converse, lemma_div_multiples_vanish, lemma_mod_multiples_vanish), min, explicit inverse function, nonlinear_arith, full-group vs ragged-last-group case split |  | OK |
+| H129 | Masked int8 K-loop for a 4x4 output tile | frozen per-step contract plus frozen outer loop that pin the tiled structure, masked zero-fill, nested loops (i, jn, j), asymmetric int8 product bounds (-16256 <= p <= 16384), prefix-bound invariant, nonlinear_arith |  | OK |
+| H130 | Warp inclusive scan by shuffle-up | window-sum invariant with max(0, l - 2d + 1), induction on doubling d, window concatenation lemma, Seq::new closures, case split l >= d |  | OK |
+| H131 | XOR butterfly all-reduce | by (bit_vector) lane facts for l ^ o, strided residue-class sums, induction with index r + k*o, recursion on o / 2 over powers of two, u32 <-> int lane casts |  | OK |
+| H132 | Stream compaction scatter is race-free | Seq::filter with reveal, count/scan spec, injectivity of the scatter map, surjectivity onto [0, cnt), frozen write counters, existential loop invariant |  | OK |
+| H133 | Three-stage cp.async pipeline is safe | spec enum/struct state machine with struct-update syntax, trace induction over Seq<St> (drop_last recursion), learner-found inductive invariant, existential counterexample trace |  | OK |
 
 ### 20_trading_systems
 
