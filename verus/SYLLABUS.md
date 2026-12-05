@@ -224,10 +224,10 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E116 | Little-endian page header field | u8 to u16 widening casts, % 256 and / 256 as u8 narrowing, frame clause with forall over other bytes |  | - |
-| E117 | Route a key in a fan-out-3 node | if-else chains, <==> postconditions, the half-open separator convention |  | - |
-| E118 | A tombstone hides the older value | enum with payload, nested match on Option<Entry>, matches/is in ensures, #[derive(PartialEq, Eq, Structural)] |  | - |
-| E119 | Detect a torn page by sector stamps | extensional equality =~= with a case split on mask[0], Ghost parameters carrying the crash scenario, the frozen torn-write model |  | - |
+| E116 | Little-endian page header field | u8 to u16 widening casts, % 256 and / 256 as u8 narrowing, frame clause with forall over other bytes |  | OK |
+| E117 | Route a key in a fan-out-3 node | if-else chains, <==> postconditions, the half-open separator convention |  | OK |
+| E118 | A tombstone hides the older value | enum with payload, nested match on Option<Entry>, matches/is in ensures, #[derive(PartialEq, Eq, Structural)] |  | OK |
+| E119 | Detect a torn page by sector stamps | extensional equality =~= with a case split on mask[0], Ghost parameters carrying the crash scenario, the frozen torn-write model |  | OK |
 
 #### 14_packet_processing_and_networking
 
@@ -534,16 +534,16 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M157 | Read a record through the slot directory | le16 decode in usize, instantiating a wf forall with a trigger assert, a byte copy loop with a subrange invariant, index-bound reasoning from wf |  | - |
-| M158 | Insert a record into a slotted page | le16 encode (write_u16 shape), a copy loop writing below free_end, frame reasoning that old records lie at or above free_end, restating wf with the new free_end |  | - |
-| M159 | Index range scan returns the table-scan rows | lower-bound binary search on key, a recursive filter spec, a lemma that scan distributes over concatenation (induction on Seq), lemmas that a sorted prefix below lo and a suffix at or above hi contribute nothing, a scan-membership lemma joined to consistency |  | - |
-| M160 | Keep a secondary index consistent on delete | two &mut Vec parameters, finding the (key, rid) entry by search with an exists witness from consistency, the Vec::remove spec, <==> over pairs, strict sortedness preserved by removal |  | - |
-| M161 | Search a two-level B+-tree of fan-out 3 | routing over seps (the route3 convention), scan of one leaf, proof that the other leaves cannot hold k (bounds from wf), nested Vec views, exists witness for Some |  | - |
-| M162 | Point lookup across LSM levels | outer loop over levels with invariant lsm_get(levels, k, 0) == lsm_get(levels, k, i), an inner binary search returning Option<index> with a not-found exclusion, the Entry match, unfolding a recursive spec indexed from the front |  | - |
-| M163 | Bloom filter has no false negatives | by (bit_vector) set-bit and keep-other-bits lemmas, Ghost<Set> field (finite Set), assert forall .. implies .. by to maintain wf across a Vec::set, word/bit index split i/64 and i%64 |  | - |
-| M164 | Directory doubling in extendible hashing | by (bit_vector) mask lemma with variable shifts and as u32 casts, a copy loop building dir + dir, assert forall over all u32 hashes calling the lemma |  | - |
-| M165 | Flush dirty frames, then a crash loses nothing | a loop over frames writing back dirty ones, an invariant relating the processed prefix to the logical view, distinct-pid reasoning so one write-back does not disturb another resident page, a recursive overlay spec |  | - |
-| M166 | Redo replay with the pageLSN test | a loop over the log with invariant pages@ == redo_spec(old, log@.subrange(0, i)), subrange/drop_last =~= unfolding, conditional Vec::set of a tuple, the pageLSN skip |  | - |
+| M157 | Read a record through the slot directory | le16 decode in usize, instantiating a wf forall with a trigger assert, a byte copy loop with a subrange invariant, index-bound reasoning from wf |  | OK |
+| M158 | Insert a record into a slotted page | le16 encode (write_u16 shape), a copy loop writing below free_end, frame reasoning that old records lie at or above free_end, restating wf with the new free_end |  | OK |
+| M159 | Index range scan returns the table-scan rows | lower-bound binary search on key, a recursive filter spec, a lemma that scan distributes over concatenation (induction on Seq), lemmas that a sorted prefix below lo and a suffix at or above hi contribute nothing, a scan-membership lemma joined to consistency |  | OK |
+| M160 | Keep a secondary index consistent on delete | two &mut Vec parameters, finding the (key, rid) entry by search with an exists witness from consistency, the Vec::remove spec, <==> over pairs, strict sortedness preserved by removal |  | OK |
+| M161 | Search a two-level B+-tree of fan-out 3 | routing over seps (the route3 convention), scan of one leaf, proof that the other leaves cannot hold k (bounds from wf), nested Vec views, exists witness for Some |  | OK |
+| M162 | Point lookup across LSM levels | outer loop over levels with invariant lsm_get(levels, k, 0) == lsm_get(levels, k, i), an inner binary search returning Option<index> with a not-found exclusion, the Entry match, unfolding a recursive spec indexed from the front |  | OK |
+| M163 | Bloom filter has no false negatives | by (bit_vector) set-bit and keep-other-bits lemmas, Ghost<Set> field (finite Set), assert forall .. implies .. by to maintain wf across a Vec::set, word/bit index split i/64 and i%64 |  | OK |
+| M164 | Directory doubling in extendible hashing | by (bit_vector) mask lemma with variable shifts and as u32 casts, a copy loop building dir + dir, assert forall over all u32 hashes calling the lemma |  | OK |
+| M165 | Flush dirty frames, then a crash loses nothing | a loop over frames writing back dirty ones, an invariant relating the processed prefix to the logical view, distinct-pid reasoning so one write-back does not disturb another resident page, a recursive overlay spec |  | OK |
+| M166 | Redo replay with the pageLSN test | a loop over the log with invariant pages@ == redo_spec(old, log@.subrange(0, i)), subrange/drop_last =~= unfolding, conditional Vec::set of a tuple, the pageLSN skip |  | OK |
 
 ### 14_packet_processing_and_networking
 
@@ -863,14 +863,14 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H085 | Slotted page delete and compaction | le16 writes into a fresh page buffer, a slot loop with a moving write cursor, a recursive live_bytes sum over a prefix, frame lemmas for byte ranges below the cursor, nested copy loops |  | - |
-| H086 | B+-tree search at any height | recursive exec fn with decreases self, lexicographic spec recursion over a Vec<Box<Node>> (decreases self, 0int, nkids(self) - i), bound-propagation lemma by structural induction, Seq concatenation membership |  | - |
-| H087 | B+-tree insert with leaf split (height 2, fan-out 3) | Vec::insert into a nested Vec<Vec<..>>, split_off or truncate on the leaf, Map view of a sequence of runs with Map::insert, separator bounds after a split, reuse of the memtable upsert pattern |  | - |
-| H088 | LSM compaction merge with tombstones | two-pointer merge with three cases (newer key smaller, older key smaller, equal: newer wins), Map::union_prefer_right, Map::restrict with Set::filter, run_map lemmas over push, strict-sortedness invariant against the next unread keys |  | - |
-| H089 | Buffer pool refines a page map | learner-written struct invariant (wf) with a Ghost Map, pin counters with u32 overflow preconditions, write-back on eviction, distinct-residence invariant, frame-preservation clauses, refinement to an abstract Map |  | - |
-| H090 | The WAL rule makes redo recovery correct | plain spec state machine with a frozen recovery-in-crash step, learner-found inductive invariant (the on-disk page is the page as of its own pageLSN, which is at most flushed), induction over a recursive redo spec, Seq::take/push =~= reasoning |  | - |
-| H091 | Redo is idempotent under a crash during recovery | induction over a recursive Seq spec, composition lemma over concatenation, a per-page decomposition, generalizing the induction hypothesis, Seq::take/skip/=~= reasoning |  | - |
-| H092 | Shadow-paging commit survives torn writes | plain spec state machine with a frozen torn-write crash step and an atomic one-sector commit record, a learner-found inductive invariant over Map and Seq state, struct update syntax, Option matches in spec |  | - |
+| H085 | Slotted page delete and compaction | le16 writes into a fresh page buffer, a slot loop with a moving write cursor, a recursive live_bytes sum over a prefix, frame lemmas for byte ranges below the cursor, nested copy loops |  | OK |
+| H086 | B+-tree search at any height | recursive exec fn with decreases self, lexicographic spec recursion over a Vec<Box<Node>> (decreases self, 0int, nkids(self) - i), bound-propagation lemma by structural induction, Seq concatenation membership |  | OK |
+| H087 | B+-tree insert with leaf split (height 2, fan-out 3) | Vec::insert into a nested Vec<Vec<..>>, split_off or truncate on the leaf, Map view of a sequence of runs with Map::insert, separator bounds after a split, reuse of the memtable upsert pattern |  | OK |
+| H088 | LSM compaction merge with tombstones | two-pointer merge with three cases (newer key smaller, older key smaller, equal: newer wins), Map::union_prefer_right, Map::restrict with Set::filter, run_map lemmas over push, strict-sortedness invariant against the next unread keys |  | OK |
+| H089 | Buffer pool refines a page map | learner-written struct invariant (wf) with a Ghost Map, pin counters with u32 overflow preconditions, write-back on eviction, distinct-residence invariant, frame-preservation clauses, refinement to an abstract Map |  | OK |
+| H090 | The WAL rule makes redo recovery correct | plain spec state machine with a frozen recovery-in-crash step, learner-found inductive invariant (the on-disk page is the page as of its own pageLSN, which is at most flushed), induction over a recursive redo spec, Seq::take/push =~= reasoning |  | OK |
+| H091 | Redo is idempotent under a crash during recovery | induction over a recursive Seq spec, composition lemma over concatenation, a per-page decomposition, generalizing the induction hypothesis, Seq::take/skip/=~= reasoning |  | OK |
+| H092 | Shadow-paging commit survives torn writes | plain spec state machine with a frozen torn-write crash step and an atomic one-sector commit record, a learner-found inductive invariant over Map and Seq state, struct update syntax, Option matches in spec |  | OK |
 
 ### 14_packet_processing_and_networking
 

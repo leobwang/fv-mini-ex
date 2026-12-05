@@ -2,7 +2,66 @@
 
 Catalog section for `verus/medium|hard/13_storage_engines/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions (verus 13, fixed by the pilot E116, E117, E118, E119 and M157. Learner on M157: solved on verifier run 1 of 6 with no hints, in about 8-10 min. Runs 2-6 tested the three checkpoints, and all three matched.)**
+
+- **Copy the frozen page vocabulary verbatim from M157.** `const PAGE: usize = 128;` and `const HDR: usize = 4;` are plain exec consts. The spec fns are `spec fn le16(p: Seq<u8>, off: int) -> int { p[off] + 256 * p[off + 1] }`, `nslots(p) = le16(p, 0)`, `free_end(p) = le16(p, 2)`, `slot_off(p, i) = le16(p, HDR + 4 * i)` and `slot_len(p, i) = le16(p, HDR + 4 * i + 2)`. `wf(p)` is the three-conjunct `&&&` block, and its forall is triggered on `#[trigger] slot_off(p, i)`. M158 and H085 copy all of this. H085 adds only the `off == 0` deleted-slot rule.
+- **Exec field access is E116's.** Decode with `p[s] as usize + 256 * (p[s + 1] as usize)`. Encode with `p.set(off, (x % 256) as u8); p.set(off + 1, (x / 256) as u8);`. Any writer that keeps the rest of the page states E116's frame clause: `forall|i: int| 0 <= i < old(p).len() && i != off && i != off + 1 ==> final(p)[i] == old(p)[i]`. `&mut` specs use `old(p)` / `final(p)`.
+- **Copy these other frozen names verbatim:**
+  - E118: `#[derive(Clone, Copy, PartialEq, Eq, Structural)] enum Entry { Put(u64), Del }` and `spec fn visible(e: Option<Entry>) -> Option<u64>`. Ensures clauses are shape tests: `mem matches Some(Entry::Put(v)) ==> …`, `mem == Some(Entry::Del) ==> r is None`, `mem is None ==> …`.
+  - E117: separators use strict `<`, so a key equal to a separator goes to the right child. `route3(s0, s1, k)` uses `r == c <==> range` clauses. M161, H086 and H087 keep this convention.
+  - E119: `torn(old, new, mask) = Seq::new(4, |i: int| if mask[i] { new[i] } else { old[i] })` over sectors `Seq<(u8, u64)>` = (stamp, payload). Also `stamped(p, g)`, `uniform(p)` and `g < 255`.
+- **How the crash model is written.**
+  - The crash scenario (old, new, mask, generation) is passed as `Ghost(x): Ghost<T>` parameters and tied to exec data by a `requires` (`p@ == torn(...)`). The reader's code never reads a ghost value.
+  - The pilot built no `crash`/`recover` state machine. Later problems follow the catalog's Modeling rules literally:
+    - lowercase spec fns `crash(s)` and `recover(s)`;
+    - a frozen state struct, `enum Step`, and `init`/`next`/`safety` spec fns;
+    - no `state_machine!`.
+  - The first problem that introduces the struct (M165) fixes its field names, and later problems copy them.
+- **File layout.**
+  - The header is `// ID | Title | time | constructs`, and the time equals the catalog's Time column.
+  - Next comes the GOAL, which defines every domain term at first use (LSM, memtable, tombstone, frame clause, `old`/`final`, ghost).
+  - Then the GUIDE block: "Entries R1–Rn [and worked combination W1]".
+  - The only import is `use vstd::prelude::*;`.
+  - Frozen defs go in their own `// BEGIN SPEC`/`// END SPEC` block. The `/* SKELETON · <fn> */` comes right before the fn's own BEGIN SPEC.
+  - Stub bodies are `0 // TODO`, `None // TODO` or `Vec::new() // TODO`, and `{ }` for unit fns.
+  - HINTS H1–H3 go after the macro, and H3 is the answer. `// WHY:` comments appear only in solution.rs.
+  - Easy problems sit in `verus/easy/`; mediums and hards sit in `verus/<tier>/13_storage_engines/`.
+  - Use plain `spec fn` (no `pub open`), with snake_case domain names.
+- **SKELETONs.**
+  - Numbered steps, with the entry tags right-aligned.
+  - Loop invariants are listed one per line with a role comment. Leave a bound as `…` when working it out is part of the exercise.
+  - End with "Checkpoints." Give the exact Verus string and the clause or expression it points at.
+  - Errors raised before verification are labelled as such: rustc E0004, "integer literal out of range U(8)", "cannot use `vstd::prelude::spec_chained_cmp` in executable context".
+  - Close with "(Try a checkpoint on a copy of this file: tools/check-file <copy>.)"
+- **Two gaps the M157 learner found. Avoid them in later problems:**
+  1. When a checkpoint drops an invariant that a `subrange` depends on, also name the extra "note: recommendation not met" at the subrange.
+  2. Say in the cheatsheet row itself, not only in Traps, which int casts are needed. In `p@.subrange(off as int, off + j)`, only the first bound needs `as int`, because `off + j` in spec code is already int.
+- **Guide placeholders. Never use the slotted page, `Entry`, `torn` or `redo_spec` in a guide.**
+  - E116: a single byte, a directory end `4 + 4 * n`, splitting into hundreds, a flag byte, two decimal digits (an RTC).
+  - E117: page fill levels, buffer-frame hit counts, a node with one separator.
+  - E118: an overlay FS `enum Upper { File(u32), Whiteout }` with upper/lower layers.
+  - E119: a value copied to 3 servers, `spread(a, b, sel)` and `settled`.
+  - M157: big-endian `be16`, and a 64-byte table `t` with `ent(t, k) = t[1 + k]` and `good(t)`.
+  - Later guides pick sibling domains: other endianness or widths, overlay/replica/table analogues, a different `Option`-of-enum.
+- **Measured facts: arithmetic and casts.**
+  - le16 read and write verify with no proof steps.
+  - `x as u8` has an unknown value ("value may be out of range of the target type"). Write `(x % 256) as u8`.
+  - `<<`, `>>`, `|` and `&` mean nothing arithmetically outside `by (bit_vector)`.
+  - `HDR + 4 * i + 3 < PAGE` comes from linear arithmetic on `i < nslots` and wf's header bound, with no step.
+- **Measured facts: foralls, loops and sequence equality.**
+  - wf's forall fires only on the term `slot_off(p@, i as int)`. The one step is `assert(free_end(p@) <= slot_off(p@, i as int));`. Without it you get "invariant not satisfied before loop" on both invariants.
+  - Byte copies are push loops, because slice `to_vec` is unsupported. Restate `off + len <= p.len()` as an invariant.
+  - `r@ == p@.subrange(off as int, off + j)` closes with no `=~=`. A Seq `==` written directly in an assert, ensures or invariant is proved element by element.
+  - A Seq `==` inside `<==>` or inside a spec fn body is not compared element by element. It needs `assert(x =~= y)` (E119).
+- **Measured facts: ghost code, enums and loops.**
+  - A branch on a ghost value in exec code is a compile error (E0608). Put it in `proof { }`.
+  - Exec chained comparisons are rejected.
+  - With a plain `derive(PartialEq)`, the verifier knows nothing about an exec `==`. `Structural` fixes that. In guides it goes on a separate derive line so it can be toggled on its own.
+  - Write match arms out rather than using `_ =>`, so that a missing shape is reported as E0004.
+  - Avoid loops over the 4 fixed sectors: a loop needs the requires restated as invariants (probes r07-r09). E119's false branch closes automatically. `assert(r ==> (p@ =~= old || p@ =~= new));` also verifies.
+
 
 **Scope:** Verus 13 teaches how storage engines keep on-page and on-disk structures consistent. It covers slotted-page byte layouts, index structures (sorted secondary index, B+-tree with fan-out 3 and at any height, extendible-hash directory, Bloom filter), LSM runs with tombstones, a buffer pool with dirty pages, and crash consistency: torn writes, the WAL rule with pageLSN redo, restartable redo, and a shadow-paging commit with a one-sector commit record. It does not cover generic Box trees and hash maps (06), byte codecs, CRCs and bitmaps as encodings (10), replacement policies such as LRU or CLOCK (17), or file-system journaling (21). Verus has no transactions topic, so WAL redo and commit-record recovery live here, in safety-only form.
 
