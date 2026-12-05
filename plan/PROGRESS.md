@@ -30,34 +30,21 @@ Lines that are not a pass: none.
 - Phase 0 (tooling), Phase 1 (all 198 existing Dafny/Verus problems in the folder format; the
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
-- Phase 3 new entries: Dafny topics 01–11, 13, 14, 15; Verus topics 01–07, 09, 10, 11, 12, 14,
-  15, 16, 20, 21. Partly: Dafny 16 (all but M195).
+- Phase 3 new entries: Dafny topics 01–16; Verus topics 01–07, 09, 10, 11, 12, 14,
+  15, 16, 20, 21.
 - Phase 4: Lean topics 16, 17, 21, 22, 23.
 
-**Stopped mid-build** (uncommitted, in the working tree, and snapshotted unchecked on
-`wip/v3-restart-2026-12-04` = `4b10daa`, parent `8fa903c`):
-- Dafny 16 `wf_b9365af9-4b2` (resumed run): a second review/fix pass was editing the 22 committed
-  problems (edits unchecked) and M195 (fix). Simplest finish in a new session: `git checkout --
-  dafny/*/16_trading_systems_and_ledgers` (drop the unchecked second-pass edits; the committed
-  versions passed §12) and rebuild M195 alone.
-- Lean 24 `wf_1568badf-977` (resumed run): every folder written (E178–E181, M348–M358,
-  H205–H211); M348 went through its whole pipeline; the rest were mid review/fix/learner.
-- Dafny 12 `wf_b8dca1de-886`: pilot only (E111, E112, M138 written; no conventions).
-- Verus 17 `wf_45145ba6-08e`: pilot only (E129–E132, M204 written; M204 in review).
-- Verus 18 `wf_862c76b3-d16`: pilot only (E133–E135, M217 written).
-To finish, same session (`claude --continue` after the restart): resume each run with
-`resumeFromRunId` and its stored args (`workflows/<runId>.json` in the session dir; script
-`build-topic-wf_26a4f668-6d7.js`, unchanged), then process each topic in full. If the resume is
-refused (new session): for each topic delete its uncommitted folders and its specs.json keys
-(`git checkout -- <lang>/specs.json` drops all uncommitted freezes at once), rerun `build-topic`
-with fresh `topic_args.sh` output.
+**Running (2026-12-05):** resumed after the restart (same session): Lean 24 `wf_1568badf-977`,
+Verus 17 `wf_45145ba6-08e`, Verus 18 `wf_862c76b3-d16`; new: Dafny 17 `wf_e574c1cf-edd`, Dafny 18
+`wf_8d32c7db-bef`. If they are lost, delete each topic's uncommitted folders and specs.json keys and
+rerun `build-topic` with fresh `topic_args.sh` output.
 
 **Resumed runs:** a `resumeFromRunId` rerun can re-run agents for problems already committed and
 edit them; process such a topic in full (no `--only`), so the coordinator rechecks and commits
 every folder.
 
 **Next, in BUILD_SPEC order:**
-- Phase 3 steps 6–10 (§8 table): Dafny 12; Dafny 17+18, Verus 17+18; Dafny 19, Verus 19+13; Dafny 20+21, Verus 08
+- Phase 3 steps 7–10 (§8 table): Dafny 17+18, Verus 17+18; Dafny 19, Verus 19+13; Dafny 20+21, Verus 08
   (re-probe its features first); Dafny 22+23, Verus 22+23.
 - Phase 4: after 24: 18, 13, 15, 11, 12, 14, 25, 19, 20, 26, 27, 28, then topic 07's two
   additions and the seven shared-row NEWs in topic 02.
