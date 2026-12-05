@@ -2,7 +2,75 @@
 
 Catalog section for `verus/medium|hard/17_memory_hierarchy/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions (verus 17, fixed by the pilot E129, E130, E131, E132, M204. Learner on M204: solved on verifier run 1 of 4 with no hints, in about 15-25 min. Runs 2-4 tested three checkpoints, and all three matched.)**
+
+- **Frozen address vocabulary, copied verbatim.** Fixed geometry (64-byte lines, 64 sets) uses E129/E130: `spec fn line_of(a: u64) -> nat { a as nat / 64 }`, `spec fn set_of(a: u64) -> int { (a as int / 64) % 64 }`, `spec fn tag_of(a: u64) -> int { a as int / 4096 }`. A direct-mapped cache is `tags: &Vec<u64>` plus `valid: &Vec<bool>`, both of length 64, and a hit is `valid[set_of(a)] && tags[set_of(a)] == tag_of(a)`. Variable geometry uses M204's `pub open spec fn off_of(a, ob)`, `idx_of(a, ob, ib)`, `tag_of(a, ob, ib)` and `addr_of(tag, idx, off, ob, ib) = tag * pow2(ob + ib) + idx * pow2(ob) + off`, all on `nat` with vstd `pow2`. Exec results are compared to them directly (`r.0 == tag_of(a as nat, ...)`). The exec mask is M204's frozen `fn mask(n: u64) -> (m: u64) requires n < 64 ensures m == low_bits_mask(n as nat)`, with body `(1u64 << n) - 1`.
+- **Frozen policy specs, copied verbatim.** Tree-PLRU uses E131's `victim(s: u8) -> u8` and `touch(s: u8, w: u8) -> u8`: bit 0 is the root, bit 1 the left pair, bit 2 the right pair, and `touch` keeps its `!2u8`, `!1u8`, `!5u8` casts. FIFO uses E132's `mem(s: Seq<nat>, x: nat)` (recursive, never `Seq::contains`), `fifo_step(frames, cap, x)` with the oldest frame at index 0, and `fifo_faults(t, cap, frames)`. An LRU problem uses the same shape, with the MRU page at index 0, and reuses `mem`. Pages are `nat`. Traces are `seq![...]` literals behind a named spec fn, as in `belady_trace()`.
+- **State machine, channel, crash and leakage models.** The pilot exercised none of them. Pilot problems are pure functions plus proof fns. Later problems follow the catalog's Modeling rules literally:
+  - hardware state is a struct with `spec fn well_formed(&self)` and a view spec fn, not `type_invariant`;
+  - histories are `Ghost<Seq<...>>`;
+  - the coherence network is a `Set<Msg>` (loss and reordering allowed, no duplication) with a ghost `last`;
+  - there is no crash model, and no `state_machine!`.
+  
+  The first problem that introduces a struct (M207) fixes its names, and later ones copy them.
+- **Layout:**
+  - The header is `// ID | Title | time | constructs`, and the time equals the catalog's Time column.
+  - Then the GOAL, which names every geometry literal and states the bit numbering. An optional `// BANNED:` line follows. Operators can be banned: E129 bans `/, %, checked_div, checked_rem, checked_div_euclid, checked_rem_euclid`. The catalog's "operators cannot be BANNED" note is outdated.
+  - Then the GUIDE block ("Entries R1–Rn [and worked combination W1]"). When the holes are `proof { }` blocks inside frozen exec code, the GUIDE says so ("only ghost code goes there").
+  - `use vstd::prelude::*;` comes first. Then one explicit `use` line per vstd module, listing exactly the items used (`power2::{pow2, lemma_pow2_pos, lemma_pow2_adds}`, `div_mod::{...}`, `bits::{low_bits_mask, ...}`), all outside `verus! { }`.
+  - Each function gets `/* SKELETON · <fn> */`, then `// BEGIN SPEC`/`// END SPEC`. In a frozen exec fn with a proof hole, END SPEC goes inside `proof {` and BEGIN SPEC again before its `}`.
+  - HINTS H1–H3 go after the macro, and H3 is the answer. The solution adds only the bodies and `// WHY:` comments.
+  - Easy problems sit in `verus/easy/`; mediums and hards sit in `verus/<tier>/17_memory_hierarchy/`.
+- **Naming:** use domain names (`same_line`, `is_hit`, `split`, `join_split`, `split_join`, `plru_protects_two`, `fifo_belady_anomaly`). Easy problems may use plain `spec fn`. Multi-function mediums and hards use `pub open spec fn`. Both unfold inside `by (bit_vector)` within one file.
+- **SKELETONs:**
+  - Write numbered steps with the entry tags right-aligned.
+  - When a step yields one ensures field, add a field column (as in M204's `tag`/`off`/`idx`).
+  - Before a chain of division lemmas, write the equations the lemmas produce, with abbreviations (`P = pow2(ob)`, `Q = pow2(ib)`).
+  - End with "Checkpoints." and give the exact Verus strings plus the clause each one points at, e.g. `"postcondition not satisfied" on the off clause` or `"precondition not satisfied" at the step-5 call`.
+  - Checkpoints may be tried on a copy: `tools/check-file <copy>.rs` now accepts any `.rs` file (it runs `--scratch`). The verus 10 note that it refuses copies is outdated.
+- **Fix the three gaps the M204 learner found in every later SKELETON:**
+  1. For each lemma equation, say whether its product order matches the spec fn's order, and so whether a swap is needed. Say it even when no swap is needed.
+  2. Name the nonzero or positive divisor precondition of every div_mod lemma, and the call that supplies it (`lemma_pow2_pos`, or the bound).
+  3. Show `let idx = idx_of(a, ob, ib);` (or the `p`, `q`, `a` lets, as in `split_join`) so that the swap and regrouping asserts stay short.
+- **Guide placeholders (never the exercise's cache or geometry):**
+  - E129: `u32` addresses and 256-byte blocks, with `same_block` as a mask.
+  - E130: a time in seconds, with `hour_of` and `day_of` read through 24-entry tables.
+  - E131: a 2-bit saturating branch-predictor counter (`up`, `down`, `taken`).
+  - E132: an MRU cache (`has`, `mru_step`, `mru_hits`; newest at the end, `drop_last`).
+  - M204: `base(x, e)` block alignment, and a framebuffer pixel at `row * w + col`.
+  
+  Later guides pick similar sibling domains: other widths or sizes, other policies (MRU or LIFO for LRU or FIFO), and non-cache tables.
+- **Measured facts, bit_vector:**
+  - It unfolds non-recursive spec fns nested three deep, including `if` branches (E131, 0.4 s), and `/` by a power of two after `as nat` (E129).
+  - It sees no `let`s and no fn `requires`. Restate each needed fact in the assert's `requires`, or state the fact about the parameters themselves.
+  - A false-at-width fact (`<= 64` for `< 64`) gives "bitvector assertion not satisfied".
+  - Bit facts on literals also need `by (bit_vector)`.
+  - Shift and mask forms need the link stated explicitly, with the parentheses: `((a >> 6) & 63) == (a / 64) % 64 && a >> 12 == a / 4096`. `/` and `%` by a literal need nothing.
+- **Measured facts, exists:** a witness counts only when it is written with the exists body's own `#[trigger]` term (`victim(touch(touch(touch(0u8, 0u8), 1u8), 2u8))`). A hand-reduced `victim(4u8) == 0u8` verifies, but the postcondition still fails.
+- **Measured facts, compute:**
+  - `by (compute_only)` runs Seq simulations (push, drop_first, drop_last, len, index) in about 0.3 s. A wrong value stops Verus with "evaluates to false".
+  - `Seq::contains` gives `Instead got: (exists |i| ...)`, or runs past 60 s.
+  - `by (compute)` on `contains` crashes Verus with an internal panic.
+- **Measured facts, vstd::bits and pow2:**
+  - Call `lemma_u64_pow2_no_overflow(n)` before `lemma_u64_shl_is_mul(1u64, n)`. Without it, the shift lemma fails its precondition and the `- 1` is flagged as an underflow.
+  - `lemma_u64_shr_is_div` takes a `u64` shift. A computed shift must be written `(ob + ib) as u64`, or Verus reports E0308.
+  - `lemma_u64_low_bits_mask_is_mod(x, n)` needs a no_overflow call for the same `n`.
+  - `pow2` is opaque, so even `pow2(e) > 0` needs `lemma_pow2_pos`. `lemma_pow2_adds` turns `pow2(e1 + e2)` into a product.
+  - div_mod lemmas take `int`, so pass `x as int`.
+  - Without `requires`, the `nat` round trips need no `1 <= ob` and no upper bound.
+- **Measured facts, nonlinear arithmetic:**
+  - A product swap after `lemma_breakdown` must use `by (nonlinear_arith)`. A plain assert of the swap passed or failed depending on other functions in the file.
+  - `nonlinear_arith` sees only its own `requires`. Keep each one to one bound or one regrouping, because a whole round trip runs out of resources.
+- **Measured facts, casts:**
+  - A `u64` to `usize` cast is narrowing, so reduce before the cast.
+  - Writing `(a / 64) as usize % 64` keeps the reads in bounds but fails only the postcondition.
+- **Catalog drift to fix in the topic file:**
+  - M204 as built has no exec `join`. `mask` and `split` are frozen exec code with proof-block holes, and the requires are only `ob + ib < 64`.
+  - E131 dropped the catalog's claim (b), that bits 3..7 are unchanged. Its GOAL mentions those bits only as unused.
+- **Calibration:** keep mediums at about 8 guide entries and 3-4 functions, with each step mapped to exactly one cheatsheet row and each lemma call's argument shape given. M204's measured result is 15-25 min with no hints.
+
 
 **Scope:** Verus 17 teaches how the memory hierarchy is specified and verified at the level of addresses, bits, replacement state, coherence state and DRAM command timing. It covers address decomposition and interleaving as bijections, replacement policies (FIFO, LRU, tree-PLRU, age counters) as frozen Seq-level or bit-level spec fns, write-back caches as refinements of flat memory, MSHR, store-buffer and inclusion invariants, SECDED codes, and JEDEC-subset timing and scheduling as safety properties over ghost command logs. Boundaries: page tables, TLBs and allocators belong to Verus 12; KV-cache block tables to 16; GPU shared-memory bank conflicts and swizzles to 19; RDMA to 18; generic bit and byte encodings (popcount, LEB128) to 10; weak memory models (TSO/SC litmus tests) to Lean 12; asymptotic results (roofline, cache-oblivious bounds, LRU competitiveness) to Lean 21.
 

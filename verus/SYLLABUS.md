@@ -257,10 +257,10 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E129 | Same cache line by XOR | by (bit_vector) linking XOR to division by a power of two |  | - |
-| E130 | Direct-mapped hit check | computed Vec index from an address (u64 -> usize cast of a value known < 64), spec fns of the address in ensures |  | - |
-| E131 | Tree-PLRU protects the two most recent ways | by (bit_vector) over (unfolded) spec fns, proving an exists with a concrete witness |  | - |
-| E132 | FIFO's Belady anomaly | by (compute_only) on a recursive Seq simulation |  | - |
+| E129 | Same cache line by XOR | by (bit_vector) linking XOR to division by a power of two |  | OK |
+| E130 | Direct-mapped hit check | computed Vec index from an address (u64 -> usize cast of a value known < 64), spec fns of the address in ensures |  | OK |
+| E131 | Tree-PLRU protects the two most recent ways | by (bit_vector) over (unfolded) spec fns, proving an exists with a concrete witness |  | OK |
+| E132 | FIFO's Belady anomaly | by (compute_only) on a recursive Seq simulation |  | OK |
 
 #### 18_rdma_and_interconnects
 
@@ -601,19 +601,19 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M204 | Tag, index, offset round trip | vstd::bits lemma_u64_shr_is_div / lemma_u64_low_bits_mask_is_mod / lemma_u64_shl_is_mul / lemma_u64_pow2_no_overflow, pow2 from vstd::arithmetic::power2, lemma_pow2_adds, lemma_breakdown / lemma_fundamental_div_mod |  | - |
-| M205 | HBM address map with XOR channel hashing | struct-valued spec fns, by (bit_vector) with struct fields unpacked into locals, (x + y) as u64 inside bit_vector, two-sided bijection |  | - |
-| M206 | LRU recency list in a Vec | Vec::insert/remove/pop, Seq::remove/no_duplicates, search loop with not-found ==> absent, struct well_formed with &mut self + final(self) |  | - |
-| M207 | Write-back direct-mapped cache refines memory | abstract view spec fn over parallel Vecs, refinement ensures, struct invariant with a cross-structure clause, =~= on Seq::new |  | - |
-| M208 | Inclusive L2 with back-invalidation | cross-level inclusion invariant over two Vecs, Option match, frame conditions with forall, slot-index arithmetic 2s/2s+1 |  | - |
-| M209 | MSHR file merges misses | Map view built from parallel Vecs, distinctness invariant, enum result tied to frozen cases, Vec::remove with index shifting |  | - |
-| M210 | Store buffer forwarding | recursive spec over a Seq of tuples, induction lemma for apply on a pushed store, backward scan with a 'no younger match' invariant, Vec::remove(0) |  | - |
-| M211 | MSI snooping on a shared bus | loop over a Vec of states with a per-index invariant, ghost value as data-value invariant, Vec::set, struct invariant across two Vecs |  | - |
-| M212 | SECDED Hamming(8,4) | learner-written spec fn bodies under frozen theorems, enum results, by (bit_vector) over unfolded spec fns, u8 shifts and XOR |  | - |
-| M213 | DRAM bank timing checker | Ghost<Seq<(Cmd, u64)>> log, recursive 'most recent' spec fns returning Option, invariant equating cached fields with spec fns of the log, iff-style result spec |  | - |
-| M214 | tRRD and tFAW with a ring of four | ring buffer indexed (head + k) % 4 tied to the tail of a ghost Seq, constant-modulus index reasoning, iff result |  | - |
-| M215 | Round-robin refresh meets tREFW | ghost per-bin timestamps, modular round-robin invariant with constant multiples, deadline (safety) bound instead of liveness |  | - |
-| M216 | FR-FCFS with a row-hit cap | recursive first-match spec + search loop with forall/exists ensures, induction over an event trace, fairness as a frozen counting spec fn |  | - |
+| M204 | Tag, index, offset round trip | vstd::bits lemma_u64_shr_is_div / lemma_u64_low_bits_mask_is_mod / lemma_u64_shl_is_mul / lemma_u64_pow2_no_overflow, pow2 from vstd::arithmetic::power2, lemma_pow2_adds, lemma_breakdown / lemma_fundamental_div_mod |  | OK |
+| M205 | HBM address map with XOR channel hashing | struct-valued spec fns, by (bit_vector) with struct fields unpacked into locals, (x + y) as u64 inside bit_vector, two-sided bijection |  | OK |
+| M206 | LRU recency list in a Vec | Vec::insert/remove/pop, Seq::remove/no_duplicates, search loop with not-found ==> absent, struct well_formed with &mut self + final(self) |  | OK |
+| M207 | Write-back direct-mapped cache refines memory | abstract view spec fn over parallel Vecs, refinement ensures, struct invariant with a cross-structure clause, =~= on Seq::new |  | OK |
+| M208 | Inclusive L2 with back-invalidation | cross-level inclusion invariant over two Vecs, Option match, frame conditions with forall, slot-index arithmetic 2s/2s+1 |  | OK |
+| M209 | MSHR file merges misses | Map view built from parallel Vecs, distinctness invariant, enum result tied to frozen cases, Vec::remove with index shifting |  | OK |
+| M210 | Store buffer forwarding | recursive spec over a Seq of tuples, induction lemma for apply on a pushed store, backward scan with a 'no younger match' invariant, Vec::remove(0) |  | OK |
+| M211 | MSI snooping on a shared bus | loop over a Vec of states with a per-index invariant, ghost value as data-value invariant, Vec::set, struct invariant across two Vecs |  | OK |
+| M212 | SECDED Hamming(8,4) | learner-written spec fn bodies under frozen theorems, enum results, by (bit_vector) over unfolded spec fns, u8 shifts and XOR |  | OK |
+| M213 | DRAM bank timing checker | Ghost<Seq<(Cmd, u64)>> log, recursive 'most recent' spec fns returning Option, invariant equating cached fields with spec fns of the log, iff-style result spec |  | OK |
+| M214 | tRRD and tFAW with a ring of four | ring buffer indexed (head + k) % 4 tied to the tail of a ghost Seq, constant-modulus index reasoning, iff result |  | OK |
+| M215 | Round-robin refresh meets tREFW | ghost per-bin timestamps, modular round-robin invariant with constant multiples, deadline (safety) bound instead of liveness |  | OK |
+| M216 | FR-FCFS with a row-hit cap | recursive first-match spec + search loop with forall/exists ensures, induction over an event trace, fairness as a frozen counting spec fn |  | OK |
 
 ### 18_rdma_and_interconnects
 
@@ -911,13 +911,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H113 | General bit-field address mapper | loops over Vec with prefix-sum offsets, pow2 bounds as loop invariants, vstd::bits shift/mask lemmas, lemma_breakdown, lemma_pow2_adds, induction on the number of fields |  | - |
-| H114 | LRU has no Belady anomaly | induction over traces with a generalized start state, lemmas about erase/trunc commuting, no_duplicates preservation, counting spec fn monotonicity |  | - |
-| H115 | Age-counter LRU refines the recency list | ghost permutation refinement, loop over ways with a mixed old/new invariant, Seq::remove index shifting, existence of the max-age way from the permutation |  | - |
-| H116 | Two-way write-back cache with flush | learner-written well_formed, associativity (distinct-tags invariant), victim selection, flush loop over sets with a prefix invariant, view lemmas |  | - |
-| H117 | SECDED (72,64) decoder | XOR fold over Seq<bool>, induction lemma on update, bit_vector facts about XOR of distinct small values, exec loop with subrange invariant, Seq extensionality |  | - |
-| H118 | DRAM rank controller and the tFAW window | per-bank state as spec fns of a filtered log, composing per-bank and rank invariants, counting spec fn over a sorted Seq, contradiction from five indices |  | - |
-| H119 | Directory MSI with in-flight invalidations | spec-level protocol state machine with structs, Set-of-messages network, learner-found inductive invariant, case split over transitions |  | - |
+| H113 | General bit-field address mapper | loops over Vec with prefix-sum offsets, pow2 bounds as loop invariants, vstd::bits shift/mask lemmas, lemma_breakdown, lemma_pow2_adds, induction on the number of fields |  | OK |
+| H114 | LRU has no Belady anomaly | induction over traces with a generalized start state, lemmas about erase/trunc commuting, no_duplicates preservation, counting spec fn monotonicity |  | OK |
+| H115 | Age-counter LRU refines the recency list | ghost permutation refinement, loop over ways with a mixed old/new invariant, Seq::remove index shifting, existence of the max-age way from the permutation |  | OK |
+| H116 | Two-way write-back cache with flush | learner-written well_formed, associativity (distinct-tags invariant), victim selection, flush loop over sets with a prefix invariant, view lemmas |  | OK |
+| H117 | SECDED (72,64) decoder | XOR fold over Seq<bool>, induction lemma on update, bit_vector facts about XOR of distinct small values, exec loop with subrange invariant, Seq extensionality |  | OK |
+| H118 | DRAM rank controller and the tFAW window | per-bank state as spec fns of a filtered log, composing per-bank and rank invariants, counting spec fn over a sorted Seq, contradiction from five indices |  | OK |
+| H119 | Directory MSI with in-flight invalidations | spec-level protocol state machine with structs, Set-of-messages network, learner-found inductive invariant, case split over transitions |  | OK |
 
 ### 18_rdma_and_interconnects
 

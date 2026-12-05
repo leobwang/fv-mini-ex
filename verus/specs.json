@@ -822,6 +822,38 @@
    "0c792a0edc9e858e"
   ]
  },
+ "E129": {
+  "banned": [
+   "/",
+   "%",
+   "checked_div",
+   "checked_rem",
+   "checked_div_euclid",
+   "checked_rem_euclid"
+  ],
+  "spec": [
+   "59d415bfd79fa1b4"
+  ]
+ },
+ "E130": {
+  "banned": [],
+  "spec": [
+   "a7f99874b617f858"
+  ]
+ },
+ "E131": {
+  "banned": [],
+  "spec": [
+   "8ffb867ab45faa57",
+   "c34d4fcfd0025548"
+  ]
+ },
+ "E132": {
+  "banned": [],
+  "spec": [
+   "a79550d44fde394b"
+  ]
+ },
  "E133": {
   "banned": [],
   "spec": [
@@ -1750,6 +1782,67 @@
    "12b65dda68b9cc32",
    "99aa5e911d304000",
    "b8f5aba72461e064"
+  ]
+ },
+ "H113": {
+  "banned": [],
+  "spec": [
+   "7f14d71a1dc485d4",
+   "989f6aa2f2847b60",
+   "e51aa19b640fc76a",
+   "f90d7ece08db674a",
+   "b76da4a05488dd03"
+  ]
+ },
+ "H114": {
+  "banned": [],
+  "spec": [
+   "fdd2fd3df7910c61",
+   "fc5034725d927c44",
+   "eece92c35a94d906"
+  ]
+ },
+ "H115": {
+  "banned": [],
+  "spec": [
+   "ba77cdeea939cff4",
+   "60da08e6b61c1971",
+   "9b68cc6844e92f15",
+   "4de2bccb8a905376"
+  ]
+ },
+ "H116": {
+  "banned": [],
+  "spec": [
+   "c7e1d1a3ef765dfb",
+   "0c219fa78c49368e",
+   "3ecbc7e2ef3f55ef",
+   "2e89375c7b39b4a7",
+   "e995416b728a2198"
+  ]
+ },
+ "H117": {
+  "banned": [],
+  "spec": [
+   "3847d8e62361584c",
+   "6b737e8d71a79abd",
+   "e7886f2c3f603d10"
+  ]
+ },
+ "H118": {
+  "banned": [],
+  "spec": [
+   "85de72cda28d7d38",
+   "2928ee2a099db369",
+   "97d737a16dfd6923",
+   "53cfba988b011eee"
+  ]
+ },
+ "H119": {
+  "banned": [],
+  "spec": [
+   "64eb69c1e494dfaf",
+   "35fc4b8c3daac3be"
   ]
  },
  "H120": {
@@ -3363,6 +3456,150 @@
    "b172fbb89b0b30d4",
    "67be67bea4de9b3a",
    "9ecdcfff88161282"
+  ]
+ },
+ "M204": {
+  "banned": [],
+  "spec": [
+   "eaf8455011850399",
+   "a20b032da5fc45c2",
+   "54c07263385f5d60",
+   "7301a19dc4e3346f",
+   "b394b5966b0171fb",
+   "4d2a16f755a6d71d",
+   "3925c77fc87c1cac"
+  ]
+ },
+ "M205": {
+  "banned": [],
+  "spec": [
+   "544057992a2b7325",
+   "fa721b2da6389009",
+   "c521443f19245a93",
+   "d12a12e782197514",
+   "f5fb8f526f521b18",
+   "9525a96d91c2bed2"
+  ]
+ },
+ "M206": {
+  "banned": [
+   "insert",
+   "append",
+   "split_off",
+   "extend_from_slice"
+  ],
+  "spec": [
+   "b804d779f0aecea0",
+   "bdf470cae4cafb48",
+   "1f929e410e6dc78f",
+   "36291bcb07b1287f"
+  ]
+ },
+ "M207": {
+  "banned": [],
+  "spec": [
+   "ad09b34fdab8b716",
+   "61b4536cf367cc18",
+   "c0cac02652ca4507",
+   "ba36eb8a4d9e0720",
+   "0a4fa1c27420b2f8"
+  ]
+ },
+ "M208": {
+  "banned": [],
+  "spec": [
+   "e5f8e6e5217eb1a5",
+   "93c5dee7bb3ca01d",
+   "4616b5d2fb0bd06b"
+  ]
+ },
+ "M209": {
+  "banned": [],
+  "spec": [
+   "9d0b31af335972ef",
+   "84cc961ea53fdd36",
+   "83ee25b786744ca2",
+   "f62801fd4c7b1aa0",
+   "0fcc438d901ea34a"
+  ]
+ },
+ "M210": {
+  "banned": [],
+  "spec": [
+   "458c079f814e5a7d",
+   "df7a05f30d956f8a",
+   "e23b501939937a44",
+   "5d75f6376e1e814e",
+   "2bcca2219f8276b3"
+  ]
+ },
+ "M211": {
+  "banned": [
+   "vec",
+   "resize",
+   "clear",
+   "truncate",
+   "split_off",
+   "push",
+   "insert",
+   "append",
+   "extend_from_slice",
+   "to_vec",
+   "slice_to_vec",
+   "collect"
+  ],
+  "spec": [
+   "87597d79cfef6436",
+   "b09ac8187d1c42cf",
+   "49ab39d5d90990a3"
+  ]
+ },
+ "M212": {
+  "banned": [],
+  "spec": [
+   "5669f9148ab22dd9",
+   "d56b36fe4dd9ec6c",
+   "3a7e36ea58f956e2",
+   "3bc805f0617882d0",
+   "92698c3ed0ab337e"
+  ]
+ },
+ "M213": {
+  "banned": [],
+  "spec": [
+   "8cf24178e7e6dfce",
+   "acb3500c97c16e18",
+   "9dd56b26719679b9",
+   "d79043150556a861",
+   "98dfca5df948ccb5"
+  ]
+ },
+ "M214": {
+  "banned": [],
+  "spec": [
+   "da622d74486463fb",
+   "1784d483c6f07013",
+   "418702dd9679bd55",
+   "e50f8cf4c71b63e2"
+  ]
+ },
+ "M215": {
+  "banned": [],
+  "spec": [
+   "5fbaa7344923ff4a",
+   "4099d00324e1f737",
+   "26d8d54ef868df4e",
+   "e03af17fa99dfafb"
+  ]
+ },
+ "M216": {
+  "banned": [],
+  "spec": [
+   "9e3f4f557232b78c",
+   "7b8a9faf361bbdae",
+   "4a170a22f7bb9e3b",
+   "3d3c30f6746cae0a",
+   "d94f68f138f52bf7"
   ]
  },
  "M217": {
