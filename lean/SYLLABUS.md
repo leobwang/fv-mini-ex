@@ -503,28 +503,28 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E178 | Quotes in ticks: the spread is the round-trip cost | structure with ℤ fields, field projection, unfold, ring, mul_pos |  | - |
-| E179 | Trading at the mark does not change marked wealth | structure over ℚ with an ℤ field, ↑ casts, push_cast, ring |  | - |
-| E180 | Triangular arbitrage as a negative log-cycle | Real.log_mul, Real.log_pos_iff, positivity side conditions |  | - |
-| E181 | Bid-ask bounce on a 32-outcome model | uniform expectation on an explicit Fintype, Fintype.sum_prod_type (with Fintype.sum_bool, a simp lemma), simp with the defs, ring |  | - |
-| M348 | Market-maker PnL = spread capture + inventory mark-to-market | List.foldl over a structure state, induction ... generalizing s, one-step identity lemma, linarith/ring |  | - |
-| M349 | A market order consumes the book in price-time priority | structure records, recursion on List with a partial-fill case, List.IsPrefix (<+:), List.Pairwise, induction generalizing n |  | - |
-| M350 | The crossing tick maximises call-auction volume | List.filter/map/sum curves, induction with List.filter_cons and by_cases, Antitone/Monotone, case split p' ≤ p vs p+1 ≤ p' |  | - |
-| M351 | Inventory-capped quoting keeps inventory bounded | inductive event type, foldl trace, invariant by induction generalizing q, Int.toNat and min with omega, a concrete counterexample |  | - |
-| M352 | No look-ahead: non-anticipating strategies and backtest PnL | dependent prefix types Fin (t+1) → E, dite extension with default, funext/congr, Finset.sum_congr, an explicit counterexample |  | - |
-| M353 | Arbitrage cycles, -log weights and consistent prices | own recursive product/sum along a walk, induction generalizing the start vertex, Real.log_mul with positivity of walk products, telescoping inequality with the walk's last vertex |  | - |
-| M354 | Optimal execution under linear impact: TWAP minimises cost | Finset.sum_range_succ induction for a double sum over s < t, Cauchy-Schwarz on a Finset (sq_sum_le_card_mul_sum_sq), ℕ→ℝ casts, field_simp, div_le_iff₀ |  | - |
-| M355 | Glosten-Milgrom: the competitive ask breaks even | noncomputable defs with division, positivity of the denominator via nlinarith, field_simp then ring, deriving (2) from (1) by linarith after unfolding |  | - |
-| M356 | Kyle: the insider's best response to linear pricing | averaging over an explicit 2-point noise, ring, completing the square with nlinarith [sq_nonneg (2*lam*x - (v - p0))], field_simp/le_div_iff₀ |  | - |
-| M357 | Avellaneda-Stoikov: reservation prices from the exponential ansatz | Real.exp_add, Real.exp_eq_exp, neg_inj, push_cast of ℤ inventory, linear_combination, cancelling γ via mul_eq_zero |  | - |
-| M358 | Optimal quote depth under exponential fill intensity | Real.add_one_le_exp at k*δ - 1, Real.add_one_lt_exp for strictness, exp_add with exp(x)*exp(-x) = 1, mul_le_mul_of_nonneg_left/right, div_le_iff₀ |  | - |
-| H205 | FIFO vs average-cost lots: same total PnL, different realized PnL | FIFO queue recursion with partial lots, invariants through foldl, ℤ→ℚ casts, field_simp when pos + n ≠ 0, the pos + n = 0 case, norm_num/decide witness |  | - |
-| H206 | A limit order book never crosses | List.Pairwise invariants, recursive matching and sorted insertion with merge, mirror involution and List.pairwise_map, invariant preservation over foldl |  | - |
-| H207 | Call-auction uncross: maximal volume and a feasible allocation | argmax scan by recursion with its invariant, out-of-range curve lemmas (demand = 0 above hi, supply = 0 below lo), greedy allocation with min, sums over filtered lists |  | - |
-| H208 | Causal strategies earn nothing on a fair coin (and the discrete Ito isometry) | dependent prefix types, Function.update flip involution, Finset.sum_involution, Finset.sum_comm, Finset.sum_mul_sum expansion of a square, cross-term cancellation for s < t |  | - |
-| H209 | Roll's estimator: the full autocovariance structure | covariance_add_left/right, covariance_sub_left/right, covariance_smul_left/right, IndepFun.covariance_eq_zero, covariance_self, MemLp closure (add, sub, const_smul), Real.sqrt, div bounds |  | - |
-| H210 | Glosten-Milgrom: the spread widens with informed trading, and prices learn from order flow | field_simp/ring for the closed forms, positivity of 1 - μ²c² from \|2θ-1\| < 1, strict monotonicity via a cross-multiplied nlinarith, zpow_add₀ for odds composition, list induction with a 0 < θ < 1 invariant |  | - |
-| H211 | Kyle's one-period linear equilibrium | instantiating a ∀-optimality hypothesis at chosen points, uniqueness of the maximiser, field_simp at a fixed-point equation, Real.sqrt_eq_iff_mul_self_eq / Real.sq_sqrt, StrictMonoOn via Real.sqrt_lt_sqrt |  | - |
+| E178 | Quotes in ticks: the spread is the round-trip cost | structure with ℤ fields, field projection, unfold, ring, mul_pos |  | OK |
+| E179 | Trading at the mark does not change marked wealth | structure over ℚ with an ℤ field, ↑ casts, push_cast, ring |  | OK |
+| E180 | Triangular arbitrage as a negative log-cycle | Real.log_mul, Real.log_pos_iff, positivity side conditions |  | OK |
+| E181 | Bid-ask bounce on a 32-outcome model | uniform expectation on an explicit Fintype, Fintype.sum_prod_type (with Fintype.sum_bool, a simp lemma), simp with the defs, ring |  | OK |
+| M348 | Market-maker PnL = spread capture + inventory mark-to-market | List.foldl over a structure state, induction ... generalizing s, one-step identity lemma, linarith/ring |  | OK |
+| M349 | A market order consumes the book in price-time priority | structure records, recursion on List with a partial-fill case, List.IsPrefix (<+:), List.Pairwise, induction generalizing n |  | OK |
+| M350 | The crossing tick maximises call-auction volume | List.filter/map/sum curves, induction with List.filter_cons and by_cases, Antitone/Monotone, case split p' ≤ p vs p+1 ≤ p' |  | OK |
+| M351 | Inventory-capped quoting keeps inventory bounded | inductive event type, foldl trace, invariant by induction generalizing q, Int.toNat and min with omega, a concrete counterexample |  | OK |
+| M352 | No look-ahead: non-anticipating strategies and backtest PnL | dependent prefix types Fin (t+1) → E, dite extension with default, funext/congr, Finset.sum_congr, an explicit counterexample |  | OK |
+| M353 | Arbitrage cycles, -log weights and consistent prices | own recursive product/sum along a walk, induction generalizing the start vertex, Real.log_mul with positivity of walk products, telescoping inequality with the walk's last vertex |  | OK |
+| M354 | Optimal execution under linear impact: TWAP minimises cost | Finset.sum_range_succ induction for a double sum over s < t, Cauchy-Schwarz on a Finset (sq_sum_le_card_mul_sum_sq), ℕ→ℝ casts, field_simp, div_le_iff₀ |  | OK |
+| M355 | Glosten-Milgrom: the competitive ask breaks even | noncomputable defs with division, positivity of the denominator via nlinarith, field_simp then ring, deriving (2) from (1) by linarith after unfolding |  | OK |
+| M356 | Kyle: the insider's best response to linear pricing | averaging over an explicit 2-point noise, ring, completing the square with nlinarith [sq_nonneg (2*lam*x - (v - p0))], field_simp/le_div_iff₀ |  | OK |
+| M357 | Avellaneda-Stoikov: reservation prices from the exponential ansatz | Real.exp_add, Real.exp_eq_exp, neg_inj, push_cast of ℤ inventory, linear_combination, cancelling γ via mul_eq_zero |  | OK |
+| M358 | Optimal quote depth under exponential fill intensity | Real.add_one_le_exp at k*δ - 1, Real.add_one_lt_exp for strictness, exp_add with exp(x)*exp(-x) = 1, mul_le_mul_of_nonneg_left/right, div_le_iff₀ |  | OK |
+| H205 | FIFO vs average-cost lots: same total PnL, different realized PnL | FIFO queue recursion with partial lots, invariants through foldl, ℤ→ℚ casts, field_simp when pos + n ≠ 0, the pos + n = 0 case, norm_num/decide witness |  | OK |
+| H206 | A limit order book never crosses | List.Pairwise invariants, recursive matching and sorted insertion with merge, mirror involution and List.pairwise_map, invariant preservation over foldl |  | OK |
+| H207 | Call-auction uncross: maximal volume and a feasible allocation | argmax scan by recursion with its invariant, out-of-range curve lemmas (demand = 0 above hi, supply = 0 below lo), greedy allocation with min, sums over filtered lists |  | OK |
+| H208 | Causal strategies earn nothing on a fair coin (and the discrete Ito isometry) | dependent prefix types, Function.update flip involution, Finset.sum_involution, Finset.sum_comm, Finset.sum_mul_sum expansion of a square, cross-term cancellation for s < t |  | OK |
+| H209 | Roll's estimator: the full autocovariance structure | covariance_add_left/right, covariance_sub_left/right, covariance_smul_left/right, IndepFun.covariance_eq_zero, covariance_self, MemLp closure (add, sub, const_smul), Real.sqrt, div bounds |  | OK |
+| H210 | Glosten-Milgrom: the spread widens with informed trading, and prices learn from order flow | field_simp/ring for the closed forms, positivity of 1 - μ²c² from \|2θ-1\| < 1, strict monotonicity via a cross-multiplied nlinarith, zpow_add₀ for odds composition, list induction with a 0 < θ < 1 invariant |  | OK |
+| H211 | Kyle's one-period linear equilibrium | instantiating a ∀-optimality hypothesis at chosen points, uniqueness of the maximiser, field_simp at a fixed-point equation, Real.sqrt_eq_iff_mul_self_eq / Real.sq_sqrt, StrictMonoOn via Real.sqrt_lt_sqrt |  | OK |
 
 ### 25_os_theory
 

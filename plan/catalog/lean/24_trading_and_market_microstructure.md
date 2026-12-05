@@ -2,7 +2,70 @@
 
 Catalog section for `lean/medium|hard/24_trading_and_market_microstructure/` (warm-ups in `lean/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../lean.md`](../lean.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1)
+
+- **Files and header.** Each problem has four files: `problem.lean`, `solution.lean`, `guide.lean`, `cheatsheet.md`. Every `.lean` file uses plain `import Mathlib`. The header line is `/- ID | Title | time | tags…, mathlib`, followed by `GOAL` and `GUIDE` (`Entries R1–Rn …`, plus the line saying each theorem has a SKELETON).
+- **Problem file layout.** For mediums and hards, a `/- MODEL: … -/` bullet block comes before `-- BEGIN SPEC` and restates the modeling rules for that problem: units, sign convention, list order, adversarial fills, what the mark is. Each theorem statement sits inside its own `BEGIN/END SPEC` and ends in `:=`. The stub `sorry` goes on its own line after `END SPEC`. `HINTS` H1–H3 come after `end <ID>`: H1 is a nudge, H2 names the entries, H3 is near-code. Solutions explain non-obvious steps with `-- WHY:` comments.
+- **Namespaces.** The problem uses namespace `<ID>` (e.g. `M348`) and the guide uses `<ID>Guide`. Spec structures are defined inside the spec region. Defs over ℝ that use `if` or division are `noncomputable`. A finite sample space is an `abbrev Ω := …`, so that `Fintype` is found.
+- **Frozen names (repeat them exactly).**
+  - E178: `Quote {bid ask : ℤ}`, `Quote.spread`, `cashChange qty px := -(qty * px)`.
+  - E179: `Account {cash : ℚ, pos : ℤ}`, `Account.trade a qty px`, `wealth a m := a.cash + a.pos * m`.
+  - M348 event-list machine: `Step {mid qty px : ℤ}`, `St {cash inv mid : ℤ}`, `exec s e := ⟨s.cash - e.qty * e.px, s.inv + e.qty, e.mid⟩`, `run s es := es.foldl exec s`, `wealth s := s.cash + s.inv * s.mid`. Sums over events are structural recursion on the list (`spreadCapture`, `inventoryPnl inv m`), not `List.sum ∘ map`.
+  - Later state machines reuse `exec`/`run`/`foldl`. One event means "the mid moves, then the fill happens". Books are `Level {px : ℤ, qty : ℕ}` (catalog).
+- **Semantics.**
+  - Sign: `qty > 0` means the modelled agent buys; cash changes by `-qty*px`, position by `+qty`.
+  - Prices are ℤ ticks. A mid inside a one-tick spread is handled with half-ticks (bid 200, ask 202, mid 201). The other option is a ℚ mark (E179). Each spec says which one it uses.
+  - Fills are adversarial: any event list is allowed. Time is list position.
+  - Probability uses model (a): a uniform `E f := 1/|Ω| * ∑ ω, f ω` over Bool tuples, with `sgn b := if b then 1 else -1`.
+  - No theorem asserts profitability. Only identities, bounds and iff-characterisations (E180) are allowed.
+- **Guide placeholder objects** (never the problem's own objects):
+  - `Pair`/`bump` (record rebuilt with `⟨…⟩`)
+  - `Tank`/`fill`/`fillAll`/`tariff` (foldl state machine and a recursive charge)
+  - `slack` (sum over `ℤ × ℤ`)
+  - `Pt`/`shift`/`total` (ℚ/ℤ cast record)
+  - `avg`/`up` and two ±1 coins on `Bool × Bool`
+  - a two-currency round trip
+  - Caution: E178's guide uses `Level`, which collides with the catalog's book `Level`. Later guides must pick other names (e.g. `Bin`, `Slot`). Generic entries use `{α σ : Type}`, with `α` for events and `σ` for states.
+  - Guide examples are written `induction l … with | nil => ?_ | cons x xs ih => ?_`.
+- **SKELETON style.**
+  - The header is `/- SKELETON · thm_name   (replace \`sorry\` with \`by\`, then these steps)`. Add this phrase to every theorem; E178–E181 lack it.
+  - Numbered steps, with entry refs right-aligned (`R4`, `R1 → R3`, `R5, R6`). A plain tactic name (`ring`, `rfl`, `rw [earlier_thm]`) goes where no entry exists.
+  - Key `have`s are written out with their full type, e.g. `h1 : wealth (exec s e) - wealth s = …`.
+  - Checkpoints read `Checkpoint: the goal is then … with no \`∑\` and no \`if\` left.`
+- **Cheatsheet layout.** Sections in order:
+  - `Assumed`, `New here`, and a glossary of the trading notions (mid, fill, wealth, spread capture, …)
+  - "How to read an entry" and a "Reading the goals" table
+  - one Part per theorem with R and W entries
+  - `Traps`, then `## Cheatsheet` (Need | Write | Entry)
+  - Every `⊢` cell must be reachable, because `guide_sync.py` checks it.
+- **Mandatory Traps bullets in every problem** (the learner lost time on both):
+  - (1) "The proof starts with `by`": without it, the error is `Unknown identifier \`induction\``.
+  - (2) "A FAIL with no Lean error in sight: run `./check -v lean <ID>`." The 25-line tail shows the checker's probe output (`#print axioms`, elaborated defs), and Lean's errors come before it. `tail()` only lifts lines that start with `error`, so it misses Lean's `file:l:c: error`. The README "Run" line should mention `-v` too.
+- **Measured automation facts.**
+  - `simp only [wealth, exec]` unfolds and reduces field reads of `⟨…⟩`, then `ring` closes. A one-step `have` + `ring` is the standard cons-case lemma.
+  - `induction es generalizing s` is needed whenever `run` continues from `exec s e`.
+  - `linarith` matches atoms literally:
+    - State `ih (exec s e)` with a written-out type (`have h2 : … (s.inv + e.qty) e.mid … := ih (exec s e)`); Lean accepts it by unfolding.
+    - `simp only [run, List.foldl_cons, defs] at h2 ⊢` must unfold the same names in both places.
+    - `simp only [exec] at h2` alone breaks the match with `wealth`.
+  - The nil case closes with `simp [run, defs]`. `spreadCapture [] = 0` closes with `rfl`.
+  - "Every element" hypotheses: `rw [List.forall_mem_cons] at h; obtain ⟨he, hes⟩ := h`, then `simp only [defs, he, sub_self, mul_zero, ih hes, add_zero]`.
+  - Casts:
+    - ℤ→ℚ inside ring goals needs `push_cast` before `ring`.
+    - ℕ→ℤ facts use `exact_mod_cast`.
+    - `unfold` needs the full name `Quote.spread`, even though Lean prints `q.spread`.
+  - Logs:
+    - `rw [← Real.log_pos_iff (by positivity), Real.log_mul (by positivity) hc.ne', Real.log_mul ha.ne' hb.ne']` (outer product first), then `constructor <;> intro h <;> linarith`.
+    - Bare `simp` does not close it.
+  - Finite expectations:
+    - `simp [E, all price defs, sgn, Fintype.sum_prod_type]` then `ring`.
+    - Every def must be named. `rw [Fintype.sum_prod_type]` splits only the outer `×`.
+    - `norm_num` leaves the polynomial unsolved and `decide` fails on ℝ.
+    - After `refine ⟨?_, ?_⟩`, use `<;>`.
+- **Calibration.** On M348 the learner used 4 verifier runs and no hints, in about 15–20 min against the card's 10–15. Of that, 5 or more minutes went on the `by` and `-v` issues above, not on the maths. Mediums that follow this shape fit their card time once those two traps are documented.
+
 
 **Scope:** Market microstructure and trading mechanics as small, exact models. The topic covers order books and auctions (price-time priority, crossing, uncrossing), quoting and inventory control, optimal execution under linear impact, PnL accounting (mark-to-market, spread capture vs inventory, FIFO vs average cost), no-arbitrage bands and cycles, causality of backtests, and the classic microstructure models: Roll, Glosten-Milgrom, Kyle and Avellaneda-Stoikov. Boundary: general probability facts (Markov, variance of sums, LLN, martingales via condExp) belong to topic 06 and are only used here. Option pricing, continuous-time stochastic calculus, HJB uniqueness, risk-averse Almgren-Chriss and portfolio optimisation are out of scope. Order-book code is about trading semantics, not data-structure efficiency (that is topic 02).
 

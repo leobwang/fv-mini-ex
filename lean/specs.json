@@ -3318,6 +3318,98 @@
    "52e2a7f214cbe1d6"
   ]
  },
+ "E178": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E178.Quote": "dc86c08f541b8521",
+    "E178.Quote.spread": "f1e0635858058342",
+    "E178.cashChange": "226ddab912e9690e",
+    "E178.roundTrip": "0598c297a42d32b6",
+    "E178.roundTrip_eq_neg_spread": "941fe99e43813c51",
+    "E178.roundTrip_neg": "4d64d613a552d26f"
+   },
+   "values": {
+    "E178.Quote.spread": "dea404dd7be3c764",
+    "E178.cashChange": "531496103db7fb1b",
+    "E178.roundTrip": "af9e6e6f78098556"
+   }
+  },
+  "spec": [
+   "2c998d39efb5659b",
+   "6861fd1d69de138b",
+   "9aa3063f80f74abe"
+  ]
+ },
+ "E179": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E179.Account": "38e305b81a0ee00c",
+    "E179.Account.trade": "5fa00ae9ec1c506e",
+    "E179.wealth": "90f59147a03f46e6",
+    "E179.wealth_trade": "affdb0fa442b0d9b",
+    "E179.wealth_trade_at_mark": "86e0e2f6060d93e0"
+   },
+   "values": {
+    "E179.Account.trade": "4a045356f72374a4",
+    "E179.wealth": "a06c48dd2f4d7c01"
+   }
+  },
+  "spec": [
+   "0d9613b8bc6dcdb0",
+   "40de90a3ace28391",
+   "404cafba3b3ff971"
+  ]
+ },
+ "E180": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E180.arbitrage_iff_negative_log_cycle": "f6d35ea1c09e325b"
+   },
+   "values": {}
+  },
+  "spec": [
+   "f882127e6bd4306a"
+  ]
+ },
+ "E181": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E181.E": "8ec448a3192aa809",
+    "E181.dp1": "d214ab942ed03a67",
+    "E181.dp2": "33fde8862a53ae46",
+    "E181.p0": "050add08f5b4d936",
+    "E181.p1": "5bd26be6827db2bd",
+    "E181.p2": "81ffa8d098b80102",
+    "E181.roll_bounce_finite": "f8b9a4fdff93c309",
+    "E181.roll_means": "bff2909bb88e0ea5",
+    "E181.sgn": "81b11ad2aa287a92",
+    "E181.\u03a9": "1947cf8a6f8bd28f"
+   },
+   "values": {
+    "E181.E": "45d950d36b86c0f8",
+    "E181.dp1": "12e028f3e9f3f707",
+    "E181.dp2": "18d2f0cf902a8e44",
+    "E181.p0": "10eed9cfeb6b56ef",
+    "E181.p1": "2699d797e9c94a22",
+    "E181.p2": "dc8ba2930f7857d7",
+    "E181.sgn": "a1aa10abe25a7b8f",
+    "E181.\u03a9": "4af8df2a8ea19755"
+   }
+  },
+  "spec": [
+   "ac18891962c0a08a",
+   "4d9437202c025d33",
+   "63eef00a52e317db"
+  ]
+ },
  "H001": {
   "axioms": null,
   "banned": [],
@@ -7587,6 +7679,299 @@
    "a9dac9aad56a5d18",
    "7645b9727ec9fb4f",
    "e786b8e50f0c14ec"
+  ]
+ },
+ "H205": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H205.Avg": "9a007764835000f3",
+    "H205.Fifo": "f78a32255324e9c0",
+    "H205.Trade": "e7d9820bc7adb9a5",
+    "H205.avgPnl": "52c05a5d714b2833",
+    "H205.avgStep": "ea90c2e29206e7b5",
+    "H205.avg_mtm": "d54f77275aada0da",
+    "H205.consume": "a3025455c5a5d2e7",
+    "H205.costOf": "5d20ba26df1dd8bf",
+    "H205.demo": "5182e2d3de97b259",
+    "H205.fifoPnl": "b14381e86f6fa037",
+    "H205.fifoStep": "f12783c235f63498",
+    "H205.fifo_avg_agree": "6b9b25ff11ff8fdc",
+    "H205.fifo_mtm": "6ab73617ba27ed65",
+    "H205.qtyOf": "658810cc2695e089",
+    "H205.runAvg": "230d7807ac96e853",
+    "H205.runFifo": "378b484e0502f98e",
+    "H205.same_total_different_realized": "1c1bdccf13e76583",
+    "H205.unrealized": "11bae40c5d7598cb"
+   },
+   "values": {
+    "H205.avgPnl": "b2d86c66d3452952",
+    "H205.avgStep": "ef85c1f0c6de3c29",
+    "H205.consume": "28f85c6405cdb4fa",
+    "H205.costOf": "f449fc03bc6db933",
+    "H205.demo": "2e9b7d24c7b9efbc",
+    "H205.fifoPnl": "325213a40f6b7d3e",
+    "H205.fifoStep": "3acf1df9d37d8eca",
+    "H205.qtyOf": "9f65fc01689338f2",
+    "H205.runAvg": "9244eb4d2bccf9d1",
+    "H205.runFifo": "6f5f2ab7fc4d7a43",
+    "H205.unrealized": "6238f638f5df2138"
+   }
+  },
+  "spec": [
+   "b19f47f419a1da77",
+   "96338a15b7f4d830",
+   "aea59d3a5c83fd19",
+   "93087b0e47bfdbbf",
+   "8877c8ea4f819ef1"
+  ]
+ },
+ "H206": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H206.Book": "d7b67e39a925170e",
+    "H206.Inv": "21d190c069f61231",
+    "H206.Level": "303932a6338ba6a2",
+    "H206.Level.neg": "794cda0a946ee861",
+    "H206.Match": "25318b1f70e533d7",
+    "H206.Op": "59aafc091423aa09",
+    "H206.cancelAsk": "246287fb272cb911",
+    "H206.cancelBid": "b19d71930a27d321",
+    "H206.cancelLevel": "1465db5ead2e0068",
+    "H206.depth": "ca931511256a58f5",
+    "H206.emptyBook": "42394181ff2ca5d3",
+    "H206.exec": "0952c83ea33ed26a",
+    "H206.filled": "731e23695da997b4",
+    "H206.insertBid": "420be6dd80fb56c0",
+    "H206.inv_cancelAsk": "d881143ed1dc23ff",
+    "H206.inv_cancelBid": "deeb111cfe2eed0e",
+    "H206.inv_limitBuy": "dee2cc074faa0212",
+    "H206.inv_limitSell": "e79d637ef12d86a2",
+    "H206.inv_reachable": "5b9b5d3776bb185b",
+    "H206.limitBuy": "a27aff1d0079d2e7",
+    "H206.limitSell": "0be5659e36343e7e",
+    "H206.lots_conserved": "13a194d83c41e31a",
+    "H206.matchAsks": "60460aac9333231e",
+    "H206.mirror": "565620360ce3820f",
+    "H206.no_trade_through": "f54125ba8dfe7c6e",
+    "H206.run": "8c56b187dfc30c47"
+   },
+   "values": {
+    "H206.Inv": "aefc86cd28149819",
+    "H206.Level.neg": "597a2db2a3855450",
+    "H206.cancelAsk": "6a6bf16f8fe3d7c0",
+    "H206.cancelBid": "cb4119d4e33c889b",
+    "H206.cancelLevel": "7c2c57eb60b60f2a",
+    "H206.depth": "049d70305ece51fd",
+    "H206.emptyBook": "3fe1aa4a889f4f74",
+    "H206.exec": "4144f4e64b871af9",
+    "H206.filled": "8741431a34eb15dc",
+    "H206.insertBid": "f9da25af96460997",
+    "H206.limitBuy": "e9ff99bb91bed504",
+    "H206.limitSell": "1187cedb33f51cd8",
+    "H206.matchAsks": "b7f97e8c28d9789b",
+    "H206.mirror": "1754abdd223aa7f4",
+    "H206.run": "621a9b601205c3fb"
+   }
+  },
+  "spec": [
+   "b92149e2bebf3e95",
+   "e000aadc2867e243",
+   "dcbcbccc81559d69",
+   "07e8efb443fa3b7c",
+   "080b677695066b6f",
+   "268d3554dd294622",
+   "20cb2a0bf9655766",
+   "21b77dfbe77ff240"
+  ]
+ },
+ "H207": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "H207.Order": "6c5481f305626d71",
+    "H207.allocate": "bc84dac4cc3c3bee",
+    "H207.allocation_feasible": "e1f9155ac5221555",
+    "H207.askFills": "51025d931475c253",
+    "H207.bidFills": "c3eed4a2a05b68f5",
+    "H207.demand": "c1c511389242174d",
+    "H207.exec": "fcaa17669b2faa83",
+    "H207.filled": "7c5f6d5ec16514b9",
+    "H207.scan": "797a1c7c393b3dc1",
+    "H207.supply": "e69929fc55e5d0ea",
+    "H207.total": "abecef6d20e3cf72",
+    "H207.uncross": "94e1021eb05ba8d4",
+    "H207.uncross_lowest": "57bba6e6a2822c5e",
+    "H207.uncross_max": "e0a7ea3f207ec8fe",
+    "H207.uncross_mem": "424a754a6341aa1f"
+   },
+   "values": {
+    "H207.allocate": "aa355cfed6a2a5de",
+    "H207.askFills": "db35bf2e32356551",
+    "H207.bidFills": "446ef85d21103ea0",
+    "H207.demand": "6fed3d83094f55fb",
+    "H207.exec": "43849d90213d1e9b",
+    "H207.filled": "c55a6fd9e68eac18",
+    "H207.scan": "b486c9a60b1db55a",
+    "H207.supply": "8d992cadda6fd717",
+    "H207.total": "3aca3c74555d5c4d",
+    "H207.uncross": "c744ffabc016f280"
+   }
+  },
+  "spec": [
+   "6742bf4298bbc396",
+   "764d5f72d3a9f023",
+   "74bcf10588f61bfb",
+   "1bef9eef7365b026",
+   "629b95767d036548"
+  ]
+ },
+ "H208": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H208.Path": "aac87e993552b222",
+    "H208.X": "616c0f5836dae0ca",
+    "H208.ito_isometry": "7ac5cfe1464a698b",
+    "H208.lookahead_vs_causal": "aee85649aa1ba04f",
+    "H208.peekPnl": "3d45d33dcb26343c",
+    "H208.pnl": "3fd9d805b1bf5ed5",
+    "H208.pnl_sum_zero": "14e30f00c949f53d",
+    "H208.pre": "958131d1902c5568"
+   },
+   "values": {
+    "H208.Path": "87cf2c0de0616a17",
+    "H208.X": "8b31fba15ea48d7b",
+    "H208.peekPnl": "c4d63faa8c81cc6a",
+    "H208.pnl": "9b40f55f3cfe3bb1",
+    "H208.pre": "d66b1ad323f4fd4d"
+   }
+  },
+  "spec": [
+   "c67febddae163c56",
+   "4379b917cb786b47",
+   "d7a937bf240588be",
+   "bf342c5c18126eab"
+  ]
+ },
+ "H209": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H209.RollModel": "feaf8079c12b9aad",
+    "H209.dp": "8a996f44b3fa379f",
+    "H209.roll_autocorrelation": "c09eeb8fbbd92763",
+    "H209.roll_estimator": "1cc18b977e0aa8a7",
+    "H209.roll_lag_far": "e415d3eef474a179",
+    "H209.roll_lag_one": "647a20a3c1d9410e",
+    "H209.roll_variance": "eb5399403ed2ed6a"
+   },
+   "values": {
+    "H209.dp": "f7928d1201f4fdcb"
+   }
+  },
+  "spec": [
+   "e35a3601d50ff72e",
+   "dbc704326c186b9e",
+   "4464a87cf15f1eec",
+   "ce08b95483928c95",
+   "52cb3352f308e7e3",
+   "66824cca60beff37"
+  ]
+ },
+ "H210": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H210.EV": "ccb828696bb73396",
+    "H210.ask": "8219215dd6ab3989",
+    "H210.belief": "b1efecac4876bd15",
+    "H210.bid": "6c79f87306652c6a",
+    "H210.bid_le_EV_le_ask": "b9c29ac62f53b4c7",
+    "H210.netFlow": "93453aac465da38e",
+    "H210.odds": "26542b01d5a1cc68",
+    "H210.odds_belief": "26b712cd7795c430",
+    "H210.pBuyH": "1a3a9d62354ada3d",
+    "H210.pBuyL": "173c771c44748700",
+    "H210.pSellH": "c605b3a2ace888cf",
+    "H210.pSellL": "38d8992e744fa13c",
+    "H210.postBuy": "9a01f11b8226adf2",
+    "H210.postSell": "e65f89c405ed0514",
+    "H210.quotes_are_posterior_marks": "0a6871bc313dd090",
+    "H210.sgn": "de1a0ad8ce0ac348",
+    "H210.spread": "c259e3b82e853da6",
+    "H210.spread_closed_form": "76955f0d91a926c3",
+    "H210.spread_eq_zero_iff": "25553f7fe7203a57",
+    "H210.spread_strictMonoOn": "91e2855e8b40574d",
+    "H210.update": "f6d7a7708281f354"
+   },
+   "values": {
+    "H210.EV": "01b1dd2acc109862",
+    "H210.ask": "a95ea13fd5b2375c",
+    "H210.belief": "3274f3706ad756c1",
+    "H210.bid": "090e426cb4779225",
+    "H210.netFlow": "81c307d5da379419",
+    "H210.odds": "b690e6db53d46fd8",
+    "H210.pBuyH": "bf88d439d1b77752",
+    "H210.pBuyL": "10f2caded7886915",
+    "H210.pSellH": "2a65905a82034fcc",
+    "H210.pSellL": "868b8d1ccda9b53c",
+    "H210.postBuy": "62e36999ffe0254a",
+    "H210.postSell": "2489ade57a68286e",
+    "H210.sgn": "b8aba0639bd640c4",
+    "H210.spread": "a0d8bf31a7d668b1",
+    "H210.update": "aa657e48de996803"
+   }
+  },
+  "spec": [
+   "91fd64900bae75be",
+   "02f0d43f9ed97037",
+   "5b7b652a52c2838d",
+   "aec3a45604caf666",
+   "d571cb21c1e84294",
+   "5bd23d0f3afd29b4",
+   "325579d0e80ad430"
+  ]
+ },
+ "H211": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H211.IsEq": "b54c5bde608a9825",
+    "H211.eq_lam_monotone": "289cfa7503e77153",
+    "H211.exAnteProfit": "5a803074a35b2b20",
+    "H211.insider_profit_eq": "6a44f5eb2357e625",
+    "H211.kyle_eq_iff": "80c528f11b956ebf",
+    "H211.mmEff": "e337893f1cdced75",
+    "H211.postVar": "dfd1b75bdf4d2ca9",
+    "H211.posterior_variance_eq": "b6cbd7a532e38739",
+    "H211.profit": "6adbb5ae50873ef6"
+   },
+   "values": {
+    "H211.IsEq": "3a75aad202bcadb1",
+    "H211.exAnteProfit": "c89bcf979e26a848",
+    "H211.mmEff": "ac7fe692120f0ad4",
+    "H211.postVar": "691f6f1f5e999361",
+    "H211.profit": "453af1beeeadadfc"
+   }
+  },
+  "spec": [
+   "ef43701ea26511a5",
+   "046ba2834f0821bb",
+   "2ed85f55f573797e",
+   "224d46d784f3f756",
+   "7343273189f75aa4"
   ]
  },
  "M001": {
@@ -13394,6 +13779,293 @@
    "ec2b27ba5f872489",
    "20a14e8cfad6643a",
    "88f124f5e208bbe6"
+  ]
+ },
+ "M348": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M348.St": "a85904a497177b34",
+    "M348.Step": "41a3bd048cb3f918",
+    "M348.exec": "f3193a777643693b",
+    "M348.inventoryPnl": "8b2bca06faf19a0c",
+    "M348.pnl_decomposition": "659a2f8e3b7fc33c",
+    "M348.pnl_fills_at_mid": "544ffc471e6b13bb",
+    "M348.run": "8a16d027bc7f9dad",
+    "M348.spreadCapture": "28ea8279153c0517",
+    "M348.wealth": "5a91c298c8ecfabb"
+   },
+   "values": {
+    "M348.exec": "850eeed33aa1dc6a",
+    "M348.inventoryPnl": "53478382d61c06e2",
+    "M348.run": "96956b07ddea9c48",
+    "M348.spreadCapture": "20cfbce1b3fe8b0b",
+    "M348.wealth": "a7d221c189338ca5"
+   }
+  },
+  "spec": [
+   "6fdc67a5ae0b80d5",
+   "8cf3bdafce1400c1",
+   "74e4d46416d6a2a7"
+  ]
+ },
+ "M349": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "M349.Fill": "272e42700942f238",
+    "M349.Resting": "0536332620687be9",
+    "M349.depth": "bef3b0e8e3988d5a",
+    "M349.filled": "fcb7fcde5cd1b6bf",
+    "M349.price_priority": "642a07bb5db89361",
+    "M349.quantities": "a63d849978c2b221",
+    "M349.sweep": "ff4d9c320e12113e",
+    "M349.time_priority": "e5c2a8f170e9ee0a"
+   },
+   "values": {
+    "M349.depth": "c883f78208b4f3df",
+    "M349.filled": "f9ddbde2a4d3d660",
+    "M349.sweep": "f9bc3565103f6e25"
+   }
+  },
+  "spec": [
+   "5ba5386e274469c3",
+   "cdc407df2baf9020",
+   "a293f04a6c1f1181",
+   "4a5c4bc7fceedc2b"
+  ]
+ },
+ "M350": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M350.Order": "d77b33d34df44c52",
+    "M350.crossing_tick_max": "b6be0ef9f4067bcf",
+    "M350.demand": "4e38281d319c727a",
+    "M350.demand_antitone": "04fbe439b71c1a0f",
+    "M350.supply": "c3419e392fb97c7f",
+    "M350.supply_monotone": "7d514565e09df458",
+    "M350.volume": "f22e7068e2a3946f"
+   },
+   "values": {
+    "M350.demand": "2f3a95ff36ded1a0",
+    "M350.supply": "853b9a7a77166912",
+    "M350.volume": "bfd25baf660ac84a"
+   }
+  },
+  "spec": [
+   "3736882bafb4d1da",
+   "beb37358e3cf9e41",
+   "2057877c7fcea836",
+   "ee62c2fecc0ce24f"
+  ]
+ },
+ "M351": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M351.Fill": "66d251a5341bcfd6",
+    "M351.askSize": "a3e52ae979cf46fb",
+    "M351.bidSize": "696139ef91021650",
+    "M351.cap_tight_and_needed": "fb4985197e00043a",
+    "M351.inventory_bounded": "ecacda5e2fe1392b",
+    "M351.run": "4de74c28bc18ccf7",
+    "M351.runRaw": "6008c4868f08e3d2",
+    "M351.step": "3a29012cfdbeea58",
+    "M351.stepRaw": "655b02297ee8022e",
+    "M351.total_size_constant": "3e3b8de895041499"
+   },
+   "values": {
+    "M351.askSize": "c758969614442a55",
+    "M351.bidSize": "7e68fa37fc5f1777",
+    "M351.run": "c4a8574d39b2cc1f",
+    "M351.runRaw": "fe295c6f5b834b30",
+    "M351.step": "80483a0dd2f573e8",
+    "M351.stepRaw": "1490bbd67d7a2290"
+   }
+  },
+  "spec": [
+   "2efb50c121631cd3",
+   "c10fff5751d98876",
+   "8e7bb17ca303a6d8",
+   "412c863fabeee2cf"
+  ]
+ },
+ "M352": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M352.NonAnticipating": "e8d7ed104cffa71c",
+    "M352.nonAnticipating_iff": "43ca02a95e98c747",
+    "M352.peek": "14141f6cab431387",
+    "M352.peek_not_nonAnticipating": "8271515876cb2084",
+    "M352.pnl": "e48a856272298d01",
+    "M352.pnl_eq_of_agree": "6e3807824d81f6e6"
+   },
+   "values": {
+    "M352.NonAnticipating": "cae0c4d52e3bfb19",
+    "M352.peek": "ee33779905655e10",
+    "M352.pnl": "35a85be7c636329b"
+   }
+  },
+  "spec": [
+   "883eff05ea4a4e27",
+   "0f305ae58aade197",
+   "c211ae63ef21bd58",
+   "a35cd2a4bdbe101d"
+  ]
+ },
+ "M353": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M353.arbitrage_iff_negative_cycle": "ef21450caefe390b",
+    "M353.consistent_prices_no_arbitrage": "c3345a43ecd1fc6b",
+    "M353.walkCost": "c6371f000b74f9ad",
+    "M353.walkRate": "58e0558be20fd1ef"
+   },
+   "values": {
+    "M353.walkCost": "b9be499eca8cb070",
+    "M353.walkRate": "564f1ef026a4fed1"
+   }
+  },
+  "spec": [
+   "962974e85ad28cfe",
+   "9294f49d6e94b5e4",
+   "959c8b96ea1df482"
+  ]
+ },
+ "M354": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M354.cost": "adb7b6bb28efa050",
+    "M354.cost_eq": "e2ba79a8378246c3",
+    "M354.twap": "8dff7195e5887451",
+    "M354.twap_optimal": "ba34a97da9c8de03"
+   },
+   "values": {
+    "M354.cost": "fa2797b9b422e734",
+    "M354.twap": "0b0e871f17aed27d"
+   }
+  },
+  "spec": [
+   "80a12de2164fda6a",
+   "9af1ff11de556522",
+   "874ea9c52368590b"
+  ]
+ },
+ "M355": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M355.EV": "af14845a306c6197",
+    "M355.ask": "337cee85d525c925",
+    "M355.ask_bounds": "f47843008651395b",
+    "M355.ask_breaks_even": "2ecfe344abdde112",
+    "M355.pBuyH": "4be6168c65da0c7d",
+    "M355.pBuyL": "228cb1e435e025b6",
+    "M355.uninformed_pay_informed": "00f68af169130156"
+   },
+   "values": {
+    "M355.EV": "9e059f1cd72b9794",
+    "M355.ask": "e393d6d7ab90269f",
+    "M355.pBuyH": "a9bec39a71a1b279",
+    "M355.pBuyL": "d36a90646ca7260c"
+   }
+  },
+  "spec": [
+   "e717d70b66c28935",
+   "bb9b76dceaba9f41",
+   "d0d385fc093e4f9a",
+   "57ea8c0520e0343d"
+  ]
+ },
+ "M356": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M356.E": "fe893ad102f74bc6",
+    "M356.best_response_iff": "5d0269da5dc2d017",
+    "M356.expProfit": "770598af15bea403",
+    "M356.expProfit_eq": "9fe4166fbfc298e9",
+    "M356.insider_optimal": "bced01769e34cd1e",
+    "M356.noise": "571ba07a7d6d8503",
+    "M356.price": "87d17c04de7f8b89",
+    "M356.profit": "dead178072bb7062",
+    "M356.sgn": "63135b1337acf662",
+    "M356.\u03a9": "ed1d610aede68d3a"
+   },
+   "values": {
+    "M356.E": "d0ab5c7370879542",
+    "M356.expProfit": "bc3d7f60d6a46200",
+    "M356.noise": "236a7428b2424925",
+    "M356.price": "dcd42e0c43bd8322",
+    "M356.profit": "fc45f93523a2e72a",
+    "M356.sgn": "743a67af812c3ef3",
+    "M356.\u03a9": "ced849783c932d33"
+   }
+  },
+  "spec": [
+   "e5239b937f1a356f",
+   "b2f30fd2bf5ec5bc",
+   "42adc09cbcb672ac",
+   "a2bc0448edf0f2df"
+  ]
+ },
+ "M357": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "M357.ask_indifference": "5c0427c2c3816ce2",
+    "M357.bid_indifference": "da8ae8dd2af677ca",
+    "M357.reservation_price": "a3a25166a867374a",
+    "M357.u": "a4ad1d2b90b67d83"
+   },
+   "values": {
+    "M357.u": "1df465502b9e16de"
+   }
+  },
+  "spec": [
+   "61194690230b8f91",
+   "6951de2f90e776c4",
+   "e91658017b504ad1",
+   "fbbdbcfd5a461ae7"
+  ]
+ },
+ "M358": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M358.depth_optimal": "fdedd2b24cb4bb52",
+    "M358.depth_unique": "bc7e19c0a1ef846c",
+    "M358.rev": "8c0af31428aa788c"
+   },
+   "values": {
+    "M358.rev": "741038de1e824dfe"
+   }
+  },
+  "spec": [
+   "c041648a7ba054a7",
+   "ee85cb4230000829",
+   "b3233c7382090810"
   ]
  }
 }
