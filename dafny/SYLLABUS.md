@@ -231,9 +231,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E129 | Verb gating on a queue pair | datatype update qp.(f := e), set-literal membership on an enum datatype, multiple returns |  | - |
-| E130 | 24-bit PSN classification | const with a hex literal, Euclidean % by a literal constant, function body checked by a frozen lemma |  | - |
-| E131 | Memory region remote access check | set membership in a contract, conjunction of bounds, % 8 alignment |  | - |
+| E129 | Verb gating on a queue pair | datatype update qp.(f := e), set-literal membership on an enum datatype, multiple returns |  | OK |
+| E130 | 24-bit PSN classification | const with a hex literal, Euclidean % by a literal constant, function body checked by a frozen lemma |  | OK |
+| E131 | Memory region remote access check | set membership in a contract, conjunction of bounds, % 8 alignment |  | OK |
 
 #### 19_gpu_kernels
 
@@ -573,20 +573,20 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M209 | QP state machine: no send without RTR then RTS | state machine as a fold over seq, induction on trace prefixes with a strengthened statement, existential witness, seq extensionality trace[..k+1][..k] == trace[..k] |  | - |
-| M210 | RC responder: in order, exactly once, one NAK per gap | loop invariants over a ghost spec function of the input prefix, seq extensionality for sent[..e+1], a nakSent flag tied to the reply history, existential invariant |  | - |
-| M211 | Duplicate atomics are replayed, not re-executed | learner-written invariant over a map cache and two multiset channels, Sum snoc lemma with seq extensionality, :\| on step labels, IsTrace witness |  | - |
-| M212 | Send-queue completions with selective signaling | filter-style ghost spec function on a seq prefix, running-max invariant, nested loop that emits CQEs for [count, a), last-element lemma |  | - |
-| M213 | Spinlock from one-sided CAS | ghost predicate Next with :\| on step labels, match on steps, seq-of-seq update frames (forall d \| d != c ensures ...), ownership-token invariant |  | - |
-| M214 | WRITE completion is not durability | recursive function over pending with a seq<bool> mask, {:induction false} snoc lemma for ApplyW, forall over masks, existential witness |  | - |
-| M215 | Fence: SEND after READ sees the read data | state machine with per-WR progress counters, invariant over SQ prefixes, last-writer ghost function, existential witness run |  | - |
-| M216 | Consistent one-sided READ with per-line versions | interleaved state machine with an append-only ghost history, per-element invariant forall j :: line[j].val == hist[line[j].ver][j] (and the same for sampled lines), IsTrace counterexample |  | - |
-| M217 | Ring reduce-scatter | recursive spec function over steps, induction on k with a two-part invariant (the reduced chunk is a window sum; the untouched chunks are original data), linear ring-index helpers |  | - |
-| M218 | Two-level all-reduce equals flat all-reduce | nested finite sums, a sum-swap lemma by induction on G, ColSum over concatenation, a sum congruence lemma |  | - |
-| M219 | All-to-all by pairwise exchange | array2 with nested loops and fresh, step-major invariant forall i, j :: Dist(i, j) < s ==> out[j, i] == inp[i, j], ring-distance witness Dist(i, j), onto lemma with an explicit preimage Back(j, s) |  | - |
-| M220 | 1F1B: per-stage activation bound | seq concatenation and seq comprehension with partial lambdas, count-over-concatenation lemma, induction over the steady-state segment |  | - |
-| M221 | Dateline virtual lanes break the ring cycle | ghost predicate with exists over (src, dst, k), induction on a recursive route with a strengthened lemma, witness routes |  | - |
-| M222 | Ring all-reduce = reduce-scatter + all-gather | two-phase induction with separate invariants, range-sum split and reindexing lemmas, linear ring helpers |  | - |
+| M209 | QP state machine: no send without RTR then RTS | state machine as a fold over seq, induction on trace prefixes with a strengthened statement, existential witness, seq extensionality trace[..k+1][..k] == trace[..k] |  | OK |
+| M210 | RC responder: in order, exactly once, one NAK per gap | loop invariants over a ghost spec function of the input prefix, seq extensionality for sent[..e+1], a nakSent flag tied to the reply history, existential invariant |  | OK |
+| M211 | Duplicate atomics are replayed, not re-executed | learner-written invariant over a map cache and two multiset channels, Sum snoc lemma with seq extensionality, :\| on step labels, IsTrace witness |  | OK |
+| M212 | Send-queue completions with selective signaling | filter-style ghost spec function on a seq prefix, running-max invariant, nested loop that emits CQEs for [count, a), last-element lemma |  | OK |
+| M213 | Spinlock from one-sided CAS | ghost predicate Next with :\| on step labels, match on steps, seq-of-seq update frames (forall d \| d != c ensures ...), ownership-token invariant |  | OK |
+| M214 | WRITE completion is not durability | recursive function over pending with a seq<bool> mask, {:induction false} snoc lemma for ApplyW, forall over masks, existential witness |  | OK |
+| M215 | Fence: SEND after READ sees the read data | state machine with per-WR progress counters, invariant over SQ prefixes, last-writer ghost function, existential witness run |  | OK |
+| M216 | Consistent one-sided READ with per-line versions | interleaved state machine with an append-only ghost history, per-element invariant forall j :: line[j].val == hist[line[j].ver][j] (and the same for sampled lines), IsTrace counterexample |  | OK |
+| M217 | Ring reduce-scatter | recursive spec function over steps, induction on k with a two-part invariant (the reduced chunk is a window sum; the untouched chunks are original data), linear ring-index helpers |  | OK |
+| M218 | Two-level all-reduce equals flat all-reduce | nested finite sums, a sum-swap lemma by induction on G, ColSum over concatenation, a sum congruence lemma |  | OK |
+| M219 | All-to-all by pairwise exchange | array2 with nested loops and fresh, step-major invariant forall i, j :: Dist(i, j) < s ==> out[j, i] == inp[i, j], ring-distance witness Dist(i, j), onto lemma with an explicit preimage Back(j, s) |  | OK |
+| M220 | 1F1B: per-stage activation bound | seq concatenation and seq comprehension with partial lambdas, count-over-concatenation lemma, induction over the steady-state segment |  | OK |
+| M221 | Dateline virtual lanes break the ring cycle | ghost predicate with exists over (src, dst, k), induction on a recursive route with a strengthened lemma, witness routes |  | OK |
+| M222 | Ring all-reduce = reduce-scatter + all-gather | two-phase induction with separate invariants, range-sum split and reindexing lemmas, linear ring helpers |  | OK |
 
 ### 19_gpu_kernels
 
@@ -891,12 +891,12 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H124 | RC transport with 24-bit PSNs over a lossy fabric | ghost true counters refined by 24-bit fields, two multiset channels, wraparound lemma, learner-found inductive invariant |  | - |
-| H125 | Reader-writer lock from FETCH_ADD and CAS | counting ghost functions over seq<PC> and queued verbs, count-under-update lemmas, learner-found token invariant |  | - |
-| H126 | Crash-atomic log append over RDMA | learner-written program as data, induction over program prefixes, forall over crash masks, frame lemmas on cells, case split on the tail cell |  | - |
-| H127 | 1F1B timing: dependencies, one op per cycle, makespan | learner-written closed form, position-in-sequence lemmas for a concatenated Order, case analysis on warm-up/steady/cool-down segments, linear arithmetic with min |  | - |
-| H128 | Lossless dateline ring never gets stuck | learner-found invariant about routes not yet completed, recursive lemma returning a maximum (highest-rank occupied buffer), existential conclusion, IsTrace witness |  | - |
-| H129 | Deadlock freedom on a 2D torus with dimension-order routing | learner-designed rank over a composite channel type, induction over route segments (X segment, turn, Y segment), walk induction, existential witnesses |  | - |
+| H124 | RC transport with 24-bit PSNs over a lossy fabric | ghost true counters refined by 24-bit fields, two multiset channels, wraparound lemma, learner-found inductive invariant |  | OK |
+| H125 | Reader-writer lock from FETCH_ADD and CAS | counting ghost functions over seq<PC> and queued verbs, count-under-update lemmas, learner-found token invariant |  | OK |
+| H126 | Crash-atomic log append over RDMA | learner-written program as data, induction over program prefixes, forall over crash masks, frame lemmas on cells, case split on the tail cell |  | OK |
+| H127 | 1F1B timing: dependencies, one op per cycle, makespan | learner-written closed form, position-in-sequence lemmas for a concatenated Order, case analysis on warm-up/steady/cool-down segments, linear arithmetic with min |  | OK |
+| H128 | Lossless dateline ring never gets stuck | learner-found invariant about routes not yet completed, recursive lemma returning a maximum (highest-rank occupied buffer), existential conclusion, IsTrace witness |  | OK |
+| H129 | Deadlock freedom on a 2D torus with dimension-order routing | learner-designed rank over a composite channel type, induction over route segments (X segment, turn, Y segment), walk induction, existential witnesses |  | OK |
 
 ### 19_gpu_kernels
 
