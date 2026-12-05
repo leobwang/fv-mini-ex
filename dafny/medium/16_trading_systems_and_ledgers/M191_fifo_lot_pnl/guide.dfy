@@ -165,19 +165,24 @@ module M191Guide {
     // ? assert used == budget;
   }
 
-  // W2 · R5 + products: the bill with a surcharge of c per page. The recursive call takes the
-  // accumulator plus the first job's surcharged fee (R5). The step from (rate + c) * pages to
-  // rate * pages + c * pages, and c * (pages + Pages(s[1..])), needs no step here: the verifier
-  // multiplies these products out by itself.
-  ghost function OwedFrom(s: seq<Job>, acc: int, c: int): int {
-    if |s| == 0 then acc else OwedFrom(s[1..], acc + (s[0].rate + c) * s[0].pages, c)
+  // W2 · R5 + a precondition + products: what a queue owes with a surcharge of c per page,
+  // Owed(s, c), the sum of (rate + c) * pages. The lemma's extra argument, waiting, is pinned by
+  // a precondition: it is the page count Pages(s). For s[1..] that precondition holds at a
+  // DIFFERENT waiting, the first job's pages taken off, and the recursive call must pass that
+  // value (R5). With waiting unchanged the call's precondition cannot be proved (the probe). The
+  // products (rate + c) * pages and c * waiting, with waiting = pages + Pages(s[1..]), need no
+  // step here: the verifier multiplies them out by itself.
+  ghost function Owed(s: seq<Job>, c: int): int {
+    if |s| == 0 then 0 else (s[0].rate + c) * s[0].pages + Owed(s[1..], c)
   }
 
-  lemma {:induction false} W2_surcharge(s: seq<Job>, acc: int, c: int)
-    ensures OwedFrom(s, acc, c) == acc + Fee(s) + c * Pages(s)
+  lemma {:induction false} W2_surcharge(s: seq<Job>, waiting: int, c: int)
+    requires waiting == Pages(s)
+    ensures Fee(s) + c * waiting == Owed(s, c)
   {
     if |s| > 0 {
-      W2_surcharge(s[1..], acc + (s[0].rate + c) * s[0].pages, c);   // ◀ W2
+      // ? W2_surcharge(s[1..], waiting, c);
+      W2_surcharge(s[1..], waiting - s[0].pages, c);   // ◀ W2
     }
   }
 }

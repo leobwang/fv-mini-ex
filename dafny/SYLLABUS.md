@@ -549,7 +549,7 @@ BUILD_SPEC §12 passes.
 | M192 | ERC-20 supply conservation | class + Valid() + modifies this, Sum-update lemma by induction, map with tuple keys |  | OK |
 | M193 | Exactly-once posting from an at-least-once feed | seen-set (idempotency key) loop, recursive dedup spec, snoc lemmas for map-valued folds, using a no-alteration channel precondition |  | OK |
 | M194 | Feed handler with gap detection | refinement invariant against a ghost log, map-valued book, prefix extensionality |  | OK |
-| M195 | Order throttle and kill switch | counting spec function + snoc lemma, window-roll lemma, latch invariant with nested quantifiers |  | - |
+| M195 | Order throttle and kill switch | counting spec function + snoc lemma, window-roll lemma, latch invariant with nested quantifiers |  | OK |
 | M196 | Limit up-limit down bands and pause | timer state machine tracking the run start in an Option<nat>, existential witness, earliest-start argument with monotone time, explicit triggers |  | OK |
 
 ### 17_memory_hierarchy

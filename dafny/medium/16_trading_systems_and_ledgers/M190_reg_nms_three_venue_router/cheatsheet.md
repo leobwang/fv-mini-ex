@@ -6,26 +6,29 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `if` statements, datatypes and field
-access `s.dist`, sequences `s[i]`, `multiset{…}` and set literals `{…}`. **New here:** the
-simultaneous assignment (swap), a three-compare sorting network, ranking indices instead of
-values, sequence update `t[i := x]`, and a greedy take with a `nat` remainder.
+access `s.dist`, sequences `s[i]`, `multiset{…}` and set literals `{…}`; the simultaneous
+assignment (E014) and the three-compare sorting network (E079), recalled in R1 and R2. **New
+here:** ranking *indices* instead of sorting values (W1: the compare-swaps move venue numbers, and
+the values stay where they are), sequence update `t[i := x]`, and a greedy take with a `nat`
+remainder.
 
-**The routing model** (the conventions of this topic). Prices are integer ticks (`int`),
-quantities integer lots (`nat`); there are no floats. One stock trades on several venues
-(exchanges), and each venue shows its best offer: the lowest price at which it sells, and how
+**The routing model** (the conventions of this topic). A **tick** is the smallest price step and a
+**lot** the trading unit: prices are integer ticks (`int`), quantities integer lots (`nat`); there
+are no floats. One stock trades on several venues (exchanges). A venue's **book** is its list of
+resting orders: **bids** (standing orders to buy) and **asks**, also called **offers** (standing
+orders to sell). Each venue shows its best offer: the lowest price at which it sells, and how
 many lots it sells there. **Reg NMS Rule 611** (the US order-protection rule) makes the venue
 that executes an order avoid a **trade-through**: a fill at a price worse than a protected quote
-shown at another venue. The protected quotes are each venue's best bid and best offer (the top of
-its book); deeper levels are not protected. A router that sends its orders to several venues at
-once, as **intermarket sweep orders**, takes on that duty itself: it must take out every better
-protected offer in the same sweep. So here, buying at one venue is allowed only if every venue
+shown at another venue. The protected quotes are each venue's best bid (highest) and best offer
+(lowest), the top of its book; deeper levels are not protected. A router that sends its orders
+to several venues at once, as **intermarket sweep orders**, takes on that duty itself: it must
+take out every better protected offer in the same sweep. So here, buying at one venue is allowed only if every venue
 showing a strictly lower offer is taken in full. The exercise freezes a subset of the setting:
 each venue shows one offer and nothing behind it is modeled, and there are no rules for locked
 markets (one venue's bid equals another venue's offer) or crossed markets (a bid above another
-venue's offer; bids are not modeled here) and none of the rule's other exceptions. A router that obeys it fills an order
-best price first. The guide's
-objects are shelves in a stockroom, filled nearest first: `dist` plays the role of `px` and
-`space` the role of `size`.
+venue's offer; bids are not modeled here) and none of the rule's other exceptions. A router
+that obeys it fills an order best price first. The guide's objects are shelves in a stockroom,
+filled nearest first: `dist` plays the role of `px` and `space` the role of `size`.
 
 ## How to read an entry
 
@@ -98,14 +101,17 @@ minimum is not yet.
 ### Writing each venue's lots
 
 **R3 · the sequence update `t[i := x]`** changes the **context**: `t[i := x]` has `t`'s length,
-`x` at index `i`, and every other element unchanged. Two updates in a row, at `i` and then at
-`j`, keep `x` at `i` only when `i != j`. At the same index the later update wins and `x` is lost.
-Placeholders: `i j: nat` below 3, values `x y: nat`.
+`x` at index `i`, and every other element unchanged. After an update at `i` and then one at
+`j`, `y` is at `j` always (the later update wins), and `x` is at `i` whenever `i != j`. If
+`i == j`, `y` overwrites `x`, so `x` survives only when `x == y`; the verifier needs `i != j`
+to know `t[i] == x`. The probe sits between the two updates, where `t[i] == x` is known with no
+`requires`; `off R3` shows it is lost after the second update, while `ensures t[j] == y` still
+verifies. Placeholders: `i j: nat` below 3, values `x y: nat`.
 
 | Experiment | Verifier |
 |---|---|
-| off R3 `requires i != j` | ✗ postcondition `ensures t[i] == x && t[j] == y` |
-| probe `assert t[j] == y;` | ✓ known |
+| off R3 `requires i != j` | ✗ postcondition `ensures t[i] == x` |
+| probe `assert t[i] == x;` | ✓ known |
 
 ### Filling best first
 
@@ -157,8 +163,8 @@ order, and each take is 0 at a venue priced above `limit`.
   `limit 30`, `qty 1`, the router then buys at 20 while 10 is shown: a postcondition error on the
   no-trade-through `ensures`.
 - **Rank, then write by venue.** The takes are computed in rank order but belong at the venue's
-  index: `[0, 0, 0][p := tp][q := tq][r := tr]`. Writing `[tp, tq, tr]` puts the best venue's lots
-  at venue 0, and three `ensures` fail (size, limit, no trade-through).
+  own index: one sequence update per venue, at `p`, `q` and `r` (R3). Writing `[tp, tq, tr]` puts
+  the best venue's lots at venue 0, and three `ensures` fail (size, limit, no trade-through).
 - **Swap with one assignment.** `p := q; q := p;` makes `p` and `q` the same venue, so one venue is
   never visited and another's lots are overwritten (R3): three `ensures` fail (sum, no
   trade-through, `left > 0`). Which input shows it depends on the compare: in the first,
@@ -167,7 +173,7 @@ order, and each take is 0 at a venue priced above `limit`.
   third swap). The same mistake on `(q, r)` gives two: the venue never visited is
   then the highest-priced one, so the no-trade-through clause still holds.
 - **Each take is at most what is left.** Taking a venue's whole size can make `rem` negative. With
-  a `Take` function you get "result of operation might violate subset type constraint for 'nat'"
+  a helper function for the take you get "result of operation might violate subset type constraint for 'nat'"
   at each `rem := rem - …`; with the takes written inline, "value does not satisfy the subset
   constraints of 'nat'" at `left := rem`.
 - **Test the limit at every venue.** Without it the first `ensures` with `limit` fails: at
@@ -192,7 +198,7 @@ order, and each take is 0 at a venue priced above `limit`.
 | sort three values | compare-swap `(a, b)`, `(b, c)`, then `(a, b)` again | R2 |
 | rank three venues by price | `var p, q, r := 0, 1, 2;` then the three compare-swaps on indices, keyed by `v[_].px` | W1 |
 | set one element of a sequence | `t[i := x]` (same length, the rest unchanged) | R3 |
-| write lots at the venue's own index | `[0, 0, 0][p := tp][q := tq][r := tr]`, with `p, q, r` distinct | R3, W2 |
+| write lots at the venue's own index | one update `t[p := …]` per venue, at `p`, `q`, `r` (distinct), never by rank position | R3, W2 |
 | take at most what is left | `t := if rem < cap then rem else cap; rem := rem - t;` | R4 |
 | fill best first (no trade-through) | one take per venue in rank order, each from what the earlier ones left | R4, W2 |
 | try a checkpoint | edit a copy, then `tools/check-file <copy>` | |

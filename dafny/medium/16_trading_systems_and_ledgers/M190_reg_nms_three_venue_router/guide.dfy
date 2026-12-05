@@ -14,7 +14,8 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (shelves in a stockroom).
 Assumed: Dafny basics (methods, `requires`/`ensures`, `if` statements, datatypes and field access
-`s.dist`, sequences `s[i]`, `multiset{…}` and set literals `{…}`).
+`s.dist`, sequences `s[i]`, `multiset{…}` and set literals `{…}`); the simultaneous assignment
+(E014) and the three-compare sorting network (E079), recalled in R1 and R2.
 */
 module M190Guide {
 
@@ -60,16 +61,20 @@ module M190Guide {
   }
 
   // R3 · a sequence update `t[i := x]` changes the CONTEXT: t[i := x] has t's length, x at i,
-  // and every other element unchanged. Two updates in a row at i and then j keep x at i only when
-  // i != j: at the same index, the later update wins and x is overwritten.
+  // and every other element unchanged. After updates at i and then j, y is at j always (the
+  // later update wins), and x is at i whenever i != j. If i == j, x is overwritten by y, so it
+  // survives only when x == y. Between the two updates t[i] == x is known with no requires;
+  // after the second, the verifier needs i != j to keep it.
   method R3_update(i: nat, j: nat, x: nat, y: nat) returns (t: seq<nat>)
     requires i < 3 && j < 3
     requires i != j              // ◀ R3
     ensures |t| == 3
-    ensures t[i] == x && t[j] == y
+    ensures t[j] == y
+    ensures t[i] == x
   {
-    t := [0, 0, 0][i := x][j := y];
-    // ? assert t[j] == y;
+    t := [0, 0, 0][i := x];
+    // ? assert t[i] == x;
+    t := t[j := y];
   }
 
   // R4 · a take `t := if rest < cap then rest else cap;` followed by `rest := rest - t;` changes

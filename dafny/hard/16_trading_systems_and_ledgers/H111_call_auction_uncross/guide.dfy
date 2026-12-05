@@ -199,7 +199,10 @@ module H111Guide {
 
   // W3 · R5 + R6 + M020's slice step: pour v liters, v at most the total capacity, front bottle
   // first. While water remains, the poured total is the capacity so far; at the end that leaves
-  // no room for rem > 0, so all v liters are poured.
+  // no room for rem > 0, so all v liters are poured. The probes: Liters(f + [take]) unfolds with
+  // no step, because dropping the last element of f + [take] gives f by a built-in rule for a
+  // slice cut exactly at the end of the left part of a +. Total(caps[..i + 1]) does not: dropping
+  // its last element gives caps[..i + 1][..i], a prefix of a prefix, which needs the slice step.
   method W3_pour_all(caps: seq<nat>, v: nat) returns (f: seq<nat>)
     requires v <= Total(caps)
     ensures |f| == |caps| && Liters(f) == v
@@ -215,6 +218,8 @@ module H111Guide {
       invariant forall t, u :: 0 <= t < u < i && f[u] > 0 ==> f[t] == caps[t]
     {
       var take := if rem <= caps[i] then rem else caps[i];
+      // ? assert Liters(f + [take]) == Liters(f) + take;
+      // ? assert Total(caps[..i + 1]) == Total(caps[..i]) + caps[i];
       assert caps[..i + 1][..i] == caps[..i];                                // ◀ W3
       f := f + [take];
       rem := rem - take;

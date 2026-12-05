@@ -1,4 +1,4 @@
-// H114 | Escrow refunds under re-entrant interleavings | 50-80 min | datatypes, match, inductive invariant design, sum-update lemma, pointwise-sum induction, {:induction false}, fold induction, stepping-stone assert, existential witness, milestones, re-entrancy, trading systems
+// H114 | Escrow refunds under re-entrant interleavings | 45-75 min | datatypes, match, inductive invariant design, sum-update lemma, pointwise-sum induction, {:induction false}, fold induction, fold over a concatenation, stepping-stone assert, existential witness, milestones, re-entrancy, trading systems
 // GOAL
 //   An auction escrow holds the deposits of n bidders and refunds them (only the refunds are
 //   modeled, not the auction). Bidders are indices 0 .. n - 1, and init[k] is bidder k's
@@ -21,8 +21,11 @@
 //   (Sum(recv) + bal == Sum(init)); the books balance (bal is exactly what is still owed or in
 //   flight); nobody receives more than their deposit; and a bidder refunded in full is owed
 //   nothing and has nothing in flight. Exactly once is two facts. At most once: every schedule
-//   ends Safe (Main). At least once, in isolation: Begin(k) then Finish(k) straight from Init
-//   pays k in full (Refund; it says nothing about k after other bidders' steps).
+//   ends Safe (Main), however the steps interleave, so nobody is ever paid past the deposit.
+//   The refund completes: whatever schedule the adversary ran before k's refund began, k's own
+//   Begin(k) then Finish(k) leaves k paid in full (Refund), so what ran before can neither
+//   block k's refund nor shrink it. Refund is a fact about one concrete two-step extension of
+//   the run, not an "eventually" property.
 //   Prove Main and Refund. Then ExecBad and RunBad: the same contract with the interaction
 //   before the effect. Its Begin(k) pays owed[k] at once, and only its Finish(k), after the call
 //   returns, sets owed[k] to 0 (Finish(k) never pays; it only zeroes owed[k], so a Finish(k)
@@ -30,12 +33,14 @@
 //   each, some schedule pays bidder 0 more than its deposit, which no Safe state allows.
 //   Safe is not inductive. You write the inductive invariant Inv (its body is the hole) and
 //   prove it with the milestones. SumUpdate is given: M192's lemma, already proved. The
-//   milestones Sum3, SumZeros and RunInv carry {:induction false}: Dafny's automatic induction
-//   would prove RunInv without its recursive call (and run out of resource on an empty Sum3),
-//   and the point is to write each induction yourself.
+//   milestones Sum3, SumZeros, RunInv and RunAppend carry {:induction false}: Dafny's automatic
+//   induction would prove RunInv and RunAppend without their recursive calls (and run out of
+//   resource on an empty Sum3), and the point is to write each induction yourself. On SumZeros
+//   it changes nothing (automatic induction does not see that the tail of n zeros is n - 1
+//   zeros) and is kept for uniformity.
 //
 // GUIDE
-//   Entries R1–R8, W1: one per construct, each an experiment (toggle its step, see the error it
+//   Entries R1–R9, W1: one per construct, each an experiment (toggle its step, see the error it
 //   fixes).
 //     cheatsheet.md   read
 //     guide.dfy       run the experiments; Dafny re-verifies as you type
@@ -106,70 +111,43 @@ predicate Safe(init: seq<nat>, s: Vault) {
 /* SKELETON · Inv
   Inv is yours. Write one conjunct per line, with a comment naming its role, so that an error's
   related location points at the one that fails. Find the conjuncts by counterexamples to
-  induction (R1): start from the lengths, run StepInv, and read each error's related location.
-  It names a conjunct that some step breaks from a state your Inv allows but no schedule
-  reaches. Ask which step, and what fact about the old state rules that state out; add that
-  fact as a new conjunct, and repeat. The solution has four roles (the formulas are yours; H3
-  gives them):
+  induction (R1). Start from two of Safe's own facts, the lengths and the books balance: the
+  lengths alone pass StepInv (no step can break them), and Main's error then asks for a sum
+  fact. Then run StepInv and read each error's related location. It names a conjunct that some
+  step breaks from a state your Inv allows but no schedule reaches. Ask which step, and what
+  fact about the old state rules that state out; add that fact as a new conjunct, and repeat.
+  The solution has four roles, and the formulas are yours. Three are named here:
     1. the three lengths are |init|;
     2. per bidder, the deposit is accounted for: owed, in flight and received add up to it;
-    3. per bidder, a payment in flight means nothing is still owed (or the other way round);
+    3. left to you: one per-bidder fact, found from the counterexample to induction below;
     4. the books balance, as in Safe.
   Roles 2 and 4 give Safe's sums (with Sum3), role 2 its two per-bidder clauses. Role 3 is the
-  subtle one: Begin(k) OVERWRITES flight[k], so it is right only when nothing was in flight.
+  design step: it rules out a state that roles 1, 2 and 4 allow but no schedule reaches. Ask
+  which steps make owed[k] and flight[k] nonzero, and whether one run can have both at once.
   Checkpoints, with every other body from the solution (try each on a copy with
-  tools/check-file <copy>). Inv = true: five errors in Main, "a postcondition could not be
-  proved on this return path" at Main's `{` (related location Safe's
+  tools/check-file <copy>). Inv = true: seven errors. Five in Main: "a postcondition could not
+  be proved on this return path" at Main's `{` (related location Safe's
   Sum(s.recv) + s.bal == Sum(init)) and four times "a precondition for this call could not be
-  proved" at the Sum3 call (its three length requires and its pointwise requires). A first
-  guess, the lengths and the books balance (Safe's own facts): two errors. StepInv fails at the
-  Begin branch's if line, related location the books, and Main's Sum3 call at its pointwise
-  requires. The state behind the first: owed[k] = 3 and flight[k] = 2; Begin(k) leaves
-  owed[k] = 0 and flight[k] = 3, so the owed and in-flight sums drop by 2 while bal does not.
-  With roles 1, 2 and 4 (no role 3): the same StepInv error, related location role 2. Without
-  role 2: one error, Main's Sum3 call at its pointwise requires. Without role 4: StepInv
-  verifies, and Main fails at its `{`, related location Safe's Sum(s.recv) + s.bal == Sum(init)
-  (only the first failing clause of Safe is reported).
+  proved" at the Sum3 call (its three length requires and its pointwise requires). Two in
+  Refund: the postcondition error at its `{`, and the precondition error at its SumUpdate call
+  (related location `requires i < |s|`). The lengths alone: three errors, none in StepInv:
+  Main's postcondition error (related location the same clause of Safe), the Sum3 call at its
+  pointwise requires, and Refund's postcondition error. The first guess, the lengths and the
+  books: three errors. StepInv fails at the Begin branch's if line, related location the
+  books; Main's Sum3 call at its pointwise requires; Refund at its `{`. The state behind the
+  first: owed[k] = 3 and flight[k] = 2; Begin(k) leaves owed[k] = 0 and flight[k] = 3, so the
+  owed and in-flight sums drop by 2 while bal does not. With roles 1, 2 and 4 (no role 3): one
+  error, the same StepInv error with related location role 2. Without role 2: two errors,
+  Main's Sum3 call at its pointwise requires and Refund at its `{`. Without role 4: StepInv
+  verifies; Main fails at its `{`, related location Safe's Sum(s.recv) + s.bal == Sum(init),
+  and Refund at its `{`. Safe's books clause is not reported: Dafny checks each clause assuming
+  the ones before it, and the books follow from the failed conservation clause and Sum3's
+  ensures. (The unchanged stub's Main reports five clauses of Safe at once.)
 */
 
 ghost predicate Inv(init: seq<nat>, s: Vault)
 {
   true // TODO
-}
-
-/* SKELETON · Sum3
-  1. Induction on the sequences, following Sum's head-first shape s[0] + Sum(s[1..]): if they
-     are nonempty, one recursive call on the four tails a[1..], b[1..], c[1..], d[1..].        R3
-  2. The call's requires need no step: the tails have equal lengths, and their k-th elements
-     are the originals' (k + 1)-th, which the verifier knows by itself.
-  Checkpoints (try each on a copy with tools/check-file <copy>). The empty body: "a
-  postcondition could not be proved on this return path" on the ensures. Without
-  {:induction false} the empty body runs out of resource instead ("Verification out of
-  resource" at the lemma's name).
-*/
-
-// MILESTONE (optional: change or delete)
-lemma {:induction false} Sum3(a: seq<nat>, b: seq<nat>, c: seq<nat>, d: seq<nat>)
-  requires |a| == |d| && |b| == |d| && |c| == |d|
-  requires forall k :: 0 <= k < |d| ==> a[k] + b[k] + c[k] == d[k]
-  ensures Sum(a) + Sum(b) + Sum(c) == Sum(d)
-{
-}
-
-/* SKELETON · SumZeros
-  1. Induction on n: for n > 0, a recursive call at n - 1.                                     R4
-  2. Before the call, one extensionality step: the tail of the n zeros is the n - 1 zeros.
-     Sum(seq(n, _ => 0)) unfolds to its head plus the Sum of its tail, and the verifier does
-     not see by itself that the tail is seq(n - 1, _ => 0).                                    R4
-  Checkpoints (try each on a copy with tools/check-file <copy>). Without the assert, or
-  without the call: "a postcondition could not be proved on this return path" at the if
-  line, on the ensures.
-*/
-
-// MILESTONE (optional: change or delete)
-lemma {:induction false} SumZeros(n: nat)
-  ensures Sum(seq(n, _ => 0)) == 0
-{
 }
 
 /* SKELETON · StepInv
@@ -200,6 +178,42 @@ lemma StepInv(init: seq<nat>, s: Vault, o: Op)
 {
 }
 
+/* SKELETON · Sum3
+  1. Induction on the sequences, following Sum's head-first shape s[0] + Sum(s[1..]): under
+     `if |a| > 0` (the requires make the four lengths equal, so testing any one of them works),
+     one recursive call on the four tails a[1..], b[1..], c[1..], d[1..].                      R3
+  2. The call's requires need no step: the tails have equal lengths, and their k-th elements
+     are the originals' (k + 1)-th, which the verifier knows by itself.
+  Checkpoints (try each on a copy with tools/check-file <copy>). The empty body: "a
+  postcondition could not be proved on this return path" at the lemma's `{`, related location
+  its ensures. Without {:induction false} the empty body runs out of resource instead
+  ("Verification out of resource" at the lemma's name).
+*/
+
+// MILESTONE (optional: change or delete)
+lemma {:induction false} Sum3(a: seq<nat>, b: seq<nat>, c: seq<nat>, d: seq<nat>)
+  requires |a| == |d| && |b| == |d| && |c| == |d|
+  requires forall k :: 0 <= k < |d| ==> a[k] + b[k] + c[k] == d[k]
+  ensures Sum(a) + Sum(b) + Sum(c) == Sum(d)
+{
+}
+
+/* SKELETON · SumZeros
+  1. Induction on n: for n > 0, a recursive call at n - 1.                                     R4
+  2. Before the call, one extensionality step: the tail of the n zeros is the n - 1 zeros.
+     Sum(seq(n, _ => 0)) unfolds to its head plus the Sum of its tail, and the verifier does
+     not see by itself that the tail is seq(n - 1, _ => 0).                                    R4
+  Checkpoints (try each on a copy with tools/check-file <copy>). Without the assert, or
+  without the call: "a postcondition could not be proved on this return path" at the if
+  line, on the ensures.
+*/
+
+// MILESTONE (optional: change or delete)
+lemma {:induction false} SumZeros(n: nat)
+  ensures Sum(seq(n, _ => 0)) == 0
+{
+}
+
 /* SKELETON · RunInv
   1. Induction on the schedule, generalized over the start state s: Main starts at Init(init),
      but after one step the rest of the schedule runs from Exec(s, sched[0]), so the lemma must
@@ -223,13 +237,14 @@ lemma {:induction false} RunInv(init: seq<nat>, s: Vault, sched: seq<Op>)
 }
 
 /* SKELETON · Main
-  1. SumZeros at |init|: Init's flight is |init| zeros, and Sum(flight) is in the books
-     (role 4), so the books of Init balance. Then Inv(init, Init(init)) needs no step (Init's
-     recv is in no Sum of Inv: roles 1-3 read its zeros entry by entry).                       W1
-  2. RunInv from Init(init) over sched.                                                        W1
-  3. Name the final state, var s := Run(Init(init), sched);, and call Sum3 on s.owed, s.flight,
-     s.recv and init (role 2 is its pointwise requires). With role 4 this is the conservation
-     clause; the per-bidder clauses of Safe follow from role 2 with no step.                   W1
+  1. Inv at the start state. Init's flight is a comprehension of zeros, and its Sum is in the
+     books (role 4): one milestone gives that Sum. The rest of Inv at Init needs no step (roles
+     1-3 read Init's entries one by one; Init's recv is in no Sum of Inv).                     W1
+  2. Inv at the end: the fold milestone, from the start state over the whole schedule.         W1
+  3. Safe from Inv at the end. The lengths and the per-bidder clauses need no step (roles 1
+     and 2). Conservation is a fact about Sums that role 2 states entry by entry: the
+     pointwise-sum milestone turns it into Sums, and with role 4 it is the clause. A `var` for
+     the final state keeps that call short.                                                    W1
   Checkpoints (try each on a copy with tools/check-file <copy>). Without step 1: "a
   precondition for this call could not be proved" at the RunInv call, related location role 4.
   Without step 2: five errors, the postcondition error below and four times that precondition
@@ -245,27 +260,58 @@ lemma Main(init: seq<nat>, sched: seq<Op>)
 {
 }
 
+/* SKELETON · RunAppend
+  1. Induction on a, generalized over the start state as in RunInv: for a nonempty a, the
+     recursive call at the NEXT state, Exec(s, a[0]), on a[1..] and the same b.               R6
+  2. Run(s, a + b) unfolds by itself to Run(Exec(s, a[0]), (a + b)[1..]), and the head
+     (a + b)[0] is known to be a[0]. The tail is not: one extensionality step before the call,
+     (a + b)[1..] == a[1..] + b, makes the call's ensures about the same sequence.             R6
+  3. The empty case needs a step too: Run(s, a) is s, but the verifier does not see by itself
+     that a + b is b when a is empty. Assert it.                                               R6
+  Checkpoints (try each on a copy with tools/check-file <copy>). The empty body: "a
+  postcondition could not be proved on this return path" at the lemma's `{`, related location
+  its ensures. Without step 3: the same error at the `if |a| == 0` line. Without the
+  extensionality step of step 2, or without the call: the same error at the `else` line.
+*/
+
+// MILESTONE (optional: change or delete)
+lemma {:induction false} RunAppend(s: Vault, a: seq<Op>, b: seq<Op>)
+  ensures Run(s, a + b) == Run(Run(s, a), b)
+  decreases |a|
+{
+}
+
 /* SKELETON · Refund
-  1. Finish(k)'s check needs flight[k] <= bal, that is init[k] <= Sum(init), and the verifier
-     does not know that an entry is at most the Sum. One SumUpdate call gives it, at init, k
-     and the value 0: its ensures says Sum(init[k := 0]) == Sum(init) - init[k] + 0, and the
-     left side is a nat, so it is at least 0.                                                  R6
-  2. Run on the symbolic start state Init(init) does not unfold through both steps of the
-     schedule by itself. Name the state after the first step,
-     var s1 := Exec(Init(init), Begin(k));, and assert one stepping stone: Run(s1, [Finish(k)])
-     is Exec(s1, Finish(k)). Exec then unfolds by itself, and the case init[k] == 0 (Begin
-     refused, nothing paid, nothing owed) needs no step.                                       R7
+  1. Inv after the adversary's schedule: Main's steps 1 and 2.                                W1
+  2. Split the run into the adversary's part and k's own two steps (the concatenation
+     milestone). `var`s for the state after sched and the state after k's Begin keep the rest
+     short.                                                                                    R6
+  3. Inv after k's Begin: the step milestone at the state after sched. Roles 2 and 3 then say,
+     with no step, that k is owed nothing there and its amount in flight is all it is still
+     due.                                                                                      R5
+  4. Finish(k)'s check: k's amount in flight must be at most bal. The books (role 4) put bal at
+     Sum(owed) + Sum(flight), but the verifier does not know that one entry is at most its
+     Sum. The update lemma gives that bound (R7); which state and which sequence it must be
+     about is this step's question.                                                            R7
+  5. Run on a symbolic start state does not unfold through both of k's steps by itself. One
+     stepping-stone assert about the run of the last step alone (R8); then Exec unfolds by
+     itself.                                                                                   R8
   Checkpoints (try each on a copy with tools/check-file <copy>). The empty body, or without
-  step 1, or without step 2: "a postcondition could not be proved on this return path" at
-  Refund's `{`, related location its ensures. The whole run in one assert,
-  Run(Init(init), [Begin(k), Finish(k)]) == Exec(Exec(Init(init), Begin(k)), Finish(k)) in
-  place of step 2: "assertion might not hold" at that assert.
+  the split, the step milestone, the bound or the stepping stone: "a postcondition could not
+  be proved on this return path" at Refund's `{`, related location its ensures. Without
+  SumZeros: "a precondition for this call could not be proved" at the RunInv call, related
+  location role 4. Without RunInv: five times that precondition error at the StepInv call,
+  each with a conjunct of Inv as related location (Dafny lists at most five per lemma). The
+  bound taken on init instead of the state where Finish(k) runs: the postcondition error at
+  Refund's `{` (after the adversary's schedule, init[k] <= Sum(init) says nothing about the
+  books at that state). Both of k's steps in one assert, from the state after sched, in place
+  of step 5: "assertion might not hold" at that assert.
 */
 
 // BEGIN SPEC
-lemma Refund(init: seq<nat>, k: nat)
+lemma Refund(init: seq<nat>, sched: seq<Op>, k: nat)
   requires k < |init|
-  ensures Got(Run(Init(init), [Begin(k), Finish(k)]), k) == init[k]
+  ensures Got(Run(Init(init), sched + [Begin(k), Finish(k)]), k) == init[k]
 // END SPEC
 {
 }
@@ -273,10 +319,10 @@ lemma Refund(init: seq<nat>, k: nat)
 /* SKELETON · Exploit
   1. Find the attack by hand on ExecBad. Bidder 0's call is in progress after Begin(0), and
      owed[0] is still 5. What can bidder 0's code do from inside that call?
-  2. The verifier never invents a witness (R8): assert a fact about RunBad at your schedule,
+  2. The verifier never invents a witness (R9): assert a fact about RunBad at your schedule,
      written as a literal: the value of bidder 0's recv[0] after it. RunBad on a literal start
-     state and a literal schedule unfolds by itself (unlike Run in Refund), and the asserted
-     fact then gives Got(…, 0) > 5 and the exists.                                             R8
+     state and a literal schedule unfolds by itself (unlike Run from the symbolic state s in
+     Refund), and the asserted fact then gives Got(…, 0) > 5 and the exists.                  R9
   Checkpoints (try each on a copy with tools/check-file <copy>). The empty body: "a
   postcondition could not be proved on this return path" at Exploit's `{`, related location
   its ensures. Schedules with no re-entrancy are not witnesses, and each gives "assertion might
@@ -310,17 +356,20 @@ lemma Exploit()
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. The work is Inv (R1): Safe's sums alone are not inductive. Start with the lengths, run
-    StepInv, and add a conjunct wherever a related location names one a step breaks. The rest
-    is the shape of the milestones: StepInv is a match with SumUpdate calls (R2), Sum3 and
-    SumZeros are tail inductions (R3, R4), RunInv is the fold induction (R5), Main chains them
-    (W1), Refund is a bound plus one stepping stone (R6, R7), and Exploit is one asserted
-    witness (R8).
+H1. The work is Inv (R1): Safe's sums alone are not inductive. Start with Safe's lengths and
+    its books clause, run StepInv, and add a conjunct wherever a related location names one a
+    step breaks. The rest is the shape of the milestones: StepInv is a match with SumUpdate
+    calls (R2), Sum3 and SumZeros are tail inductions (R3, R4), RunInv is the fold induction
+    (R5), Main chains them (W1), RunAppend is a fold induction over a concatenation (R6),
+    Refund is Main's opening plus a split, one StepInv call, a bound and a stepping stone (R6,
+    R7, R8), and Exploit is one asserted witness (R9).
 H2. Inv's per-bidder conjunct is a conservation law: every unit of k's deposit is owed,
     in flight or received. Begin(k) writes flight[k] := owed[k], so Inv must also say a bidder
     with a payment in flight is owed nothing. In StepInv the Begin case changes two summed
-    sequences, the Finish case one. Refund: Finish's check is init[k] <= Sum(init), which
-    SumUpdate(init, k, 0) gives. The attack: bidder 0 re-enters during its own Begin(0).
+    sequences, the Finish case one. RunAppend needs two extensionality asserts: a + b == b in
+    the empty case, (a + b)[1..] == a[1..] + b before the call. Refund: after sched and k's
+    Begin, Finish's check is flight[k] <= Sum(flight) <= bal, which SumUpdate(s1.flight, k, 0)
+    gives. The attack: bidder 0 re-enters during its own Begin(0).
 H3. Inv:  && |s.owed| == |init| && |s.flight| == |init| && |s.recv| == |init|
           && (forall k :: 0 <= k < |init| ==> s.owed[k] + s.flight[k] + s.recv[k] == init[k])
           && (forall k :: 0 <= k < |init| ==> s.owed[k] == 0 || s.flight[k] == 0)
@@ -328,7 +377,12 @@ H3. Inv:  && |s.owed| == |init| && |s.flight| == |init| && |s.recv| == |init|
     StepInv, Begin case:  if Has(s, p) && s.owed[p] != 0 { SumUpdate(s.owed, p, 0);
                             SumUpdate(s.flight, p, s.owed[p]); }
     RunInv:  if |sched| > 0 { StepInv(init, s, sched[0]); RunInv(init, Exec(s, sched[0]), sched[1..]); }
-    Refund:  SumUpdate(init, k, 0); var s1 := Exec(Init(init), Begin(k));
+    RunAppend:  if |a| == 0 { assert a + b == b; }
+                else { assert (a + b)[1..] == a[1..] + b; RunAppend(Exec(s, a[0]), a[1..], b); }
+    Refund:  SumZeros(|init|); RunInv(init, Init(init), sched);
+             RunAppend(Init(init), sched, [Begin(k), Finish(k)]);
+             var s := Run(Init(init), sched); var s1 := Exec(s, Begin(k));
+             StepInv(init, s, Begin(k)); SumUpdate(s1.flight, k, 0);
              assert Run(s1, [Finish(k)]) == Exec(s1, Finish(k));
     Exploit:  assert RunBad(Init([5, 5]), [Begin(0), Begin(0)]).recv[0] == 10;
 */

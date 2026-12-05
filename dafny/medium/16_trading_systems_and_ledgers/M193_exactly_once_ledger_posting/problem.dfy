@@ -8,16 +8,18 @@
 //   sequence in order (the last transfer is applied last). The clearing house's log is the
 //   sequence of transfers it sent; transfer number n (counting from 1) is log[n - 1]. Its feed
 //   delivers messages Msg(seqNo, op): op is the transfer and seqNo its number in the log.
-//   SeqNos(rx) is the set of seqNos among the received messages rx. The spec fixes the channel
-//   as at-least-once (duplicates, no loss, no reorder of first copies), and messages are never
+//   SeqNos(rx) is the set of seqNos among the received messages rx. The spec fixes the channel as
+//   at-least-once (duplicates, no loss, no reorder of first copies), and messages are never
 //   corrupted: every received message is a faithful copy of its log entry. Write Consume: post
-//   every logged transfer exactly once, in log order, changing L only through Post. Every Post
-//   appends to the journal, so the ensures says the journal IS the log: no transfer missed, none
-//   posted twice. (Balances alone cannot say that: a duplicate posted and then reversed leaves
-//   them right.) The journal also records order, which is why the channel must deliver first
-//   copies in log order. The seqNo is the idempotency key: keep the set of seqNos already posted
-//   and skip a message whose seqNo is in it. log is a ghost parameter: specs and invariants may
-//   use it, code may not.
+//   every logged transfer exactly once, in log order. The ensures pins the whole Ledger, journal
+//   included, and posting the log puts each entry in the journal once, so it says L's journal IS
+//   the log: no transfer missed, none posted twice. (Balances alone cannot say that: a duplicate
+//   posted and then reversed leaves them right.) The journal also records order, which is why the
+//   channel must deliver first copies in log order. The seqNo is the idempotency key: keep the set
+//   of seqNos already posted and skip a message whose seqNo is in it. log is a ghost parameter:
+//   specs and invariants may use it, code may not. FirstCopiesInOrder carries an explicit
+//   {:trigger}: the verifier uses it only at a k where SeqNos(rx[..k]) already occurs (your
+//   invariant on seen puts it there).
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -40,28 +42,30 @@
      The second needs no step: the set of the slice grows by rx[i].seqNo by itself (R1).
   3. In the body, with m := rx[i]: skip m if its seqNo is in seen (a duplicate; no step).
      Otherwise, "no reorder of first copies" says m is the NEXT log entry: its seqNo is
-     |seen| + 1, so m.op is log[|seen|]. Assert that equation first: it is the fact the branch
-     rests on. Without it the proof may still pass, but with twice the work, at the edge of
-     the budget: a harmless change elsewhere can turn it into "Verification out of resource".  R2
+     |seen| + 1, so m.op is log[|seen|]. (FirstCopiesInOrder is used at k = i with no step: its
+     trigger SeqNos(rx[..i]) is in the second invariant.) Assert that equation first: it is the
+     fact the branch rests on. Without it the method still verifies, with about 1.4 times the
+     work, but the checkpoints below point at it.                                             R2
      Then unfold PostAll by one transfer: the R3 step at k = |seen| shows that log[..|seen| + 1]
      without its last element is log[..|seen|]. Post m.op, and add m.seqNo to seen.           R3
   4. After the loop, three steps turn the invariants into the ensures, in this order:
      make SeqNos(rx[..|rx|]) mean SeqNos(rx) (R4); use NoLoss at n = |log| by mentioning
      the term |log| in seen (R5), so |seen| == |log|; and make log[..|seen|] mean log (R4).
   Checkpoints (try each on a copy with tools/check-file <copy>). Without the R3 step in the body:
-  "this invariant could not be proved to be maintained by the loop" on the ledger invariant.
-  Without the dense invariant of step 2: "assertion might not hold" at the step-3 assert and at
-  the last step of step 4 (with no dense fact, seen = {2} at |seen| = 1 is not ruled out). Its
-  one-way form (==> for <==>): only the first of those two. It is still true (a subset of
-  1 .. |seen| with |seen| members is all of it), but the verifier does not count. Without the
-  bound invariant: "upper bound below lower bound or above length of sequence" at rx[..i] in the
-  second invariant, and "assertion might not hold" at the R5 step; written below the second
-  invariant, only the slice error. |seen| <= |log| written below the ledger invariant: the same
-  slice error, at log[..|seen|]. Without the first step of step 4: "assertion might not hold" at
-  the R5 step. Without the R5 step: the same error at the last step. Without the last step: "a
-  postcondition could not be proved on this return path" on the ensures. Posting every message
-  (no seen check): "assertion might not hold" at the step-3 assert; log = [t] with
-  rx = [Msg(1, t), Msg(1, t)] would post t twice (journal [t, t]).
+  "this invariant could not be proved to be maintained by the loop" on the ledger invariant. Without
+  the dense invariant of step 2: "assertion might not hold" at the step-3 assert and at the last
+  step of step 4 (with no dense fact, seen = {2} at |seen| = 1 is not ruled out). Its one-way form
+  (==> for <==>): only the first of those two. It is still true (a subset of 1 .. |seen| with |seen|
+  members is all of it), but the verifier does not count. Without the bound invariant: "upper bound
+  below lower bound or above length of sequence" at rx[..i] in the second invariant, and "assertion
+  might not hold" at the R5 step; written below the second invariant, only the slice error.
+  |seen| <= |log| written below the ledger invariant: the same slice error, at log[..|seen|]; left
+  out altogether: that slice error, and at the last step of step 4 both "assertion might not hold"
+  and the slice error. Without the first step of step 4: "assertion might not hold" at the R5 step.
+  Without the R5 step: the same error at the last step. Without the last step: "a postcondition
+  could not be proved on this return path" on the ensures. Posting every message (no seen check):
+  "assertion might not hold" at the step-3 assert; log = [t] with rx = [Msg(1, t), Msg(1, t)] would
+  post t twice (journal [t, t]).
 */
 
 // BEGIN SPEC
@@ -100,8 +104,10 @@ predicate NoLoss(log: seq<Txn>, rx: seq<Msg>) {
 }
 
 // No reorder of first copies: a message is entry 1, or the entry before it has already arrived.
+// The trigger: the verifier uses this fact only at a k where the term SeqNos(rx[..k]) occurs.
 predicate FirstCopiesInOrder(rx: seq<Msg>) {
-  forall k :: 0 <= k < |rx| ==> (rx[k].seqNo == 1 || rx[k].seqNo - 1 in SeqNos(rx[..k]))
+  forall k {:trigger SeqNos(rx[..k])} ::
+    0 <= k < |rx| ==> (rx[k].seqNo == 1 || rx[k].seqNo - 1 in SeqNos(rx[..k]))
 }
 
 method Consume(ghost log: seq<Txn>, rx: seq<Msg>) returns (L: Ledger)

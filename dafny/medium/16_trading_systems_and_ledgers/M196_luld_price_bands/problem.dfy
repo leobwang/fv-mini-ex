@@ -1,20 +1,25 @@
-// M196 | Limit up-limit down bands and pause | 20 min | datatypes, Option state, latch, ghost exists, explicit trigger, forall statement, monotone time, LULD, trading systems
+// M196 | Limit up-limit down bands and pause | 15-20 min | datatypes, Option state, latch, ghost exists, explicit trigger, forall statement, monotone time, LULD, trading systems
 // GOAL
 //   Limit Up-Limit Down (LULD) is the US rule that keeps a stock from trading far from a recent
 //   price. This is a frozen subset: Tier 1 (the LULD class of large, liquid stocks; priced above
 //   $3, their bands are 5 percent), one fixed reference price R > 0 (no reference updates), and
-//   bands of PCT = 5 percent, in integer ticks with / rounding down: the lower band
-//   Lo(R) = R - R * PCT / 100 and the upper band Hi(R) = R + R * PCT / 100. The market data is a
-//   stream es of events whose time t (in seconds) never goes down (Mono, stated for every pair).
-//   Quote(t, bid, ask) is the national best bid and offer: bid is the highest price a buyer
-//   offers, ask the lowest price a seller asks. Trade(t, px) is a trade at price px.
+//   bands of PCT = 5 percent. Prices are integers in ticks of one cent, and / rounds down: the
+//   lower band Lo(R) = R - R * PCT / 100 and the upper band Hi(R) = R + R * PCT / 100. The
+//   5 percent Tier 1 band applies for R > 300 (above $3); the spec allows any R > 0, but below
+//   R = 20 the offset rounds down to 0 and the band has zero width. (The checkpoints use R = 100,
+//   one dollar, for small numbers: Lo = 95 and Hi = 105, still exactly 5 percent.)
+//   The market data is a stream es of events whose time t (in seconds) never goes down (Mono,
+//   stated for every pair). Quote(t, bid, ask) is the national best bid and offer: bid is the
+//   highest price a buyer offers, ask the lowest price a seller asks. Trade(t, px) is a trade at
+//   price px.
 //   A quote is AtBand (a limit state) when its ask is at or below the lower band, or its bid is
 //   at or above the upper band. LimitRun(R, es, k, h): es[k] is an AtBand quote, and every quote
 //   from position k to position h (both included) is AtBand; trades in between do not end it.
-//   Simplifications: a quote at OR BEYOND a band counts (real LULD: the offer EQUAL to the lower
-//   band, or the bid equal to the upper band), and a limit-up quote followed directly by a
-//   limit-down quote stays ONE run here (real LULD would start a new limit state with a new
-//   15-second timer).
+//   Simplifications: the band offset R * PCT / 100 rounds DOWN to a whole cent (real LULD rounds
+//   each band to the nearest cent); a quote at OR BEYOND a band counts (real LULD: the offer
+//   EQUAL to the lower band, or the bid equal to the upper band); and a limit-up quote followed
+//   directly by a limit-down quote stays ONE run here (real LULD would start a new limit state
+//   with a new 15-second timer).
 //   Expired(R, es, h): some run reaching h started at least PAUSE = 15 seconds before es[h].
 //   Expiry is checked only when an event arrives (at some es[h]), never by a clock in between.
 //   Write Monitor(R, es). haltAt is the trading pause: the FIRST h where a limit state has
@@ -35,10 +40,11 @@
   1. State: ok := [], haltAt := None, and the start of the current run, DECLARED with its type:
      var start: Option<nat> := None; (Some(k): a run started at position k is still going).
      One loop, for i := 0 to |es|.                                                          R1, R2
-  2. First in the body, link the runs up to i with the runs up to i - 1, for every k < i at
-     once: a forall statement calling a one-line lemma, LimitRun(R, es, k, i) ==>
-     LimitRun(R, es, k, i - 1) (it needs no proof: {}). State the lemma BELOW the method
-     (after its body) or above // BEGIN SPEC, never inside the spec region.                  R4
+  2. First in the body (before step 3 reads es[i]), link the runs up to i with the runs up to
+     i - 1, for every k < i at once: a forall statement calling a one-line lemma,
+     LimitRun(R, es, k, i) ==> LimitRun(R, es, k, i - 1) (it needs no proof: {}). State the
+     lemma BELOW the method (after its body) or above // BEGIN SPEC, never inside the spec
+     region.                                                                               R4
   3. Update start with es[i]: an AtBand quote starts a run only if none is going (start is
      None); a quote that is not AtBand ends the run (None); a trade leaves start as it is.  R1, W1
   4. The pause latch: if haltAt is None, a run is going, and es[i].t - es[start.v].t >= PAUSE,
@@ -55,8 +61,9 @@
        every ok so far is right:                 forall k :: 0 <= k < i ==> (ok[k] <==> …)
      (the last three are the ensures with i for |es|; they need no step of their own, see 7:
      the first three carry them).
-  7. No step for these: Expired(R, es, i) when the latch closes (the run invariant at i + 1
-     mentions LimitRun(R, es, start.v, i), which is the witness), and "the first expiry" at
+  7. No step for these: Expired(R, es, i) when the latch closes (the run invariant, checked
+     again at the end of the iteration, where its i - 1 is this i, mentions
+     LimitRun(R, es, start.v, i), which is the witness), and "the first expiry" at
      h = i (every run start k is at or after start.v, and Mono gives the times). Every ensures
      is an invariant at i = |es|.                                                      R5, R6, W2
   Checkpoints (try each on a copy with tools/check-file <copy>; R = 100, so Lo = 95, Hi = 105).

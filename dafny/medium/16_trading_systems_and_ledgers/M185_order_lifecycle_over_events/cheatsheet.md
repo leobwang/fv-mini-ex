@@ -220,9 +220,11 @@ There the `requires Good(…)` at the terminal state needs `Good(m)` as well, so
   recursive call is the only induction hypothesis there is. Leave it out, and the call itself
   is "not needed".
 - **Copying a lemma without the attribute defeats the exercise.** A helper lemma with the same
-  statement as `RunGood` but no `{:induction false}` verifies with `{}` (Dafny's own induction),
-  and `RunGood` then verifies by calling it. The checker cannot tell; you have skipped the one
-  thing the problem teaches. Write the recursive call in the frozen lemma itself.
+  statement as `RunGood` but no `{:induction false}` (or with `{:induction}` or
+  `{:induction o, es}`) verifies with `{}` (Dafny's own induction), and `RunGood` then verifies
+  by calling it. The same goes for a copy of `RunSplit` holding only the two extensionality
+  asserts. The checker cannot tell: it reports PASS, and you have skipped the one thing the
+  problem teaches. Write the recursive call in the frozen lemma itself.
 - **The hypothesis is about the next state.** `Run(o, es)` is `Run(Step(o, es[0]), es[1..])`, so
   the call is `RunGood(Step(o, es[0]), es[1..])`. `RunGood(o, es[1..])` is about the wrong order,
   and the verifier reports five postcondition errors, as with no call.

@@ -284,8 +284,9 @@ lemma {:induction false} ApplyIn(v: Ord, rs: seq<Ord>)
      requires at the next view need no step (R7: a member of rs other than rs[0] is in
      rs[1..]). Dafny's automatic induction does not find this one: the call is needed with
      or without {:induction false}.                                                          R5, R6, R7
-  2. In Reconcile: LogUpTo and Forward give the first two requires at o and Run(o, es); the
-     channel requires moves the forall from the log to rx with no step.                      R7
+  2. In Reconcile: Forward(o, es) gives the first requires and LogUpTo(o, es) the second
+     (v = o, f = Run(o, es)); the channel requires moves the forall from the log to rx with
+     no step.                                                                                R7
   3. The third: with no events Run(o, es) is o. Otherwise it is the last report: rewrite
      es[..|es|] to es (R4), and put the term at index |es| - 1 into the proof (R2); then the
      channel requires puts it in rx. Guard this by |es| > 0.                                 R2, R4

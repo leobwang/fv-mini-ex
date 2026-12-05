@@ -34,7 +34,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M193` checks that.
 | this invariant could not be proved to be maintained by the loop | invariant + guard at the start of the body, then the body, do not give the invariant again | a step in the body (R3), or a stronger invariant |
 | assertion might not hold | the asserted fact is not known there | the step or invariant that would supply it (R2, R4, R5) |
 | upper bound below lower bound or above length of sequence | a slice `s[..k]` with `k <= \|s\|` not known | a bound invariant, written above the invariant that slices |
-| Verification out of resource (+ the method's name) | the verifier ran out of budget before it found a proof; this is not a counterexample | state the key fact as an `assert` so the verifier does not have to search for it (the step-3 assert) |
+| Verification out of resource (+ the method's name) | the verifier ran out of budget before it found a proof; this is not a counterexample | look for a `forall` fact that keeps firing on terms its own uses create, and give it a narrower `{:trigger}` (why `FirstCopiesInOrder` has one, see Traps); or state the key fact as an `assert` |
 | ghost variables such as log are allowed only in specification contexts | compiled code reads a ghost parameter | use the message's own copy of the data (`m.op`), and `log` only in invariants and asserts |
 
 ---
@@ -57,7 +57,7 @@ exercise's words:
 |---|---|---|
 | `Faithful(log, rx)` | every message has `1 <= seqNo <= \|log\|` and `rx[k].op == log[rx[k].seqNo - 1]` | a new message's `op` is the log entry to post |
 | `NoLoss(log, rx)` | every seqNo `1 .. \|log\|` is in `SeqNos(rx)` | after the loop, `\|seen\|` reaches `\|log\|` (R5) |
-| `FirstCopiesInOrder(rx)` | message k is seqNo 1, or seqNo − 1 is in `SeqNos(rx[..k])` | a new seqNo is `\|seen\| + 1` (R2) |
+| `FirstCopiesInOrder(rx)` | message k is seqNo 1, or seqNo − 1 is in `SeqNos(rx[..k])` | a new seqNo is `\|seen\| + 1` (R2); used only at a `k` where the term `SeqNos(rx[..k])` occurs (its `{:trigger}`) |
 
 The third clause is what the journal's order needs: on a channel that reorders first copies, the
 journal would list the transfers in arrival order. It also makes the proof short, because a new
@@ -67,16 +67,19 @@ pattern, and it is the one the exercise asks for.
 
 ### The seen set
 
-**R1 · a set comprehension over a growing slice** changes the **context**. `Passes(ss[..i + 1])`
-is `Passes(ss[..i])` plus `{ss[i].pass}`, with no step. So an invariant `t == Passes(ss[..i])`
-is kept by adding `ss[i].pass` to `t` (or by leaving `t` alone when the pass is already in it).
-The size of a comprehension is **not** known: two indices may give one value. In the exercise
-this is the invariant `seen == SeqNos(rx[..i])`. Placeholders: `ss: seq<Scan>`, `i < |ss|`.
+**R1 · an invariant `t == Passes(ss[..i])`, a set comprehension over a growing slice,** changes
+the **context**: at every turn of the loop the verifier knows `t` is the set of passes scanned so
+far. The loop keeps it with no step in the body: `Passes(ss[..i + 1])` is `Passes(ss[..i])` plus
+`{ss[i].pass}`, and the verifier sees that by itself (the first probe). So the invariant is kept by
+adding `ss[i].pass` to `t` (or by leaving `t` alone when the pass is already in it). The size of a
+comprehension is **not** known: two indices may give one value (the second probe). In the exercise
+this is the invariant `seen == SeqNos(rx[..i])`. Placeholders: `ss: seq<Scan>`, `t: set<nat>`.
 
 | Experiment | Verifier |
 |---|---|
-| probe `assert ss[i].pass in Passes(ss[..i + 1]);` | ✓ known |
-| probe `assert \|Passes(ss)\| <= \|ss\|;` | ✗ unknown |
+| off R1 `invariant t == Passes(ss[..i])` | ✗ postcondition `ensures t == Passes(ss[..\|ss\|])` |
+| probe `assert Passes(ss[..i + 1]) == Passes(ss[..i]) + {ss[i].pass};` | ✓ known |
+| probe `assert \|t\| <= i;` | ✗ unknown |
 
 **R2 · a dense key set** `forall j :: j in T <==> 1 <= j <= |T|` ("`T` is exactly `1 .. |T|`")
 changes the **context** for a new key `x`. If `x !in T` and its predecessor is in `T` (or `x` is
@@ -91,8 +94,11 @@ Placeholders: `T: set<nat>`, `x: nat`.
 | off R2 `requires x == 1 \|\| x - 1 in T` | ✗ postcondition `ensures x == \|T\| + 1` |
 | probe `assert \|T + {x}\| == \|T\| + 1;` | ✓ known |
 
-The off row lists one error, but the second `ensures` (T stays dense) fails too. Only the first
-failing `ensures` of a lemma is reported.
+The off row lists one error, although the second `ensures` (T stays dense) does not follow from
+the remaining `requires` either. When the verifier checks a later `ensures`, it assumes the earlier
+ones, even one that failed: with `x == |T| + 1` assumed, `T + {x}` is dense. Delete the first
+`ensures` as well, and the second one fails on its own ("a postcondition could not be proved on
+this return path").
 
 ### The ledger
 
@@ -162,15 +168,19 @@ invariants are the bound, `t == Passes(ss[..i])` (R1) and the dense set (R2). A 
 
 **W2 · R3 + R4:** replay a log of scans one at a time. The invariant ties the map to the log
 prefix replayed so far, indexed by the counter `c`. Each advance unfolds `Manifest` one scan
-(R3). In the exercise, `|seen|` plays `c`.
+(R3). At the end, when `c == |log|`, the R4 step makes `log[..c]` the text `log`. In the exercise,
+`|seen|` plays `c`, and the last step of step 4 is this R4 step.
 
 | Experiment | Verifier |
 |---|---|
 | off W2 `invariant m == Manifest(log[..c])` | ✗ postcondition `ensures m == Manifest(log[..c])` |
 | off W2 `assert log[..c + 1][..c] == log[..c];` | ✗ invariant maintained `invariant m == Manifest(log[..c])` |
 | probe `assert c == \|log\| ==> m == Manifest(log);` | ✗ unknown |
+| off W2 `assert c == \|log\| ==> log[..c] == log;` | ✗ postcondition `ensures c == \|log\| ==> m == Manifest(log)` |
 
-The last probe is R4 again: `c == |log|` does not make `log[..c]` the text `log`.
+The probe is R4's gap: `c == |log|` does not make `log[..c]` the text `log`, and asking for the
+`Manifest` equation does not make the verifier compare the two sequences. The step after it asks
+for the sequence equation itself, which is proved element by element.
 
 The exercise combines the two: W1's seen set, with `rx` for `ss`, decides which messages to post.
 W2's prefix invariant, with `|seen|` for `c` and `PostAll` for `Manifest`, tracks the ledger.
@@ -182,8 +192,8 @@ The channel model's `Faithful` links them: a new message's `op` is `log[|seen|]`
   ("ghost variables such as log are allowed only in specification contexts"). Post `m.op`; `log`
   belongs in the invariants.
 - **Right balances are not enough.** The journal is part of the ledger, so posting a duplicate
-  again, even a zero-amount one or one followed by a reversing transfer, breaks the ensures. Change
-  `L` only through `Post`.
+  again, even a zero-amount one or one followed by a reversing transfer, breaks the ensures. The
+  simple way to get it right: post each new message's `op` once with `Post`, and nothing else.
 - **Posting every message double-posts.** Without the `seen` check the step-3 assert fails:
   `log = [t]` with `rx = [Msg(1, t), Msg(1, t)]` reaches the second copy with `|seen| = 1`, and
   the journal would be `[t, t]`.
@@ -197,12 +207,24 @@ The channel model's `Faithful` links them: a new message's `op` is `log[|seen|]`
   slice gives "upper bound below lower bound or above length of sequence". The bound is never
   inferred from the guard. This order rule is about well-formedness only: whether the loop keeps
   an invariant is checked with all of them, so the other invariants may go in any order.
-- **The step-3 assert (a new seqNo is `|seen| + 1`) is needed for a stable proof.** It is the
-  fact the new-message branch rests on. Without it the method can still verify, but with about
-  twice the work, at the edge of the verifier's budget: a harmless change elsewhere (or another
-  random seed) can make it fail with "Verification out of resource" on `Consume`. Keep the assert.
-- **Only the first failing `ensures` of a lemma is reported** (R2). Fix it, and the next one may
-  appear.
+- **`FirstCopiesInOrder` carries an explicit trigger**, `{:trigger SeqNos(rx[..k])}` (see
+  "Quantifiers and triggers" in `ANNOTATION_EFFECTS.md`). Dafny's own choice would be `rx[k]` and
+  `rx[..k]` (either one fires it). With `rx[k]`, each use of the fact creates a term
+  `SeqNos(rx[..k])`, and reasoning about its members creates terms `rx[k']` at new indices, which
+  fire the fact again: a matching loop. Over 32 random seeds the reference solution needed up to 7.8 million resource units
+  without the trigger, against at most 2.1 million (over 64 seeds) with it; the budget is 10
+  million for you and 5 million for the reference. With the trigger, the fact is used only at
+  `k = i`, where the invariant `seen == SeqNos(rx[..i])` puts the term. Write that invariant with
+  `SeqNos`: an invariant that spells out the set some other way does not fire the fact unless the
+  term `SeqNos(rx[..i])` appears somewhere else.
+- **The step-3 assert (a new seqNo is `|seen| + 1`) is for you, not for the verifier.** Without
+  it the method still verifies, with about 1.4 times the work. Keep it: it names the fact the
+  new-message branch rests on, and when an invariant is missing the error lands on it (the
+  checkpoints).
+- **A failed `ensures` is assumed when the later ones are checked** (R2). Every `ensures` that
+  fails on its own is reported, but one that only follows from an earlier failed one is not. So
+  one error can hide another: in R2, the dense `ensures` fails once `ensures x == |T| + 1` is
+  deleted too.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a
   probe can pass only because an earlier probe was assumed. R4's second probe is an example: it
   also fixes the lemma.
@@ -213,7 +235,7 @@ The channel model's `Faithful` links them: a new message's `op` is `log[|seen|]`
 
 | Need | Write | Entry |
 |---|---|---|
-| the set of keys seen so far | `invariant t == Passes(ss[..i])`, no step | R1 |
+| the set of keys seen so far | `invariant t == Passes(ss[..i])`, no step in the body | R1 |
 | keys arrive in order, so the set has no holes | `invariant forall j :: j in T <==> 1 <= j <= \|T\|` | R2 |
 | a new key is the next one | `assert x == \|T\| + 1;` once `x !in T` and its predecessor is in `T` | R2 |
 | a fold tracked against a log prefix | `invariant m == Manifest(log[..c])`, `c` a count the loop already keeps | W2 |
@@ -221,5 +243,6 @@ The channel model's `Faithful` links them: a new message's `op` is `log[|seen|]`
 | a function of `s[..\|s\|]` as a function of `s` | `assert s[..\|s\|] == s;` | R4 |
 | use a `forall` fact at a specific value | mention the term: `assert n > 0 ==> n in T;` | R5 |
 | read data the spec keeps ghost | read it from a faithful message (`m.op`), never from `log` | |
-| exactly once, not just the right balances | change the ledger only through `Post`; its journal records every posting | |
+| exactly once, not just the right balances | compare the whole ledger, journal included; post each new `op` once with `Post` | |
+| a `forall` fact that fires on its own output | narrow it with `{:trigger …}`, as on `FirstCopiesInOrder` | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

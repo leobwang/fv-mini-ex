@@ -6,10 +6,11 @@
 //   a higher price first and at equal price the earlier ts first. BidSorted(s): every entry is
 //   Before every later one. UniqueIds(s): no id occurs twice; Ids(s) is the set of ids in s.
 //   A cancel/replace (an "amend"; in FIX, the message protocol between brokers and exchanges,
-//   it is the OrderCancelReplaceRequest) changes a resting order's price or size. The exchange
-//   rule is KeepsPriority: an order that keeps its price and does not grow keeps its place in the
-//   queue; a price change or a size increase loses it, exactly as if the order were cancelled and
-//   sent again. Without(s, id) is s with the order id taken out.
+//   it is the OrderCancelReplaceRequest) changes the price or size of a resting order (one
+//   already in the book, waiting to trade). The exchange rule is KeepsPriority: an order that
+//   keeps its price and does not grow keeps its place in the queue; a price change or a size
+//   increase loses it, exactly as if the order were cancelled and sent again. Without(s, id) is
+//   s with the order id taken out.
 //   Write Amend(s, id, newPx, newQty, now) for the order with this id, where now is later than
 //   every ts in s and newQty is positive (an amend to 0 is a cancel). It returns the new side r
 //   and the index j of the amended order in r:
@@ -126,18 +127,19 @@ method Insert(t: seq<Order>, o: Order) returns (r: seq<Order>, j: nat)
   2. A helper lemma of your own, WithoutSplice, after WithoutAppend (outside the spec
      regions): for x.id == id,
        Without(a + [x] + b, id) == Without(a + b, id)
-     Its proof is three WithoutAppend calls: at (a + [x], b), at (a, [x]) and at (a, b).        W2
-  3. Write s as its three pieces around i (one step) and call WithoutSplice at them: then
-     Without(s, id) is known to be Without(s[..i] + s[i + 1..], id).                          W2
-  4. Keeps priority: v := s[i] with qty := newQty, r := s[..i] + [v] + s[i + 1..], j := i.
-     BidSorted(r) comes from the given KeepSorted(s, i, v) (v has s[i]'s px and ts); Without
-     needs WithoutSplice at v. Build r as that concatenation, not as s[i := v] (Traps).    R5, W2
-  5. Loses priority: o := s[i] with the new px and qty and ts := now; t := s[..i] + s[i + 1..].
-     Call the given CutSorted(s, i, t, now): its two ensures are Insert's two requires (o.ts
-     is now). Then call the given Insert(t, o). All you know afterwards is its ensures: where
-     o went (j <= |t| and r == t[..j] + [o] + t[j..]) and BidSorted(r). Then write t as
-     t[..j] + t[j..] and call WithoutSplice at o. The "back of the queue" ensures needs no
-     step: it follows from BidSorted(r) and ts := now.                                     R5, W2
+     Its proof is three WithoutAppend calls. To find their arguments, rewrite both sides
+     into Without of single pieces, one + at a time.                                          W2
+  3. Write s as its three pieces around i (one step), then use WithoutSplice to take s[i]
+     out of Without(s, id).                                                                   W2
+  4. Keeps priority: v is s[i] with the new qty, r is s with v in place of s[i], j := i.
+     Write r as a concatenation of three pieces, not as s[i := v] (Traps). One given lemma
+     supplies BidSorted(r); your helper supplies the Without ensures.                     R5, W2
+  5. Loses priority: o is s[i] with the new px and qty and ts := now; t is s with s[i] cut
+     out. The given Insert(t, o) puts o back. Its two requires are the two ensures of one
+     given lemma (o.ts is now): call that lemma just before. After the call you know only
+     Insert's ensures (where o went, and BidSorted(r)). The Without ensures then needs a
+     split of t at j and your helper. The "back of the queue" ensures needs no step: it
+     follows from BidSorted(r) and ts := now.                                             R5, W2
   Checkpoints (try each on a copy with tools/check-file <copy>). Without the bound invariant:
   "index out of range" in the second invariant. Without the second invariant: "this invariant
   could not be proved to be maintained by the loop", on i < |s|. Without the decreases:
@@ -147,9 +149,9 @@ method Insert(t: seq<Order>, o: Order) returns (r: seq<Order>, j: nat)
   j <= |t| && |r| == |t| + 1 && r[j] == o (edit the given code on the copy): that error on
   the Without ensures and on the last ensures, since Amend no longer knows the other orders.
   Without both given-lemma calls Amend still verifies on this file, by luck; delete them and
-  also write v inline in step 4 (s[i].(qty := newQty) in all three places), and the Insert
-  call in the other branch fails: "a precondition for this call could not be proved", on
-  requires BidSorted(t) (Traps).
+  also write v inline in step 4 (s[i].(qty := newQty) in both remaining places), and the
+  Insert call in the other branch fails: "a precondition for this call could not be proved",
+  on requires BidSorted(t) (Traps).
 */
 
 // BEGIN SPEC

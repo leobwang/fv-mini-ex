@@ -36,16 +36,26 @@ module M193Guide {
 
   // ==== Part R ===============================================================================
 
-  // R1 · a set comprehension over a slice, `set k | 0 <= k < |s[..i]| :: …`, changes the
-  // CONTEXT when the slice grows: Passes(ss[..i + 1]) is Passes(ss[..i]) plus the one new pass,
-  // with no step. So a loop invariant `t == Passes(ss[..i])` is kept by adding ss[i].pass to t.
-  // The size of the set is NOT known: a comprehension may map two indices to one value.
-  lemma R1_grow(ss: seq<Scan>, i: nat)
-    requires i < |ss|
-    ensures Passes(ss[..i + 1]) == Passes(ss[..i]) + {ss[i].pass}
+  // R1 · an invariant `t == Passes(ss[..i])`, a set comprehension over a growing slice, changes
+  // the CONTEXT: at every turn of the loop the verifier knows t is the set of passes scanned so
+  // far. The loop keeps it with no step: Passes(ss[..i + 1]) is Passes(ss[..i]) plus the one new
+  // pass, and the verifier sees that by itself. The step is the invariant; without it the loop
+  // forgets what t is. The size of the set is NOT known: a comprehension may map two indices to
+  // one value.
+  method R1_collect(ss: seq<Scan>) returns (t: set<nat>)
+    ensures t == Passes(ss[..|ss|])
   {
-    // ? assert ss[i].pass in Passes(ss[..i + 1]);
-    // ? assert |Passes(ss)| <= |ss|;
+    t := {};
+    var i := 0;
+    while i < |ss|
+      invariant i <= |ss|
+      invariant t == Passes(ss[..i])   // ◀ R1
+    {
+      // ? assert Passes(ss[..i + 1]) == Passes(ss[..i]) + {ss[i].pass};
+      // ? assert |t| <= i;
+      t := t + {ss[i].pass};
+      i := i + 1;
+    }
   }
 
   // R2 · a dense set of keys, `forall j :: j in T <==> 1 <= j <= |T|` ("T is exactly
@@ -143,10 +153,11 @@ module M193Guide {
   // W2 · R3 + R4: replay a log of scans one at a time, advancing on each `true` in go. The
   // invariant ties the map to the log prefix replayed so far, indexed by the counter c; each
   // advance unfolds Manifest one scan (R3). At the end, c == |log| alone does not give
-  // Manifest(log): that is R4 again.
+  // Manifest(log): that is R4 again, with log[..c] for ss[..|ss|].
   method W2_replay(log: seq<Scan>, go: seq<bool>) returns (m: map<nat, nat>, c: nat)
     ensures c <= |log|
     ensures m == Manifest(log[..c])
+    ensures c == |log| ==> m == Manifest(log)
   {
     m := map[];
     c := 0;
@@ -163,5 +174,6 @@ module M193Guide {
       i := i + 1;
     }
     // ? assert c == |log| ==> m == Manifest(log);
+    assert c == |log| ==> log[..c] == log;   // ◀ W2
   }
 }

@@ -250,12 +250,13 @@ Statement: `PrefixView`: at every point `k` on the way, the view `Apply(o, rx[..
 report the exchange sent, never shows more `cum` than the final state, and is the final state
 once it is terminal. `ViewMonotone`: for any `rx`, the view's `cum` never goes down. No induction
 and no new entry: milestone calls. `PrefixView`: `ApplyIn` on the **prefix** `rx[..k]` (R7 moves
-its members to `rx`, the channel model to the log), then `LogUpTo` and `Forward` (with `Newer`'s
-first key `cum`, "not newer" gives the `cum` bound with no step, R1). Without `ApplyIn`, or with it
-on `rx`, one postcondition error on the first `ensures`; without `LogUpTo`, or without `Forward`,
-two, on the second and third. `ViewMonotone`: write `rx[..k]` as `rx[..j] + rx[j..k]` (R4),
-`ApplySplit` there, then `ApplyIn` from the view after `j`. Without any one of the three lines,
-one postcondition error.
+its members to `rx`, the channel model to the log), then `LogUpTo` and `Forward`. They give
+`v == Run(o, es) || Newer(Run(o, es), v)` for the view `v`, not "v is not newer" (`Newer` is not
+total); with `Newer`'s first key `cum`, either case gives "`cum` at most the final state's" with
+no step (R1). Without `ApplyIn`, or with it on `rx`, one postcondition error on the first
+`ensures`; without `LogUpTo`, or without `Forward`, two, on the second and third.
+`ViewMonotone`: write `rx[..k]` as `rx[..j] + rx[j..k]` (R4), `ApplySplit` there, then `ApplyIn`
+from the view after `j`. Without any one of the three lines, one postcondition error.
 
 ## Traps
 
@@ -273,17 +274,19 @@ one postcondition error.
 - **`Newer` must be strict for the proof, not for the spec.** With `>=` on the rank, two
   different states of equal rank (`Filled` and `Canceled` at equal `cum`) replace each other, and
   your fold lemma's call fails. The frozen tests still pass: within one run no two different
-  states share `cum` and rank, so `>=` blocks the suggested proof, not the spec. Taking `r` on a tie in `Merge` passes the tests
-  but breaks `ApplyIn`'s second `ensures`; keep the view on a tie, or change that milestone.
+  states share `cum` and rank, so `>=` blocks the suggested proof, not the spec. Taking `r` on a
+  tie in `Merge` passes the tests but breaks `ApplyIn`'s second `ensures`; keep the view on a
+  tie, or change that milestone.
 - **Report `i` is after `i + 1` events.** Splitting `es` at `i` instead of `i + 1` in `LogUpTo`
   gives both "possible violation of postcondition of forall statement" errors.
 - **A `forall` statement with a long body needs its `ensures`.** Without them: "Warning: the
   conclusion of the body of this forall statement will not be known", which fails the checker,
   and both `ensures` of the lemma fail.
 - **The such-that condition must be one that is known to hold.** `var i :| 0 <= i < |es| &&
-  Reports(o, es)[i + 1] == r;` gives "cannot establish the existence of LHS values that satisfy
-  the such-that predicate" (and "index out of range"). Copy the form membership gives:
-  `0 <= i < |s| && s[i] == x`.
+  Reports(o, es)[i + 1] == r;` gives four errors: "cannot establish the existence of LHS values
+  that satisfy the such-that predicate" and "index out of range" on that line, and both
+  "possible violation of postcondition of forall statement" errors on the `forall`'s `ensures`.
+  Copy the form membership gives: `0 <= i < |s| && s[i] == x`.
 - **A misspelled constructor in `Rank` matches everything left.** `case Cancelled => 3` is a
   variable pattern; the next `case Rejected` is then "Warning: this branch is redundant", which
   fails the checker. Misspelled in the **last** case (`case Rejectd => 3`) there is no warning at

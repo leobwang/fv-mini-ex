@@ -13,28 +13,27 @@ loop that stops at the first gap, and a high-water counter whose range comes fro
 precondition.
 
 **The feed model** (the conventions of this topic). Prices are integer ticks (`int`; a tick is the
-minimum price increment), quantities integer lots (`nat`; a lot is the unit of shares); there are
-no floats. A market-data feed is the exchange's log of book changes, each with a **sequence
-number** `seqNo` (log entry `j` has seqNo `j + 1`). The subset here is `Add`/`Modify`/`Delete`
-order messages in the style of ITCH (Nasdaq's market-data feed format) only: no executions, no
-snapshots, no retransmission. The book is a `map<nat, Entry>` from order id to price and
-quantity; `Replay(log)` is the book after the whole log (frozen: it applies `Apply` to the last
-entry after replaying the rest). The handler receives `rx: seq<Msg>`, the messages in arrival
-order, each `Msg(seqNo, op)` a copy of the log entry with that seqNo. The network between
-exchange and handler is one of this topic's four frozen channel models, worded the same in every
-problem: FIFO; at-least-once (duplicates, no loss, no reorder of first copies); reorder +
-duplicate with no loss (`forall r :: r in rx <==> r in L`, in problems where the received
-messages and the log `L` have the same element type; not here, where `log` holds `Op`s and `rx`
-holds `Msg`s); or loss + duplicate + reorder. This problem uses **loss + duplicate + reorder**.
-Messages are never corrupted: every received message is a faithful copy of its log entry
-(`rx[k].op == log[rx[k].seqNo - 1]`). Here that is `Faithful(log, rx)`, which also states the
-range that makes the index legal, `1 <= rx[k].seqNo <= |log|`; that range is what keeps `next`
-at most `|log| + 1`. A **gap** is a seqNo above the one the handler expects: the messages in
-between are missing so far. They may be lost, or only delayed by reordering and still to come later
-in `rx`. This handler does not buffer, so it stops at the first gap; a real handler would now
-buffer, or ask for a retransmission or a snapshot (that is the hard problem
-`feed_recovery_reorder_buffer`). `MaxSeqNo(s)` is the highest seqNo in `s` (0 if `s` is empty);
-like `Replay` it peels off the last element.
+minimum price increment), quantities integer lots (`nat`; a lot is the exchange's fixed trading unit
+of shares); there are no floats. A market-data feed is the exchange's log of book changes, each with
+a **sequence number** `seqNo` (log entry `j` has seqNo `j + 1`). The subset here is
+`Add`/`Modify`/`Delete` order messages in the style of ITCH (Nasdaq's market-data feed format) only:
+no executions, no snapshots, no retransmission. The book is a `map<nat, Entry>` from order id to
+price and quantity. `Apply(book, op)` is what one op does to the book (frozen: `Add` inserts a new
+id, `Modify` sets the qty of an id in the book, `Delete` removes it; an `Add` of a known id or a
+`Modify` of an unknown id is a no-op), and `Replay(log)` is the book after the whole log (frozen: it
+applies `Apply` to the last entry after replaying the rest). The handler receives `rx: seq<Msg>`,
+the messages in arrival order, each `Msg(seqNo, op)` a copy of the log entry with that seqNo. The
+network between exchange and handler is one of this topic's four frozen channel models, each worded
+the same in every problem; this problem uses **loss + duplicate + reorder**. Messages are never
+corrupted: every received message is a faithful copy of its log entry
+(`rx[k].op == log[rx[k].seqNo - 1]`). Here that is `Faithful(log, rx)`, which also states the range
+that makes the index legal, `1 <= rx[k].seqNo <= |log|`; that range is what keeps `next` at most
+`|log| + 1`. A **gap** is a seqNo above the one the handler expects: the messages in between are
+missing so far. They may be lost, or only delayed by reordering and still to come later in `rx`.
+This handler does not buffer, so it stops at the first gap; a real handler would now buffer, or ask
+for a retransmission or a snapshot (that is the hard problem `feed_recovery_reorder_buffer`).
+`MaxSeqNo(s)` is the highest seqNo in `s` (0 if `s` is empty); like `Replay` it peels off the last
+element.
 
 ## How to read an entry
 

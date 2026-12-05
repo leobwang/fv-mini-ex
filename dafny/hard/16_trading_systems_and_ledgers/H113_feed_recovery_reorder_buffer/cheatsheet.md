@@ -215,8 +215,9 @@ a number of jars, `today: nat`.
 ## Part 4 · `RunAll`
 
 Statement: under reorder + duplicate with no loss (`Faithful(log, rx)`, and every seqNo
-`1..|log|` in `SeqNos(rx)`), a new handler that receives `rx` in order ends with
-`h.next == |log| + 1` and `h.book == Replay(log)`. Snapshots are not needed when nothing is lost.
+`1..|log|` in `SeqNos(rx)`), a new handler for `log` (`fresh(h)`: allocated by this call) that
+receives `rx` in order ends `Valid()` with `h.log == log`, `h.next == |log| + 1` and
+`h.book == Replay(log)`. Snapshots are not needed when nothing is lost.
 
 ### A membership that brings a witness
 
@@ -282,13 +283,21 @@ RunAll is W2 with the handler for the album: `invariant h.Valid()`, the coverage
   Valid() ties to the log. `old(log)` in an ensures gives the warning "Argument to 'old' does not
   dereference the mutable heap, so this use of 'old' has no effect", and warnings fail the
   checker: a `const` never changes, so write `log`.
+- **No `decreases *`.** Dafny proves partial correctness: a method declared `decreases *` whose
+  body loops forever satisfies every `ensures`. The frozen `MustTerminate` at the end of the file
+  calls Receive, Snapshot and RunAll and is itself required to terminate. So `decreases *` on any
+  of them, or on Drain (which they call), is rejected before verification: "a call to a possibly
+  non-terminating method is allowed only if the calling method is also declared (with 'decreases
+  \*') to be possibly non-terminating" at the call. A `while … decreases *` inside a method
+  without it gives "a possibly infinite loop is allowed only if the enclosing method is declared
+  (with 'decreases \*') to be possibly non-terminating".
 - **Write "some received message has seqNo s" through `SeqNos(rx)`.** The spec's requires uses
   `s in SeqNos(rx)`. Written as `exists k :: 0 <= k < |rx| && rx[k].seqNo == s` it gives "Could not
   find a trigger for this quantifier" (a warning, so the checker fails), and the R7 assert no longer
   works. Use the set function in your own helpers too.
 - **RunAll's loop forgets the handler** (W2). Without `invariant h.Valid()`, `h.Receive(rx[i])`
   fails its precondition: 5 errors, four of them at that call with related locations in Valid's
-  body, one on `ensures h.next == |log| + 1`.
+  body, one on `ensures fresh(h) && h.Valid() && h.log == log`.
 - **A failed `ensures` is assumed while the later ones are checked.** Dafny checks every `ensures`
   on a path in order and reports each one that fails, but after a failure it assumes that clause.
   Without the coverage invariant RunAll reports only `ensures h.next == |log| + 1`: the book

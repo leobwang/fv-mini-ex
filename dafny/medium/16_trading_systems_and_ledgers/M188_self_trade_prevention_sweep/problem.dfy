@@ -8,7 +8,9 @@
 //   below L. Those asks are the crossing prefix asks[..k], where CrossEnd(asks, L, k): every ask
 //   before k is priced <= L, and asks[k] (if any) is priced > L. Some of them may be T's own
 //   (owner == T), and a trade of T with itself (a self-trade) is forbidden. Self-trade
-//   prevention (STP) says who loses there:
+//   prevention (STP) says who loses there. Sweep returns fills (the asks T traded with),
+//   cancelled (the resting asks STP cancelled), rest (the ask side left on the book after the
+//   sweep) and aggrCancelled (true when STP cancelled the incoming buy itself):
 //     CancelResting    T's resting order is cancelled and the sweep goes on: every crossing ask
 //                      is filled (owner != T) or cancelled (owner == T), so k is
 //                      |fills| + |cancelled|; rest == asks[k..], so nothing left crosses L, and

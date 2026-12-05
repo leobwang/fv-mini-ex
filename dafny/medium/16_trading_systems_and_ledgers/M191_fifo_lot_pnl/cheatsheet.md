@@ -50,7 +50,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M191` checks that.
 | this invariant could not be proved to be maintained by the loop | invariant + guard at the start of the body, then the body, do not give the invariant again | fix the body (often a wrong amount), or strengthen the invariants |
 | cannot prove termination; try supplying a decreases clause for the loop | Dafny guessed a `decreases` measure from the guard (`rem` for `rem > 0`) and could not show a pass lowers it | the fact that every step is positive (R3), as an invariant or `requires` |
 | index out of range | `s[0]` with `s` not known to be nonempty | the invariant that gives a positive total (R2) |
-| a precondition for this call could not be proved (+ related location: the `requires`) | a lemma or method was called at arguments where its `requires` is not known | pass the arguments that make it true (R5) |
+| a precondition for this call could not be proved (+ related location: the `requires`) | a lemma or method was called at arguments where its `requires` is not known | pass the arguments that make it true (R5, W2) |
 | value does not satisfy the subset constraints of 'nat' | a `nat` variable or field gets a value not known to be `>= 0`, such as `h.qty - rem` | compute it only where the subtraction is safe |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
@@ -61,11 +61,14 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M191` checks that.
 Statement: sell `q` units at price `p` out of a live position `lots` with `q <= Pos(lots)`, given
 the ledger identity `cash == realized − Cost(lots)`. Return the lots left `lots2`, the new cash
 `cash2 == cash + p·q` and the new realized PnL `realized2`, with: `q` fewer units held, every lot
-left live, `FifoTail(lots, lots2)` (what is left is the END of `lots`, its first lot possibly with
-a smaller qty: the oldest units went first), and the identity again, `realized2 − Cost(lots2) ==
-cash2`. `Cost` and `Pos` are ghost: code may not call them, so `realized2` cannot be read off
-`Cost(lots2)` after the loop. The intended route builds it up in the loop, unit by unit sold:
-`(p − h.px)` per unit of lot `h`.
+left live, `FifoTail(lots, lots2)` (what is left is the END of `lots`, possibly empty, its
+first lot at the same price with a qty at most the original's: the oldest units went first),
+and the identity again, `realized2 − Cost(lots2) == cash2`. `Cost` and `Pos` are ghost: code
+may not call them, so `realized2` cannot be read off `Cost(lots2)` after the loop. The intended
+route builds it up in the loop, unit by unit sold: `(p − h.px)` per unit of lot `h`. (The
+verifier would also accept a compiled copy of `Cost` you write yourself, plus a lemma that it
+equals `Cost`; that skips the ledger invariant, which is what this problem practises. See
+*Traps*.)
 
 ### The counter
 
@@ -163,25 +166,34 @@ an extra parameter (`acc` here, `cash` in the exercise) is usually true for `s[1
 from `s[1..]` starts from `acc` plus the first job's fee. In the exercise, the precondition of
 `MarkToMarket(lots[1..], …)` is the identity for `lots[1..]`, and `Cost(lots[1..])` is
 `Cost(lots)` minus the first lot's cost `lots[0].px * lots[0].qty` (an `int`: it may be 0 or
-negative). So the cash to pass is `cash` plus that cost. With the same `cash` the verifier cannot
-prove the call's precondition. Placeholders: `s: seq<Job>`, `acc: int`.
+negative). Work out which `cash` makes that identity true. With the same `cash` the verifier
+cannot prove the call's precondition (W2 shows that error). Placeholders: `s: seq<Job>`,
+`acc: int`.
 
 | Experiment | Verifier |
 |---|---|
 | probe `assert BillFrom(s, acc) == BillFrom(s[1..], acc + s[0].rate * s[0].pages);` | ✓ known |
 | off R5 `R5_acc(s[1..], acc + s[0].rate * s[0].pages);` | ✗ postcondition `ensures BillFrom(s, acc) == acc + Fee(s)` |
 
-**W2 · R5 + products:** the bill with a surcharge of `c` per page. The recursive call takes the
-accumulator plus the first job's surcharged fee (R5). The products `(rate + c) * pages` and
-`c * (pages + Pages(s[1..]))` need no step here: the verifier multiplies them out by itself, as it
-does for `(qty + Pos(…)) * m` and `(m − px) * qty` in the exercise.
+**W2 · R5 + a precondition + products:** what a queue owes with a surcharge of `c` per page,
+`Owed(s, c)` = Σ (rate + c)·pages. Its extra argument `waiting` is pinned by a `requires`
+(`waiting == Pages(s)`, the page count), and for `s[1..]` that `requires` holds at a *different*
+`waiting`, the first job's pages taken off. Pass that value (R5). With `waiting` unchanged you get
+the error the exercise gives for the same mistake: "a precondition for this call could not be
+proved", related location the `requires` (the probe). The products `(rate + c) * pages` and
+`c * waiting` (with `waiting` = `pages + Pages(s[1..])`) need no step here: the verifier
+multiplies them out by itself, as it does for `(qty + Pos(…)) * m` and `(m − px) * qty` in the
+exercise. Placeholders: `s: seq<Job>`, `waiting c: int`.
 
 | Experiment | Verifier |
 |---|---|
-| off W2 `W2_surcharge(s[1..], acc + (s[0].rate + c) * s[0].pages, c);` | ✗ postcondition `ensures OwedFrom(s, acc, c) == acc + Fee(s) + c * Pages(s)` |
+| probe `W2_surcharge(s[1..], waiting, c);` | ✗ precondition `requires waiting == Pages(s)` |
+| off W2 `W2_surcharge(s[1..], waiting - s[0].pages, c);` | ✗ postcondition `ensures Fee(s) + c * waiting == Owed(s, c)` |
 
-The exercise combines them: R5's shifted argument, in the precondition this time, and W2's
-products.
+In the exercise the pinning `requires` is the ledger identity, `cash == realized − Cost(lots)`:
+a different function (the cost, not a count), with `cash` on the other side of a minus sign, and
+a second argument, `realized`, that the identity also mentions. Ask the same question as in W2:
+for `lots[1..]`, which `cash` makes the identity true? `realized` and `m` stay as they are.
 
 ## Traps
 
@@ -223,9 +235,10 @@ products.
 | drop the front element / replace it | `s[1..]` / `[x] + s[1..]` | R2 |
 | a loop whose counter drops by a variable amount | every amount positive (here `Live(lots2)`) | R3 |
 | value moved between two places | `invariant moved + F(left) == F(start)` | R4 |
-| whole items while they fit, else stop | `while c > 0 && \|r\| > 0 && r[0].n <= c` | W1 |
+| whole items while they fit, else stop | `while left > 0 && \|r\| > 0 && r[0].pages <= left` | W1 |
 | exactly `q`, splitting the last item | `if h.qty <= rem { …whole… } else { …split…; rem := 0; }` | W1 |
 | induction with an extra argument | `if \|s\| > 0 { L(s[1..], <the value that makes it true for s[1..]>); }` | R5 |
+| that argument pinned by a `requires` | pass the value that satisfies the `requires` for `s[1..]`; the same value gives "a precondition for this call could not be proved" | W2 |
 | products of sums | usually nothing: the verifier multiplies out `(a + b) * m` here | W2 |
 | try a checkpoint | edit a copy, then `tools/check-file <copy>` | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

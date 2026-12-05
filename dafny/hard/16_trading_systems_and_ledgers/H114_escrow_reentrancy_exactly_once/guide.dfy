@@ -165,41 +165,59 @@ module H114Guide {
     }
   }
 
-  // R6 · a lemma call whose ensures has a nat on one side changes the CONTEXT: a bound. The
+  // R6 · two extensionality asserts in an induction over a concatenation change the CONTEXT.
+  // Tally(a + b) unfolds to (a + b)[0] + Tally((a + b)[1..]), and the head is known to be a[0]
+  // (the probe). The tail is not known to be a[1..] + b: the second assert says so, and then
+  // the recursive call at a[1..] is about the same sequence. The empty case needs one too: the
+  // verifier does not see by itself that a + b is b when a is empty.
+  lemma {:induction false} R6_concat(a: seq<nat>, b: seq<nat>)
+    ensures Tally(a + b) == Tally(a) + Tally(b)
+    decreases |a|
+  {
+    if |a| == 0 {
+      assert a + b == b;                       // ◀ R6
+    } else {
+      // ? assert (a + b)[0] == a[0];
+      assert (a + b)[1..] == a[1..] + b;       // ◀ R6
+      R6_concat(a[1..], b);                    // ◀ R6
+    }
+  }
+
+  // R7 · a lemma call whose ensures has a nat on one side changes the CONTEXT: a bound. The
   // verifier does not know that one entry is at most the Tally. TallyAt(t, j, 0) says
   // Tally(t[j := 0]) == Tally(t) - t[j] + 0, and Tally(t[j := 0]) is a nat, so it is >= 0.
-  lemma R6_bound(t: seq<nat>, j: nat)
+  lemma R7_bound(t: seq<nat>, j: nat)
     requires j < |t|
     ensures t[j] <= Tally(t)
   {
     // ? assert t[j] <= Tally(t);
-    TallyAt(t, j, 0);   // ◀ R6
+    TallyAt(t, j, 0);   // ◀ R7
     // ? assert Tally(t[j := 0]) >= 0;
   }
 
-  // R7 · a stepping-stone assert changes the CONTEXT. On a symbolic start state c the fold
+  // R8 · a stepping-stone assert changes the CONTEXT. On a symbolic start state c the fold
   // Coats(c, [Hang(h), Fetch(h)]) does not unfold through both steps by itself (the probe). Name
   // the state after the first step and assert what the one-step rest of the list is: then
   // CoatStep unfolds by itself.
-  lemma R7_stepping_stone(c: Cloak, h: nat)
+  lemma R8_stepping_stone(c: Cloak, h: nat)
     requires h < |c.hooks|
     requires c.desk > 0
     ensures Coats(c, [Hang(h), Fetch(h)]).desk == c.desk
   {
     // ? assert Coats(c, [Hang(h), Fetch(h)]) == CoatStep(CoatStep(c, Hang(h)), Fetch(h));
     var c1 := CoatStep(c, Hang(h));
-    assert Coats(c1, [Fetch(h)]) == CoatStep(c1, Fetch(h));   // ◀ R7
+    assert Coats(c1, [Fetch(h)]) == CoatStep(c1, Fetch(h));   // ◀ R8
   }
 
-  // R8 · `assert P(t);` at a concrete witness changes the CONTEXT. The verifier never invents a
+  // R9 · `assert P(t);` at a concrete witness changes the CONTEXT. The verifier never invents a
   // witness for `exists`; it tries only terms already in the proof. An assert about the fold at
   // a literal list puts the term in: the fold of a short literal unfolds by itself, and the one
   // fact asserted (hook 1 holds two coats) then breaks Tidy there.
-  lemma R8_witness()
+  lemma R9_witness()
     ensures exists cs :: !Tidy(Coats(Cloak([0, 0], 2), cs))
   {
     // ? assert Coats(Cloak([0, 0], 2), [Hang(1), Fetch(1), Hang(1)]).hooks[1] == 2;
-    assert Coats(Cloak([0, 0], 2), [Hang(1), Hang(1)]).hooks[1] == 2;   // ◀ R8
+    assert Coats(Cloak([0, 0], 2), [Hang(1), Hang(1)]).hooks[1] == 2;   // ◀ R9
   }
 
   // ==== Part W ===============================================================================

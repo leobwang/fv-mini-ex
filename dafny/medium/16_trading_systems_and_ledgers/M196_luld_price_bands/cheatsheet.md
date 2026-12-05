@@ -12,20 +12,25 @@ quantifier about `i - 1`, a `forall` statement that calls a lemma at every index
 an `exists`, and the all-pairs time order behind an earliest-start argument.
 
 **The LULD model** (this problem's frozen subset). **Limit Up-Limit Down** (LULD) is the US rule
-that keeps a stock from trading far from a recent price. Prices are integer ticks and time is in
+that keeps a stock from trading far from a recent price. Prices are integers in ticks of one cent, and time is in
 whole seconds. One fixed **reference price** `R > 0` gives two **price bands**,
 `Lo(R) = R − R·PCT/100` and `Hi(R) = R + R·PCT/100` with `PCT = 5` and `/` rounding down
-(**Tier 1** is the LULD class of large, liquid stocks; priced above $3, their bands are 5%): at `R = 100` they are 95 and 105. The stream `es` mixes two kinds of event, each with a
+(**Tier 1** is the LULD class of large, liquid stocks; priced above $3, their bands are 5%). The
+5% Tier 1 band applies for `R > 300` cents. The spec allows any `R > 0`, but below `R = 20` the
+offset `R·PCT/100` rounds down to 0 and the band has zero width. The examples use
+`R = 100` (one dollar) for small numbers: the bands are 95 and 105, still exactly 5%. The stream `es` mixes two kinds of event, each with a
 time `t` that never goes down (`Mono`). `Quote(t, bid, ask)` is the national best bid and offer:
 `bid` is the highest price a buyer offers, `ask` the lowest price a seller asks. `Trade(t, px)` is
 a trade at `px`. A quote is **at a band** (`AtBand`, a **limit state**) when the best offer (the
 lowest ask) is at or below the lower band (`ask <= Lo(R)`), or the best bid (the highest bid) is
 at or above the upper band (`bid >= Hi(R)`). A
 **run** `LimitRun(R, es, k, h)` starts at an at-band quote `k`; every quote from `k` to `h` (both
-ends included) is at a band, and the trades between them do not end it. Two simplifications: a
-quote at OR BEYOND a band counts (real LULD: the best offer EQUAL to the lower band, or the best
-bid equal to the upper band), and a limit-up quote followed directly by a limit-down quote stays
-ONE run here; real LULD would start a new limit state with a new 15-second timer. A run that has lasted `PAUSE = 15` seconds has **expired**
+ends included) is at a band, and the trades between them do not end it. Three simplifications:
+the band offset `R·PCT/100` rounds DOWN to a whole cent (real LULD rounds each band to the
+nearest cent); a quote at OR BEYOND a band counts (real LULD: the best offer EQUAL to the lower
+band, or the best bid equal to the upper band); and a limit-up quote followed directly by a
+limit-down quote stays ONE run here (real LULD would start a new limit state with a new 15-second
+timer). A run that has lasted `PAUSE = 15` seconds has **expired**
 (`Expired(R, es, h)`), and the market **pauses** at the first expiry (`haltAt`). Expiry is checked
 only when an event arrives (at some `es[h]`), never by a clock between events. Before the pause a trade is accepted (`ok[i]`) only inside the bands
 (`Tradable`). This subset has no reference updates, no Tier 2 and no reopening. The guide uses a
@@ -143,8 +148,9 @@ exercise) is an `exists` over the start `k` of a streak. The verifier never inve
 only terms already in the proof that fit the body (a `Hot(s, k, h)` or an `s[k]`). In the guide
 the tickets `m .. h` are urgent and every one before `h` arrived at least `D` minutes before ticket
 `h`, so `k = m` works, but no term names `m` as a start. Asserting `Hot(s, m, h)` puts the witness
-in. In the exercise no step is needed: when the latch closes at `i`, the run invariant (at
-`i + 1`) mentions `LimitRun(R, es, start.v, i)`, and that is the witness. Placeholders:
+in. In the exercise no step is needed: when the latch closes at `i`, the run invariant, checked
+again at the end of the iteration (where its `i - 1` is this `i`), mentions
+`LimitRun(R, es, start.v, i)`, and that is the witness. Placeholders:
 `s: seq<Tk>`, `m h: int`, `D = 10`.
 
 | Experiment | Verifier |
@@ -177,7 +183,7 @@ loop) does the invariant's trigger `Hot(s, k, i - 1)` match them.
 
 | Experiment | Verifier |
 |---|---|
-| off W1 `invariant m.At? ==> m.pos < i && Hot(s, m.pos, i - 1)` | ✗ postcondition `ensures m.At? ==> m.pos < \|s\| && Hot(s, m.pos, \|s\| - 1)` · ✗ invariant maintained `invariant forall k {:trigger Hot(s, k, i - 1)}` |
+| off W1 `invariant m.At? ==> m.pos < i && Hot(s, m.pos, i - 1)` | ✗ postcondition `ensures m.At? ==> m.pos < \|s\| && Hot(s, m.pos, \|s\| - 1)` · ✗ postcondition `forall j :: k <= j <= h ==> s[j].urgent` (the same `ensures`, with a related location in `Hot`'s body) · ✗ invariant maintained `invariant forall k {:trigger Hot(s, k, i - 1)}` |
 | off W1 `invariant forall k {:trigger Hot(s, k, i - 1)} :: 0 <= k < i && Hot(s, k, i - 1) ==> m.At? && m.pos <= k` | ✗ postcondition `ensures forall k {:trigger Hot(s, k, \|s\| - 1)}` |
 | off W1 `forall k \| 0 <= k < i { R4_one(s, k, i); }` | ✗ postcondition `ensures forall k {:trigger Hot(s, k, \|s\| - 1)}` · ✗ invariant maintained `invariant forall k {:trigger Hot(s, k, i - 1)}` |
 

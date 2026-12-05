@@ -47,9 +47,10 @@ wrong `OnTick` makes the later lines follow from a false one.
 
 ## Part 1 · `OnTick`
 
-Statement: on a `Tick(mid)`, update the kill flag and re-quote. A Live quote either stays or
-moves to its side's free Old slot (its cancel is then in flight, and it can still fill); an Old
-quote is never touched; pos, cash and fills never change. A new bid goes at `mid - 1` for
+Statement: on a `Tick(mid)`, update the kill flag and re-quote. On a side whose Old slot is free,
+the Live quote always moves there, even when the new quote would be the same (its cancel is then
+in flight, and it can still fill); on a side whose Old slot is busy, Live and Old stay as they
+were; an Old quote is never touched; pos, cash and fills never change. A new bid goes at `mid - 1` for
 `Min(Q, room)` lots, with `room = L - pos - Lv(bid)`, when the Old slot is free, the strategy is
 not killed, `room > 0`, and `mid - 1` is below both of our asks (`Below(mid - 1, s.ask)` and
 `Below(mid - 1, s.askOld)`); otherwise a side with a free Old slot has no Live quote at all
@@ -91,17 +92,16 @@ In the exercise the guard is longer (not killed, `room > 0`, below both asks) an
 Statement: from `S0`, for every sequence of events, `Safe` holds: `-L <= pos <= L`, none of our
 bids (Live or Old) at or above one of our asks (Live or Old), and `pos == SPos(fills)`,
 `cash == SCash(fills)`. `Safe` is not inductive. The milestones: your `Inv`, `SumsAppend`,
-`FillInv`, `TickInv`, `RunInv`.
+`FillInv`, `RunInv`; `TickInv` is a test of `OnTick` against your `Inv`, with no step.
 
 ### The invariant
 
 **R3 · strengthening an invariant** changes the **goal list**. The property you want ("never
 more than `CAP` seats sold") is not kept by a payment: a payment turns held seats into sold
 seats, and the property says nothing about the held ones. An invariant that also counts what may
-still happen (`sold + Held(hold) <= CAP`) is kept, and implies the property. In the exercise
-"what may still happen" is every resting lot filling, on the Live **and** the Old slot (the
-fill/cancel race), on each side. Placeholders: `Pay_`, the frozen payment (a no-op for a payment
-that cannot happen).
+still happen (`sold + Held(hold) <= CAP`) is kept, and implies the property. In the exercise,
+ask which of our quotes can still fill, and for how many lots (the GOAL's fill/cancel race).
+Placeholders: `Pay_`, the frozen payment (a no-op for a payment that cannot happen).
 
 | Experiment | Verifier |
 |---|---|
@@ -109,7 +109,9 @@ that cannot happen).
 
 In the exercise the miss shows in `FillInv`: with `Inv = Safe` two errors, related location
 `-L <= s.pos <= L`; counting only the Live slots on both sides, four errors (both halves of
-the pos bound, both worst-case conjuncts); Live-only on the bid side alone, two.
+the pos bound, both worst-case conjuncts: pos 7 with a Live bid of 3 and an Old bid of 3 meets
+the Live-only count, and filling the Old 3 leaves pos 10 with the Live 3 still resting);
+Live-only on the bid side alone, two.
 
 ### The ledger
 
@@ -128,7 +130,7 @@ Placeholders: `s: seq<nat>`, `x: nat`.
 
 **R5 · a lemma call inside the branch where the event happens** changes the **context**: the
 lemma's `ensures` holds at exactly those arguments. They must be the terms the function builds
-(the guide's `n`, appended to `takings`; the exercise's `Fill(side, o.v.px, q)`, appended to
+(the guide's `n`, appended to `takings`; in the exercise, the exact record `DoFill` appends to
 `fills`), and may read `item` (or `v`) only where the branch guard says the constructor.
 Placeholders: `b: Box` whose books balance.
 
@@ -168,12 +170,12 @@ follows from `W1_Inv` by one call.
 
 The exercise is W1 with three kinds of event: `Filled` needs `FillInv` (the guide's payment),
 `Tick` may call `TickInv` and needs nothing else, `CancelAck` needs nothing (like `Lapse`). Without
-the recursive call in `RunInv` the checker shows five "a precondition for this call could not be
-proved" errors at `TickInv`'s call (related locations: `Safe`'s pos bound and its `NoCross` lines),
-not the guide's mix of postconditions and one precondition. Five is where Dafny cuts the list off
-(its default error limit per lemma), not the number of missing facts: nothing about the prefix is
-known, so every conjunct of `Inv` is missing at `TickInv`'s call, at `FillInv`'s, and after the
-`CancelAck` case.
+the recursive call in `RunInv` the checker shows five errors at the `Tick` case (related locations:
+`Safe`'s pos bound and its `NoCross` lines), not the guide's mix: "a precondition for this call
+could not be proved" at `TickInv`'s call if that case calls it, "a postcondition could not be
+proved on this return path" at `case Tick(mid) => {}` if it does not. Five is where Dafny cuts the
+list off (its default error limit per lemma), not the number of missing facts: nothing about the
+prefix is known, so every conjunct of `Inv` is missing in every case of the `match`.
 
 ## Traps
 
@@ -182,6 +184,9 @@ known, so every conjunct of `Inv` is missing at `TickInv`'s call, at `FillInv`'s
 - **Never drop a Live quote you cannot cancel.** When the Old slot is busy, a second cancel
   cannot be sent, so the Live quote must stay, killed or not. Replacing it (or setting it to
   `None` on a kill) hides an order that still rests at the exchange: `TickKeeps` fails.
+- **Cancel and replace, even an identical quote.** Keeping the Live quote when the new one
+  equals it (`if s.bidOld.None? && nb != s.bid then …`) is safe, but it is not the strategy:
+  `TickKeeps`' Old-slot line says a free Old slot always receives the Live quote. One error.
 - **A kill pulls the quotes.** Leaving the Live quotes resting when killed (they keep filling
   after the loss limit) fails `TickKill`'s second line and `TickNoBid`/`TickNoAsk`. Computing the
   new quote as `None` when killed and moving the Live quote to the free Old slot does it, with
@@ -199,10 +204,11 @@ known, so every conjunct of `Inv` is missing at `TickInv`'s call, at `FillInv`'s
   (`KillTests`' first line).
 - **`Min(Q, room)` is a nat only under `room > 0`.** Written outside the guard as
   `var size: nat := Min(Q, room);` it gives "value does not satisfy the subset constraints of
-  'nat'". In the frozen spec a nat is negated as `-(f.qty as int)`; write it that way if you
+  'nat'". An untyped `var size := Min(Q, room);` there is an `int` and is fine: only its use
+  in `Quote(…, size)` must be under the guard. In the frozen spec a nat is negated as `-(f.qty as int)`; write it that way if you
   need it.
 - **A `{}` milestone that verifies is not done.** With the stub's `Inv` = `true`, every lemma
-  about `Inv` passes. Only `RunSafe` (and `SumsAppend`) show errors until `Inv` is written.
+  about `Inv` (the `TickInv` test included) passes. Only `RunSafe` (and `SumsAppend`) show errors until `Inv` is written.
 - **Only the first failing `ensures` of a test lemma is reported.** Fix it and the next may
   appear.
 - **`{:induction false}` on `SumsAppend` and `RunInv`.** Without it Dafny makes the recursive
@@ -217,7 +223,7 @@ known, so every conjunct of `Inv` is missing at `TickInv`'s call, at `FillInv`'s
 
 | Need | Write | Entry |
 |---|---|---|
-| a new state with some fields changed | `s.(bid := nb, bidOld := s.bid)`; unnamed fields stay | R1 |
+| a new state with some fields changed | `s.(f := x, g := s.f)`; unnamed fields stay | R1 |
 | read an optional value's field | inside `if o.Some? …` / `o.Some? && … o.v …` | R1 |
 | a size stored into a `nat` field | `if room > 0 then Some(Quote(px, Min(Q, room))) else None` | R2 |
 | an inductive invariant | the safety property plus what may still happen (every resting lot filled) | R3 |

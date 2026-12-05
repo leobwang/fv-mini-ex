@@ -1,4 +1,4 @@
-// H109 | Limit order matching | 45-90 min | datatypes, while loop, early return, partial fill, sum-split lemma, induction, method contracts, multiset, price-time priority, matching engine, trading systems
+// H109 | Limit order matching | 30-60 min | datatypes, while loop, early return, partial fill, sum-split lemma, induction, method contracts, multiset, price-time priority, matching engine, trading systems
 // GOAL
 //   One step of an exchange's matching engine: an incoming limit buy order o meets the book. A
 //   limit order book holds resting (passive) orders on two sides: bids (buy orders) and asks
@@ -18,10 +18,10 @@
 //   for every k), so it goes behind the bids at its own price. Lots are conserved: o.qty ==
 //   SumF(fills) + rem and SumQ(asks) == SumQ(asks') + SumF(fills), where SumQ and SumF total the
 //   lots of a sequence and are defined from its LAST element. Splitting SumQ at an index (the
-//   milestone SumQSplit) is a lemma you prove by induction. The book after the step is sorted,
-//   live and uncrossed. multiset(s) counts how often each order occurs in s. Write ProcessBuy;
-//   the three milestones after it split the work, in file order, into SumQSplit, the sweep of
-//   the asks (Sweep) and the bid insert (InsertBid).
+//   milestone SumQSplit) is a lemma you derive from an append lemma proved by induction. The
+//   book after the step is sorted, live and uncrossed. multiset(s) counts how often each order
+//   occurs in s. Write ProcessBuy; the three milestones after it split the work, in file
+//   order, into SumQSplit, the sweep of the asks (Sweep) and the bid insert (InsertBid).
 //
 // GUIDE
 //   Entries R1–R5 and W1–W3: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -31,9 +31,10 @@
 
 /* SKELETON · ProcessBuy
   Prove the milestones first; they sit after ProcessBuy, in this order.
-  1. SumQSplit (milestone 1). State an append lemma of your own, SumQ of s + t is SumQ(s) plus
-     SumQ(t), and prove it as R2 does: induction on t, an extensionality step in each case.
-     SumQSplit is then W2: the append lemma at the two slices, and s written as them.  R2, W2
+  1. SumQSplit (milestone 1). State an append lemma of your own, SumQAppend(s, t) with
+     ensures SumQ(s + t) == SumQ(s) + SumQ(t), and prove it as R2 does: induction on t, a body
+     if |t| == 0 { … } else { … } with an extensionality step in each branch. SumQSplit is then
+     W2: SumQAppend at the two slices, and s written as them.                         R2, W2
   2. Sweep (milestone 2): fills, left := [], qty, and one scan loop from i := 0 while i < |asks|,
      asks[i] is priced at most limit, and left > 0.                                  M184 R4
   3. Invariants, the bound i <= |asks| FIRST, then:
@@ -45,15 +46,21 @@
   4. In the body, the partial case first: asks[i] holds more than left. Append its fill of left
      lots, set rest to asks[i] reduced by left followed by asks[i + 1..], set left to 0, and
      return right there: this fill is the last. Before that return the conservation ensures
-     needs SumQSplit three times: asks at i, asks[i..] at 1 and rest at 1 (W3). The other
-     ensures need no step.                                                           R3, W3
+     needs SumQSplit three times: asks at i, asks[i..] at 1 and rest at 1 (W3). No
+     extensionality step for the slices asks[i..][..1], asks[i..][1..] or rest[..1]: the
+     three calls are enough. The other ensures need no step.                         R3, W3
      Otherwise a full fill: the R1 step for asks[..i + 1], append the fill, subtract its lots
      from left, i := i + 1.                                                           R1, W1
   5. After the loop rest := asks[i..], and SumQSplit at i gives the conservation ensures. No
      step for the left > 0 ensures: the negated guard says i == |asks| or asks[i] is priced
      above limit.
-  6. InsertBid (milestone 3): M184's scan and insert. It also returns the slot i, and its Live
-     ensures spares ProcessBuy from proving Live(bids') through the slices.              M184
+  6. InsertBid (milestone 3): M184's scan and insert. From i := 0 while i < |s| and s[i] is
+     priced at or above o.px (equal prices are older, so they stay ahead), then
+     r := s[..i] + [o] + s[i..]. Two invariants, the bound i <= |s| FIRST, then every order
+     passed is priced at or above o.px (forall k :: 0 <= k < i ==> …). No step for any ensures:
+     BidSorted(r) and Live(r) follow from those, the ts precondition and Live(s). It returns
+     the slot i, and its Live ensures spares ProcessBuy from proving Live(bids') through the
+     slices.                                                                            M184
   7. ProcessBuy: call Sweep at o.px and o.qty; rem and asks' are its left and rest. If rem > 0,
      insert o.(qty := rem) with InsertBid and split bids at the slot it returns (R5); else
      bids' := bids. ProcessBuy knows only the milestones' ensures (R4). No step for sortedness,
@@ -61,12 +68,14 @@
      AskSorted, and the new best bid is bids[0] or o.                                  R4, R5
   Checkpoints (try each on a copy with tools/check-file <copy>). An error on the return path at
   the end of a method is reported at the method's OPENING brace {, with the ensures as related
-  location; one at a return inside the loop is reported at that return. In SumQAppend, without
-  either extensionality step: "a postcondition could not be proved on this return path" on its
-  ensures, reported at the brace that opens the failing branch (if |t| == 0 { for the base step,
-  } else { for the step case). Its recursive call is optional: Dafny's automatic induction
-  supplies it (R2 turns that off). In Sweep, without the R1 step: "this invariant could not be
-  proved to be maintained by the loop" on the SumF invariant. Without the bound invariant: "index
+  location; one at a return inside the loop is reported at that return. In SumQAppend (with
+  step 1's if/else body), without one of the two extensionality steps (remove one at a time;
+  with both gone only the else-branch error is shown): "a postcondition could not be proved on
+  this return path" on its ensures, reported at the brace that opens the failing branch
+  (if |t| == 0 { for the base step, } else { for the step case). Its recursive call is
+  optional: Dafny's automatic induction supplies it (R2 turns that off). In Sweep, without the
+  R1 step: "this invariant could not be proved to be maintained by the loop" on the SumF
+  invariant. Without the bound invariant: "index
   out of range" four times in the full-fill invariant, and "upper bound below lower bound or above
   length of sequence" in the SumF invariant. Without the SumQSplit call after the loop, or any one
   of the three before the return: the postcondition error on the SumQ ensures. Without left > 0 in
@@ -79,7 +88,9 @@
   though it crosses). In ProcessBuy, without the R5 step: the postcondition error on the multiset
   ensures. Without Live in InsertBid's ensures: ProcessBuy costs about twelve times the verifier's
   work proving Live(bids') through the slices; it passes your limit but runs out of resources at
-  half of it, so keep Live.
+  half of it, so keep Live. In InsertBid, without the priced-at-or-above invariant: the
+  postcondition error at its opening brace on BidSorted(r), related location the forall of
+  BidSorted.
 */
 
 // BEGIN SPEC

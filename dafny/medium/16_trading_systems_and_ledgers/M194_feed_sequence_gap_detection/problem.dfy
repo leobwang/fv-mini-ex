@@ -2,25 +2,26 @@
 // GOAL
 //   A market-data feed (the named subset: Add/Modify/Delete order messages in the style of ITCH,
 //   Nasdaq's market-data feed format; no executions, no snapshots, no retransmission). The exchange
-//   keeps a log: log[j] is the op with sequence number (seqNo) j + 1. An op changes the order book,
-//   a map from order id to Entry(px, qty) (limit price px in ticks, the minimum price increment, as
-//   an int; quantity qty in lots, the unit of shares, as a nat): Add(id, e) inserts a new id,
-//   Modify(id, q) sets the qty of an id in the book, Delete(id) removes it; an Add of an id already
-//   in the book or a Modify of an unknown id is a no-op. Replay(log) folds Apply over the log from
-//   the empty book. The handler receives rx: seq<Msg>, the messages in arrival order, each
-//   Msg(seqNo, op) a copy of the log entry with that seqNo. Channel model: loss + duplicate +
-//   reorder. Messages are never corrupted: every received message is a faithful copy of its log
-//   entry (1 <= rx[k].seqNo <= |log| and rx[k].op == log[rx[k].seqNo - 1]); that is
-//   Faithful(log, rx). The handler reads rx front to back with a counter next (the seqNo it
-//   expects): a message with seqNo == next is applied and next advances; one with seqNo < next is a
-//   duplicate and is dropped; one with seqNo > next means the messages in between are missing so
-//   far (lost, or delayed by reordering). This handler does not buffer, so it stops at the FIRST
-//   such message without consuming it and reports a gap. Write Handle: used is the number of
-//   messages consumed (rx[..used]), gap says it stopped early. MaxSeqNo(s) is the highest seqNo in
-//   s (0 if s is empty). Two ensures say the handler read front to back and stopped at the first
-//   gap: next is one past the highest seqNo consumed, and each consumed rx[k] had seqNo at most one
-//   past the highest before it (it was the expected message or a duplicate when it arrived). log is
-//   a ghost parameter: specs and invariants may read it, the code may not (it never sees the log).
+//   keeps a log: log[j] is the op with sequence number (seqNo) j + 1. The order book is a map from
+//   order id to Entry(px, qty) (limit price px in ticks, the minimum price increment, as an int;
+//   quantity qty in lots, the exchange's fixed trading unit of shares, as a nat). Apply(book, op)
+//   is what one op does to the book: Add(id, e) inserts a new id, Modify(id, q) sets the qty of an
+//   id in the book, Delete(id) removes it; an Add of an id already in the book or a Modify of an
+//   unknown id is a no-op. Replay(log) folds Apply over the log from the empty book. The handler
+//   receives rx: seq<Msg>, the messages in arrival order, each Msg(seqNo, op) a copy of the log
+//   entry with that seqNo. Channel model: loss + duplicate + reorder. Messages are never corrupted:
+//   every received message is a faithful copy of its log entry (1 <= rx[k].seqNo <= |log| and
+//   rx[k].op == log[rx[k].seqNo - 1]); that is Faithful(log, rx). The handler reads rx front to
+//   back with a counter next (the seqNo it expects): a message with seqNo == next is applied and
+//   next advances; one with seqNo < next is a duplicate and is dropped; one with seqNo > next means
+//   the messages in between are missing so far (lost, or delayed by reordering). This handler does
+//   not buffer, so it stops at the FIRST such message without consuming it and reports a gap. Write
+//   Handle: used is the number of messages consumed (rx[..used]), gap says it stopped early.
+//   MaxSeqNo(s) is the highest seqNo in s (0 if s is empty). Two ensures say the handler read front
+//   to back and stopped at the first gap: next is one past the highest seqNo consumed, and each
+//   consumed rx[k] had seqNo at most one past the highest before it (it was the expected message or
+//   a duplicate when it arrived). log is a ghost parameter: specs and invariants may read it, the
+//   code may not (it never sees the log).
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -33,8 +34,8 @@
      there with no step (Replay and MaxSeqNo of an empty prefix are map[] and 0).            R3
   2. A scan loop over rx that stops at the first gap: while used < |rx| and rx[used]'s seqNo
      is at most next. A duplicate stays inside the loop and is passed over.                 R4
-  3. Five invariants, the two bounds first (each invariant is checked using only those above
-     it):
+  3. Five invariants, the two bounds first (each invariant's well-formedness, its index and
+     slice bounds, is checked using only those above it):
        used stays in range:                         used <= |rx|                            R4
        next stays in range:                         1 <= next <= |log| + 1                  R5
        the book is the replay of the applied ops:  book == Replay(log[..next - 1])          R3, W2

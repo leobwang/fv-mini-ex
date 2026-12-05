@@ -173,10 +173,12 @@ that `Fees` agrees on them. Equal length is not equality; extensionality needs t
 | off W2 `assert s[..k] == s;` | ✗ postcondition `} else {` |
 
 The postcondition error points at the branch that lost its step. DemandPrefix has W2's two
-branches (W2's `row > r` becomes `px < p`, and `Near(s[..k], r)` becomes `SumQ(b[..k])`) plus the
-case W2 has not: the last bid IS in the prefix (`k == |b|`). Then call at `b[..|b| - 1]` with
-`k - 1`, and it needs two slice equations: `assert b[..|b| - 1][..k - 1] == b[..|b| - 1];` (the
-hypothesis' prefix is the whole shorter sequence) and `assert b[..k] == b;`. Write the three cases
+branches (W2's `row > r` becomes `px < p`, and `Near(s[..k], r)` becomes `SumQ(b[..k])`), but the
+case W2 closes without a call needs one here. When the last bid IS in the prefix (`k == |b|`),
+`assert b[..k] == b;` alone leaves `Demand(b, p) == SumQ(b)`, two different recursive functions,
+so call at `b[..|b| - 1]` with `k - 1`. That branch needs two slice equations:
+`assert b[..|b| - 1][..k - 1] == b[..|b| - 1];` (the hypothesis' prefix is the whole shorter
+sequence) and `assert b[..k] == b;`. W2 also has no empty case; here `|b| == 0` comes first. Write the three cases
 in the order `if |b| == 0 { } else if k < |b| { … } else { … }`. Measured: without either
 recursive call or any one of the three slice equations, DemandPrefix fails with the postcondition
 error at the branch that lost it (`} else if k < |b| {` or `} else {`).
@@ -218,10 +220,17 @@ before it is full" over the part already poured. Keeping it needs R5's guarded i
 first, and prove all of it is poured. A second guarded invariant says that while water remains the
 poured total is the capacity so far (`Total(caps[..i])`). At the end that leaves no room for
 `rem > 0`, because `v <= Total(caps)`. The body unfolds `Total(caps[..i + 1])` with M020's step,
-and after the loop `caps[..|caps|]` must be turned into `caps`.
+and after the loop `caps[..|caps|]` must be turned into `caps`. The probes show why only `Total`
+needs the step: `Liters(f + [take])` drops its last element to `(f + [take])[..|f|]`, and the
+verifier has a built-in rule that a slice cut exactly at the end of the left part of a `+` is that
+left part, `f`. `Total(caps[..i + 1])` drops to `caps[..i + 1][..i]`, a prefix of a prefix, for
+which there is no such rule. So in Allocate `SumF(f + [take])` needs no assert; only
+`SumQ(side[..i + 1])` does.
 
 | Experiment | Verifier |
 |---|---|
+| probe `assert Liters(f + [take]) == Liters(f) + take;` | ✓ known |
+| probe `assert Total(caps[..i + 1]) == Total(caps[..i]) + caps[i];` | ✗ unknown |
 | off W3 `invariant Liters(f) + rem == v` | ✗ postcondition `ensures \|f\| == \|caps\| && Liters(f) == v` |
 | off W3 `invariant rem > 0 ==> Liters(f) == Total(caps[..i])` | ✗ postcondition `ensures \|f\| == \|caps\| && Liters(f) == v` |
 | off W3 `assert caps[..i + 1][..i] == caps[..i];` | ✗ invariant maintained `invariant rem > 0 ==> Liters(f) == Total(caps[..i])` |

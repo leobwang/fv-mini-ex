@@ -1,27 +1,23 @@
 // M191 | FIFO lots and the PnL identity | 15-20 min | datatypes, ghost functions, head-first sums, loop with a partial head, conserved-quantity invariant, termination, induction lemma, FIFO accounting, trading systems [R60]
 // GOAL
-//   A trader's long position in one instrument, accounted FIFO (first in, first out). Prices are
-//   integers counted in ticks (a tick is the smallest price step the market allows), quantities
-//   are whole units (nat), and money is price * quantity (int). Each buy of qty units at price px
-//   leaves a lot, one purchase batch Lot(px, qty); the position is the seq of lots, OLDEST
-//   FIRST, every one with qty > 0 (Live). Pos(lots) is the quantity held, Cost(lots) the cost
-//   basis (the sum of px * qty: what the held units were bought for). cash is the trader's
-//   cash, realized the realized PnL (profit and loss locked in by sales). Starting from
-//   cash = realized = 0 and no lots, a buy takes px * qty out of cash and adds the same to Cost,
-//   so the ledger identity cash == realized - Cost(lots) always holds.
-//   Write Sell(lots, cash, realized, p, q): sell q <= Pos(lots) units at price p (long-only: no
-//   short sales, that is, never more units than are held). Cash grows by p * q. The units come
-//   out of the OLDEST lots first, and the last lot touched may be split: what is left of it stays
-//   at the front, same price, smaller qty.
-//   FifoTail(lots, r) says exactly that: r is the end of lots, except that r's first lot may have
-//   a smaller qty. Each unit sold out of a lot bought at px adds p - px to realized, and the
-//   ensures say so through the identity: realized2 - Cost(lots2) == cash2. Cost, Pos and
-//   Unrealized are ghost functions (specs may use them, code may not call them), so realized2
-//   cannot be read off Cost(lots2) after the loop: the intended route accumulates it in the loop.
-//   Then prove MarkToMarket: valuing the position at a market price m, cash plus its market
-//   value Pos(lots) * m equals realized plus the unrealized PnL Unrealized(lots, m), the sum of
-//   (m - px) * qty. The lemma carries {:induction false}: Dafny does not try an induction by
-//   itself, so the proof must make the recursive call.
+//   A long position in one instrument, accounted FIFO (first in, first out). Prices are ints in
+//   ticks (the market's smallest price step), quantities nat, money = price * quantity. A lot
+//   Lot(px, qty) is one purchase of qty units at px; the position is a seq of lots, OLDEST FIRST,
+//   each with qty > 0 (Live). Pos(lots) is the units held, Cost(lots) the cost basis (sum of
+//   px * qty), realized the realized PnL (profit locked in by sales); from an empty start every
+//   buy keeps the ledger identity cash == realized - Cost(lots).
+//   Write Sell(lots, cash, realized, p, q): sell q <= Pos(lots) units at price p (long-only, no
+//   short sales). Cash grows by p * q; the units come out of the OLDEST lots, and the last lot
+//   touched may be split, its rest staying at the front at the same px. FifoTail(lots, r) says
+//   r is the end of lots, except that r's first lot may have a smaller qty (same px). A unit sold
+//   out of a lot bought at px realizes p - px: the ensures say it through the identity,
+//   realized2 - Cost(lots2) == cash2.
+//   Cost, Pos and Unrealized are ghost (specs may use them, code may not call them), so realized2
+//   is accumulated in the loop. (A compiled copy of Cost plus a lemma that it equals Cost would
+//   also pass, but it skips the ledger invariant this problem is about.)
+//   Then prove MarkToMarket: at a market price m, cash + Pos(lots) * m == realized +
+//   Unrealized(lots, m), the unrealized PnL being the sum of (m - px) * qty. It carries
+//   {:induction false}: Dafny does not try an induction by itself, so make the recursive call.
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -105,7 +101,7 @@ method Sell(lots: seq<Lot>, cash: int, realized: int, p: int, q: nat)
   1. Induction on lots: when |lots| > 0, call MarkToMarket on lots[1..].                      R5
      The call has a precondition, the identity for lots[1..], and cash does not satisfy it in
      general: Cost(lots[1..]) is Cost(lots) minus the first lot's cost. Pass the cash that does
-     (that cost added back), and keep realized and m.                                      R5, W2
+     satisfy it, and keep realized and m.                                                   R5, W2
   2. The rest needs no step: Cost, Pos and Unrealized unfold one lot by themselves (R2), and
      the products (qty + Pos(…)) * m and (m - px) * qty multiply out by themselves here.      W2
   Checkpoints (try each on a copy with tools/check-file <copy>). An empty body: "a

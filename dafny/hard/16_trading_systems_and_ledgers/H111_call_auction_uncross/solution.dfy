@@ -42,7 +42,8 @@
   2. v := Exec(bids, asks, p). Demand, Supply, Exec and NoBetter are ordinary functions, so
      code may call them.
   3. The bids that trade at p are a prefix bids[..kb]: a scan from the front while bids[kb] is
-     priced at least p (the asks: at most p). Invariants, the bound FIRST: kb <= |bids|, and
+     priced at least p; a second scan gives ka for the asks (asks[..ka], priced at most p).
+     Invariants, the bound FIRST: kb <= |bids|, and
      every bid passed is priced at least p (forall t :: 0 <= t < kb ==> …). No step for "every
      bid from kb on is priced below p": BidSorted gives it one pair at a time.   M184's guide, R4
   4. DemandPrefix(bids, p, kb) (milestone): Demand(bids, p) is SumQ(bids[..kb]), the total qty
@@ -56,13 +57,15 @@
      the second).                                                                  R3, R4, W2
      SupplyPrefix is the same with <= p.
   5. Allocate(side, k, v) (milestone): one for loop over the side, with rem: nat, the lots still
-     to give (start v). Entry i gets min(rem, side[i].qty) if i < k, else 0; append it to f.
+     to give (start v). Entry i gets min(rem, side[i].qty) if i < k, else 0 (Dafny has no
+     built-in min: write it as an if-then-else); append it to f.
      Invariants: f has one entry per order visited; the lots given so far plus rem make v;
      every entry visited is within its qty and zero from k on; two guarded ones (R5), "while
      rem > 0: i is at most k and every entry visited is full" and "while rem > 0: the lots
      given so far are the total qty of side[..i]"; and the priority pairs (R6):
        forall t, u :: 0 <= t < u < i && f[u] > 0 ==> …
-     In the body, unfold SumQ(side[..i + 1]) one element with the slice step of M020 R3.
+     In the body, unfold SumQ(side[..i + 1]) one element with the slice step of M020 R3;
+     SumF(f + [take]) unfolds with no step (W3's probes show why).
      No step after the loop (W3's last assert has no counterpart here: Allocate's requires
      already speaks of side[..k]). No step for "rem == 0 at the end": at i == k the guarded
      invariants and v <= SumQ(side[..k]) leave no room for rem > 0.                R5, R6, W3
@@ -271,8 +274,9 @@ method Allocate(side: seq<Order>, k: nat, v: nat) returns (f: seq<nat>)
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Three milestones, then glue. ClearingPrice is W1 on the exercise's NoBetter (R1, R2: the
-    invariant needs help exactly when p changes). DemandPrefix and SupplyPrefix are W2 plus the
-    case W2 leaves out, the last order IN the prefix (R3, R4). Allocate is W3 with a cut at k
+    invariant needs help exactly when p changes). DemandPrefix and SupplyPrefix are W2, except
+    that the case W2 closes without a call (the last order IN the prefix, k == |b|) needs a
+    call at k - 1 here, and |b| == 0 is a case of its own (R3, R4). Allocate is W3 with a cut at k
     (R5, R6). Uncross: two scans for kb and ka (M184's guide, R4), the two prefix lemmas,
     two Allocate calls.
 H2. ClearingPrice's update branch:

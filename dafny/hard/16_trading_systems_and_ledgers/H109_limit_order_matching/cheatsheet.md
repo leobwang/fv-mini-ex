@@ -49,7 +49,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H109` checks that.
 | index out of range | `s[k]` with `k` not known to be in range, often inside an invariant | the bound invariant `i <= \|asks\|`, written first |
 | upper bound below lower bound or above length of sequence | a slice `s[..i]` with `i` not known to satisfy `0 <= i <= \|s\|` | the same bound invariant |
 | value does not satisfy the subset constraints of 'nat' | an `int` result (such as `a - b` on two `nat`s) is stored where a `nat` is expected, and it is not known to be `>= 0` | compute it only in the branch where `b <= a` is known |
-| Verification of 'ProcessBuy' timed out after 30 seconds (`0 errors, 1 time out`) | the verifier gave up: the method is **not proved**, exactly as with an error, but no `ensures` is named. A wrong body can end this way: with no trade at all, then `o` rested with `InsertBid` (`fills, rem, asks' := [], o.qty, asks;` before the `if`), `ProcessBuy` times out | on a copy, comment out `ensures` one at a time (or `assert` each before the end) to find the one that fails |
+| Verification of 'ProcessBuy' timed out after 30 seconds (`0 errors, 1 time out`), or Verification out of resource (ProcessBuy) (`0 errors, 1 out of resource`) | the verifier gave up: the method is **not proved**, exactly as with an error, but no `ensures` is named. Which of the two you get depends on how fast the machine is. A wrong body can end this way: with no trade at all, then `o` rested with `InsertBid` (`fills, rem, asks' := [], o.qty, asks;` before the `if`), `ProcessBuy` timed out here | on a copy, comment out `ensures` one at a time (or `assert` each before the end) to find the one that fails |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
 ---
@@ -92,7 +92,7 @@ lemma's `ensures` at the smaller argument (the induction hypothesis). The guide 
 the attribute (as in your own `SumQAppend`) Dafny supplies the call by itself, and writing it does
 no harm. Each case also needs the sum to unfold: in the base case `s + t` is `s`, and in the step
 `(s + t)` without its last element is `s + t[..|t| - 1]`. Both are extensionality steps, as in R1,
-and Dafny never finds those by itself. Placeholders: `s t: seq<Cup>`, induction on `t`.
+and Dafny does not find them by itself here. Placeholders: `s t: seq<Cup>`, induction on `t`.
 
 | Experiment | Verifier |
 |---|---|
@@ -182,12 +182,16 @@ into their head and the common tail `s[1..]`.
 In the exercise the partial fill reduces `asks[i]`, which is not the head of `asks` but the head
 of `asks[i..]`. So the conservation `ensures` at that return needs one more split: `SumQSplit`
 at `i` (the filled prefix against the rest), then W3's two splits on `asks[i..]` and `rest`.
+The three calls are enough: the slices `asks[i..][..1]`, `asks[i..][1..]` and `rest[..1]` need no
+extensionality step.
 
 ## Traps
 
 - **Fills execute at the resting price.** `Fill(asks[i].id, limit, …)` (the buyer's limit
-  instead of the ask's price) fails `PriorityFills` at its first `forall`: a buy at 105 that
-  meets an ask at 100 trades at 100.
+  instead of the ask's price) in the partial branch fails `PriorityFills` at its first `forall`,
+  at the early return: a buy at 105 that meets an ask at 100 trades at 100. Write it in both
+  `Fill`s, with H3's invariants in place, and the first error is "this invariant could not be
+  proved to be maintained by the loop" on the full-fill invariant, then the `PriorityFills` one.
 - **Stop when the buy is used up.** Without `left > 0` in the guard, a later pass meets an ask
   with more lots than the `0` left and appends a fill of 0 lots: `PriorityFills` fails at the
   early return (qty = 3 against asks of 3 and 2 lots, both crossing).
@@ -208,9 +212,12 @@ at `i` (the filled prefix against the rest), then W3's two splits on `asks[i..]`
 - **Say `Live(r)` in `InsertBid`.** Without it, proving `Live(bids')` through the slices costs
   `ProcessBuy` about twelve times the verifier's work: it passes your limit, but runs out of
   resources at half of it ("out of resource"), so it may fail after any small change.
-- **The partial fill after the loop also works.** A guard that also requires `asks[i].qty <=
-  left`, then `if i < |asks| && asks[i].px <= limit && left > 0 { … } else { rest := asks[i..]; }`
-  after the loop, verifies too. The early return keeps one guard and one exit per case.
+- **The partial fill after the loop also works, instead of the early return.** Add
+  `&& asks[i].qty <= left` to the guard, delete the partial branch from the loop body, and after
+  the loop write `if i < |asks| && asks[i].px <= limit && left > 0 { … } else { rest := asks[i..]; }`
+  with the same three `SumQSplit` calls in the `then` branch: it verifies. Keep the in-loop
+  branch as well (now dead code) and `Sweep` gives "Verification out of resource (Sweep)". The
+  early return keeps one guard and one exit per case.
 - **`SumQ` and `SumF` are ghost.** Code cannot compute them; `left` is the running count, and the
   sums appear only in invariants and `ensures`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
@@ -233,6 +240,7 @@ at `i` (the filled prefix against the rest), then W3's two splits on `asks[i..]`
 | what a caller learns from `M(x)` | `M`'s `ensures`, nothing else | R4 |
 | split `multiset(s)` along slices | `assert s == s[..i] + s[i..];` | R5 |
 | first ask that does not cross | `while i < \|asks\| && asks[i].px <= limit && left > 0`, bound invariant first | W1, M184 R4 |
+| insert into the bid side (`InsertBid`) | `while i < \|s\| && s[i].px >= o.px` with `invariant i <= \|s\|` then `invariant forall k :: 0 <= k < i ==> s[k].px >= o.px`; then `r := s[..i] + [o] + s[i..];`. No step: `BidSorted(r)` and `Live(r)` follow | M184 |
 | change one field of an order | `asks[i].(qty := asks[i].qty - left)`, where `left < asks[i].qty` is known | W3 |
 | try a checkpoint | edit a copy, then `tools/check-file <copy>` | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |
