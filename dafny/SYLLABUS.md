@@ -239,9 +239,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E132 | One synchronous shared-memory phase | seq comprehension with `i requires 0 <= i < n =>` (partial lambda); the topic's synchronous phase semantics |  | - |
-| E133 | Find the race in a warp-synchronous tail | existential witness for a negated forall, membership in a set comprehension, datatype values |  | - |
-| E134 | A guarded launch covers exactly 0..N | forall statement with a witness (b, t) = (i / BLOCK, i % BLOCK) for set-comprehension membership |  | - |
+| E132 | One synchronous shared-memory phase | seq comprehension with `i requires 0 <= i < n =>` (partial lambda); the topic's synchronous phase semantics |  | OK |
+| E133 | Find the race in a warp-synchronous tail | existential witness for a negated forall, membership in a set comprehension, datatype values |  | OK |
+| E134 | A guarded launch covers exactly 0..N | forall statement with a witness (b, t) = (i / BLOCK, i % BLOCK) for set-comprehension membership |  | OK |
 
 #### 20_processes_and_scheduling
 
@@ -592,19 +592,19 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M223 | Interleaved-addressing reduction step is race-free | forall statement over pairs of set elements, case split on comprehension parts, nonlinear helper lemmas (2st == 2su ==> t == u; 2st != 2su + s) |  | - |
-| M224 | Bitonic compare-exchange partners via xor | bv8 xor and `as` conversions, opaque/reveal, an involution lemma Partner(Partner(i, j), j) == i with 0 <= Partner(i, j) < 128, case analysis on two writes per thread |  | - |
-| M225 | Barrier divergence: misplaced and early-exit __syncthreads | {:induction false} induction on the halving stride, lambdas as predicate arguments, divergence witnesses, a two-direction iff with a case split on the partial block |  | - |
-| M226 | Shared-memory tree reduction equals the sum | sum split lemma Sum(a) == Sum(a[..k]) + Sum(a[k..]), pairwise-sum lemma, a generalized induction (Sum(Run(sh, s)[..1]) == Sum(sh[..2s]) for s in {1, 2, ..., 64}), seq slicing extensionality |  | - |
-| M227 | Hillis-Steele inclusive scan | doubling-offset induction, range-split lemma SumR(lo, hi) == SumR(lo, mid) + SumR(mid, hi), the invariant x[t] == SumR(input, max(0, t - d + 1), t + 1), forall statement inside the step |  | - |
-| M228 | Scan-based stream compaction scatters without races | monotonicity of a prefix count by induction on the gap, induction relating a recursive filter to the scan positions, slice-of-slice extensionality (f[..j][..i] == f[..i]) |  | - |
-| M229 | Grid-stride loop processes every element exactly once | multiset-valued recursive functions, multiset counts ms[x], two generalized inductions (per-thread count, per-prefix-of-threads count) with constant-modulus arithmetic |  | - |
-| M230 | Triton grouped tile ordering covers a ragged output once | writing the inverse of an index swizzle (/, %, min with a ragged last group), method postconditions over frozen functions, an existential witness composed from TileToPid and r / 16, r % 16 |  | - |
-| M231 | Tiled shared-memory transpose for any multiple-of-32 size | nonlinear index algebra with a symbolic row length (a * R + b == a2 * R + b2 with 0 <= b, b2 < R ==> a == a2 && b == b2), distributivity and monotonicity helper lemmas, a div/mod witness for coverage |  | - |
-| M232 | Tiled K-loop with zero-padded tail equals the naive dot product | generalized induction over tiles with a clamped bound min(t * TILE, K), an inner induction over k within a tile, masked (zero-padded) loads |  | - |
-| M233 | Double-buffered cp.async pipeline never reads a buffer being overwritten | state-machine datatype with update syntax, writing an inductive invariant (counter bounds + forall k in [consumed, landed): content[k % 2] == k), an explicit counterexample trace |  | - |
-| M234 | Last-block-done reduction needs a threadfence | IsPerm orders, index uniqueness via distinctness, every non-last block's ticket < G - 1, pointwise-equal sums, a counterexample witness |  | - |
-| M235 | Warp-shuffle reduction: lane 0 holds the sum | strided-sum spec function SS(a, l, off, c) with a nonlinear precondition, even/odd split lemma for strided sums, a per-lane invariant valid only for lanes l < off, reindexing induction |  | - |
+| M223 | Interleaved-addressing reduction step is race-free | forall statement over pairs of set elements, case split on comprehension parts, nonlinear helper lemmas (2st == 2su ==> t == u; 2st != 2su + s) |  | OK |
+| M224 | Bitonic compare-exchange partners via xor | bv8 xor and `as` conversions, opaque/reveal, an involution lemma Partner(Partner(i, j), j) == i with 0 <= Partner(i, j) < 128, case analysis on two writes per thread |  | OK |
+| M225 | Barrier divergence: misplaced and early-exit __syncthreads | {:induction false} induction on the halving stride, lambdas as predicate arguments, divergence witnesses, a two-direction iff with a case split on the partial block |  | OK |
+| M226 | Shared-memory tree reduction equals the sum | sum split lemma Sum(a) == Sum(a[..k]) + Sum(a[k..]), pairwise-sum lemma, a generalized induction (Sum(Run(sh, s)[..1]) == Sum(sh[..2s]) for s in {1, 2, ..., 64}), seq slicing extensionality |  | OK |
+| M227 | Hillis-Steele inclusive scan | doubling-offset induction, range-split lemma SumR(lo, hi) == SumR(lo, mid) + SumR(mid, hi), the invariant x[t] == SumR(input, max(0, t - d + 1), t + 1), forall statement inside the step |  | OK |
+| M228 | Scan-based stream compaction scatters without races | monotonicity of a prefix count by induction on the gap, induction relating a recursive filter to the scan positions, slice-of-slice extensionality (f[..j][..i] == f[..i]) |  | OK |
+| M229 | Grid-stride loop processes every element exactly once | multiset-valued recursive functions, multiset counts ms[x], two generalized inductions (per-thread count, per-prefix-of-threads count) with constant-modulus arithmetic |  | OK |
+| M230 | Triton grouped tile ordering covers a ragged output once | writing the inverse of an index swizzle (/, %, min with a ragged last group), method postconditions over frozen functions, an existential witness composed from TileToPid and r / 16, r % 16 |  | OK |
+| M231 | Tiled shared-memory transpose for any multiple-of-32 size | nonlinear index algebra with a symbolic row length (a * R + b == a2 * R + b2 with 0 <= b, b2 < R ==> a == a2 && b == b2), distributivity and monotonicity helper lemmas, a div/mod witness for coverage |  | OK |
+| M232 | Tiled K-loop with zero-padded tail equals the naive dot product | generalized induction over tiles with a clamped bound min(t * TILE, K), an inner induction over k within a tile, masked (zero-padded) loads |  | OK |
+| M233 | Double-buffered cp.async pipeline never reads a buffer being overwritten | state-machine datatype with update syntax, writing an inductive invariant (counter bounds + forall k in [consumed, landed): content[k % 2] == k), an explicit counterexample trace |  | OK |
+| M234 | Last-block-done reduction needs a threadfence | IsPerm orders, index uniqueness via distinctness, every non-last block's ticket < G - 1, pointwise-equal sums, a counterexample witness |  | OK |
+| M235 | Warp-shuffle reduction: lane 0 holds the sum | strided-sum spec function SS(a, l, off, c) with a nonlinear precondition, even/odd split lemma for strided sums, a per-lane invariant valid only for lanes l < off, reindexing induction |  | OK |
 
 ### 20_processes_and_scheduling
 
@@ -902,12 +902,12 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H130 | Race-free phases are order-independent (GPUVerify reduction) | datatypes with function-typed fields, ghost predicates quantifying over seq<int>, let-such-that (:\|) reasoning, induction on order prefixes with a closed-form invariant, frame reasoning |  | - |
-| H131 | Blelloch work-efficient exclusive scan | recursion indexed by tree level, a reindexing sum lemma Sum(a[..2i]) == Sum(Contract(a)[..i]), induction on k, even/odd position case split |  | - |
-| H132 | atomicAdd histogram equals the sequential histogram in any order | set-comprehension cardinality, distinctness of order, union of a disjoint singleton, set equality from a permutation, relating a recursive count to a cardinality |  | - |
-| H133 | Shared-memory tiled GEMM kernel equals naive GEMM | Access sets over two shared arrays, a race witness, reading other threads' shared writes after a barrier, masked loads, tile-sum induction (M001's lemma lifted to shared tiles), constant-tile index algebra |  | - |
-| H134 | mbarrier parity waits in a 4-stage async-copy pipeline | learner-designed inductive invariant over per-stage phase counters, parity-versus-count reasoning, counting tiles per residue class (constant divisors), state-machine datatype with seq updates |  | - |
-| H135 | Decoupled look-back single-pass scan | interleaved per-block program counters, a learner-designed system invariant (per-status consistency + per-block look-back accumulator), datatype match in predicates, suffix-sum algebra, monotone status upgrades |  | - |
+| H130 | Race-free phases are order-independent (GPUVerify reduction) | datatypes with function-typed fields, ghost predicates quantifying over seq<int>, let-such-that (:\|) reasoning, induction on order prefixes with a closed-form invariant, frame reasoning |  | OK |
+| H131 | Blelloch work-efficient exclusive scan | recursion indexed by tree level, a reindexing sum lemma Sum(a[..2i]) == Sum(Contract(a)[..i]), induction on k, even/odd position case split |  | OK |
+| H132 | atomicAdd histogram equals the sequential histogram in any order | set-comprehension cardinality, distinctness of order, union of a disjoint singleton, set equality from a permutation, relating a recursive count to a cardinality |  | OK |
+| H133 | Shared-memory tiled GEMM kernel equals naive GEMM | Access sets over two shared arrays, a race witness, reading other threads' shared writes after a barrier, masked loads, tile-sum induction (M001's lemma lifted to shared tiles), constant-tile index algebra |  | OK |
+| H134 | mbarrier parity waits in a 4-stage async-copy pipeline | learner-designed inductive invariant over per-stage phase counters, parity-versus-count reasoning, counting tiles per residue class (constant divisors), state-machine datatype with seq updates |  | OK |
+| H135 | Decoupled look-back single-pass scan | interleaved per-block program counters, a learner-designed system invariant (per-status consistency + per-block look-back accumulator), datatype match in predicates, suffix-sum algebra, monotone status upgrades |  | OK |
 
 ### 20_processes_and_scheduling
 

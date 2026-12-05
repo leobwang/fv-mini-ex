@@ -2,7 +2,39 @@
 
 Catalog section for `dafny/medium|hard/19_gpu_kernels/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (pilot: E132, E133, E134, M223. Learner on M223: solved in 4 verifier runs, no hints, about 8-12 min, nothing misleading. Three checkpoints were confirmed and three were not tested.)
+
+- **Frozen race model. Copy the M223 text byte for byte:** the comment `// The race model (a GPUVerify subset): ...`, `datatype Access = Access(tid: int, addr: int, write: bool)`, `predicate Conflict(a: Access, b: Access)` (non-ghost), and `ghost predicate RaceFree(ph: set<Access>)`. E133 is the one exception: it has a non-ghost `predicate RaceFree` and no comment line. Either align E133 when the topic closes, or record it as the only exception. Never write E133's form again.
+- **Constants and indices. Use these exact names:** `const BLOCK: int := 128` (E132 has `nat`: do not copy that) and `const WARP: int := 32`. E133 has an untyped `WARP := 32`, and it uses 32 lanes, not the 16 on the card. `function Gid(b: int, t: int): int { b * BLOCK + t }` and `function Grid(n: int): int { (n + BLOCK - 1) / BLOCK }` come from E134; reuse them verbatim. Thread `t`, second thread `u`, block `b`, stride `s`. Use `tid` only in a `seq(BLOCK, tid requires 0 <= tid < BLOCK => ...)` phase lambda that mirrors CUDA. Never name anything `by`.
+- **Phase shapes.** An access set is `<Name>Step(...)`: a union of one comprehension per (access kind, address function), e.g. `TailStep8()` and `InterleavedStep(s)`. Every address is a named function such as `Wr/Rd` or `Base/Other`. A synchronous phase is a function `seq<int> -> seq<int>` built as one seq comprehension, e.g. `RedStep(sh, s)` with `requires |sh| == BLOCK && 0 <= s && 2 * s <= BLOCK`. M224+ must reuse RedStep's signature, not the card's general `|sh|`. Inactive threads keep `sh[tid]`. Each GOAL states the synchronous-semantics caveat in one sentence.
+- **Nonlinear addresses are `opaque function`s** whenever the stride is symbolic (M223 `Base(s,t) = 2*s*t`, `Other(s,t) = 2*s*t + s`). Measured effect: the stub then gives a clean postcondition error, not "out of resource", and the learner gets a reveal point. The GOAL says which functions are opaque.
+- **Kernel-source comment.** Put it inside BEGIN SPEC, right above the spec function. Map each CUDA line to `-> Name` (M223 style). Write Harris kernels as "kernel #N" (E132 says "kernel 3", M223 "#2", E133 "kernel 6": normalize to `#N`).
+- **Card deviations to record in the catalog.** E133 has WARP = 32. E132 requires `|sh| == BLOCK`. M223 has three comprehension parts (it adds the read of its own Base), the guard `Other(s,t) < BLOCK` (tightened from Harris's, with a comment for s = 3), and opaque Base/Other.
+- **File layout.** Top level, no module. Header `// ID | Title | time | tags`, then GOAL, then the GUIDE three-liner. Then `/* SKELETON · <Name> ... */` just above the code it guides. In M223 that falls between two BEGIN/END SPEC regions: the frozen definitions, then the target lemma. Stubs: a lemma gets `{}`, a function a wrong value with `// TODO` (`sh // TODO`). Learners' helper lemmas go outside the spec regions. The solution has one `// WHY:` comment. HINTS H1-H3 come last; H3 gives the key line verbatim.
+- **SKELETON phrasing.** Numbered steps with the entry IDs right-aligned. Name each "no step" direction explicitly; E134's `==>` direction and M223's case split are both "by itself (R4)". Then a `Checkpoints` paragraph ("try each on a copy of this file with `tools/check-file <copy>`") that quotes each exact message and its related location. The writer must re-run every checkpoint. The learner did not test these M223 claims: the stub error, step 1 without the reveal, and the factoring assert without the reveal.
+- **Guide placeholders.** No guide uses Access/Conflict/RaceFree/BLOCK/WARP/Gid/Base/Other/Wr/Rd. The race-model stand-in is M223's `Op(who, cell, store)`, `Clash`, `Clean` with N = 90 workers and opaque `Lo/Hi`; reuse it in later race guides. The other objects so far:
+  - E132: generic `R1_Double` and `R2_ShiftUp` phases on a `seq<int>`.
+  - E133: the `Sq/Squares` set, and the parking lot `Car(owner, spot)`, `Home/Guest`, `Clash/NoClash`.
+  - E134: the clock `HOUR = 60`, `Mins(h,m)`, `Day()`, `Twice/Evens`.
+  New guides pick fresh everyday objects of the same shape.
+- **Measured automation (no step needed):**
+  - Membership in a comprehension hands over the bound variable (`x.cell == Lo(k, x.who)` is known).
+  - For RaceFree over a union of 3 comprehensions, the verifier splits every pair and part combination itself once the address facts are lifted.
+  - `/` and `%` by a constant: the range, the recombination and the bound on `i / BLOCK` all come for free.
+  - The ceil-div `Grid(n)` bound comes for free.
+  - A seq comprehension with a partial lambda gives its length and per-element ensures for free.
+  - Injectivity of `2*s*t` after `reveal` needs no further step.
+- **Measured failures. Design holes on these, and do not make them the trap:**
+  - A witness for membership needs the term in its named-function form: `Access(0, 8, false)` fails, `Access(0, Rd(0), false)` passes. Likewise `Gid(i/BLOCK, i%BLOCK) == i`; the bare bounds on the pair do not help.
+  - `2*s*t != 2*s*u + s` runs out of resource without the factoring assert `Other(s,u) - Base(s,t) == s * (2*(u - t) + 1)`.
+  - `reveal Base(), Other();` alone in the race lemma runs out of resource.
+  - One helper call covers one pair. Facts about all pairs need `forall t, u | P ensures Q { L(s,t,u); }`.
+  - Trigger hygiene: no inline arithmetic in comprehension terms, and no `S == set i | ...`. State it member by member with `<==>`.
+  - A probe can pass because of a later line, since the whole body is one verification condition. Probe values whose witness is never named.
+- **Learner feedback to carry forward.** When the guide's arithmetic analog differs in shape from the problem (`k*(3*(t-u))` against `s*(2*(u-t)+1)`), the SKELETON states the factor in words ("s times an odd number"). That was enough, so keep this level and do not give the full assert. Tasks the cheatsheet leaves open, like "which fact covers the read of its own Base", are fine as one-line exercises. The checker's resource limits are 5M strict and 10M learner. M223's solution verifies at the strict limit.
+
 
 **Scope:** Dafny topic 19 teaches verification of GPU kernels as modeled programs. Threads are index tuples. A kernel is a sequence of barrier phases, and a phase is a set of per-thread shared/global accesses. The topic covers race freedom and barrier divergence; reductions (tree, warp shuffle, last-block with threadfence); scans (Hillis-Steele, Blelloch) and scan-based stream compaction; index coverage (guarded launch, grid-stride, Triton grouped tile ordering with a ragged epilogue, a tiled transpose of symbolic size); the tiled K-loop and the tiled GEMM over int; atomics under any interleaving; and cp.async/mbarrier pipelines and decoupled look-back as state machines, safety only. Boundaries: memory-hierarchy cost (coalescing, caches, DRAM) belongs to Dafny 17. Bank conflicts, swizzles, fragment layouts, masked-load arithmetic and accumulator overflow belong to Verus 19. Liveness and floating-point effects (online softmax, reordered float sums) belong to Lean 23. The existing sequential problems M13 prefix sums, M33 matrix transpose, M37 filter and E15 histogram stay sequential; this topic is about the parallel shape (phases, scatters, interleavings), not those algorithms.
 
