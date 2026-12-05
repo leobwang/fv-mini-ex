@@ -2,7 +2,59 @@
 
 Catalog section for `verus/medium|hard/18_rdma_and_interconnects/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E133, E134, E135, M217. The learner solved M217 on verifier run 3 of 7, where runs 1-2 were tooling failures, in about 10-15 min. This does **not** count as a hint-free solve, because the first `cat` of problem.rs showed it the HINTS block, H3 included. It tested 3 checkpoints on scratch copies and all 3 matched.)
+
+- **Model shape so far:** each pilot problem is one exec step or one proof fn: a responder check, a PSN lemma, a credit method. There is no state machine, channel, crash or leakage model yet. The GOAL opens with a `Model:` line: "InfiniBand Architecture Vol 1, RC transport only; this problem is …". E135 wrote "Named subset:" instead. Use `Model:` from now on.
+- **Frozen names. Repeat them verbatim in later problems:**
+  - `struct Mr { base: u64, len: u64, rkey: u32, remote_write: bool }` and `enum Status { Ok, RemoteAccessError }`. Results are specified as `st is Ok <==> (…)`, which needs no derive.
+  - Region containment is written over int as `mr.base <= addr && addr + n <= mr.base + mr.len`. The function requires `mr.base + mr.len <= mem.len()`, and memory is `mem: &mut Vec<u8>`.
+  - `spec fn psn_add(p: int, k: int) -> int { (p + k) % 0x100_0000 }`. Its hardware form is `add(p, k) & 0xFF_FFFF` on `u32`.
+  - `struct Credits { avail: u32 }` with `fn try_consume(&mut self) -> (ok: bool)`, specified by `ok == (old(self).avail > 0)`. Use `==` rather than `==>`, so "never send" fails.
+  - M218 extends `Mr` with the R_Key decode and does not rename it. M219 extends `Credits`, and M224 and H121 call `psn_add`.
+- **State machines (not piloted yet, so use the H108 shape):**
+  - Types: `pub struct <X>State`, `pub enum Step` whose parameters carry the nondeterminism.
+  - Spec fns: `init(st)`, one spec fn per action `(st, st2, …)`, `next_step(st, st2, step)`, `safety(st)`, `inv(st)`. Never `state_machine!`.
+  - Mediums freeze `inv`, or the struct well-formedness. Hards leave `inv` as `true // TODO`, with the three obligations as milestones.
+  - The channel is a FIFO `Seq` that may drop a packet at any position, with no duplication and no reordering. Retransmission is the only source of duplicates. Every other deviation goes in the GOAL and the spec.
+  - Every truncated counter has a ghost `nat` mirror plus a frozen window bound. There is no crash model and no leakage model.
+- **Layout:**
+  - Header: `// ID | Title | time | constructs`, where time is the catalog's Time column.
+  - Then GOAL, the standard GUIDE block, `use vstd::prelude::*;` and any explicit lemma `use` lines, all outside `verus!`.
+  - Structs get their own `// BEGIN SPEC … // END SPEC`. For a method, `/* SKELETON · <fn>` goes inside the `impl`, directly above the fn's BEGIN SPEC (E135).
+  - HINTS H1-H3 come after `} // verus!`, and H3 is near-code.
+  - Stubs: `false // TODO`, `Status::RemoteAccessError // TODO`, or `{}` for a proof fn. Solutions have one `// WHY:` per subtle line.
+  - Paths: easy problems go in `verus/easy/E13x_slug/`, the rest in `verus/medium|hard/18_rdma_and_interconnects/<ID>_slug/`. The ANNOTATION_EFFECTS link is `../../` from easy folders and `../../../` from medium folders.
+- **Cheatsheet:**
+  - Order: Assumed / Seen before / New here, then a **The model.** paragraph that spells out every IB term at first use (MR, R_Key, NAK, PSN, WQE, RC). Then How to read, Reading the verifier output, one Part per fn, Traps, `## Cheatsheet`.
+  - Cite IBA rules by number, as in C9-88: zero-length WRITEs are excluded via `requires payload.len() > 0`.
+- **SKELETON:**
+  - Numbered steps, each ending in right-aligned entry tags.
+  - Then `Checkpoints.` in the forms `Without step k: "<msg>" on <code>` and `<wrong form>: …`.
+  - Strings measured so far: "possible arithmetic underflow/overflow", "precondition not satisfied", "postcondition not satisfied", "assertion failed", "no method named `spec_bitand` found for struct `vstd::prelude::int`".
+  - **Quote every frame invariant's exact index form.** For an offset copy: `0 <= k < a || a + i <= k < mem.len()` (the loop index is an offset from `a`). For a raw index (W1): `0 <= k < lo || i <= k < v.len()`. The M217 learner asked for this.
+  - If a checkpoint also prints "recommendation not met" or "not all errors may have been reported", say that these notes are harmless.
+- **Calibration:**
+  - M217's SKELETON spells out the check order, the cast and all four invariants, and its R1/R6/R7/W1 rows add up to the solution.
+  - Later mediums should leave at least one invariant or one bounds formula for the learner to derive.
+  - Learner runs must cut the HINTS block out of problem.rs without displaying it (no `cat`).
+- **Guide placeholders.** Never use the exercise's nouns: MR, region, key, rkey, PSN, packet, QP, WQE, CQ, credit, ACK, NIC, payload, status. Used so far:
+  - E133: buffer-pool page runs, `first`/`count`/`e`/`p: u32`.
+  - E134: 12-bit sequence numbers in `u16` registers, `x y a b`.
+  - E135: parking `struct Lot { free, size }`.
+  - M217: `enum Verdict { Accept, Reject }`, `cap off k: u64`, table slots with ticket `tag`/`want`, and a byte fill `[lo, hi)` with `b`.
+  - Pick new non-network objects, and name them in "Part W: … objects that are not the exercise's (…)".
+- **Measured facts. Cite these, don't re-probe:**
+  - Exec `addr + n` overflows. Use `addr < base || n > len || addr - base > len - n`, or `x <= e && k <= e - x`. Each test is checked knowing the ones on its left.
+  - `x as usize` from a `u64` is exact only once `x < v.len()` is known. The checker builds a library crate, so `usize` may have 32 bits, and a `usize` overflow prints two ✘ lines.
+  - A loop over a `&mut Vec` forgets its length and the requires. Restate both: `v.len() == old(v).len()` and `a + payload.len() <= mem.len()`.
+  - An `ensures` equation built from `subrange`, `+` and `Seq::new` closes entry by entry from the pointwise invariants, with no `=~=` step.
+  - `by (bit_vector)` sees only its own `requires`. Write the bit fact about `add(p, k)`, not about the int `p + k`. The single line `assert((add(p,k) & 0xFF_FFFF) as int == psn_add(..)) by (bit_vector)` also passes.
+  - In a spec `if`, the `else` branch needs `as int` when the `then` branch is a subtraction. A bare `self.f` in an ensures is rejected: write `old(self).f` or `final(self).f`.
+  - For `bool` results specified with `<==>` or `==`, the ✔/✘ tree marks are unreliable. Name the counterexample input instead.
+  - Single exits of the form `false`/`true` pass `ok == P` without help. Only the underflow needs the early return.
+
 
 **Scope:** Verus 18 teaches how to verify RDMA and interconnect mechanisms on models. It covers memory-region and R_Key checks, MTT address translation, RC transport sequencing (24-bit PSNs, Go-Back-N, duplicate atomics), QP, send-queue and completion-queue rings, end-to-end and link-level credits, ordering of one-sided operations (write-then-flag, torn READs, FaRM per-line versions), KV-cache offload over RDMA and deadlock-free routing. It stays out of these neighbouring topics: generic packet parsing and sliding windows (Verus 14), the on-GPU paged KV block table (Verus 16), real-thread atomics and locks (Verus 08), the cache/DRAM hierarchy (Verus 17), the trading seqlock (Verus 20), and collectives such as ring all-reduce and 1F1B (Dafny 18 / Lean 22).
 

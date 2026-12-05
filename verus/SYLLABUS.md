@@ -266,9 +266,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E133 | Access inside a memory region | overflow-safe comparison in u64, `as int` in ensures |  | - |
-| E134 | PSN addition by masking | by (bit_vector) with requires, spec wrapping `add` |  | - |
-| E135 | Spend a send credit | &mut self, old/final on struct fields |  | - |
+| E133 | Access inside a memory region | overflow-safe comparison in u64, `as int` in ensures |  | OK |
+| E134 | PSN addition by masking | by (bit_vector) with requires, spec wrapping `add` |  | OK |
+| E135 | Spend a send credit | &mut self, old/final on struct fields |  | OK |
 
 #### 19_gpu_kernels
 
@@ -619,18 +619,18 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M217 | One-sided WRITE stays in its region | Vec::set copy loop, frame invariants (bytes before/after unchanged), =~= on subrange concatenation, overflow-safe bounds, enum status |  | - |
-| M218 | R_Key decode and stale-key rejection | by (bit_vector) for >>/& vs / and %, u8 wrapping_add paired with a ghost nat generation, flag bits (ibverbs values), struct wf maintained by &mut self |  | - |
-| M219 | End-to-end credits from lossy ACKs | #[verifier::type_invariant], use_type_invariant, Ghost fields and Ghost params, closed spec accessors, max over stale messages |  | - |
-| M220 | QP states and flush on error | enum state machine with match on enum pairs, iff-specified transitions, Seq::map_values with a struct closure, building a Vec in a loop to an exact Seq equality, struct wf |  | - |
-| M221 | Selective signaling never stalls the send queue | ghost Set of signaled indices, learner-strengthened invariant (safe() alone is not inductive), exists witness in a struct invariant, iff-specified forced signaling |  | - |
-| M222 | Poll a CQ by its owner bit | bit_vector index split (ci & 7, (ci >> 3) & 1), wrapping u32 consumer index vs a ghost nat, quantified ring-content invariant, Seq push in a ghost history |  | - |
-| M223 | Segment a WRITE into MTU packets | loop pushing Copy structs with a running offset, PSN increment by mask (bit_vector), shape invariants over Seq<Pkt> with exact opcode placement |  | - |
-| M224 | Cumulative ACK with 24-bit PSNs | ghost unbounded mirror of a truncated counter, wrapping_sub + mask bridged by bit_vector, lemma_mod_multiples_vanish, assert forall for uniqueness in the window |  | - |
-| M225 | Masked fetch-and-add on 16-bit fields | by (bit_vector) per lane with requires, spec wrapping add, assert forall over a finite lane index, &mut u64 |  | - |
-| M226 | Data before flag on one RC queue pair | recursive spec over a Seq prefix, induction with a strengthened statement (k even/odd), Map::insert, =~= on take/drop_last |  | - |
-| M227 | Header-only version check tears | exists by explicit witness trace, reveal_with_fuel or by (compute) on a concrete run, choose/case split to refute consistency |  | - |
-| M228 | XY routing on a 4x4 mesh | two loops pushing structs, path-shape invariants over Seq, monotone-rank invariant, signed/unsigned index care |  | - |
+| M217 | One-sided WRITE stays in its region | Vec::set copy loop, frame invariants (bytes before/after unchanged), =~= on subrange concatenation, overflow-safe bounds, enum status |  | OK |
+| M218 | R_Key decode and stale-key rejection | by (bit_vector) for >>/& vs / and %, u8 wrapping_add paired with a ghost nat generation, flag bits (ibverbs values), struct wf maintained by &mut self |  | OK |
+| M219 | End-to-end credits from lossy ACKs | #[verifier::type_invariant], use_type_invariant, Ghost fields and Ghost params, closed spec accessors, max over stale messages |  | OK |
+| M220 | QP states and flush on error | enum state machine with match on enum pairs, iff-specified transitions, Seq::map_values with a struct closure, building a Vec in a loop to an exact Seq equality, struct wf |  | OK |
+| M221 | Selective signaling never stalls the send queue | ghost Set of signaled indices, learner-strengthened invariant (safe() alone is not inductive), exists witness in a struct invariant, iff-specified forced signaling |  | OK |
+| M222 | Poll a CQ by its owner bit | bit_vector index split (ci & 7, (ci >> 3) & 1), wrapping u32 consumer index vs a ghost nat, quantified ring-content invariant, Seq push in a ghost history |  | OK |
+| M223 | Segment a WRITE into MTU packets | loop pushing Copy structs with a running offset, PSN increment by mask (bit_vector), shape invariants over Seq<Pkt> with exact opcode placement |  | OK |
+| M224 | Cumulative ACK with 24-bit PSNs | ghost unbounded mirror of a truncated counter, wrapping_sub + mask bridged by bit_vector, lemma_mod_multiples_vanish, assert forall for uniqueness in the window |  | OK |
+| M225 | Masked fetch-and-add on 16-bit fields | by (bit_vector) per lane with requires, spec wrapping add, assert forall over a finite lane index, &mut u64 |  | OK |
+| M226 | Data before flag on one RC queue pair | recursive spec over a Seq prefix, induction with a strengthened statement (k even/odd), Map::insert, =~= on take/drop_last |  | OK |
+| M227 | Header-only version check tears | exists by explicit witness trace, reveal_with_fuel or by (compute) on a concrete run, choose/case split to refute consistency |  | OK |
+| M228 | XY routing on a 4x4 mesh | two loops pushing structs, path-shape invariants over Seq, monotone-rank invariant, signed/unsigned index care |  | OK |
 
 ### 19_gpu_kernels
 
@@ -923,13 +923,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H120 | MTT translation: DMA touches only registered pages | page-boundary splitting loop, / and % by literal 4096, recursive spec flattening segments to addresses, push/concat lemma, overflow-safe bounds |  | - |
-| H121 | Go-Back-N delivers each WRITE exactly once | plain spec-fn state machine (no state_machine! macro), learner-written inductive invariant, Seq quantifiers over channel contents, drop_first/remove/push lemmas, case split per action |  | - |
-| H122 | Duplicate atomics answered from the responder cache | exec struct with ghost history, recursive spec exec_all over a prefix, ring cache indexed by psn % 4, FA via wrapping add, CAS compare, Vec::set |  | - |
-| H123 | Link-level credits with 12-bit FCTBS/FCCL | spec state machine with ghost unbounded mirrors, positional FIFO invariant (suffix sums behind each Fc packet), recursive Seq sum + push/drop/remove lemmas, 12-bit modular window lemma |  | - |
-| H124 | KV-cache offload never reads a block in flight | exec struct with enum-per-block state, learner-written wf with slot-ownership injectivity, free-slot search loop over Vec<bool>, ghost Seq content tags, Vec::set on enum entries |  | - |
-| H125 | FaRM per-line versions make one READ consistent | interleaving spec state machine, ghost true-version mirrors, truncated-counter window argument, learner-found invariant over observed entries |  | - |
-| H126 | Dateline virtual channels break the ring cycle | closed-form route via Seq::new and %, exists in the CDG edge definition, learner-found rank function, induction along a path, explicit counterexample witness |  | - |
+| H120 | MTT translation: DMA touches only registered pages | page-boundary splitting loop, / and % by literal 4096, recursive spec flattening segments to addresses, push/concat lemma, overflow-safe bounds |  | OK |
+| H121 | Go-Back-N delivers each WRITE exactly once | plain spec-fn state machine (no state_machine! macro), learner-written inductive invariant, Seq quantifiers over channel contents, drop_first/remove/push lemmas, case split per action |  | OK |
+| H122 | Duplicate atomics answered from the responder cache | exec struct with ghost history, recursive spec exec_all over a prefix, ring cache indexed by psn % 4, FA via wrapping add, CAS compare, Vec::set |  | OK |
+| H123 | Link-level credits with 12-bit FCTBS/FCCL | spec state machine with ghost unbounded mirrors, positional FIFO invariant (suffix sums behind each Fc packet), recursive Seq sum + push/drop/remove lemmas, 12-bit modular window lemma |  | OK |
+| H124 | KV-cache offload never reads a block in flight | exec struct with enum-per-block state, learner-written wf with slot-ownership injectivity, free-slot search loop over Vec<bool>, ghost Seq content tags, Vec::set on enum entries |  | OK |
+| H125 | FaRM per-line versions make one READ consistent | interleaving spec state machine, ghost true-version mirrors, truncated-counter window argument, learner-found invariant over observed entries |  | OK |
+| H126 | Dateline virtual channels break the ring cycle | closed-form route via Seq::new and %, exists in the CDG edge definition, learner-found rank function, induction along a path, explicit counterexample witness |  | OK |
 
 ### 19_gpu_kernels
 
