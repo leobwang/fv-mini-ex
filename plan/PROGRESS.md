@@ -30,11 +30,11 @@ Lines that are not a pass: none.
 - Phase 0 (tooling), Phase 1 (all 198 existing Dafny/Verus problems in the folder format; the
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
-- Phase 3 new entries: Dafny topics 01–16, 19; Verus topics 01–07, 09–21.
+- Phase 3 new entries: Dafny topics 01–16, 18, 19; Verus topics 01–07, 09–21.
 - Phase 4: Lean topics 16, 17, 21, 22, 23, 24.
 
-**Running (2026-12-05):** Lean 18 `wf_6f4536c7-ca4`, Dafny 17 `wf_e574c1cf-edd`, Dafny 18
-`wf_8d32c7db-bef` (all three resumed once after a usage-limit stop), Dafny 20 `wf_837805aa-754`, Dafny 21
+**Running (2026-12-05):** Lean 18 `wf_6f4536c7-ca4`, Dafny 17 `wf_e574c1cf-edd`
+(both resumed once after a usage-limit stop), Dafny 22 `wf_41494378-fcc`, Dafny 20 `wf_837805aa-754`, Dafny 21
 `wf_e230b00e-26c`. If they are lost, delete each topic's uncommitted folders and specs.json keys and
 rerun `build-topic` with fresh `topic_args.sh` output.
 
@@ -44,7 +44,7 @@ every folder.
 
 **Next, in BUILD_SPEC order:**
 - Phase 3 steps 9–10 (§8 table): Verus 08
-  (re-probe its features first); Dafny 22+23, Verus 22+23.
+  (re-probe its features first); Dafny 23, Verus 22+23.
 - Phase 4: after 18: 13, 15, 11, 12, 14, 25, 19, 20, 26, 27, 28, then topic 07's two
   additions and the seven shared-row NEWs in topic 02.
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
