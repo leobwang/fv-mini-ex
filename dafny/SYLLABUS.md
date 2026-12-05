@@ -183,8 +183,8 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E111 | Three-way handshake trace | trace witness over IsTrace, `assert Action(s_i, s_i+1, m)` to supply an existential message witness, datatype and set literals |  | - |
-| E112 | Serial-number comparison is not an order | existential witness by assert of an instance, int `%`-free wrap-around comparison |  | - |
+| E111 | Three-way handshake trace | trace witness over IsTrace, `assert Action(s_i, s_i+1, m)` to supply an existential message witness, datatype and set literals |  | OK |
+| E112 | Serial-number comparison is not an order | existential witness by assert of an instance, int `%`-free wrap-around comparison |  | OK |
 
 #### 13_storage_engines_and_indexes
 
@@ -472,17 +472,17 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M138 | AS-path loop detection keeps BGP routes simple | inductive invariant triple, strengthening Safety with a quantified in-flight message conjunct |  | - |
-| M139 | TCP connection FSM keeps its history straight | transition function by `match (state, event)`, fold over seq<Ev>, generalized helper lemma (strengthened induction hypothesis) with a recursive call, per-state fact table |  | - |
-| M140 | Alternating bit fails over a reordering network | choosing a bad schedule, counterexample trace, witness asserts for message-parameterized steps, refuting a seq prefix with a concrete index |  | - |
-| M141 | QUIC packet-number decoding | int `%` with a constant modulus, case analysis on window edges, optimality (closest-candidate) postcondition, the boundary cases at 0 and 2^62 |  | - |
-| M142 | Selective-repeat receive ring | ghost abstraction `Buffered(r): map<nat,int>` by map comprehension over the window, modular slot index, delivery while-loop with invariant, Option |  | - |
-| M143 | Incremental credits are conserved | frozen conservation invariant, spec function Sum over a channel's contents, Sum-of-append induction lemma (learner helper), `:\|` to name the step parameter |  | - |
-| M144 | Token bucket output obeys its arrival curve | generalized induction lemma carrying the token state (`SumOut(i, j) + tok(j) <= tok(i) + R * (j - i)`), recursive spec functions over tick indices, `{:induction false}` |  | - |
-| M145 | Distance-vector routing stays loop-free (4 nodes) | unfolding a recursive Hop function, forall statement, using strict decrease of d along next hops on a small instance |  | - |
-| M146 | RIP counts to infinity through a routing loop | counterexample trace built by a while loop, IsTrace loop invariant over a growing seq, witness asserts per appended step, decreases on a counting metric, state-dependent cost table |  | - |
-| M147 | IP fragment reassembly | map update in a loop, Option, building a seq in a loop, extensionality `r == P`, 'not found implies a missing byte' postcondition |  | - |
-| M148 | NAPT mapping table stays a bijection | two-map inverse invariant, search loop with an 'all ports below the cursor are used' invariant, Option result, map update preserving injectivity |  | - |
+| M138 | AS-path loop detection keeps BGP routes simple | inductive invariant triple, strengthening Safety with a quantified in-flight message conjunct |  | OK |
+| M139 | TCP connection FSM keeps its history straight | transition function by `match (state, event)`, fold over seq<Ev>, generalized helper lemma (strengthened induction hypothesis) with a recursive call, per-state fact table |  | OK |
+| M140 | Alternating bit fails over a reordering network | choosing a bad schedule, counterexample trace, witness asserts for message-parameterized steps, refuting a seq prefix with a concrete index |  | OK |
+| M141 | QUIC packet-number decoding | int `%` with a constant modulus, case analysis on window edges, optimality (closest-candidate) postcondition, the boundary cases at 0 and 2^62 |  | OK |
+| M142 | Selective-repeat receive ring | ghost abstraction `Buffered(r): map<nat,int>` by map comprehension over the window, modular slot index, delivery while-loop with invariant, Option |  | OK |
+| M143 | Incremental credits are conserved | frozen conservation invariant, spec function Sum over a channel's contents, Sum-of-append induction lemma (learner helper), `:\|` to name the step parameter |  | OK |
+| M144 | Token bucket output obeys its arrival curve | generalized induction lemma carrying the token state (`SumOut(i, j) + tok(j) <= tok(i) + R * (j - i)`), recursive spec functions over tick indices, `{:induction false}` |  | OK |
+| M145 | Distance-vector routing stays loop-free (4 nodes) | unfolding a recursive Hop function, forall statement, using strict decrease of d along next hops on a small instance |  | OK |
+| M146 | RIP counts to infinity through a routing loop | counterexample trace built by a while loop, IsTrace loop invariant over a growing seq, witness asserts per appended step, decreases on a counting metric, state-dependent cost table |  | OK |
+| M147 | IP fragment reassembly | map update in a loop, Option, building a seq in a loop, extensionality `r == P`, 'not found implies a missing byte' postcondition |  | OK |
+| M148 | NAPT mapping table stays a bijection | two-map inverse invariant, search loop with an 'all ports below the cursor are used' invariant, Option result, map update preserving injectivity |  | OK |
 
 ### 13_storage_engines_and_indexes
 
@@ -819,13 +819,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H082 | Alternating-bit protocol over a lossy FIFO | designing a phase-disjunction invariant, block-shaped channel predicates over seq indices (all old-bit then all new-bit), LossyFifo, trace induction from the three obligations |  | - |
-| H083 | Go-Back-N with 3-bit sequence numbers | FIFO pairwise ordering invariant (`dc[j].k < dc[l].k + W` for j < l), sliding lower bound `\|out\| <= k + W`, monotone ack channel, mod-8 decoding, ghost constructor fields, drop preservation |  | - |
-| H084 | Selective repeat: in-order delivery and a bounded buffer | received-set reasoning (acked k ==> k < rb or k in buf), contiguous-delivery function, cardinality of a subset of an interval (user induction), map invariants, per-packet ack invariant |  | - |
-| H085 | Handshake rejects old duplicate SYNs | freshness invariants (numbers in net bounded by ISN counters, one SynAck per server ISN), implication chains over message kinds, absorbing-state reasoning |  | - |
-| H086 | FIN takes a sequence number: graceful close | per-direction stream invariant (prefix, FIN only at \|D\|, ack <= RcvNxt), state-indexed conjuncts linking each endpoint's state to its FIN history, symmetric invariants over a tagged message set |  | - |
-| H087 | Asynchronous distance vector is loop-free (n routers) | message monotonicity invariant (dv >= d[v]), next-hop inequality, induction on hop count, pigeonhole via set cardinality |  | - |
-| H088 | DHCP leases never double-assign an address | timed invariants over an integer clock, guard comparisons, per-client map state, fresh transaction ids, an in-flight Ack invariant with a disjunction (already expired, or still the current lease) |  | - |
+| H082 | Alternating-bit protocol over a lossy FIFO | designing a phase-disjunction invariant, block-shaped channel predicates over seq indices (all old-bit then all new-bit), LossyFifo, trace induction from the three obligations |  | OK |
+| H083 | Go-Back-N with 3-bit sequence numbers | FIFO pairwise ordering invariant (`dc[j].k < dc[l].k + W` for j < l), sliding lower bound `\|out\| <= k + W`, monotone ack channel, mod-8 decoding, ghost constructor fields, drop preservation |  | OK |
+| H084 | Selective repeat: in-order delivery and a bounded buffer | received-set reasoning (acked k ==> k < rb or k in buf), contiguous-delivery function, cardinality of a subset of an interval (user induction), map invariants, per-packet ack invariant |  | OK |
+| H085 | Handshake rejects old duplicate SYNs | freshness invariants (numbers in net bounded by ISN counters, one SynAck per server ISN), implication chains over message kinds, absorbing-state reasoning |  | OK |
+| H086 | FIN takes a sequence number: graceful close | per-direction stream invariant (prefix, FIN only at \|D\|, ack <= RcvNxt), state-indexed conjuncts linking each endpoint's state to its FIN history, symmetric invariants over a tagged message set |  | OK |
+| H087 | Asynchronous distance vector is loop-free (n routers) | message monotonicity invariant (dv >= d[v]), next-hop inequality, induction on hop count, pigeonhole via set cardinality |  | OK |
+| H088 | DHCP leases never double-assign an address | timed invariants over an integer clock, guard comparisons, per-client map state, fresh transaction ids, an in-flight Ack invariant with a disjunction (already expired, or still the current lease) |  | OK |
 
 ### 13_storage_engines_and_indexes
 

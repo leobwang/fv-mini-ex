@@ -2,7 +2,47 @@
 
 Catalog section for `dafny/medium|hard/12_network_protocols/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E111, E112, M138. The learner solved M138 in 4 runs, PASS on its first real verification, in about 5-8 min. It saw H2's tail and H3 by accident, so the run was not fully hint-free.)
+
+- **Precedence:** the Modeling rules above apply, with §3.7 on top. The M138 catalog entry ("write the body of Inv", 2-3 min) is out of date. As built, `Inv` is frozen, `InvInit` and `InvNext` are given already proved inside the spec (they verify with empty bodies), and the hole is `InvSafe` (8-12 min). Obligation names are `InvInit`, `InvNext`, `InvSafe` (not topic 11's `InitInv`/`InvStep`).
+- **Layout:** four files per problem: `problem.dfy`, `solution.dfy`, `guide.dfy`, `cheatsheet.md`. Easy problems live in `dafny/easy/E1xx_<slug>/`. Medium and hard problems live in `dafny/medium|hard/12_network_protocols/<ID>_<slug>/`.
+  - problem/solution have no module and no imports, and no `Std`, so each problem defines its own `Option`. The guide is `module <ID>Guide { … }`.
+  - Header line: `// ID | Title | time | tags`, then GOAL, then GUIDE.
+  - Each lemma with a hole gets its own `/* SKELETON · Name */`, placed just before its own `// BEGIN SPEC … // END SPEC` region. That region holds only the signature (M138: one big spec region, then the SKELETON, then a spec region for `InvSafe`).
+  - HINTS H1-H3 go after the spoiler rule. The solution has `// WHY:` comments. The cheatsheet links `ANNOTATION_EFFECTS.md` at `../../` (easy) or `../../../` (medium/hard).
+- **State-machine shape (names repeated verbatim):**
+  - `datatype State = State(…, net: set<Msg>)` (E111 calls its message type `Seg`). `ghost predicate Init(s)` is written as `s == State(literal)` or as a per-field equality.
+  - One action predicate per protocol step: `ghost predicate Step(s: State, s': State, params…) { && WF(s) && guard && s' == s.(f := …) }`. Received messages and indices are explicit params.
+  - `Next` is `|| (exists u: AS :: A(s, s', u)) || (exists u: AS, m: Msg :: B(s, s', u, m))`. Type every bound variable: an untyped variable over a subset type becomes `int`.
+  - `ghost predicate WF(s)` (every per-node seq has length `N`). `Safety` includes `WF(s)`.
+  - `ghost predicate IsTrace(t: seq<State>) { |t| >= 1 && Init(t[0]) && forall k :: 0 <= k < |t| - 1 ==> Next(t[k], t[k + 1]) }`.
+  - Medium `Inv` is a conjunction, one conjunct per line: `WF`, a fact about each node's state, and `forall m :: m in s.net ==> P(m)` for messages in flight.
+- **Routing:** `const N := 4`, and the node type is `type AS = i: int | 0 <= i < N` (later problems use `type Node = i: int | 0 <= i < N`, same form). Origin/destination is 0. `Adj(a, b)` is a frozen predicate. M138's path predicates are reused verbatim where they apply: `NoRepeat`, `ValidPath(u, p)` (global) and `Route(u, p)` (hop-by-hop, `decreases |p|`).
+  - `N` means two different things: the node count in routing, and the size of the number space in wire problems (E112: `N = 0x1_0000_0000`, `HALF = 0x8000_0000`, `type Serial = x: int | 0 <= x < N`). No problem uses both. If one must, the modulus keeps `N`.
+- **Channel model:** the GOAL names the model, e.g. "Channel model: SetNetwork.", then says in words: "net is the set of every message ever sent; sending adds to it, receiving needs m in net and never removes it (so messages may be lost, duplicated, reordered or delayed)". In code, send is `net + {m}` and receive is `m in s.net`. LossyFifo and ReliableFifo follow the Modeling rules: `c + [m]`, `c[0]`/`c[1..]`, `DropAt`. There is no crash model and no leakage model in this topic.
+- **Guide placeholders:** never use TCP, serials, ASes, routes or adjacency.
+  - A toy message exchange is allowed only when the construct taught is the step/trace mechanics itself. E111 does this: ping/pong `G(cli: Phase, served, net: set<Msg>)` with `Msg = Ping(n) | Pong(n)`, `Phase = Idle | Waiting | Done`, and `GInit`/`Send`/`Serve`/`Hear`/`GNext`/`GTrace`. Guide state-machine names take a `G` prefix.
+  - Otherwise use plain seq/int objects. E112: `Hand`/`Beats` (rock-paper-scissors), and `K = 0x100`, `Byte`, `Near`. M138: `Down`/`Falls`, `Hops(x, p)`, `Climb`/`Rising` (to 10), and `Team(start, path)`.
+- **Measured facts:**
+  - The verifier never picks a witness. Each receive step in a trace needs `assert Step(s_i, s_i+1, m)`. A step without a parameter is checked on the literals with no help: datatype literals equal `s.(f := …)` updates, and set literals are equal whatever their order.
+  - An `exists` over several variables needs the whole body asserted. Asserting one conjunct leaves a variable unpinned, and the postcondition error remains.
+  - Predicates and arithmetic on hex literals are evaluated with no help. `bv32` runs out of resource, so use `int` with `%`.
+  - M138: `Inv := Safety` fails `InvNext`. A hop-by-hop `Route` Inv plus the `net` conjunct makes `InvInit` and `InvNext` automatic (one unfolding). The global property needs an induction helper (`lemma {:induction false} … decreases |p|`, recursive call on `(p[1], p[1..])`) plus a `forall u: AS | … { L(u, …); }` statement.
+  - With `decreases |p|` and no `{:induction false}`, automatic induction closes the helper with an empty body. Always ask for `{:induction false}`.
+  - When the first parameter is a subset type (`AS`), a missing `decreases` gives 1 termination error. When it is `int`, it gives 2 (the second is "bounded below by 0").
+  - Deleting a guard (`u !in m.path`, `Adj(u, m.from)`, `best[u] != []`) breaks `InvNext` with one postcondition error. Its related location is `Inv`'s `best` conjunct. Use this as the domain-lesson trap.
+- **Recurring traps:** `seq` is a keyword ("invalid formal-parameter name in datatype constructor"), so the field is named `sn`. `rcv` is the next number expected. `net` only grows. Points exactly `HALF` apart are not "before" either way. `N` is not a `Serial`.
+- **SKELETON and checkpoints:**
+  - Numbered steps, each ending with right-aligned entry refs (`R1, W1`).
+  - A `Checkpoints.` paragraph quotes the exact message, where it is reported, the related locations, and the error count, for the stub and for each step removed from the solution. The learner re-measured M138's two solution checkpoints and both matched exactly.
+- **Learner findings to act on:**
+  - M138 was close to fill-in-the-blanks. The SKELETON gave the helper's requires/ensures and the call `(p[1], p[1..])`, and the cheatsheet's Cheatsheet table repeated `if |p| > 1 { L(p[1], p[1..]); }` and `forall u: T | R(u) { L(u, f(u)); }`.
+  - In later mediums the SKELETON names roles and the idea of the measure, not exercise-shaped code. Cheatsheet rows quote guide objects (`R1_falls(p[1..])`), not the exercise's call. Each medium leaves at least one real decision to the learner, such as which conjunct to add, which witness to pick, or which helper to state.
+  - Learner prompts must strip the HINTS block without printing it, e.g. `sed -i '/HINTS (spoilers/,$d'`. Running `tail` to find where the block ends is how the hints leaked.
+  - memguard refused one run ("NOT STARTED: waited 90s for 8G"). It counts as a verifier run, but no stub checkpoint was measured in that run.
+
 
 **Scope:** Dafny topic 12 teaches safety proofs for network protocols modeled as spec-level state machines over explicit, frozen channel models. It covers reliable delivery (alternating bit, Go-Back-N with 3-bit numbers, selective repeat), TCP connection management (FSM, handshake, graceful close), sequence-number wrap-around (RFC 1982, QUIC packet-number decoding), flow control (credits, token bucket), routing (BGP AS-path loop detection, distance vector, RIP count-to-infinity), and address/data-plane mechanisms (NAPT, DHCP leases, IP fragment reassembly). Boundaries: leader election, consensus, 2PC, clocks and CRDTs stay in topic 11; RC-specific Go-Back-N (24-bit PSN, NAK) and end-to-end RDMA credits stay in topic 18; longest-prefix match on a trie is topic 03 (H023); no `refines`/abstract modules (topic 09); packet byte parsing and checksums stay with Verus 14. Liveness (eventual delivery, convergence) is out of scope.
 
