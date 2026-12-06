@@ -3066,6 +3066,79 @@
    "2391d265c73f52dd"
   ]
  },
+ "E154": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "E154.callPayoff": "42afade84480987c",
+    "E154.call_ge_intrinsic": "da57fae0e55e825a",
+    "E154.call_sub_put": "ff5794819bce4e86",
+    "E154.putPayoff": "8ca2bdf06ef8db4a"
+   },
+   "values": {
+    "E154.callPayoff": "41362d296a0907d0",
+    "E154.putPayoff": "9dd1b009e66d8a39"
+   }
+  },
+  "spec": [
+   "9db92d9d8460d8fc",
+   "52ab8fb2e8e51584",
+   "f04d30dc5f7283df"
+  ]
+ },
+ "E155": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "E155.q": "ca43c31a708493a5",
+    "E155.risk_neutral_probability": "96ffdbb1fc916e65"
+   },
+   "values": {
+    "E155.q": "1d10d6dd50444764"
+   }
+  },
+  "spec": [
+   "a9d373fcf6b2ce48",
+   "f0c141465b2518cb"
+  ]
+ },
+ "E156": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E156.IsArbitrage": "b8f3cc71f0f261b3",
+    "E156.Market": "bd5dc387be3d1c28",
+    "E156.NoArbitrage": "6994591f0cabedc1",
+    "E156.bondStock": "2931b6f422ceb997",
+    "E156.bondStock_not_noArbitrage": "8b55b0deef1af5b6",
+    "E156.cost": "cc80ef5b5eac53f7",
+    "E156.spot_an_arbitrage": "e1549a24601aadbb",
+    "E156.value": "ea67edc521ab4d2f"
+   },
+   "values": {
+    "E156.IsArbitrage": "051d7cd80b964e47",
+    "E156.NoArbitrage": "ff37925a5d93eda6",
+    "E156.bondStock": "9773d9582d5e051f",
+    "E156.cost": "20698c5e690eda5d",
+    "E156.value": "1b4c1ee3f5bbca78"
+   }
+  },
+  "spec": [
+   "e3cd4db02c3ed2e2",
+   "6e36f1ccda60503f",
+   "4a284883d1324b1c",
+   "f14a74f9eed60cba"
+  ]
+ },
  "E166": {
   "axioms": null,
   "banned": [],
@@ -7149,6 +7222,168 @@
    "9bd2560b3346477b",
    "49200d98f9420c89",
    "2e6f45b442ed2d9b"
+  ]
+ },
+ "H163": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H163.IsArbitrage": "b4cc00d5ef754fcd",
+    "H163.IsRiskNeutral": "887749b9cc1bd293",
+    "H163.Market": "9f78bd277d105577",
+    "H163.NoArbitrage": "29d997505358dd4b",
+    "H163.cost": "a851c799d7e07aa1",
+    "H163.ftap_one_risky_asset": "90593971a920cfbb",
+    "H163.stockMarket": "b01d8374962174b6",
+    "H163.value": "a387bed9fef57154"
+   },
+   "values": {
+    "H163.IsArbitrage": "7ad4b84774fba527",
+    "H163.IsRiskNeutral": "24d7061731ab80fa",
+    "H163.NoArbitrage": "b8a8d272e0835455",
+    "H163.cost": "20f66386a3d333de",
+    "H163.stockMarket": "004dd2e29c2c421f",
+    "H163.value": "9774ce534612f581"
+   }
+  },
+  "spec": [
+   "e3cd4db02c3ed2e2",
+   "6fb0eaa5bdffcfff",
+   "24a20572f9c0337b"
+  ]
+ },
+ "H164": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H164.crr_formula": "b31470a6df78317c",
+    "H164.euroV": "087ca154c66e9242",
+    "H164.q": "f176c705bebd0ba0"
+   },
+   "values": {
+    "H164.euroV": "f3ac12c14f7325b6",
+    "H164.q": "6e600d382d94f48f"
+   }
+  },
+  "spec": [
+   "9515b21a65ff6581",
+   "2e0310a9e25f08c6"
+  ]
+ },
+ "H165": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H165.amer": "f208b05e3e56d5b9",
+    "H165.american_eq_european": "63e51ad05e2a1454",
+    "H165.callPayoff": "d362b198fdf1bee5",
+    "H165.euro": "4fa5b36ade89162d",
+    "H165.q": "fadb221de0d87a5e"
+   },
+   "values": {
+    "H165.amer": "ff8526d655701238",
+    "H165.callPayoff": "0a4b03d33337b482",
+    "H165.euro": "52254f922ed4e41b",
+    "H165.q": "129321459d6438d7"
+   }
+  },
+  "spec": [
+   "2b9f3b38724d9e4c",
+   "33e1be3512d77505"
+  ]
+ },
+ "H166": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H166.critical_fraction_exists_unique": "44844bd0353d5019",
+    "H166.critical_fraction_sign": "26aa27752e0b8444",
+    "H166.growth": "59e95a88e0cd6892",
+    "H166.kellyFrac": "a182fd2abcbdf358"
+   },
+   "values": {
+    "H166.growth": "b237b03866e025ce",
+    "H166.kellyFrac": "ee8a0d5ce6cc63de"
+   }
+  },
+  "spec": [
+   "78e62ea6eedccec2",
+   "e5279935c66a8eeb",
+   "91a872b21d407cd6"
+  ]
+ },
+ "H167": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H167.wStar": "31e21ff8a8c79206",
+    "H167.wStar_budget": "a296725c11add18d",
+    "H167.wStar_min_variance": "e2075cdad57305cf",
+    "H167.wStar_unique": "911302e3d848bcbc",
+    "H167.wStar_variance": "d3f8315e0b06742e"
+   },
+   "values": {
+    "H167.wStar": "2b5727ea29ef6549"
+   }
+  },
+  "spec": [
+   "8055dd0a1bcbea82",
+   "0efca406ba749253",
+   "468c57da3950d8cd",
+   "c746ec92c2f16c2b",
+   "8e0d2465338de35c"
+  ]
+ },
+ "H168": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H168.sharpe": "ed639d25cee86a8c",
+    "H168.sharpe_le_tangency": "9b5c9470a9144228",
+    "H168.sharpe_smul": "c0b20c66629a8151",
+    "H168.sharpe_tangency": "e9c7d78a6a79297e"
+   },
+   "values": {
+    "H168.sharpe": "4207aadffe254b49"
+   }
+  },
+  "spec": [
+   "84f249cf0c05be1b",
+   "9d7a2b23bae9890c",
+   "dd8c923c2752c845",
+   "ce2896214227d051"
+  ]
+ },
+ "H169": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H169.IsArbitrage": "c4b1e9f2953485b0",
+    "H169.IsStatePrice": "5a8f6bc8efc1eb2b",
+    "H169.Market": "b4112963180989ad",
+    "H169.NoArbitrage": "f85c0071e384a11b",
+    "H169.cost": "3f0051fd43eddab5",
+    "H169.ftap_finite_general": "c109579d0575511f",
+    "H169.value": "ccfbb1d698731aab"
+   },
+   "values": {
+    "H169.IsArbitrage": "af1da66a4dc23c62",
+    "H169.IsStatePrice": "22271638e81d4abd",
+    "H169.NoArbitrage": "6b660ea66a2182ba",
+    "H169.cost": "a3cd4306323d9d0f",
+    "H169.value": "4f0c8415c0c90900"
+   }
+  },
+  "spec": [
+   "d0b4aa5f193c769a",
+   "3d93676b8e465f8f"
   ]
  },
  "H185": {
@@ -12902,6 +13137,341 @@
    "0d9b90a2832af0da",
    "2f289c60b76a3f08",
    "f383114eb610967b"
+  ]
+ },
+ "M277": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M277.IsArbitrage": "7582f5e9ff48fbaf",
+    "M277.Market": "4801cabe8eaa6e8a",
+    "M277.NoArbitrage": "24da0e217ca00277",
+    "M277.cost": "fd640b8d7707f8a4",
+    "M277.dominance_price_le": "038e47fb1246c71f",
+    "M277.dominance_price_lt": "d7527a929de7fa1b",
+    "M277.value": "afd541345e06e36e"
+   },
+   "values": {
+    "M277.IsArbitrage": "f18c442b8ae63672",
+    "M277.NoArbitrage": "4e0a779c6c2f06e8",
+    "M277.cost": "8759776cc418df7e",
+    "M277.value": "1f1b380782f8c016"
+   }
+  },
+  "spec": [
+   "e3cd4db02c3ed2e2",
+   "e1f5fc1780ebee82",
+   "c36f89229b8d33fe"
+  ]
+ },
+ "M278": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M278.IsArbitrage": "ece6f0b91e7f8c21",
+    "M278.Market": "8138364bfabc472f",
+    "M278.NoArbitrage": "eb5811fd0275d179",
+    "M278.callPayoff": "853377e49ba2b255",
+    "M278.cost": "8efd12393e269453",
+    "M278.parityMarket": "549759369cb74e64",
+    "M278.putPayoff": "cd23f51eeb1aa589",
+    "M278.put_call_parity": "8254d43693acb0a7",
+    "M278.value": "9bba78364145e111"
+   },
+   "values": {
+    "M278.IsArbitrage": "0e355b2fb08919d2",
+    "M278.NoArbitrage": "410013b0cf57117b",
+    "M278.callPayoff": "3ca1b4a02d07b0fe",
+    "M278.cost": "17762f952928cd75",
+    "M278.parityMarket": "d26ae37f055d8307",
+    "M278.putPayoff": "3da4d03b262e912b",
+    "M278.value": "279a2769ea9025af"
+   }
+  },
+  "spec": [
+   "e3cd4db02c3ed2e2",
+   "0e1ec735e23bc130",
+   "757981c5dc9af63e"
+  ]
+ },
+ "M279": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M279.IsArbitrage": "6dbe75a86c081f5e",
+    "M279.Market": "5027e11da55d8843",
+    "M279.NoArbitrage": "fc8e441375baa3c1",
+    "M279.callMarket": "b204a8b34a75627e",
+    "M279.callPayoff": "00f54c6edf221f29",
+    "M279.call_payoff_convex": "57e924cf49d18f59",
+    "M279.call_price_convex": "1c1cab07ac6a4795",
+    "M279.cost": "6189f5901e309e42",
+    "M279.value": "e68d8b2263d76895"
+   },
+   "values": {
+    "M279.IsArbitrage": "4b2bd63eb731b6aa",
+    "M279.NoArbitrage": "e408700830633c14",
+    "M279.callMarket": "40ca8a9904fd5e29",
+    "M279.callPayoff": "470536e5a356a8b2",
+    "M279.cost": "4bdbba4c05a585bb",
+    "M279.value": "ac90d1a1cd90667b"
+   }
+  },
+  "spec": [
+   "ded9d645a7f62314",
+   "6f61cb1a6d64f20e",
+   "c8375d50099210ac"
+  ]
+ },
+ "M280": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M280.IsArbitrage": "06576254ed8e546e",
+    "M280.IsStatePrice": "8218d2964adbe403",
+    "M280.Market": "40fedd8834ecec88",
+    "M280.NoArbitrage": "9d2d0d46420c8e44",
+    "M280.cost": "3a57b1e59e04e26c",
+    "M280.cost_eq_state_price_value": "a3082656ccd16b9d",
+    "M280.state_prices_imply_no_arbitrage": "d0d91b6f2017bebe",
+    "M280.value": "cc71a688c76f44e1"
+   },
+   "values": {
+    "M280.IsArbitrage": "91660664aa007379",
+    "M280.IsStatePrice": "57cf9ac8971136e9",
+    "M280.NoArbitrage": "9ece5cec6e06aa35",
+    "M280.cost": "29a3c8bbe6d5ba24",
+    "M280.value": "4beb913a1302fa7d"
+   }
+  },
+  "spec": [
+   "d0b4aa5f193c769a",
+   "8730c51482dc1be9",
+   "11507db8fa1e3bbd"
+  ]
+ },
+ "M281": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M281.IsArbitrage": "76ac94cc812cf003",
+    "M281.Market": "9e520c29713a5827",
+    "M281.NoArbitrage": "6f4fc8c382b0e72d",
+    "M281.binom": "fecd31b533fdd17e",
+    "M281.binomial_no_arbitrage_iff": "d755d1a8c169e71e",
+    "M281.cost": "caad6978d633ab8c",
+    "M281.value": "a8beed1454ee01a0"
+   },
+   "values": {
+    "M281.IsArbitrage": "d67da3fccf5c0117",
+    "M281.NoArbitrage": "65a90986d3a8189c",
+    "M281.binom": "0ff6bfe6a8131539",
+    "M281.cost": "3c3ef162571d4756",
+    "M281.value": "3b31d6e26f509993"
+   }
+  },
+  "spec": [
+   "e3cd4db02c3ed2e2",
+   "7d5122520bd34c91",
+   "28bf567e63b1940d"
+  ]
+ },
+ "M282": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M282.IsArbitrage": "ae304543bb25d999",
+    "M282.Market": "25b8b7cb43f30bfa",
+    "M282.NoArbitrage": "b2421be41e8746b5",
+    "M282.binom": "5e22595537430dad",
+    "M282.binomClaim": "a812ca8bcc600478",
+    "M282.cost": "b449e790e4826478",
+    "M282.law_of_one_price": "a4436cf69ccf33f6",
+    "M282.q": "b8ab47c40829ec59",
+    "M282.replication_cost": "ee7f28c2146524fc",
+    "M282.replication_exists_unique": "f69935255a5d1fbb",
+    "M282.value": "c1e3ae1683a42ade"
+   },
+   "values": {
+    "M282.IsArbitrage": "3195abab1fc1e360",
+    "M282.NoArbitrage": "9d5ba0c53e735a23",
+    "M282.binom": "71b835b09a4a99e9",
+    "M282.binomClaim": "aa6daa493c38edf1",
+    "M282.cost": "e3c68d9de843dbce",
+    "M282.q": "34e6d21134a392b0",
+    "M282.value": "9548fe81fe82b3cc"
+   }
+  },
+  "spec": [
+   "2d196f333db6c265",
+   "33ec21285974be1e",
+   "1d377be61d5d138e",
+   "7a5bc18d01d75ed0"
+  ]
+ },
+ "M283": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M283.IsArbitrage": "317c6e6ecf1420a3",
+    "M283.IsStatePrice": "d0442f67303ca48d",
+    "M283.Market": "627822def26eb22d",
+    "M283.NoArbitrage": "6718c997c8ae6914",
+    "M283.complete_market_state_price": "1b47ce2b20e45c38",
+    "M283.cost": "e21e2aca208708e0",
+    "M283.state_prices_unique": "a9bd500095d1dd65",
+    "M283.value": "d5e6a20d4f2db9cc"
+   },
+   "values": {
+    "M283.IsArbitrage": "2422b80442c64c89",
+    "M283.IsStatePrice": "1fb3c6a9343940ef",
+    "M283.NoArbitrage": "3a3ea0a6874d38ae",
+    "M283.cost": "024cfaab8ff72d7d",
+    "M283.value": "9ef9fe0ada07487b"
+   }
+  },
+  "spec": [
+   "d0b4aa5f193c769a",
+   "e9a896e16557c8a3",
+   "d406f54ddf15e208"
+  ]
+ },
+ "M284": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "M284.IsArbitrage": "df669c8dea1561a5",
+    "M284.IsStatePrice": "f6ccdf8291201915",
+    "M284.Market": "420522f2b74ce6e9",
+    "M284.NoArbitrage": "7737bacddcf79401",
+    "M284.S1": "0b36f9318f031a1f",
+    "M284.callPayoff": "267bdd97b0958c2b",
+    "M284.call_price_interval": "f052cbbaf03cc292",
+    "M284.cost": "6121a703e9df20d2",
+    "M284.trinomial": "c9cae470ab181006",
+    "M284.trinomial_state_prices": "d6152c756d24668d",
+    "M284.value": "3780fd47986e7a5a"
+   },
+   "values": {
+    "M284.IsArbitrage": "d6bc57f38f0d4878",
+    "M284.IsStatePrice": "bbd1b2e58cf03fd7",
+    "M284.NoArbitrage": "37ace39a6a9db542",
+    "M284.S1": "c6c4043afa62a9cf",
+    "M284.callPayoff": "9ac25210aa834ee4",
+    "M284.cost": "118954896af7a23c",
+    "M284.trinomial": "7a381ce233b6e01a",
+    "M284.value": "8db819358bfee62d"
+   }
+  },
+  "spec": [
+   "c1316513314a5496",
+   "ff9735e4db134462",
+   "4b0e671b5d3ecc8b"
+  ]
+ },
+ "M285": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M285.bondPrice": "36a17ce78071c563",
+    "M285.bondPrice_hasDerivAt": "37d56da256b082cc",
+    "M285.bondPrice_strictAntiOn": "159d0b7c5ccaf579",
+    "M285.duration": "f4061466ca8ec611"
+   },
+   "values": {
+    "M285.bondPrice": "01b9585427381be4",
+    "M285.duration": "355062c2d7dfc5a8"
+   }
+  },
+  "spec": [
+   "05745f535a6dcbbb",
+   "e3aa4324a2a989a7",
+   "f4c1c8f60b90cb26"
+  ]
+ },
+ "M286": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M286.growth": "327994747947998b",
+    "M286.kellyFrac": "e32e24307640d3dc",
+    "M286.kelly_frac_mem": "2d73fbb7ef419410",
+    "M286.kelly_growth_pos": "2dcd52716b53cdd4",
+    "M286.kelly_optimal": "cb38537c3d1940c7",
+    "M286.no_edge_no_bet": "461ff6eda1cf32f5"
+   },
+   "values": {
+    "M286.growth": "b134ead73af26057",
+    "M286.kellyFrac": "ca1f85ed679c7d2f"
+   }
+  },
+  "spec": [
+   "78e62ea6eedccec2",
+   "6a9c85ec6ce26f3d",
+   "87ebe0a3f7e0d502",
+   "ed457ba0f546e0c3",
+   "32f25c764bda6f93"
+  ]
+ },
+ "M287": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M287.Cov": "457228d449dba6ee",
+    "M287.E": "2c028b3f6c4c2e48",
+    "M287.Var": "7804660e87898f02",
+    "M287.min_variance": "80cf91d100b27d39",
+    "M287.mix": "6cb6a62d57abeb0b",
+    "M287.var_portfolio": "961db366f56203f3",
+    "M287.wStar": "7c609a91440c88dc"
+   },
+   "values": {
+    "M287.Cov": "76abd420bab8b1ed",
+    "M287.E": "b2cbf78a5f88301d",
+    "M287.Var": "3f56e07531d85b91",
+    "M287.mix": "fbc8374938983f80",
+    "M287.wStar": "5d7a58c78a17bec5"
+   }
+  },
+  "spec": [
+   "88abe42fcfbe1e7e",
+   "a0f804c4893b6d43",
+   "72ac3fd27e296038"
+  ]
+ },
+ "M288": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M288.IsArb": "3c496ef1121db768",
+    "M288.futures_basis_band": "0ebea4c129c7af47",
+    "M288.grow": "7eeafc1d72c58c46",
+    "M288.payoff": "f4239adefded65b5"
+   },
+   "values": {
+    "M288.IsArb": "95baf0f1b7a6d8b6",
+    "M288.grow": "88fb55734c0bce27",
+    "M288.payoff": "d9b3d10f342a7b95"
+   }
+  },
+  "spec": [
+   "9fb4d58de7fcdce6",
+   "5b59111c2d0ed259"
   ]
  },
  "M313": {

@@ -2,7 +2,43 @@
 
 Catalog section for `lean/medium|hard/18_quantitative_finance/` (warm-ups in `lean/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../lean.md`](../lean.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1; pilot E154, E155, E156, M277)
+
+- **Files and header.** Each problem has four files. Every `.lean` file starts with plain `import Mathlib` and has no `open` (the pilot needed none; `∑ x, …` works without one). Write lemma names in full (`Finset.sum_ite_eq'`). If a later problem needs `open Matrix`/`open Finset`, put it right after `namespace`. The header is `/- ID | Title | time | tags…, mathlib`, then `GOAL`, an optional `BANNED: grind, try?` (use it wherever `grind` closes the goal: it closed E154 and E155), then `GUIDE` (`Entries R1–Rn …`). The namespace is `<ID>` and the guide's is `<ID>Guide`. HINTS H1–H3 go after `end <ID>` (H1 a nudge, H2 names the entries, H3 near-code). Solutions use `-- WHY:` comments.
+- **Frozen market block (byte-identical, inside each problem's own `-- BEGIN SPEC`).** Copy it from M277/E156 together with their docstrings: `structure Market (Ω : Type) (n : ℕ) where price : Fin n → ℝ; payoff : Fin n → Ω → ℝ`, then `cost`, `value`, `IsArbitrage`, `NoArbitrage`, each with its own `{Ω : Type} {n : ℕ}` binders. The block has no `[Fintype Ω]`. Add `[Fintype Ω]` only to the defs and theorems that sum over Ω (e.g. `IsStatePrice M ψ`). Mediums and hards put a `/- MODEL: … -/` bullet block before the SPEC (copy M277's and add the problem-specific rules). Easies restate the block in GOAL prose.
+- **Other frozen names.**
+  - `callPayoff K S := max (S - K) 0` and `putPayoff K S := max (K - S) 0`. The strike comes first; a call on a stock is `fun ω => callPayoff K (stock ω)`.
+  - `noncomputable def q (r u d : ℝ) : ℝ := (1 + r - d) / (u - d)`. Keep the argument order `r u d`, and keep the name `q` for the binomial and CRR problems.
+  - Concrete market: `def bondStock : Market Bool 2 where price := ![1, 100]; payoff := ![fun _ => 1, fun b => if b then 105 else 101]`, with `true` = up. Assets go bond first (index 0), then stock, then derivatives.
+  - A one-asset portfolio is `Pi.single j 1`. Long j / short i is `Pi.single j 1 - Pi.single i 1`.
+- **Proof pattern later mediums reuse (M277).** Start with `have hcost : cost M θ = …` and `have hval : ∀ ω, value M θ ω = …`, written out in the SKELETON with their full types. Then `by_contra h`, `rw [not_le/not_lt] at h`, `apply hM θ` (it unfolds `NoArbitrage`), `refine ⟨?_, fun ω => ?_, Or.inl ?_⟩` or `Or.inr ⟨ω₀, ?_⟩` (`refine` sees through `IsArbitrage`), and in each goal `rw [hcost|hval]; linarith [hdom ω]`. If the contradiction only gives `≤`, the cost may be 0: use `Or.inr` with an explicit state, as in E156 and the strict part of M277.
+- **Measured automation facts.**
+  - `simp [cost, Pi.single_apply, sub_mul]` closes hcost; `intro ω; simp [value, Pi.single_apply, sub_mul]` closes hval. `simp` does **not** use `Pi.single_apply` or `sub_mul` on its own. It does apply `Pi.sub_apply`, `Finset.sum_sub_distrib`, `ite_mul` and `Finset.sum_ite_eq'` + `mem_univ`.
+  - `norm_num [cost, bondStock]` needs the market's name too, or it stops at `bondStock.price 1 ≤ …`. Run `cases b` before `norm_num [value, bondStock]` on a `∀ ω`. Plain `simp` can stop at `100 ≤ 101` over ℝ.
+  - `field_simp` needs `h : u - d ≠ 0` (`sub_ne_zero.2 hdu.ne'`) in context. Without it, it silently leaves the division and `ring` fails.
+  - `linarith` never instantiates a `∀` (pass `[hdom ω]`). It reads `¬a ≤ b` directly.
+  - E154: `ring` before removing the `max` fails, and `rw [max_eq_left]` hits the *first* `max`. `exact le_max_left _ _` sees through `callPayoff`.
+  - M277: grind, aesop and simp_all fail.
+- **SKELETON and checkpoints.**
+  - Header: `/- SKELETON · thm   (replace \`sorry\` with \`by\`, then these steps)` (E154–E156 lack the parenthetical; later problems include it).
+  - Numbered steps, with entry refs right-aligned (`R1, R2, R4`; `R3 → R4 → R5 → R9`), or a bare tactic name where no entry exists.
+  - Checkpoints read `Checkpoint: the goal is then \`…\`.` or `Checkpoint: without R4 it stops at \`…\`.`, and every one must be an exact state.
+  - **Learner fix:** after a `refine` that makes several goals, say which rewrite goes in which goal, e.g. "goals: `rw [hcost]`, `rw [hval]`, `rw [hval]`". Never write "`rw [hcost]` or `rw [hval]`".
+- **Guide placeholder objects** (never the problem's objects; list them in the guide header under "The guide's own objects, which are NOT the exercise's"):
+  - `floored L x := max x L` (E154)
+  - `half`, `disc r x := x / (1 + r)` and the interpolation weight `w a b x` (E155)
+  - `Both`, `Pair`/`total`/`ex` and the payoff table `pay : Fin 2 → Bool → ℝ` (E156)
+  - `bill q w := ∑ x, w x * q x` and `FreeLunch c v` (M277)
+  - Later guides pick new names (e.g. `Shop`, `Coupon`, `Deal`).
+  - Avoid `q` as a price-vector name in binomial-topic guides (it shadows the frozen risk-neutral `q`). Never name a guide object `Market`/`cost`/`value`.
+  - The `P` "rest of goal" convention and typed placeholders as in the pilot. "Assumed" cites E156 for the market block.
+- **Cheatsheet layout.**
+  - Sections in order: `Assumed` / `New here` (with a finance glossary for each new notion), "How to read an entry", the "Reading the goals" table, one Part per theorem (R entries as Before/After tables, W entries with `lean-goal` blocks), `Traps`, and `## Cheatsheet` (Need | Write | Entry).
+  - Show a "library shortcut" (e.g. `max_zero_sub_max_neg_zero_eq_self`) after the taught route, never instead of it.
+- **Known layout risk (repo-wide, not fixed here).** HINTS sit at the end of the file, so `tail` shows H3. Keep H3 free of anything that is not already in the SKELETON or the cheatsheet. M277's learner time (10–15 min, 2 runs, no hints) matched the stated estimate.
+
 
 **Scope:** Topic 18 teaches no-arbitrage pricing and portfolio choice: one-period finite markets (arbitrage, dominance, law of one price, state prices, complete vs incomplete markets and the finite fundamental theorem), binomial models (replication, risk-neutral probability, CRR backward induction, American vs European calls), fixed-income sensitivity (duration), log-optimal betting (Kelly optimum and the overbetting threshold), and mean-variance optimisation (two-asset and n-asset minimum variance, maximum Sharpe ratio). Measure-theoretic probability stays in topic 06: here every probability space is a finite type with weights. Market microstructure, order books and trading systems belong to topic 24.
 
