@@ -754,7 +754,7 @@ BUILD_SPEC §12 passes.
 | H019 | Quicksort on a slice | Lomuto partition with a pivot index; recursion on disjoint subslices via `split_at_mut`; ghost snapshots of subslice views; transferring a bound through multiset equality; sorted concatenation |  | OK |
 | H020 | K-way merge of sorted runs | Vec<Vec<u64>> views; cursor vector `pos: Vec<usize>` updated by `pos[m] = pos[m] + 1`; a multiset fold over a family of runs; a frame lemma and a lemma for advancing one cursor; a ghost termination measure; argmin over run heads |  | OK |
 | H021 | Sieve of Eratosthenes | nested loops, divides via exists + choose, nonlinear_arith, ghost loop counter, snapshot of r before set |  | OK |
-| H161 | Heapsort on a slice | max-heap on a prefix of a slice, sift-down with an end bound and a frame clause, `#[verifier::opaque]` with local `reveal`, step lemma about `Seq::update`, a bound carried by an ensures quantified over u64, extraction loop with a cross invariant (prefix <= sorted suffix), countdown loop, to_multiset, hand-written slice swap | R22 | - |
+| H161 | Heapsort on a slice | max-heap on a prefix of a slice, sift-down with an end bound and a frame clause, `#[verifier::opaque]` with local `reveal`, step lemma about `Seq::update`, a bound carried by an ensures quantified over u64, extraction loop with a cross invariant (prefix <= sorted suffix), countdown loop, to_multiset, hand-written slice swap | R22 | OK |
 
 ### 04_structs_view_type_invariants
 

@@ -7741,6 +7741,31 @@
    "65d06718b485b750"
   ]
  },
+ "H161": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "425ff000685dadb2",
+   "5f928cca62318f7d",
+   "2490d5db454f62b5"
+  ]
+ },
  "M001": {
   "banned": [
    "rlimit",
