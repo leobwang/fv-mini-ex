@@ -554,7 +554,7 @@ BUILD_SPEC §12 passes.
 | M194 | Feed handler with gap detection | refinement invariant against a ghost log, map-valued book, prefix extensionality |  | OK |
 | M195 | Order throttle and kill switch | counting spec function + snoc lemma, window-roll lemma, latch invariant with nested quantifiers |  | OK |
 | M196 | Limit up-limit down bands and pause | timer state machine tracking the run start in an Option<nat>, existential witness, earliest-start argument with monotone time, explicit triggers |  | OK |
-| M290 | Market order sweep | scan loop with an early return for the partial fill, two conservation invariants (lots of the order, lots of the book), folds that peel the end their sequence changes at, an explicit `nat` local | R59 | - |
+| M290 | Market order sweep | scan loop with an early return for the partial fill, two conservation invariants (lots of the order, lots of the book), folds that peel the end their sequence changes at, an explicit `nat` local | R59 | OK |
 
 ### 17_memory_hierarchy
 
