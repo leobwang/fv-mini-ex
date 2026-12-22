@@ -51,6 +51,9 @@ const VERIFY = {
   verus: `cd ${REPO} && ./check --scratch <file> (learner settings, verifier only; any path). Learner-facing text (guide HOW TO USE, cheatsheet, SKELETON) tells the learner to try checkpoints on a copy with \`tools/check-file <copy>\` (same as \`./check --scratch <copy>\`), never a raw dafny/verus command line`,
 }[L]
 
+// A recursive delete can stop the whole session at a permission prompt.
+const NO_RM = 'Never run a recursive delete (rm -r, rm -rf, find -delete, or the same through a script): it can stop the session until the user answers. For a clean start use a new folder name (mktemp -d in your scratch dir), and leave old scratch files where they are.'
+
 const LANG_RULES = {
   lean: `Lean specifics: every spec declaration is named; the problem lives in \`namespace <ID>\` (outside spec regions) and the guide in \`namespace <ID>Guide\`. Core-only problems must not import Mathlib; Mathlib problems import Mathlib (or the specific modules) and the header tags include \`mathlib\` (\`physlib\` when importing physlib, and every physlib constant a spec mentions must be sorry-free by #print axioms). No set_option maxHeartbeats/maxRecDepth anywhere. Use an \`AXIOMS:\` line only when the problem must be constructive. TIER HONESTY (DESIGN §11) is mandatory for medium/hard BEFORE writing the solution: in a probe file in your scratch dir that does not contain the solution, try each of simp, simp_all, aesop, grind, norm_num, decide, omega, linarith, nlinarith, positivity, fun_prop, exact? and try? on every main spec theorem (only those that exist for a core file; aesop etc. need Mathlib). If one closes it: strengthen the spec, move it to easy, or (only when the manual technique is the point) put the closing automation on a BANNED: line. A SKELETON goes before every spec theorem with a hole and every spec def whose body is a hole. cheatsheet ⊢ cells must be states Lean reaches in guide.lean (guide_sync checks).`,
   dafny: `Dafny specifics: no standard library (define your own Option etc.); warnings are errors. A spec lemma that Dafny proves by automatic induction carries {:induction false} so the stub fails (explain it in one GOAL clause and a Traps bullet). Guide: \`module <ID>Guide\`; experiments with necessary \`// ◀ Rk\` steps and \`// ? \` probes, every one with a cheatsheet row (DESIGN §13). TIER HONESTY (§12 item 6) for medium/hard: replacing each hole with the shortest code that type-checks (empty body, or the solution's loop with all invariants/asserts removed) must NOT verify; item 6a: every spec region fails on its own.`,
@@ -66,6 +69,7 @@ function writerPrompt(e, conventions, fixIssues) {
   return `You write one problem for the fv-mini-ex repository (${REPO}, branch main; work in this checkout): ${L} ${e.id} "${e.title}" (${e.tier}, ${e.time}), in ${folder}/.
 Read first: DESIGN.md §4–§5, §9, §11 and ${DESIGN_FMT}; plan/BUILD_SPEC.md §3, §12, §13 and §14; the top of ${catalogOf(e)} (Scope, Libraries and features, Modeling rules, Features checked, and its Topic conventions block if it has one) and the entry "#### ${e.id} " in it (that is your catalog entry); plan/catalog/shared.md (search for "${topicOf(e).slice(0, 2)}/${e.slug}" or the title: if this problem is a shared row, tag its header [Rnn] and match the row's language-neutral spec); ${EFFECTS}; and all four files of ${EXAMPLE}/. Copy that example's format exactly (no REFERENCE card, no NOTE: line).${conv}
 Rules:
+- ${NO_RM}
 - Edit only files inside ${folder}/ (create it with: python3 tools/new_problem.py ${L} ${e.tier} ${e.tier === 'easy' ? '""' : topicOf(e)} ${e.id} ${e.slug} --title "${e.title}"). The one exception: ./check --freeze ${L} ${e.id} (a locked per-ID merge into specs.json). Never edit SYLLABUS.md, INDEX.md, the catalog, PROGRESS.md, REFERENCE.md or ${EFFECTS}. Scratch and probe files go in ${SCRATCH}/build-${L}-${e.id}/ (create it), never in the repo: a stray problem-named file there breaks ./check for everyone.
 - Never write a problem ID inside a BEGIN/END SPEC region. Write the solution by copying the finished stub, so spec regions are byte-identical; then fill the holes.
 - Measure every SKELETON checkpoint, cheatsheet row and proof state on the real tools (${VERIFY}); never guess.
@@ -108,8 +112,9 @@ function worktreeSetup(e, kind) {
   return { wt, text: `Work in your own git worktree, never in the main checkout (other agents work there):
   cd ${REPO} && git worktree add ${wt} HEAD    (retry after a few seconds if git reports a lock; if ${wt} already exists, it is left over from another run: leave it alone and use ${wt}-2, then -3, ... as your path everywhere below)
   ln -s ${REPO}/.toolchain ${wt}/.toolchain${L === 'lean' ? `\n  ln -s ${REPO}/lean/.lake ${wt}/lean/.lake` : ''}
-  rm -rf ${wt}/${folder} && mkdir -p $(dirname ${wt}/${folder}) && cp -r ${REPO}/${folder} ${wt}/${folder}
+  mkdir -p ${wt}/${folder} && cp -r ${REPO}/${folder}/. ${wt}/${folder}/
   cp ${REPO}/${L}/specs.json ${wt}/${L}/specs.json
+${NO_RM}
 Run everything inside ${wt}. When done, remove the worktree you created (only that one): cd ${REPO} && git worktree remove --force ${wt}` }
 }
 
