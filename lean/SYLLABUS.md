@@ -265,29 +265,29 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E143 | Cascaded selections merge into one | inductive RA : ℕ → Type, evalSet, Set.ext, simp with Bool.and_eq_true, tauto |  | - |
-| E144 | Selection over UNION ALL keeps multiplicities | Multiset, Multiset.count, Multiset.filter, + as UNION ALL, Multiset.filter_add, Multiset.count_add, Multiset.count_filter |  | - |
-| E145 | WHERE x = NULL returns nothing | inductive TV, Option as NULL, List.filter, List.filter_eq_nil_iff, cases on Option |  | - |
-| E146 | Trivial functional dependencies hold | Agree, SatFD, Finset subset, intro |  | - |
-| E147 | A serialization order rules out 2-cycles | structure Op, Conflict, Edge (recursive precedence graph), SerializableBy, omega |  | - |
-| M239 | A peephole optimizer for relational algebra is sound | induction on an indexed inductive family, helper lemmas mkSel_sound/mkProj_sound by cases on the subquery, Set.ext, Set.image_image, Bool.and_eq_true |  | - |
-| M240 | What transfers from set semantics to bag semantics | induction on RA under a shape hypothesis, Multiset.mem_filter/mem_map/mem_bind/mem_add, Multiset.mem_sub, Multiset.ext with count_filter, concrete counterexamples closed by decide |  | - |
-| M241 | Bag join is commutative up to column order | Multiset.bind_bind, Multiset.bind_singleton, Multiset.map_bind, finAddFlip, Fin.addCases, finAddFlip_apply_castAdd/natAdd, funext |  | - |
-| M242 | NOT IN with a NULL in the subquery returns no rows | induction on the subquery list, three-valued OR absorbing unk, List.filter_eq_nil_iff, case analysis on TV |  | - |
-| M243 | Three-valued logic collapses to Boolean logic without NULLs | structural induction on a condition language, Option cases, TV case analysis, a concrete witness |  | - |
-| M244 | Datalog transitive closure is the least fixed point | OrderHom.lfp, OrderHom.lfp_le (prefixed point), OrderHom.map_lfp, Relation.TransGen.head_induction_on, le_antisymm |  | - |
-| M245 | Conjunctive-query containment via homomorphisms (Chandra–Merlin) | canonical (frozen) database, valuation composition, quantification over V : Type, deciding containment by searching homomorphisms with decide |  | - |
-| M246 | Armstrong's axioms: soundness and derived rules | rule induction on an inductive derivation, building derivation trees from augment + trans, Finset.union_comm/union_self rewriting inside derivations |  | - |
-| M247 | Heath's theorem: lossless two-way decomposition | Set.ext, funext with a case split on a ∈ X ∪ Y, chaining Agree equalities, a concrete spurious tuple |  | - |
-| M248 | Conflict-equivalent schedules have the same precedence graph | Relation.ReflTransGen induction, induction on the prefix list, Edge over append, Conflict symmetry |  | - |
-| M249 | A serial schedule is serializable in its own order | List.flatMap, List.idxOf, List.Nodup, Edge over append (helper lemma), induction on ord |  | - |
-| H143 | A selection-pushdown pass is sound under bag semantics | deep embedding with index arithmetic (Fin (n+m) → Fin n), Option do-notation reasoning, Multiset.filter_bind/filter_map/filter_add/filter_sub, induction on indexed families |  | - |
-| H144 | Semi-naive Datalog evaluation equals naive evaluation | Function.iterate, increasing chains, distributivity of a linear rule over ∪, a strengthened invariant (stage and delta together), Set.mem_iUnion, OrderHom.lfp |  | - |
-| H145 | The attribute-closure algorithm is sound and complete | Function.iterate, Finset.biUnion, a cardinality argument for stabilisation (Finset.card_le_univ, Finset.eq_of_subset_of_card_le), the two-tuple Armstrong relation, semantic FD reasoning |  | - |
-| H146 | BCNF-style decomposition trees are lossless | cylinders as projections, generalised Heath lemma, induction on a decomposition tree generalizing the schema, ⋂ over a list (Set.mem_iInter₂, List.mem_append) |  | - |
-| H147 | Conflict-serializable iff the precedence graph is acyclic | TransGen induction, topological ranking by counting ancestors (Finset.filter, Finset.card_lt_card), tie-breaking with Fintype.equivFin, injectivity via div/mod, classical decidability |  | - |
-| H148 | Strict two-phase locking: serializable and cascadeless | spec-level lock-table state machine over event positions, case split on lock-acquisition order, Nat.find for commit positions, injective tie-breaking, getElem? reasoning |  | - |
-| M412 | B+-tree search agrees with the flattened leaves | nested inductive type, a `mutual … end` pair of theorems with structural recursion, `match` on two lists, `Or.resolve_left` / `Or.resolve_right`, `List.mem_append`, `Option.eq_none_iff_forall_ne_some`, a `decide` witness | R40 | - |
+| E143 | Cascaded selections merge into one | inductive RA : ℕ → Type, evalSet, Set.ext, simp with Bool.and_eq_true, tauto |  | OK |
+| E144 | Selection over UNION ALL keeps multiplicities | Multiset, Multiset.count, Multiset.filter, + as UNION ALL, Multiset.filter_add, Multiset.count_add, Multiset.count_filter |  | OK |
+| E145 | WHERE x = NULL returns nothing | inductive TV, Option as NULL, List.filter, List.filter_eq_nil_iff, cases on Option |  | OK |
+| E146 | Trivial functional dependencies hold | Agree, SatFD, Finset subset, intro |  | OK |
+| E147 | A serialization order rules out 2-cycles | structure Op, Conflict, Edge (recursive precedence graph), SerializableBy, omega |  | OK |
+| M239 | A peephole optimizer for relational algebra is sound | induction on an indexed inductive family, helper lemmas mkSel_sound/mkProj_sound by cases on the subquery, Set.ext, Set.image_image, Bool.and_eq_true |  | OK |
+| M240 | What transfers from set semantics to bag semantics | induction on RA under a shape hypothesis, Multiset.mem_filter/mem_map/mem_bind/mem_add, Multiset.mem_sub, Multiset.ext with count_filter, concrete counterexamples closed by decide |  | OK |
+| M241 | Bag join is commutative up to column order | Multiset.bind_bind, Multiset.bind_singleton, Multiset.map_bind, finAddFlip, Fin.addCases, finAddFlip_apply_castAdd/natAdd, funext |  | OK |
+| M242 | NOT IN with a NULL in the subquery returns no rows | induction on the subquery list, three-valued OR absorbing unk, List.filter_eq_nil_iff, case analysis on TV |  | OK |
+| M243 | Three-valued logic collapses to Boolean logic without NULLs | structural induction on a condition language, Option cases, TV case analysis, a concrete witness |  | OK |
+| M244 | Datalog transitive closure is the least fixed point | OrderHom.lfp, OrderHom.lfp_le (prefixed point), OrderHom.map_lfp, Relation.TransGen.head_induction_on, le_antisymm |  | OK |
+| M245 | Conjunctive-query containment via homomorphisms (Chandra–Merlin) | canonical (frozen) database, valuation composition, quantification over V : Type, deciding containment by searching homomorphisms with decide |  | OK |
+| M246 | Armstrong's axioms: soundness and derived rules | rule induction on an inductive derivation, building derivation trees from augment + trans, Finset.union_comm/union_self rewriting inside derivations |  | OK |
+| M247 | Heath's theorem: lossless two-way decomposition | Set.ext, funext with a case split on a ∈ X ∪ Y, chaining Agree equalities, a concrete spurious tuple |  | OK |
+| M248 | Conflict-equivalent schedules have the same precedence graph | Relation.ReflTransGen induction, induction on the prefix list, Edge over append, Conflict symmetry |  | OK |
+| M249 | A serial schedule is serializable in its own order | List.flatMap, List.idxOf, List.Nodup, Edge over append (helper lemma), induction on ord |  | OK |
+| H143 | A selection-pushdown pass is sound under bag semantics | deep embedding with index arithmetic (Fin (n+m) → Fin n), Option do-notation reasoning, Multiset.filter_bind/filter_map/filter_add/filter_sub, induction on indexed families |  | OK |
+| H144 | Semi-naive Datalog evaluation equals naive evaluation | Function.iterate, increasing chains, distributivity of a linear rule over ∪, a strengthened invariant (stage and delta together), Set.mem_iUnion, OrderHom.lfp |  | OK |
+| H145 | The attribute-closure algorithm is sound and complete | Function.iterate, Finset.biUnion, a cardinality argument for stabilisation (Finset.card_le_univ, Finset.eq_of_subset_of_card_le), the two-tuple Armstrong relation, semantic FD reasoning |  | OK |
+| H146 | BCNF-style decomposition trees are lossless | cylinders as projections, generalised Heath lemma, induction on a decomposition tree generalizing the schema, ⋂ over a list (Set.mem_iInter₂, List.mem_append) |  | OK |
+| H147 | Conflict-serializable iff the precedence graph is acyclic | TransGen induction, topological ranking by counting ancestors (Finset.filter, Finset.card_lt_card), tie-breaking with Fintype.equivFin, injectivity via div/mod, classical decidability |  | OK |
+| H148 | Strict two-phase locking: serializable and cascadeless | spec-level lock-table state machine over event positions, case split on lock-acquisition order, Nat.find for commit positions, injective tie-breaking, getElem? reasoning |  | OK |
+| M412 | B+-tree search agrees with the flattened leaves | nested inductive type, a `mutual … end` pair of theorems with structural recursion, `match` on two lists, `Or.resolve_left` / `Or.resolve_right`, `List.mem_append`, `Option.eq_none_iff_forall_ne_some`, a `decide` witness | R40 | OK |
 
 ### 16_security
 
