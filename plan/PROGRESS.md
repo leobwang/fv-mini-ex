@@ -37,10 +37,10 @@ Lines that are not a pass: none.
 
 | Topic | Runs | Left on 2026-12-22, 09:36 |
 |---|---|---|
-| Lean 07 additions | `wf_ce819a63-f0a,wf_5bd6c86f-aed` | M409 finished; M408 to write |
-| Lean 14 | `wf_3203dca4-229,wf_4010085b-2e4` | all 23 written, 7 finished; the other 16 need reviews, fixes, and learner runs for the hards |
-| Lean 25 | `wf_e7c831d1-03e,wf_476ab7ab-129` | all 19 written, 3 finished; the other 16 need reviews, fixes, and learner runs for the hards |
-| Lean 19 | `wf_fe42f17a-7cb,wf_4753776d-346` | E157–E160, M289 finished; 21 to write (M414 included; M290–M295 have half-written folders) |
+| Lean 07 additions | `wf_ce819a63-f0a,wf_5bd6c86f-aed,wf_b14c0aa2-733` | M409 finished; M408 to write |
+| Lean 14 | `wf_3203dca4-229,wf_4010085b-2e4,wf_b610af4f-3b6` | all 23 written, 7 finished; the other 16 need reviews, fixes, and learner runs for the hards |
+| Lean 25 | `wf_e7c831d1-03e,wf_476ab7ab-129,wf_f025194b-156` | all 19 written, 3 finished; the other 16 need reviews, fixes, and learner runs for the hards |
+| Lean 19 | `wf_fe42f17a-7cb,wf_4753776d-346,wf_87fefb9c-e03` | E157–E160, M289 finished; 21 to write (M414 included; M290–M295 have half-written folders) |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22`. If the journals are lost, treat those folders as written but not reviewed.
