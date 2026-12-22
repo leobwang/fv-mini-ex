@@ -400,8 +400,8 @@ BUILD_SPEC §12 passes.
 | M088 | Quoted string literals | escaping, a scanner with an escape state, a completeness + soundness pair for a prefix parser, generalising over the rest |  | OK |
 | M089 | Parse what you print | a function postcondition used for termination, structural induction on an AST with the rest generalised, seq associativity asserts (x + y)[1..] == ... |  | OK |
 | M090 | Borders of a string | prefix/suffix slice equalities, a downward search with a 'nothing longer works' invariant, termination at the trivial border 0, slice-of-slice extensionality |  | OK |
-| M287 | LEB128 varint round trip | recursive decoder over a variable-length prefix, nested Option/tuple match, checked narrowing from int to a u64 newtype, induction on x / 128 with an arbitrary rest, induction on s[1..], one extensionality step per direction | R31 | - |
-| M288 | One BPE merge pass | remaining-work loop invariant (`r + ApplyMerge(ids[i..], …) == ApplyMerge(ids, …)`), a loop that steps by 1 or 2, an append lemma for a fold that peels the back, induction that follows a two-element-pattern recursion | R32 | - |
+| M287 | LEB128 varint round trip | recursive decoder over a variable-length prefix, nested Option/tuple match, checked narrowing from int to a u64 newtype, induction on x / 128 with an arbitrary rest, induction on s[1..], one extensionality step per direction | R31 | OK |
+| M288 | One BPE merge pass | remaining-work loop invariant (`r + ApplyMerge(ids[i..], …) == ApplyMerge(ids, …)`), a loop that steps by 1 or 2, an append lemma for a fold that peels the back, induction that follows a two-element-pattern recursion | R32 | OK |
 
 ### 08_languages_compilers_automata
 
