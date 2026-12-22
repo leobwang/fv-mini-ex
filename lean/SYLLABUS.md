@@ -137,13 +137,13 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M410 | LEB128 varint codec | fun_induction on a well-founded def and on a decoder (with `generalizing x n`), UInt8 ↔ Nat (UInt8.lt_iff_toNat_lt, UInt8.toNat_lt), Nat div/mod with omega, List.take_succ_cons, Option injection | R31 | - |
-| H236 | Quicksort with an accumulator | generalizing over an accumulator, fun_induction on a function that calls itself inside its own argument, List.Perm chains (perm_middle, append_left, append_right), List.pairwise_cons, a bound moved through a permutation (Perm.mem_iff), List.Perm.eq_of_pairwise | R21 | - |
-| H237 | Heapsort on an array | Array.swapIfInBounds and Array.swap_perm, a read-after-swap equation for `a[k]!`, fun_induction on a well-founded def, an invariant with one hole in it, index arithmetic with (j - 1) / 2 in omega, strong induction up the tree, List.pairwise_iff_getElem | R22 | - |
-| H238 | Edit distance with an optimal script | inductive relation as a spec, induction on a derivation, a recurrence as the meaning of a table, rows as lists and cells as `T[i]![j]!`, List.drop bookkeeping, fun_induction on a two-list function, min with omega | R25 | - |
-| H239 | BFS computes shortest distances | a queue loop with fuel, a termination count (queue length + number of unset cells), Array.countP and countP_set, an invariant structure, List.Pairwise on the queue's distances, induction on walks | R26 | - |
-| H240 | Dijkstra on a weight matrix | Option Nat as distances with ∞, Vector over Fin n (Vector.ofFn, getElem_ofFn, getElem_set), a minimum scan, a greedy invariant, List.erase on a Nodup list, induction on paths | R27 | - |
-| H241 | Union-find with ranks and path compression | a ghost function in a representation predicate, fuel justified by a pigeonhole argument, induction with a list of visited nodes, a read-after-write equation for `set!`, an existential ghost update, case analysis on ranks | R28 | - |
+| M410 | LEB128 varint codec | fun_induction on a well-founded def and on a decoder (with `generalizing x n`), UInt8 ↔ Nat (UInt8.lt_iff_toNat_lt, UInt8.toNat_lt), Nat div/mod with omega, List.take_succ_cons, Option injection | R31 | OK |
+| H236 | Quicksort with an accumulator | generalizing over an accumulator, fun_induction on a function that calls itself inside its own argument, List.Perm chains (perm_middle, append_left, append_right), List.pairwise_cons, a bound moved through a permutation (Perm.mem_iff), List.Perm.eq_of_pairwise | R21 | OK |
+| H237 | Heapsort on an array | Array.swapIfInBounds and Array.swap_perm, a read-after-swap equation for `a[k]!`, fun_induction on a well-founded def, an invariant with one hole in it, index arithmetic with (j - 1) / 2 in omega, strong induction up the tree, List.pairwise_iff_getElem | R22 | OK |
+| H238 | Edit distance with an optimal script | inductive relation as a spec, induction on a derivation, a recurrence as the meaning of a table, rows as lists and cells as `T[i]![j]!`, List.drop bookkeeping, fun_induction on a two-list function, min with omega | R25 | OK |
+| H239 | BFS computes shortest distances | a queue loop with fuel, a termination count (queue length + number of unset cells), Array.countP and countP_set, an invariant structure, List.Pairwise on the queue's distances, induction on walks | R26 | OK |
+| H240 | Dijkstra on a weight matrix | Option Nat as distances with ∞, Vector over Fin n (Vector.ofFn, getElem_ofFn, getElem_set), a minimum scan, a greedy invariant, List.erase on a Nodup list, induction on paths | R27 | OK |
+| H241 | Union-find with ranks and path compression | a ghost function in a representation predicate, fuel justified by a pigeonhole argument, induction with a list of visited nodes, a read-after-write equation for `set!`, an existential ghost update, case analysis on ranks | R28 | OK |
 
 ### 07_numerical_analysis (additions)
 

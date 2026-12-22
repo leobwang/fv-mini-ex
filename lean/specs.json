@@ -9473,6 +9473,195 @@
    "7343273189f75aa4"
   ]
  },
+ "H236": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "H236.part": "6c8534f385d7b1ab",
+    "H236.part_length": "aa88fa24d5c2dc9b",
+    "H236.qsort": "0d2fcf0ce64c8474",
+    "H236.qsortAux": "3c670076ba489f3e",
+    "H236.qsort_perm": "8a1dc69076df561e",
+    "H236.qsort_sorted": "975e743b1ab6dba7",
+    "H236.qsort_unique": "f13951c09011563b"
+   },
+   "values": {
+    "H236.part": "d71a1582312c4cea",
+    "H236.qsort": "e460a3824ca9caa9",
+    "H236.qsortAux": "9c1fdc1c5b7122b4"
+   }
+  },
+  "spec": [
+   "d4d5f69427e474b4",
+   "f9557a3e7d093565",
+   "8431b486ce19146a",
+   "91e6e090f84eeed6"
+  ]
+ },
+ "H237": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H237.Heap": "dfeb349343e08092",
+    "H237.buildFrom": "9f1da3a6ccdda394",
+    "H237.buildHeap": "97cf26b9974f786b",
+    "H237.buildHeap_heap": "478e35e7a05eaace",
+    "H237.heapsort": "ea4303e53b8c2cfd",
+    "H237.heapsort_perm": "1e00eeab0cf3ddc2",
+    "H237.heapsort_sorted": "c71d51f5cb7a8838",
+    "H237.popAll": "77e3624f0e729322",
+    "H237.siftDown": "f991840115bbed5f"
+   },
+   "values": {
+    "H237.Heap": "fe61136306233dd7",
+    "H237.buildFrom": "e1f2916698354ee1",
+    "H237.buildHeap": "83373705b6c9bf1d",
+    "H237.heapsort": "e742030ba27680e9",
+    "H237.popAll": "bc73bad257d56c5d",
+    "H237.siftDown": "09b21bbc7957193e"
+   }
+  },
+  "spec": [
+   "0b973c8f19b0212c",
+   "37361eee75f88333",
+   "bbd8ef9d6afabf04",
+   "3213bc16fdf1f71c"
+  ]
+ },
+ "H238": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H238.Edits": "d05e86681a6f2204",
+    "H238.Op": "0c6f2866271ac764",
+    "H238.cost": "044df1263529c2ff",
+    "H238.editScript": "ea9b9342749d8e7a",
+    "H238.editScript_optimal": "1814129354d7177d",
+    "H238.editScript_valid": "345fad56b96ca4b9",
+    "H238.lastRow": "1cdc9c815202a772",
+    "H238.nextRow": "e24055c986ee754e",
+    "H238.table": "ea5cbcccc4a752bf",
+    "H238.trace": "3220c4f60e605b30"
+   },
+   "values": {
+    "H238.cost": "bcc577570fe64ef0",
+    "H238.editScript": "7bdfabb8682e2524",
+    "H238.lastRow": "09d8ccd5ad589681",
+    "H238.nextRow": "ba9bf671df8436e6",
+    "H238.table": "d3f494a5c74ec9d8",
+    "H238.trace": "9360fab7fd59f922"
+   }
+  },
+  "spec": [
+   "c6dd447c1e82d9e8",
+   "ea41101f123867e7",
+   "b2704b9e523cb18c"
+  ]
+ },
+ "H239": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H239.Edge": "171d641ca2934027",
+    "H239.Graph": "09e037174cfda2db",
+    "H239.WF": "b18ec8f15b1b50be",
+    "H239.Walk": "e49fe1d82d35fb10",
+    "H239.bfs": "7da45c654e6040de",
+    "H239.bfs_dist": "24e5551776bd2726",
+    "H239.bfs_src": "19f49083e24a3b45",
+    "H239.bfs_unreachable": "2246578d60b62be8",
+    "H239.loop": "29cd1d163016ee78",
+    "H239.visit": "6d0365391a8f4a2d"
+   },
+   "values": {
+    "H239.Edge": "0ef06220aa968b4f",
+    "H239.Graph": "3c58f41b56b58f33",
+    "H239.WF": "091c92b05c7bc9ec",
+    "H239.bfs": "41125f313911c022",
+    "H239.loop": "d062a3a347feda93",
+    "H239.visit": "5aed156564a4d907"
+   }
+  },
+  "spec": [
+   "3ad43622d84ca42c",
+   "d52108f5d30ec046",
+   "a56990de8bf554a6",
+   "32d18bebb0810a50"
+  ]
+ },
+ "H240": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H240.Matrix": "7aa1b8b3918aa0b1",
+    "H240.Path": "678dcd1c02882c14",
+    "H240.closer": "8425c8ada8892aac",
+    "H240.dijkstra": "c30f8dff737d3d05",
+    "H240.dijkstra_least": "826becbbc1aa8708",
+    "H240.dijkstra_src": "0f3d8e51911c268a",
+    "H240.dijkstra_unreachable": "625507b7a2c6f383",
+    "H240.loop": "667c73d913bbe0e2",
+    "H240.pick": "1038c67e28f189f8",
+    "H240.relax": "36f480acbea4e5d7"
+   },
+   "values": {
+    "H240.Matrix": "b82f07d81d15e3dd",
+    "H240.closer": "6151f8e909aba700",
+    "H240.dijkstra": "326075d51e1ccb6f",
+    "H240.loop": "a343c7864ab5337e",
+    "H240.pick": "9596e1863d4e8737",
+    "H240.relax": "43046f7cda69eb1e"
+   }
+  },
+  "spec": [
+   "862c423a8a72d7a5",
+   "076b450439c9fc7f",
+   "e599564f6f4aca7e",
+   "5670d96d2160a0d3"
+  ]
+ },
+ "H241": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H241.Joined": "49f3a82d03fad6dc",
+    "H241.UF": "1d02b32e4abd68a5",
+    "H241.Valid": "30dbbedb0fc0faf0",
+    "H241.climb": "efe7330ae5c6783f",
+    "H241.find": "771f791468e5a0a4",
+    "H241.find_spec": "9a94aea0493b6b7b",
+    "H241.link": "13819806e2e3c137",
+    "H241.mk": "5b1f354474f7ae5b",
+    "H241.mk_valid": "bf81a63bdf99027d",
+    "H241.union": "2c7fa18d053467b4",
+    "H241.union_size": "215320e626e94815",
+    "H241.union_spec": "efb12dbf9bb219bf"
+   },
+   "values": {
+    "H241.Joined": "02b796d9d6847e24",
+    "H241.climb": "4b8b41e858f297ba",
+    "H241.find": "c3ebbe77ced6f5c7",
+    "H241.link": "06ba886d79f138aa",
+    "H241.mk": "fbc18182131c1432",
+    "H241.union": "d8fcfd34f7da6857"
+   }
+  },
+  "spec": [
+   "fc7aa43578bed957",
+   "952af1d915a7ba94",
+   "d3a6949eb27f8f7b",
+   "c2ed80746c489695"
+  ]
+ },
  "M001": {
   "axioms": null,
   "banned": [],
@@ -17167,6 +17356,33 @@
    "c041648a7ba054a7",
    "ee85cb4230000829",
    "b3233c7382090810"
+  ]
+ },
+ "M410": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "M410.decode": "010c209bfa746a01",
+    "M410.decode_cut_off": "115266ddb00e8249",
+    "M410.decode_encode": "99200ba1fd5067af",
+    "M410.decode_padded": "b653ebfdcc07ceea",
+    "M410.decode_sound": "d93299cf71d8fbc3",
+    "M410.encode": "1e3b12784e27a42d",
+    "M410.encode_300": "8baa22ce86c3d91f"
+   },
+   "values": {
+    "M410.decode": "361f7b2a3c1acd7b",
+    "M410.encode": "3f2889ed265d1394"
+   }
+  },
+  "spec": [
+   "7bbbbdf13dcd060b",
+   "73963d8cf3ec5235",
+   "43eacc1f87ac46d7"
   ]
  },
  "M411": {
