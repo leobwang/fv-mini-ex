@@ -18363,6 +18363,36 @@
    "d8906fe6924a826f"
   ]
  },
+ "M409": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "M409.euler": "5470e68b3f98154b",
+    "M409.euler_not_reversible": "8ae267f7e273ad59",
+    "M409.flip_leapfrog": "8be50e5a0fc3bd8e",
+    "M409.flip_leapfrog_iterate": "fc2e2aec5546bed0",
+    "M409.leapfrog": "2daae65163ef857d",
+    "M409.leapfrog_neg_step": "05825cb09dffe53e",
+    "M409.momentumFlip": "114074c56279580c"
+   },
+   "values": {
+    "M409.euler": "4d03a35a27b93cc7",
+    "M409.leapfrog": "77a133a779921a4a",
+    "M409.momentumFlip": "6c1f77bebe52ec22"
+   }
+  },
+  "spec": [
+   "19caccb3384010fd",
+   "34b82c39f7ed9e18",
+   "763c3ce6589e1590",
+   "3216ade6be43e4c1",
+   "18eb9f32fb023878"
+  ]
+ },
  "M410": {
   "axioms": null,
   "banned": [
