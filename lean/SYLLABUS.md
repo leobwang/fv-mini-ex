@@ -378,11 +378,11 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E157 | A uniform shuffle of three cards | Equiv.Perm as a deck, PMF.uniformOfFintype on permutations, Fintype.card_perm, Nat.factorial, ℝ≥0∞ numerals |  | - |
-| E158 | Blocking pairs in a 2×2 marriage market | vector literals ![..] as rank tables, unfolding a Prop definition, decide on Fin quantifiers |  | - |
-| E159 | Second-price auction with two bidders | noncomputable def with if, split_ifs, linarith; the definition of a dominant strategy |  | - |
-| E160 | Running the LZ77 decoder | List.foldlM in the Option monad, evaluating a definition by rfl/decide, an inductive token type |  | - |
-| M289 | The naive shuffle is biased | PMF.map_apply, tsum_fintype, Finset.sum_filter, counting a preimage by decide, ℝ≥0∞ → ℝ via toReal |  | - |
+| E157 | A uniform shuffle of three cards | Equiv.Perm as a deck, PMF.uniformOfFintype on permutations, Fintype.card_perm, Nat.factorial, ℝ≥0∞ numerals |  | OK |
+| E158 | Blocking pairs in a 2×2 marriage market | vector literals ![..] as rank tables, unfolding a Prop definition, decide on Fin quantifiers |  | OK |
+| E159 | Second-price auction with two bidders | noncomputable def with if, split_ifs, linarith; the definition of a dominant strategy |  | OK |
+| E160 | Running the LZ77 decoder | List.foldlM in the Option monad, evaluating a definition by rfl/decide, an inductive token type |  | OK |
+| M289 | The naive shuffle is biased | PMF.map_apply, tsum_fintype, Finset.sum_filter, counting a preimage by decide, ℝ≥0∞ → ℝ via toReal |  | OK |
 | M290 | Amplifying a one-sided Monte Carlo test | recursive PMF definition, PMF.bind_apply, tsum_bool, PMF.pure_apply, induction on k, ENNReal.pow_le_pow_left or gcongr |  | - |
 | M291 | Von Neumann's fair coin from a biased one | fixed-point characterisation of a Las Vegas loop, PMF.bind_apply, tsum_bool, PMF.tsum_coe, PMF.apply_ne_top, ENNReal.toReal_add/toReal_mul, nlinarith, ENNReal.toReal_eq_toReal_iff' |  | - |
 | M292 | Polynomial identity testing at a random point | Polynomial.mem_roots, Polynomial.card_roots', Multiset.toFinset_card_le, Polynomial.natDegree_sub_le, sub_ne_zero, PMF.toOuterMeasure_uniformOfFintype_apply, Set.toFinset_card, ENNReal.div_le_iff or gcongr |  | - |

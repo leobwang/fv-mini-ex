@@ -3564,6 +3564,88 @@
    "f14a74f9eed60cba"
   ]
  },
+ "E157": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E157.each_perm": "6f70ee7ca7c2c45f"
+   },
+   "values": {}
+  },
+  "spec": [
+   "221ed3b06bdc797b"
+  ]
+ },
+ "E158": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E158.Blocks": "5b15d6bd31c9970c",
+    "E158.Stable": "70f8ac055ab5c818",
+    "E158.identity_blocked": "408daf543825377a",
+    "E158.mrank": "f381066b1f04b82b",
+    "E158.swap_stable": "dd42046b629a051f",
+    "E158.wrank": "40f264eca9676932"
+   },
+   "values": {
+    "E158.Blocks": "c1711261a20922ec",
+    "E158.Stable": "d1e03cf971fc4cd3",
+    "E158.mrank": "d4983b611a8d259c",
+    "E158.wrank": "4dc1937106db46b9"
+   }
+  },
+  "spec": [
+   "824e797c353d05c5",
+   "01f7410a260499d3",
+   "9cf1705468d4e2a4"
+  ]
+ },
+ "E159": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "E159.truthful0": "1dd83b7e930b9287",
+    "E159.util0": "def0e31963c6daa0"
+   },
+   "values": {
+    "E159.util0": "1d05454dba5b42fc"
+   }
+  },
+  "spec": [
+   "514bffc0b2ec8d9d",
+   "5f49f1da6ac1485a"
+  ]
+ },
+ "E160": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E160.Tok": "c6b5c63b8d9a7139",
+    "E160.copyN": "8770e99fa6786841",
+    "E160.decode": "27904cbde8b3df87",
+    "E160.ex_invalid": "a82a02c39773053f",
+    "E160.ex_overlap": "fc0db5343cf77b9d",
+    "E160.step": "80406c4730effdec"
+   },
+   "values": {
+    "E160.copyN": "1bf1e7d0d5b48ae4",
+    "E160.decode": "ce2d119d4415f0a3",
+    "E160.step": "891de9d3cff3a18e"
+   }
+  },
+  "spec": [
+   "013b191a4c2e3a0a",
+   "b0f2070cbcb68ad5",
+   "98251e8fc565991c"
+  ]
+ },
  "E166": {
   "axioms": null,
   "banned": [],
@@ -16791,6 +16873,25 @@
   "spec": [
    "9fb4d58de7fcdce6",
    "5b59111c2d0ed259"
+  ]
+ },
+ "M289": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M289.naive": "801d4fd619fe892b",
+    "M289.naiveShuffle": "6cc85c82604abeab",
+    "M289.naive_biased": "7c3a974d259ef0df"
+   },
+   "values": {
+    "M289.naive": "33279ab1037a6633",
+    "M289.naiveShuffle": "015ff4b1f11f7226"
+   }
+  },
+  "spec": [
+   "6dbb365050dec91c",
+   "39a271e7ace0dd86"
   ]
  },
  "M313": {
