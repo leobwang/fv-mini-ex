@@ -30,7 +30,7 @@ Lines that are not a pass: none.
 - Phase 0 (tooling), Phase 1 (all 198 existing Dafny/Verus problems in the folder format; the
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
-- Phase 3 new entries: Dafny topics 01–16, 18, 19; Verus topics 01–07, 09–21.
+- Phase 3 new entries: Dafny topics 01–16, 18, 19, 20, 22; Verus topics 01–07, 09–21.
 - Phase 4: Lean topics 16, 17, 18, 21, 22, 23, 24.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
@@ -38,10 +38,10 @@ Lines that are not a pass: none.
 | Topic | Runs | Left on 2026-12-21 |
 |---|---|---|
 | Dafny 17 | `wf_e574c1cf-edd,wf_fcc929bb-41b` | H118 (fix pass was cut off), H121 |
-| Dafny 20 | `wf_837805aa-754,wf_1c1f8e1c-ab8` | H136, H139, H140, H141, H142 |
 | Dafny 21 | `wf_e230b00e-26c,wf_7891042b-1d4` | H144, H148 |
-| Dafny 22 | `wf_41494378-fcc,wf_acd14927-15f` | H151 |
 | Lean 13 | `wf_f9274bb2-e13` | everything |
+| Verus 22 | `wf_551621a6-9a6` | everything |
+| Verus 08 | see the next commit | everything (features re-probed; corrections are in its catalog file) |
 
 **After a run finishes or stops** (usage limit, restart; also from a new session):
 `python3 plan/coordinator/topic_state.py <lang> <topic> <scratch> <runs> --output <file>`. Exit 0: the
@@ -49,9 +49,11 @@ topic is finished, so run `process_topic.py <file> --commit`. Exit 3: start `bui
 args it printed; finished stages are skipped. Do not use `resumeFromRunId`: it reran most finished
 agents. Two or three full topics at a time.
 
+**Checker (2026-12-21):** `./check` now refuses Dafny and Verus files whose frozen spec no longer counts
+(DESIGN §5, `tools/test_check.py`). Every Dafny/Verus entry in specs.json needs an `env`; `--freeze` writes it.
+
 **Next, in BUILD_SPEC order:**
-- Phase 3 steps 9–10 (§8 table): Verus 08
-  (re-probe its features first); Dafny 23, Verus 22+23.
+- Phase 3 steps 9–10 (§8 table): Dafny 23, Verus 23.
 - Phase 4: after 13: 15, 11, 12, 14, 25, 19, 20, 26, 27, 28, then topic 07's two
   additions and the seven shared-row NEWs in topic 02.
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
