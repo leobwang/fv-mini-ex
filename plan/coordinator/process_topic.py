@@ -2,7 +2,7 @@
 Summarize a build-topic workflow result, rerun the §12 checks for every built ID, and (with --commit,
 only if every check passes) write the topic conventions, change-log rows, SYLLABUS statuses, stage the
 folders + only these specs.json keys, and commit."""
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from datetime import date
 from pathlib import Path
 R = Path(__file__).resolve().parents[2]
@@ -39,7 +39,12 @@ ids = [r["id"] for r in built]
 def run(*a, **k): return subprocess.run(a, cwd=R, capture_output=True, text=True, **k)
 # The four checks do not depend on each other: run them at the same time, sharing the cores.
 from concurrent.futures import ThreadPoolExecutor
-jobs = "1" if lang == "lean" else "4"  # x4 checks; agents and other jobs share the machine
+def roomy():  # enough free memory and cores for a second Lean process per check?
+    avail = int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text())[1]) / 2**20
+    return avail >= 60 and os.getloadavg()[0] < os.cpu_count()
+# x4 checks; agents and other jobs share the machine
+jobs = "4" if lang != "lean" else "2" if roomy() else "1"
+print(f"checks: 4 at a time, -j {jobs} each")
 with ThreadPoolExecutor(4) as ex:
     fs = [ex.submit(run, "./check", *f, "-j", jobs, lang, *ids) for f in ((), ("--stubs",), ("--solutions",))]
     fs.append(ex.submit(run, "python3", "tools/guide_sync.py", "-j", jobs, lang, *ids))

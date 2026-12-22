@@ -31,16 +31,16 @@ Lines that are not a pass: none.
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
 - Phase 3 new entries: Dafny topics 01–22; Verus topics 01–21.
-- Phase 4: Lean topics 16, 17, 18, 21, 22, 23, 24.
+- Phase 4: Lean topics 13, 16, 17, 18, 21, 22, 23, 24.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
 | Topic | Runs | Left on 2026-12-21, 21:45 |
 |---|---|---|
 | Verus 22 | `wf_551621a6-9a6,wf_fd485175-d78` | H148, H149: fixes from their learner runs; H150: review, fix, learner run |
-| Lean 13 | `wf_f9274bb2-e13,wf_db9a2e83-2d3` | every problem written; M216–M225 and H131–H136 need review, fix (and the hards a learner run) |
 | Dafny 23 | `wf_238edf83-d92,wf_536ebe61-93c` | pilot done (E143–E145, M275); M276–M286 and H155–H161 to write (some have half-written folders) |
 | Verus 23 | `wf_0573bbd1-390` | started 2026-12-21, 22:12; all 22 to write |
+| Lean 15 | `wf_d7285f83-a9b` | started 2026-12-21, 22:23; all 22 to write |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-21` (with the
@@ -57,7 +57,7 @@ agents. Two or three full topics at a time.
 
 **Next, in BUILD_SPEC order:**
 - Phase 3 steps 9–10 (§8 table): Verus 23.
-- Phase 4: after 13: 15, 11, 12, 14, 25, 19, 20, 26, 27, 28, then topic 07's two
+- Phase 4: after 15: 11, 12, 14, 25, 19, 20, 26, 27, 28, then topic 07's two
   additions and the seven shared-row NEWs in topic 02.
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
   E080; plus any later drops).
