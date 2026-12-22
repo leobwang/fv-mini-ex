@@ -627,7 +627,7 @@ BUILD_SPEC §12 passes.
 | M245 | Synchronous IPC endpoint (rendezvous) | seq-as-queue membership after q[1..] and q + [t], a distinctness invariant, datatype with seq payloads, trace induction |  | OK |
 | M246 | Pipe: in order, EOF, EPIPE | ghost history fields, seq prefix `<=`, slicing buf[..m] / buf[m..], min, a non-inductive Safety strengthened by `delivered + buf == written` |  | OK |
 | M247 | Capability derivation never amplifies authority | fuel-indexed recursive function, induction on fuel for a local-to-global lemma, set subset `<=` and intersection, map freshness, trace induction |  | OK |
-| M292 | Seqlock readers never accept a torn snapshot | optimistic read validated by a version counter, inductive invariant with parity and a stale snapshot (s1 <= seqno), ghost history with seq membership, whole-slice extensionality, trace induction, existential witness by an explicit run | R58 | - |
+| M292 | Seqlock readers never accept a torn snapshot | optimistic read validated by a version counter, inductive invariant with parity and a stale snapshot (s1 <= seqno), ghost history with seq membership, whole-slice extensionality, trace induction, existential witness by an explicit run | R58 | OK |
 
 ### 21_file_systems
 
