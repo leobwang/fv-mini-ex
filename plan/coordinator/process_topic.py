@@ -37,11 +37,13 @@ for r in rows:
     print(f"  {r['id']} {r['status']:9} pass={r['all_pass']} review={sev} learner={ln.get('solved')},{ln.get('verifier_runs')}")
 ids = [r["id"] for r in built]
 def run(*a, **k): return subprocess.run(a, cwd=R, capture_output=True, text=True, **k)
-jobs = "4" if lang == "lean" else "12"
-t = run("./check", "-j", jobs, lang, *ids).stdout
-st = run("./check", "--stubs", "-j", jobs, lang, *ids).stdout
-so = run("./check", "--solutions", "-j", jobs, lang, *ids).stdout
-gs = run("python3", "tools/guide_sync.py", "-j", "8", lang, *ids).stdout
+# The four checks do not depend on each other: run them at the same time, sharing the cores.
+from concurrent.futures import ThreadPoolExecutor
+jobs = "2" if lang == "lean" else "8"
+with ThreadPoolExecutor(4) as ex:
+    fs = [ex.submit(run, "./check", *f, "-j", jobs, lang, *ids) for f in ((), ("--stubs",), ("--solutions",))]
+    fs.append(ex.submit(run, "python3", "tools/guide_sync.py", "-j", jobs, lang, *ids))
+    t, st, so, gs = (f.result().stdout for f in fs)
 bad = []
 for r in built:
     f = r["folder"]
