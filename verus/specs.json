@@ -7827,6 +7827,29 @@
    "828a65a0235e32c1"
   ]
  },
+ "H165": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "lemma_fundamental_div_mod": "vstd::arithmetic::div_mod::lemma_fundamental_div_mod",
+    "lemma_fundamental_div_mod_converse": "vstd::arithmetic::div_mod::lemma_fundamental_div_mod_converse",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "2f8b8d68b22446d2",
+   "7849a49e7c950730"
+  ]
+ },
  "M001": {
   "banned": [
    "rlimit",
