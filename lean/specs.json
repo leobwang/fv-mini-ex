@@ -18490,6 +18490,41 @@
    "d8906fe6924a826f"
   ]
  },
+ "M408": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M408.area_image_mulVec": "cbfc55b9c2a75513",
+    "M408.eulerMat": "fa17e0e351df2a37",
+    "M408.eulerStep": "232d1c59ad072f5e",
+    "M408.euler_step_inflates_area": "04aea5651020aebf",
+    "M408.step_dets": "30429e0d4deb6c8c",
+    "M408.steps_are_matrices": "fee5e4bf77df1351",
+    "M408.sympMat": "f34ff3229c664eb9",
+    "M408.sympStep": "df2c2db591ff8f44",
+    "M408.symplectic_steps_preserve_area": "549cd59fab8bf353",
+    "M408.verletMat": "861beaeb7b98fb31",
+    "M408.verletStep": "bca92ffcba2bfa70"
+   },
+   "values": {
+    "M408.eulerMat": "bd181b83e58c88b0",
+    "M408.eulerStep": "5e1aef77afae668c",
+    "M408.sympMat": "d7733bda5c260b33",
+    "M408.sympStep": "62b6266f363bd4c6",
+    "M408.verletMat": "8a9162efa0140755",
+    "M408.verletStep": "d523a675649762ca"
+   }
+  },
+  "spec": [
+   "9bdc3a078378c161",
+   "c9401a97a52999b5",
+   "0ced3baee53df5dd",
+   "de86b39df4f22cdb",
+   "a370d46786d70ec9",
+   "01c9de54b59a2098"
+  ]
+ },
  "M409": {
   "axioms": null,
   "banned": [

@@ -149,7 +149,7 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M408 | Symplectic maps preserve area | `Matrix (Fin 2) (Fin 2) ℝ`, `!![a, b; c, d]`, `Matrix.det_fin_two_of`, `Matrix.mulVec`, `ring` |  | - |
+| M408 | Symplectic maps preserve area | `Matrix (Fin 2) (Fin 2) ℝ`, `!![a, b; c, d]`, `Matrix.det_fin_two_of`, `Matrix.mulVec`, `ring` |  | OK |
 | M409 | Leapfrog is time-reversible | `Prod.ext`, `funext`, `simp`, `ring` |  | OK |
 
 ### 11_formal_languages_and_compilers
