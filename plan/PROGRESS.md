@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (updated 2026-12-21; build running again after the 2026-12-06 weekly-limit stop)
+## Resume here (paused by the user 2026-12-21; nothing is running)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit).
@@ -35,13 +35,17 @@ Lines that are not a pass: none.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
-| Topic | Runs | Left on 2026-12-21 |
+| Topic | Runs | Left at the pause |
 |---|---|---|
-| Dafny 21 | `wf_e230b00e-26c,wf_7891042b-1d4` | H144 |
-| Lean 13 | `wf_f9274bb2-e13` | everything |
-| Verus 22 | `wf_551621a6-9a6` | everything |
-| Dafny 23 | `wf_238edf83-d92` | everything |
-| Verus 08 | `wf_a204126e-b31` | everything (features re-probed; corrections are in its catalog file) |
+| Dafny 21 | `wf_e230b00e-26c,wf_7891042b-1d4` | H144: learner run |
+| Verus 22 | `wf_551621a6-9a6` | H148, H149: learner run (and its fixes); H150: review, fix, learner |
+| Lean 13 | `wf_f9274bb2-e13` | every problem written; M216–M225 and H131–H136 need review, fix (and the hards a learner run) |
+| Verus 08 | `wf_a204126e-b31` | every problem written; M100–M108 and H049–H056 need review, fix (and the hards a learner run). Corrections from the feature re-probe are in its catalog file |
+| Dafny 23 | `wf_238edf83-d92` | pilot done (E143–E145, M275); M276–M286 and H155–H161 to write |
+
+`topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
+The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-21` (with the
+Verus 08 probe sketches in `scratch/`). If the journals are lost, treat those folders as written but not reviewed.
 
 **After a run finishes or stops** (usage limit, restart; also from a new session):
 `python3 plan/coordinator/topic_state.py <lang> <topic> <scratch> <runs> --output <file>`. Exit 0: the
