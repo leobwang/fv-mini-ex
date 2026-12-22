@@ -39,6 +39,7 @@ Lines that are not a pass: none.
 |---|---|---|
 | Lean 02 and 17 additions | `wf_e1bd7afe-cb5` | started 2026-12-22, 02:21: M410, H236–H241 (topic 02), M413 (topic 17); use `--ids` |
 | Lean 14 | `wf_3203dca4-229` | started 2026-12-22, 02:03; all 23 to write |
+| Lean 25 | `wf_e7c831d1-03e` | started 2026-12-22, 02:35; all 19 to write |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22`. If the journals are lost, treat those folders as written but not reviewed.
@@ -67,7 +68,7 @@ agents. Two or three full topics at a time.
   - Lean M410, H236–H241 (topic 02), M413 (17): running; M411, M412 are done. M414 is built with topic
     19; M415, M416, H242 with topic 28. For topics 11, 15 and 17 give `topic_state.py` the `--ids` to skip or add them.
   - Probe solutions of all 31 are kept in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/probes-shared/`.
-- Phase 4: after 14: 25, 19, 20, 26, 27, 28, then topic 07's two
+- Phase 4: after 14 and 25: 19, 20, 26, 27, 28, then topic 07's two
   additions and the shared-row NEWs above.
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
   E080; plus any later drops).
