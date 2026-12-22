@@ -3646,6 +3646,99 @@
    "98251e8fc565991c"
   ]
  },
+ "E161": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E161.sat": "6b3a513b37be8fde",
+    "E161.sat_eq_self": "a0fbe0f29ba94cd8",
+    "E161.sat_mem_Icc": "4bc919b688fc00e6"
+   },
+   "values": {
+    "E161.sat": "a72d82831456ee19"
+   }
+  },
+  "spec": [
+   "37c52fe151537d92",
+   "3fe72dd1a6228ba4",
+   "e8ed48de8508b764"
+  ]
+ },
+ "E162": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E162.P": "5f6232e027dd9dbe",
+    "E162.V": "feb443aef19ad587",
+    "E162.V_eq": "6868e400916392c6"
+   },
+   "values": {
+    "E162.P": "70b8ac42bfd7bb1d",
+    "E162.V": "f71b3429a360383a"
+   }
+  },
+  "spec": [
+   "e6439423aa08096c",
+   "acc1cb45f73fdb79"
+  ]
+ },
+ "E163": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E163.traj": "cde68bdcbfbcdd52",
+    "E163.traj_add": "a4c0fc8ed5d5e95f",
+    "E163.traj_eq_pow": "65bd568c2601f166"
+   },
+   "values": {
+    "E163.traj": "43f876453a65f4c9"
+   }
+  },
+  "spec": [
+   "7cba43c4da51ab9a",
+   "fc1adf22b3241ac7",
+   "179937fb694ef345"
+  ]
+ },
+ "E164": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E164.utilization": "480ba080df54dcd9",
+    "E164.utilization_three_tasks": "095db7a0ef6103bf"
+   },
+   "values": {
+    "E164.utilization": "b05d01d3cdff38b5"
+   }
+  },
+  "spec": [
+   "63075c9f6551a0d3",
+   "8184b7885ee06bcf"
+  ]
+ },
+ "E165": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E165.demoSched": "db9375fc8865bd44",
+    "E165.demo_service": "392fcc889a11155a",
+    "E165.service": "0f8499fbc3085a81"
+   },
+   "values": {
+    "E165.demoSched": "b901527915df76b8",
+    "E165.service": "b1f18b6b11487b1b"
+   }
+  },
+  "spec": [
+   "219ba7dd188bbf55",
+   "6b01fcf9346e288d"
+  ]
+ },
  "E166": {
   "axioms": null,
   "banned": [],
@@ -9200,6 +9293,147 @@
    "9598957e67c55f79",
    "5c3402e9e7e53689",
    "24aacd31699fd885"
+  ]
+ },
+ "H178": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H178.lyapunov_stable": "6e552a6eefbca633",
+    "H178.traj": "4e32d7529704fba6"
+   },
+   "values": {
+    "H178.traj": "e598435825c36430"
+   }
+  },
+  "spec": [
+   "c1d2af71902feae7",
+   "8b9c0777df7d7db1"
+  ]
+ },
+ "H179": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H179.M": "a4643160b07596a8",
+    "H179.eigenvalue_is_root": "66c2983fcd8bc6e8",
+    "H179.jury_test": "d013cc95c0ba8ac5",
+    "H179.loop_is_stable": "be35e9e78957124a"
+   },
+   "values": {
+    "H179.M": "7ef344ee7675ffc3"
+   }
+  },
+  "spec": [
+   "a5705f3e07df72bb",
+   "35d8346592019796",
+   "790a2e3dd0408566",
+   "8d452c9fedac4145"
+  ]
+ },
+ "H180": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H180.converges_to_zero": "d63686b7e0ae8b75",
+    "H180.enters_linear_region": "590e6ccd51fa50a9",
+    "H180.loop": "e91d0ebca9b29949",
+    "H180.sat": "c1ba32c210fdbfcc"
+   },
+   "values": {
+    "H180.loop": "38b62b922e44ff35",
+    "H180.sat": "ab37f30dba1f9bef"
+   }
+  },
+  "spec": [
+   "c34f89fda249498b",
+   "d1f87853977e08c0",
+   "d28dfc85b95d0128"
+  ]
+ },
+ "H181": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H181.servedIn": "1bb02a5e90038bd5",
+    "H181.utilization": "5fa19a4bf089e326",
+    "H181.utilization_le_one": "41783dc8a9f35fcf"
+   },
+   "values": {
+    "H181.servedIn": "f08d190f75441302",
+    "H181.utilization": "7a4d43912bcd303d"
+   }
+  },
+  "spec": [
+   "bd2410d6e975e572",
+   "c8ffd82bfce2494d"
+  ]
+ },
+ "H182": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H182.DemandOK": "ff7e69029f5e6d24",
+    "H182.IsEDF": "13a306bbc3a967a3",
+    "H182.Pending": "81bd3b7466eaa047",
+    "H182.edf_meets_deadlines": "aa2c41068d24d134",
+    "H182.rem": "46229479b15c9fe2"
+   },
+   "values": {
+    "H182.DemandOK": "e5f21ae1c05a19c6",
+    "H182.IsEDF": "d3ea83849c54f55c",
+    "H182.Pending": "8e83aedd7cb5572d",
+    "H182.rem": "f24d744d039b0d84"
+   }
+  },
+  "spec": [
+   "c032cac0b2ed73dd",
+   "95202f111b6d44cc"
+  ]
+ },
+ "H183": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H183.IsFP": "a7f3b9d302d6c28e",
+    "H183.ceilDiv": "5f4061e62073da15",
+    "H183.first_job_done_by": "f9c7195234dd6be1",
+    "H183.pending": "a0de0c4586f0926f",
+    "H183.service": "e608c39882973923"
+   },
+   "values": {
+    "H183.IsFP": "014ffc29bc3c4eef",
+    "H183.ceilDiv": "be4d80725d9bffcd",
+    "H183.pending": "bafaf2fc59f9a3b5",
+    "H183.service": "b9f05285021be5ea"
+   }
+  },
+  "spec": [
+   "f3460de88bfb026c",
+   "08d1e5d8bc5574a3"
+  ]
+ },
+ "H184": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H184.first_job_meets_deadline": "a92117b8f321cc69",
+    "H184.rmFree": "9e707a4ad6c74317"
+   },
+   "values": {
+    "H184.rmFree": "2c39c6de6c676ea7"
+   }
+  },
+  "spec": [
+   "18baf82041e30eed",
+   "bfb33317051ed589"
   ]
  },
  "H185": {
@@ -17605,6 +17839,287 @@
    "d2433ee39d65a368",
    "ec696fc18401d13f",
    "76e2d90764c9a5d8"
+  ]
+ },
+ "M302": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M302.A": "a09fcd838c8d39b0",
+    "M302.P": "9b220724d90b462a",
+    "M302.V": "f3bc61fb458e9f1c",
+    "M302.V_halves": "4525b78fed60f0f4",
+    "M302.V_pos": "5e34169b54d5e56e",
+    "M302.energy_can_grow": "25054201c7c4baf8"
+   },
+   "values": {
+    "M302.A": "096cc4ed68023a20",
+    "M302.P": "0191f20504334508",
+    "M302.V": "ae0deb1bc82c2ab3"
+   }
+  },
+  "spec": [
+   "4d228398eebf1afb",
+   "60e3683cc8c36c2f",
+   "f4d0ea7f754da8b8",
+   "0bc9bfe1c0052aab"
+  ]
+ },
+ "M303": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M303.A": "e39b19515af6834e",
+    "M303.B": "1ad87198f0a75c2e",
+    "M303.K": "c11959731268fe27",
+    "M303.cl": "51b0290e5d31b6b3",
+    "M303.deadbeat": "d7d319362e16edbe",
+    "M303.deadbeat_unique": "de1e02e87c778db7",
+    "M303.not_in_one_step": "5caa227a4afb78b7"
+   },
+   "values": {
+    "M303.A": "553db56119211d7f",
+    "M303.B": "fdbedcc3ce38ee2c",
+    "M303.cl": "f89b5abc49f58cf5"
+   }
+  },
+  "spec": [
+   "0b0e70a29a9d3a1a",
+   "15a306945a33ad84",
+   "bd32ea658fdc720f",
+   "5fb757ab34325249",
+   "3f104a61db800b3a"
+  ]
+ },
+ "M304": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M304.A": "b8d82ba2d229abad",
+    "M304.recon": "34df82faae7eaf44",
+    "M304.state_from_two_positions": "a4642b1333698f3c",
+    "M304.traj": "7022741caec4dd0f",
+    "M304.velocity_hides_position": "45b22df7bcb762bd"
+   },
+   "values": {
+    "M304.A": "2fddb97bc6e93db4",
+    "M304.traj": "a0ad00f585acf758"
+   }
+  },
+  "spec": [
+   "11bf43e5420de6eb",
+   "1d0980d78a1c25b9",
+   "96bd379ddc181820",
+   "e7ab7c890004b329"
+  ]
+ },
+ "M305": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M305.pState": "464646c85d6ee460",
+    "M305.p_misses_setpoint": "4a5c79369dcee42d",
+    "M305.p_settles_at_offset": "332f80f0bc760f10",
+    "M305.piState": "a53f56215524c675",
+    "M305.piStep": "e4b41c4403677e99",
+    "M305.pi_settles_only_at_setpoint": "c868e513bdff0872"
+   },
+   "values": {
+    "M305.pState": "fb96a6f69a982c03",
+    "M305.piState": "1262f059b1cce148",
+    "M305.piStep": "1d7390b2fbb90aff"
+   }
+  },
+  "spec": [
+   "44602b866444cc35",
+   "26af49de01e69448",
+   "07c62dca1706ecad",
+   "bef9753c675ec5e2"
+  ]
+ },
+ "M306": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "M306.clamped": "f48b49db7cdf5018",
+    "M306.clamped_recovers": "f17cd94d6f9115f2",
+    "M306.clamped_safe": "540b1ccc047f38c3",
+    "M306.flipAt": "7f91fc53cf49db61",
+    "M306.naive": "650e8319162e61ff",
+    "M306.naive_winds_up": "529c162cde5db73c",
+    "M306.sat": "0aa457acbdf60ba1"
+   },
+   "values": {
+    "M306.clamped": "13b73d8ee9612d58",
+    "M306.flipAt": "bbab02aad0d05aa6",
+    "M306.naive": "8d396ecb285583ea",
+    "M306.sat": "561f6e980d4c4011"
+   }
+  },
+  "spec": [
+   "b2b77ad77365233b",
+   "e4c257a18a4c59c8",
+   "47e3b7da4ede44f6",
+   "bfcc4f8d826102a3"
+  ]
+ },
+ "M307": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M307.enters_band": "27265fd09bbc1f74",
+    "M307.heater": "724fc1f90ef355ee",
+    "M307.run": "07b664e15d19551d",
+    "M307.stays_in_band": "53587b9408d50dff",
+    "M307.step": "7836e3d9a4aaa0f8"
+   },
+   "values": {
+    "M307.heater": "d236e1574e8d2a0f",
+    "M307.run": "3e701ddf60495526",
+    "M307.step": "cca86f3ab0ff4574"
+   }
+  },
+  "spec": [
+   "d54eb8e5a9815218",
+   "f3a8f8f9ab954628",
+   "c4776c4f82db4696"
+  ]
+ },
+ "M308": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "M308.alarm": "20124d2aadbb937c",
+    "M308.alarm_after_W_misses": "d339d2e18064bd7b",
+    "M308.alarm_iff_window": "fcd2ff83883eb775",
+    "M308.cnt": "c8d1363efc6af8e5"
+   },
+   "values": {
+    "M308.alarm": "33e4a4e45e89837e",
+    "M308.cnt": "de3cf1bee6f38b8f"
+   }
+  },
+  "spec": [
+   "9a1a9c30ac85852f",
+   "3c5395ed15de20a4",
+   "51119a0f6cf8a024"
+  ]
+ },
+ "M309": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M309.S": "5a412c8ab97c912d",
+    "M309.bounded_wait": "6af63ef2149e447c",
+    "M309.next_turn": "808f72fcb5768ba1",
+    "M309.running": "b33cbcdc01d51ba8",
+    "M309.start_le": "ebce7db215db0e57"
+   },
+   "values": {
+    "M309.S": "ec5ae8990d293169",
+    "M309.running": "a47233aef2d64a43"
+   }
+  },
+  "spec": [
+   "e7b453b87ae55d50",
+   "bfb89e6042e7994e",
+   "c8b8a99c76fe90a4",
+   "256195035a350ce8"
+  ]
+ },
+ "M310": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M310.C": "cdafe32bbde91f83",
+    "M310.T": "326a432592215025",
+    "M310.after": "49ce1653f6a2eca5",
+    "M310.dl": "9e23ecb2aaaaf7a5",
+    "M310.miss": "08bd7cc9efc7e3e9",
+    "M310.missDecidable": "17d83ac53b993632",
+    "M310.no_deadline_missed": "49eecf4288dac1e2",
+    "M310.pick": "d07b6eae9c8fd94f",
+    "M310.schedule_repeats": "f43c22d1a720c435",
+    "M310.stateAt": "fb30e6d8424910fe",
+    "M310.step": "1c9f500c248c941f"
+   },
+   "values": {
+    "M310.C": "fe1756f8e5632ffd",
+    "M310.T": "c4d74a3a13bc25b8",
+    "M310.after": "194246deeb9694f1",
+    "M310.dl": "5952dd1fe3766191",
+    "M310.miss": "2578d16bcd30a520",
+    "M310.missDecidable": "b007616541f57b7a",
+    "M310.pick": "8a6ce08d448e059b",
+    "M310.stateAt": "ffe98d664de172a2",
+    "M310.step": "cd34af2dcbaaa1af"
+   }
+  },
+  "spec": [
+   "58b665d519c17149",
+   "b506347eca1d8809",
+   "6c6275b87cd82779"
+  ]
+ },
+ "M311": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M311.demand_fits": "bede3511d38431e1",
+    "M311.jobsIn": "92210db4532b11e6",
+    "M311.utilization": "7c8246c19f84cf58",
+    "M311.windows_fit": "980059bf6d2bccfd"
+   },
+   "values": {
+    "M311.jobsIn": "cfdd28b9228f5eaf",
+    "M311.utilization": "a931ee44c1b35c1f"
+   }
+  },
+  "spec": [
+   "33f9047db0cd75bf",
+   "b7d2bfa9868f54d1",
+   "a9859182a7bce756"
+  ]
+ },
+ "M312": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M312.R": "e17d9cbd1b29002d",
+    "M312.R_stays_below": "030158ccf90e4734",
+    "M312.R_stops_at_least_fixed_point": "7996c0b21bcaccb9",
+    "M312.ceilDiv": "8043161078f7908e",
+    "M312.rbf": "125c68d0bbc087b5",
+    "M312.rbf_monotone": "daa266d932c1f780"
+   },
+   "values": {
+    "M312.R": "e9311d33504e881c",
+    "M312.ceilDiv": "6af5117feb325142",
+    "M312.rbf": "4838eb9c02c68ac7"
+   }
+  },
+  "spec": [
+   "40842b9347adc530",
+   "a71ee8cab68201d2",
+   "57fe2899140e2ea7",
+   "eb646ccb608a089d"
   ]
  },
  "M313": {
