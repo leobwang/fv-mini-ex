@@ -56,12 +56,17 @@ agents. Two or three full topics at a time.
 
 **Next, in BUILD_SPEC order:**
 - Phase 3 steps 1–10 are done; the shared-row problems and the densify passes are left.
-- **Shared-row NEW problems (found missing 2026-12-21).** `shared.md` marks 31 problems `NEW:`; they had no
-  catalog ID, so the topic runs skipped them and the totals (2,025) left them out. True total: 2,056.
-  - They take the next free IDs of their tier, like Lean's: Dafny M287–M293, H162; Verus M285–M288,
-    H161–H165; Lean M410–M416, H236–H242. (So they are not contiguous by topic: moving those of the early topics there would
-    renumber pre-v3 problems, which §3.2 forbids.)
-  - Entries drafted by `wf_9aa02d22-580`; then insert into the topic files, build, and only then densify.
+- **Shared-row problems (found missing 2026-12-21).** `shared.md` marked 31 problems `NEW:` without a catalog
+  ID, so the topic runs skipped them and the totals left them out. True final total: 2,054 (Dafny 599, Verus
+  604, Lean 851). They now have IDs and entries, appended at the end of their tier (moving those of the early
+  topics into place would renumber pre-v3 problems, which §3.2 forbids).
+  - Dafny M287–M293, H162: run `wf_0e9de44a-731`. Verus M285–M288, H161–H165: run `wf_dfd4365c-179`.
+    One run spans several topics: for each topic call `topic_state.py <lang> <topic> <scratch> <run> --ids <its new
+    IDs> --output F`, then `process_topic.py F --commit`.
+  - Lean M410, H236–H241 (topic 02), M411 (11), M412 (15), M413 (17): not started. M414 is built with topic
+    19; M415, M416, H242 with topic 28. For topics 11, 15 and 17 give `topic_state.py` the `--ids` to skip or add them.
+  - Probe solutions of all 31 are kept in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/probes-shared/`.
+  - Then the densify passes for Dafny (E056) and Verus (E080).
 - Phase 4: after 15 and 11: 12, 14, 25, 19, 20, 26, 27, 28, then topic 07's two
   additions and the shared-row NEWs above.
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
