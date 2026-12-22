@@ -88,7 +88,6 @@ msg = (f"{lang} {topic}: {', '.join(ids)} (new{', part of the topic' if only is 
        f"Built by writer agents; every medium/hard had an adversarial worktree review and a fix pass,"
        f" every hard a learner run (verifier runs: {', '.join(learn) or 'n/a'}).\n"
        + (f"Dropped: {', '.join(d['id'] for d in dropped)} (see the catalog change log).\n" if dropped else "")
-       + "All §12 checks rerun by the coordinator.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n"
-       "Claude-Session: https://claude.ai/code/session_01PhFqPQoUaGttRcKmpY7xrn")
+       + "All §12 checks rerun by the coordinator.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
 c = run("git", "commit", "-q", "-m", msg)
 print(c.stdout, c.stderr, run("git", "log", "--oneline", "-1").stdout)
