@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (paused by the user 2026-12-22, 00:50; nothing is running)
+## Resume here (resumed 2026-12-22, 00:57; the runs below are active)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit).
@@ -35,13 +35,13 @@ Lines that are not a pass: none.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
-| Topic | Runs | Left at the pause |
+| Topic | Runs | Left on 2026-12-22, 00:57 |
 |---|---|---|
-| Lean 15 | `wf_d7285f83-a9b` | H143: review, fix, learner run; H148: learner run (and fixes from it). The other 20 are done. M412 (shared row) not started |
-| Lean 11 | `wf_7f036f23-78f` | H117–H119, H123: review, fix, learner run; H116, H120–H122: learner run (and fixes from it). The other 15 are done. M411 (shared row) not started |
-| Lean 12 | `wf_b962224b-617` | E131–E134, M205 done; M206–M213, H125: review and fix (H125 also a learner run); M214, H124, H126–H130 to write |
-| Dafny shared rows | `wf_0e9de44a-731` | no agent had finished: M287–M290 have folders that may be incomplete; all 8 count as not written |
-| Verus shared rows | `wf_dfd4365c-179` | the same: M285–M288 have folders that may be incomplete; all 9 count as not written |
+| Lean 15 | `wf_d7285f83-a9b,wf_a5ccbe83-019` | H143: review, fix, learner run; H148: learner run (and fixes from it). The other 20 are done. M412 (shared row) not started |
+| Lean 11 | `wf_7f036f23-78f,wf_98607674-f70` | H117–H119, H123: review, fix, learner run; H116, H120–H122: learner run (and fixes from it). The other 15 are done. M411 (shared row) not started |
+| Lean 12 | `wf_b962224b-617,wf_0065c1c9-36b` | E131–E134, M205 done; M206–M213, H125: review and fix (H125 also a learner run); M214, H124, H126–H130 to write |
+| Dafny shared rows | `wf_30d85f11-5ab` | no agent had finished: M287–M290 have folders that may be incomplete; all 8 count as not written |
+| Verus shared rows | `wf_07798e14-aec` | the same: M285–M288 have folders that may be incomplete; all 9 count as not written |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22`. If the journals are lost, treat those folders as written but not reviewed.
@@ -61,7 +61,7 @@ agents. Two or three full topics at a time.
   ID, so the topic runs skipped them and the totals left them out. True final total: 2,054 (Dafny 599, Verus
   604, Lean 851). They now have IDs and entries, appended at the end of their tier (moving those of the early
   topics into place would renumber pre-v3 problems, which §3.2 forbids).
-  - Dafny M287–M293, H162: run `wf_0e9de44a-731`. Verus M285–M288, H161–H165: run `wf_dfd4365c-179`.
+  - Dafny M287–M293, H162: run `wf_30d85f11-5ab`. Verus M285–M288, H161–H165: run `wf_07798e14-aec`.
     To restart them, call Workflow with the args of those runs (in the session transcript; or rebuild them: lang,
     topic `shared_rows`, limit 4, `conventions` = "the Topic conventions block of your catalog file" plus where the
     probe solutions are, and one entry per ID with its own `topic` and `catalog`).
