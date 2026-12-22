@@ -7783,6 +7783,29 @@
    "51d376d83a0f0829"
   ]
  },
+ "H163": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "lemma_len_subset": "vstd::set_lib::lemma_len_subset",
+    "lemma_set_intersect_union_lens": "vstd::set_lib::lemma_set_intersect_union_lens",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "f64d2722fd31006d",
+   "3b8b2cf8e761d24f"
+  ]
+ },
  "M001": {
   "banned": [
    "rlimit",
@@ -14923,6 +14946,102 @@
    "902cc6f0ecd4b028",
    "4c4c1f32dca0f736",
    "5a660f093f34dea6"
+  ]
+ },
+ "M286": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "lemma_subset_equality": "vstd::set_lib::lemma_subset_equality",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "c7c6503bc7090fbb",
+   "6efd1237499c28af",
+   "05292081721a325e",
+   "6a8b6d7c5f5e82ed"
+  ]
+ },
+ "M287": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "00c132e59f690a26",
+   "05292081721a325e",
+   "9c1dc6539b76894c",
+   "b3b5006346efb364",
+   "40e89da04ed519b4"
+  ]
+ },
+ "M288": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "34f26c9a7165ad07",
+   "67d706aa449f1025",
+   "443bd3409c32860e",
+   "4840a6484497d557",
+   "411c4ca5682e0844"
   ]
  }
 }

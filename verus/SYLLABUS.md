@@ -462,9 +462,9 @@ BUILD_SPEC §12 passes.
 | M106 | Reader-writer lock on one atomic word | counting invariant, recursive count spec, induction lemmas about Seq::update, spec model |  | OK |
 | M107 | Sense-reversing barrier: nobody leaves early | episode ghost counter, counting over local senses, Seq::update count lemma, spec model |  | OK |
 | M108 | ABA: a bad interleaving as a proof | existential witness for a trace, explicit Map/Seq states, step-by-step assert, counterexample as a theorem |  | OK |
-| M286 | Two-phase commit is atomic | message-set network, Step enum, frozen inductive invariant, from a set's size to its members (vstd::set_lib::lemma_subset_equality), assert forall .. implies .. by, trace induction | R43 | - |
-| M287 | OR-set: a concurrent add wins | CRDT as a spec transition system, nested Seq/struct/Set updates, Set::filter and union, freshness invariant, induction that starts in the middle of a trace, exists witness inside a set | R44 | - |
-| M288 | Seqlock: accepted reads are published, and why the even check matters | ghost log of results, carrying the witness of Seq::contains across a push (choose, then assert at the same index), trace induction, counterexample trace as an exists proof | R58 | - |
+| M286 | Two-phase commit is atomic | message-set network, Step enum, frozen inductive invariant, from a set's size to its members (vstd::set_lib::lemma_subset_equality), assert forall .. implies .. by, trace induction | R43 | OK |
+| M287 | OR-set: a concurrent add wins | CRDT as a spec transition system, nested Seq/struct/Set updates, Set::filter and union, freshness invariant, induction that starts in the middle of a trace, exists witness inside a set | R44 | OK |
+| M288 | Seqlock: accepted reads are published, and why the even check matters | ghost log of results, carrying the witness of Seq::contains across a push (choose, then assert at the same index), trace induction, counterexample trace as an exists proof | R58 | OK |
 
 ### 09_graphs_and_dynamic_programming
 
@@ -816,7 +816,7 @@ BUILD_SPEC §12 passes.
 | H054 | SPSC ring buffer: no slot race, FIFO | stale snapshots, ownership of slot ranges, quantified buffer-content invariant, % by a literal, trace induction |  | OK |
 | H055 | Treiber stack without address reuse | heap as Map, recursive list representation, frame lemma, immutability of published nodes, linearization points at CAS, trace induction |  | OK |
 | H056 | Lamport's bakery for three threads | pairwise ordering invariant, lexicographic order on (ticket, id), ghost 'passed' sets, trace induction |  | OK |
-| H163 | Single-decree Paxos: agreement | message-set protocol model, learner-found inductive invariant, quorum intersection as a returned witness, "no other value can be chosen below b" as a stable property, triggers on messages in a set, trace induction | R45 | - |
+| H163 | Single-decree Paxos: agreement | message-set protocol model, learner-found inductive invariant, quorum intersection as a returned witness, "no other value can be chosen below b" as a stable property, triggers on messages in a set, trace induction | R45 | OK |
 
 ### 09_graphs_and_dynamic_programming
 
