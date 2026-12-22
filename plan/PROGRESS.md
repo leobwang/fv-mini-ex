@@ -37,11 +37,11 @@ Lines that are not a pass: none.
 
 | Topic | Runs | Left at the pause |
 |---|---|---|
-| Dafny 21 | `wf_e230b00e-26c,wf_7891042b-1d4` | H144: learner run |
-| Verus 22 | `wf_551621a6-9a6` | H148, H149: learner run (and its fixes); H150: review, fix, learner |
+| Dafny 21 | `wf_e230b00e-26c,wf_7891042b-1d4` | H144: fixes from its learner run |
+| Verus 22 | `wf_551621a6-9a6` | H148, H149: fixes from their learner runs; H150: review, fix, learner run |
 | Lean 13 | `wf_f9274bb2-e13` | every problem written; M216–M225 and H131–H136 need review, fix (and the hards a learner run) |
 | Verus 08 | `wf_a204126e-b31` | every problem written; M100–M108 and H049–H056 need review, fix (and the hards a learner run). Corrections from the feature re-probe are in its catalog file |
-| Dafny 23 | `wf_238edf83-d92` | pilot done (E143–E145, M275); M276–M286 and H155–H161 to write |
+| Dafny 23 | `wf_238edf83-d92` | pilot done (E143–E145, M275); M276–M286 and H155–H161 to write (some have half-written folders) |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-21` (with the
