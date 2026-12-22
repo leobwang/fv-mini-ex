@@ -30,14 +30,13 @@ Lines that are not a pass: none.
 - Phase 0 (tooling), Phase 1 (all 198 existing Dafny/Verus problems in the folder format; the
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
-- Phase 3 new entries: Dafny topics 01–23 (all); Verus topics 01–22.
+- Phase 3 new entries: Dafny topics 01–23 (all); Verus topics 01–23 (all).
 - Phase 4: Lean topics 13, 16, 17, 18, 21, 22, 23, 24.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
 | Topic | Runs | Left on 2026-12-21, 21:45 |
 |---|---|---|
-| Verus 23 | `wf_0573bbd1-390` | started 2026-12-21, 22:12; all 22 to write |
 | Lean 15 | `wf_d7285f83-a9b` | started 2026-12-21, 22:23; all 22 to write |
 | Lean 11 | `wf_7f036f23-78f` | started 2026-12-21, 22:45; all 23 to write |
 | Lean 12 | `wf_b962224b-617` | started 2026-12-21, 23:27; all 21 to write |
@@ -56,7 +55,7 @@ agents. Two or three full topics at a time.
 (DESIGN §5, `tools/test_check.py`). Every Dafny/Verus entry in specs.json needs an `env`; `--freeze` writes it.
 
 **Next, in BUILD_SPEC order:**
-- Phase 3 steps 9–10 (§8 table): Verus 23.
+- Phase 3 steps 1–10 are done; the shared-row problems and the densify passes are left.
 - **Shared-row NEW problems (found missing 2026-12-21).** `shared.md` marks 31 problems `NEW:`; they had no
   catalog ID, so the topic runs skipped them and the totals (2,025) left them out. True total: 2,056.
   - They take the next free IDs of their tier, like Lean's: Dafny M287–M293, H162; Verus M285–M288,
