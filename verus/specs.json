@@ -1914,6 +1914,93 @@
    "17c385369c955db8"
   ]
  },
+ "E100": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "JoinHandle": "vstd::thread::JoinHandle",
+    "PPtr": "vstd::simple_pptr::PPtr",
+    "PointsTo": "vstd::simple_pptr::PointsTo",
+    "spawn": "vstd::thread::spawn",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "98e93af8d01ffb37",
+   "d1b313f37b7af4a8"
+  ]
+ },
+ "E101": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "AtomicU64": "vstd::atomic_ghost::AtomicU64",
+    "atomic_with_ghost": "vstd::atomic_ghost::atomic_with_ghost",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "b79966b3ded77c10",
+   "3a51aca00b7ef60e"
+  ]
+ },
+ "E102": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "RwLock": "vstd::rwlock::RwLock",
+    "RwLockPredicate": "vstd::rwlock::RwLockPredicate",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "8699ac5deb70e240"
+  ]
+ },
+ "E103": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "GhostVar": "vstd::resource::ghost_var::GhostVar",
+    "GhostVarAuth": "vstd::resource::ghost_var::GhostVarAuth",
+    "Loc": "vstd::resource::Loc",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "b0b18fa793572495"
+  ]
+ },
  "E104": {
   "banned": [],
   "env": {
@@ -4344,6 +4431,341 @@
    "9ceb8b30b7b7cdf3",
    "e0cc82cbac837c89",
    "4dfa2038342ad2c4"
+  ]
+ },
+ "H049": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "f1d54725bd56b9d8",
+   "072885569076365d",
+   "d1c7d4d9edcbad79"
+  ]
+ },
+ "H050": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "Arc": "std::sync::Arc",
+    "AtomicU64": "vstd::atomic_ghost::AtomicU64",
+    "GhostVar": "vstd::resource::ghost_var::GhostVar",
+    "GhostVarAuth": "vstd::resource::ghost_var::GhostVarAuth",
+    "JoinHandle": "vstd::thread::JoinHandle",
+    "Loc": "vstd::resource::Loc",
+    "atomic_with_ghost": "vstd::atomic_ghost::atomic_with_ghost",
+    "spawn": "vstd::thread::spawn",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "ee607dcceaf44a67",
+   "49957adeb1c322dd",
+   "b42c944ba00cc019",
+   "dd7e34decbed2a47",
+   "aa62a4c71c3a88d1",
+   "ededb2d86944b190",
+   "e2ec04a6c1a79463",
+   "63c884e71ddb2425",
+   "9e7ac3da3854a0a3",
+   "aba975cb3cd3325a"
+  ]
+ },
+ "H051": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "Arc": "std::sync::Arc",
+    "AtomicBool": "vstd::atomic_ghost::AtomicBool",
+    "CellId": "vstd::cell::CellId",
+    "GhostSetAuth": "vstd::resource::set::GhostSetAuth",
+    "GhostSingleton": "vstd::resource::set::GhostSingleton",
+    "GhostVar": "vstd::resource::ghost_var::GhostVar",
+    "GhostVarAuth": "vstd::resource::ghost_var::GhostVarAuth",
+    "Loc": "vstd::resource::Loc",
+    "PCell": "vstd::cell::pcell::PCell",
+    "PointsTo": "vstd::cell::pcell::PointsTo",
+    "atomic_with_ghost": "vstd::atomic_ghost::atomic_with_ghost",
+    "spawn": "vstd::thread::spawn",
+    "tracked_swap": "vstd::modes::tracked_swap",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "3d824090466b63f3",
+   "3bf4e6882b4fe6c8",
+   "cb2a906b243bc05f",
+   "d59aed14c95796d5",
+   "1393bd4696f078d9",
+   "83082258085466fd",
+   "e95a0031c3d8b50d",
+   "0da6b740f8f12826",
+   "68a5a1c09b00a9ee",
+   "b82b78ea0b023182"
+  ]
+ },
+ "H052": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "Arc": "std::sync::Arc",
+    "AtomicInvariant": "vstd::invariant::AtomicInvariant",
+    "GhostVar": "vstd::resource::ghost_var::GhostVar",
+    "GhostVarAuth": "vstd::resource::ghost_var::GhostVarAuth",
+    "InvariantPredicate": "vstd::invariant::InvariantPredicate",
+    "Loc": "vstd::resource::Loc",
+    "RwLock": "vstd::rwlock::RwLock",
+    "RwLockPredicate": "vstd::rwlock::RwLockPredicate",
+    "open_atomic_invariant": "vstd::invariant::open_atomic_invariant",
+    "spawn": "vstd::thread::spawn",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "6dfc48d3cf797481",
+   "3442e89a0b15ecf0",
+   "a55e7cf3d6433868",
+   "2555b9b17c35f7b2",
+   "7725e730c933cc9c",
+   "9eb1b1531b0a3221",
+   "785cf43b90fdb675"
+  ]
+ },
+ "H053": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!",
+     "impl ResourceAlgebra for RcP"
+    ],
+    [
+     "verus!",
+     "impl PCM for RcP"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!",
+     "impl RcBox"
+    ],
+    [
+     "verus!",
+     "impl RcBox"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "Arc": "std::sync::Arc",
+    "AtomicU64": "vstd::atomic_ghost::AtomicU64",
+    "Loc": "vstd::resource::Loc",
+    "PCM": "vstd::resource::pcm::PCM",
+    "PPtr": "vstd::simple_pptr::PPtr",
+    "PointsTo": "vstd::simple_pptr::PointsTo",
+    "Resource": "vstd::resource::pcm::Resource",
+    "ResourceAlgebra": "vstd::resource::algebra::ResourceAlgebra",
+    "atomic_with_ghost": "vstd::atomic_ghost::atomic_with_ghost",
+    "spawn": "vstd::thread::spawn",
+    "tracked_swap": "vstd::modes::tracked_swap",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "ab45204ceb37349f",
+   "f296143b314ed8af",
+   "c91dced630995882",
+   "2b59f9e7eb0e6d46",
+   "3943b3680aa1fe5d",
+   "b02992602c556eae",
+   "6e8bf01985981731",
+   "4227af8dc7a70e0d",
+   "4866b16a189a9517",
+   "cf6a3af183f1c2b3"
+  ]
+ },
+ "H054": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "lemma_fundamental_div_mod": "vstd::arithmetic::div_mod::lemma_fundamental_div_mod",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "8117aed35168a3cf",
+   "3870d7702cf870b8"
+  ]
+ },
+ "H055": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "5a476c2d6ebfc093",
+   "20ebc6f7edb1741c"
+  ]
+ },
+ "H056": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "dc3530238ca12823",
+   "7e6480b33032780c"
   ]
  },
  "H057": {
@@ -9349,6 +9771,347 @@
    "0241c5448f1dbc3f",
    "23f49aaa1921441e",
    "521c02d64e837877"
+  ]
+ },
+ "M099": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "GhostVar": "vstd::resource::ghost_var::GhostVar",
+    "GhostVarAuth": "vstd::resource::ghost_var::GhostVarAuth",
+    "History": "history::History",
+    "HistoryAuth": "history::HistoryAuth",
+    "Loc": "vstd::resource::Loc",
+    "RwLock": "vstd::rwlock::RwLock",
+    "RwLockPredicate": "vstd::rwlock::RwLockPredicate",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "0ac5ab0ed34d0776",
+   "51f91a5e64a65a5e",
+   "9a32543370b4f2dd",
+   "5be5c68021850e2b"
+  ]
+ },
+ "M100": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "JoinHandle": "vstd::thread::JoinHandle",
+    "spawn": "vstd::thread::spawn",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "caecb4edbadf3cc7",
+   "a28316b905dec08c",
+   "189ad79b295fe163",
+   "4b16ef10f07f70a9",
+   "c00def59fc3ce80b"
+  ]
+ },
+ "M101": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "Arc": "std::sync::Arc",
+    "AtomicInvariant": "vstd::invariant::AtomicInvariant",
+    "GhostSetAuth": "vstd::resource::set::GhostSetAuth",
+    "GhostSingleton": "vstd::resource::set::GhostSingleton",
+    "GhostSubset": "vstd::resource::set::GhostSubset",
+    "InvariantPredicate": "vstd::invariant::InvariantPredicate",
+    "Loc": "vstd::resource::Loc",
+    "PAtomicU64": "vstd::atomic::PAtomicU64",
+    "PermissionU64": "vstd::atomic::PermissionU64",
+    "open_atomic_invariant": "vstd::invariant::open_atomic_invariant",
+    "spawn": "vstd::thread::spawn",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "03b0842b4557ea19",
+   "b3b616f7575ae9e9",
+   "9920c5cf50fec82e",
+   "d69860ba6c3df2ba"
+  ]
+ },
+ "M102": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "Arc": "std::sync::Arc",
+    "AtomicU64": "vstd::atomic_ghost::AtomicU64",
+    "GhostVar": "vstd::resource::ghost_var::GhostVar",
+    "GhostVarAuth": "vstd::resource::ghost_var::GhostVarAuth",
+    "JoinHandle": "vstd::thread::JoinHandle",
+    "Loc": "vstd::resource::Loc",
+    "atomic_with_ghost": "vstd::atomic_ghost::atomic_with_ghost",
+    "spawn": "vstd::thread::spawn",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "e3133dee24f048f8",
+   "b763b9a4228306b2",
+   "2223ce3331288f85",
+   "14c4c28cd1f7dfe6",
+   "c8e05e8bcb61aac9",
+   "5dc4170bd1e3e237"
+  ]
+ },
+ "M103": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "AtomicU64": "vstd::atomic_ghost::AtomicU64",
+    "Loc": "vstd::resource::Loc",
+    "PCM": "vstd::resource::pcm::PCM",
+    "Resource": "vstd::resource::pcm::Resource",
+    "ResourceAlgebra": "vstd::resource::algebra::ResourceAlgebra",
+    "atomic_with_ghost": "vstd::atomic_ghost::atomic_with_ghost",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "0cb8cb998738db21",
+   "1db03d52bea790da",
+   "c59c980de8765f77",
+   "13003644a8d45012"
+  ]
+ },
+ "M104": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!",
+     "impl ResourceAlgebra for RcC"
+    ],
+    [
+     "verus!",
+     "impl PCM for RcC"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "PCM": "vstd::resource::pcm::PCM",
+    "Resource": "vstd::resource::pcm::Resource",
+    "ResourceAlgebra": "vstd::resource::algebra::ResourceAlgebra",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "ed16b53b9bcb8f1e",
+   "35d648c1f042703d",
+   "2ceb6c12fe92a0e8",
+   "34cb9b38c4bb991f",
+   "d1ee59b091d0df5f",
+   "5b198e9aeffc0595",
+   "f91eac11bf58acd5"
+  ]
+ },
+ "M105": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "38e8418d6cfc4a96",
+   "5cb612443a19a15a",
+   "bb78a18c968b20d9"
+  ]
+ },
+ "M106": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "216cebb16fbc205b",
+   "feb37d0f00783d03",
+   "af1af2184eabdb85",
+   "3a849e2fe63d28b5"
+  ]
+ },
+ "M107": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "ac6762c766946669",
+   "feb37d0f00783d03",
+   "af1af2184eabdb85",
+   "b73dcde273a1f9e7"
+  ]
+ },
+ "M108": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "46c8cc3ea9250b33",
+   "616cec5fed9b4532"
   ]
  },
  "M109": {

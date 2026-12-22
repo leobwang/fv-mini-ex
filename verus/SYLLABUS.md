@@ -183,10 +183,10 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E100 | Hand back a thread's promise | vstd::thread::spawn, closure ensures, JoinHandle::predicate, join |  | - |
-| E101 | Aligned bump offset | vstd::atomic_ghost::AtomicU64, struct_with_invariants!, atomic_with_ghost! (load) |  | - |
-| E102 | Consistent snapshot under an RwLock | vstd::rwlock::{RwLock, RwLockPredicate}, acquire_read, ReadHandle::borrow, release_read |  | - |
-| E103 | Ghost view: agree, then update | vstd::resource::ghost_var::{GhostVarAuth, GhostVar}, agree, update |  | - |
+| E100 | Hand back a thread's promise | vstd::thread::spawn, closure ensures, JoinHandle::predicate, join |  | OK |
+| E101 | Aligned bump offset | vstd::atomic_ghost::AtomicU64, struct_with_invariants!, atomic_with_ghost! (load) |  | OK |
+| E102 | Consistent snapshot under an RwLock | vstd::rwlock::{RwLock, RwLockPredicate}, acquire_read, ReadHandle::borrow, release_read |  | OK |
+| E103 | Ghost view: agree, then update | vstd::resource::ghost_var::{GhostVarAuth, GhostVar}, agree, update |  | OK |
 
 #### 09_graphs_and_dynamic_programming
 
@@ -451,16 +451,16 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M099 | Linearizable transfer under one big lock | RwLock acquire_write/release_write, tracked value inside the lock, GhostVar agree/update, overflow bound from the lock predicate |  | - |
-| M100 | Fork two half-sums | Vec::split_off spec, ghost snapshot before a move, closure ensures over moved data, JoinHandle::predicate in a fn postcondition |  | - |
-| M101 | Striped ID allocator on a raw atomic | vstd::atomic::{PAtomicU64, PermissionU64}, vstd::invariant::{AtomicInvariant, InvariantPredicate}, open_atomic_invariant!, Arc + spawn |  | - |
-| M102 | Two threads, one counter, ghost contributions | Owicki-Gries auxiliary (contribution) variables, GhostVar agree/update inside atomic_with_ghost!, fetch_add, Tracked closure results through join |  | - |
-| M103 | High-water mark with lower-bound tokens | custom PCM Resource (update, split, validate_2), atomic_with_ghost! fetch_max with update prev -> next, monotone ghost state |  | - |
-| M104 | Reference-count ghost algebra | vstd::resource::algebra::ResourceAlgebra + pcm::PCM impl, Resource::update/split/join/validate_2, auth-fragment counting |  | - |
-| M105 | Peterson's algorithm: find the invariant | spec transition system, inductive strengthening, Seq update, #[trigger] on s.pc[i] |  | - |
-| M106 | Reader-writer lock on one atomic word | counting invariant, recursive count spec, induction lemmas about Seq::update, spec model |  | - |
-| M107 | Sense-reversing barrier: nobody leaves early | episode ghost counter, counting over local senses, Seq::update count lemma, spec model |  | - |
-| M108 | ABA: a bad interleaving as a proof | existential witness for a trace, explicit Map/Seq states, step-by-step assert, counterexample as a theorem |  | - |
+| M099 | Linearizable transfer under one big lock | RwLock acquire_write/release_write, tracked value inside the lock, GhostVar agree/update, overflow bound from the lock predicate |  | OK |
+| M100 | Fork two half-sums | Vec::split_off spec, ghost snapshot before a move, closure ensures over moved data, JoinHandle::predicate in a fn postcondition |  | OK |
+| M101 | Striped ID allocator on a raw atomic | vstd::atomic::{PAtomicU64, PermissionU64}, vstd::invariant::{AtomicInvariant, InvariantPredicate}, open_atomic_invariant!, Arc + spawn |  | OK |
+| M102 | Two threads, one counter, ghost contributions | Owicki-Gries auxiliary (contribution) variables, GhostVar agree/update inside atomic_with_ghost!, fetch_add, Tracked closure results through join |  | OK |
+| M103 | High-water mark with lower-bound tokens | custom PCM Resource (update, split, validate_2), atomic_with_ghost! fetch_max with update prev -> next, monotone ghost state |  | OK |
+| M104 | Reference-count ghost algebra | vstd::resource::algebra::ResourceAlgebra + pcm::PCM impl, Resource::update/split/join/validate_2, auth-fragment counting |  | OK |
+| M105 | Peterson's algorithm: find the invariant | spec transition system, inductive strengthening, Seq update, #[trigger] on s.pc[i] |  | OK |
+| M106 | Reader-writer lock on one atomic word | counting invariant, recursive count spec, induction lemmas about Seq::update, spec model |  | OK |
+| M107 | Sense-reversing barrier: nobody leaves early | episode ghost counter, counting over local senses, Seq::update count lemma, spec model |  | OK |
+| M108 | ABA: a bad interleaving as a proof | existential witness for a trace, explicit Map/Seq states, step-by-step assert, counterexample as a theorem |  | OK |
 
 ### 09_graphs_and_dynamic_programming
 
@@ -802,14 +802,14 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H049 | Ticket lock model: exclusion and FIFO entry | N-thread spec model over Seq, pairwise-distinctness invariant, ghost history sequences, two-index triggers |  | - |
-| H050 | N threads, one counter | ghost Map of GhostVarAuth in an atomic invariant, sum-over-map lemmas, recursive tracked agree, spawn loop with JoinHandle::predicate, tracked map built in a loop |  | - |
-| H051 | Spinlock over a cell: no lost updates | AtomicBool CAS with `returning`, tracked_swap of a payload, PCell borrow/replace under a permission, GhostVar contributions, GhostSingleton disjointness for a forced solo acquire, bounded retry loop |  | - |
-| H052 | Fine-grained bank: a concurrent audit sees the total | per-object RwLocks holding ghost authorities, a global AtomicInvariant opened in a ghost-only block, GhostVar reservations, facts learned inside an invariant block justifying exec arithmetic, ReadHandle borrow |  | - |
-| H053 | Arc-style refcount: the last dropper reclaims | custom auth/fragment PCM with receipts, fetch_sub_wrapping with update prev -> next, Resource validate_2/join/update/split inside an atomic ghost block, tracked_swap of the payload perm |  | - |
-| H054 | SPSC ring buffer: no slot race, FIFO | stale snapshots, ownership of slot ranges, quantified buffer-content invariant, % by a literal, trace induction |  | - |
-| H055 | Treiber stack without address reuse | heap as Map, recursive list representation, frame lemma, immutability of published nodes, linearization points at CAS, trace induction |  | - |
-| H056 | Lamport's bakery for three threads | pairwise ordering invariant, lexicographic order on (ticket, id), ghost 'passed' sets, trace induction |  | - |
+| H049 | Ticket lock model: exclusion and FIFO entry | N-thread spec model over Seq, pairwise-distinctness invariant, ghost history sequences, two-index triggers |  | OK |
+| H050 | N threads, one counter | ghost Map of GhostVarAuth in an atomic invariant, sum-over-map lemmas, recursive tracked agree, spawn loop with JoinHandle::predicate, tracked map built in a loop |  | OK |
+| H051 | Spinlock over a cell: no lost updates | AtomicBool CAS with `returning`, tracked_swap of a payload, PCell borrow/replace under a permission, GhostVar contributions, GhostSingleton disjointness for a forced solo acquire, bounded retry loop |  | OK |
+| H052 | Fine-grained bank: a concurrent audit sees the total | per-object RwLocks holding ghost authorities, a global AtomicInvariant opened in a ghost-only block, GhostVar reservations, facts learned inside an invariant block justifying exec arithmetic, ReadHandle borrow |  | OK |
+| H053 | Arc-style refcount: the last dropper reclaims | custom auth/fragment PCM with receipts, fetch_sub_wrapping with update prev -> next, Resource validate_2/join/update/split inside an atomic ghost block, tracked_swap of the payload perm |  | OK |
+| H054 | SPSC ring buffer: no slot race, FIFO | stale snapshots, ownership of slot ranges, quantified buffer-content invariant, % by a literal, trace induction |  | OK |
+| H055 | Treiber stack without address reuse | heap as Map, recursive list representation, frame lemma, immutability of published nodes, linearization points at CAS, trace induction |  | OK |
+| H056 | Lamport's bakery for three threads | pairwise ordering invariant, lexicographic order on (ticket, id), ghost 'passed' sets, trace induction |  | OK |
 
 ### 09_graphs_and_dynamic_programming
 
