@@ -17,8 +17,8 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no Order, no search window).
 Assumed: Verus basics (fn, requires/ensures, loops with invariants, Vec and v@, spec fn), M042
-(binary search on a sorted Vec), E091 (a closure literal with requires/ensures, f.requires,
-f.ensures) and E092 (match on an Ordering).
+(binary search on a sorted Vec), E090 (a closure literal with requires/ensures, f.requires,
+f.ensures) and E091 (match on an Ordering).
 */
 use vstd::prelude::*;
 use core::cmp::Ordering;
@@ -99,7 +99,7 @@ fn r2_tie<E, F: Fn(&E) -> Ordering>(
 
 // R3 · `match ask(&f, x) { Ordering::Greater => …, _ => … }` changes the CONTEXT in each arm: the
 // arm knows its variant, and the `_` arm knows that every earlier arm did not match. With the
-// tie, that is a fact about w(*x). An exec `==` on Ordering gives nothing (E092).
+// tie, that is a fact about w(*x). An exec `==` on Ordering gives nothing (E091).
 fn r3_heavier<E, F: Fn(&E) -> Ordering>(
     x: &E,
     f: F,

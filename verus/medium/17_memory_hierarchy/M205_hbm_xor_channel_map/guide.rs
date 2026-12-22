@@ -20,7 +20,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects (an RGB565 pixel,
 not a DRAM address).
 Assumed: Verus basics (fn, proof fn, requires/ensures, assert, proof { } blocks in exec code),
-u32/u64, structs with pub fields, `>>`, `<<`, `&`, `|`, `^`. E129 (Same cache line by XOR) met
+u32/u64, structs with pub fields, `>>`, `<<`, `&`, `|`, `^`. E128 (Same cache line by XOR) met
 by (bit_vector) and its blindness to `let`.
 */
 use vstd::prelude::*;

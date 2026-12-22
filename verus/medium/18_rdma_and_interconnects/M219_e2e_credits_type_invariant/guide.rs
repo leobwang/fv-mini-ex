@@ -21,7 +21,7 @@ arrive late, not a sender or its counters).
 Assumed: Verus basics (fn, requires/ensures, structs, &mut self with old/final, u32/u64 and
 overflow checks, spec fn, proof fn, proof { } blocks), Rust modules (`mod m { pub ... }`,
 private fields), and a struct type invariant with use_type_invariant on &self and &mut self
-(E064, E089, E090).
+(E064, E088, E089).
 */
 use vstd::prelude::*;
 

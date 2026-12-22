@@ -23,7 +23,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a string of lamps that grows
 at the FRONT: no links between lamps, no exec pointers to either end).
 Assumed: Verus basics (fn, requires/ensures, spec fn, proof fn, &mut with old/final, Seq and
-Map, forall with #[trigger], assert forall … implies … by), E095 (PPtr, PointsTo, PPtr::new,
+Map, forall with #[trigger], assert forall … implies … by), E094 (PPtr, PointsTo, PPtr::new,
 borrow, into_inner, Tracked(..) permissions) and M082 (a Tracked<Map<nat, PointsTo<T>>> field,
 tracked_insert, tracked_remove, assigning a Ghost field, naming one instance of a forall,
 re-proving a forall about self after a write).

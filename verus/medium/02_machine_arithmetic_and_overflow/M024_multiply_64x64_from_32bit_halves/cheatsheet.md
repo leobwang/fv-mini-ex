@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`, `as int`, `spec fn`,
-`proof fn`; E083 (`/` and `%` by a literal power of two split a word exactly, and a product bound
+`proof fn`; E082 (`/` and `%` by a literal power of two split a word exactly, and a product bound
 must be tight enough for what is added after it); M021 (`assert … by (nonlinear_arith) requires …`
 sees only its own `requires`). R1 recalls the last one. **New here:** a helper `proof fn` that
 proves a product bound once and is called once per product (R1, R2); multiplying out a product of a
@@ -80,7 +80,7 @@ changes the **context**. By a literal divisor Verus knows by itself that
 `w == (w / 0x1_0000) * 0x1_0000 + w % 0x1_0000` and that both digits are `< 0x1_0000`, so the
 lemma's `requires` hold. The call adds the lemma's `ensures`, and the exec product `wl * vh` then has
 no overflow goal left. The halves stay `u32` (`u64` in the exercise): no cast is needed. A shift
-`v >> 16` gives a digit whose value Verus does not know (E083). Placeholders: `w v: u32`, the low
+`v >> 16` gives a digit whose value Verus does not know (E082). Placeholders: `w v: u32`, the low
 digit of `w` and the high digit of `v`.
 
 | Experiment | Verifier |
@@ -152,7 +152,7 @@ exactly `K^2 - 1`.
 ## Traps
 
 - **No `u128`, no shortcut.** `a * b` in `u64` overflows ("possible arithmetic underflow/overflow"
-  on `a * b`). The banned `u128` would make this E083. Casts and conversions are banned too
+  on `a * b`). The banned `u128` would make this E082. Casts and conversions are banned too
   (`as`, `into`, `from`, `try_into`, `try_from`): `let mut p = 0u128; p = a as _;` widens without
   writing `u128` where the checker looks for it. The solution needs none: the halves come from `%`
   and `/` (R2), and in specs and asserts `u64` names are already `int`.

@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no sort, no price levels).
 Assumed: Verus basics (fn, requires/ensures, loops with invariants, Vec and v@, spec fn, proof
-fn), E031 (a swap keeps the multiset), E091 (a closure literal with requires/ensures,
+fn), E031 (a swap keeps the multiset), E090 (a closure literal with requires/ensures,
 f.requires, f.ensures) and M070 (a comparator closure tied to a Ghost spec function, closure
 facts restated in a loop invariant).
 */

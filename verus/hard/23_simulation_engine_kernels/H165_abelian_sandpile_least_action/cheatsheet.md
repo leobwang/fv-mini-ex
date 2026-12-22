@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics, recursive `spec fn`s that peel off the last entry (M037), `proof fn`s that call
-themselves, `by (nonlinear_arith)` (E148). **New here:** a claim about every entry of a trace, flat indices
+themselves, `by (nonlinear_arith)` (E147). **New here:** a claim about every entry of a trace, flat indices
 in both directions, the closed form of a replay, using a lemma about one index for every index, and
 comparing two traces by their counts.
 

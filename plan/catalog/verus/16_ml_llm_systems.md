@@ -4,14 +4,14 @@ Catalog section for `verus/medium|hard/16_ml_llm_systems/` (warm-ups in `verus/e
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E126, E127, E128, M191. The learner solved M191 in 1 verifier run with no hints and took about 10-15 min. None of its checkpoints were tested, so they are measured only on the solution.)
+**Topic conventions** (from the pilot: E125, E126, E127, M191. The learner solved M191 in 1 verifier run with no hints and took about 10-15 min. None of its checkpoints were tested, so they are measured only on the solution.)
 
 - **Model shape:** there is no state machine yet, and no channel, crash or leakage model. Every problem is single-threaded, every theorem is a safety or functional postcondition, and the GOAL says so in a `Model:` line, for example "one sequence's block table (one row of vLLM's block_tables), one thread". Later state-bearing problems (pool, block manager, scheduler) use an explicit `spec fn well_formed(&self)` in requires/ensures, never `#[verifier::type_invariant]`. Ownership is a `Ghost<Map<nat, …>>` or `Ghost<Set<nat>>`, sharing is a holder `Set` per block, and a target model is a `Ghost<spec_fn(Seq<u32>) -> u32>` (catalog Modeling rules).
 - **Frozen spec fns. Copy them verbatim, as private `spec fn` inside the user's BEGIN SPEC:**
-  - `spec fn blocks(len: int) -> int { (len + 15) / 16 }` (E126). It is shared by every KV and scheduler problem. Its exec form is `let q = len / 16; if len % 16 == 0 { q } else { q + 1 }`.
-  - `spec fn attends(q: int, k: int, w: int) -> bool { k <= q && q - k < w }` (E127). It is reused by the rolling cache. Its exec form is `k <= q && q - k < w`, with the guard on the left.
+  - `spec fn blocks(len: int) -> int { (len + 15) / 16 }` (E125). It is shared by every KV and scheduler problem. Its exec form is `let q = len / 16; if len % 16 == 0 { q } else { q + 1 }`.
+  - `spec fn attends(q: int, k: int, w: int) -> bool { k <= q && q - k < w }` (E126). It is reused by the rolling cache. Its exec form is `k <= q && q - k < w`, with the guard on the left.
   - `spec fn slot(table: Seq<u32>, bs: int, p: int) -> int { table[p / bs] * bs + p % bs }` (M191).
-  - The acceptance rule is E128's three ensures, `k <= draft.len()`, the agreeing-prefix forall, and `k == draft.len() || draft[k as int] != target[k as int]`. Speculative-decoding problems restate it in that form.
+  - The acceptance rule is E127's three ensures, `k <= draft.len()`, the agreeing-prefix forall, and `k == draft.len() || draft[k as int] != target[k as int]`. Speculative-decoding problems restate it in that form.
 - **Geometry:** use the literal B = 16 everywhere except M191, which takes a runtime `bs` with `1 <= bs <= 1024` and `num_blocks <= 65536`. An exec product is bounded by a literal (`0x400_0000` = 65536*1024). Physical block ids are `u32`, results are widened to `u64` and indices are cast with `as usize`.
 - **Layout:**
   - Header line: `// ID | Title | time | constructs`. The time equals the catalog's Time column.
@@ -30,7 +30,7 @@ Catalog section for `verus/medium|hard/16_ml_llm_systems/` (warm-ups in `verus/e
   - In later mediums, give each assert's role, its entry and which facts go in its `requires`, and leave at least one formula (an invariant or the asserted inequality) for the learner to work out.
   - The coordinator should confirm the checkpoints with `tools/guide_sync.py` and a problem.rs edit, because the learner did not test them.
 - **Guide placeholders:** never the exercise's nouns (block, table, slot, sequence, draft, target, token, logit).
-  - So far: `round8` on `u32` in groups of 8 (E126); cache-entry staleness `stale(now, t, ttl)` using `||` (E127); a stop token and vocab cap `cap` on one `&Vec<u32>` (E128, which drifts close to the domain, so avoid "token" from now on); a row-major `grid` with `h` rows and width `w` and cells `(r, c)` (M191).
+  - So far: `round8` on `u32` in groups of 8 (E125); cache-entry staleness `stale(now, t, ttl)` using `||` (E126); a stop token and vocab cap `cap` on one `&Vec<u32>` (E127, which drifts close to the domain, so avoid "token" from now on); a row-major `grid` with `h` rows and width `w` and cells `(r, c)` (M191).
   - Pick new non-ML objects for later guides (shelves, seats, parking bays, timetables, inventories) and say in "Part W: … objects that are not the exercise's (…)" what stands in for what.
 - **Measured facts. Cite these, don't re-probe:**
   - `/` and `%` by a literal give `x == k*(x/k) + x%k` automatically. By a variable `d` the verifier knows only `0 <= x % d < d` and `x / d <= x`, and the link needs `lemma_fundamental_div_mod(x, d)`, called once per number.
@@ -43,7 +43,7 @@ Catalog section for `verus/medium|hard/16_ml_llm_systems/` (warm-ups in `verus/e
   - `&&` and `||` guard their right side: the bounds test goes first. Loop isolation drops the fn requires even in the guard, so restate `draft.len() <= target.len()`.
   - A negated guard gives `>=`; the invariant `k <= len` turns it into `==`.
   - The widening alternative `((len as u128 + 15) / 16) as u64` also verifies.
-- **Fix to carry (coordinator):** the HOW TO USE blocks in E126–E128 and M191's guide.rs lack topic 15's line "To try a SKELETON checkpoint, edit problem.rs in place and restore it", because `tools/check-file` refuses scratch copies. Add it there and in every later guide of this topic.
+- **Fix to carry (coordinator):** the HOW TO USE blocks in E125–E127 and M191's guide.rs lack topic 15's line "To try a SKELETON checkpoint, edit problem.rs in place and restore it", because `tools/check-file` refuses scratch copies. Add it there and in every later guide of this topic.
 
 
 **Scope:** Verus 16 teaches verified pieces of an LLM serving and inference stack. Each piece is a small, single-threaded engine component. It covers KV-cache memory: slot addressing, the block pool, the rolling window cache, the block manager, fork with copy-on-write, and prefix caching. It also covers scheduling (token and block budgets, FCFS admission, recompute preemption), byte-level BPE tokenization, symmetric int8 quantization in fixed point, decoding (top-k, top-p, grammar-constrained steps, greedy speculative decoding), packed variable-length attention metadata, and mixture-of-experts routing. Boundaries: KV offload to CPU or over RDMA belongs to topic 18. GPU kernel index coverage, masked loads and accumulator overflow belong to topic 19. A generic FIFO ring buffer is H04, generic sorts are topic 03, and concurrency is topic 08, so this topic models the engine core as one thread.
@@ -67,9 +67,9 @@ Catalog section for `verus/medium|hard/16_ml_llm_systems/` (warm-ups in `verus/e
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E126 | KV blocks for a sequence | easy | 1-2 min |  |
-| E127 | Sliding-window causal mask | easy | 1-2 min |  |
-| E128 | Accepted draft prefix | easy | 2-3 min |  |
+| E125 | KV blocks for a sequence | easy | 1-2 min |  |
+| E126 | Sliding-window causal mask | easy | 1-2 min |  |
+| E127 | Accepted draft prefix | easy | 2-3 min |  |
 | M191 | Paged KV slot address | medium | 10-15 min |  |
 | M192 | KV block pool | medium | 15-20 min |  |
 | M193 | Rolling-buffer KV cache | medium | 10-15 min |  |
@@ -90,7 +90,7 @@ Catalog section for `verus/medium|hard/16_ml_llm_systems/` (warm-ups in `verus/e
 | H111 | BPE encode round trip | hard | 1-1.5 h |  |
 | H112 | MoE dispatch and combine | hard | 1-1.5 h |  |
 
-#### E126 · KV blocks for a sequence
+#### E125 · KV blocks for a sequence
 
 `blocks_needed` · easy · 1-2 min
 
@@ -98,7 +98,7 @@ Catalog section for `verus/medium|hard/16_ml_llm_systems/` (warm-ups in `verus/e
 - **Constructs:** overflow-safe ceiling division, / and % by a literal
 - **Notes:** Trap: the obvious (len + 15) / 16 overflows near u64::MAX. The fix len / 16 + (if len % 16 == 0 { 0 } else { 1 }) verifies with no proof text (re-probed). The stub `0 // TODO` fails. The spec fn blocks is reused by every KV and scheduler problem in the topic.
 
-#### E127 · Sliding-window causal mask
+#### E126 · Sliding-window causal mask
 
 `sliding_window_mask` · easy · 1-2 min
 
@@ -106,7 +106,7 @@ Catalog section for `verus/medium|hard/16_ml_llm_systems/` (warm-ups in `verus/e
 - **Constructs:** usize subtraction underflow, && short-circuit guarding a subtraction
 - **Notes:** The lesson is operand order: `q - k < w && k <= q` fails with an underflow error, while `k <= q && q - k < w` verifies with no proof (re-probed). The stub `false // TODO` fails. attends is reused by rolling_kv_cache.
 
-#### E128 · Accepted draft prefix
+#### E127 · Accepted draft prefix
 
 `accepted_draft_prefix` · easy · 2-3 min
 

@@ -1,7 +1,7 @@
 // M193 | Rolling-buffer KV cache | 10-15 min | Ghost<Seq> history field, &mut self with well_formed, Vec::set, % by a variable, assert forall with a guarded lemma call, vstd div_mod lemma, nonlinear_arith
 // GOAL
 //   Sliding-window attention (Mistral) lets the query at token position q attend only the key
-//   positions k with attends(q, k, W): k <= q and q - k < W, for a window of W positions (E127).
+//   positions k with attends(q, k, W): k <= q and q - k < W, for a window of W positions (E126).
 //   So the KV cache (the attention keys and values of past tokens) only needs the last W
 //   positions: Mistral's rolling buffer cache has W slots and stores position p in slot p % W,
 //   overwriting position p - W, which has just left the window. Here a slot holds one u32 that

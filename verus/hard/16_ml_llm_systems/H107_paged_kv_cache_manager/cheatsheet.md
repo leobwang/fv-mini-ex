@@ -11,7 +11,7 @@ its view `v@`, `v.set(i, x)`, `spec fn`, `if`/`else`, `while` loops with invaria
 `decreases`. From M192: an explicit struct invariant on `&mut self` (`requires old(self).inv()`,
 `ensures final(self).inv()`), a ghost field updated in a `proof { }` block, `Seq::contains` as an
 exists (name the entry; open a known one with `choose`), `assert forall … implies … by { … }`,
-`v.pop()`, `v.push(x)`. From E126: `blocks(len) = (len + 15) / 16`.
+`v.pop()`, `v.push(x)`. From E125: `blocks(len) = (len + 15) / 16`.
 **New here:** writing the struct invariant yourself; a ghost `Map` as the inverse of a table
 (two-way agreement) and what each direction proves; `Map` lookups after `insert`/`remove`;
 two-state lemmas (`let ghost pre = *self;` and `Self::lemma(pre, *self, …)`); bridging

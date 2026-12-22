@@ -22,7 +22,7 @@ Part W: entries combined, on the same kind of sorted-Seq map but on other types 
 lockers: door numbers u16 mapped to codes u32), and only at the front of the row (index 0): the
 exercise works at any position p.
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants and decreases, Vec and
-v@, spec fn, proof fn, Option), impl View with self@ (E088, M049), a well_formed passed in requires
+v@, spec fn, proof fn, Option), impl View with self@ (E087, M049), a well_formed passed in requires
 (M050), and M055's Map view: Map::new over s.to_set(), choose, absence by sortedness.
 */
 use vstd::prelude::*;

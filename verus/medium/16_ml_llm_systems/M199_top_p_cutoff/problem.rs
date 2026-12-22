@@ -41,7 +41,7 @@ verus! {
   4. Pass 2, the scan: acc: u64 and k: usize (start 0), one while loop whose guard is two
      conjuncts: a candidate is left AND den * acc (in u64) is still below need. Their order is
      free here (the guard reads no element, and R3 bounds the product); bounds first is just
-     E128's habit. decreases w.len() - k.                                                 R3, W1
+     E127's habit. decreases w.len() - k.                                                 R3, W1
   5. Invariants of pass 2:
        k <= w.len() <= 65536, and w[j] <= 65536, den <= 65536     restated (loop isolation)
        acc is the sum of the first k weights, with its linear bound                         W1

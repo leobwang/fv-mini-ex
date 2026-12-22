@@ -8,8 +8,8 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is function **rn_…*
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with `invariant` and
 `decreases`, `u8`/`u16` and overflow checks, `Vec` and `v@`, `proof { }` blocks, `&mut self` with
 `old(self)`/`final(self)`; Rust modules (`mod m { pub … }`, private fields); `impl View` and `self@`
-(E088); `use_type_invariant(self)` and `use_type_invariant(&*self)`, and field assignments that
-re-check the invariant (E089); a literal checks the invariant of its fields (E090). **New here:**
+(E087); `use_type_invariant(self)` and `use_type_invariant(&*self)`, and field assignments that
+re-check the invariant (E088); a literal checks the invariant of its fields (E089). **New here:**
 what Verus refuses when a type invariant constrains the cells of a `Vec` field, and the move that
 works instead: take the `Vec` out with `std::mem::swap`, change the local, put it back (or the same
 for the whole struct), with a loop over the local in between.
@@ -36,7 +36,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | this function call takes a &mut ref of a field of a datatype with a user-defined type invariant; thus, this function should be marked no_unwind | a `&mut` method call on a field, such as `self.v.set(i, x)` or `self.v.push(x)`. Verus stops before verifying anything | call the method on a local `Vec` taken out with `std::mem::swap` (R1) |
 | value may fail to meet its declared type invariant after assignment | after `self.f = e;`, `inv` of the whole struct is not known. For a put-back: some cell of the new `Vec` is not known to satisfy `inv` | `use_type_invariant(&*self)` before the take-out, for the untouched cells (R2); cap the new values |
 | constructed value may fail to meet its declared type invariant | a literal (also `*self = S { .. }`) whose fields are not known to satisfy `inv` | as above, for R3's rebuild; in `new`, valid initial values |
-| this type is not a datatype | `use_type_invariant(self)` with `self: &mut S` | `use_type_invariant(&*self)` (E089) |
+| this type is not a datatype | `use_type_invariant(self)` with `self: &mut S` | `use_type_invariant(&*self)` (E088) |
 | note: automatically chose triggers for this expression … low confidence in the chosen triggers | a note, not an error: Verus picked the pattern (here `levels[k]` or `final(self)@[k]`) that makes the SMT solver use a `forall` line. The ensures of `boost_all` and its loop's `forall` lines print it | nothing; the file still verifies |
 | postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | what the verifier knows at the end does not imply that clause | the missing put-back (R2, R3), loop invariant line (R4) or `set` (W1) |
 | invariant not satisfied at end of loop body | one pass of the body does not give that invariant line back | the line that says what the next cell holds before the pass (R4) |
@@ -58,7 +58,7 @@ Statement: `Mixer` holds `levels: Vec<u8>`, one volume level per channel, in a p
 most 100". `new(n)` returns `n` channels at level `0`: `m@.len() == n` and every `m@[k] == 0`.
 
 No new entry: `vec![x; n]` has length `n` and every entry `x` (ANNOTATION_EFFECTS.md, Vec), and a
-literal `Mixer { levels: … }` adds the goal `inv` of its field, as in E090. A `Vec` of zeros
+literal `Mixer { levels: … }` adds the goal `inv` of its field, as in E089. A `Vec` of zeros
 satisfies it; `vec![200u8; n]` would give "constructed value may fail to meet its declared type
 invariant".
 
@@ -198,7 +198,7 @@ with the cap applied to `x` alone.
   not a datatype".
 - **Ask before you assign.** A `use_type_invariant(&*self)` after the swap talks about the empty
   placeholder, not the old levels.
-- **Read the error's location.** When you write `inv` (E090), one that is too weak fails in the
+- **Read the error's location.** When you write `inv` (E089), one that is too weak fails in the
   methods and one that is too strong fails at literals. Here `inv` is frozen, so an error at a
   put-back or rebuild means a value you wrote is not capped, or the old bounds were never asked for.
 - **Inside a loop only the invariant is known** (R4): not the `requires` and not the facts of
@@ -215,7 +215,7 @@ with the cap applied to `x` alone.
 
 | Need | Write | Entry |
 |---|---|---|
-| use the invariant of `&mut self` | `proof { use_type_invariant(&*self); }` before the take-out | E089, R2 |
+| use the invariant of `&mut self` | `proof { use_type_invariant(&*self); }` before the take-out | E088, R2 |
 | take a `Vec` field out | `let mut v: Vec<u8> = Vec::new(); std::mem::swap(&mut self.f, &mut v);` | R1 |
 | change the local | `v.set(i, x);`, `v.push(x);` | R1 |
 | put it back (`inv` checked once, on the whole `Vec`) | `self.f = v;` | R2 |

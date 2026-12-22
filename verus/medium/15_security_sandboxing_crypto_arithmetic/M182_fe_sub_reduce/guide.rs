@@ -20,7 +20,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (an addition, not a subtraction,
 in a 2-limb toy field).
 Assumed: Verus basics (fn, requires/ensures, u32/u64, spec fn, proof fn, proof blocks, fixed-size
-arrays and a[i] in specs), by (bit_vector) on & and >> (E125).
+arrays and a[i] in specs), by (bit_vector) on & and >> (E124).
 */
 use vstd::prelude::*;
 

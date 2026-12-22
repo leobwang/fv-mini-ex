@@ -104,7 +104,7 @@ mod gap_buffer {
 
         /* SKELETON · move_left
           1. Ask for inv of self, a `&mut` reference: `proof { use_type_invariant(&*self); }`
-             (E089, M051). Without it nothing bounds gs and ge.                                 (R2)
+             (E088, M051). Without it nothing bounds gs and ge.                                 (R2)
           2. Only when gs > 0: the byte before the cursor, buf[gs - 1], crosses the gap into its
              last cell, buf[ge - 1]. An IndexMut write into the field buf: allowed, because inv
              says nothing about the cells.                                                     R2

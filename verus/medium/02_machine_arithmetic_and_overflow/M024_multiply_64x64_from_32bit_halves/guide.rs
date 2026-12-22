@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no 64-bit words, no product
 of two split words: a u32 times one 16-bit digit).
-Assumed: Verus basics (fn, requires/ensures, u32/u64, `as int`, spec fn, proof fn); E083 (/ and %
+Assumed: Verus basics (fn, requires/ensures, u32/u64, `as int`, spec fn, proof fn); E082 (/ and %
 by a literal power of two split a word exactly; a tight product bound); M021 (`assert … by
 (nonlinear_arith) requires …`). R1 recalls the last one.
 */

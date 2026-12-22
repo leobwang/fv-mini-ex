@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, loop
 isolation for `requires` and for checks made before a loop (M037 R3, M250 R3), an early `return`
 inside a loop (M250 R4), the overflow-safe range test `n > T || a > T - n` (M250 R1), `Vec` and
-its view `v@`, `Option`, `Result` with the topic's `Errno` enum (E144), error precedence frozen as
+its view `v@`, `Option`, `Result` with the topic's `Errno` enum (E143), error precedence frozen as
 a spec fn (M253 R2), a `&mut Vec` parameter with `old`/`final` (M253 R1), and the not-found
 invariant "every slot scanned so far fails the test" (M253 R4). **New here:** an overflow-safe
 test of `a + n * K <= LIMIT` with an untrusted `n`, a table predicate restated in a loop so the

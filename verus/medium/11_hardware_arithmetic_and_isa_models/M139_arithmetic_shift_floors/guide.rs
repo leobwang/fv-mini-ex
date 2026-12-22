@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no signed words, no
 arithmetic shift: a division fact on int, and rounding an address down to a page boundary).
-Assumed: Verus basics (proof fn, requires/ensures, spec fn, u16/u32, int), E112's guarded
+Assumed: Verus basics (proof fn, requires/ensures, spec fn, u16/u32, int), E111's guarded
 bit-vector facts written as sums, E051's shift lemmas and pow2, and the div_mod identity and its
 converse (E030, M026, M138). R1, R2, R4 and R5 review those; R3 and R6 are new, and so is the
 negative quotient in R5 and W1.

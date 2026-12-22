@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, loop
 isolation, `u32`/`u64`, `Vec`, its view `v@` and `push`, `spec fn`, `proof fn`, `Option`,
 `Result`. From this topic: the user-memory model and the overflow-safe range check (M250), the
-`Errno` enum (E144). From M037: unfolding a last-element spec fn with `=~=`. **New here:** a
+`Errno` enum (E143). From M037: unfolding a last-element spec fn with `=~=`. **New here:** a
 running sum of untrusted lengths against a cap, error precedence through a flag, induction proof
 fns (down on `s.len()` and up on a prefix length), concatenated sequences and `Seq::new`, lemma
 calls inside loops, and nested loops.

@@ -9,7 +9,7 @@ annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, loops with invariants, `u32`/`u64`, `Vec`
 and its view `v@`, `spec fn`, `proof fn`; M061: a trait with `spec fn` members and method
 contracts, `impl Trait for S`; M037: a running total, unfolding a last-element spec fn with `=~=`;
-E093: `for x in it: v.iter()` with the ghost position `it.index@`. **New here:** trait objects
+E092: `for x in it: v.iter()` with the ghost position `it.index@`. **New here:** trait objects
 `Box<dyn Trait>` and calls through them; a product bound by `nonlinear_arith`; `checked_add`.
 The SKELETON's route also uses a lemma proved by induction (a recursive `proof fn`, R5) and called
 before an early return (R6); the spec does not force it (see the `None` trap).

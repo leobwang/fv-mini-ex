@@ -18,7 +18,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a stock that is sold, no counter).
 Assumed: Verus basics (fn, requires/ensures, u64, spec fn, proof fn, tuples), E073 (the two halves
-GhostVarAuth/GhostVar: id, agree, update), E074 and E100 (spawn with a closure that has an ensures,
+GhostVarAuth/GhostVar: id, agree, update), E074 and E099 (spawn with a closure that has an ensures,
 h.predicate, a tracked value handed back by a thread), E076 (struct_with_invariants! and
 atomic_with_ghost! with one ghost authority).
 */

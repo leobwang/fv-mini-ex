@@ -7,7 +7,7 @@
 //   Vec. Model (single CPU, so user memory does not change during the call): UserMem, um.byte(a),
 //   get_user_u8, USER_LEN = 65536, TASK_SIZE and access_ok(addr, len) (addr + len <= TASK_SIZE)
 //   are the topic's user memory (M250): um.byte(a) is Some(b) when address a holds the mapped
-//   byte b and None when reading it faults. Errno is the topic's error enum (E144).
+//   byte b and None when reading it faults. Errno is the topic's error enum (E143).
 //   total(iov) is the sum of the segment lengths, as an int. flat_addrs(iov) lists every address
 //   the iovec names, in order: base, base + 1, ..., base + len - 1 of the first segment, then
 //   those of the second, and so on, so flat_addrs(iov)[k] is the address of the k-th byte to

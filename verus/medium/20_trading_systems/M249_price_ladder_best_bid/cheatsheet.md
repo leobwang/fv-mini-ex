@@ -7,7 +7,7 @@ are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `if`/`else`, `while` loops with
 invariants, `u8`/`u64`/`usize`, `Vec` and its view `v@`, `struct`, `Option`, `spec fn`, and `&mut`
-parameters with `old(x)`/`final(x)` (E142). **New here:** `Vec::set` on a field of `&mut self`, an
+parameters with `old(x)`/`final(x)` (E141). **New here:** `Vec::set` on a field of `&mut self`, an
 `Option<usize>` cache kept right by a frozen `wf` (frozen: it sits between `// BEGIN SPEC` and `// END SPEC`, and you may not change it), a downward `while` scan whose guard protects
 `i - 1`, `decreases`, loop isolation for a struct field, and the "everything scanned so far" invariant.
 

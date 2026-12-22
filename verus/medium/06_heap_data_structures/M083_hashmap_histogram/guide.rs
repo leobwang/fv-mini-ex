@@ -22,7 +22,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a café, not a histogram).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, Vec and v@, spec fn,
 proof fn, recursive spec fns with decreases), unfolding a last-element spec fn on a prefix (M033,
-M037), and std HashMap with its view m@, insert and the entry API (E061, E096).
+M037), and std HashMap with its view m@, insert and the entry API (E061, E095).
 */
 use vstd::prelude::*;
 use std::collections::HashMap;

@@ -4,15 +4,15 @@ Catalog section for `verus/medium|hard/23_simulation_engine_kernels/` (warm-ups 
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E149, E150, E151, E152, M275. The learner solved M275 on the first `./check`, with no hints, in about 10-15 min by its own estimate. That is weak evidence about difficulty. The checkpoints it tried behaved as documented.)
+**Topic conventions** (from the pilot: E148, E149, E150, E151, M275. The learner solved M275 on the first `./check`, with no hints, in about 10-15 min by its own estimate. That is weak evidence about difficulty. The checkpoints it tried behaved as documented.)
 
 - **Shape:** an exec struct, a spec step on unbounded `int`s, and a fold over the inputs. M275's names: `struct Particle { x: i32, v: i32 }`, `struct State { x: int, v: int }`, methods `wf(self)` and `state(self) -> State`, free spec fns `clamp(x, lo, hi)`, `next(s: State, a: int) -> State` and `run(s, acc: Seq<i32>)` (recursion on `drop_last()`/`last()`). Exec fns are `step` and `simulate`. Reuse `State`/`state()`/`next`/`run`/`step`/`simulate` for later integrators and replays, unless the catalog freezes another signature.
 - **Contracts:** `requires old(p).wf()` plus input ranges; `ensures final(p).state() == next(old(p).state(), …)` (or `run(…, acc@)`), then `final(p).wf()`. Always write `old(..)`/`final(..)`. The exact clause is separate from `wf`, so a do-nothing body fails.
 - **Copy verbatim from the frozen regions (built files win over older catalog names):**
-  - E149: `xs`, `stream(seed: u32, k: nat)` (M280).
-  - E150: `DT`, `MAX_FRAME`, `Clock { acc, steps, consumed: Ghost<int> }`, `clamped`, `wf(&self)` (M276).
-  - E152: `Aabb` (`Clone, Copy`; fields in the order `min_x, min_y, max_x, max_y`), free fns `wf(b)`, `contains`, `overlaps` (M281, H153).
-  - E151: `W`, `Ev { t, id }`, `Wheel`. M284/H160 use a different `Ev { t, seq, kind }`; say so in the GOAL.
+  - E148: `xs`, `stream(seed: u32, k: nat)` (M280).
+  - E149: `DT`, `MAX_FRAME`, `Clock { acc, steps, consumed: Ghost<int> }`, `clamped`, `wf(&self)` (M276).
+  - E151: `Aabb` (`Clone, Copy`; fields in the order `min_x, min_y, max_x, max_y`), free fns `wf(b)`, `contains`, `overlaps` (M281, H153).
+  - E150: `W`, `Ev { t, id }`, `Wheel`. M284/H160 use a different `Ev { t, seq, kind }`; say so in the GOAL.
 - **Names:** `wf` is a method on state structs, but a free fn for `Aabb`. Constants are `UPPER_SNAKE` (`V_MAX`, not the catalog's `VMAX`), with Q16.16 values in hex and the real unit in a comment. No namespaces: everything sits at top level in one `verus! { … } // verus!`. Only a cost-counter problem adds a frozen `mod`.
 - **Environment model:** no channel, crash or leakage model. The environment is the input sequence (`acc: &Vec<i32>`, `frame_ns`, a seed), universally quantified within ranges set in `requires`. What the model leaves out (time beyond the clamp, events a lap ahead) goes in the GOAL.
 - **Layout:** `// ID | Title | time | constructs`, GOAL, GUIDE, `use vstd::prelude::*;` (the only import so far), code, then HINTS H1-H3 (H3 is nearly the solution). Mediums and hards go in `verus/<tier>/23_simulation_engine_kernels/`. `ANNOTATION_EFFECTS.md` is `../../` from easy folders and `../../../` from medium/hard.
@@ -20,7 +20,7 @@ Catalog section for `verus/medium|hard/23_simulation_engine_kernels/` (warm-ups 
 - **Stubs:** `0 // TODO`, `false // TODO`, `Vec::new() // TODO`, a bare `// TODO` for a unit fn, and an empty body for a lemma. Each must fail.
 - **SKELETON:** one `/* SKELETON · fn */` per learner fn, above its spec region. Numbered steps in words, with right-aligned entry tags (`R1`, `W2`). Say when no assert is needed.
 - **Checkpoints:** `Without <step>: "<exact message>" on <clause>`, or `With <wrong form>: …`, run on a copy with `tools/check-file <copy>`. Include wrong versions that compile (stop at the wall, unchanged sign, wrong slot, `<` for `<=`) and name the ✘ part when it tells them apart.
-- **Guide objects already used (never the exercise's):** Gray code `gray`/`gray_iter`, `halve` (E149); speed limiter `allowed`, coins, `Odometer` with `ok()` (E150); a `rack` of trays, modulo 8 (E151); `seat`, `is_open`, a meeting (E152); heating `Pad` with `ok`/`after`/`temp` (M275). The guide's predicate is `ok()`, never `wf()`.
+- **Guide objects already used (never the exercise's):** Gray code `gray`/`gray_iter`, `halve` (E148); speed limiter `allowed`, coins, `Odometer` with `ok()` (E149); a `rack` of trays, modulo 8 (E150); `seat`, `is_open`, a meeting (E151); heating `Pad` with `ok`/`after`/`temp` (M275). The guide's predicate is `ok()`, never `wf()`.
 - **Keep W entries one idea short of the exercise.** The learner found `simulate` "close to a transcription of W2"; only `step` (two chained shifts, two walls) needed thought. Later W entries must leave out the exercise's key step, loop invariant or witness.
 - **Measured, signed shift:** `assert((a >> 4) == a / 16) by (bit_vector);` with a plain literal closes for `i32`; `(x >> 16) == x / 65536` closes for `i64`. Without it you get an overflow error on the `+` that uses the shift, and a failed postcondition. Exec `/ 16` gives only the failed postcondition.
 - **Measured, `bit_vector` limits:** a struct field inside gives "unsupported for bit-vector: expression conversion … Field"; copy it to a local first. It does not see the lemma's `requires`; use `by (bit_vector) requires A`. It unfolds `xs` but not the recursive `stream` ("exceeded maximum recursion depth").
@@ -54,10 +54,10 @@ Catalog section for `verus/medium|hard/23_simulation_engine_kernels/` (warm-ups 
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E149 | xorshift32: exec step equals the spec | easy | 2-3 min |  |
-| E150 | Fixed timestep: how many physics steps this frame | easy | 2-3 min |  |
-| E151 | Calendar queue: tick pops exactly the due events | easy | 2-3 min |  |
-| E152 | AABB overlap needs a witness | easy | 2-3 min |  |
+| E148 | xorshift32: exec step equals the spec | easy | 2-3 min |  |
+| E149 | Fixed timestep: how many physics steps this frame | easy | 2-3 min |  |
+| E150 | Calendar queue: tick pops exactly the due events | easy | 2-3 min |  |
+| E151 | AABB overlap needs a witness | easy | 2-3 min |  |
 | M275 | Bounded particle: no overflow over any number of steps | medium | 10-15 min |  |
 | M276 | Render interpolation between two physics states | medium | 10-15 min |  |
 | M277 | Periodic box: wrap and minimum image | medium | 15-20 min |  |
@@ -78,7 +78,7 @@ Catalog section for `verus/medium|hard/23_simulation_engine_kernels/` (warm-ups 
 | H160 | Discrete-event loop: causality, FIFO ties, nothing lost | hard | 1-2 h |  |
 | H165 | Abelian sandpile: every stabilization topples the same cells equally often | hard | 1-2 h |  |
 
-#### E149 · xorshift32: exec step equals the spec
+#### E148 · xorshift32: exec step equals the spec
 
 `xorshift32_step` · easy · 2-3 min
 
@@ -86,7 +86,7 @@ Catalog section for `verus/medium|hard/23_simulation_engine_kernels/` (warm-ups 
 - **Constructs:** u32 shift/xor ops agree in exec and spec, by (bit_vector)
 - **Notes:** Reviewer probe r01: the exec body verifies with no proof, and the lemma is ONE bit_vector assert over the inlined xs (fast). The empty proof body fails. stream is introduced here for the rejection-draw medium. The stubs `0 // TODO` and an empty proof body fail.
 
-#### E150 · Fixed timestep: how many physics steps this frame
+#### E149 · Fixed timestep: how many physics steps this frame
 
 `fixed_timestep_accumulator` · easy · 2-3 min
 
@@ -94,7 +94,7 @@ Catalog section for `verus/medium|hard/23_simulation_engine_kernels/` (warm-ups 
 - **Constructs:** u64 / and % by a constant, ghost field update, clamp
 - **Notes:** Draft probe p06: the body (clamp, add, n = acc / DT, acc %= DT, ghost update) verifies with no proof, so this is an easy, split out of the interpolation medium. The exact consumed/steps equalities rule out returning 0. The stub returns `0 // TODO` and fails.
 
-#### E151 · Calendar queue: tick pops exactly the due events
+#### E150 · Calendar queue: tick pops exactly the due events
 
 `timing_wheel_tick` · easy · 2-3 min
 
@@ -102,7 +102,7 @@ Catalog section for `verus/medium|hard/23_simulation_engine_kernels/` (warm-ups 
 - **Constructs:** IndexMut on a nested Vec (`self.slots[s].push(e)`), std::mem::swap(&mut tmp, &mut self.slots[s]) to take a slot
 - **Notes:** Draft probe p11 verified with no proof, which is why this is an easy. The lesson is the Verus-supported way to move a Vec out of a Vec: std::mem::replace and slice swap are unsupported, and mem::swap on &mut w[s] works (r03). The GOAL calls it the bucket array of a calendar queue (Brown 1988) and explains why a W-wide horizon makes slot now % W hold exactly the events due now. The stub `Vec::new() // TODO` fails. The overflow-list (hierarchical) version stays out (draft p18: more than 20 min).
 
-#### E152 · AABB overlap needs a witness
+#### E151 · AABB overlap needs a witness
 
 `aabb_overlap_witness` · easy · 2-3 min, moved here from topic 22
 

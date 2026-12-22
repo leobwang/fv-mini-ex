@@ -8,7 +8,7 @@ fns **r5_or_zero**, **r6_fill** and **r7_fill_tied**. Toggle a step, save, and w
 appear. Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `Vec` and
-its view `v@`, `spec fn`, `&mut` parameters with `old`/`final`; and E091: a closure literal with
+its view `v@`, `spec fn`, `&mut` parameters with `old`/`final`; and E090: a closure literal with
 its own `requires`/`ensures`, `f.requires((x,))` ("f may be called on x") and `f.ensures((x,), r)`
 ("r is a result f may return on x"), where `(x,)` is the one-element argument tuple. **New here:**
 a generic struct with a closure field; calling a stored closure, `(self.g)(x)`; a struct predicate

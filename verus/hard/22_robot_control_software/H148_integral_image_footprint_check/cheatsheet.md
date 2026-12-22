@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics, `for` loops with invariants, loop isolation, `Vec::push`, overflow goals and
 recursive sum specs (M037); `proof fn`s that call themselves; `by (nonlinear_arith) requires …`
-(E148). **New here:** a table stored row by row in one `Vec`, sums over a range `lo..hi` and over a
+(E147). **New here:** a table stored row by row in one `Vec`, sums over a range `lo..hi` and over a
 rectangle, cutting such a sum in two, a sum that is 0, a ghost snapshot of a `Vec` that is still being
 pushed to, and the order of `u32` subtractions.
 

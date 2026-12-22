@@ -28,7 +28,7 @@ verus! {
   1. Return None when b == 0 || (a == i64::MIN && b == -1): the same condition that exec
      signed `/` requires. Exec a / b itself is no use: it truncates, and for b < 0 Verus
      knows nothing about its result.                                                         R1
-  2. ub: u64 = |b| by E081's route: b as u64 when b > 0, else (-(b + 1)) as u64 + 1.        E081
+  2. ub: u64 = |b| by E080's route: b as u64 when b > 0, else (-(b + 1)) as u64 + 1.        E080
   3. q and m, by the sign of a:
        a >= 0: ua = a as u64, uq = ua / ub, um = ua % ub, then
                lemma_fundamental_div_mod(ua as int, ub as int); q = uq and m = um.           R2
@@ -73,7 +73,7 @@ fn div_rem_euclid(a: i64, b: i64) -> (r: Option<(i64, i64)>)
 H1. Do not divide a by b in i64 (R1). Divide magnitudes in u64 instead, where `/` and `%` mean
     what the spec means once lemma_fundamental_div_mod links them (R2), and fix the signs
     afterwards: first the sign of a (W1), then the sign of b (W2).
-H2. With ub = |b| (E081): for a >= 0 divide a by ub. For a < 0 divide |a| - 1 = -(a + 1) by ub,
+H2. With ub = |b| (E080): for a >= 0 divide a by ub. For a < 0 divide |a| - 1 = -(a + 1) by ub,
     which gives q = -uq - 1 and m = ub - 1 - um (R3), built without casting 2^63 (R4). Both cases
     give a == ub * q + m with 0 <= m < ub. For b < 0 the answer is (-q, m); -q cannot overflow
     because the None test removed a == i64::MIN, b == -1 (R5).

@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u16`/`u64`, `Vec` and its view `v@`,
 `spec fn`; M037's running total with an overflow bound, `subrange` and the `drop_last` `=~=`
-unfolding; E093's loop `for x in it: v.iter()` with the ghost position `it.index@`; the
+unfolding; E092's loop `for x in it: v.iter()` with the ghost position `it.index@`; the
 `by (nonlinear_arith)` bound on a product (E017, E046, M066; recapped in R4). **New here:** the std
 adapter `zip` in a `for` loop and its pair `p.0`/`p.1`, and a spec fn that peels two sequences at
 once.
@@ -72,7 +72,7 @@ lengths. Placeholders: `xs ys: &Vec<u64>`, looking for a position where they agr
 `p.1` is the element of `ys`, not of `xs`: the last probe mixes them up. The `return true` needs no
 step: the known facts give `it.index@` as the witness for the `exists`.
 
-**R2 · the invariant through `it.index@`, and equal lengths** change the **goal list**. As in E093,
+**R2 · the invariant through `it.index@`, and equal lengths** change the **goal list**. As in E092,
 `forall|j: int| 0 <= j < it.index@ ==> P(xs[j], ys[j])` holds at the start, one pass extends it,
 and after the loop it holds at the final position. A zip loop stops at the **shorter** sequence, so
 that final position is all of `xs` only when `xs.len() == ys.len()`: without the `requires` the
@@ -167,7 +167,7 @@ its bound is `it.index@` times the largest product, and the product itself needs
 - **zip stops at the shorter sequence.** The frozen `requires` makes the lengths equal; without it
   the loop would cover only the shorter vector (R2).
 - **`subrange` takes `int`:** `it.index@` already is one; write `qty.len() as int`.
-- **`it.index@` is ghost and `it` is gone after the loop** (E093): use them only in the invariant
+- **`it.index@` is ghost and `it` is gone after the loop** (E092): use them only in the invariant
   and in `assert`s.
 - **An index loop also verifies,** and the spec cannot forbid it. The exercise asks for zip; use it.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.

@@ -46,11 +46,11 @@ spec fn j_imm(w: u32) -> int {
 /* SKELETON · decode_b
   1. Build imm from w with one term per piece of the scramble: shift the piece of w to where it
      sits in the offset, keep it with a mask, and join the terms with `|`. Bit 0 stays 0. Bits
-     31..12 are all copies of the sign bit w[31]: E112's arithmetic shift on `w as i32`
+     31..12 are all copies of the sign bit w[31]: E111's arithmetic shift on `w as i32`
      makes them.                                                                              W1
   2. Prove the ensures with one bit-vector fact, and make it the ensures clause itself: the
      bit-vector solver reads signed, bit and field as they are, ints included (R1). The name
-     imm means nothing inside it, so its requires restates imm's definition (E111).          R1
+     imm means nothing inside it, so its requires restates imm's definition (E110).          R1
   3. If that fact fails, a piece is in the wrong place. Find it with one fact per field of imm,
      each against the field of w it comes from (bit(imm, 11u32) == bit(w, 7u32), ...).        R2
   Checkpoints. Without step 2: "postcondition not satisfied" on `signed(imm) == b_imm(w)`.
@@ -83,7 +83,7 @@ fn decode_b(w: u32) -> (imm: u32)
   1. Run the scramble backwards: each piece of imm, kept with a mask, shifted to where it sits
      in w, joined with `|`. Put nothing else into w; then the zero-mask clause holds.         W2
   2. One bit-vector fact for both ensures clauses, joined with &&. Its requires: w's definition
-     (E111), and the fn's own two requires, copied as they are, signed() included: the fn's
+     (E110), and the fn's own two requires, copied as they are, signed() included: the fn's
      requires never reach the bit-vector solver (R3).                                         R1 R3
   Checkpoints. Without step 2: "postcondition not satisfied" on both clauses. Without the range
   requires, or without `imm % 2 == 0`: "bitvector assertion not satisfied", since a too large

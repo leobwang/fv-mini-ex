@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a stock of weighed items, no
 frames, no counts).
 Assumed: Verus basics (fn, requires/ensures, u32/u64, Vec and v@, spec fn, proof fn, recursive
-proof fns with decreases), and the allocator pattern of E115 (a &mut self method, a Ghost field
+proof fns with decreases), and the allocator pattern of E114 (a &mut self method, a Ghost field
 updated in proof { }, a wf()-style predicate, a match on the result in ensures).
 */
 use vstd::prelude::*;
@@ -129,7 +129,7 @@ proof fn r5_every_value(s: Seq<nat>, i: int)
 // ==== Part W ==================================================================================
 
 impl Stock {
-    // W1 · R1-style test + R2 + E115's ghost update: add an item of weight x. Fail when the total
+    // W1 · R1-style test + R2 + E114's ghost update: add an item of weight x. Fail when the total
     // would pass u32::MAX, changing nothing. Otherwise add x to left, append x to the ghost list
     // in a proof block, and identify the list without its new last entry with the old list (R2),
     // so that ok() unfolds to the old total plus x.

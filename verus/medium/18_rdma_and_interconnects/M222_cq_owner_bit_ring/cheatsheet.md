@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`, `Vec` and its view `v@`,
 `&mut self` with `old`/`final`, `spec fn`, `proof fn`, `proof { }` blocks, `Vec::set`. **Seen
-before, repeated here** so the sheet stands alone: `by (bit_vector)` for a mask (E134), and a
+before, repeated here** so the sheet stands alone: `by (bit_vector)` for a mask (E133), and a
 result specified with `is` and `<==>` (M217, there on an enum of its own). **New here:** a shift
 and a mask bridged to `/` and `%`, a truncated hardware counter paired with a ghost `nat`
 mirror, `Ghost` fields in an exec struct, `wrapping_add`, a `forall` in a struct invariant

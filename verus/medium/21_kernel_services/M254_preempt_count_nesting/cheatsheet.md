@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, loop
 isolation (M037 R3), `u32`/`u64`, `Vec` and its view `v@`, `spec fn`, `proof fn`, calling an exec
 fn (afterwards only its `ensures` are known). M037 R6's unfolding of a last-element spec fn on a
-prefix, and E107 R2's `assert(F) by (bit_vector) requires A;`. **New here:** bit fields read with
+prefix, and E106 R2's `assert(F) by (bit_vector) requires A;`. **New here:** bit fields read with
 `>>` and `&`, a field bound that rules out a carry and an overflow, a mask test proved with
 `<==>`, and firing a frozen `forall` at `i + 1` by mentioning its trigger term.
 

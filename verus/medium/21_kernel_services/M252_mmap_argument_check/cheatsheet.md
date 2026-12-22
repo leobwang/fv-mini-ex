@@ -6,8 +6,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `if` with an early `return`, `u32`/`u64`,
-`spec fn`, `Option` and `Result`, enums, `ensures match r { … }` (E144 R2), M250's overflow-safe range
-check (`n > T || src > T - n`), and a bit-vector assert with `requires` (E145). **New here:** a
+`spec fn`, `Option` and `Result`, enums, `ensures match r { … }` (E143 R2), M250's overflow-safe range
+check (`n > T || src > T - n`), and a bit-vector assert with `requires` (E144). **New here:** a
 precedence spec fn that returns the first error as an `Option<Errno>`, exec tests in the same
 order, bit operations on named constants, a bit-vector assert that links a mask to `/` and `*`
 arithmetic, and the overflow guard for a round-up.

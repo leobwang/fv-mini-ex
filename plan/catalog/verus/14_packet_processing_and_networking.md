@@ -4,10 +4,10 @@ Catalog section for `verus/medium|hard/14_packet_processing_and_networking/` (wa
 
 ## Topic conventions
 
-**Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1; pilot E120–E122, M167)
+**Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1; pilot E119–E121, M167)
 
-- **Shared spec names (copy the text exactly).** `spec fn oc_add(a: int, b: int) -> int { if a + b > 0xFFFF { a + b - 0xFFFF } else { a + b } }` (E120). `spec fn be16(b: Seq<u8>, i: int) -> int { b[i] * 256 + b[i + 1] }` (E122). `spec fn seq_lt(a: int, b: int) -> bool { 0 < (b - a) % 0x1_0000_0000 < 0x8000_0000 }` (E121). Byte-buffer checksums use M167's `word_at(b: Seq<u8>, k: int)` (zero-pads an odd last byte with `if 2 * k + 1 < b.len() { b[2 * k + 1] as int } else { 0 }`) and `ocsum_words(b, k)` (`decreases k`, `if k <= 0 { 0 } else { oc_add(ocsum_words(b, k - 1), word_at(b, k - 1)) }`). Word-sequence problems (M168, H093) use the catalog's `ocsum(s: Seq<u16>)` (a `drop_last` fold of the same `oc_add`) and `sum`. Literals are always `0xFFFF`, `0x1_0000_0000` and `0x8000_0000`. Spec arithmetic is over `int`, with `as int` in the ensures.
-- **The catalog differs from what was built (coordinator to fix):** E121's exercise is `fn seq_diff(a: u32, b: u32) -> (r: i32) ensures (r - (b - a)) % 0x1_0000_0000 == 0, r > 0 <==> seq_lt(a as int, b as int)`, not a bool `seq_lt`, and its header says 2-3 min. Later problems reuse the spec `seq_lt`. The exec bool form `let d = b.wrapping_sub(a); 0 < d && d < 0x8000_0000` verifies with no proof.
+- **Shared spec names (copy the text exactly).** `spec fn oc_add(a: int, b: int) -> int { if a + b > 0xFFFF { a + b - 0xFFFF } else { a + b } }` (E119). `spec fn be16(b: Seq<u8>, i: int) -> int { b[i] * 256 + b[i + 1] }` (E121). `spec fn seq_lt(a: int, b: int) -> bool { 0 < (b - a) % 0x1_0000_0000 < 0x8000_0000 }` (E120). Byte-buffer checksums use M167's `word_at(b: Seq<u8>, k: int)` (zero-pads an odd last byte with `if 2 * k + 1 < b.len() { b[2 * k + 1] as int } else { 0 }`) and `ocsum_words(b, k)` (`decreases k`, `if k <= 0 { 0 } else { oc_add(ocsum_words(b, k - 1), word_at(b, k - 1)) }`). Word-sequence problems (M168, H093) use the catalog's `ocsum(s: Seq<u16>)` (a `drop_last` fold of the same `oc_add`) and `sum`. Literals are always `0xFFFF`, `0x1_0000_0000` and `0x8000_0000`. Spec arithmetic is over `int`, with `as int` in the ensures.
+- **The catalog differs from what was built (coordinator to fix):** E120's exercise is `fn seq_diff(a: u32, b: u32) -> (r: i32) ensures (r - (b - a)) % 0x1_0000_0000 == 0, r > 0 <==> seq_lt(a as int, b as int)`, not a bool `seq_lt`, and its header says 2-3 min. Later problems reuse the spec `seq_lt`. The exec bool form `let d = b.wrapping_sub(a); 0 < d && d < 0x8000_0000` verifies with no proof.
 - **Exec idioms that later problems repeat.**
   - Bounds test: `buf.len() >= k && off <= buf.len() - k`, with the length test on the left of `&&`.
   - Field read: `(buf[off] as u16) * 256 + buf[off + 1] as u16`. Widen first, then `* 256 +`. Never `<< 8 |` unless there is a bit_vector bridge.
@@ -27,9 +27,9 @@ Catalog section for `verus/medium|hard/14_packet_processing_and_networking/` (wa
   - When an exercise checkpoint shows more errors than the matching guide `off` row (M167 R2: the acc invariant fails as well), add one line in the cheatsheet saying so.
   - The M167 SKELETON could be copied clause by clause, so the learner only had to read and never had to discover anything (solved in 1 run, about 10 min). From M168 on, state each invariant's fact in words with its entry ref, and leave the literal clauses to H2/H3.
 - **The guide never uses the problem's objects.** No `oc_add`, `be16`, `word_at`, `ocsum_words`, `seq_lt`, 16-bit fields or sequence numbers in R or W entries. Placeholders used so far:
-  - E120: `mod_add` (mod 251) on `u8`, widened to `u16`.
-  - E121: `u16`/`i16` words, with `i32` as the wider type, and a two's-complement field decode.
-  - E122: the last byte of a buffer, a 4-byte field (`k = 4`, an IPv4 address) and a 12-bit VLAN ID.
+  - E119: `mod_add` (mod 251) on `u8`, widened to `u16`.
+  - E120: `u16`/`i16` words, with `i32` as the wider type, and a two's-complement field decode.
+  - E121: the last byte of a buffer, a 4-byte field (`k = 4`, an IPv4 address) and a 12-bit VLAN ID.
   - M167: `pair_at`, `msum` (pair sums mod 1000), `mod_add` (mod 1000) and `bsum` (one byte at a time).
   - Later checksum guides use sums mod a small constant. Sequence guides use mod-2^16 counters. Parsers use other fields. Do not redefine `mod_add` with a third modulus: choose a new name.
 - **Measured facts (checked on Verus).**
@@ -80,9 +80,9 @@ Catalog section for `verus/medium|hard/14_packet_processing_and_networking/` (wa
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E120 | End-around carry | easy | 1-3 min |  |
-| E121 | Serial-number comparison | easy | 1-3 min |  |
-| E122 | Bounds-checked big-endian read | easy | 2-3 min |  |
+| E119 | End-around carry | easy | 1-3 min |  |
+| E120 | Serial-number comparison | easy | 1-3 min |  |
+| E121 | Bounds-checked big-endian read | easy | 2-3 min |  |
 | M167 | Internet checksum of a buffer | medium | 10-15 min |  |
 | M168 | Why the checksum verifies | medium | 15-20 min |  |
 | M169 | Ethernet/IPv4/UDP flow key | medium | 15-20 min |  |
@@ -104,7 +104,7 @@ Catalog section for `verus/medium|hard/14_packet_processing_and_networking/` (wa
 | H099 | DNS name decompression | hard | 1-2 h |  |
 | H100 | Token bucket conformance | hard | 45-90 min |  |
 
-#### E120 · End-around carry
+#### E119 · End-around carry
 
 `end_around_carry_add` · easy · 1-3 min
 
@@ -112,7 +112,7 @@ Catalog section for `verus/medium|hard/14_packet_processing_and_networking/` (wa
 - **Constructs:** widening to u32 to avoid overflow, narrowing `as u16` known only when the value fits
 - **Notes:** Introduces oc_add, the unit of every checksum problem. Trap: `a + b` in u16 overflows. Probed solution: 2 lines.
 
-#### E121 · Serial-number comparison
+#### E120 · Serial-number comparison
 
 `serial_number_less_than` · easy · 1-3 min
 
@@ -120,7 +120,7 @@ Catalog section for `verus/medium|hard/14_packet_processing_and_networking/` (wa
 - **Constructs:** wrapping_sub and its mod-2^32 spec
 - **Notes:** Introduces the mod-2^32 view used by the trim and receiver problems. Probed: `let d = b.wrapping_sub(a); 0 < d && d < 0x8000_0000` verifies automatically. Trap: `a < b` is wrong across wraparound. Boundary: Verus 18 does 24-bit RDMA PSNs with masking; this is plain 32-bit wrapping_sub.
 
-#### E122 · Bounds-checked big-endian read
+#### E121 · Bounds-checked big-endian read
 
 `bounds_checked_read_u16` · easy · 2-3 min, moved here from topic 15
 

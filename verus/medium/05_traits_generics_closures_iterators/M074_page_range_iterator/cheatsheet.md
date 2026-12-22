@@ -9,7 +9,7 @@ watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, loops with invariants, `u32`/`u64`,
-`Vec` and its view `v@`, `spec fn`, `Seq`; E093 (`for x in it: v.iter()` with `it.index@`); M061 (a
+`Vec` and its view `v@`, `spec fn`, `Seq`; E092 (`for x in it: v.iter()` with `it.index@`); M061 (a
 trait's method contracts inherited by its impls); M073 (vstd's contract for `next`, `remaining()`,
 `decrease()`, from the caller's side). **New here:** a user type that is a std `Iterator`, with
 its Verus spec in `impl IteratorSpecImpl` (`remaining`, `decrease`, `peek`, …); implementing
@@ -163,7 +163,7 @@ with no help.
 - **`for p in it: Pages { cur: start, end }` does not parse** ("struct literals are not allowed
   here"). Write `(Pages { cur: start, end })`.
 - **`p` is a `u64`, not a reference.** `Pages`'s `Item` is `u64`, so push `p` itself (with
-  `v.iter()` in E093 the item was `&u64`, read as `*x`).
+  `v.iter()` in E092 the item was `&u64`, read as `*x`).
 - **`it` exists only inside the loop.** `it.index@` in exec code is "cannot perform operation with
   mode spec", and `it` after the loop is rustc's E0425. After the loop, use the invariants.
 - **Don't add `decreases` or `it.index@ <= …` to the loop.** `decrease()` gives termination, and

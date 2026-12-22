@@ -23,7 +23,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a shelf, plain Vecs).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, Vec and v@, Seq
 subrange and concatenation, &mut with old/final), Rust modules with private fields, impl View
-(E088), use_type_invariant on &self and &mut self (E089, M051), field assignments that re-check
+(E087), use_type_invariant on &self and &mut self (E088, M051), field assignments that re-check
 the invariant (M051).
 */
 use vstd::prelude::*;
@@ -103,7 +103,7 @@ mod shelf {
         // R2 · an IndexMut write `self.books[i] = x` into a field changes the CONTEXT: afterwards
         // self.books@ is the old one with entry i replaced, so the view changes with it. The write
         // adds two goals: i < self.books.len(), and inv of self, checked when the write's &mut
-        // borrow ends, before x is stored. Both need inv's bounds, so ask first (E089). This
+        // borrow ends, before x is stored. Both need inv's bounds, so ask first (E088). This
         // invariant says nothing about the colours, so the second goal holds whatever x is;
         // r2_rack above shows an invariant that constrains the cells, where the same write fails.
         pub fn r2_repaint_first(&mut self, c: u8)

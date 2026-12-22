@@ -7,7 +7,7 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** (or **Wn**) here is functi
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `assert`, `spec fn`, structs, `u32`/`u64`,
 `Vec` and its view `v@`, `for` loops with invariants and `Vec::push` (M037), and
-`assert(F) by (bit_vector) requires A;` (E114). **New here:** clearing a bit and OR-ing a number into
+`assert(F) by (bit_vector) requires A;` (E113). **New here:** clearing a bit and OR-ing a number into
 an aligned field, proved with one `bit_vector` assert per word; which spec fns a `bit_vector` fact
 may name (a `nat` result yes, a struct no); the "every entry pushed so far" invariant with a
 conjunction per entry; and the facts a `bit_vector` `requires` needs inside a loop.

@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn`, `proof fn`, `spec fn`, `requires`/`ensures`, `proof { }` blocks,
-tuples, enums. From E148: widening `i32` to `i64`, the sign of a cross product, and
+tuples, enums. From E147: widening `i32` to `i64`, the sign of a cross product, and
 `assert … by (nonlinear_arith) requires …`. **New here:** proving an `exists` with a witness and
 opening one with `choose`; staging identities between products; fixing the sign of a denominator;
 reading signs off an equation; using symmetry so that a case is proved once; an exact test, proved in

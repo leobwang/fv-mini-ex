@@ -4,12 +4,12 @@ Catalog section for `verus/medium|hard/15_security_sandboxing_crypto_arithmetic/
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E123, E124, E125, M179)
+**Topic conventions** (from the pilot: E122, E123, E124, M179)
 
 - **Layout.** Easy problems go in `verus/easy/E1xx_<slug>/`. Medium and hard go in `verus/<tier>/15_security_sandboxing_crypto_arithmetic/<ID>_<slug>/`. Each problem has `problem.rs`, `solution.rs`, `guide.rs` and `cheatsheet.md`. The header is `// ID | Title | time | constructs`, then `// GOAL`, an optional `// BANNED:` line, and a `// GUIDE` block. After that comes `use vstd::prelude::*;`, `verus! { … } // verus!`, and HINTS H1–H3 after the closing brace. Put the measured time in the header and update the catalog row to match: M179's header says 10-15 min, the catalog says 5-10, and the learner took 10-15.
 - **SKELETON.** Write `/* SKELETON · <fn> */` right before the `// BEGIN SPEC` that has the hole. Use numbered steps with the entry tags (`R1`, `R2, R3`) right-aligned. End with `Checkpoints.`, quoting the exact Verus message and which ensures it lands on, e.g. "postcondition not satisfied" on the two `swap@ == 1` ensures. Run every checkpoint before writing it down.
 - **Two constant-time disciplines.**
-  - (a) Plain-integer easies use a `BANNED:` line. E123 has `if, match, while, loop, for, &&, ||, usize`, E124 has `…, min, max, clamp`, E125 has `%, /, checked_rem, checked_div`. The ban covers learner proofs too, so each case is its own assert, never joined with `&&`.
+  - (a) Plain-integer easies use a `BANNED:` line. E122 has `if, match, while, loop, for, &&, ||, usize`, E123 has `…, min, max, clamp`, E124 has `%, /, checked_rem, checked_div`. The ban covers learner proofs too, so each case is its own assert, never joined with `&&`.
   - (b) Secret-data problems (M179 onward) have **no BANNED line**. Rust privacy is the discipline instead: reading `.v` is E0616, `x@` is spec-only ("cannot call function `vstd::view::View::view` with mode spec"), and building the struct is "disallowed: constructor for an opaque datatype". M179 was reshaped from the catalog's u64-plus-BANNED spec to this form, so update its catalog Spec line.
 - **Frozen `mod ct`. Copy it verbatim, inside the first BEGIN/END SPEC region.**
   - `mod ct { use vstd::prelude::*; pub struct SecretU64 { v: u64 } impl View for SecretU64 { type V = u64; closed spec fn view(&self) -> u64 { self.v } } … }`
@@ -18,12 +18,12 @@ Catalog section for `verus/medium|hard/15_security_sandboxing_crypto_arithmetic/
   - The `ct::Leak` / `Ev::Load(i)` / `Ev::Declassify` trace is new in M180. M180's writer fixes those names, using the same private-field pattern with a private `Ghost<Seq<Ev>>`.
 - **Array specs.** `spec fn limbs(a: [ct::SecretU64; 5]) -> Seq<u64> { a@.map_values(|x: ct::SecretU64| x@) }`, kept in the spec region. Ensures are one implication per case and per output, e.g. `swap@ == 1 ==> limbs(*final(a)) == limbs(*old(b))`. Use `==` in the ensures. Equality is proved entry by entry with no extra proof once every entry is known.
 - **Masks and constants.**
-  - In secret problems, write all-ones as `0xFFFF_FFFF_FFFF_FFFF`. Only E123 uses `u64::MAX`.
+  - In secret problems, write all-ones as `0xFFFF_FFFF_FFFF_FFFF`. Only E122 uses `u64::MAX`.
   - Powers of two are `#[verifier::inline] spec fn pow2_51() -> int { 0x8_0000_0000_0000int }`. Reuse the name `pow2_51` verbatim. Bounds are hex literals with a `// 2^115 = …` comment. Never write `2^k`, because `^` is XOR.
 - **Measured: the default solver** knows nothing about `& | ^ ! >>` or narrowing casts, not even `x & u32::MAX == x` or `!0u32 == u32::MAX`. Every bit fact goes through `by (bit_vector)`.
 - **Measured: the bit_vector solver** sees only its own formula plus an attached `requires`. It does not see `let` bindings, the function's `requires`, or earlier facts. There are two working styles:
-  - State the fact about the expression itself (E123).
-  - Name the values in the assert's `requires` (E124, E125: `requires r == base | (a & 0xFFFF), base & 0xFFFF == 0`).
+  - State the fact about the expression itself (E122).
+  - Name the values in the assert's `requires` (E123, E124: `requires r == base | (a & 0xFFFF), base & 0xFFFF == 0`).
   - A fact that holds for one case only gets `m == K ==> …` on the left.
 - **Measured: what bit_vector rejects.**
   - A secret's view inside the formula: "unsupported for bit-vector: expression conversion Call(… view …)".
@@ -42,7 +42,7 @@ Catalog section for `verus/medium|hard/15_security_sandboxing_crypto_arithmetic/
   - W1 must use a different identity than the exercise (M179 used a select for a swap exercise), so the learner still has to substitute.
 - **What the learner found confusing.** Copy both fixes now in M179 into every later problem:
   - Every secret-type cheatsheet's "Reading the verifier output" table needs the row for `limbs(…) =~= limbs(…) ✘  datatype is opaque here`. The note only means the sequence cannot be split further. The real cause is a missing lemma call, the wrong mask, or a missing write. Keep the note that `mut_ref_future(old(a))` = `final(a)` and `mut_ref_current(old(a))` = `old(a)`.
-  - Every guide's HOW TO USE block needs the line: "To try a SKELETON checkpoint, edit problem.rs in place and restore it". `tools/check-file` takes only the problem/solution/guide/cheatsheet paths. On a scratch copy it prints "not a problem file" and exits 0, which looks like a silent pass. E123–E125 still lack this line.
+  - Every guide's HOW TO USE block needs the line: "To try a SKELETON checkpoint, edit problem.rs in place and restore it". `tools/check-file` takes only the problem/solution/guide/cheatsheet paths. On a scratch copy it prints "not a problem file" and exits 0, which looks like a silent pass. E122–E124 still lack this line.
 - **Not piloted yet.** The path, policy, parser, anti-replay and noninterference models follow the catalog's Modeling rules unchanged. The first writer of each fixes its exact names and should record them here.
 
 
@@ -63,9 +63,9 @@ Catalog section for `verus/medium|hard/15_security_sandboxing_crypto_arithmetic/
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E123 | Constant-time select | easy | 1-3 min |  |
-| E124 | SFI address masking | easy | 2-3 min |  |
-| E125 | Split a wide limb at bit 51 | easy | 2-3 min |  |
+| E122 | Constant-time select | easy | 1-3 min |  |
+| E123 | SFI address masking | easy | 2-3 min |  |
+| E124 | Split a wide limb at bit 51 | easy | 2-3 min |  |
 | M179 | Constant-time conditional swap | medium | 5-10 min |  |
 | M180 | Constant-time compare, specified by its trace | medium | 15-20 min |  |
 | M181 | Oblivious table lookup | medium | 10-15 min |  |
@@ -85,7 +85,7 @@ Catalog section for `verus/medium|hard/15_security_sandboxing_crypto_arithmetic/
 | H105 | DER SEQUENCE children stay inside their parent | hard | 1-2 h |  |
 | H106 | Noninterference for a while-free language | hard | 45-75 min |  |
 
-#### E123 · Constant-time select
+#### E122 · Constant-time select
 
 `ct_select_mask` · easy · 1-3 min
 
@@ -93,7 +93,7 @@ Catalog section for `verus/medium|hard/15_security_sandboxing_crypto_arithmetic/
 - **Constructs:** by (bit_vector) on a mask identity, BANNED branching keywords, constant-time select idiom
 - **Notes:** Verified to fail without bit_vector (p12_noauto.rs). The GOAL explains why a branch on a secret leaks timing. It is the warm-up for cswap and the oblivious table lookup.
 
-#### E124 · SFI address masking
+#### E123 · SFI address masking
 
 `sfi_mask_64k` · easy · 2-3 min
 
@@ -101,7 +101,7 @@ Catalog section for `verus/medium|hard/15_security_sandboxing_crypto_arithmetic/
 - **Constructs:** bit_vector with requires, sandbox region invariant (in-region, and identity on in-region addresses)
 - **Notes:** Fixed 64 KiB region, as in NaCl-style SFI. The general 2^k region is feasible (p13_sfi.rs) but only adds shift plumbing. The second ensures rules out returning the constant `base`.
 
-#### E125 · Split a wide limb at bit 51
+#### E124 · Split a wide limb at bit 51
 
 `split_limb_51` · easy · 2-3 min
 

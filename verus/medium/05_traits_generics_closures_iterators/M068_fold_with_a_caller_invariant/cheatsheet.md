@@ -8,7 +8,7 @@ are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `u32`/`u64`,
 `Vec` and its view `v@`, `forall`, `proof fn`; M037: sequence extensionality (`=~=`) and the
-`drop_last` step that unfolds a recursive spec fn on a prefix; E091 and M067: a closure literal
+`drop_last` step that unfolds a recursive spec fn on a prefix; E090 and M067: a closure literal
 with `requires`/`ensures`, and `f.requires((x,))` / `f.ensures((x,), r)` for a one-argument
 closure. **New here:** a ghost predicate parameter `Ghost(p): Ghost<spec_fn(…) -> bool>` chosen by
 the caller; a two-argument closure (`g.requires((a, b))`); closure obligations quantified over
@@ -77,7 +77,7 @@ In the exercise `inv` plays `p`: `fold` knows nothing about it, and `max_by_fold
 **R2 · a closure `g: F` with `F: Fn(u32, u32) -> u32`** changes the **goal list** at a call
 `g(a, b)`: the goal is `g.requires((a, b))`, a predicate on the argument *pair*, and afterwards
 `g.ensures((a, b), c)` is known. A closure literal `|a: u32, b: u32| -> (c: u32) requires …
-ensures … { … }` fills both in, as in E091. `call2(g, a, b)` has exactly the contract of a call
+ensures … { … }` fills both in, as in E090. `call2(g, a, b)` has exactly the contract of a call
 `g(a, b)`; R3, R4 and W1 call `g` through it so that a missing `g.requires` reads "precondition not
 satisfied" (a direct call reports "Call to non-static function fails to satisfy
 `callee.requires(args)`"). Placeholders: `add`, a closure that adds two numbers up to 10.

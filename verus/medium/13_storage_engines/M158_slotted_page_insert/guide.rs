@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a 32-byte bucket of one-byte
 pointers, no slotted page).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, u8/u16/usize, Vec and v@,
-v.set, spec fn, forall), and `&mut` parameters with old(v) / final(v) as in E116.
+v.set, spec fn, forall), and `&mut` parameters with old(v) / final(v) as in E115.
 */
 use vstd::prelude::*;
 

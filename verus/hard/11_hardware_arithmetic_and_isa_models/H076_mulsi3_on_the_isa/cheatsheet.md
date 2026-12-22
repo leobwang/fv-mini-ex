@@ -6,7 +6,7 @@ is **wn_…**. Toggle its step, save, and watch the same errors appear. Generic 
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `proof fn`, `requires`/`ensures`, structs, `enum` and `match`, `Seq`,
-`spec fn`, `decreases`. E111 (`assert(..) by (bit_vector) requires ..;`, `let` names opaque inside
+`spec fn`, `decreases`. E110 (`assert(..) by (bit_vector) requires ..;`, `let` names opaque inside
 it), M132's R1, R4 and R5 (induction by a recursive `proof fn`; `by (nonlinear_arith) requires ..`;
 stating the value of a factor) and M136 (a `run(s, k)` model; R1's bit_vector bridges; R3's product
 written in the shape the goal uses). R2 here is M136 R1 again, all three bridges in one fact, and

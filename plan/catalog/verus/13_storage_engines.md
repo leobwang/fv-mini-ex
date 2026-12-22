@@ -4,14 +4,14 @@ Catalog section for `verus/medium|hard/13_storage_engines/` (warm-ups in `verus/
 
 ## Topic conventions
 
-**Topic conventions (verus 13, fixed by the pilot E116, E117, E118, E119 and M157. Learner on M157: solved on verifier run 1 of 6 with no hints, in about 8-10 min. Runs 2-6 tested the three checkpoints, and all three matched.)**
+**Topic conventions (verus 13, fixed by the pilot E115, E116, E117, E118 and M157. Learner on M157: solved on verifier run 1 of 6 with no hints, in about 8-10 min. Runs 2-6 tested the three checkpoints, and all three matched.)**
 
 - **Copy the frozen page vocabulary verbatim from M157.** `const PAGE: usize = 128;` and `const HDR: usize = 4;` are plain exec consts. The spec fns are `spec fn le16(p: Seq<u8>, off: int) -> int { p[off] + 256 * p[off + 1] }`, `nslots(p) = le16(p, 0)`, `free_end(p) = le16(p, 2)`, `slot_off(p, i) = le16(p, HDR + 4 * i)` and `slot_len(p, i) = le16(p, HDR + 4 * i + 2)`. `wf(p)` is the three-conjunct `&&&` block, and its forall is triggered on `#[trigger] slot_off(p, i)`. M158 and H085 copy all of this. H085 adds only the `off == 0` deleted-slot rule.
-- **Exec field access is E116's.** Decode with `p[s] as usize + 256 * (p[s + 1] as usize)`. Encode with `p.set(off, (x % 256) as u8); p.set(off + 1, (x / 256) as u8);`. Any writer that keeps the rest of the page states E116's frame clause: `forall|i: int| 0 <= i < old(p).len() && i != off && i != off + 1 ==> final(p)[i] == old(p)[i]`. `&mut` specs use `old(p)` / `final(p)`.
+- **Exec field access is E115's.** Decode with `p[s] as usize + 256 * (p[s + 1] as usize)`. Encode with `p.set(off, (x % 256) as u8); p.set(off + 1, (x / 256) as u8);`. Any writer that keeps the rest of the page states E115's frame clause: `forall|i: int| 0 <= i < old(p).len() && i != off && i != off + 1 ==> final(p)[i] == old(p)[i]`. `&mut` specs use `old(p)` / `final(p)`.
 - **Copy these other frozen names verbatim:**
-  - E118: `#[derive(Clone, Copy, PartialEq, Eq, Structural)] enum Entry { Put(u64), Del }` and `spec fn visible(e: Option<Entry>) -> Option<u64>`. Ensures clauses are shape tests: `mem matches Some(Entry::Put(v)) ==> …`, `mem == Some(Entry::Del) ==> r is None`, `mem is None ==> …`.
-  - E117: separators use strict `<`, so a key equal to a separator goes to the right child. `route3(s0, s1, k)` uses `r == c <==> range` clauses. M161, H086 and H087 keep this convention.
-  - E119: `torn(old, new, mask) = Seq::new(4, |i: int| if mask[i] { new[i] } else { old[i] })` over sectors `Seq<(u8, u64)>` = (stamp, payload). Also `stamped(p, g)`, `uniform(p)` and `g < 255`.
+  - E117: `#[derive(Clone, Copy, PartialEq, Eq, Structural)] enum Entry { Put(u64), Del }` and `spec fn visible(e: Option<Entry>) -> Option<u64>`. Ensures clauses are shape tests: `mem matches Some(Entry::Put(v)) ==> …`, `mem == Some(Entry::Del) ==> r is None`, `mem is None ==> …`.
+  - E116: separators use strict `<`, so a key equal to a separator goes to the right child. `route3(s0, s1, k)` uses `r == c <==> range` clauses. M161, H086 and H087 keep this convention.
+  - E118: `torn(old, new, mask) = Seq::new(4, |i: int| if mask[i] { new[i] } else { old[i] })` over sectors `Seq<(u8, u64)>` = (stamp, payload). Also `stamped(p, g)`, `uniform(p)` and `g < 255`.
 - **How the crash model is written.**
   - The crash scenario (old, new, mask, generation) is passed as `Ghost(x): Ghost<T>` parameters and tied to exec data by a `requires` (`p@ == torn(...)`). The reader's code never reads a ghost value.
   - The pilot built no `crash`/`recover` state machine. Later problems follow the catalog's Modeling rules literally:
@@ -39,10 +39,10 @@ Catalog section for `verus/medium|hard/13_storage_engines/` (warm-ups in `verus/
   1. When a checkpoint drops an invariant that a `subrange` depends on, also name the extra "note: recommendation not met" at the subrange.
   2. Say in the cheatsheet row itself, not only in Traps, which int casts are needed. In `p@.subrange(off as int, off + j)`, only the first bound needs `as int`, because `off + j` in spec code is already int.
 - **Guide placeholders. Never use the slotted page, `Entry`, `torn` or `redo_spec` in a guide.**
-  - E116: a single byte, a directory end `4 + 4 * n`, splitting into hundreds, a flag byte, two decimal digits (an RTC).
-  - E117: page fill levels, buffer-frame hit counts, a node with one separator.
-  - E118: an overlay FS `enum Upper { File(u32), Whiteout }` with upper/lower layers.
-  - E119: a value copied to 3 servers, `spread(a, b, sel)` and `settled`.
+  - E115: a single byte, a directory end `4 + 4 * n`, splitting into hundreds, a flag byte, two decimal digits (an RTC).
+  - E116: page fill levels, buffer-frame hit counts, a node with one separator.
+  - E117: an overlay FS `enum Upper { File(u32), Whiteout }` with upper/lower layers.
+  - E118: a value copied to 3 servers, `spread(a, b, sel)` and `settled`.
   - M157: big-endian `be16`, and a 64-byte table `t` with `ent(t, k) = t[1 + k]` and `good(t)`.
   - Later guides pick sibling domains: other endianness or widths, overlay/replica/table analogues, a different `Option`-of-enum.
 - **Measured facts: arithmetic and casts.**
@@ -54,13 +54,13 @@ Catalog section for `verus/medium|hard/13_storage_engines/` (warm-ups in `verus/
   - wf's forall fires only on the term `slot_off(p@, i as int)`. The one step is `assert(free_end(p@) <= slot_off(p@, i as int));`. Without it you get "invariant not satisfied before loop" on both invariants.
   - Byte copies are push loops, because slice `to_vec` is unsupported. Restate `off + len <= p.len()` as an invariant.
   - `r@ == p@.subrange(off as int, off + j)` closes with no `=~=`. A Seq `==` written directly in an assert, ensures or invariant is proved element by element.
-  - A Seq `==` inside `<==>` or inside a spec fn body is not compared element by element. It needs `assert(x =~= y)` (E119).
+  - A Seq `==` inside `<==>` or inside a spec fn body is not compared element by element. It needs `assert(x =~= y)` (E118).
 - **Measured facts: ghost code, enums and loops.**
   - A branch on a ghost value in exec code is a compile error (E0608). Put it in `proof { }`.
   - Exec chained comparisons are rejected.
   - With a plain `derive(PartialEq)`, the verifier knows nothing about an exec `==`. `Structural` fixes that. In guides it goes on a separate derive line so it can be toggled on its own.
   - Write match arms out rather than using `_ =>`, so that a missing shape is reported as E0004.
-  - Avoid loops over the 4 fixed sectors: a loop needs the requires restated as invariants (probes r07-r09). E119's false branch closes automatically. `assert(r ==> (p@ =~= old || p@ =~= new));` also verifies.
+  - Avoid loops over the 4 fixed sectors: a loop needs the requires restated as invariants (probes r07-r09). E118's false branch closes automatically. `assert(r ==> (p@ =~= old || p@ =~= new));` also verifies.
 
 
 **Scope:** Verus 13 teaches how storage engines keep on-page and on-disk structures consistent. It covers slotted-page byte layouts, index structures (sorted secondary index, B+-tree with fan-out 3 and at any height, extendible-hash directory, Bloom filter), LSM runs with tombstones, a buffer pool with dirty pages, and crash consistency: torn writes, the WAL rule with pageLSN redo, restartable redo, and a shadow-paging commit with a one-sector commit record. It does not cover generic Box trees and hash maps (06), byte codecs, CRCs and bitmaps as encodings (10), replacement policies such as LRU or CLOCK (17), or file-system journaling (21). Verus has no transactions topic, so WAL redo and commit-record recovery live here, in safety-only form.
@@ -86,10 +86,10 @@ Catalog section for `verus/medium|hard/13_storage_engines/` (warm-ups in `verus/
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E116 | Little-endian page header field | easy | 2-3 min |  |
-| E117 | Route a key in a fan-out-3 node | easy | 1-2 min |  |
-| E118 | A tombstone hides the older value | easy | 2-3 min |  |
-| E119 | Detect a torn page by sector stamps | easy | 2-3 min |  |
+| E115 | Little-endian page header field | easy | 2-3 min |  |
+| E116 | Route a key in a fan-out-3 node | easy | 1-2 min |  |
+| E117 | A tombstone hides the older value | easy | 2-3 min |  |
+| E118 | Detect a torn page by sector stamps | easy | 2-3 min |  |
 | M157 | Read a record through the slot directory | medium | 8-12 min |  |
 | M158 | Insert a record into a slotted page | medium | 15-20 min |  |
 | M159 | Index range scan returns the table-scan rows | medium | 15-20 min |  |
@@ -109,7 +109,7 @@ Catalog section for `verus/medium|hard/13_storage_engines/` (warm-ups in `verus/
 | H091 | Redo is idempotent under a crash during recovery | hard | 1-2 h |  |
 | H092 | Shadow-paging commit survives torn writes | hard | 30-60 min |  |
 
-#### E116 · Little-endian page header field
+#### E115 · Little-endian page header field
 
 `le16_header_field` · easy · 2-3 min
 
@@ -117,7 +117,7 @@ Catalog section for `verus/medium|hard/13_storage_engines/` (warm-ups in `verus/
 - **Constructs:** u8 to u16 widening casts, % 256 and / 256 as u8 narrowing, frame clause with forall over other bytes
 - **Notes:** Probe p01 shows both verify with no proof steps, so this is easy by design. Trap: `(x % 256) as u8` is known only because the value fits (tour E44). The frame forall in write_u16 makes it about a page layout, so keep it in the spec.
 
-#### E117 · Route a key in a fan-out-3 node
+#### E116 · Route a key in a fan-out-3 node
 
 `fanout3_child_route` · easy · 1-2 min
 
@@ -125,7 +125,7 @@ Catalog section for `verus/medium|hard/13_storage_engines/` (warm-ups in `verus/
 - **Constructs:** if-else chains, <==> postconditions, the half-open separator convention
 - **Notes:** Introduces the separator convention that bptree_search_height2 and bptree_insert_leaf_split freeze: a key equal to a separator goes right. The three <==> clauses rule out a constant return. It is deliberately tiny, since its job is to fix the convention.
 
-#### E118 · A tombstone hides the older value
+#### E117 · A tombstone hides the older value
 
 `tombstone_shadowing` · easy · 2-3 min
 
@@ -133,7 +133,7 @@ Catalog section for `verus/medium|hard/13_storage_engines/` (warm-ups in `verus/
 - **Constructs:** enum with payload, nested match on Option<Entry>, matches/is in ensures, #[derive(PartialEq, Eq, Structural)]
 - **Notes:** The warm-up for Entry and newest-wins semantics, which lsm_point_lookup and lsm_compaction_merge reuse. The card must say that a plain derive(PartialEq) does not link exec == to spec == (review/r01: postcondition not satisfied) and that Structural does.
 
-#### E119 · Detect a torn page by sector stamps
+#### E118 · Detect a torn page by sector stamps
 
 `torn_page_stamp_check` · easy · 2-3 min
 

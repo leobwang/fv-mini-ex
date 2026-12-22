@@ -7,7 +7,7 @@ annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with `invariant` and
 `decreases`, `Vec` and its view `v@`, `spec fn`, `proof fn`, `Option` results tested with `r is None`
-and `r matches Some(v)`; `impl View` and `self@` (E088, M049); a struct invariant `well_formed`
+and `r matches Some(v)`; `impl View` and `self@` (E087, M049); a struct invariant `well_formed`
 passed in `requires` (Style W, M050); the size of a `to_set` with `unique_seq_to_set` (E060, recalled
 in R5). **New here:** a `Map` view built with `Map::new(d, f)`, the key set `s.to_set()` and its
 witnesses, `choose` and how uniqueness pins the chosen index, and absence by sortedness.

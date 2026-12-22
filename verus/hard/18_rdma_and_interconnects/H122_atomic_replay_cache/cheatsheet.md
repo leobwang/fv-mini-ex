@@ -9,7 +9,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 `spec fn`, `proof fn`, structs, `&mut self` with `old`/`final`, `Ghost<T>` fields. **Seen before,
 repeated here** so the sheet stands alone: unfolding a recursive spec fn that peels off the last
 element with one `=~=` (M037, here on a `take` prefix), and an overflow-safe comparison where each
-test is checked knowing the ones on its left (E133). **New here:** `match` on an enum whose
+test is checked knowing the ones on its left (E132). **New here:** `match` on an enum whose
 variants have named fields, `wrapping_add`, `Vec::set` on a `Vec` of pairs, a ring of 4 slots
 indexed by `% 4`, a well-formedness predicate `wf` that you write yourself and that a constructor
 gives and a method keeps, and an `Option` result specified with `is` and `->`.

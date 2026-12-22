@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `assert`, `proof { }`
-blocks inside exec code, `u8` and its operators `>> << & | ^`, enums and their constructors. E131
+blocks inside exec code, `u8` and its operators `>> << & | ^`, enums and their constructors. E130
 (*Tree-PLRU protects the two most recent ways*) met `by (bit_vector)` over nested spec fns.
 **New here:** writing spec fn bodies that frozen lemmas constrain, `by (bit_vector)` with its own
 `requires`, single-bit flips `c ^ (1u8 << i)`, enum results next to the bit-vector solver, the

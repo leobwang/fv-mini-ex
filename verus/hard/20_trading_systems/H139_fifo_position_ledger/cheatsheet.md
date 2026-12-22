@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants and
 `decreases`, `u32`/`u64`/`i128`, `Vec` and its view `v@`, `Seq`, `struct`, `spec fn`, `proof fn`.
 From M037: unfolding a last-element spec fn with a `drop_last() =~=` step, and loop isolation
-(the function's `requires` are not known inside a loop). From E142: `&mut` parameters with
+(the function's `requires` are not known inside a loop). From E141: `&mut` parameters with
 `old`/`final`, and `Vec::remove(0)`. From M247: `by (nonlinear_arith)`. **New here:** an induction
 lemma that peels the front of a sum defined from the back, a bound lemma for a recursive sum,
 the invariant "what is left, finished off, gives the same end result" over a ghost snapshot,

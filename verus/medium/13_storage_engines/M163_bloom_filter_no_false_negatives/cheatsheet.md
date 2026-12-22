@@ -6,8 +6,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`/`usize`, `Vec` and its view
-`v@`, `v.set`, `spec fn`, `proof fn`, `forall`, `&mut` parameters with `old`/`final` (E116), and a
-`Ghost<Set<…>>` struct field (E115).
+`v@`, `v.set`, `spec fn`, `proof fn`, `forall`, `&mut` parameters with `old`/`final` (E115), and a
+`Ghost<Set<…>>` struct field (E114).
 **New here:** a bit array stored in machine words (the word/bit split), the bit-vector solver
 (`by (bit_vector)`) for facts about `>>`, `&`, `|`, a bit-vector `forall` used through its
 trigger, `assert forall … implies … by` to prove a frame clause one position at a time, and a

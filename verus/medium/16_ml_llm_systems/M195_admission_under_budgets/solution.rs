@@ -4,7 +4,7 @@
 //   waiting queue has a prompt of lens[i] tokens. One scheduler step may run at most budget
 //   prompt tokens (max_num_batched_tokens). The KV cache (the attention keys and values of every
 //   token) is stored in blocks of B = 16 token slots, free_blocks of them are free, and a prompt
-//   of len tokens needs blocks(len) = (len + 15) / 16 of them (E126).
+//   of len tokens needs blocks(len) = (len + 15) / 16 of them (E125).
 //   admit_prefix returns k: it admits the first k requests of the queue. Their prompts fit both
 //   budgets, sum(lens[0..k)) <= budget and sum_blocks(lens[0..k)) <= free_blocks, where sum adds
 //   the lengths and sum_blocks adds blocks(len) per request. And admission stops only for a reason:
@@ -39,7 +39,7 @@ verus! {
   3. First line of the body: unfold both sums one request with ONE =~= assert. The exit test
      below is about the prefix lens[0..i+1), so the early return needs the unfolded sums, not
      only the next pass of the loop: the assert goes before the return.                  R1, W1
-  4. The request's block count, in E126's exec form (no proof text: / and % by a literal):
+  4. The request's block count, in E125's exec form (no proof text: / and % by a literal):
        let q = len / 16;  let need = if len % 16 == 0 { q } else { q + 1 };
   5. The candidate totals t = toks + len as u64 and b = blks + need as u64. If either is over
      its budget, return i: request i does not fit, and the invariants plus the test give every
@@ -116,7 +116,7 @@ H1. This is W1 with two caps instead of one: two running totals, each kept equal
     before admitting it, and return its index when it does not fit (R2).
 H2. Invariants: toks equals sum of the prefix lens[0..i), blks equals sum_blocks of it, and each
     is at most its budget (R3: that bound also rules out the overflow of the next `+`). The body
-    starts with the unfold assert (R1), which serves both sums; then the E126 block count, the
+    starts with the unfold assert (R1), which serves both sums; then the E125 block count, the
     two candidate totals, and one early return (R2) when either total is over its budget.
 H3. let mut toks: u64 = 0; let mut blks: u64 = 0;
     for i in 0..lens.len()

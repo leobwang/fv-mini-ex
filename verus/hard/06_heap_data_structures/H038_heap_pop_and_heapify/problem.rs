@@ -11,7 +11,7 @@
 //   heapify(v): rearrange any Vec into a heap with the same multiset, bottom-up: sift down every
 //   index from n/2 - 1 down to 0. pop_min(v): remove and return the smallest entry of a heap: move
 //   the last entry to the root, pop the old root off the end, sift the new root down.
-//   lemma_root_min (E094) is given, already proved: call it.
+//   lemma_root_min (E093) is given, already proved: call it.
 //
 // GUIDE
 //   Entries R1–R6, W1: one per construct, each an experiment (toggle its step, see the error it fixes).

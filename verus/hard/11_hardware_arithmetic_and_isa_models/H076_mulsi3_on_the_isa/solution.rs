@@ -147,7 +147,7 @@ proof fn one_iteration(s: St)
     let p = mulsi3();
     let x = s.regs;
     let (a0, a1, a2) = (x[10], x[11], x[12]);
-    // WHY: outside bit_vector, &, >> and << have no arithmetic meaning (E111).
+    // WHY: outside bit_vector, &, >> and << have no arithmetic meaning (E110).
     assert(a1 & 1u32 == a1 % 2 && a1 >> 1u32 == a1 / 2 && a2 << 1u32 == wrap(2 * a2)) by (bit_vector);
     // WHY: run unfolds one level per mention; the state after 0 steps starts the chain.
     assert(run(p, s, 0) == s);

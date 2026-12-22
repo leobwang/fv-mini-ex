@@ -6,12 +6,12 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `proof fn` with `requires`/`ensures`, `spec fn`, `u16`/`u32`, `int`,
-`if`/`else` in proofs. From E112: `assert(A ==> F) by (bit_vector);` for a fact that holds in one
+`if`/`else` in proofs. From E111: `assert(A ==> F) by (bit_vector);` for a fact that holds in one
 case only, writing such a fact as a sum (`+`, which is `int` arithmetic even inside bit_vector) so
 the ordinary solver can use it, and the fact that a cast that fits (`x as i32` with `x < 2^31`)
 needs no proof. From E051: vstd's `pow2(n)` (2^n on `nat`) and the vstd::bits lemmas that read a
 right shift as a division by `pow2`. From E030, M026 and M138: the division identity
-(`lemma_fundamental_div_mod`) and its converse (`lemma_fundamental_div_mod_converse`). From E111:
+(`lemma_fundamental_div_mod`) and its converse (`lemma_fundamental_div_mod_converse`). From E110:
 `requires` and `let` names never reach a `by (bit_vector)` assert. R1, R2, R4 and R5 review these
 on the guide's own objects. **New here:** bitwise NOT (`!`) in a bit-vector
 fact, turned into a number with a sum (R3); the floor quotient of a **negative** `int`, where the
@@ -52,7 +52,7 @@ To try a step of the exercise, copy `problem.rs` and run `tools/check-file <copy
 |---|---|---|
 | postcondition not satisfied (`failed this postcondition` under the `ensures` clause) | what the ordinary solver knows at the end does not give the clause | the missing link: a shift lemma (R2), a sum for a bit operation (R3), a div_mod lemma (R4, R5) |
 | precondition not satisfied, with a second `-->` into `arithmetic/div_mod.rs` | a div_mod lemma's `requires` is not known at the call. The second `-->` points at that clause: `d != 0` or `0 <= r < d` (the divisor is not known positive), or `x == q * d + r` (the converse's equation; the tree shows `tmp% == tmp% * p + tmp% ✘`) | `lemma_pow2_pos` for the divisor (R1); for the equation, the identity (R4) and a distributive lemma call (R6) |
-| bitvector assertion not satisfied | the bit-vector solver found an input where the fact is false: often a fact about one case, stated with no guard | guard it with its case, `A ==> F` (E112) |
+| bitvector assertion not satisfied | the bit-vector solver found an input where the fact is false: often a fact about one case, stated with no guard | guard it with its case, `A ==> F` (E111) |
 | assertion failed | a plain `assert` the ordinary solver cannot prove: `>>`, `!` or a product of two unknowns in it | the entry that gives that construct's meaning |
 
 In the ✔/✘ tree `old(x)` is the parameter `x` as it was passed in, a `pow2(k as nat)` prints as
@@ -182,7 +182,7 @@ on a different identity: there the number being divided is negative and the quot
 ## Traps
 
 - **The non-negative case needs no bit-vector fact.** For `x < 2^31` the cast `x as i32` fits, and
-  the ordinary solver already knows that `sra(x, k)` is `x >> k` (E112). Only the shift lemma
+  the ordinary solver already knows that `sra(x, k)` is `x >> k` (E111). Only the shift lemma
   (R2) is missing there.
 - **The negative case's bit fact is false without its guard:** "bitvector assertion not
   satisfied". Guard it with `x >= 0x8000_0000u32 ==>`.
@@ -214,6 +214,6 @@ on a different identity: there the number being divided is negative and the quot
 | `a == d * (a / d) + a % d` | `lemma_fundamental_div_mod(a, d);` | R4 |
 | the floor quotient of `a` is `q` | `lemma_fundamental_div_mod_converse(a, d, q, r);` with `0 <= r < d`, `a == q * d + r` | R5 |
 | split a product for the converse | `lemma_mul_is_distributive_sub(d, q, 2);` gives `d * (q - 2) == d * q - d * 2` | R6 |
-| a fact for one case only | `assert(A ==> F) by (bit_vector);` | E112 |
+| a fact for one case only | `assert(A ==> F) by (bit_vector);` | E111 |
 | signed value of a `u32` (this topic) | `signed(x)`: `x` if `x < 2^31`, else `x - 2^32` | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

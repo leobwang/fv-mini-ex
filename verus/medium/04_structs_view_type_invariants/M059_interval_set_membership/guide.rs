@@ -22,7 +22,7 @@ Part W: entries combined, on objects that are not the exercise's (no intervals, 
   on a question the exercise does not ask.
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants and decreases, Vec and
 v@, spec fn, proof fn, forall/exists), Rust modules (`mod m { pub ... }`, private fields), impl
-View and `self@` (E088), use_type_invariant (E089) and writing a type invariant (E090).
+View and `self@` (E087), use_type_invariant (E088) and writing a type invariant (E089).
 */
 use vstd::prelude::*;
 

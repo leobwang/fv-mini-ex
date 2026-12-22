@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a page-usage map of 32-bit
 words, no Bloom filter).
 Assumed: Verus basics (fn, requires/ensures, u32/u64/usize, Vec and v@, v.set, spec fn, proof fn,
-forall, &mut parameters with old/final), and Ghost struct fields as in E115.
+forall, &mut parameters with old/final), and Ghost struct fields as in E114.
 */
 use vstd::prelude::*;
 

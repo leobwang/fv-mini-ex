@@ -17,8 +17,8 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (16-bit RGB555 pixels whose
 colour channels are packed, swapped and unpacked; no instruction words, no offsets).
-Assumed: Verus basics (fn, proof fn, requires/ensures, spec fn, u16/u32), E111's
-`assert(F) by (bit_vector) requires A;` with every wire restated in A, and E112's signed().
+Assumed: Verus basics (fn, proof fn, requires/ensures, spec fn, u16/u32), E110's
+`assert(F) by (bit_vector) requires A;` with every wire restated in A, and E111's signed().
 */
 use vstd::prelude::*;
 
@@ -94,10 +94,10 @@ proof fn r3_fits_byte(h: u16)
 
 // ==== Part W ==================================================================================
 
-// W1 · R1 + E111: the pixel with red and blue swapped (RGB555 to BGR555), its value stated as
+// W1 · R1 + E110: the pixel with red and blue swapped (RGB555 to BGR555), its value stated as
 // the channels of px weighed as numbers. Each channel is kept with a mask and shifted to its new
 // place; green does not move. The clause itself is the bit-vector fact (R1), and its requires
-// restate the `let` (E111's construct). This is the shape of a decoder.
+// restate the `let` (E110's construct). This is the shape of a decoder.
 fn w1_to_bgr(px: u16) -> (q: u16)
     ensures
         q as int == 1024 * blue(px) + 32 * green(px) + red(px),
@@ -110,7 +110,7 @@ fn w1_to_bgr(px: u16) -> (q: u16)
 
 // W2 · R1 + R3: pack three channels into a pixel. Each channel is shifted to its place and the
 // pieces are joined with `|`; nothing goes into bit 15, so it is 0. One bit-vector fact proves
-// all four clauses: its requires restate the `let` (E111) and copy the fn's requires (R3). This
+// all four clauses: its requires restate the `let` (E110) and copy the fn's requires (R3). This
 // is the shape of an encoder.
 fn w2_pack(r: u16, g: u16, b: u16) -> (px: u16)
     requires

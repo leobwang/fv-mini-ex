@@ -175,7 +175,7 @@ mod sparse {
 
     /* SKELETON · new
       1. One literal: two Vecs of u zeros (`vec![0usize; u]`) and n = 0. A literal adds the
-         goal inv of its fields (E090), which holds with no live slot; the view of an empty
+         goal inv of its fields (E089), which holds with no live slot; the view of an empty
          subrange is the empty set without help.
       Checkpoints (measured on the solution). The stub's empty Vecs: "postcondition not
       satisfied" on `r.universe() == u`.
@@ -192,7 +192,7 @@ mod sparse {
         }
 
         /* SKELETON · len
-          1. Ask for inv of self (E089), then call lemma_len on the three fields
+          1. Ask for inv of self (E088), then call lemma_len on the three fields
              (self.dense@, self.sparse@, self.n as int) in the same proof block.          R1
           2. Return n.
           Checkpoints. Without the lemma_len call: "postcondition not satisfied" on
@@ -241,7 +241,7 @@ mod sparse {
         /* SKELETON · insert
           In place: both cells written here are unconstrained at the moment of the write.
           1. If self.contains(x), return: the view is unchanged.
-          2. Ask for inv of the `&mut self` with use_type_invariant(&*self) (E089), and call
+          2. Ask for inv of the `&mut self` with use_type_invariant(&*self) (E088), and call
              lemma_room: it gives n < dense.len(), so dense[n] is in bounds and n + 1 cannot
              overflow.                                                                    R2
           3. Show that no live slot holds x: `assert forall|i: int| 0 <= i < n implies
@@ -303,7 +303,7 @@ mod sparse {
           apart and rebuild it (R7, M052's swap-and-rebuild, here for two tied fields: taking
           out one field alone breaks the length conjunct). The steps below follow the rebuild.
           1. If !self.contains(x), return: the view is unchanged.
-          2. Ask for inv of the `&mut self` (E089), before the swap.
+          2. Ask for inv of the `&mut self` (E088), before the swap.
           3. Swap self with a valid placeholder (empty Vecs, n = 0), then destructure the
              old value into locals dense, sparse, n.                                       R7
           4. j = sparse[x] and last = dense[n - 1]; call lemma_swap_remove on the locals'
@@ -353,7 +353,7 @@ mod sparse {
         }
 
         /* SKELETON · clear
-          1. Ask for inv of the `&mut self` (E089): the assignment below re-checks inv,
+          1. Ask for inv of the `&mut self` (E088): the assignment below re-checks inv,
              including the length conjunct about the two fields it leaves alone.
           2. n = 0: every cell becomes garbage at once; nothing is cleared.
           Checkpoints. Without step 1: "value may fail to meet its declared type invariant

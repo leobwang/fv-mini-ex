@@ -4,14 +4,14 @@ Catalog section for `verus/medium|hard/22_robot_control_software/` (warm-ups in 
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E146, E147, E148, M262. Learner on M262: solved, first `./check` passed, no hints; 30 verifier runs in all, 29 of them experiments on scratch copies; about 15 min, a guess.)
+**Topic conventions** (from the pilot: E145, E146, E147, M262. Learner on M262: solved, first `./check` passed, no hints; 30 verifier runs in all, 29 of them experiments on scratch copies; about 15 min, a guess.)
 
 - **Frozen names: copy verbatim, visibility included.**
-  - Heading (E146; M271): `#[derive(Clone, Copy)] pub enum Heading { E, N, W, S }`, `pub open spec fn dir(h: Heading) -> (int, int)`, `pub open spec fn rot_ccw(v: (int, int)) -> (int, int) { (-v.1, v.0) }`. x is east, y is north. A right turn is `rot_ccw(dir(r)) == dir(h)`; do not add a clockwise function.
-  - Geometry (E148; M272, M273, H149, H150): `#[derive(Clone, Copy)] struct Pt { x: i32, y: i32 }`, `spec fn in_range(p: Pt)` (both coordinates within `±0x3FFF_FFFF`), `spec fn cross(o, a, b: Pt) -> int`, `enum Orient { Ccw, Cw, Collinear }`. Geometry problems carry `// BANNED: i128` in the header.
-  - All other items are private (no `pub`), as in E148 and M262.
+  - Heading (E145; M271): `#[derive(Clone, Copy)] pub enum Heading { E, N, W, S }`, `pub open spec fn dir(h: Heading) -> (int, int)`, `pub open spec fn rot_ccw(v: (int, int)) -> (int, int) { (-v.1, v.0) }`. x is east, y is north. A right turn is `rot_ccw(dir(r)) == dir(h)`; do not add a clockwise function.
+  - Geometry (E147; M272, M273, H149, H150): `#[derive(Clone, Copy)] struct Pt { x: i32, y: i32 }`, `spec fn in_range(p: Pt)` (both coordinates within `±0x3FFF_FFFF`), `spec fn cross(o, a, b: Pt) -> int`, `enum Orient { Ccw, Cw, Collinear }`. Geometry problems carry `// BANNED: i128` in the header.
+  - All other items are private (no `pub`), as in E147 and M262.
 - **Trace shape (M262; reuse in M263, M264, M271).** Time is discrete and index `k` is control step `k`. The input is `&Vec<…>`. The environment model is one named frozen predicate over `Seq`s (`encoder_trace(samples, tl, tr)`): lengths first, then one `forall|k: int|` triggered on the exec reading (`#[trigger] samples[k]`), with neighbour facts guarded by `k >= 1 ==>`. Outputs are pinned by exact equalities to small spec fns (`travel(t) = t.last() - t[0]`).
-- **Wrapping counters.** The reading is `c == t % 0x1_0000`, the true count is a `Ghost(t): Ghost<int>` or `Ghost<Seq<int>>` parameter, and the window is strict on both sides (`-0x8000 < tc - tp < 0x8000`). Write moduli and limits as hex literals. E147's `tick_delta` returns `i32`, M262's helper `i64`: state the type each time.
+- **Wrapping counters.** The reading is `c == t % 0x1_0000`, the true count is a `Ghost(t): Ghost<int>` or `Ghost<Seq<int>>` parameter, and the window is strict on both sides (`-0x8000 < tc - tp < 0x8000`). Write moduli and limits as hex literals. E146's `tick_delta` returns `i32`, M262's helper `i64`: state the type each time.
 - **Struct state, shields and queues (not piloted).** Follow the Modeling rules: struct + step + `Inv`/`wf`, frozen for mediums, learner-written with frozen obligations for hards. `&mut self` contracts use `old(self)`/`final(self)`. There is no channel, crash or leakage model; the environment is a universally quantified input.
 - **`tdiv` (not piloted; M264 is the first to freeze it).** Use `spec fn tdiv(a: int, b: int) -> int { if a >= 0 { a / b } else { -((-a) / b) } }`. Checked for this block: exec i64 `a / b` equals it with no proof, for a literal divisor and for a variable `b > 0`.
 - **Layout.** Header `// ID | Title | time | constructs`; GOAL (real system, subset modeled, what was added or left out, units, sign convention, a small numeric example where signs matter); the 3-line GUIDE; `use vstd::prelude::*;` (add `vstd::arithmetic::div_mod` lemmas only where needed); `verus! {`; per function a `/* SKELETON · fn */`, `// BEGIN SPEC … // END SPEC` and a stub that fails (`0`, `(0, 0)`, `Heading::E`, each with `// TODO`); `} // verus!`; HINTS H1–H3. Top level, no module. Learner helpers go directly under `verus! {`, above the SKELETON, outside BEGIN/END SPEC. Mediums link `../../../ANNOTATION_EFFECTS.md`, easies `../../`.
@@ -19,7 +19,7 @@ Catalog section for `verus/medium|hard/22_robot_control_software/` (warm-ups in 
 - **Checkpoints.** Each one names the wrong variant, the exact Verus message and the clause or line it points to, plus the `✘` tree line where useful. Mediums end with "(Try a checkpoint on a copy of this file: tools/check-file <copy>.)".
 - **Learner's one confusion: checkpoints that depend on statement order.** Verus lists only the first failures of a loop ("not all errors may have been reported"). Without the model invariant, M262 shows different error pairs for "call, add, call, add" and "call, call, add, add". Test every loop checkpoint with both orders. If they differ, print both (M262 now does) or fix the order in the step. Keep the `--multiple-errors` row in "Reading the verifier output".
 - **Do not give the solution away.** The learner said M262's entries plus SKELETON give the solution "almost line by line". In later mediums, leave at least one combination or invariant that neither Part W nor the SKELETON spells out.
-- **Guide placeholders.** Use the guide's own objects at another width or in another setting, never the problem's names. Already used: `Gear`/`push`, `Axis`/`unit`/`swap`, `Phase`/`next`, `Corner`/`at`/`mirror` (E146); 8-bit readings and a sensor temperature byte (E147); `Motion`, `Side`/`dot`, power = force * speed (E148); `meter(c, t)`, an up-only 8-bit meter, and `r3_halve` (M262). Pick new ones, and do not use names a later problem freezes (`Pose`, `Cmd`, `In`, `Pi`, `Lim`, `KeepLast`, `Tf`, `Tree`).
+- **Guide placeholders.** Use the guide's own objects at another width or in another setting, never the problem's names. Already used: `Gear`/`push`, `Axis`/`unit`/`swap`, `Phase`/`next`, `Corner`/`at`/`mirror` (E145); 8-bit readings and a sensor temperature byte (E146); `Motion`, `Side`/`dot`, power = force * speed (E147); `meter(c, t)`, an up-only 8-bit meter, and `r3_halve` (M262). Pick new ones, and do not use names a later problem freezes (`Pose`, `Cmd`, `In`, `Pi`, `Lim`, `KeepLast`, `Tf`, `Tree`).
 - **Measured: closes with no proof step.**
   - Unfolding `dir`/`rot_ccw`, and a `match` per variant.
   - `wrapping_sub` gives `(tc - tp) % 2^w`; with the window, a branch at `2^(w-1)` gives the exact signed step.
@@ -63,9 +63,9 @@ Catalog section for `verus/medium|hard/22_robot_control_software/` (warm-ups in 
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E146 | Turning in 90-degree steps | easy | 1-2 min |  |
-| E147 | Signed tick delta of a wrapping encoder | easy | 2-3 min |  |
-| E148 | Orientation test in i64 without overflow | easy | 2-3 min |  |
+| E145 | Turning in 90-degree steps | easy | 1-2 min |  |
+| E146 | Signed tick delta of a wrapping encoder | easy | 2-3 min |  |
+| E147 | Orientation test in i64 without overflow | easy | 2-3 min |  |
 | M262 | Differential-drive odometry from wrapping encoders | medium | 10-15 min |  |
 | M263 | Emergency-stop latch over an input trace | medium | 15-20 min |  |
 | M264 | Fixed-point PI controller over a trace: saturation, slew and anti-windup | medium | 15-20 min |  |
@@ -86,7 +86,7 @@ Catalog section for `verus/medium|hard/22_robot_control_software/` (warm-ups in 
 | H151 | OctoMap-style log-odds raytrace update, all octants | hard | 1-2 h |  |
 | H152 | Car-following shield that simulates both vehicles forward (RSS-style) | hard | 1-2 h |  |
 
-#### E146 · Turning in 90-degree steps
+#### E145 · Turning in 90-degree steps
 
 `grid_heading_turn` · easy · 1-2 min
 
@@ -94,15 +94,15 @@ Catalog section for `verus/medium|hard/22_robot_control_software/` (warm-ups in 
 - **Constructs:** exec match returning an enum, tuple-valued spec fns
 - **Notes:** Probe p13: the match body verifies with no proof, so this is an easy. It introduces the no-trigonometry heading model that the grid robot executor reuses. The stub `Heading::E // TODO` fails.
 
-#### E147 · Signed tick delta of a wrapping encoder
+#### E146 · Signed tick delta of a wrapping encoder
 
 `encoder_tick_delta` · easy · 2-3 min
 
 - **Spec:** Model a 16-bit quadrature counter (STM32 TIM encoder mode). Implement `fn tick_delta(prev: u16, cur: u16, Ghost(tp): Ghost<int>, Ghost(tc): Ghost<int>) -> (d: i32)` with requires `prev == tp % 65536`, `cur == tc % 65536`, `-32768 < tc - tp < 32768` and ensures `d == tc - tp`.
 - **Constructs:** wrapping_sub on u16, true counts as Ghost<int> parameters
-- **Notes:** Probe p01: `let d = cur.wrapping_sub(prev); if d < 0x8000 { d as i32 } else { d as i32 - 0x10000 }` verifies with no proof. The naive `cur as i32 - prev as i32` fails across the wrap. Boundary: Verus 02 E084 (time_after) and Verus 14 E121 (serial compare) return an ordering bool, while this returns the signed delta that the odometry medium accumulates.
+- **Notes:** Probe p01: `let d = cur.wrapping_sub(prev); if d < 0x8000 { d as i32 } else { d as i32 - 0x10000 }` verifies with no proof. The naive `cur as i32 - prev as i32` fails across the wrap. Boundary: Verus 02 E083 (time_after) and Verus 14 E120 (serial compare) return an ordering bool, while this returns the signed delta that the odometry medium accumulates.
 
-#### E148 · Orientation test in i64 without overflow
+#### E147 · Orientation test in i64 without overflow
 
 `orientation_without_overflow` · easy · 2-3 min
 
@@ -337,7 +337,7 @@ Catalog section for `verus/medium|hard/22_robot_control_software/` (warm-ups in 
 - base_controller_capstone was dropped: it composed three mediums with no new construct beyond a feedback-recursive spec, which now lives in pi_controller_trace. It was replaced by multi_robot_reservation_table. Keep the capstone only if the pilot wants an integration exercise.
 - tf2_static_lookup and rrt_tree_safe_paths both walk a parent array with parent[i] < i. The lessons differ (transform composition vs learner-written wf and path safety), but the pilot should check that the walk does not feel repeated. A fallback for tf2 is to require the common-ancestor walk via depths.
 - segment_intersection_exact may exceed 2 h because of the collinear completeness direction. Fallback: requires p1 != p2 && p3 != p4, or move lemma_collinear_overlap into the stub as given.
-- Cross-topic overlap with Verus 02 E084 and Verus 14 E121 (wraparound comparison): encoder_tick_delta returns a signed delta, and heartbeat_watchdog_wrapping does per-channel elapsed time against timeouts with a minimal index. The pilots of 02/14/22 should confirm.
+- Cross-topic overlap with Verus 02 E083 and Verus 14 E120 (wraparound comparison): encoder_tick_delta returns a signed delta, and heartbeat_watchdog_wrapping does per-channel elapsed time against timeouts with a minimal index. The pilots of 02/14/22 should confirm.
 - Verus 10 owns CRC, so LD06's CRC8 byte is present but not checked. Should the pilot add CRC8 as a given, already-verified function?
 - There is no `by (integer_ring)` at the pin (Singular not built). Every geometry problem relies on staged nonlinear_arith, and guides must show the staging (probe p04).
 

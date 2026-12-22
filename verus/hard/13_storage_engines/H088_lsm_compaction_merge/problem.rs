@@ -15,7 +15,7 @@
 //   nothing left to hide and is dropped: compacted(m, bottom) is live(m) on bottom, else m.
 //   Write compact: out is sorted, run_map(out) == compacted(merged(newer, older), bottom), and on
 //   bottom no pair of out is a Del. Entry derives Structural, so an exec == or != on it means
-//   spec == (E118).
+//   spec == (E117).
 //
 // GUIDE
 //   Entries R1–R8 and worked combinations W1, W2, each an experiment (toggle its step, see the error it fixes).

@@ -344,9 +344,9 @@ proof fn run_inv(inps: Seq<Inp>)
      a nat): from the multiply conjunct and s.count < 32, the conjunct holds for step(s). Name
      the registers with lets (bit_vector takes no struct field, M134 Traps), with h for
      `mplier >> 1u32`. bit_vector gives: `mcand << 1u64` is 2 * mcand and the next shape
-     (restate mcand's shape and the count bound in its requires, E111); h is the next shape
+     (restate mcand's shape and the count bound in its requires, E110); h is the next shape
      (its requires restates mplier's shape, the count bound and h's own definition, such as
-     `h == mp >> 1u32` for a let mp: a let name is opaque inside bit_vector, E111); mplier is
+     `h == mp >> 1u32` for a let mp: a let name is opaque inside bit_vector, E110); mplier is
      2 * h + 1 when its low bit is 1, else 2 * h. nonlinear_arith gives: a * b fits in a u64,
      and mcand * mplier regroups as mcand + (2 * mcand) * h when the low bit is 1, and as
      (2 * mcand) * h when it is 0. Each regrouping's requires is one branch's shape of

@@ -172,7 +172,7 @@ fn sb(m: &mut Vec<u32>, a: u32, v: u32) -> (r: Result<(), Trap>)
         assert forall|j: int| 0 <= j < MEM implies #[trigger] bytes(m@)[j] == bytes(o).update(a as int, (v & 0xFF) as nat)[j] by {
             if j / 4 == a / 4 {
                 let t = (8 * (j % 4)) as u32;
-                // WHY: sh and t are let names; bit_vector sees only its own requires (E111).
+                // WHY: sh and t are let names; bit_vector sees only its own requires (E110).
                 assert(((((x & !(0xFFu32 << sh)) | ((v & 0xFF) << sh)) >> t) & 0xFF)
                     == if t == sh { v & 0xFF } else { (x >> t) & 0xFF }) by (bit_vector)
                     requires sh % 8 == 0 && sh <= 24, t % 8 == 0 && t <= 24;

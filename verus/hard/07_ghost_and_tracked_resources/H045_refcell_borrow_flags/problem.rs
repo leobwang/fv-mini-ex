@@ -86,7 +86,7 @@ impl RefCellU64 {
     /* SKELETON · new
       Nothing exists yet, so everything is owned here. GhostMapAuth::dummy() (the stub's) gives
       an authority whose map nothing is known about.
-      1. Make the cell and its permission with PCell::new (E098 R4).
+      1. Make the cell and its permission with PCell::new (E097 R4).
       2. In a `let tracked`, make an authority over the empty map, Map::empty(), with
          GhostMapAuth::<nat, ()>::new (M094 R2); bind its submap to `_all` and let it drop.
       3. Build the struct: the permission in perm as Tracked(Some(p)) (M089 R2), no readers, no

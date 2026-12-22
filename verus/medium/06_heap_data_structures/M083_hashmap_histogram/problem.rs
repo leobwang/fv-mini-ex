@@ -34,7 +34,7 @@ verus! {
        b. x is an element of the longer prefix (contains is an exists: name the index)        R1
        c. if x is not yet a key of m, its count in the prefix is 0: call the lemma, inside
           an `if`, because its `requires` holds only there                                    R3, R4
-     Then add 1 to x's entry: m.entry(x).or_insert(0) and a write through the reference (E096).
+     Then add 1 to x's entry: m.entry(x).or_insert(0) and a write through the reference (E095).
      The connection between m@ after the write and the prefix one longer is found by itself.
   4. After the loop the prefix is v@.subrange(0, v.len() as int). Say that it is v@.          W1
   Checkpoints (measured on the solution).
@@ -64,7 +64,7 @@ fn histogram(v: &Vec<u64>) -> (m: HashMap<u64, u64>)
 } // verus!
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. One pass over v that adds 1 to v[i]'s entry (E096). The invariants are the ensures on the
+H1. One pass over v that adds 1 to v[i]'s entry (E095). The invariants are the ensures on the
     scanned prefix (R5) plus a bound for the `+ 1` (R6). Each pass needs three facts: count
     unfolds (R2), v[i] is in the longer prefix (R1), and a value not yet in m has count 0 (R3).
 H2. The bound: every value in m is at most i (R6). In the body, an `=~=` for drop_last (R2), an

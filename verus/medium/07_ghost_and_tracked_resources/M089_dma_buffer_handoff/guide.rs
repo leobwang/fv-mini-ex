@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no Dma, no device, no halving).
 Assumed: Verus basics (fn, requires/ensures, &mut parameters with old/final, structs, u64, spec fn,
-proof fn), E098 (PCell, PointsTo, read/write through a permission), M086 and M087 (a module with
+proof fn), E097 (PCell, PointsTo, read/write through a permission), M086 and M087 (a module with
 private fields and pub closed spec fns, Tracked<T>, `let tracked`, `Tracked(..)` patterns,
 .borrow_mut() on a Tracked field, an exec flag kept in step by a wf-style predicate).
 */

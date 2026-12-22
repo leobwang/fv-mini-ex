@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a door that opens once, no mark).
 Assumed: Verus basics (fn, requires/ensures, enums with match and `is`, u64, Option, spec fn,
-proof fn), E062 (`matches`), E076 and E101 (struct_with_invariants!, atomic_with_ghost! with
+proof fn), E062 (`matches`), E076 and E100 (struct_with_invariants!, atomic_with_ghost! with
 `update prev -> next`),
 M086 (Tracked<T> in parameters, results and patterns, `let tracked`), M097 (Resource<P>: loc,
 value, split, create_unit) and M098 (a resource algebra as `impl ResourceAlgebra` + `impl PCM`;

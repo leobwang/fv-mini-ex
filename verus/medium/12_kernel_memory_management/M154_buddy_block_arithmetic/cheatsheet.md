@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u64`, `spec fn`, `proof fn`, `proof { }`
-blocks in exec code; `assert(F) by (bit_vector) requires A;` (E107); vstd's `pow2` (E051).
+blocks in exec code; `assert(F) by (bit_vector) requires A;` (E106); vstd's `pow2` (E051).
 **New here:** vstd's bridges between bits and arithmetic: `lemma_u64_pow2_no_overflow` with
 `lemma_u64_shl_is_mul` (a shift is a power of two), `lemma_u64_low_bits_mask_is_mod` (a mask is a
 `%`), and `lemma_pow2_unfold`; a bit_vector assert with a variable shift, written with the u64

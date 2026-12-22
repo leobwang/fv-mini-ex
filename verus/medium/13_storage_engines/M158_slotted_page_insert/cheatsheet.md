@@ -8,8 +8,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants,
 `u8`/`u16`/`usize`, `Vec` and its view `v@`, `v.set`, `spec fn`, `forall`; `&mut` parameters with
 `old(p)` (the value when the function is called) and `final(p)` (the value when it returns), as in
-E116; the slotted page and the le16 decode from M157.
-**New here:** encoding a `u16` into two bytes, a frame clause on a writer (E116's, now used by a
+E115; the slotted page and the le16 decode from M157.
+**New here:** encoding a `u16` into two bytes, a frame clause on a writer (E115's, now used by a
 caller), writing a range of a `Vec` in place, `old(v)` inside a loop invariant, and `assert forall …
 implies … by { … }` to prove the `forall` of a well-formedness predicate after a change.
 

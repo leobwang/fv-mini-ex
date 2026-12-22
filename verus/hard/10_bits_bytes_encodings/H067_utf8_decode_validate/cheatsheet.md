@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: exec `fn` with `requires`/`ensures`, `spec fn`, `proof fn`, `proof { }`
-blocks in exec code, `Option` results, `assert forall|x| … implies … by { … }`. E109 (the frozen
+blocks in exec code, `Option` results, `assert forall|x| … implies … by { … }`. E108 (the frozen
 `is_scalar` and `utf8`; shifts and masks bridged to `/` and `%` by `by (bit_vector)`), M121
 (`by (bit_vector)` with its `requires` one per line). **New here:** a decoder specified by
 soundness plus completeness against a frozen encoder; reverse bridges (bytes back to the encoding)
@@ -54,7 +54,7 @@ such as `0xC2 <= s[0] <= 0xDF`.
 
 Statement: a **Unicode scalar value** is a code point `c <= 0x10FFFF` that is not a **surrogate**
 (`0xD800..=0xDFFF`): `is_scalar(c)`. `utf8(c)` is its RFC 3629 shortest-form encoding, frozen as in
-E109. A **continuation byte** is one in `0x80..=0xBF` (`10xxxxxx`: 6 payload bits). Read back, the
+E108. A **continuation byte** is one in `0x80..=0xBF` (`10xxxxxx`: 6 payload bits). Read back, the
 encodings are exactly these forms:
 
 | bytes | lead byte | then | value `c` | not covered by the bytes alone |

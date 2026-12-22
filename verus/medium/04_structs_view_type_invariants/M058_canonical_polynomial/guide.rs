@@ -20,7 +20,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no polynomial, no coefficients).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariant and decreases, Vec and its
-view v@, spec fn, proof { } blocks), Rust modules, and the type-invariant lessons of E089/E090
+view v@, spec fn, proof { } blocks), Rust modules, and the type-invariant lessons of E088/E089
 (#[verifier::type_invariant], use_type_invariant(self), struct literals checked against inv).
 */
 use vstd::prelude::*;

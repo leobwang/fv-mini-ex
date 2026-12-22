@@ -7,7 +7,7 @@ annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, structs, `Vec` and its view `v@`, `for`
 loops with invariants, `spec fn`, `&mut self` with `old(self)`/`final(self)`, overflow checks;
-`impl View` and `self@` (E088). **New here:** a validity `spec fn` written into each method's
+`impl View` and `self@` (E087). **New here:** a validity `spec fn` written into each method's
 contracts (a plain spec fn, not a `#[verifier::type_invariant]`) with `forall` conjuncts, a `Seq<Seq<…>>` view built with `Seq::new` from `subrange`s,
 a copy loop whose invariant is a concatenation, and proving an equality of nested sequences row
 by row.

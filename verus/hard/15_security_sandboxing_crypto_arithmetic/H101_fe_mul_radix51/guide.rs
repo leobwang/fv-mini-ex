@@ -20,7 +20,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a toy field with two or three
 limbs of radix 2^12).
 Assumed: Verus basics (fn, requires/ensures, u32/u64, spec fn, proof fn, proof blocks, fixed-size
-arrays and a[i] in specs), by (bit_vector) on & and >> (E125), the split lemma called on every
+arrays and a[i] in specs), by (bit_vector) on & and >> (E124), the split lemma called on every
 limb of a carry chain (M182), by (nonlinear_arith) with requires (M021, M025).
 */
 use vstd::prelude::*;

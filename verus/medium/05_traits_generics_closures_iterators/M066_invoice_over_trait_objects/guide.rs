@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no line items, no invoice).
 Assumed: Verus basics (fn, requires/ensures, loops with invariants, u32/u64, Vec and v@, spec fn,
 proof fn); M061 (a trait with spec fns and method contracts, impl Trait for S); M037 (a running
-total, =~=); E093 (for x in it: v.iter() with the ghost position it.index@).
+total, =~=); E092 (for x in it: v.iter() with the ghost position it.index@).
 */
 use vstd::prelude::*;
 

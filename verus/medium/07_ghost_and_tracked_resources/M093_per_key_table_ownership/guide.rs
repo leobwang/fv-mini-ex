@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no Table, no vals).
 Assumed: Verus basics (fn, requires/ensures, &mut parameters with old/final, structs, Vec and
-v@, spec fn, proof fn, map! literals), E099 (GhostMapAuth, GhostPointsTo, agree, ids), M086
+v@, spec fn, proof fn, map! literals), E098 (GhostMapAuth, GhostPointsTo, agree, ids), M086
 (Tracked<T>, `let tracked`, lending a tracked value as Tracked(&k)) and M087 (.borrow_mut() on a
 Tracked field, an exec field kept in step with a tracked one).
 */

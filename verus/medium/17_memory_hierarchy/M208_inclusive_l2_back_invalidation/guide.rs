@@ -18,7 +18,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no caches, no lines).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, Vec and v@, spec fn),
-Option, structs with &mut self and old(self)/final(self). E135 (Spend a send credit) met
+Option, structs with &mut self and old(self)/final(self). E134 (Spend a send credit) met
 &mut self.
 */
 use vstd::prelude::*;

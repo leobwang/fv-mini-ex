@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants and
 `decreases`, `u32`/`u64`, `Vec` and its view `v@`, `v.set`, `spec fn`, `proof fn` with `decreases`;
 `old(v)`/`final(v)` on a `&mut` parameter; `Seq::to_multiset` and `broadcast use` (E031); the heap's
-`parent`, `is_heap` and `lemma_root_min` (E094); the exchange helper `swap` and the "heap except at
+`parent`, `is_heap` and `lemma_root_min` (E093); the exchange helper `swap` and the "heap except at
 k" invariant of sift-up (M079). **New here:** choosing the smaller of two entries when one may be
 missing, a `loop` with several `break`s and a loop `ensures`, an index `2 * k + 1` that must not
 overflow, an outer loop that walks down with a claim "from i on", the multiset after `Vec::pop`,
@@ -250,5 +250,5 @@ the Vec at the call, also after `swap` and `pop` changed `v`.
 | the multiset facts | `broadcast use vstd::seq_lib::group_to_multiset_ensures;` (first line) | R5 |
 | the multiset after `pop` | `let ghost w0 = w@; let x = w.pop().unwrap(); assert(w0 =~= w@.push(x));` | R5 |
 | a lemma at every index | `assert forall\|j: int\| R(j) implies s[0] <= #[trigger] s[j] by { lemma(j); }` (the `#[trigger]` is required) | R6 |
-| the root is the minimum | `lemma_root_min(s, i)` (E094), inside an `assert forall` | R6 |
+| the root is the minimum | `lemma_root_min(s, i)` (E093), inside an `assert forall` | R6 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

@@ -19,7 +19,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (switches and tickets, no graph).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants, u32/u64, Vec and v@,
 spec fn, proof fn), the M037 constructs (Vec::new/push, for loops, loop isolation),
-#[verifier::loop_isolation(false)] (M111), the deep_view bridge assert (E104, M110), and
+#[verifier::loop_isolation(false)] (M111), the deep_view bridge assert (E103, M110), and
 `assert forall … implies … by { … }` with `choose` (H060).
 */
 use vstd::prelude::*;

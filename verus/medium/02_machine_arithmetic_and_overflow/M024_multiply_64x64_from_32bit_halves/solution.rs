@@ -8,7 +8,7 @@
 //   0 <= a0, a1 < K (the same for b). Each of the four partial products a1 * b1, a0 * b1, a1 * b0,
 //   a0 * b0 fits in u64; add them column by column, carrying from the middle column into the high
 //   word. No step may overflow u64.
-//   Banned: u128 and i128, which would turn this into E083's one-line widening multiply; every
+//   Banned: u128 and i128, which would turn this into E082's one-line widening multiply; every
 //   cast and conversion (`as`, `into`, `from`, `try_into`, `try_from`), which can reach u128
 //   without naming it (`let mut p = 0u128; p = a as _;`); and the `nonlinear` attribute, which
 //   turns on nonlinear reasoning for a whole function. Nothing here needs a cast: the halves come

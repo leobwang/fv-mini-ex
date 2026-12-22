@@ -7,7 +7,7 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is function **rn_…*
 annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `spec fn` and `proof fn` with `requires`/`ensures`, structs and enums,
-`Seq` with `drop_last`/`last`, recursive proof fns with `decreases`. E111 (`assert(..) by
+`Seq` with `drop_last`/`last`, recursive proof fns with `decreases`. E110 (`assert(..) by
 (bit_vector) requires ..;`, `let` names opaque inside it) and M134's Traps (a struct field
 cannot appear inside bit_vector: name it with a `let`). M136 (the shift-and-add multiplier:
 register shapes, the product invariant, the no-wrap bound, the shift by 0 in the base case) and
@@ -56,7 +56,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | postcondition not satisfied on a theorem about `run(inps)` | nothing put `inv(run(inps))` in the context, or `inv` does not imply the clause | call the induction lemma (W2), or add the conjunct the clause needs (R1) |
 | precondition not satisfied at a lemma call | the caller does not know that lemma's `requires`: in a path lemma, a part of `inv` that is missing; in the induction, the recursive call | supply the fact first: the conjunct, or the recursive call (R5) |
 | requires not satisfied (on a `by (bit_vector)` or `by (nonlinear_arith)` `requires`) | that hypothesis is not known at that point | prove it first (for the zero factor: the shift by 32) |
-| bitvector assertion not satisfied | the bit-vector solver could not prove the fact from its own `requires` | restate the missing wire or bound in its `requires` (E111) |
+| bitvector assertion not satisfied | the bit-vector solver could not prove the fact from its own `requires` | restate the missing wire or bound in its `requires` (E110) |
 | assertion failed | the asserted fact is not known there | the step that supplies it |
 | `unsupported for bit-vector: expression conversion … Field` | a struct field such as `t.acc` inside a bit_vector assert; not a verification failure, the file does not verify at all | name it first: `let acc = t.acc;` (M134 Traps; or a lemma over plain words, M134 R4) |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` parts: they name the conjunct of `inv` that broke |
@@ -212,7 +212,7 @@ the control conjunct (done excludes busy) does the rest.
   latched-output part.
 - **No struct field inside bit_vector** (M134 Traps): `t.acc` there is "unsupported for
   bit-vector". Name it with a `let`, and restate every relation it needs in the assert's
-  `requires` (E111).
+  `requires` (E110).
 - **A `by (nonlinear_arith) requires P` whose P holds in one branch only** goes inside that
   branch: before the `if`, P is not known, and the assert fails with "requires not satisfied".
   The multiplier's two regroupings each take one shape of `mplier` (low bit 1 or 0).

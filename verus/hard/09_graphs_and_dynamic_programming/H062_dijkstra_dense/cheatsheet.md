@@ -7,8 +7,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants, `u32`/`u64`,
 `Vec` and its view `v@`, `spec fn`, `proof fn`; and this topic's earlier constructs: `g.deep_view()`,
-the bridge assert for an exec read of `g[u][k]`, a walk witness asserted at its trigger term (E105),
-induction on a walk with `drop_last` (E106), `for` loops, loop isolation, `=~=`, `Vec::set`,
+the bridge assert for an exec read of `g[u][k]`, a walk witness asserted at its trigger term (E104),
+induction on a walk with `drop_last` (E105), `for` loops, loop isolation, `=~=`, `Vec::set`,
 `&mut` parameters with `old`/`final`. **New here:** a pair read out of a nested `Vec`, induction
 along a walk given by two sequences, an argmin scan with a sentinel, `choose` with two bound
 variables, extending a witness of a recursive spec over two sequences, a `loop` with an `ensures`

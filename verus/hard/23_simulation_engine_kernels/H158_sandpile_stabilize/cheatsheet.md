@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics, loops with invariants, loop isolation, overflow goals and recursive sum specs
-(M037); `proof fn`s that call themselves; `by (nonlinear_arith) requires …` (E148). **New here:** `/` and
+(M037); `proof fn`s that call themselves; `by (nonlinear_arith) requires …` (E147). **New here:** `/` and
 `%` by a variable, multiplying an equation, what an update of one entry does to a fold, `assert forall`
 to use a lemma for every entry, a `loop` whose measure is a spec function, a ghost trace of what the loop
 did, and an overflow bound that comes from a conserved total.

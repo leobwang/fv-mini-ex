@@ -8,8 +8,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `u64`/`usize`,
 `Vec` and its view `v@`, `spec fn`, `proof fn`, recursive spec fns. Loop isolation (restate a
 `requires` in the invariant, M037 R3). The bridge assert `assert(g.deep_view()[u as int][k as int] == v);`
-that lets an exec read `g[u][k]` fire a `forall` stated over `g.deep_view()` (E104). Induction by a
-recursive call of a lemma (E106).
+that lets an exec read `g[u][k]` fire a `forall` stated over `g.deep_view()` (E103). Induction by a
+recursive call of a lemma (E105).
 
 **New here:** lexicographic `decreases a, b` on a lemma with two recursive calls, unfolding a call
 that an unfolding produced, `decreases` on a recursive exec fn, a `&mut` memo passed down a
@@ -17,7 +17,7 @@ recursion, a lemma called inside exec code to rule out an overflow, and a `Vec<O
 read with `if let` and written with `set`.
 
 **Symbols.** `n = g.len()`, the number of vertices. `forward(g)`: every entry `g[u][k]` satisfies
-`u < g[u][k] < n`, so every edge goes to a larger vertex and `g` has no cycle (E106). `lp(g, u)`:
+`u < g[u][k] < n`, so every edge goes to a larger vertex and `g` has no cycle (E105). `lp(g, u)`:
 the number of edges of a longest walk from `u`. `lpmax(g, u, k)`: the largest `lp(g, v) + 1` over
 the first `k` entries `v` of `g[u]`, and `0` for `k == 0`; so `lp(g, u) == lpmax(g, u, g[u].len())`.
 `memo_ok(g, m)`: `m` has one entry per vertex, and every entry `m[x] == Some(r)` has `r == lp(g, x)`.
@@ -117,7 +117,7 @@ the body's `{`: it is yours to write.
 make `e` smaller and keep it `>= 0` ("could not prove termination" at the call otherwise). Without
 the clause Verus rejects the fn before verifying anything. In the guide, `e = t.len() - i`, and the
 call on `j = t[i][0]` is smaller only if `i < j`. The `forall` in `ahead(t.deep_view())` says so,
-but an exec read `t[i][0]` does not fire it: the bridge assert does (E104), and it also gives the
+but an exec read `t[i][0]` does not fire it: the bridge assert does (E103), and it also gives the
 call's `requires` `j < t.len()`. Placeholders: the jump table `t: &Vec<Vec<usize>>`, a slot
 `i: usize`.
 

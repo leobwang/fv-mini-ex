@@ -18,7 +18,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a parcel locker, no lock).
 Assumed: Verus basics (fn, requires/ensures, &mut with old/final, for loops with invariants,
-Option and Result, spec fn, proof fn), E098 (PCell and its permission), E073 (the two halves
+Option and Result, spec fn, proof fn), E097 (PCell and its permission), E073 (the two halves
 GhostVarAuth/GhostVar: id, agree, update), E076 and M102 (struct_with_invariants! and
 atomic_with_ghost! with authorities stored in the atomic).
 */

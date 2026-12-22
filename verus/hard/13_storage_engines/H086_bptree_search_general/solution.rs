@@ -12,7 +12,7 @@
 //   seps.len() + 1 children and strictly increasing seps, all strictly between lo and hi, and
 //   child i is bounded by [child_lo(seps, lo, i), child_hi(seps, hi, i)): seps[i - 1] to
 //   seps[i], with lo before the first separator and hi after the last. So a key equal to a
-//   separator belongs to the child on its right (E117).
+//   separator belongs to the child on its right (E116).
 //   route_from(seps, k, c) starts at c and moves on past each separator at or below k:
 //   route_from(seps, k, 0) is the child a search for k descends to. reached_leaf(n, k) is the
 //   pairs of the leaf this descent reaches from n, one child per level.

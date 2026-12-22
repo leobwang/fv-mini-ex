@@ -105,7 +105,7 @@ fn find(run: &Vec<(u64, Entry)>, k: u64) -> (r: Option<usize>)
      Vec; in spec code its Seq is levels@[i as int]@.)                                         R4
        Some(j): level i holds k at j, so level i decides. Match levels[i][j].1 with one arm
          per shape: Put(v) returns Some(v); Del returns None and does not look at older
-         levels (E118). Strict order makes j the position level_entry chooses.                R3
+         levels (E117). Strict order makes j the position level_entry chooses.                R3
        None: find's None clause says no pair of level i has key k, so the answer from i is
          the answer from i + 1. Then i = i + 1.                                            R1 R2
   4. After the loop i == levels.len(), where lsm_get is None: return None.

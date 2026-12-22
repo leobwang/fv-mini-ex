@@ -6,8 +6,8 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** (or **Wn**) here is functi
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** M145 (the paging model, `bit_vector` index bridges, exact `u64 as usize` reads, the AND
-of permissions over a walk), M146 (the frame step after a one-word write), E114/M148 (building an
-entry with `|` and checking its fields with `bit_vector … requires`), E115 (an allocator with a
+of permissions over a walk), M146 (the frame step after a one-word write), E113/M148 (building an
+entry with `|` and checking its fields with `bit_vector … requires`), E114 (an allocator with a
 `Ghost` field and a `wf()` predicate). Verus basics: `&mut self` methods with `old(self)` and
 `final(self)`, `Vec::set`/`pop`, `Result` and `match` in `ensures`, `proof fn`.
 **New here:** a walk that allocates tables from a free list; the fact that the word 0 is not a
@@ -73,7 +73,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | function body check: Resource limit (rlimit) exceeded | the solver gave up. In this exercise it usually means a fact it searched for is missing: the frame step (R2), the naming of a word read (R6), an index bridge, the same-page lemma (Part 2) | add the missing fact; split the proof into a lemma (R5) |
 | postcondition not satisfied on a `match r` clause at an `AlreadyMapped` return | `*final(self) == *old(self)` was not shown: the verifier could not rule out that a table was just created | R1's zero fact and R6's naming of the word read |
 | postcondition not satisfied at a `?` line (`at this exit`) | the callee's `ensures` for its `Err` case does not give the caller's `Err` arm | strengthen the callee's `Err` clause (R7) |
-| precondition not satisfied on `pte_present(e)` at a lemma call | the solver does not know the bits of the word built with `\|` | the `bit_vector` fact about the new word (E114) |
+| precondition not satisfied on `pte_present(e)` at a lemma call | the solver does not know the bits of the word built with `\|` | the `bit_vector` fact about the new word (E113) |
 | precondition not satisfied on `post.lvl@ == pre.lvl@.insert(…)` | the ghost level map was not updated | `proof { self.lvl@ = self.lvl@.insert(n as nat, (l - 1) as nat); }` (R3) |
 | assertion failed on an `assert forall` | its body could not prove the claim for an arbitrary value | a step inside the body (R4) |
 | postcondition not satisfied on `descend`'s `match r` clause (with the L4 bridge missing also "Resource limit (rlimit) exceeded") | an index computed with `>>` and `&` was not bridged, so the walk the code follows is not the spec's; or R1's zero fact is missing at the top of `descend` | M145's index bridge; R1 |
@@ -153,7 +153,7 @@ The given `lemma_install` is W1 on the real model, with `t` at any level from 2 
 
 ### Building the link
 
-`(n << 12) | 7` sets P, RW and US and leaves NX and PS 0; the `bit_vector` fact that says so (E114)
+`(n << 12) | 7` sets P, RW and US and leaves NX and PS 0; the `bit_vector` fact that says so (E113)
 has `requires link == (n << 12u64) | 7u64, n < 0x100_0000_0000u64` (`wf` puts every free frame
 inside `mem`, so `n < 2^40`). Without it: "precondition not satisfied" at the `lemma_install` call,
 on `pte_present(e),` (its tree marks every bit clause ✘), and "postcondition not satisfied" on the
@@ -162,7 +162,7 @@ on `pte_present(e),` (its tree marks every bit clause ✘), and "postcondition n
 ### A Ghost<Map> that grows
 
 **R3 · `proof { self.marks@ = self.marks@.insert(k as nat, c as nat); }`** changes the
-**context**: a `Ghost<Map>` field gets a new value in a proof block of a `&mut self` method (E115
+**context**: a `Ghost<Map>` field gets a new value in a proof block of a `&mut self` method (E114
 R2 with a `Map`). Exec code never reads it. Placeholders: a `Meter` with a count, a limit and ghost
 marks.
 
@@ -362,8 +362,8 @@ are restated there, with `u64` suffixes on the literals inside the if-expression
 | name the state, change it, prove it good | `let ghost pre = *self;` … `proof { PageTable::lemma(pre, *self, ..); }` | R5 |
 | make a fact about `ent(..)` fire on a word read | `assert(e2 == ent(self.mem@, n2 as nat, i2 as nat));` | R6 |
 | pass an error up | `let n = self.next_table(..)?;` with an `Err` clause in the callee's `ensures` | R7 |
-| a link to table `n` (P, RW, US) | `(n << 12) \| 7`, with a `bit_vector` fact `requires link == (n << 12u64) \| 7u64, n < 0x100_0000_0000u64` | E114 |
-| a 4 KiB leaf | `pa \| 5 \| wb \| xb` with `wb`, `xb` from if-expressions, restated in the fact's `requires` | E114 |
+| a link to table `n` (P, RW, US) | `(n << 12) \| 7`, with a `bit_vector` fact `requires link == (n << 12u64) \| 7u64, n < 0x100_0000_0000u64` | E113 |
+| a 4 KiB leaf | `pa \| 5 \| wb \| xb` with `wb`, `xb` from if-expressions, restated in the fact's `requires` | E113 |
 | two pages with the same four indices are one page | a lemma `same_page(a, b)`, proved by one `bit_vector` assert with the four index equalities on `u64` in its `requires`, called in the tree case | Part 2 |
 | an exact read before the first `mem[k as usize]` | `assert(k < self.mem.len());` | M145 R3 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

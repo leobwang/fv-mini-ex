@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `spec fn`, `u8`/`u32`,
 `int`, `if`/`else` in exec and proof code, a `proof { }` block inside an exec fn, and a tuple result
 `-> (r: (A, B))`, read as `r.0` and `r.1` in the `ensures` and built as `(x, y)` (also in an early
-`return (x, y);`). From E111: an `assert(F) by (bit_vector) requires A;` sees only its own
+`return (x, y);`). From E110: an `assert(F) by (bit_vector) requires A;` sees only its own
 `requires`; `by (nonlinear_arith)` works the same way. **New here:** `wrapping_sub` from zero as
 two's-complement negation, and as the magnitude of a negative register; exec unsigned `/` and `%`
 (the zero-divisor goal, and their value as int division); the division identity

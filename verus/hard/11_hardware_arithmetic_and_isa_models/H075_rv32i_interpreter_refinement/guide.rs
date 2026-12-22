@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a panel of 8 byte cells with a
 16-bit cursor, driven by 16-bit commands; no registers, no instruction words, no ALU).
 Assumed: Verus basics (fn, proof fn, requires/ensures, spec fn, enums, arrays and a@, `&mut self`
-with old/final), E111's `assert(F) by (bit_vector) requires A;`, E112's casts that do not fit,
+with old/final), E110's `assert(F) by (bit_vector) requires A;`, E111's casts that do not fit,
 and E062's Result.
 */
 use vstd::prelude::*;
@@ -198,7 +198,7 @@ fn r4_put(&mut self, c: u16) -> (r: Result<(), Fault>)
 // R5 · a decoded offset d: u16 with `s16(d) == off(c)` changes the GOAL of a target
 // computation: `p.wrapping_add(d)` is `wrap16(p + d)`, and `wrap16(p + s16(d))` is the same value
 // (s16(d) and d differ by 0 or 2^16), so the int-level target `wrap16(p + off(c))` needs only
-// the decoder fact, one bit-vector assert whose requires restates d (E111); s16 and off return
+// the decoder fact, one bit-vector assert whose requires restates d (E110); s16 and off return
 // int, and a bit-vector assert may equate such int-valued spec fns. Both probes below
 // verify with nothing else: the verifier knows these wrapping facts by itself.
 fn r5_target(p: u16, c: u16) -> (t: u16)

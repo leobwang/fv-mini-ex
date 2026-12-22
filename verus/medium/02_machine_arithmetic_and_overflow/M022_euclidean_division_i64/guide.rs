@@ -18,7 +18,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects (i32 and u32).
 Part W: entries combined, on objects that are not the exercise's (a quotient alone, by an
 unsigned divisor; a nonnegative dividend only; no Option).
-Assumed: Verus basics (fn, requires/ensures, i32/u32, `as int`, spec fn, proof fn); E081 (the
+Assumed: Verus basics (fn, requires/ensures, i32/u32, `as int`, spec fn, proof fn); E080 (the
 magnitude of a signed value as `(-(x + 1)) as u32 + 1`); M021 (lemma_fundamental_div_mod and
 `assert … by (nonlinear_arith) requires …`). R2 and R3 recall M021's two.
 */
@@ -82,7 +82,7 @@ proof fn r3_shift(x: int, d: int, q1: int, r1: int)
 }
 
 // R4 · building a negative i32 from a u32 changes the GOAL LIST. `q1 as i32` is exact only where
-// q1 <= i32::MAX is known (otherwise its value is unknown, as in E081). `-(q1 as i32) - 1` then
+// q1 <= i32::MAX is known (otherwise its value is unknown, as in E080). `-(q1 as i32) - 1` then
 // reaches i32::MIN with no overflow, while `-((q1 + 1) as i32)` casts 2^31 when q1 == i32::MAX.
 // Verus knows q1 = x1 / d <= x1 by itself, so a bound on x1 is enough.
 fn r4_neg_minus_one(x1: u32, d: u32) -> (q: i32)
@@ -143,8 +143,8 @@ fn w1_floor_div(x: i32, d: u32) -> (q: i32)
     }
 }
 
-// W2 · E081 + R2 + R5: x >= 0 divided by a negative d: i32, as (q, m) with x == d * q + m and
-// 0 <= m < -d. Divide by the magnitude ud (E081), then flip the quotient (R5; here q >= 0, so
+// W2 · E080 + R2 + R5: x >= 0 divided by a negative d: i32, as (q, m) with x == d * q + m and
+// 0 <= m < -d. Divide by the magnitude ud (E080), then flip the quotient (R5; here q >= 0, so
 // -q cannot overflow).
 fn w2_by_negative(x: i32, d: i32) -> (r: (i32, i32))
     requires

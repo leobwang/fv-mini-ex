@@ -36,7 +36,7 @@ verus! {
      overflow, and the new value's invariant can be built from the old one.                 R1
   2. The ensures read the fields only through the observers (R2). Inside this file their
      bodies are known: self.open_buys() is self.open_buys as int.                             R2
-  3. One exec match on side, as in E140. In each arm, an if / else whose test is that side's
+  3. One exec match on side, as in E139. In each arm, an if / else whose test is that side's
      ensures formula, computed exactly: widen the i64 and the u64s to i128, where no sum or
      difference overflows and a negative bound is fine (`-(x as i128)`). W1's test is a strict
      upper bound; check each side's comparison against the ensures, not against W1.          R4 W1

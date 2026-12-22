@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (bytes, an OR/XOR register
 pair and a register that adds each byte doubled; no compressor, no 32-bit words).
 Assumed: Verus basics (fn, proof fn, requires/ensures, for loops with invariants, Vec and v@,
-Seq with s.len(), s.last(), s.drop_last(), s.subrange), and E111
+Seq with s.len(), s.last(), s.drop_last(), s.subrange), and E110
 (`assert(F) by (bit_vector) requires A;`, wrap for a fixed-width result).
 */
 use vstd::prelude::*;

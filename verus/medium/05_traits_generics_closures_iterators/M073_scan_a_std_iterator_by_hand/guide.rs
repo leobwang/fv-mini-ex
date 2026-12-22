@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no threshold, no stopper).
 Assumed: Verus basics (fn, requires/ensures, loops with invariants, Vec and v@, &mut parameters
-with old/final, loop isolation), E093 (for x in it: v.iter() and *x for an item).
+with old/final, loop isolation), E092 (for x in it: v.iter() and *x for an item).
 */
 use vstd::prelude::*;
 use vstd::std_specs::iter::IteratorSpec;

@@ -4,12 +4,12 @@ Catalog section for `verus/medium|hard/07_ghost_and_tracked_resources/` (warm-up
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E097, E098, E099, M087; learner on M087: solved in 8 runs, no hints used)
+**Topic conventions** (from the pilot: E096, E097, E098, M087; learner on M087: solved in 8 runs, no hints used)
 
-- **Shape, no channel/crash model.** Every problem is sequential. The "other party" (device, reader, receiver) is just a separate owner of tracked tokens. Leaks are a spec matter, because tracked values are affine and get dropped silently. The spec makes a displaced or moved permission come back: a `-> (tracked evicted: Option<T>)` result with `Some(old(m)[k])` / `is None` clauses (E097), or `wf()` on the receiving struct (M087).
-- **Unforgeable tokens** (copy these names). Use `mod <name> { use vstd::prelude::*; pub tracked struct T { ghost f: nat } impl T { pub closed spec fn f(self) -> nat {..} } }`, with no exported constructor. Write `mod`, not `pub mod`, as in M086 and M087 (E097 is the exception). Changes go through `pub proof fn op(tracked &mut self, ..)`, whose ensures are stated on `old(self)`/`final(self)`. A restricted mint takes `tracked cap: &MintCap`, where `pub tracked struct MintCap { ghost sealed: () }` and no problem function is given one. After the module, import it with `use <name>::T;`. If the learner writes code inside the module, add `// BANNED: pub, impl` (M086).
+- **Shape, no channel/crash model.** Every problem is sequential. The "other party" (device, reader, receiver) is just a separate owner of tracked tokens. Leaks are a spec matter, because tracked values are affine and get dropped silently. The spec makes a displaced or moved permission come back: a `-> (tracked evicted: Option<T>)` result with `Some(old(m)[k])` / `is None` clauses (E096), or `wf()` on the receiving struct (M087).
+- **Unforgeable tokens** (copy these names). Use `mod <name> { use vstd::prelude::*; pub tracked struct T { ghost f: nat } impl T { pub closed spec fn f(self) -> nat {..} } }`, with no exported constructor. Write `mod`, not `pub mod`, as in M086 and M087 (E096 is the exception). Changes go through `pub proof fn op(tracked &mut self, ..)`, whose ensures are stated on `old(self)`/`final(self)`. A restricted mint takes `tracked cap: &MintCap`, where `pub tracked struct MintCap { ghost sealed: () }` and no problem function is given one. After the module, import it with `use <name>::T;`. If the learner writes code inside the module, add `// BANNED: pub, impl` (M086).
 - **Exec and tracked state together.** Write `struct S { bal: u64, coins: Tracked<Coins> }` with `impl S { spec fn wf(&self) -> bool { self.bal == self.coins@.amt() } }`. Put `wf()` in requires and ensures. Never use `type_invariant`.
-- **Spec idioms.** Mutable parameters use `old(x)` and `final(x)`. A whole tracked map is compared as `*final(m) == old(m).remove(a).insert(b, v)`. PCell problems use `vstd::cell::pcell`: write `perm.id() == c.id()` and `*perm.value()`. Every fn that takes `Tracked<&mut PointsTo<_>>` must ensure `final(p).id() == c.id()`, or the caller loses the link (E098 R4). Ghost resources use `pt.id() == auth.id()` (a `Loc`).
+- **Spec idioms.** Mutable parameters use `old(x)` and `final(x)`. A whole tracked map is compared as `*final(m) == old(m).remove(a).insert(b, v)`. PCell problems use `vstd::cell::pcell`: write `perm.id() == c.id()` and `*perm.value()`. Every fn that takes `Tracked<&mut PointsTo<_>>` must ensure `final(p).id() == c.id()`, or the caller loses the link (E097 R4). Ghost resources use `pt.id() == auth.id()` (a `Loc`).
 - **Layout.** The first line is `// ID | Title | time | constructs`, then GOAL, then GUIDE ("Entries R1–Rn: one per construct, each an experiment …"). Outside `verus!`, write `use vstd::prelude::*;` plus named imports only (`use vstd::cell::pcell::{PCell, PointsTo};`, `use vstd::resource::map::{GhostMapAuth, GhostPointsTo};`). Never `vstd::resource::impls::*`, and never a glob import.
 - **Folders.** `verus/easy/E0NN_<slug>/` and `verus/medium/07_ghost_and_tracked_resources/M0NN_<slug>/`, with the slug taken from the catalog's backticked name. Cheatsheets link `../../ANNOTATION_EFFECTS.md` from easy folders and `../../../ANNOTATION_EFFECTS.md` from medium ones.
 - **SPEC blocks.** The frozen module and structs go in their own `// BEGIN SPEC … // END SPEC` block. Each function then gets `/* SKELETON · fn */`, followed by a BEGIN/END SPEC block holding just the signature and contract.
@@ -19,9 +19,9 @@ Catalog section for `verus/medium|hard/07_ghost_and_tracked_resources/` (warm-up
   - a missing `if contains_key`
 - **HINTS.** After `} // verus!`, using the `HINTS (spoilers below)` rule line. H1 is the idea, H2 the structure with entry refs, H3 near-code.
 - **Guide placeholder objects** (never the problem's). Each problem's guide uses its own versions of the same constructs:
-  - E097: `mod desk` with `Pass { ghost door: nat }` in a slot map.
-  - E098: `c`/`pc` cells with functions `r1_is_small`/`r2_reset`/`r3_double` (×2 instead of +1).
-  - E099: `a`/`p` over `GhostMapAuth<nat, int>` (the problem uses `auth`/`pt` over `<u64, u64>`).
+  - E096: `mod desk` with `Pass { ghost door: nat }` in a slot map.
+  - E097: `c`/`pc` cells with functions `r1_is_small`/`r2_reset`/`r3_double` (×2 instead of +1).
+  - E098: `a`/`p` over `GhostMapAuth<nat, int>` (the problem uses `auth`/`pt` over `<u64, u64>`).
   - M087: `mod water`, with `Water { ghost ml: nat }`, `pour_off`/`pour_in`, and `Jug { ml: u32, water: Tracked<Water> }` with `ok()`.
 
   Later problems pick a new everyday metaphor of this kind and rename `wf` to something like `ok`. The guide header says what Part W avoids ("no Coins, no Wallet"), and the Assumed line names earlier problems (E071, M086).
@@ -52,7 +52,7 @@ Catalog section for `verus/medium|hard/07_ghost_and_tracked_resources/` (warm-up
 - **What the learner flagged.** rustc's E0507 help suggests `let Tracked(c) = &from.coins;`. Every checkpoint or trap row that triggers E0507 must also cover that help line; M087 has since been fixed to do so. When an exercise chains two R entries on different borrowed fields in one `proof { }` block (split on one, join on another), the cheatsheet must say so in its "The exercise is …" line. A guide W entry may show the chain on placeholders, but must not give away the exercise.
 - **Running checks.** `tools/check-file` accepts only problem.rs, solution.rs and guide.rs paths. Scratch files are rejected with "not a problem file". Learner docs should send experiments to the guide's `// ?` probes, not to scratch files.
 
-Sources read: the four files each of `/home/leobwang/code/learn/fv-mini-ex/verus/easy/E097_move_tracked_map_entry/`, `/home/leobwang/code/learn/fv-mini-ex/verus/easy/E098_pcell_bump/`, `/home/leobwang/code/learn/fv-mini-ex/verus/easy/E099_ghost_map_points_to_agree/` and `/home/leobwang/code/learn/fv-mini-ex/verus/medium/07_ghost_and_tracked_resources/M087_linear_coins_ledger/`; the top of `/home/leobwang/code/learn/fv-mini-ex/plan/catalog/verus/07_ghost_and_tracked_resources.md`; and `/home/leobwang/code/learn/fv-mini-ex/plan/BUILD_SPEC.md` §8.1 and §13.
+Sources read: the four files each of `/home/leobwang/code/learn/fv-mini-ex/verus/easy/E096_move_tracked_map_entry/`, `/home/leobwang/code/learn/fv-mini-ex/verus/easy/E097_pcell_bump/`, `/home/leobwang/code/learn/fv-mini-ex/verus/easy/E098_ghost_map_points_to_agree/` and `/home/leobwang/code/learn/fv-mini-ex/verus/medium/07_ghost_and_tracked_resources/M087_linear_coins_ledger/`; the top of `/home/leobwang/code/learn/fv-mini-ex/plan/catalog/verus/07_ghost_and_tracked_resources.md`; and `/home/leobwang/code/learn/fv-mini-ex/plan/BUILD_SPEC.md` §8.1 and §13.
 
 
 **Scope:** Topic 07 teaches proof-mode ownership in single-threaded Verus code: Ghost<T> and Tracked<T> wrappers, linear (tracked) tokens that cannot be duplicated or forged, permission-carrying cells (PCell/PointsTo, maybe-uninit cells, raw byte-range PointsToRaw), tracked collections of permissions, the vstd ghost resources (GhostVar, GhostMap auth/points-to/submap, GhostSet, persistent fragments, FracGhost) and hand-built resource algebras (ResourceAlgebra + PCM + Resource). Boundaries: plain View/type_invariant structs are topic 04; PPtr-linked structures and hash maps are 06; anything with threads, atomics, AtomicInvariant/LocalInvariant or locks is 08. Every problem here is sequential, and the resource reasoning is the point of the problem.
@@ -77,9 +77,9 @@ Sources read: the four files each of `/home/leobwang/code/learn/fv-mini-ex/verus
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E097 | Move a permission between keys | easy | 1-3 min |  |
-| E098 | Bump a PCell through its permission | easy | 2-3 min |  |
-| E099 | A points-to agrees with its authority | easy | 1-2 min |  |
+| E096 | Move a permission between keys | easy | 1-3 min |  |
+| E097 | Bump a PCell through its permission | easy | 2-3 min |  |
+| E098 | A points-to agrees with its authority | easy | 1-2 min |  |
 | M086 | Tracked permission token | medium | 10 min | M22 |
 | M087 | Coins that cannot be forged or copied | medium | 10-15 min |  |
 | M088 | Lazy initialization with an uninit permission | medium | 10-15 min |  |
@@ -101,7 +101,7 @@ Sources read: the four files each of `/home/leobwang/code/learn/fv-mini-ex/verus
 | H047 | Monotonic log sequence numbers as a resource algebra | hard | 45-75 min |  |
 | H048 | Epoch-based reclamation, sequential model | hard | 1-2 h |  |
 
-#### E097 · Move a permission between keys
+#### E096 · Move a permission between keys
 
 `move_tracked_map_entry` · easy · 1-3 min
 
@@ -109,7 +109,7 @@ Sources read: the four files each of `/home/leobwang/code/learn/fv-mini-ex/verus
 - **Constructs:** tracked Map: tracked_remove, tracked_insert; tracked &mut parameters; *final(m)
 - **Notes:** Perm lives in a mod so the learner cannot build a fresh Perm and must move the existing one. Trap: `final(m) == ..` without `*` is a type error. Two-line solution verified in the draft's probe p20.
 
-#### E098 · Bump a PCell through its permission
+#### E097 · Bump a PCell through its permission
 
 `pcell_bump` · easy · 2-3 min
 
@@ -117,7 +117,7 @@ Sources read: the four files each of `/home/leobwang/code/learn/fv-mini-ex/verus
 - **Constructs:** vstd::cell::pcell::{PCell, PointsTo}, Tracked(&perm)/Tracked(&mut perm) arguments, cell.read/write, *perm.value()
 - **Notes:** Trap: `value()` returns &V, so the spec dereferences it. Empty stub fails. Introduces the 'shared cell, exclusive permission' idea that every PCell problem uses.
 
-#### E099 · A points-to agrees with its authority
+#### E098 · A points-to agrees with its authority
 
 `ghost_map_points_to_agree` · easy · 1-2 min
 

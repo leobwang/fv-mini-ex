@@ -19,7 +19,7 @@ Part W: entries combined, on objects that are not the exercise's (no Registry, n
 Assumed: Verus basics (fn, requires/ensures, &mut parameters with old/final, structs, Vec, for
 loops with invariants, spec Map/Seq, proof fn), M037 (restating facts in a loop invariant), M046
 (`broadcast use vstd::seq_lib::group_seq_properties;`), M087 (`.borrow_mut()` on a Tracked
-field) and E099 (GhostMapAuth, GhostPointsTo, agree, Loc ids).
+field) and E098 (GhostMapAuth, GhostPointsTo, agree, Loc ids).
 */
 use vstd::prelude::*;
 use vstd::resource::map::{GhostMapAuth, GhostPersistentPointsTo};

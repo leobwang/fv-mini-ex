@@ -4,7 +4,7 @@ Catalog section for `verus/medium|hard/03_vec_and_slice_algorithms/` (warm-ups i
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E085, E086, E087 and M039. The learner solved M039 with no hints: it passed on verifier run 1, and runs 2-9 checked all five checkpoints)
+**Topic conventions** (from the pilot: E084, E085, E086 and M039. The learner solved M039 with no hints: it passed on verifier run 1, and runs 2-9 checked all five checkpoints)
 
 - **Shape.** There is no state machine and no channel, crash or leakage model. Specs are about the contents of the sequence: `final(s)@` against `old(s)@`, plus `Seq`/`Multiset` facts. New problems take `&[u64]`/`&mut [u64]`. Absorbed M0xx/H0xx keep `&Vec`/`&mut Vec` and their frozen text. Reuse these frozen forms verbatim:
   - **Swap:** `ensures final(s)@ == old(s)@.update(i as int, old(s)@[j as int]).update(j as int, old(s)@[i as int])`, with body `let t = s[i]; s[i] = s[j]; s[j] = t;`. Use this hand-written swap in H019's partition too. `i == j` needs no special case.
@@ -24,9 +24,9 @@ Catalog section for `verus/medium|hard/03_vec_and_slice_algorithms/` (warm-ups i
   - End with a `Checkpoints.` paragraph that quotes the Verus kind and the clause it points to ("invariant not satisfied at end of loop body" on the written-prefix invariant; "precondition not met: index in bounds for this access" on `s[w] = y`). Measure every checkpoint on the pin.
   - Add one sentence to Checkpoints: "recommendation not met" notes may appear next to these errors and are not extra errors. The M039 learner almost counted them.
 - **Guide placeholders (never the exercise's objects; Part W names what it avoids):**
-  - E085: a slice of sensor readings (`r1_clear`, `r2_move`, `r3_two_marks`, `w1_rotate_three`).
-  - E086: bare slices and Seqs (`r1_split_at`, `r2_open_ranges`, `r3_concat`).
-  - E087: `rotate1(s)` over `Seq<int>` (`r1_glue`, `r2_concat`, `w1_rotate1`).
+  - E084: a slice of sensor readings (`r1_clear`, `r2_move`, `r3_two_marks`, `w1_rotate_three`).
+  - E085: bare slices and Seqs (`r1_split_at`, `r2_open_ranges`, `r3_concat`).
+  - E086: `rotate1(s)` over `Seq<int>` (`r1_glue`, `r2_concat`, `w1_rotate1`).
   - M039: `evens(t)`, which peels from the right (`r1_write`, `r2_zero`, `r3_big_to_front`, `r4_shift_left`, `r5_unfold`, `r6_whole`, `w1_even_positions`, `w2_collect_evens`).
   - Later problems may reuse `evens`, `rotate1` and the readings slice. Each guide must still define its own objects.
 - **Measured facts (pin 0.2026.09.27):**
@@ -64,9 +64,9 @@ Catalog section for `verus/medium|hard/03_vec_and_slice_algorithms/` (warm-ups i
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E085 | Swap two slice entries | easy | 1-3 min |  |
-| E086 | Split a slice into halves | easy | 1-2 min |  |
-| E087 | Multiset of a split | easy | 2-3 min |  |
+| E084 | Swap two slice entries | easy | 1-3 min |  |
+| E085 | Split a slice into halves | easy | 1-2 min |  |
+| E086 | Multiset of a split | easy | 2-3 min |  |
 | M029 | Linear search | medium | 5-10 min | M02 |
 | M030 | Last occurrence | medium | 5-10 min | M28 |
 | M031 | Max element | medium | 5-10 min | M03 |
@@ -97,7 +97,7 @@ Catalog section for `verus/medium|hard/03_vec_and_slice_algorithms/` (warm-ups i
 | H021 | Sieve of Eratosthenes | hard | 1-2 h | H07 |
 | H161 | Heapsort on a slice | hard | 1.5-2 h |  |
 
-#### E085 · Swap two slice entries
+#### E084 · Swap two slice entries
 
 `swap_slice_entries` · easy · 1-3 min
 
@@ -105,7 +105,7 @@ Catalog section for `verus/medium|hard/03_vec_and_slice_algorithms/` (warm-ups i
 - **Constructs:** index assignment `s[i] = x` on `&mut [T]`, slice view `s@`, the `final(s)@` update chain
 - **Notes:** This is different from E24 (swapping two `&mut u64`) and E31 (the multiset lemma on Seq). Here the new construct is writing into a slice. Card NOTE: `s.swap(i, j)` and `Vec::swap` are unsupported at this pin, and `s.set(i, x)` is deprecated. Read both values before writing. The spec also holds when i == j. This is the swap that H03, quicksort and heapsort reuse.
 
-#### E086 · Split a slice into halves
+#### E085 · Split a slice into halves
 
 `split_slice_in_halves` · easy · 1-2 min
 
@@ -113,7 +113,7 @@ Catalog section for `verus/medium|hard/03_vec_and_slice_algorithms/` (warm-ups i
 - **Constructs:** range slicing `&s[a..b]`, `&s[..m]` and `&s[m..]`; `s.split_at(m)`; Seq `+` on slice views
 - **Notes:** Re-probed: both slicing forms and split_at verify, and the stub fails. This introduces subslices before quicksort. The card also shows `split_at_mut` and `vstd::slice::slice_subrange`.
 
-#### E087 · Multiset of a split
+#### E086 · Multiset of a split
 
 `multiset_of_a_split` · easy · 2-3 min
 
@@ -390,7 +390,7 @@ Catalog section for `verus/medium|hard/03_vec_and_slice_algorithms/` (warm-ups i
   1. proof fn lemma_sift_step(s, lo, k, c, end): requires 0 <= lo <= k < c < end <= s.len(), heap_except(s, lo, k, end), c a child of k, s[c] > s[k] and s[c] >= every child of k below end; ensures heap_except(s.update(k, s[c]).update(c, s[k]), lo, c, end). Its companion lemma_sift_done (k is >= its children below end ==> heap_from(s, lo, end)) is given, proved
   2. fn sift_down(s: &mut [u64], lo: usize, end: usize): requires lo < end <= s.len() <= usize::MAX / 2 and heap_from(s@, lo + 1, end); ensures equal length and multiset, heap_from(final(s)@, lo, end), cells at or after end unchanged, and for every b: u64, below(old(s)@, end, b) ==> below(final(s)@, end, b)
   3. proof fn lemma_root_max(s, end, i): max_heap(s, end) and 0 <= i < end <= s.len() ==> s[i] <= s[0], by recursion on parent(i)
-- **Notes:** Re-added for R22 (removed earlier as a near-duplicate of 06/heap_pop_and_heapify, H038). To keep it different, the sift-down invariant, which is H038's lesson, is GIVEN complete outside the spec: `heap_except(s, lo, k, end)` (opaque; every edge with parent >= lo holds except those out of k, and if k > lo then s[parent(k)] >= every child of k), `heap_from(s, lo, end)`, and `below(s, end, b)` (every cell of the prefix is <= b). The learner's new work is what H038 does not have: a heap that shares its slice with a sorted suffix, the frame, the bound that must survive the sift-down, and the extraction loop. H038 is a min-heap on a whole Vec, has no `end`, and never sorts. The swap is E085's; GOAL says that `s.swap` is unsupported. The contracts do not force the algorithm: a slower body is accepted (a descending sort is a valid build_heap, and heapsort could be another in-place sort). As the topic's complexity rule asks, GOAL names the algorithm and the card says that slower solutions pass.
+- **Notes:** Re-added for R22 (removed earlier as a near-duplicate of 06/heap_pop_and_heapify, H038). To keep it different, the sift-down invariant, which is H038's lesson, is GIVEN complete outside the spec: `heap_except(s, lo, k, end)` (opaque; every edge with parent >= lo holds except those out of k, and if k > lo then s[parent(k)] >= every child of k), `heap_from(s, lo, end)`, and `below(s, end, b)` (every cell of the prefix is <= b). The learner's new work is what H038 does not have: a heap that shares its slice with a sorted suffix, the frame, the bound that must survive the sift-down, and the extraction loop. H038 is a min-heap on a whole Vec, has no `end`, and never sorts. The swap is E084's; GOAL says that `s.swap` is unsupported. The contracts do not force the algorithm: a slower body is accepted (a descending sort is a valid build_heap, and heapsort could be another in-place sort). As the topic's complexity rule asks, GOAL names the algorithm and the card says that slower solutions pass.
   - Probed: a full solution of this shape (about 130 lines of code outside the frozen part, given items and lemmas included) verifies at rlimit 10, at the strict 5, and at 1. With each of the three bodies empty in turn and the other two solved, the file fails ("postcondition not satisfied").
   - Trap measured: with heap_except transparent and no step lemma, sift_down's loop verifies at rlimit 10 but gives "Resource limit (rlimit) exceeded" at 5. Either change alone repairs it at 5: the step lemma with a transparent predicate, or the opaque predicate with one `reveal` after the swap. The problem uses both.
   - Checkpoints measured: without sift_down's `below` ensures, "postcondition not satisfied" on pop_max's `final(s)[k] <= final(s)[end - 1]`; without its frame ensures, the same error on `final(s)[end - 1] == old(s)[0]` and on pop_max's frame; without the `if end > 1` guard, "precondition not satisfied" on sift_down; without lemma_root_max, "assertion failed"; without `assert(below(s@, end - 1, b))` before the sift_down call (it is the trigger of the quantified bound), "postcondition not satisfied" in pop_max. Without the cross invariant in heapsort (measured on the transparent version): "invariant not satisfied at end of loop body" and "postcondition not satisfied" on sorted.

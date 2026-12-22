@@ -20,7 +20,7 @@ Part W: entries combined, on objects that are not the exercise's (no multiply-ac
 vector, no 64-bit limbs, no carry word across a loop).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, u32/u64, Vec and v@,
 spec fn, proof fn); M014 (loop isolation); M018 (`=~=` on prefixes, s.drop_last());
-E083 (a u128 multiply-accumulate split into two words); M021 and M025
+E082 (a u128 multiply-accumulate split into two words); M021 and M025
 (`assert … by (nonlinear_arith) requires …`, a little-endian value spec). R4, R5 and R6 recall
 those.
 */
@@ -117,7 +117,7 @@ proof fn r4_unfold(s: Seq<u32>, k: int)
     assert(s.subrange(0, k + 1).drop_last() =~= s.subrange(0, k));  // ◀ R4
 }
 
-// R5 · a TIGHT product bound before a widened multiply-accumulate changes the GOAL LIST (E083):
+// R5 · a TIGHT product bound before a widened multiply-accumulate changes the GOAL LIST (E082):
 // the `+ z` after the `*` is an overflow goal too. The type's maximum covers the `*` only; the
 // largest product of two u32, u32::MAX * u32::MAX = 2^64 - 2^33 + 1, leaves room for two more
 // u32. The split uses `/` and `%` by the literal 2^32: `>> 32` and a truncating `as u32` have

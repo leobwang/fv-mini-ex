@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u16`/`u32`/`u64`, `as int`, `spec fn`,
 `proof fn`; spec `/` and `%` on `int`; E051 (`lemma_u64_shr_is_div`, `lemma2_to64`); E052
 (`lemma_pow2_adds`); E030 and M021 (`lemma_fundamental_div_mod`); M019 and M021 (`assert … by
-(nonlinear_arith) requires …`); E083 (a tight product bound before an exec `*`); E084 (`Ghost`
+(nonlinear_arith) requires …`); E082 (a tight product bound before an exec `*`); E083 (`Ghost`
 parameters). R1, R2, R4 and R5 recall those. **New here:** `lemma_fundamental_div_mod_converse`,
 which proves that a quotient *is* a given value (R3); powers of two above `2^32` by splitting the
 exponent (R1, W3); a shift by a variable amount as a division (R5); and the Granlund–Montgomery
@@ -157,7 +157,7 @@ stay in range.
 
 ### A product that fits
 
-**R4 · a tight product bound before an exec `*`** changes the **goal list** (E083): the overflow
+**R4 · a tight product bound before an exec `*`** changes the **goal list** (E082): the overflow
 goal of `(x as u32) * c` is not proved from bounds on `x` and `c`, because Verus does not multiply
 bounds. A `nonlinear_arith` step that bounds the product supplies it. Inside the block a
 machine-typed variable's type range is known (`x: u16` gives `x <= 0xFFFF`), but a bound from the

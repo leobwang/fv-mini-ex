@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, enums with `match` and `is`, `u64`, `spec fn`,
-`proof fn`. From E062: `matches`. From E076 and E101: `struct_with_invariants!`, and
+`proof fn`. From E062: `matches`. From E076 and E100: `struct_with_invariants!`, and
 `atomic_with_ghost!` with `update prev -> next`. From M086: `Tracked<T>` in parameters, results and
 patterns, `let tracked`. From M097 and M098: `Resource<P>` over a resource algebra, with `alloc`,
 `split`, `update` and `validate_2`. **New here:** the atomic operations `fetch_max` and `fetch_min`; a

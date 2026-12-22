@@ -15,7 +15,7 @@
 //   M259's, per device: translate_spec(d, a, write) is Some(frame * PAGE + a % PAGE) when
 //   d < NDEV, page a / PAGE < NPAGES is mapped to frame, and perm_ok(perms, write); else None
 //   (a DMA fault). isolated(d, pa): frame pa / PAGE is < NFRAMES and owned by Dev(d). Errno is
-//   this topic's error enum (E144). Write inv (a spec fn, yours): new establishes it, every
+//   this topic's error enum (E143). Write inv (a spec fn, yours): new establishes it, every
 //   operation keeps it, and it implies safety().
 //   1. new(reserved): no page mapped; frame f is Kernel when reserved[f], else Free.
 //   2. dma_map(dev, pg, frame, perm), Linux's iommu_map: errors in map_err's order: EINVAL when

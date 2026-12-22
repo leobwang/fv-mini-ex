@@ -4,7 +4,7 @@ Catalog section for `verus/medium|hard/01_specs_and_proof_engineering/` (warm-up
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E078, E079, M008. E080 has no folder yet, see the last bullet.)
+**Topic conventions** (from the pilot: E078, E079, M008.)
 
 - **Shape.** Spec-level only. There is no state machine and no channel, crash or leakage model. Frozen objects are recursive `spec fn`s over `nat`/`int`/`Seq<int>`, written in exactly these forms (later problems reuse these names and bodies verbatim):
   - `pow(b, k)`: `if k == 0 { 1 } else { b * pow(b, (k - 1) as nat) }`
@@ -50,7 +50,6 @@ Catalog section for `verus/medium|hard/01_specs_and_proof_engineering/` (warm-up
 - **Catalog drift to fix before the batches:**
   - **M008 entry:** the built lemma has `requires n >= 1` and two plain bounds. It does not have the catalog's `ndigits >= 1` / implication form, and it does not need `lemma_fundamental_div_mod`.
   - **E079 entry:** the built goal is `pow2(n)*pow2(n) <= pow2(2*n + k)`, not `2n + 1`.
-  - **E080:** no folder exists. As specified it overlaps the tour's E070_memoized_evaluation (memoize + compute_only on fib(80)). Either drop it or give it a different lesson.
 
 
 **Scope:** Proof engineering in Verus: controlling what the SMT solver sees and how it gets there. That covers fuel and evaluation (reveal_with_fuel, compute_only, memoize), opaque and closed specs, broadcast lemmas and groups with chosen triggers, ∀∃ witnesses and spec_fn witnesses, induction shapes (Seq, mutual, lexicographic, structural over mutually recursive types), termination proofs (`decreases .. when .. via`), loop-annotation features (loop/break, loop_isolation), staying under the rlimit, and proof by reflection. Domain algorithms belong to their own topics: Vec/slice sorting and searching is 03, machine arithmetic is 02, View/type invariants are 04, Box data structures with exec code are 06. When this topic uses a sort, a modular identity or a tree, it is only the vehicle for a proof-engineering lesson. It stays spec-level, with no exec algorithm in focus. The one exception is opaque_sorted's check loop, which is there to teach reveal placement.
@@ -74,7 +73,6 @@ Catalog section for `verus/medium|hard/01_specs_and_proof_engineering/` (warm-up
 | E077 | Fuel | easy | 2-3 min | M19 |
 | E078 | Your first broadcast lemma | easy | 2-3 min |  |
 | E079 | A calc chain | easy | 2-3 min |  |
-| E080 | Memoize to compute | easy | 2-3 min |  |
 | M001 | Opaque sortedness | medium | 10-15 min | M17 |
 | M002 | Closed spec behind a module | medium | 5-10 min | M18 |
 | M003 | Pointwise lemma over a Seq | medium | 10-15 min | M23 |
@@ -120,14 +118,6 @@ Catalog section for `verus/medium|hard/01_specs_and_proof_engineering/` (warm-up
 - **Spec:** pow2 and two proved lemmas are frozen with their bodies: lemma_pow2_add (pow2(a + b) == pow2(a) * pow2(b)) and lemma_pow2_mono (a <= b ==> pow2(a) <= pow2(b)). Prove pow2(n) * pow2(n) <= pow2(2 * n + 1) as a calc! chain that mixes (==) and (<=) steps, with each step justified by a lemma call in its block.
 - **Constructs:** calc! (vstd::calc_macro), mixed relations, step justification blocks
 - **Notes:** Needs `use vstd::calc_macro::*;`: calc is not in the prelude (probed: `cannot find macro calc`). An empty body fails (probed). Two bare lemma calls would also pass, and that cannot be banned. calc is taught as the readable, step-checked form, and the guide's experiments show which calc step fails when its lemma call is removed (kind `calc step`). BANNED: rlimit. The frozen lemma_pow2_add body needs a nonlinear_arith step, so measure it at rlimit 5.
-
-#### E080 · Memoize to compute
-
-`memoize_to_compute` · easy · 2-3 min
-
-- **Spec:** The naive recursive spec fn fib is frozen. The spec region is split so the learner may add one attribute line directly above `spec fn fib`. Prove fib(40) == 102334155.
-- **Constructs:** #[verifier::memoize], by (compute_only)
-- **Notes:** Measured: reveal_with_fuel(fib, 41) exceeds rlimit 10. compute_only without memoize gives `assert_by_compute timed out` after ~3 s (re-probed), a hard abort with no results line: FAIL, not TODO. So that probe must not appear uncommented in the guide; the card describes it in words. memoize + compute_only verifies in ~0.3 s. It differs from E35 (by (compute) on a cheap expression): the new idea is memoization. BANNED: reveal_with_fuel, rlimit. A manual chain of 40 asserts is possible but pointless; the card says so.
 
 #### M001 · Opaque sortedness
 

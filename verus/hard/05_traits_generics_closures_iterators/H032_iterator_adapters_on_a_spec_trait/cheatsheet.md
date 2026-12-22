@@ -10,7 +10,7 @@ in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, loops with invariants and `decreases`,
 `Vec` and its view `v@`, `spec fn`, `proof fn`, `Seq`; and the topic so far: closure literals with
-`requires`/`ensures` and `f.requires`/`f.ensures` (E091), a trait with `spec fn` members and method
+`requires`/`ensures` and `f.requires`/`f.ensures` (E090), a trait with `spec fn` members and method
 contracts and its impls (M061, M062), `old`/`final` of a `&mut`. **New here:** a trait with an
 associated type and a ghost view of what is left (`rest()`), impls of it on generic structs that
 hold another iterator, a closure and a `Ghost<spec_fn>`; the opaque `Seq::filter` and

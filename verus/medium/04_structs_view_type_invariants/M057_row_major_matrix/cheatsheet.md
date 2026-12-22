@@ -7,8 +7,8 @@ is `w1_table`. Toggle its step, save, and watch the same errors appear. Generic 
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, structs, `Vec` and `v@`, `spec fn`,
 `proof fn`, `proof { }` blocks, `&mut self` with `old(self)`/`final(self)`, `assert forall … by`;
-Rust modules (`mod m { pub … }`, private fields); `impl View` and `self@` (E088);
-`use_type_invariant` on `&self` and on `&mut self` (E089). **New here:** `vec![x; n]` in a struct
+Rust modules (`mod m { pub … }`, private fields); `impl View` and `self@` (E087);
+`use_type_invariant` on `&self` and on `&mut self` (E088). **New here:** `vec![x; n]` in a struct
 literal, a nested `Seq<Seq<…>>` view, deep extensionality `=~~=`, `by (nonlinear_arith)` for a
 bound on a product and for the uniqueness of a split, an IndexMut write on a field under a
 type invariant, and an `assert forall` over two indices.
@@ -62,7 +62,7 @@ stated as one equality between two `Seq<Seq<i64>>`. The given `lemma_shape` (emp
 ### Building the value
 
 **R1 · `vec![x; n]`** changes the **context**: afterwards the `Vec` has length `n` and every entry
-is `x`. A struct literal adds one **goal**, `inv` of its own fields (E089). With the length of
+is `x`. A struct literal adds one **goal**, `inv` of its own fields (E088). With the length of
 `vec![0i64; rows * cols]` that goal holds for the exercise's literal. Placeholders: `Lot` with
 private fields `n: usize` (spaces) and `cars: Vec<u32>` (the plate parked in each space, 0 for a
 free space), `inv`: `cars.len() == n`, view `cars@`, `size()` = `n`.
@@ -138,7 +138,7 @@ Statement: `get(&self, i, j)`, for `i < nrows()` and `j < ncols()`, returns `sel
 
 ### Using the invariant of `&self`
 
-**R4 · `proof { use_type_invariant(self); }`** changes the **context** (E089): from that line on,
+**R4 · `proof { use_type_invariant(self); }`** changes the **context** (E088): from that line on,
 `inv` of `self` is known. In the exercise it gives `data.len() == rows * cols`; with R3's bound,
 the index `i * cols + j` is below `data.len()`. That one fact pays for three goals on the line
 `self.data[i * self.cols + j]`: the overflow of `*`, the overflow of `+`, and the index bound,
@@ -163,7 +163,7 @@ with position `k` replaced by `v`. Row `i` is replaced by itself with column `j`
 but `inv` is checked at the end of the call to `vec_index_mut`, before the new value is stored.
 This exercise's `inv` mentions only the length, which the write does not change, so the check
 passes once `inv` of the old value is known: ask first with `proof { use_type_invariant(&*self); }` (`&*self`, since
-`self` is a `&mut` here; E089). A method call that takes `&mut` of a field (`set`, `push`) is
+`self` is a `&mut` here; E088). A method call that takes `&mut` of a field (`set`, `push`) is
 rejected outright. Placeholders: `Lot`; `r5_park` parks plate `p` in space `k`.
 
 | Experiment | Verifier |

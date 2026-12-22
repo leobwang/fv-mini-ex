@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no REDC, no Montgomery form, no
 inverse that is -1 mod 2^64).
 Assumed: Verus basics (fn, requires/ensures, u32/u64/u128, `as int`, spec fn, proof fn, a
-`proof { }` block in an exec fn); E083 (`/` and `%` by a literal, narrowing casts); M021
+`proof { }` block in an exec fn); E082 (`/` and `%` by a literal, narrowing casts); M021
 (`assert … by (nonlinear_arith) requires …`, multiplying out a product). R1, R5 and R8 recall them.
 */
 use vstd::prelude::*;

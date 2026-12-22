@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no RefCell, no readers or
 writer, no ReadTok).
 Assumed: Verus basics (fn, requires/ensures, &mut parameters with old/final, structs, spec Map
-and Set, proof fn, proof { } blocks), E098 (PCell, PointsTo, read), M087 (.borrow_mut() on a
+and Set, proof fn, proof { } blocks), E097 (PCell, PointsTo, read), M087 (.borrow_mut() on a
 Tracked field), M089 (Tracked<Option<PointsTo>>: tracked_take, Tracked(Some(p))) and M094
 (GhostMapAuth::new, insert, agree through .borrow()).
 */

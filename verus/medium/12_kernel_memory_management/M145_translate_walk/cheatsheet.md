@@ -57,7 +57,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | precondition not satisfied, on `mem[… as usize]` | the index is not known to be below the length | R1 for the index; the bound comes from `wf` |
 | note: recommendation not met: value may be out of range of the target type (on `… as usize`) | not an error by itself: the cast's value is unknown, and the errors appear later | `assert(k < mem.len());` before the read (R3) |
 | assertion failed | the asserted fact is not known there | the step that would supply it |
-| bitvector assertion not satisfied | the formula is false at 64 bits, or needs a fact the bit-vector solver cannot see | check the constants; add `requires` (E114) |
+| bitvector assertion not satisfied | the formula is false at 64 bits, or needs a fact the bit-vector solver cannot see | check the constants; add `requires` (E113) |
 
 In the trees Verus writes a parameter `mem` as `old(mem)`, `mem@` as `mem.view()`, and a `u64`
 result of `*` as `clip(u64, …)`.

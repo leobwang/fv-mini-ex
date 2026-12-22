@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants and
 `decreases`, `u8`/`usize`, slices and their view `b@`, `spec fn`, `proof fn`, `Seq::subrange`, and
-the restated length and overflow-safe bounds test of M167 and E122. **New here:** a recursive spec
+the restated length and overflow-safe bounds test of M167 and E121. **New here:** a recursive spec
 fn that recurses on a **suffix** (`s.subrange(k, s.len())`), the suffix-of-a-suffix `=~=` step, the
 loop invariant "the whole answer equals the answer for the unread suffix", and a cursor that jumps
 by a length read from the data.

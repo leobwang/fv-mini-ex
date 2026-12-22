@@ -4,7 +4,7 @@ Catalog section for `verus/medium|hard/12_kernel_memory_management/` (warm-ups i
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E113, E114, E115, M145; the learner solved M145 with 5 runs and no hints)
+**Topic conventions** (from the pilot: E112, E113, E114, M145; the learner solved M145 with 5 runs and no hints)
 
 - **The frozen paging model is M145's spec region, not map_page_in_l1's.** Copy everything from `// ---- Paging model 'x86-64 4KP+2MP' ...` down to the end of `wf` verbatim into every page-table problem. That covers:
   - the decoders `pte_present/pte_rw/pte_us/pte_ps/pte_nx(e: u64) -> bool`, written as `e & 0x..u64 != 0`;
@@ -13,20 +13,20 @@ Catalog section for `verus/medium|hard/12_kernel_memory_management/` (warm-ups i
   - `pte_perm`, `and_perm`, `walk(mem, cr3: nat, va: nat) -> Option<Tr>` and `wf(mem, cr3: nat, lvl: Map<nat, nat>)`.
   - `wf` contains `mem.len() <= 0x2_0000_0000_0000` and the 2 MiB clause `ent & 0x1F_F000u64 == 0`. It does NOT say that non-present entries are 0 or that stray bits are 0.
   - Never edit this text. Add new facts as separate, named predicates after `wf`: `tree`, `isolation`, `permissive_upper`, `view`, and, when needed, an `entries_clean`-style predicate for "non-present == 0, no stray bits". The first problem that defines one of these fixes its text (catalog names, `IMap::new` keyed by vpn < 2^35), and every later problem copies it.
-- **E113 and E114 are standalone warm-ups and do not use the frozen text.** E113's `l4i(va: u64)` uses `va as nat`. E114 uses `(e >> k) & 1 == 1` decoders and `pte_addr -> u64`. Mediums and hards must not copy these forms.
+- **E112 and E113 are standalone warm-ups and do not use the frozen text.** E112's `l4i(va: u64)` uses `va as nat`. E113 uses `(e >> k) & 1 == 1` decoders and `pte_addr -> u64`. Mediums and hards must not copy these forms.
 - **Exec signature shape:**
   - Take `mem: &Vec<u64>` or `&mut Vec<u64>`, `cr3: u64`, `va: u64` and `Ghost(lvl): Ghost<Map<nat, nat>>`. Exec code never mentions `lvl`.
   - Write requires as `wf(mem@, cr3 as nat, lvl)` and `va < 0x8000_0000_0000`.
   - Return results as tuples, such as `(u64, bool, bool, bool)`, tied to `Tr` with `ensures match r { Some(t) => walk(..) == Some(Tr{..}), None => walk(..) is None }`.
   - Spec fns are private `spec fn` in problem files and `pub open spec fn` in guides.
-- **Allocator shape (E115):**
+- **Allocator shape (E114):**
   - A private struct with exec fields, a `Ghost<Set<nat>>` field (`used` or `free`) and `spec fn wf(&self)`. Never `#[verifier::type_invariant]`.
   - Methods take `requires old(self).wf()` and give `ensures final(self).wf()`, plus `match r { Some(f) => fresh && exact ghost change, None => exhaustion && *final(self) == *old(self) }`.
   - The None arm must rule out an always-None stub.
   - Update ghost state with `proof { self.used@ = self.used@.insert(f as nat); }`.
 - **Concurrency, crash and leakage:** this topic has no channel, crash or leakage model. The only multi-CPU content is H078's spec-level TLB state machine, and its step relation is frozen in the spec.
 - **File layout:**
-  - Header line: `// ID | Title | time | constructs`. Then GOAL, optional `BANNED:` (E113 bans `/ % checked_div checked_rem` and the `_euclid` forms), then the GUIDE block.
+  - Header line: `// ID | Title | time | constructs`. Then GOAL, optional `BANNED:` (E112 bans `/ % checked_div checked_rem` and the `_euclid` forms), then the GUIDE block.
   - The only import is `use vstd::prelude::*;` (add `vstd::imap::IMap` etc. only when used), and everything sits inside `verus! { }`.
   - The SKELETON block goes directly above `// BEGIN SPEC` for free fns. For methods it goes inside the `impl`, above the method's `// BEGIN SPEC`.
   - Hints H1–H3 go after the closing `} // verus!`. Solutions carry `// WHY:` comments.
@@ -40,17 +40,17 @@ Catalog section for `verus/medium|hard/12_kernel_memory_management/` (warm-ups i
   - Bit-encoding guides use 16/32-bit words: `join`/`join3` (an i386 2-level split), or a made-up 32-bit descriptor with `on(d, k)` and `fld(d)`.
   - Allocator guides use counters and pools (`Meter{count, limit, marks}`, `Stock{left}`, `Pool{low, free}` with `ok()`), never frames.
 - **Measured facts:**
-  1. `>>` and `&` mean nothing outside `by (bit_vector)`. Each table index needs its own bridge, written on u64, e.g. `assert((va >> 39u64) & 0x1ffu64 == (va / 0x80_0000_0000u64) % 512u64) by (bit_vector);`. The nat-typed `l4i` cannot appear inside bit_vector; the u64-arg spec fns of E113 can, and the solver unfolds them.
-  2. The bit-vector solver sees only the assert's own `requires`, not the `let`s or the fn's requires (E113, E114).
+  1. `>>` and `&` mean nothing outside `by (bit_vector)`. Each table index needs its own bridge, written on u64, e.g. `assert((va >> 39u64) & 0x1ffu64 == (va / 0x80_0000_0000u64) % 512u64) by (bit_vector);`. The nat-typed `l4i` cannot appear inside bit_vector; the u64-arg spec fns of E112 can, and the solver unfolds them.
+  2. The bit-vector solver sees only the assert's own `requires`, not the `let`s or the fn's requires (E112, E113).
   3. Literals inside an if-expression in a bit_vector `requires` need a suffix (`2u64`). Otherwise Verus reports "type annotations needed".
   4. Exact `u64 as usize` casts: one `assert(k < mem.len());` before the first read is enough for every later read. `wf`'s `mem@.len()` bound alone is not, because usize may be 32-bit. `global size_of usize` is rejected under --no-cheating.
   5. Table frames need no bound assert: the `ent`-triggered quantifiers in `wf` fire when `walk` unfolds. Leaf frames do need `assert(((e & 0x000F_FFFF_FFFF_F000u64) >> 12u64) < 0x100_0000_0000u64) by (bit_vector);`, plus an offset bridge (`0x1f_ffff` or `0xfff`).
   6. Permissions are ANDed over every level read, with `x = x && e & NX == 0` (NX has inverted polarity).
-  7. E115 needs no assert: freshness and `wf` follow from `wf` at entry.
+  7. E114 needs no assert: freshness and `wf` follow from `wf` at entry.
 - **Avoid (learner feedback):**
   - M145's W1 was almost a template, so the exercise was "nearly mechanical". Later mediums should not give a W entry with the same shape as the exercise. Leave at least one real combination step (a new branch, a frame argument, a refinement step) for the learner to assemble.
   - Keep the R3 usize-cast subtlety in Traps for every page-table problem that reads `mem`.
-  - Do not reintroduce the inconsistency between E113's "literals need no suffix" and M145's "use u64 suffixes in bit_vector". Write the suffix on every literal in a bit_vector assert.
+  - Do not reintroduce the inconsistency between E112's "literals need no suffix" and M145's "use u64 suffixes in bit_vector". Write the suffix on every literal in a bit_vector assert.
 
 
 **Scope:** Verus 12 teaches verified kernel memory management on a frozen x86-64 subset. Part one is address translation: VA index extraction, PTE encoding, a 4-level page-table walk over flat physical memory, and map/unmap/split/collapse proved against an abstract IMap view in the NrOS style. It also covers W^X, page-table isolation, kernel-half sharing, and TLB shootdown as a spec-level state machine. Part two is physical and virtual allocators: bump, bitmap, buddy, slab, refcounts/COW, VMA gap search and the boot memory map. Boundaries: generic bit and bitmap encodings go to topic 10. User-pointer validation, IOMMU, ELF loading and hypervisor isolation go to 21. Cache/DRAM modelling goes to 17. PPtr/PCell heaps go to 06/07. Real concurrency (atomics, locks) goes to 08, so here the only multi-CPU content is the spec-level TLB machine.
@@ -74,9 +74,9 @@ Catalog section for `verus/medium|hard/12_kernel_memory_management/` (warm-ups i
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E113 | Split a virtual address | easy | 2-3 min |  |
-| E114 | Build a page-table entry | easy | 2-3 min |  |
-| E115 | Bump frame allocator | easy | 1-3 min |  |
+| E112 | Split a virtual address | easy | 2-3 min |  |
+| E113 | Build a page-table entry | easy | 2-3 min |  |
+| E114 | Bump frame allocator | easy | 1-3 min |  |
 | M145 | Translate a virtual address | medium | 15-20 min |  |
 | M146 | Write-protect 512 GiB with one bit | medium | 8-12 min |  |
 | M147 | Map a page into an existing PT | medium | 15-20 min |  |
@@ -97,7 +97,7 @@ Catalog section for `verus/medium|hard/12_kernel_memory_management/` (warm-ups i
 | H083 | Slab cache with double-free detection | hard | 45-90 min |  |
 | H084 | Copy-on-write fork | hard | 1.5-2 h |  |
 
-#### E113 · Split a virtual address
+#### E112 · Split a virtual address
 
 `va_split_indices` · easy · 2-3 min
 
@@ -105,7 +105,7 @@ Catalog section for `verus/medium|hard/12_kernel_memory_management/` (warm-ups i
 - **Constructs:** by (bit_vector) on shifts/masks; u64 literals in bit_vector
 - **Notes:** An empty proof hits the rlimit (p1), so the recombination needs one bit_vector assert with `requires va < 0x1_0000_0000_0000u64`. The lesson is shift/mask <-> division by powers of two. Trap: literals inside bit_vector need the u64 suffix.
 
-#### E114 · Build a page-table entry
+#### E113 · Build a page-table entry
 
 `build_pte` · easy · 2-3 min
 
@@ -113,7 +113,7 @@ Catalog section for `verus/medium|hard/12_kernel_memory_management/` (warm-ups i
 - **Constructs:** by (bit_vector) requires ... (bit_vector forgets the context)
 - **Notes:** The one lesson: a plain `by (bit_vector)` fails because the facts about addr and the let-bound flag words are not visible, so they are restated in `requires` (p2/p10). The 'no other bit' clause rules out stray bits and matches the subset's well-formedness. Build the flag words with if-expressions first.
 
-#### E115 · Bump frame allocator
+#### E114 · Bump frame allocator
 
 `bump_frame_allocator` · easy · 1-3 min
 

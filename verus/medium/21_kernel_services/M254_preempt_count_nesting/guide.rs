@@ -19,7 +19,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a garage's gate log and a plain
 car counter instead of nested interrupts and preempt_count).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, loop isolation, u64, Vec
-and v@, spec fn, proof fn), M037's unfolding of a last-element spec fn on a prefix, and E107 R2's
+and v@, spec fn, proof fn), M037's unfolding of a last-element spec fn on a prefix, and E106 R2's
 `assert(F) by (bit_vector) requires A;`.
 */
 use vstd::prelude::*;

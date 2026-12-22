@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no grid, no toppling).
 Assumed: Verus basics, recursive spec fns (M037), proof fns that call themselves,
-`by (nonlinear_arith)` (E148), quantifiers.
+`by (nonlinear_arith)` (E147), quantifiers.
 */
 use vstd::prelude::*;
 use vstd::arithmetic::div_mod::{lemma_fundamental_div_mod, lemma_fundamental_div_mod_converse};

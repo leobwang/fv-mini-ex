@@ -18,7 +18,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a skewed cache, not a tile).
 Assumed: Verus basics (fn, proof fn, spec fn, requires/ensures, u32, int), spec `/` and `%` by a
-literal, and `assert(F) by (bit_vector);` with `>>` and `&` bridged to `/` and `%` (E137).
+literal, and `assert(F) by (bit_vector);` with `>>` and `&` bridged to `/` and `%` (E136).
 */
 use vstd::prelude::*;
 

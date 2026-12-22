@@ -4,9 +4,9 @@ Catalog section for `verus/medium|hard/18_rdma_and_interconnects/` (warm-ups in 
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E133, E134, E135, M217. The learner solved M217 on verifier run 3 of 7, where runs 1-2 were tooling failures, in about 10-15 min. This does **not** count as a hint-free solve, because the first `cat` of problem.rs showed it the HINTS block, H3 included. It tested 3 checkpoints on scratch copies and all 3 matched.)
+**Topic conventions** (from the pilot: E132, E133, E134, M217. The learner solved M217 on verifier run 3 of 7, where runs 1-2 were tooling failures, in about 10-15 min. This does **not** count as a hint-free solve, because the first `cat` of problem.rs showed it the HINTS block, H3 included. It tested 3 checkpoints on scratch copies and all 3 matched.)
 
-- **Model shape so far:** each pilot problem is one exec step or one proof fn: a responder check, a PSN lemma, a credit method. There is no state machine, channel, crash or leakage model yet. The GOAL opens with a `Model:` line: "InfiniBand Architecture Vol 1, RC transport only; this problem is …". E135 wrote "Named subset:" instead. Use `Model:` from now on.
+- **Model shape so far:** each pilot problem is one exec step or one proof fn: a responder check, a PSN lemma, a credit method. There is no state machine, channel, crash or leakage model yet. The GOAL opens with a `Model:` line: "InfiniBand Architecture Vol 1, RC transport only; this problem is …". E134 wrote "Named subset:" instead. Use `Model:` from now on.
 - **Frozen names. Repeat them verbatim in later problems:**
   - `struct Mr { base: u64, len: u64, rkey: u32, remote_write: bool }` and `enum Status { Ok, RemoteAccessError }`. Results are specified as `st is Ok <==> (…)`, which needs no derive.
   - Region containment is written over int as `mr.base <= addr && addr + n <= mr.base + mr.len`. The function requires `mr.base + mr.len <= mem.len()`, and memory is `mem: &mut Vec<u8>`.
@@ -22,7 +22,7 @@ Catalog section for `verus/medium|hard/18_rdma_and_interconnects/` (warm-ups in 
 - **Layout:**
   - Header: `// ID | Title | time | constructs`, where time is the catalog's Time column.
   - Then GOAL, the standard GUIDE block, `use vstd::prelude::*;` and any explicit lemma `use` lines, all outside `verus!`.
-  - Structs get their own `// BEGIN SPEC … // END SPEC`. For a method, `/* SKELETON · <fn>` goes inside the `impl`, directly above the fn's BEGIN SPEC (E135).
+  - Structs get their own `// BEGIN SPEC … // END SPEC`. For a method, `/* SKELETON · <fn>` goes inside the `impl`, directly above the fn's BEGIN SPEC (E134).
   - HINTS H1-H3 come after `} // verus!`, and H3 is near-code.
   - Stubs: `false // TODO`, `Status::RemoteAccessError // TODO`, or `{}` for a proof fn. Solutions have one `// WHY:` per subtle line.
   - Paths: easy problems go in `verus/easy/E13x_slug/`, the rest in `verus/medium|hard/18_rdma_and_interconnects/<ID>_slug/`. The ANNOTATION_EFFECTS link is `../../` from easy folders and `../../../` from medium folders.
@@ -40,9 +40,9 @@ Catalog section for `verus/medium|hard/18_rdma_and_interconnects/` (warm-ups in 
   - Later mediums should leave at least one invariant or one bounds formula for the learner to derive.
   - Learner runs must cut the HINTS block out of problem.rs without displaying it (no `cat`).
 - **Guide placeholders.** Never use the exercise's nouns: MR, region, key, rkey, PSN, packet, QP, WQE, CQ, credit, ACK, NIC, payload, status. Used so far:
-  - E133: buffer-pool page runs, `first`/`count`/`e`/`p: u32`.
-  - E134: 12-bit sequence numbers in `u16` registers, `x y a b`.
-  - E135: parking `struct Lot { free, size }`.
+  - E132: buffer-pool page runs, `first`/`count`/`e`/`p: u32`.
+  - E133: 12-bit sequence numbers in `u16` registers, `x y a b`.
+  - E134: parking `struct Lot { free, size }`.
   - M217: `enum Verdict { Accept, Reject }`, `cap off k: u64`, table slots with ticket `tag`/`want`, and a byte fill `[lo, hi)` with `b`.
   - Pick new non-network objects, and name them in "Part W: … objects that are not the exercise's (…)".
 - **Measured facts. Cite these, don't re-probe:**
@@ -76,9 +76,9 @@ Catalog section for `verus/medium|hard/18_rdma_and_interconnects/` (warm-ups in 
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E133 | Access inside a memory region | easy | 1-3 min |  |
-| E134 | PSN addition by masking | easy | 2-3 min |  |
-| E135 | Spend a send credit | easy | 1-2 min |  |
+| E132 | Access inside a memory region | easy | 1-3 min |  |
+| E133 | PSN addition by masking | easy | 2-3 min |  |
+| E134 | Spend a send credit | easy | 1-2 min |  |
 | M217 | One-sided WRITE stays in its region | medium | 10-15 min |  |
 | M218 | R_Key decode and stale-key rejection | medium | 15-20 min |  |
 | M219 | End-to-end credits from lossy ACKs | medium | 10-15 min |  |
@@ -100,7 +100,7 @@ Catalog section for `verus/medium|hard/18_rdma_and_interconnects/` (warm-ups in 
 | H126 | Dateline virtual channels break the ring cycle | hard | 1-1.5 h |  |
 | H164 | Ring all-reduce for every n | hard | 1-2 h |  |
 
-#### E133 · Access inside a memory region
+#### E132 · Access inside a memory region
 
 `mr_bounds_check` · easy · 1-3 min
 
@@ -108,7 +108,7 @@ Catalog section for `verus/medium|hard/18_rdma_and_interconnects/` (warm-ups in 
 - **Constructs:** overflow-safe comparison in u64, `as int` in ensures
 - **Notes:** The trap: the naive `addr + n <= base + len` gives 'possible arithmetic underflow/overflow' (re-probed). `n <= len && addr - base <= len - n` passes. The spec as written allows zero-length accesses at any addr in [base, base+len].
 
-#### E134 · PSN addition by masking
+#### E133 · PSN addition by masking
 
 `psn_add_mask` · easy · 2-3 min
 
@@ -116,7 +116,7 @@ Catalog section for `verus/medium|hard/18_rdma_and_interconnects/` (warm-ups in 
 - **Constructs:** by (bit_vector) with requires, spec wrapping `add`
 - **Notes:** Stated as a proof fn on purpose: an if/else body passes an exec `psn_next` automatically, so the mask lesson would be lost. The empty body fails (re-probed). Do not bind int expressions inside the bit_vector assert.
 
-#### E135 · Spend a send credit
+#### E134 · Spend a send credit
 
 `spend_a_credit` · easy · 1-2 min
 

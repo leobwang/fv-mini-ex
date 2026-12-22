@@ -307,7 +307,7 @@ impl Cpu {
       6. Immediates: exec decoders that return a u32 `imm` with `signed(imm) == i_imm(w)`
          (b_imm, j_imm likewise), each proved by one bit-vector assert whose requires restates
          imm (R5). decode_i is `((w as i32) >> 20u32) as u32`: bits 11..0 are w bits 31..20,
-         and the arithmetic shift fills every bit above with w's bit 31 (E112). decode_b and
+         and the arithmetic shift fills every bit above with w's bit 31 (E111). decode_b and
          decode_j move fields of w into place, and every bit above the top one is a copy of
          w's bit 31 (bit 0 is 0):
            B: imm bit 12 = w bit 31, 11 = w bit 7, 10..5 = w bits 30..25, 4..1 = w bits 11..8;
@@ -322,7 +322,7 @@ impl Cpu {
          fact `b & 31u32 < 32u32` (R1's kind of fact). SLT compares signed(a) and signed(b):
          branch on the two sign bits (`a >= 0x8000_0000`) and compare as u32 when they agree,
          or compare `a as i32` values after `assert((a as i32) as int == signed(a)) by
-         (bit_vector);` (a cast that does not fit is unknown outside bit_vector, E112). SRA is
+         (bit_vector);` (a cast that does not fit is unknown outside bit_vector, E111). SRA is
          `((a as i32) >> k) as u32`. BLT and BGE can reuse the SLT arm.
       Checkpoints (on a copy of the solution). With all of step's work in its own body:
       "Resource limit (rlimit) exceeded" on step. Without the bit-vector fact in exec_op:

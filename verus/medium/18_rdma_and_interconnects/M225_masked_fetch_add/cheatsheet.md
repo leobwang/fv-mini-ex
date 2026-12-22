@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `assert`, `u32`/`u64`,
 `spec fn`, `&mut` parameters with `old`/`final`. **Seen before, repeated here** so the sheet stands
 alone: `assert(F) by (bit_vector);` for a fact about `&` (E029), and the prelude's spec `add`
-(E134). **New here:** a `spec fn` built from `>>` and `&` inside a bit-vector proof, the
+(E133). **New here:** a `spec fn` built from `>>` and `&` inside a bit-vector proof, the
 `requires` of a `by (bit_vector)` assert carrying a local's definition, exec `wrapping_add`, `!`
 and `^` on whole words, a `forall` over four field indices closed one value at a time, and an
 `exists` goal proved at a witness.

@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `&mut` parameters with `old`/`final`, `for`
-loops with invariants, `Option` and `Result`, `spec fn`, `proof fn`. A cell with a permission (E098),
+loops with invariants, `Option` and `Result`, `spec fn`, `proof fn`. A cell with a permission (E097),
 the two halves of a ghost variable (E073), `struct_with_invariants!` and `atomic_with_ghost!` with
 authorities stored in the atomic (E076, M102). The entries below repeat what this problem uses.
 **New here:** an atomic that stores a *permission* and gives it to whoever changes the flag:

@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, loops with invariants, `u32`/`u64`, `Vec`
 and its view `v@`, `spec fn`, `proof fn`; `by (bit_vector)` with `requires` and
-`x.trailing_zeros()` (E108); the allocator pattern of E115: a `&mut self` method with
+`x.trailing_zeros()` (E107); the allocator pattern of E114: a `&mut self` method with
 `old(self)`/`final(self)`, a `Ghost<Set<nat>>` field updated in `proof { }`, a `wf()` predicate, an
 `Option` result specified with `match`. **New here:** `trailing_zeros` of a complement and the
 nonzero fact it needs, carrying a bit fact from `!w` back to `w`, set-bit and clear-bit asserts with
@@ -142,7 +142,7 @@ the "nothing changed" arm is provable. Facts from the `requires` are not known i
 
 ### Worked combinations
 
-**W1 · R4 + R1 + R2 + R3 and E115's ghost update:** a `Flags` value hands out the 32 flags of one
+**W1 · R4 + R1 + R2 + R3 and E114's ghost update:** a `Flags` value hands out the 32 flags of one
 word `d`; the ghost set `marks` holds the flags handed out, and `ok()` says it is exactly the flags
 that are on. When `d` is all ones, return `None`, with R4 for "every flag is in `marks`". Otherwise
 the nonzero assert (R1, no marker here), `k = (!d).trailing_zeros()`, "flag `k` of `d` is off" (R2),

@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants and
 `decreases`, loop isolation (restate a `requires` in the invariant), `u32`, `Vec` and its view
 `v@`, `spec fn`. **Seen before, repeated here** so the sheet stands alone: `Vec::push` (M037),
-`by (bit_vector)` on a masked sum, the spec wrapping `add` and the frozen `psn_add` (E134).
+`by (bit_vector)` on a masked sum, the spec wrapping `add` and the frozen `psn_add` (E133).
 **New here:** a `Vec` of structs built by pushing struct literals, the negated guard of a `while`
 loop as the "last piece" fact, the invariant that carries contiguity ("the last piece ends at the
 cursor"), a counter tied to `v.len()` through a modular spec fn, and an `ensures` that depends on

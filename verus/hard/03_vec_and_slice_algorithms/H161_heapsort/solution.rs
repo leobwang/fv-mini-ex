@@ -240,7 +240,7 @@ spec fn below(s: Seq<u64>, end: int, b: u64) -> bool {
     forall|i: int| 0 <= i < end ==> s[i] <= b
 }
 
-// Exchange s[i] and s[j] (E085's swap); the multiset stays the same.
+// Exchange s[i] and s[j] (E084's swap); the multiset stays the same.
 fn swap(s: &mut [u64], i: usize, j: usize)
     requires
         i < s.len(),

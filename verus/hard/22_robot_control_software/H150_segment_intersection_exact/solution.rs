@@ -58,7 +58,7 @@ spec fn common_point(p1: Pt, p2: Pt, p3: Pt, p4: Pt) -> bool {
 }
 // END SPEC
 
-// ---- given: vocabulary for the milestones, and E148's orientation test, already proved ------------
+// ---- given: vocabulary for the milestones, and E147's orientation test, already proved ------------
 // (not frozen: use it, change it or delete it)
 
 // Twice the signed area of the triangle o, a, b: positive when b is to the left of the line o -> a,

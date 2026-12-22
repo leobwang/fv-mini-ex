@@ -1,6 +1,6 @@
 // M082 | PPtr stack with a tracked permission map | 15-20 min | vstd::simple_pptr, Tracked<Map<nat, PointsTo>> field, tracked_insert, tracked_remove, Ghost field update, assert forall with a #[trigger] helper, into_inner
 // GOAL
-//   A stack of u64 values whose nodes live on the heap behind PPtr<Node> pointers (E095). Each
+//   A stack of u64 values whose nodes live on the heap behind PPtr<Node> pointers (E094). Each
 //   node holds val and next, the pointer to the node below it (None for the bottom node). The
 //   Stack keeps an exec pointer top to the top node, a ghost sequence ptrs of all node pointers
 //   (ptrs[0] the bottom, the last one the top), and a tracked map perms from each position
@@ -27,7 +27,7 @@ use vstd::simple_pptr::{PPtr, PointsTo};
 verus! {
 
 /* SKELETON · push
-  1. Allocate the new node with PPtr::new (E095): its val is x and its next is the current
+  1. Allocate the new node with PPtr::new (E094): its val is x and its next is the current
      top, which is exactly what wf_node asks of the node above the old top.
   2. In a `proof { }` block, put the new permission into the map at key |ptrs| (the next free
      position)                                                                                R1
@@ -93,7 +93,7 @@ impl Stack {
          wf_node(n): bring it into the context with an assert.                               R4
       3. Take node n's permission out of the map (the map must not keep it: "perms holds no
          other key"), then free the node and get its fields in one call,
-         `p.into_inner(Tracked(…))` (E095's Traps). The verifier would also accept reading the
+         `p.into_inner(Tracked(…))` (E094's Traps). The verifier would also accept reading the
          node with borrow and dropping the permission (GOAL); free it anyway.                 R2
       4. Exec: top becomes the freed node's next. Ghost: ptrs loses its last pointer.         R3
       5. Re-prove the forall in well_formed for the new self, as in push. Which positions get

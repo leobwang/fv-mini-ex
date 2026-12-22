@@ -8,9 +8,9 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn`/`spec fn`/`proof fn` with `requires`/`ensures`, `&mut` parameters
 with `old`/`final`, structs, `Vec` and `v@`, `Option` with `is`/`->`, `Map` (`contains_key`, `m[k]`,
 `insert`, `remove`), `forall`/`exists` with `#[trigger]`, `choose`, `for` and `while` loops with
-invariants. From E097: a tracked `Map` of permissions with `tracked_empty`, `tracked_insert` and
-`tracked_remove`. From E098: a cell and its permission, the link `perm.id() == c.id()`, reading
-through the permission. From E099: `GhostMapAuth`/`GhostPointsTo`, `pt.agree(auth)` and `Loc` ids.
+invariants. From E096: a tracked `Map` of permissions with `tracked_empty`, `tracked_insert` and
+`tracked_remove`. From E097: a cell and its permission, the link `perm.id() == c.id()`, reading
+through the permission. From E098: `GhostMapAuth`/`GhostPointsTo`, `pt.agree(auth)` and `Loc` ids.
 From M086 and M087: `Tracked<T>` fields changed through `.borrow_mut()`, `let tracked`,
 `Tracked(..)` in parameters, results and patterns, and a `wf()`-style predicate. **New here:** the
 maybe-uninitialized cell flavor (`is_init()`, `value()` by value); creating a ghost map authority
@@ -145,7 +145,7 @@ itself: no `*`. Placeholders: `locker: PCell<u64>`, `key: PointsTo<u64>` (tracke
 | probe `assert(key.value() == 7);` | ✓ known |
 
 The exercise makes 8 cells in a `for` loop, `PCell::new(vals[i])`, pushing each cell and, in a
-`proof { }` block, putting its permission into a `let tracked mut` map with E097's
+`proof { }` block, putting its permission into a `let tracked mut` map with E096's
 `tracked_insert(i as nat, p)`. The loop invariant restates `vals.len() == 8` (a loop does not see
 the `requires`) and names, for every `j < i`, the key, the id, `is_init()` and the value
 `vals@[j]`; mark its `perms.contains_key(j as nat)` as the trigger.
@@ -185,7 +185,7 @@ the step that keeps that clause, as the counter is here.
 
 **R4 · `gate.delete_points_to(t);`** moves `t` in (it is gone afterwards) and changes the
 **context**: `final(gate)@ == old(gate)@.remove(t.key())`. Its only **goal** is
-`t.id() == gate.id()`. It does not tell you that `t.key()` was in the map; `agree` (E099) does.
+`t.id() == gate.id()`. It does not tell you that `t.key()` was in the map; `agree` (E098) does.
 Dropping `t` instead is allowed (tracked values are affine) and leaves its entry in the map: only
 the `ensures` notices. Placeholders: `gate: &mut GhostMapAuth<nat, nat>`, `t: GhostPointsTo<nat,
 nat>` (owned).
@@ -347,7 +347,7 @@ in one `proof { }` block move the permission from the borrowed field `self.perms
   as invariants; the fields the loop does not assign keep their values by themselves.
 - **`usize` vs `nat`.** The maps are keyed by `nat`: write `i as nat`, `k as nat` (E0308
   otherwise).
-- **This cell flavor's `value()` is a `u64`**, not a reference: no `*` (E098's `pcell` has one).
+- **This cell flavor's `value()` is a `u64`**, not a reference: no `*` (E097's `pcell` has one).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet
@@ -360,10 +360,10 @@ in one `proof { }` block move the permission from the borrowed field `self.perms
 | read a cell | `c.read(Tracked(&p))` for an owned `p`, `c.read(Tracked(p))` for a lent one (needs `p.id() == c.id()`, `p.is_init()`) | R2 |
 | hand out a token for a fresh key | `let tracked t = s.a.borrow_mut().insert(k as nat, v as nat);` (needs `!s.a@@.contains_key(k)`) | R3, W1 |
 | take a token back | `proof { s.a.borrow_mut().delete_points_to(t); }` | R4, W2 |
-| learn that a token's key is in the map | `proof { t.agree(s.a.borrow()); }` | E099, W2 |
+| learn that a token's key is in the map | `proof { t.agree(s.a.borrow()); }` | E098, W2 |
 | a lemma that lends the struct's tracked fields | `proof fn l(tracked &self, …) { t.agree(self.a.borrow()); }`, called as `proof { self.l(…); }` | R5 |
 | lend one value of a tracked map field | `let tracked p = s.m.borrow().tracked_borrow(k);` (needs `s.m@.contains_key(k)`) | R6 |
-| move a permission between tracked maps | `proof { let tracked p = s.m.borrow_mut().tracked_remove(k); out.tracked_insert(k, p); }` | E097 |
+| move a permission between tracked maps | `proof { let tracked p = s.m.borrow_mut().tracked_remove(k); out.tracked_insert(k, p); }` | E096 |
 | a flag-setting loop invariant | `forall\|j: int\| 0 <= j < i ==> #[trigger] v@[j] == (old(v)@[j] \|\| P(j))` | R7 |
 | "best is attained" | `best is Some ==> exists\|q: int\| 0 <= q < j && #[trigger] v@[q] == best` | R8 |
 | move an `exists` to another collection | `let q = choose\|q: int\| …; assert(m.contains_key(q as nat));` | R9 |

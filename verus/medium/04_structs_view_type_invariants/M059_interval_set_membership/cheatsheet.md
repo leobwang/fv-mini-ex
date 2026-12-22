@@ -7,8 +7,8 @@ Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants and
 `decreases`, `Vec` and its view `v@`, `spec fn`, `proof fn`, `forall`/`exists`; Rust modules
-(`mod m { pub … }`, private fields); `impl View` and `self@` (E088); `use_type_invariant` (E089);
-what a type invariant must allow and rule out (E090). **New here:** an `ISet<int>` view built with
+(`mod m { pub … }`, private fields); `impl View` and `self@` (E087); `use_type_invariant` (E088);
+what a type invariant must allow and rule out (E089). **New here:** an `ISet<int>` view built with
 `ISet::new`, a named membership predicate as the trigger of an `exists`, asserting a witness, the
 "nothing matches so far" loop invariant, a validation scan before a struct literal, and mentioning a
 term so that a `forall` fires.

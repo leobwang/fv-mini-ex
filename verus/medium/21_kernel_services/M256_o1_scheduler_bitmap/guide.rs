@@ -20,7 +20,7 @@ Part W: entries combined, on objects that are not the exercise's (a car park of 
 in for the queues, a u32 occupancy word for the bitmap; no tasks, no priorities).
 Assumed: Verus basics (fn, requires/ensures, u32/u64, Vec and v@, push, Vec::set, spec fn,
 &mut parameters and methods with old/final, forall with #[trigger]), by (bit_vector) with
-requires and x.trailing_zeros() (E108).
+requires and x.trailing_zeros() (E107).
 */
 use vstd::prelude::*;
 

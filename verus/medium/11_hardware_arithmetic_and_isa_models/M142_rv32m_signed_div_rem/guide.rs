@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (8-bit bytes instead of 32-bit
 words; printing a signed byte in decimal, and laps run on a track; no division table).
 Assumed: Verus basics (fn, proof fn, requires/ensures, spec fn, u8/u32, int, tuple results
-`-> (r: (A, B))` read as r.0 and r.1), and E111's `assert(F) by (bit_vector) requires A;`, whose
+`-> (r: (A, B))` read as r.0 and r.1), and E110's `assert(F) by (bit_vector) requires A;`, whose
 `requires` work the same way in R4 here.
 */
 use vstd::prelude::*;

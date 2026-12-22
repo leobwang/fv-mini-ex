@@ -18,8 +18,8 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (16-bit halfwords instead of
 32-bit words, and a three-way Pick instead of an ALU). R3 and R4 use an 8-slot byte ring whose
 last slot is a fixed sentinel, instead of a register file.
-Assumed: Verus basics (fn, requires/ensures, spec fn, enum and match, u16/i16), E111's
-`assert(F) by (bit_vector);`, and E089's type invariants (`#[verifier::type_invariant]`,
+Assumed: Verus basics (fn, requires/ensures, spec fn, enum and match, u16/i16), E110's
+`assert(F) by (bit_vector);`, and E088's type invariants (`#[verifier::type_invariant]`,
 `use_type_invariant`).
 */
 use vstd::prelude::*;
@@ -67,7 +67,7 @@ pub open spec fn pick(o: Pick, x: u16, y: u16) -> u16 {
 
 // ==== Part R ==================================================================================
 
-// R1 · exec `x << k` and `x >> k` add the GOAL "k is below the width" (16 for u16, E107). A
+// R1 · exec `x << k` and `x >> k` add the GOAL "k is below the width" (16 for u16, E106). A
 // masked amount `k & 15` is below 16, but outside bit_vector `&` has no arithmetic meaning, so
 // the ordinary solver does not know that. One bit-vector fact changes the CONTEXT: afterwards
 // `k & 15u16 < 16u16` is known, and every shift by `k & 15` after it is safe.
@@ -81,7 +81,7 @@ fn r1_masked_shift(h: u16, k: u16) -> (r: u16)
 }
 
 // R2 · `x as i16` with x >= 2^15 does not fit, so outside bit_vector its value is unknown
-// (E112). Exec code that compares halfwords as i16 needs a bridge per operand: one bit-vector
+// (E111). Exec code that compares halfwords as i16 needs a bridge per operand: one bit-vector
 // fact `(x as i16) as int == s16(x)` changes the CONTEXT, and then the i16 comparison is the
 // comparison of the s16 values. `#[verifier::truncate]` on an exec cast only silences the note
 // "value may be out of range of the target type", which Verus prints only next to another error
@@ -115,7 +115,7 @@ fn r3_read(&self, k: usize) -> (r: u8)
 // R4 · an element assignment `self.slots[k] = x;` on an ARRAY field of a struct with a type
 // invariant is allowed. It changes the CONTEXT: afterwards self.slots@ is the old one with entry
 // k replaced by x. It also adds a GOAL right there: the invariant of the new value, which for
-// k != 7 follows from the old invariant (asked for with `use_type_invariant(&*self)`, E089). A
+// k != 7 follows from the old invariant (asked for with `use_type_invariant(&*self)`, E088). A
 // write that would break it fails with "value may fail to meet its declared type invariant after
 // assignment"; an `if` that skips it on that path (here: k == 7) removes the goal. (On a Vec
 // field, `v[k] = x` fails however you prove it: M052.)

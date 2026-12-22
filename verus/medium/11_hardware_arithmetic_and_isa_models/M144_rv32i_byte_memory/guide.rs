@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (16-bit cells split into two
 8-bit parts, and a table read in pairs; no memory, no loads, no sign extension).
 Assumed: Verus basics (fn, proof fn, requires/ensures, spec fn, enums, Vec and v@, `&mut`
-parameters with old/final), E111's `assert(F) by (bit_vector) requires A;`, and E062's Result.
+parameters with old/final), E110's `assert(F) by (bit_vector) requires A;`, and E062's Result.
 */
 use vstd::prelude::*;
 
@@ -110,7 +110,7 @@ proof fn r3_cell(w: Seq<u16>, c: int)
 // R4 · a bit-vector fact with shift amounts that are variables changes the CONTEXT once its
 // `requires` say which values they take: here s and t pick a part, so each is 0 or 8. The fact
 // says what clearing part s does to part t. The function's own `requires` do not reach the
-// bit-vector solver (E111): they are restated in the assert's `requires`. Without them the fact
+// bit-vector solver (E110): they are restated in the assert's `requires`. Without them the fact
 // is false (t = 4 reads half of each part). The literal under `<<` carries its type, 0xFFu16:
 // inside bit_vector an untyped 0xFF << s does not compile ("type annotations needed").
 proof fn r4_clear(x: u16, s: u16, t: u16)

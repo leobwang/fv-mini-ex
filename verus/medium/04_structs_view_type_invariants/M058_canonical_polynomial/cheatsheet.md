@@ -7,9 +7,9 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is function **rn_…*
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with `invariant` and
 `decreases`, loop isolation (M037), `Vec` and its view `v@`, `spec fn`, `proof { }` blocks; Rust
-modules (`mod m { pub … }`, private fields); `impl View` and `self@` (E088);
-`#[verifier::type_invariant]` and `use_type_invariant(self)` (E089); a struct literal is checked
-against `inv` (E090); a client outside the module sees only contracts (M051). **New here:**
+modules (`mod m { pub … }`, private fields); `impl View` and `self@` (E087);
+`#[verifier::type_invariant]` and `use_type_invariant(self)` (E088); a struct literal is checked
+against `inv` (E089); a client outside the module sees only contracts (M051). **New here:**
 `Vec::pop` on a local, a trimming loop, `use_type_invariant` on a second value, a witness for a
 `!forall` goal, and a canonical form that turns "same meaning" into "same representation".
 

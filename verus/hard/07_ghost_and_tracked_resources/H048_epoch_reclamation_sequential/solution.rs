@@ -120,9 +120,9 @@ impl Domain {
     /* SKELETON · new
       Nothing is borrowed: new builds every field and owns every permission it makes.
       1. An empty Vec of cells, and an empty tracked map: `let tracked mut perms =
-         Map::<nat, PointsTo<u64>>::tracked_empty();` (E097).
+         Map::<nat, PointsTo<u64>>::tracked_empty();` (E096).
       2. `for i in 0..8usize`: make a cell holding vals[i] with its permission (R2), push the
-         cell, and in a `proof { }` block insert the permission under `i as nat` (E097).
+         cell, and in a `proof { }` block insert the permission under `i as nat` (E096).
          Invariant: vals.len() == 8 (a loop forgets requires), cells.len() == i, and for every
          j < i, perms has key j, for cells[j]'s cell, initialized, holding vals@[j]. Mark
          `#[trigger] perms.contains_key(j as nat)`.                                          R2
@@ -226,7 +226,7 @@ impl Domain {
     /* SKELETON · unpin
       g is owned here (by value); the table is behind &mut self. Before agree, nothing links g
       to gauth@@ but the id.
-      1. `proof { g.agree(self.gauth.borrow()); }` (E099): now gauth@@ has key k, so wf gives
+      1. `proof { g.agree(self.gauth.borrow()); }` (E098): now gauth@@ has key k, so wf gives
          k < pins.len().                                                                       W2
       2. Set pins[k] to None.
       3. In a `proof { }` block, give g back to the table with delete_points_to through
@@ -357,7 +357,7 @@ impl Domain {
       do not change, freed does.
       1. m = self.min_active_epoch() (milestone): is_min_epoch(self.gauth@@, m), the least
          pinned epoch.                                                                   R8, R9
-      2. `let tracked mut out = Map::<nat, PointsTo<u64>>::tracked_empty();` (E097).
+      2. `let tracked mut out = Map::<nat, PointsTo<u64>>::tracked_empty();` (E096).
       3. `for i in 0..8usize` with five invariants:
            wf                  self.wf()
            the minimum         is_min_epoch(old(self).gauth@@, m)
@@ -369,7 +369,7 @@ impl Domain {
       4. Body: when node i is not freed and retired at r, free it if r < epoch and (m is None
          or r is below m's value): set freed[i], and in one `proof { }` block move its
          permission from self.perms (tracked_remove through .borrow_mut()) into out
-         (tracked_insert), both under `i as nat` (E097). The `!freed[i]` test is what tells
+         (tracked_insert), both under `i as nat` (E096). The `!freed[i]` test is what tells
          tracked_remove the key is there.
       5. Return `Tracked(out)`.
       Checkpoints (measured on the solution). Without the `#[trigger]` on "done so far": that
@@ -523,7 +523,7 @@ H2. wf: three lengths; live nodes keep an initialized permission for their cell;
     (W1), push, insert (R3). unpin: agree, set None, delete_points_to (W2). read: the lemma
     (R5), tracked_borrow (R6), read (R2). reclaim: min, then a for loop whose "done so far" and
     out-keys invariants carry explicit triggers (R7), moving each freed permission from perms to
-    out (E097).
+    out (E096).
 H3. wf's freed clause:  forall|i: int| 0 <= i < 8 && #[trigger] self.freed@[i] ==> {
                             &&& self.retired@[i] is Some
                             &&& self.retired@[i]->0 < self.epoch

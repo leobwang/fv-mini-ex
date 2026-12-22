@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` and `for` loops with invariants,
 `Vec` and `v@`, `&mut` parameters with `old`/`final`, `spec fn`, a `mod` with private fields; loop
-isolation (M037 R3); the mma accumulator layout `crow`/`ccol` and its inverse (E138); and M230:
+isolation (M037 R3); the mma accumulator layout `crow`/`ccol` and its inverse (E137); and M230:
 calls on the write-counting buffer `Buf` (`store` updates `data()[i]` and adds one to
 `writes()[i]`), the done/untouched split of a counter, and restating the outer guard in an inner
 loop. **New here:** an index map's inverse as spec fns, checked with probes (R1); a counter
@@ -143,7 +143,7 @@ inner loop restates `src`'s shape (R4) and the outer guard `c < 4` (M230 R4). At
 Without the inner counter or the inner values line, the inner loop forgets what it did, and the
 outer loop's line is what fails. The exercise is W1 with a harder inverse: the element index
 `k` splits into a row and a column first, and each of those into two digits of the owner, as
-in E138.
+in E137.
 
 ## Traps
 

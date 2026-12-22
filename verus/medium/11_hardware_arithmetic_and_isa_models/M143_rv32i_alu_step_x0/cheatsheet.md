@@ -6,8 +6,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `spec fn`, `enum` and `match`,
-`u16`/`u32`/`i32`, arrays `[T; N]` and their view `a@`. E111's `assert(F) by (bit_vector);`,
-E107's shift-amount goal, E112's casts that do not fit, M140's `wrapping_add` = `wrap`, and E089's
+`u16`/`u32`/`i32`, arrays `[T; N]` and their view `a@`. E110's `assert(F) by (bit_vector);`,
+E106's shift-amount goal, E111's casts that do not fit, M140's `wrapping_add` = `wrap`, and E088's
 type invariants (`#[verifier::type_invariant]`, `use_type_invariant(&*self)` in a `&mut self`
 method). **New here:** a masked shift amount (`b & 31`) proved in range by bit_vector, a cast's
 value bridged to `signed()` by bit_vector, an exec `match` checked arm by arm against a spec
@@ -20,7 +20,7 @@ the result of a wrapping add or subtract. `signed(x)` is the two's-complement va
 register-immediate ops OP-IMM (the same without SUB; SLLI, SRLI and SRAI take their shift amount
 from the immediate's low 5 bits) and LUI (load the 20-bit immediate into the top of a register).
 Instructions arrive decoded: `Instr` names the op and the register numbers, and an I-type
-immediate is already sign-extended (E112 does that step). There are 32 registers; **x0 is
+immediate is already sign-extended (E111 does that step). There are 32 registers; **x0 is
 hardwired**: it reads as 0 (`reg(regs, 0) == 0`) and a write to it is dropped
 (`set_reg(regs, 0, v) == regs`). `isa_step(regs, i)` is the register file after one instruction.
 The exec `Cpu` keeps the registers in a `[u32; 32]` whose type invariant says `regs[0] == 0`, so x0
@@ -47,8 +47,8 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | possible bit shift underflow/overflow | an exec `x << k` or `x >> k` whose amount `k` is not known to be below the width (32 for `u32`, 16 for `u16`); a masked `k & 31` is not known to be below 32 outside bit_vector | one bit-vector fact `k & 31u32 < 32u32` before the shift (R1) |
 | postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | what the verifier knows at the end does not imply that clause | the missing fact: a cast bridge (R2), the invariant (R3), the write (R4) |
 | postcondition not satisfied, pointing at a whole `match` | some arm does not give the spec's arm for its variant; the error does not say which | on a copy, name one arm's value and assert it: `let r = <arm's code>; assert(r == pick(*o, x, y)); r`. A wrong arm gives "assertion failed" on its own `assert`; a right arm verifies (W1) |
-| value may fail to meet its declared type invariant after assignment (with the invariant's `spec fn` line) | an element write `self.a[k] = v` whose new `self` is not shown to satisfy the invariant: the old invariant was never asked for, or the write itself breaks it | `use_type_invariant(&*self)` first (E089); skip the write that would break it (R4) |
-| bitvector assertion not satisfied | the fact is false at that width, or needs a hypothesis it was not given (E111) | check the fact; pass hypotheses in `requires` |
+| value may fail to meet its declared type invariant after assignment (with the invariant's `spec fn` line) | an element write `self.a[k] = v` whose new `self` is not shown to satisfy the invariant: the old invariant was never asked for, or the write itself breaks it | `use_type_invariant(&*self)` first (E088); skip the write that would break it (R4) |
+| bitvector assertion not satisfied | the fact is false at that width, or needs a hypothesis it was not given (E110) | check the fact; pass hypotheses in `requires` |
 | note: recommendation not met: value may be out of range of the target type | an exec cast that may not fit, such as `a as i32` with `a` a `u32`. A note, not an error, printed only next to another error in the same function | `#[verifier::truncate]` on the cast silences it; it proves nothing (R2) |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
 
@@ -67,7 +67,7 @@ RV32I ALU gives.
 ### Shifting by a masked amount
 
 **R1 · `assert(k & 15u16 < 16u16) by (bit_vector);`** changes the **context**. An exec shift
-`x << k` or `x >> k` adds the goal "the amount is below the width" (E107). RISC-V masks the amount
+`x << k` or `x >> k` adds the goal "the amount is below the width" (E106). RISC-V masks the amount
 to its low bits, so `k & 15` (for `u16`; `b & 31` for `u32`) is below the width, but outside
 bit_vector `&` has no arithmetic meaning and the ordinary solver does not know that. One bit-vector
 fact puts it in the context, and every shift by the same masked amount after it is safe.
@@ -84,7 +84,7 @@ reports "possible bit shift underflow/overflow".
 ### Reading a word as signed
 
 **R2 · `assert((x as i16) as int == s16(x)) by (bit_vector);`** changes the **context**. A cast
-`x as i16` of a `u16` `x` >= 2^15 does not fit, so outside bit_vector its value is unknown (E112).
+`x as i16` of a `u16` `x` >= 2^15 does not fit, so outside bit_vector its value is unknown (E111).
 Exec code that compares halfwords as `i16`, the way an emulator does, needs one bridge per operand.
 The bridge says what the cast is as an `int`: the two's-complement value `s16(x)`. After both
 bridges, the `i16` comparison is the comparison of the `s16` values. `#[verifier::truncate]` on the
@@ -125,7 +125,7 @@ Statement: executing a well-formed instruction `i` in place leaves the register 
 ### Reading the invariant
 
 **R3 · `proof { use_type_invariant(self); }`** changes the **context**: the type invariant of
-`self` is known from here on (E089). Without it, a value you are handed is just its fields. The
+`self` is known from here on (E088). Without it, a value you are handed is just its fields. The
 guide's sentinel slot 7 could hold anything, so reading the array does not give what `slot()` says
 for `k == 7`. In the exercise, the spec reads x0 as 0 and the code reads `regs[0]`: the invariant
 makes them agree. Placeholders: the guide's `Ring { slots: [u8; 8] }` with invariant

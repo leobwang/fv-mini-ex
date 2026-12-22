@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`/`u128`, `as int`, `spec fn`,
 `proof fn`, lemma calls in `proof { }` blocks; M021 (`lemma_fundamental_div_mod` for a variable
-divisor, `assert … by (nonlinear_arith) requires …`, multiplying out `(q + 1) * b`); E083 (a tight
+divisor, `assert … by (nonlinear_arith) requires …`, multiplying out `(q + 1) * b`); E082 (a tight
 product bound before a widened multiply, splitting by `/` by a literal). R1, R2, R3 and R5 recall
 those on the shapes this exercise needs. **New here:** a literal dividend over a variable divisor
 (`2^64 / n`, the `int` suffix); chaining two product brackets through a shared factor with one

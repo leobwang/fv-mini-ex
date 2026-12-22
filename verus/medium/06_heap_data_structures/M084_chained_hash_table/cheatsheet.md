@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants and
 `decreases`, `Vec` and its view `v@`, `spec fn`, `proof fn`, `exists`/`forall`; loop isolation for
 `requires` (M037's R3); the loop condition `i < len && v[i] != x` that tests the length first
-(M055); `old(x)`/`final(x)` on a `&mut` parameter (E096, M076). **New here:** a fact about a local
+(M055); `old(x)`/`final(x)` on a `&mut` parameter (E095, M076). **New here:** a fact about a local
 computed before a loop is forgotten inside it, a home rule that turns "absent from one bucket" into
 "absent everywhere", `push`/`set` on one inner Vec of a `Vec<Vec<_>>`, a witness term for an
 `exists` goal, and a frame `forall` that carries old witnesses over to the new state.

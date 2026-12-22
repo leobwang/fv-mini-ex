@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, loops with invariants, `u8`/`u64`, `Vec`
 and its view `v@`, `spec fn`, `proof fn`; `for` loops that push, with restated `requires` (M037);
 `assert forall … implies … by { }`; `by (nonlinear_arith)` with `requires`; the allocator pattern
-of E115: a `&mut self` method with `old(self)`/`final(self)`, a `Ghost<Set<nat>>` field updated in
+of E114: a `&mut self` method with `old(self)`/`final(self)`, a `Ghost<Set<nat>>` field updated in
 `proof { }`, a `wf()` predicate, an `Option` result specified with `match`. **New here:** proving
 `Seq::contains` by naming the index, the vstd lemmas for `(t * w) % w` and `(t * w) / w`,
 nonlinear_arith with a division in its `requires` (a product bound before an exec `*`, no overlap
@@ -262,6 +262,6 @@ whose slot casts to `s = off / size`, and then `o == off` by R7, with `off % z =
 | offset from its slot | `assert(o == k * z) by (nonlinear_arith) requires o % z == 0, o / z == k, z > 0;` | R7 |
 | what `push` did to `contains` | `broadcast use lemma_seq_contains_after_push;` | R8 |
 | re-prove a set clause after a change | `assert forall\|o: nat\| #[trigger] used.contains(o) <==> … by { if <the hard case> { … } }` | W1 |
-| record / forget an offset | `proof { self.used@ = self.used@.insert(off as nat); }` / `.remove(off as nat)` | E115 |
+| record / forget an offset | `proof { self.used@ = self.used@.insert(off as nat); }` / `.remove(off as nat)` | E114 |
 | short names for proofs | `let ghost z = self.size as nat;` | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

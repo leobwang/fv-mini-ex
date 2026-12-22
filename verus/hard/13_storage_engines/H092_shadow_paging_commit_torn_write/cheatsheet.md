@@ -11,7 +11,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 `match` on an enum, structs, `Seq` (indexing, `seq![…]`, `Seq::new`), `Map` (`insert`,
 `contains_key`, `m[k]`, `Map::empty()`), `Option` (`is Some`, `->0`). From H078: a state machine
 as spec fns with an invariant you write, induction over a run, and
-`assert forall|x| P(x) implies Q(x) by { … }`. From E119: the torn-write model `torn(old, new,
+`assert forall|x| P(x) implies Q(x) by { … }`. From E118: the torn-write model `torn(old, new,
 mask)`. **Seen before, repeated here** so the sheet stands alone: counterexamples to induction,
 induction over a run, an opaque invariant. **New here:** a write cache as a `Map` of pending
 block writes, a crash step that tears every cached write, an atomic one-sector commit record,
@@ -30,7 +30,7 @@ says block `b` is table `r` or one of its pages; `good(blocks, r)` says all thre
 blocks. The disk has a volatile *write cache*: `pending` holds block writes not yet on disk, and
 `pending_root` a root write not yet on disk. A *barrier* (a cache flush) makes them all land.
 `committed` and `intended` are *ghost* fields: bookkeeping for the proof, read by no step's guard.
-A crash tears every cached block write (any subset of its 4 sectors lands: E119's `torn`), while
+A crash tears every cached block write (any subset of its 4 sectors lands: E118's `torn`), while
 the root write, one sector, is atomic: it lands whole (`keep`) or not at all. Safety: a restart
 reads exactly `committed`. The two rules that make that true are both in the frozen `next`:
 Write never targets a block live under `root` or under `pending_root`, and Commit waits until the

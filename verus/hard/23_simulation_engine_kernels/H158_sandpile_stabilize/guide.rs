@@ -18,7 +18,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no grid, no toppling).
 Assumed: Verus basics, loops with invariants, overflow goals (M037), recursive proof fns,
-`by (nonlinear_arith) requires` (E148).
+`by (nonlinear_arith) requires` (E147).
 */
 use vstd::prelude::*;
 use vstd::arithmetic::div_mod::{lemma_fundamental_div_mod, lemma_fundamental_div_mod_converse};

@@ -8,8 +8,8 @@ in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants, structs,
 `Vec` and `v@`, `Seq` and `Map`, `spec fn`, `proof fn`, `proof { }` blocks,
 `assert forall … implies … by { }`, `&mut self` with `old(self)`/`final(self)`;
-`use_type_invariant(self)` and `use_type_invariant(&*self)` (E089); a literal checked against
-`inv` (E090); a scan with a not-found invariant (M173, M176). **New here:** writing the type
+`use_type_invariant(self)` and `use_type_invariant(&*self)` (E088); a literal checked against
+`inv` (E089); a scan with a not-found invariant (M173, M176). **New here:** writing the type
 invariant of a table yourself, from what the methods need; taking a `Vec` out of a type-invariant
 struct to push to it (swap and rebuild); a `Map` view of a `Vec` as a fold over `drop_last`, with
 induction lemmas over it; an `exists` from a recursive call; `Map::len` and fresh inserts;

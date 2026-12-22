@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`, `spec fn`, `&mut` parameters
-with `old`/`final`; Rust structs and `Option`; and E095: `PPtr`, `PointsTo` with `pptr()`,
+with `old`/`final`; Rust structs and `Option`; and E094: `PPtr`, `PointsTo` with `pptr()`,
 `is_init()`, `value()`, `PPtr::new`, `borrow`, `write`, passing a permission as `Tracked(..)` and
 lending it to a call. **New here:** cells that hold a struct with a pointer field (a linked list),
 building it from the back, following a link (`unwrap` the pointer, then use the next cell's
@@ -57,7 +57,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | only `note:` lines and `verification results:: N verified, M errors`, no `error:` line | plain `./check verus M081` prints only the last 25 lines of a failing run, so the `error:` line with its kind can be cut off | rerun as `./check -v verus M081`, which prints the whole output |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall`, not an error; only the `verification results:: N verified, M errors` line counts | nothing |
 
-The trees print the permission's spec functions unfolded (as in E095):
+The trees print the permission's spec functions unfolded (as in E094):
 
 | The tree shows | It means |
 |---|---|
@@ -129,7 +129,7 @@ and a shared one for `c`, make `a`'s node link to `c`, keep `a`'s value, free `b
 **R3 · `let mut k = p.take(Tracked(pp));` … `p.put(Tracked(pp), k);`** with a `&mut` permission
 changes the **context** twice. `take` needs `pp.pptr() == p` and `pp.is_init()`; it moves the `Car`
 out into a local and leaves the cell empty (`!pp.is_init()`). Change the local freely. `put` needs
-`pp.pptr() == p` and an empty cell, and fills it: afterwards `pp.value() == k`. E095's `write` is not
+`pp.pptr() == p` and an empty cell, and fills it: afterwards `pp.value() == k`. E094's `write` is not
 available here: it needs a `Copy` type, and `Car` is not one. Without the `put`, the cell is still
 empty at the return. Placeholders: the car `p` with `pp: &mut PointsTo<Car>`, the local `k`.
 

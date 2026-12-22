@@ -7,8 +7,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn`/`spec fn`/`proof fn` with `requires`/`ensures`, `&mut` parameters
 with `old`/`final`, structs, `Vec` and `v@`, `Seq` (`push`, `drop_first`), `Map` (`dom().contains`,
-`m[k]`, `insert`, `remove`), `forall` with `#[trigger]`, recursion with `decreases`. From E097: a
-tracked `Map` of permissions with `tracked_insert` and `tracked_remove`. From E098: `PCell<u64>`
+`m[k]`, `insert`, `remove`), `forall` with `#[trigger]`, recursion with `decreases`. From E096: a
+tracked `Map` of permissions with `tracked_insert` and `tracked_remove`. From E097: `PCell<u64>`
 and its permission `PointsTo<u64>`, the link `perm.id() == c.id()`, the contents `*perm.value()`,
 `c.read(Tracked(..))` and `c.write(Tracked(..), v)` (here the permission is an owned local `q`,
 so it is lent: `c.read(Tracked(&q))`, `c.write(Tracked(&mut q), v)`). From M087 and M089: `Tracked<T>` fields
@@ -257,8 +257,8 @@ cells): exec `remove(0)` and `push` on the jar lists, tracked `tracked_pop_front
 | off W1 `proof { b.lids.borrow_mut().tracked_push(pc); }` | ✗ postcondition `final(b).tidy(),` · ✘ `(mut_ref_future(old(b))).lids.len() == (mut_ref_future(old(b))).jars.view().len()` |
 
 The exercise is W1 split over the two calls, with `dev` between: `device_fetch` is R2 on
-`sq`/`sq_perms`, then E097's `tracked_insert(i as nat, p)` into `self.dev.borrow_mut()`.
-`device_complete` is E097's `tracked_remove(i as nat)` into a `let tracked mut` local, M089's
+`sq`/`sq_perms`, then E096's `tracked_insert(i as nat, p)` into `self.dev.borrow_mut()`.
+`device_complete` is E096's `tracked_remove(i as nat)` into a `let tracked mut` local, M089's
 read-then-write (`x % 251`) through it (`Tracked(&p)` for `read`, `Tracked(&mut p)` for `write`:
 the local is owned), then R1 on `cq`/`cq_perms`.
 

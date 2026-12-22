@@ -23,7 +23,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a jar is replaced in place:
 no links between cells, nothing added at or removed from the end).
 Assumed: Verus basics (fn, requires/ensures, spec fn, &mut with old/final, Seq push/update,
-Map dom/index, forall with #[trigger], assert forall … implies … by), and E095: PPtr,
+Map dom/index, forall with #[trigger], assert forall … implies … by), and E094: PPtr,
 PointsTo, PPtr::new, borrow, into_inner, Tracked(..) permissions.
 */
 use vstd::prelude::*;

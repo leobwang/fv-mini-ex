@@ -10,7 +10,7 @@
 //   lower (the record takes rec.len() bytes of free space and its slot 4 more, no extra), slot s
 //   holds rec, and every old slot keeps its (off, len) and its record bytes. p is a `&mut`
 //   parameter: old(p) is the page when insert is called, final(p) the page when it returns (as
-//   in E116). A frame clause is an ensures that says which bytes a write leaves unchanged.
+//   in E115). A frame clause is an ensures that says which bytes a write leaves unchanged.
 //
 // GUIDE
 //   Entries R1–R5 and the worked combination W1: one per construct, each an experiment (toggle
@@ -55,7 +55,7 @@ spec fn wf(p: Seq<u8>) -> bool {
 }
 // END SPEC
 
-// The le16 writer from E116 (outside the spec: yours to write).
+// The le16 writer from E115 (outside the spec: yours to write).
 fn write_u16(p: &mut Vec<u8>, off: usize, x: u16)
     requires
         off + 1 < old(p).len(),
@@ -70,7 +70,7 @@ fn write_u16(p: &mut Vec<u8>, off: usize, x: u16)
 }
 
 /* SKELETON · insert
-  0. Outside the spec, add a writer for one le16 field: E116's write_u16(p, off, x), with its
+  0. Outside the spec, add a writer for one le16 field: E115's write_u16(p, off, x), with its
      frame clause in the ensures. It verifies with no steps. (Eight p.set calls inline also
      work, but the helper keeps insert short.)                                           R1 R2
   1. Decode n = nslots and fe = free_end from the header (M157's decode). With len = rec.len(),
@@ -166,7 +166,7 @@ fn insert(p: &mut Vec<u8>, rec: &Vec<u8>) -> (s: u16)
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Copy rec into [fe - len, fe) with a p.set loop (R3), then write slot n, nslots and
-    free_end = fe - len with E116's write_u16 (R1, R2). Only wf's forall needs a proof of yours
+    free_end = fe - len with E115's write_u16 (R1, R2). Only wf's forall needs a proof of yours
     (R5, W1).
 H2. The loop needs two foralls: the bytes written so far equal rec's (R3), and every other byte
     equals old(p)'s (R4); restate p.len(), rec.len() and start + len == fe <= PAGE too. For wf,

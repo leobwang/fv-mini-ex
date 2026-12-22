@@ -10,7 +10,7 @@
 //   All five recursive spec fns (mem, erase, trunc, lru_run, lru_hits) peel the FRONT of their
 //   Seq. Prove, for every trace t and every c, starting empty: the c-frame state is the first c
 //   pages of the (c+1)-frame state (Mattson's inclusion property: LRU is a stack algorithm), and
-//   so c+1 frames hit at least as often as c frames. FIFO has no such property: see E132.
+//   so c+1 frames hit at least as often as c frames. FIFO has no such property: see E131.
 //
 // GUIDE
 //   Entries R1–R7 and worked combination W1, each an experiment (toggle its step, see the error it fixes).

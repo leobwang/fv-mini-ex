@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `Vec`, its
 view `v@` and `v.set(i, x)`, `spec fn`, structs and `impl` blocks, `&mut self` methods with
-`old(self)`/`final(self)` in the `ensures`, `forall` in specs. E130 (*Direct-mapped hit check*) met
+`old(self)`/`final(self)` in the `ensures`, `forall` in specs. E129 (*Direct-mapped hit check*) met
 the set/tag hit test. **New here:** a struct whose spec is a view (`view()`) and an invariant
 (`well_formed()`); `#[verifier::loop_isolation(false)]`; the view and the invariant kept as loop
 invariants (refinement at every step of a copy); a progress invariant whose trigger is a plain

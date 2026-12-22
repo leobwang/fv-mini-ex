@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (tiles on a board, byte lists).
 Assumed: Verus basics (fn, requires/ensures, loops with invariants, u8/u64, Vec and v@, spec fn,
 proof fn), for loops that push (M037), assert forall, by (nonlinear_arith) with requires, and the
-allocator pattern of E115 (a &mut self method, a Ghost<Set<nat>> field, a wf()-style predicate).
+allocator pattern of E114 (a &mut self method, a Ghost<Set<nat>> field, a wf()-style predicate).
 */
 use vstd::prelude::*;
 use vstd::arithmetic::div_mod::{lemma_div_by_multiple, lemma_mod_multiples_basic};

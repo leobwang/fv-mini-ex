@@ -13,7 +13,7 @@ arena with per-slot permissions*): `vstd::cell::pcell_maybe_uninit` cells and th
 permissions (`PCell::new`/`empty`, `put`, `take`, `read`, `p.id()`, `p.is_init()`, `p.value()`),
 a tracked map of permissions in a `Tracked` field, the `tracked_remove`/`tracked_insert` round
 trip and `tracked_borrow`; the closing table repeats their call shapes. M087: `.borrow_mut()` on
-a `Tracked` field behind `&mut`. E071 and E097: tracked maps, and a permission dropped silently
+a `Tracked` field behind `&mut`. E071 and E096: tracked maps, and a permission dropped silently
 when it is not put back.
 **New here:** an exec copy of a permission's state (the `full` flags); a named per-slot predicate
 as a forall's trigger, fired at `old(self)` after a change; a ghost set of everything ever issued,

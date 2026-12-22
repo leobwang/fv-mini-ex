@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `if`/`else` and `match`, `u64`/`i64` and
 their overflow checks, structs, `Vec` and its view `v@`, `spec fn`, `proof fn`, `proof { }` blocks;
-from M037 a recursive sum that peels off the last element and `=~=` on sequences; from E142 `&mut`
+from M037 a recursive sum that peels off the last element and `=~=` on sequences; from E141 `&mut`
 parameters with `old`/`final` (an unassigned field keeps its old value); from M245 the exact
 `i128` limit test and the worst-case model of a risk gate. **New here:** an enum whose variants
 carry fields (`Slot::Live { side, leaves }`), `is` and `->` on it in spec code, a struct invariant

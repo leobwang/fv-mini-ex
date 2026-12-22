@@ -21,7 +21,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no matrix, no rows or columns).
 Assumed: Verus basics (fn, requires/ensures, structs, Vec and v@, spec fn, proof fn, proof { }
 blocks, &mut self with old/final, assert forall), Rust modules (`mod m { pub ... }`, private
-fields), impl View (E088) and use_type_invariant (E089).
+fields), impl View (E087) and use_type_invariant (E088).
 */
 use vstd::prelude::*;
 
@@ -113,7 +113,7 @@ mod lot {
     }
 
     impl Lot {
-        // R4 · `proof { use_type_invariant(self); }` changes the CONTEXT (E089): from that line
+        // R4 · `proof { use_type_invariant(self); }` changes the CONTEXT (E088): from that line
         // on, inv of self is known. Here it ties the Vec's length to the field n, so an index
         // below size() is in bounds. Before it, nothing links the two fields.
         pub fn r4_plate(&self, k: usize) -> (p: u32)
@@ -131,7 +131,7 @@ mod lot {
         // is allowed under a type invariant that mentions only the Vec's LENGTH: Verus checks inv
         // at the end of the call to vec_index_mut, before the store, and the length does not
         // change. That check needs
-        // inv of the old value, so ask first with `use_type_invariant(&*self)` (E089). A method
+        // inv of the old value, so ask first with `use_type_invariant(&*self)` (E088). A method
         // call that takes `&mut` of a field, such as `self.cars.set(k, p)`, is rejected outright.
         pub fn r5_park(&mut self, k: usize, p: u32)
             requires

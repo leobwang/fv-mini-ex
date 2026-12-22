@@ -8,7 +8,7 @@ appear. Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION
 **Assumed:** Verus basics: `fn`, `spec fn`, `proof fn` with `requires`/`ensures`, `for` loops with
 invariants, `Vec` and its view `v@`, `Option` and `match`, structs with a well-formedness
 predicate, `&mut self` methods with `old(self)`/`final(self)`, `Result` with the topic's `Errno`
-enum (E144). From M253: a lowest-free search loop with the invariant "every slot scanned so far is
+enum (E143). From M253: a lowest-free search loop with the invariant "every slot scanned so far is
 in use", errors returned early in a frozen order, a loop whose body may write what it scans, and a
 value read before a loop restated in its invariant. **New here:** an induction over `Seq::update`,
 a `broadcast proof fn` and `broadcast use`, firing a broadcast lemma by mentioning its trigger

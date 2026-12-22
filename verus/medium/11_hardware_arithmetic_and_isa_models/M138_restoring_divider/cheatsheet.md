@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `spec fn`, `proof fn` with `requires`/`ensures`, structs, `if`/`else` in
 proofs, induction by a `proof fn` that calls itself (M132), `u32`/`u64` and `as` casts,
-`assert(F) by (bit_vector) requires A;` (E111). **New here:** proving a clocked unit (an invariant
+`assert(F) by (bit_vector) requires A;` (E110). **New here:** proving a clocked unit (an invariant
 of one state, a one-cycle lemma, induction over `run`), vstd's `pow2` with `lemma2_to64`, a bound
 that keeps a frozen cast exact, bit_vector facts about shift amounts that come from a `nat`,
 multiplying out a product with `nonlinear_arith`, and reading `/` and `%` off with the converse of
@@ -130,7 +130,7 @@ assumes it and goes on, so `winv` of the next state still follows.
 integers. A `nat` such as the cycle count `t` inside the fact stops Verus before verifying ("IntRange
 error: expected finite-width integer for bit-vector, got Int(Nat)"). So name each shift amount as a
 machine integer, `let a = t as u16;`, and give the relation between the names in the assert's
-`requires`: bit_vector sees nothing else (E111). A field of a struct variable is rejected too,
+`requires`: bit_vector sees nothing else (E110). A field of a struct variable is rejected too,
 even a `u32` one ("unsupported for bit-vector: expression conversion …"): name it first,
 `let x = w.m;`, and write `x` in the fact. The step changes the **goal**: the fact is
 proved about `a` and `b`, and is then known about the shifts in the `ensures`, since `a` and `b`

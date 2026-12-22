@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, loop
 isolation, `u32`/`u64`, `Vec` and its view `v@`, `&mut` parameters with `old`/`final`, `spec fn`,
 enums and the spec test `x is V`. **Seen before, repeated here** so the sheet stands alone: a
-`bool` result specified with `==` (E135), the "every entry pushed so far is right" invariant of a
+`bool` result specified with `==` (E134), the "every entry pushed so far is right" invariant of a
 loop that builds a `Vec` with `push` (M037), and a sequence equation in an `ensures` proved entry by
 entry (M217). **New here:** an exec `match` on a pair of enum values that mirrors a spec `match`,
 a whole-struct frame `*final(self) == *old(self)`, assigning fields of `&mut self`, `matches!` (exec

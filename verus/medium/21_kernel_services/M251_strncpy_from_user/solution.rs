@@ -4,7 +4,7 @@
 //   from user memory: it reads the bytes at src, src + 1, ... and stops at the first NUL, after
 //   count bytes, or at the first read that faults. Model: the topic's user memory (M250: um.byte(a)
 //   is Some(b) for a readable byte b and None for a fault; every address at or past USER_LEN =
-//   65536 faults) and its Errno (E144; EFAULT = 14, "bad address"). Ok(s) gives Linux's length:
+//   65536 faults) and its Errno (E143; EFAULT = 14, "bad address"). Ok(s) gives Linux's length:
 //   s holds the bytes before the NUL (s[k] is the user byte at src + k, never 0), s.len() <= count,
 //   and s.len() < count means the byte at src + s.len() is the NUL. Err(e) means e == EFAULT, some
 //   offset k < count faults, and every byte before it is readable and not 0. src and count are

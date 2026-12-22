@@ -8,8 +8,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `usize`,
 `Vec` and its view `v@`, `Vec::new`/`push`/`set`, `old(v)`/`final(v)` on a `&mut` parameter,
 `spec fn`, `proof fn`. From earlier problems: the nested views `t[r]@`, `t[r][k]` and
-`t.deep_view()` (E104, M109), loop isolation (M109 R2), a witness for an `exists` named by its
-trigger term (E105), a loop inside a loop is isolated too (M110 R2), the bridge assert from an exec
+`t.deep_view()` (E103, M109), loop isolation (M109 R2), a witness for an `exists` named by its
+trigger term (E104), a loop inside a loop is isolated too (M110 R2), the bridge assert from an exec
 read `g[u][k]` to `g.deep_view()` (M110 R3, M111 R4), and `assert forall … implies … by` with a
 witness inside the block (M111 R5). R1, R2 and R5 below repeat these briefly, on this problem's
 objects. **New here:** an `exists` in an invariant that grows by one inner loop's worth per outer
@@ -129,7 +129,7 @@ puts it. Placeholders: `w: &mut Vec<u32>`, a value `a`.
 **R5 · `assert forall|a| P(a) implies Q(a) by { assert(T(a)); }`** changes the **context**: `Q(a)`
 becomes known for every `a` with `P(a)`. M111 R5 used it to prove `contains`; here it grows an
 `exists`. Here `Q(a)` is an `exists` over `j < i + 1` whose trigger
-is `in_row(t, rs[j], a)`. The verifier never invents a witness (E105), and inside a `forall` there is
+is `in_row(t, rs[j], a)`. The verifier never invents a witness (E104), and inside a `forall` there is
 one witness per `a`: `T(a) = in_row(t, rs[i], a)` names the trigger term at `j = i`, inside the
 `by` block, for an arbitrary `a`. In the exercise `T` is `edge(g.deep_view(), u as int, v)`, guarded
 by `if g.deep_view()[u as int].contains(v as usize)` because the claim is an `==` that must also

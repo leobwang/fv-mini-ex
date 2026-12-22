@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no root, no remainder).
 Assumed: Verus basics (fn, while loops with invariants and decreases, spec fn, proof fn,
-structs), u16/u32/u64 and casts, `by (bit_vector)` with `requires` (E111), and M138's proof of a
+structs), u16/u32/u64 and casts, `by (bit_vector)` with `requires` (E110), and M138's proof of a
 clocked unit: an invariant, a one-cycle lemma, induction over run, shift amounts named as
 machine integers, a product multiplied out with `by (nonlinear_arith)`.
 */
@@ -77,7 +77,7 @@ proof fn tri_run(k: nat)
 // ensures. The field is a u16 shift of w, the prefix a u32 shift of w widened, and j is a nat,
 // which bit_vector rejects. So four names: x (u32) for w widened, a (u16) for the field, b and c
 // (u32) for the prefix. Their relations go in the assert's `requires`, both casts included
-// (x == w as u32, c == a as u32): bit_vector sees nothing else, let values included (E111).
+// (x == w as u32, c == a as u32): bit_vector sees nothing else, let values included (E110).
 proof fn r1_next_move(w: u16, j: nat)
     requires
         j < 8,

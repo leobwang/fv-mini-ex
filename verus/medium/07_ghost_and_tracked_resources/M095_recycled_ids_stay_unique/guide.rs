@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no IdPool, no free list).
 Assumed: Verus basics (fn, requires/ensures, &mut parameters with old/final, structs, Vec, Seq,
 spec fn, proof fn), M086 (Tracked<T>, `let tracked`), M087 (`.borrow_mut()` on a Tracked field,
-an exec number kept in step with tracked state by a predicate) and E099 (a ghost resource's
+an exec number kept in step with tracked state by a predicate) and E098 (a ghost resource's
 authority, its pieces, `agree`, and ids of type Loc).
 */
 use vstd::prelude::*;

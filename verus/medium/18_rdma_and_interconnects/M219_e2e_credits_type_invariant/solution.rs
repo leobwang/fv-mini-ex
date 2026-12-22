@@ -161,7 +161,7 @@ H1. All three need the invariant of the Credits they are handed, and Verus gives
 H2. on_ack: use_type_invariant(&*self) first. Then set posted before limit: the new limit may be
     adv, which is only known to be <= now, so posted must already be now. Raise limit only when
     adv > limit (R5). try_consume: use_type_invariant(&*self), return false if sent >= limit,
-    else add one (E135's shape). lemma_no_rnr: one use_type_invariant line (R6).
+    else add one (E134's shape). lemma_no_rnr: one use_type_invariant line (R6).
 H3. on_ack:      proof { use_type_invariant(&*self); }
                  self.posted = Ghost(now);
                  if adv > self.limit { self.limit = adv; }

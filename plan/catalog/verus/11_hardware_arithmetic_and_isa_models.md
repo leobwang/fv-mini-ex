@@ -4,14 +4,14 @@ Catalog section for `verus/medium|hard/11_hardware_arithmetic_and_isa_models/` (
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E110, E111, E112, M132. The learner solved M132 in 1 verifier run with no hints, in about 10 min. It then tested 3 checkpoints on scratch copies, R1 off, R3 off and R4 off, and all 3 matched.)
+**Topic conventions** (from the pilot: E109, E110, E111, M132. The learner solved M132 in 1 verifier run with no hints, in about 10 min. It then tested 3 checkpoints on scratch copies, R1 off, R3 off and R4 off, and all 3 matched.)
 
 - **Model shape:** so far there is no state machine and no channel, crash or leakage model. Every problem is a bare spec fn or proof fn, or an exec fn with no state. Later datapath units follow the Modeling rules: a frozen `cycle(s) -> s` with `run(s, k: nat)` and `init(..)`, and exec code is specified as `== run(init(..), N).field`. Do not use `state_machine!`.
 - **Frozen names. Copy them verbatim inside BEGIN SPEC:**
   - `spec fn b2n(x: bool) -> nat { if x { 1 } else { 0 } }`.
   - `val(s: Seq<bool>) -> nat`, LSB first, with `decreases s.len()`: `if s.len() == 0 { 0 } else { b2n(s[0]) + 2 * val(s.drop_first()) }`.
   - `pow2(n: nat) -> nat` is local and recursive (`decreases n`, `2 * pow2((n - 1) as nat)`). The pilot chose it over vstd's pow2. Word-level problems that need the vstd `lemma_u32_shl_is_mul` family should use vstd's `pow2` instead. Never define both in one file.
-  - `full_add(a, b, c) -> (bool, bool)` is `(a ^ b ^ c, (a && b) || (c && (a ^ b)))`, in (sum, carry) order. E110's exec fn is named `full_adder`; spec code uses `full_add`.
+  - `full_add(a, b, c) -> (bool, bool)` is `(a ^ b ^ c, (a && b) || (c && (a ^ b)))`, in (sum, carry) order. E109's exec fn is named `full_adder`; spec code uses `full_add`.
   - `ripple(a, b, cin) -> (Seq<bool>, bool)`: base `(Seq::empty(), cin)`, step `(seq![s] + rest, cout)`, built from the tuple lets `let (s, c)` and `let (rest, cout)`.
   - `wrap(x: int) -> u32 { (x % 0x1_0000_0000) as u32 }`.
   - `signed(x: u32) -> int { if x < 0x8000_0000 { x as int } else { x as int - 0x1_0000_0000 } }`.
@@ -32,13 +32,13 @@ Catalog section for `verus/medium|hard/11_hardware_arithmetic_and_isa_models/` (
   - The learner found M132 to be "mostly transcription": the SKELETON spells out the exact lets, and the cheatsheet's last table quotes exercise code (`ripple(a.drop_first(), ...)`, `pow2(a.len() as nat) == 1`). Later SKELETONs should keep to strategy, and cheatsheet table rows should use guide placeholders only.
   - Learner gap: M132 writes `m = a.len() - 1` in prose. Write Verus syntax, `(a.len() - 1) as nat`, wherever the SKELETON names a term.
 - **Guide placeholders:** never the exercise's nouns.
-  - E110: `bit(x) -> int` and a half subtractor.
-  - E111: u16 words, `wrap16`, two carry-save rounds.
-  - E112: u16 halfwords with `s16`, `asr4`, and `sext12`, a low-12-bit sign extension.
+  - E109: `bit(x) -> int` and a half subtractor.
+  - E110: u16 words, `wrap16`, two carry-save rounds.
+  - E111: u16 halfwords with `s16`, `asr4`, and `sext12`, a low-12-bit sign extension.
   - M132: `ones`, `pow3` and `flip(s) -> (Seq<bool>, nat)`.
-  - E111's carry-save and E112's `sext12` overlap M135 and M141, so those two must not reuse them as guide objects. Pick non-arithmetic objects or other widths, such as u8 or u16 for u32.
-  - Guide spec fns are mixed: `spec fn` in E110/E111, `pub open spec fn` in E112/M132. Use `pub open spec fn` from now on.
-  - Cross-references: E111 cites E029 for plain bit_vector, and E112 cites E107 for bit_vector with `requires`. Within this topic, cite E111.
+  - E110's carry-save and E111's `sext12` overlap M135 and M141, so those two must not reuse them as guide objects. Pick non-arithmetic objects or other widths, such as u8 or u16 for u32.
+  - Guide spec fns are mixed: `spec fn` in E109/E110, `pub open spec fn` in E111/M132. Use `pub open spec fn` from now on.
+  - Cross-references: E110 cites E029 for plain bit_vector, and E111 cites E106 for bit_vector with `requires`. Within this topic, cite E110.
 - **Measured facts. Cite these, don't re-probe:**
   - An equation over `b2n` of bools needs no proof: the SMT solver splits all 8 full-adder cases by itself.
   - A fn's `requires` and `let` names never reach `by (bit_vector)`. Restate every wire back to the inputs.
@@ -72,9 +72,9 @@ Catalog section for `verus/medium|hard/11_hardware_arithmetic_and_isa_models/` (
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E110 | Full adder from gates | easy | 1-2 min |  |
-| E111 | 32-bit Kogge-Stone in one bit_vector call | easy | 2-3 min |  |
-| E112 | Sign-extend the I-type immediate | easy | 2-3 min |  |
+| E109 | Full adder from gates | easy | 1-2 min |  |
+| E110 | 32-bit Kogge-Stone in one bit_vector call | easy | 2-3 min |  |
+| E111 | Sign-extend the I-type immediate | easy | 2-3 min |  |
 | M132 | Ripple-carry adder at any width | medium | 10-15 min |  |
 | M133 | Group generate and propagate | medium | 15-20 min |  |
 | M134 | Bit-serial adder as a clocked circuit | medium | 15-20 min |  |
@@ -96,7 +96,7 @@ Catalog section for `verus/medium|hard/11_hardware_arithmetic_and_isa_models/` (
 | H076 | Verify libgcc's __mulsi3 on the ISA model | hard | 1-2 h |  |
 | H077 | Pipelined datapath with forwarding refines the ISA | hard | 1.5-2 h |  |
 
-#### E110 · Full adder from gates
+#### E109 · Full adder from gates
 
 `full_adder_gates` · easy · 1-2 min
 
@@ -104,7 +104,7 @@ Catalog section for `verus/medium|hard/11_hardware_arithmetic_and_isa_models/` (
 - **Constructs:** exec bool gates ^, &&, ||; the b2n bit-to-number convention; tuple return
 - **Notes:** Probed: the gate body verifies with no proof and the (false, false) stub fails. SMT does the case split itself, so this is a warm-up only. It fixes the b2n and sum/carry convention that the Seq<bool> adder problems reuse.
 
-#### E111 · 32-bit Kogge-Stone in one bit_vector call
+#### E110 · 32-bit Kogge-Stone in one bit_vector call
 
 `kogge_stone_word` · easy · 2-3 min
 
@@ -112,7 +112,7 @@ Catalog section for `verus/medium|hard/11_hardware_arithmetic_and_isa_models/` (
 - **Constructs:** assert(..) by (bit_vector) requires ..; wires passed as hypotheses; let-bound names are opaque inside bit_vector
 - **Notes:** Re-probed by the reviewer: the empty body fails, and one bv assert that restates the wires as requires verifies in under 1 s. A bv assert over let-bound names fails ('bitvector assertion not satisfied'), and so does one containing let blocks; that trap is the lesson. The width is fixed at 32 because bit_vector proves this word-level network instantly; the general-width network is the hard parallel_prefix_adder. Distinct from E29 (bit_vector on a single identity): the lesson here is passing intermediate wires as requires.
 
-#### E112 · Sign-extend the I-type immediate
+#### E111 · Sign-extend the I-type immediate
 
 `i_immediate_sign_extension` · easy · 2-3 min
 

@@ -21,7 +21,7 @@ Assumed: Verus basics (fn, requires/ensures, &mut parameters with old/final, str
 v@, spec fn, proof { } blocks, assert forall … implies … by { }), M090 (pcell_maybe_uninit cells
 and their PointsTo permissions, a tracked map of permissions in a Tracked field:
 tracked_remove/tracked_insert, tracked_borrow), M087 (`.borrow_mut()` on a Tracked field behind
-&mut) and E071/E097 (tracked maps).
+&mut) and E071/E096 (tracked maps).
 */
 use vstd::prelude::*;
 use vstd::cell::pcell_maybe_uninit::{PCell, PointsTo};

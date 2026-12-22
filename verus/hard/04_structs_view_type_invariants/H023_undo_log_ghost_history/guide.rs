@@ -20,7 +20,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no text, no log, no history).
 Assumed: Verus basics (fn, requires/ensures, structs and enums, Vec and v@, Seq, spec fn, proof fn,
-proof { } blocks, &mut self with old/final, forall), and impl View with self@ (E088).
+proof { } blocks, &mut self with old/final, forall), and impl View with self@ (E087).
 */
 use vstd::prelude::*;
 

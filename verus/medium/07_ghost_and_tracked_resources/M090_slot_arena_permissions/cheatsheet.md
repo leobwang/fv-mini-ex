@@ -7,9 +7,9 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `&mut` parameters with `old`/`final`,
 structs, `Vec` and its view `v@`, `spec fn`, `proof { }` blocks in exec code, the spec type
-`Map<K, V>` (`contains_key`, `m[k]`, `insert`). E098 (*Bump a PCell through its permission*): a
+`Map<K, V>` (`contains_key`, `m[k]`, `insert`). E097 (*Bump a PCell through its permission*): a
 cell and its permission `PointsTo`, the id link `p.id() == c.id()`, `read`/`write` with
-`Tracked(..)`. E071 and E097: `tracked_remove`/`tracked_insert` on a tracked map, and a permission
+`Tracked(..)`. E071 and E096: `tracked_remove`/`tracked_insert` on a tracked map, and a permission
 dropped silently when it is not put back. M087: `.borrow_mut()` on a `Tracked` field behind
 `&mut`. **New here:** cells that may be empty (`vstd::cell::pcell_maybe_uninit`: `PCell::empty`,
 `put`, `take`, `is_init`, `value()`); a tracked map of permissions kept in a struct beside a
@@ -24,7 +24,7 @@ exec `Vec`, the permissions in a tracked map keyed by slot index.
 |---|---|
 | `self.cells@[k].id()`, `p.id()` | the cell's identity, and the identity of the cell permission `p` is for (`CellId`) |
 | `p.is_init()`, `p.is_uninit()` | the cell holds a value / is empty |
-| `p.value()` | the value in a full cell: a `u64` itself (pcell's `value()` in E098 returned `&u64`) |
+| `p.value()` | the value in a full cell: a `u64` itself (pcell's `value()` in E097 returned `&u64`) |
 | `self.perms@` | the tracked map inside the `Tracked` field, as a spec `Map<nat, PointsTo<u64>>` |
 | `self@` (the frozen `view`) | `Map::new(perms@.dom(), …)`: the same keys as `perms@`, each `Some(value)` or `None` |
 | `o->Some_0` | the value inside an `Option` known to be `Some` |
@@ -247,7 +247,7 @@ returns in an exec local, put the permission back (R3), then return the local.
   `final(self).wf()` too), and every `self.cells[i]` call gets "precondition not satisfied".
 - **Index the view with `int`.** `self.cells@[k]` with `k: nat` is E0308 "mismatched types"; write
   `self.cells@[k as int]`.
-- **`value()` is the `u64` here.** `*p.value()` (E098's pcell form) is E0614 "type `u64` cannot be
+- **`value()` is the `u64` here.** `*p.value()` (E097's pcell form) is E0614 "type `u64` cannot be
   dereferenced" for `pcell_maybe_uninit`.
 - **`put` needs an empty cell, `take` and `read` a full one** (R1). The `requires` about `self@[i]`
   give that, through the frozen view.

@@ -29,7 +29,7 @@ verus! {
   Given (frozen, nothing to write): in_iv, valid, cov, span, the view, inv = valid(iv@), empty().
   The answer's list is built in a local Vec out by three scans over i, then returned once as
   IntervalSet { iv: out }.
-  0. Ask for the invariant of self (E089); name s = self.iv@ (ghost) and n = self.iv.len(); s[0..i]
+  0. Ask for the invariant of self (E088); name s = self.iv@ (ghost) and n = self.iv.len(); s[0..i]
      below is s.subrange(0, i), the first i entries (in code write s.subrange(0, i as int)). Inside
      a loop body the facts from before the loop are forgotten (loop isolation, M037 R3): restate
      s == self.iv@ and n == s.len() in every loop, and valid(s) in the loops of phases 2 and 3.

@@ -6,8 +6,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `spec fn`, enums, arrays
-`[T; N]` and their view `a@`, `&mut self` methods with `old(self)`/`final(self)`. E111's
-`assert(F) by (bit_vector) requires A;`, E112's casts that do not fit, E062's `Result`.
+`[T; N]` and their view `a@`, `&mut self` methods with `old(self)`/`final(self)`. E110's
+`assert(F) by (bit_vector) requires A;`, E111's casts that do not fit, E062's `Result`.
 Nothing from other problems has to be copied: the decoders and the ALU are written here (M141
 and M143 practise the same pieces), and the SKELETON gives the B- and J-immediate bit layouts
 and two ways to write the signed compare. **New here:** splitting one large refinement
@@ -54,7 +54,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | precondition not met: index in bounds for this access | an array read or write `a[k]` with `k < a.len()` not known; a masked field is not known to be small outside bit_vector | one bit-vector range fact on the same expression (R1) |
 | possible bit shift underflow/overflow | an exec shift `x << k` or `x >> k` whose amount is not known to be below the width; a masked amount `b & 31` is not known small outside bit_vector | one bit-vector range fact on the amount, `b & 31u32 < 32u32` (R1's kind of fact) |
 | precondition not satisfied (at a call) | a `requires` of the called fn is not known there, such as `rd < 32` of a write helper | the same range fact, before the call |
-| bitvector assertion not satisfied | the fact is false at that width, or a name in it is a `let` the bit-vector solver cannot see (E111) | restate the definition in the assert's `requires` |
+| bitvector assertion not satisfied | the fact is false at that width, or a name in it is a `let` the bit-vector solver cannot see (E110) | restate the definition in the assert's `requires` |
 | note: recommendation not met: value may be out of range of the target type | an exec cast that may not fit, such as `w as i32`. A note, not an error | none needed; `#[verifier::truncate]` silences it |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
 
@@ -138,7 +138,7 @@ The `✘ !(r is Ok)` line is the tree's way of saying "the spec wanted an `Err` 
 computation. `p.wrapping_add(d)` is `wrap16(p + d)`, and `wrap16(p + s16(d))` is the same value,
 since `s16(d)` and `d` differ by 0 or `2^16`. The verifier knows both facts by itself (the two
 probes), so the int-level target `wrap16(p + off(c))` needs only the decoder's fact: one bit-vector
-assert whose `requires` restates `d` (E111). `s16` and `off` return `int`: a bit-vector assert
+assert whose `requires` restates `d` (E110). `s16` and `off` return `int`: a bit-vector assert
 may state an equation between int-valued spec fns of bit-vector arguments, as here. Inside a large helper
 the solver still has to find that link among everything else; an `assert` of the target in the
 spec's exact form (`assert(t == wrap16(p + off(c)));`) is free and hands it over. Placeholders: `s16`, `wrap16` (the 16-bit `signed`/`wrap`), and

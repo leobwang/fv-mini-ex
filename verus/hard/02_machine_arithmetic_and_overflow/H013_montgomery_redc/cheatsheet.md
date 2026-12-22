@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`/`u128`, `as int`, `spec fn`,
-`proof fn`, a `proof { }` block inside an exec fn; E083 (`/` and `%` by a literal are exact, and a
+`proof fn`, a `proof { }` block inside an exec fn; E082 (`/` and `%` by a literal are exact, and a
 narrowing cast keeps a value that provably fits); M021 (`assert … by (nonlinear_arith) requires …`,
 and multiplying out a product of a sum). R1, R5 and R8 recall them. **New here:** the `wrapping_mul`
 spec; moving `% m` through a product (`lemma_mul_mod_noop_left/right`) and regrouping it
@@ -71,7 +71,7 @@ Four milestones split the proof: divisibility, the bound, the congruence, and th
 ### Exec words
 
 **R1 · `(x % 0x1_0000_0000) as u32`** changes the **context**: a narrowing cast keeps the value only
-when Verus can show it fits, and `x % K` by a literal `K` is known to be below `K` (E083). The bare
+when Verus can show it fits, and `x % K` by a literal `K` is known to be below `K` (E082). The bare
 truncation `x as u32` has an unknown value: it is **not** known to be `x % 2^32`, and Verus adds
 the note "value may be out of range of the target type". The same rule covers the exercise's last
 casts: `u as u64` and `(u - n as u128) as u64` keep their values once `u < 2n < 2^64` is known.

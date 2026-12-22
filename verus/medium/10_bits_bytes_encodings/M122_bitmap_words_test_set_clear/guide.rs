@@ -19,7 +19,7 @@ Part W: entries combined, on objects that are not the exercise's (32-bit words; 
 a mask test, and a flag toggled instead of set or cleared).
 Assumed: Verus basics (fn, requires/ensures, assert, spec fn, Vec and v@, &mut with old/final),
 u32/u64, that spec arithmetic is on int, and `assert(F) by (bit_vector) requires A;` with a
-forall over the bit index (E107, M121).
+forall over the bit index (E106, M121).
 */
 use vstd::prelude::*;
 

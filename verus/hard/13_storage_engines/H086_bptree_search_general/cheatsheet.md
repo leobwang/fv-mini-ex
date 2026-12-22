@@ -20,7 +20,7 @@ recursive spec fn.
 *separator* keys `seps` that send a search to one child. With `seps.len() + 1` children, child `i`
 covers the keys from `seps[i - 1]` (inclusive) to `seps[i]` (exclusive): `child_lo` and `child_hi`
 in the spec, with the node's own `lo` before the first separator and `hi` after the last. A key
-equal to a separator belongs to the child on its right (E117's convention). `flat(n)` is the
+equal to a separator belongs to the child on its right (E116's convention). `flat(n)` is the
 sequence of all pairs in `n`, leaf by leaf from left to right. `route_from(seps, k, c)` starts at
 `c` and moves on past each separator at or below `k`; `route_from(seps, k, 0)` is the child a
 search descends to. `reached_leaf(n, k)` is the pairs of the leaf that descent reaches, one child

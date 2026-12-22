@@ -9,7 +9,7 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is the function or fu
 in spec code on `int`, `if` in exec and proof code, reading `forall` and `exists`. From E030: the division
 lemma (`lemma_fundamental_div_mod`). From M022: exec division on signed types truncates toward zero, while
 the spec's rounds down. From M019 and M021: `assert … by (nonlinear_arith) requires …`. From M003:
-`assert forall … by { … }`. From E014 and E152: a witness for an `exists` goal. R2 and R4–R7 review these on
+`assert forall … by { … }`. From E014 and E151: a witness for an `exists` goal. R2 and R4–R7 review these on
 the guide's own objects. **New here:** what Verus knows about exec `%` for each sign of `x` (R1);
 `lemma_fundamental_div_mod_converse_mod`, the remainder half of the converse that M026 uses for quotients
 (R3); a quotient, and so a witness, that has one value per case (W1, and in the exercise `k0`); and proving

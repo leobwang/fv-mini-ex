@@ -19,7 +19,7 @@ Part W: entries combined, on objects that are not the exercise's (no 2^64 recipr
 subtract-once correction).
 Assumed: Verus basics (fn, requires/ensures, u32/u64/u128, `as int`, spec fn, proof fn, lemma
 calls in `proof { }` blocks); M021 (lemma_fundamental_div_mod, `assert … by (nonlinear_arith)
-requires …`, multiplying out (q + 1) * b); E083 (a tight product bound before a widened multiply,
+requires …`, multiplying out (q + 1) * b); E082 (a tight product bound before a widened multiply,
 splitting by `/` by a literal). R1, R2, R3 and R5 recall those on the shapes this exercise needs.
 */
 use vstd::prelude::*;

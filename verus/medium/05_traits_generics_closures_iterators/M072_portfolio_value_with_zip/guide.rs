@@ -18,7 +18,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no prices, no products).
 Assumed: Verus basics, M037 (a running total, push, subrange and the drop_last =~= unfolding),
-E093 (`for x in it: v.iter()` with `it.index@`) and M066 (a product bounded by nonlinear_arith,
+E092 (`for x in it: v.iter()` with `it.index@`) and M066 (a product bounded by nonlinear_arith,
 recapped in R4).
 */
 use vstd::prelude::*;
@@ -62,7 +62,7 @@ fn r1_same_somewhere(xs: &Vec<u64>, ys: &Vec<u64>) -> (r: bool)
 }
 
 // R2 · a zip loop stops at the SHORTER sequence, and the invariant through `it.index@` changes
-// the GOAL LIST as in E093: true at 0, kept by one pass, and after the loop true with it.index@
+// the GOAL LIST as in E092: true at 0, kept by one pass, and after the loop true with it.index@
 // replaced by the number of pairs. That number is the whole of xs only if xs and ys are equally
 // long: a `requires` that says so is what lets the invariant cover all of xs.
 fn r2_pointwise_le(xs: &Vec<u64>, ys: &Vec<u64>) -> (r: bool)

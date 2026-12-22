@@ -7,8 +7,8 @@ is **wn_…**. Toggle its step, save, and watch the same errors appear. Generic 
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, loops with invariants and `decreases`,
 `Vec` and its view `v@`, `spec fn`; M042: binary search on a sorted `Vec` (the window `[lo, hi)`,
-the two region invariants, the midpoint `lo + (hi - lo) / 2`); E091: a closure literal with
-`requires`/`ensures`, `f.requires((x,))`, `f.ensures((x,), r)`; E092: `match` on an `Ordering`.
+the two region invariants, the midpoint `lo + (hi - lo) / 2`); E090: a closure literal with
+`requires`/`ensures`, `f.requires((x,))`, `f.ensures((x,), r)`; E091: `match` on an `Ordering`.
 **New here:** a closure over a reference, `F: Fn(&T) -> Ordering`, called on `&v[k]`; a ghost
 spec function `Ghost(key): Ghost<spec_fn(T) -> int>` and the tie between the closure's answers and
 `key`; restating closure facts in a loop invariant; passing a spec closure as a ghost argument.
@@ -102,7 +102,7 @@ to `w`.
 **R3 · `match ask(&f, x) { Ordering::Greater => …, _ => … }`** changes the **context** in each arm:
 the arm knows its variant, and the `_` arm knows that every earlier arm did not match. With the tie
 that is a fact about `w(*x)`: in the `_` arm, `cmp3(w(*x), goal) != Greater`, so
-`w(*x) <= goal`. An exec `==` on `Ordering` has no spec (E092), so its result tells the verifier
+`w(*x) <= goal`. An exec `==` on `Ordering` has no spec (E091), so its result tells the verifier
 nothing. Placeholders: `r3_heavier` returns whether `w(*x) > goal`.
 
 | Experiment | Verifier |
@@ -201,7 +201,7 @@ ensures, with the key applied, is the client's.
 - **Loops forget closure facts** (R4). Restate `f.requires` on the elements and the tie in the
   invariant, each with its `#[trigger]`, and sortedness as in M042.
 - **Match on the `Ordering`; never compare it with `==`** in exec code: that `==` has no spec, so
-  its result is unknown (R3, E092).
+  its result is unknown (R3, E091).
 - **A closure call's failure has its own message.** A direct `f(x)` whose `f.requires` is unknown
   reports "Call to non-static function fails to satisfy `callee.requires(args)`", not
   "precondition not satisfied".

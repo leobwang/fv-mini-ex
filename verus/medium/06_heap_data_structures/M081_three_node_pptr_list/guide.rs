@@ -23,7 +23,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a car is emptied in place: no
 link changes, nothing freed, no sums).
 Assumed: Verus basics (fn, requires/ensures, u32/u64, spec fn, &mut parameters with old/final),
-Rust structs and Option, and E095: PPtr, PointsTo, PPtr::new, borrow, write, Tracked(..)
+Rust structs and Option, and E094: PPtr, PointsTo, PPtr::new, borrow, write, Tracked(..)
 permissions, and lending a permission to a call.
 */
 use vstd::prelude::*;
@@ -87,7 +87,7 @@ fn r2_rear_load(p: PPtr<Car>, Tracked(pp): Tracked<&PointsTo<Car>>, Tracked(pq):
 // R3 · `let mut k = p.take(Tracked(pp));` ... `p.put(Tracked(pp), k);` with a `&mut` permission
 // changes the CONTEXT twice, and the car in place. take needs pp.pptr() == p and pp.is_init(); it moves the Car out and
 // leaves the cell empty (!pp.is_init()). Change the local k, then put needs pp.pptr() == p and
-// an empty cell, and fills it: pp.value() == k. (E095's write needs a Copy type, and Car is not
+// an empty cell, and fills it: pp.value() == k. (E094's write needs a Copy type, and Car is not
 // one.) Without the put the cell stays empty at the return.
 fn r3_uncouple(p: PPtr<Car>, Tracked(pp): Tracked<&mut PointsTo<Car>>)
     requires

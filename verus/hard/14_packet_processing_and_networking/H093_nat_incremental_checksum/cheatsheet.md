@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn`, `proof fn` and `spec fn` with `requires`/`ensures`, `Seq` with
 `s.len()`, `s[i]`, `s.drop_last()` and `s.update(k, v)`, recursive spec fns with `decreases`, lemma
 calls, `%` by a literal, `u16`/`u32` and widening casts. From this topic: `oc_add` and the u32 carry
-fold (E120), `ocsum`, `sum` and M168's two lemmas, which this problem gives you proved. **New here:**
+fold (E119), `ocsum`, `sum` and M168's two lemmas, which this problem gives you proved. **New here:**
 exec functions whose data is `Ghost` (the code cannot read it), `choose` from an `exists`, supplying
 the witness of an `exists` goal, residues carried across two `update`s, `=~=` between two
 spellings of a doubly updated sequence, and chaining exec calls through a ghost intermediate state.
@@ -233,7 +233,7 @@ header (`0x45` in its high byte makes it nonzero; the verifier gets `iph[0] != 0
 | a witness out of an `exists` you know | `let j = choose\|j: int\| P(j);` | R2 |
 | prove an `exists` (a callee's `requires`) | `assert(P(w));` on the callee's sequence, before the call | R3 |
 | complement a `u16` | `assert(!a == 0xFFFFu16 - a) by (bit_vector); !a` | R4 |
-| one's-complement add in exec code | `let mut x: u32 = a as u32 + b as u32; x = if x > 0xFFFF { x - 0xFFFF } else { x };` | E120 |
+| one's-complement add in exec code | `let mut x: u32 = a as u32 + b as u32; x = if x > 0xFFFF { x - 0xFFFF } else { x };` | E119 |
 | the plain sum after two writes | one `lemma_sum_update` call per write, the second on the once-updated sequence | R5 |
 | valid from "remainder 0 and a nonzero word" | `lemma_ocsum_facts(u)` (or the milestone `lemma_valid_iff(u)`) after `assert(u[j] != 0);` | R2, W1 |
 | prove an exec fn's `ensures` from a lemma | `proof { lemma(s, c, k, m2, r); } r` | W2 |

@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants and
 `decreases`, `u8`/`u32`/`u64`/`usize`, `Vec` and its view `v@`, tuples, `Option`, `match`, `spec fn`,
-`exists`/`forall`. M042's binary search (window, midpoint, left and right regions) and E118's
+`exists`/`forall`. M042's binary search (window, midpoint, left and right regions) and E117's
 `Entry` match.
 **New here:** a recursive spec fn indexed from the front (`f(s, i)` defined from `f(s, i + 1)`) and
 the loop invariant "the answer from `i` on is the whole answer"; a spec fn that uses `choose`, and
@@ -23,7 +23,7 @@ newest level.
 - `level_entry(run, k)`: if some pair of `run` has key `k`, the `Entry` of the pair at the position
   `choose` picks; otherwise `None`. `choose|j: int| P(j)` is *some* `j` with `P(j)`: the verifier
   picks one and nothing says which. Strict order makes it the only such position (R3).
-- `visible(e)`: `Some(v)` for `Some(Put(v))`; `None` for `Some(Del)` and for `None` (E118).
+- `visible(e)`: `Some(v)` for `Some(Put(v))`; `None` for `Some(Del)` and for `None` (E117).
 - `lsm_get(levels, k, i)`: the answer from level `i` on. Past the last level it is `None`. If level
   `i` holds `k`, it is `visible` of that entry: the level decides, even with a tombstone. Otherwise
   it is `lsm_get(levels, k, i + 1)`.
@@ -65,7 +65,7 @@ To try a checkpoint on the exercise itself, work on a copy and run `tools/check-
 | invariant not satisfied at end of loop body | one pass of the body does not keep the invariant | a step or a stronger invariant; for get, a `Del` that goes on to the next level breaks R2's invariant |
 | note: recommendation not met (at `run[j]` inside a `forall`) | not an error by itself: a spec index not known to be in range, printed beside a real error | it goes away with the real error's fix |
 | ✘ `r is Some ==>` … `r.0 =~= f(…).0` under a failed `r == f(…)` on an `Option` | the tree splits an `Option` equality into "both `None`" and "both `Some` with equal payloads" (`.0`) | not a pointer to the bug: check each case with a probe |
-| rustc E0004 "non-exhaustive patterns: `Entry::Del` not covered" | a `match` lacks an arm for that shape, found before verification | write the arm (E118) |
+| rustc E0004 "non-exhaustive patterns: `Entry::Del` not covered" | a `match` lacks an arm for that shape, found before verification | write the arm (E117) |
 | note: automatically chose triggers … low confidence | information about a `forall`, not an error | nothing |
 
 In the trees Verus writes `v[k]` as `v.view().index(k)`, a parameter as `old(x)`, an argument

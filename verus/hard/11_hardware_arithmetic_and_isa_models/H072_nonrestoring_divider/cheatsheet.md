@@ -7,7 +7,7 @@ are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn`, `proof fn`, `requires`/`ensures`, `while` loops with invariants
 and `decreases`, structs, `spec fn`, `u16`/`u32`/`i64` and casts. Loop isolation (M037 R3: the
-`requires` are not known inside a loop), E111 (`assert(..) by (bit_vector) requires ..;`, `let`
+`requires` are not known inside a loop), E110 (`assert(..) by (bit_vector) requires ..;`, `let`
 names opaque inside it) and M138 (a clocked datapath proved by an invariant, a one-cycle lemma and
 an induction over `run`). **New here:** an invariant stated through a corrected value instead of
 the register itself, a register that is a signed, non-canonical representation, a zero product
@@ -94,7 +94,7 @@ Placeholders: `t: nat` with `t < 32`.
 **R2 · machine-integer names for a nat shift amount** change the **goal**. `by (bit_vector)` takes
 only fixed-width integers, so a `nat` such as `t` cannot appear in the fact. Name each shift amount
 (`let a = t as u16;`), and give the relation between the names in the assert's `requires`: the
-bit-vector solver sees nothing else (E111). The fact is proved about `a` and `b`, and is then known
+bit-vector solver sees nothing else (E110). The fact is proved about `a` and `b`, and is then known
 about the casts in the `ensures`. Outside bit_vector a shift means nothing, not even a shift by 0
 (first probe) or by 1 (third probe: `>> 1` is not `/ 2`). So state the fact in the **arithmetic
 form** the proof will use: bit_vector accepts spec `2 * (..) + ..` on the shifted values, and the

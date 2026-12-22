@@ -9,7 +9,7 @@ is **wn_…**). Toggle its step, save, and watch the same errors appear. Generic
 E073: a ghost variable is two tracked halves with the same `id()`, `GhostVarAuth<int>` (the
 authority) and `GhostVar<int>`; `x@` is a half's value, `agree` says that the two values are equal,
 and `update` changes both. From E076: `struct_with_invariants!` and `atomic_with_ghost!` with one
-authority stored next to the atomic. From E074 and E100: `spawn` with a closure that has an
+authority stored next to the atomic. From E074 and E099: `spawn` with a closure that has an
 `ensures`, `h.predicate(t)`, and a tracked value that a thread hands back. **New here:** an atomic
 that stores one authority per thread, an invariant that must be strong enough for every thread's
 step, and a structure shared between threads through an `Arc`.

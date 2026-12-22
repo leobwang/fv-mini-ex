@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`, `proof fn` and `proof { }`
 blocks, a struct with private fields and `pub closed spec fn` observers,
-`#[verifier::type_invariant]` with `use_type_invariant` (E064, E090).
+`#[verifier::type_invariant]` with `use_type_invariant` (E064, E089).
 **New here:** a `Ghost<T>` field (spec-only state in an exec struct), bit facts about masks with
 `assert … by (bit_vector)`, with and without an attached `requires`, `use_type_invariant(&*self)`
 and a field write through `&mut self` (whose invariant goal comes after the write), and a lemma

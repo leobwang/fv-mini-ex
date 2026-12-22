@@ -4,10 +4,10 @@ Catalog section for `verus/medium|hard/17_memory_hierarchy/` (warm-ups in `verus
 
 ## Topic conventions
 
-**Topic conventions (verus 17, fixed by the pilot E129, E130, E131, E132, M204. Learner on M204: solved on verifier run 1 of 4 with no hints, in about 15-25 min. Runs 2-4 tested three checkpoints, and all three matched.)**
+**Topic conventions (verus 17, fixed by the pilot E128, E129, E130, E131, M204. Learner on M204: solved on verifier run 1 of 4 with no hints, in about 15-25 min. Runs 2-4 tested three checkpoints, and all three matched.)**
 
-- **Frozen address vocabulary, copied verbatim.** Fixed geometry (64-byte lines, 64 sets) uses E129/E130: `spec fn line_of(a: u64) -> nat { a as nat / 64 }`, `spec fn set_of(a: u64) -> int { (a as int / 64) % 64 }`, `spec fn tag_of(a: u64) -> int { a as int / 4096 }`. A direct-mapped cache is `tags: &Vec<u64>` plus `valid: &Vec<bool>`, both of length 64, and a hit is `valid[set_of(a)] && tags[set_of(a)] == tag_of(a)`. Variable geometry uses M204's `pub open spec fn off_of(a, ob)`, `idx_of(a, ob, ib)`, `tag_of(a, ob, ib)` and `addr_of(tag, idx, off, ob, ib) = tag * pow2(ob + ib) + idx * pow2(ob) + off`, all on `nat` with vstd `pow2`. Exec results are compared to them directly (`r.0 == tag_of(a as nat, ...)`). The exec mask is M204's frozen `fn mask(n: u64) -> (m: u64) requires n < 64 ensures m == low_bits_mask(n as nat)`, with body `(1u64 << n) - 1`.
-- **Frozen policy specs, copied verbatim.** Tree-PLRU uses E131's `victim(s: u8) -> u8` and `touch(s: u8, w: u8) -> u8`: bit 0 is the root, bit 1 the left pair, bit 2 the right pair, and `touch` keeps its `!2u8`, `!1u8`, `!5u8` casts. FIFO uses E132's `mem(s: Seq<nat>, x: nat)` (recursive, never `Seq::contains`), `fifo_step(frames, cap, x)` with the oldest frame at index 0, and `fifo_faults(t, cap, frames)`. An LRU problem uses the same shape, with the MRU page at index 0, and reuses `mem`. Pages are `nat`. Traces are `seq![...]` literals behind a named spec fn, as in `belady_trace()`.
+- **Frozen address vocabulary, copied verbatim.** Fixed geometry (64-byte lines, 64 sets) uses E128/E129: `spec fn line_of(a: u64) -> nat { a as nat / 64 }`, `spec fn set_of(a: u64) -> int { (a as int / 64) % 64 }`, `spec fn tag_of(a: u64) -> int { a as int / 4096 }`. A direct-mapped cache is `tags: &Vec<u64>` plus `valid: &Vec<bool>`, both of length 64, and a hit is `valid[set_of(a)] && tags[set_of(a)] == tag_of(a)`. Variable geometry uses M204's `pub open spec fn off_of(a, ob)`, `idx_of(a, ob, ib)`, `tag_of(a, ob, ib)` and `addr_of(tag, idx, off, ob, ib) = tag * pow2(ob + ib) + idx * pow2(ob) + off`, all on `nat` with vstd `pow2`. Exec results are compared to them directly (`r.0 == tag_of(a as nat, ...)`). The exec mask is M204's frozen `fn mask(n: u64) -> (m: u64) requires n < 64 ensures m == low_bits_mask(n as nat)`, with body `(1u64 << n) - 1`.
+- **Frozen policy specs, copied verbatim.** Tree-PLRU uses E130's `victim(s: u8) -> u8` and `touch(s: u8, w: u8) -> u8`: bit 0 is the root, bit 1 the left pair, bit 2 the right pair, and `touch` keeps its `!2u8`, `!1u8`, `!5u8` casts. FIFO uses E131's `mem(s: Seq<nat>, x: nat)` (recursive, never `Seq::contains`), `fifo_step(frames, cap, x)` with the oldest frame at index 0, and `fifo_faults(t, cap, frames)`. An LRU problem uses the same shape, with the MRU page at index 0, and reuses `mem`. Pages are `nat`. Traces are `seq![...]` literals behind a named spec fn, as in `belady_trace()`.
 - **State machine, channel, crash and leakage models.** The pilot exercised none of them. Pilot problems are pure functions plus proof fns. Later problems follow the catalog's Modeling rules literally:
   - hardware state is a struct with `spec fn well_formed(&self)` and a view spec fn, not `type_invariant`;
   - histories are `Ghost<Seq<...>>`;
@@ -17,7 +17,7 @@ Catalog section for `verus/medium|hard/17_memory_hierarchy/` (warm-ups in `verus
   The first problem that introduces a struct (M207) fixes its names, and later ones copy them.
 - **Layout:**
   - The header is `// ID | Title | time | constructs`, and the time equals the catalog's Time column.
-  - Then the GOAL, which names every geometry literal and states the bit numbering. An optional `// BANNED:` line follows. Operators can be banned: E129 bans `/, %, checked_div, checked_rem, checked_div_euclid, checked_rem_euclid`. The catalog's "operators cannot be BANNED" note is outdated.
+  - Then the GOAL, which names every geometry literal and states the bit numbering. An optional `// BANNED:` line follows. Operators can be banned: E128 bans `/, %, checked_div, checked_rem, checked_div_euclid, checked_rem_euclid`. The catalog's "operators cannot be BANNED" note is outdated.
   - Then the GUIDE block ("Entries R1–Rn [and worked combination W1]"). When the holes are `proof { }` blocks inside frozen exec code, the GUIDE says so ("only ghost code goes there").
   - `use vstd::prelude::*;` comes first. Then one explicit `use` line per vstd module, listing exactly the items used (`power2::{pow2, lemma_pow2_pos, lemma_pow2_adds}`, `div_mod::{...}`, `bits::{low_bits_mask, ...}`), all outside `verus! { }`.
   - Each function gets `/* SKELETON · <fn> */`, then `// BEGIN SPEC`/`// END SPEC`. In a frozen exec fn with a proof hole, END SPEC goes inside `proof {` and BEGIN SPEC again before its `}`.
@@ -35,15 +35,15 @@ Catalog section for `verus/medium|hard/17_memory_hierarchy/` (warm-ups in `verus
   2. Name the nonzero or positive divisor precondition of every div_mod lemma, and the call that supplies it (`lemma_pow2_pos`, or the bound).
   3. Show `let idx = idx_of(a, ob, ib);` (or the `p`, `q`, `a` lets, as in `split_join`) so that the swap and regrouping asserts stay short.
 - **Guide placeholders (never the exercise's cache or geometry):**
-  - E129: `u32` addresses and 256-byte blocks, with `same_block` as a mask.
-  - E130: a time in seconds, with `hour_of` and `day_of` read through 24-entry tables.
-  - E131: a 2-bit saturating branch-predictor counter (`up`, `down`, `taken`).
-  - E132: an MRU cache (`has`, `mru_step`, `mru_hits`; newest at the end, `drop_last`).
+  - E128: `u32` addresses and 256-byte blocks, with `same_block` as a mask.
+  - E129: a time in seconds, with `hour_of` and `day_of` read through 24-entry tables.
+  - E130: a 2-bit saturating branch-predictor counter (`up`, `down`, `taken`).
+  - E131: an MRU cache (`has`, `mru_step`, `mru_hits`; newest at the end, `drop_last`).
   - M204: `base(x, e)` block alignment, and a framebuffer pixel at `row * w + col`.
   
   Later guides pick similar sibling domains: other widths or sizes, other policies (MRU or LIFO for LRU or FIFO), and non-cache tables.
 - **Measured facts, bit_vector:**
-  - It unfolds non-recursive spec fns nested three deep, including `if` branches (E131, 0.4 s), and `/` by a power of two after `as nat` (E129).
+  - It unfolds non-recursive spec fns nested three deep, including `if` branches (E130, 0.4 s), and `/` by a power of two after `as nat` (E128).
   - It sees no `let`s and no fn `requires`. Restate each needed fact in the assert's `requires`, or state the fact about the parameters themselves.
   - A false-at-width fact (`<= 64` for `< 64`) gives "bitvector assertion not satisfied".
   - Bit facts on literals also need `by (bit_vector)`.
@@ -68,7 +68,7 @@ Catalog section for `verus/medium|hard/17_memory_hierarchy/` (warm-ups in `verus
   - Writing `(a / 64) as usize % 64` keeps the reads in bounds but fails only the postcondition.
 - **Catalog drift to fix in the topic file:**
   - M204 as built has no exec `join`. `mask` and `split` are frozen exec code with proof-block holes, and the requires are only `ob + ib < 64`.
-  - E131 dropped the catalog's claim (b), that bits 3..7 are unchanged. Its GOAL mentions those bits only as unused.
+  - E130 dropped the catalog's claim (b), that bits 3..7 are unchanged. Its GOAL mentions those bits only as unused.
 - **Calibration:** keep mediums at about 8 guide entries and 3-4 functions, with each step mapped to exactly one cheatsheet row and each lemma call's argument shape given. M204's measured result is 15-25 min with no hints.
 
 
@@ -91,10 +91,10 @@ Catalog section for `verus/medium|hard/17_memory_hierarchy/` (warm-ups in `verus
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E129 | Same cache line by XOR | easy | 1-2 min |  |
-| E130 | Direct-mapped hit check | easy | 1-3 min |  |
-| E131 | Tree-PLRU protects the two most recent ways | easy | 2-3 min |  |
-| E132 | FIFO's Belady anomaly | easy | 1-2 min |  |
+| E128 | Same cache line by XOR | easy | 1-2 min |  |
+| E129 | Direct-mapped hit check | easy | 1-3 min |  |
+| E130 | Tree-PLRU protects the two most recent ways | easy | 2-3 min |  |
+| E131 | FIFO's Belady anomaly | easy | 1-2 min |  |
 | M204 | Tag, index, offset round trip | medium | 15-20 min |  |
 | M205 | HBM address map with XOR channel hashing | medium | 10-15 min |  |
 | M206 | LRU recency list in a Vec | medium | 15-20 min |  |
@@ -116,7 +116,7 @@ Catalog section for `verus/medium|hard/17_memory_hierarchy/` (warm-ups in `verus
 | H118 | DRAM rank controller and the tFAW window | hard | 1-2 h |  |
 | H119 | Directory MSI with in-flight invalidations | hard | 1-2 h |  |
 
-#### E129 · Same cache line by XOR
+#### E128 · Same cache line by XOR
 
 `same_cache_line_by_xor` · easy · 1-2 min
 
@@ -124,7 +124,7 @@ Catalog section for `verus/medium|hard/17_memory_hierarchy/` (warm-ups in `verus
 - **Constructs:** by (bit_vector) linking XOR to division by a power of two
 - **Notes:** Probed: verifies with the one-line bit_vector assert (r11_easy.rs). Operators cannot be BANNED, so a learner who returns a / 64 == b / 64 passes trivially. The guide entry carries the bit_vector lesson. Card: bit_vector sees only its own formula and requires, not exec let-bound values, so state the fact about a and b directly.
 
-#### E130 · Direct-mapped hit check
+#### E129 · Direct-mapped hit check
 
 `direct_mapped_hit_check` · easy · 1-3 min
 
@@ -132,7 +132,7 @@ Catalog section for `verus/medium|hard/17_memory_hierarchy/` (warm-ups in `verus
 - **Constructs:** computed Vec index from an address (u64 -> usize cast of a value known < 64), spec fns of the address in ensures
 - **Notes:** Sets up the set/tag vocabulary for every later cache problem. Trap: the cast needs the bound < 64 known first (E44). Probe note: a shift-based body also needs a >> 12 == a / 4096 linked by bit_vector. The card should suggest the division form, or give that bit_vector line as the hint for the shift form.
 
-#### E131 · Tree-PLRU protects the two most recent ways
+#### E130 · Tree-PLRU protects the two most recent ways
 
 `tree_plru_protects_two` · easy · 2-3 min
 
@@ -140,7 +140,7 @@ Catalog section for `verus/medium|hard/17_memory_hierarchy/` (warm-ups in `verus
 - **Constructs:** by (bit_vector) over (unfolded) spec fns, proving an exists with a concrete witness
 - **Notes:** RETIERED from medium. Probed (r06_plru_bv.rs): by (bit_vector) unfolds victim/touch, so (a), (b) and the witness for (c) are each one assert (0.4 s). The empty body fails. Witness: s = 0, w1 = 0, w2 = 1, w3 = 2 gives victim 0, where true LRU would evict 3. Keep the `as u8` casts in the frozen touch (spec `&` with `!` needs them).
 
-#### E132 · FIFO's Belady anomaly
+#### E131 · FIFO's Belady anomaly
 
 `fifo_belady_anomaly` · easy · 1-2 min
 

@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `if`/`else` and early `return`,
 `u8`/`u16`/`usize`, slices and their view `b@`, `spec fn`, `Option`, structs, widening casts
-(`b[i] as u16`), and E122's overflow-safe bounds test. **New here:** an exec helper's contract
+(`b[i] as u16`), and E121's overflow-safe bounds test. **New here:** an exec helper's contract
 seen from its caller, an exact `ensures r == spec(b@)` over an `Option` of a struct and how its
 ✔/✘ tree splits, tests a spec does not state but the reads need, a bound reached through a chain
 of tests, and bit fields with `/` and `%` (or masks with a `bit_vector` bridge).
@@ -26,7 +26,7 @@ flag is bit 13, `(word / 8192) % 2`, and the offset is `word % 8192`; a packet i
 when both are 0. Byte 9 is the *protocol* (17 = UDP), bytes 12–15 and 16–19 the source and
 destination addresses. *UDP* (RFC 768) has an 8-byte header: source port, destination port,
 *UDP length* (header plus payload, so at least 8) and a checksum. `be16(b, i)` is the 16-bit
-big-endian field at `i`, `b[i] * 256 + b[i + 1]` (E122), and `be32(b, i)` the 32-bit one,
+big-endian field at `i`, `b[i] * 256 + b[i + 1]` (E121), and `be32(b, i)` the 32-bit one,
 `be16(b, i) * 0x1_0000 + be16(b, i + 2)`. The *flow key* is what a switch hashes on.
 
 ## How to read an entry

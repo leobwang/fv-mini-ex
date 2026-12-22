@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` and `for` loops with invariants and
 `decreases`, `u32`/`u64`/`usize`, tuples, `Vec` and its view `v@`, `spec fn`, `forall`/`exists`,
 `assert forall … implies … by { }`, `Option` with `r matches Some(v)` and `r is None`. Loop isolation
-(M037 R3, M157 R4) and E117's separator convention.
+(M037 R3, M157 R4) and E116's separator convention.
 **New here:** routing with a `while` loop over sorted separators, a reference into a nested `Vec`
 (`&t.leaves[c]`) and restating it and the routing facts in a loop, a "not found so far" invariant,
 and restating a goal on the term a `forall` is triggered on.
@@ -19,7 +19,7 @@ node, the root, over 1 to 3 leaves (**fan-out** 3: at most 3 children). `seps` h
 and `leaves[i]` is leaf `i`, a `Vec` of `(key, value)` pairs, at most 3 per leaf.
 `in_child(seps, i, k)` says leaf `i` covers key `k`: `seps[i - 1] <= k` (skipped for `i == 0`) and
 `k < seps[i]` (skipped for the last leaf, `i == seps.len()`). The ranges are half-open, so a key
-equal to a separator belongs to the leaf on its right (E117's convention). `wf(t)`:
+equal to a separator belongs to the leaf on its right (E116's convention). `wf(t)`:
 `seps.len() == leaves.len() - 1`, the separators strictly increase, each leaf's keys strictly
 increase, and every key of leaf `i` is covered by leaf `i`. `in_tree(t, k, v)`: some leaf holds the
 pair `(k, v)`.

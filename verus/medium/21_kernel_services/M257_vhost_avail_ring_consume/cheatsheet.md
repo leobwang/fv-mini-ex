@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, loop
 isolation (M037 R3), `u16`, `Vec`, its view `v@` and `push`, "every entry pushed so far is right"
-invariants (M037 R7, M250 R5), `spec fn`, `Result` and `match`, the topic's `Errno` (E144).
+invariants (M037 R7, M250 R5), `spec fn`, `Result` and `match`, the topic's `Errno` (E143).
 **New here:** `wrapping_sub`/`wrapping_add` on a free-running `u16` index, a `Ghost<nat>`
 parameter for the count that never wraps, `%` slot arithmetic over that count, an invariant
 that links the running `u16` to the ghost count, an `exists` witness asserted before an early

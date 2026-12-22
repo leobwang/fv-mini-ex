@@ -22,7 +22,7 @@ Part W: entries combined, on objects that are not the exercise's (no sparse or d
 members, no universe).
 Assumed: Verus basics (fn, requires/ensures, structs, Vec and v@, Seq and Set, spec fn, proof fn,
 proof { } blocks, assert forall, &mut self with old/final), Rust modules (`mod m { pub ... }`,
-private fields), impl View (E088), use_type_invariant (E089), writing inv (E090) and taking a
+private fields), impl View (E087), use_type_invariant (E088), writing inv (E089) and taking a
 Vec out of a type-invariant struct with std::mem::swap (M052).
 */
 use vstd::prelude::*;
@@ -125,7 +125,7 @@ mod library {
         // free. A live slot is constrained even when the new value is good (the probe: b has a
         // due day, and the write is still refused). So lower the count first: slot n - 1 is then
         // not live and the write passes. The step restores the count, and that assignment
-        // re-checks inv once, with b in the slot (E089). Commenting out `self.n = n - 1;` gives
+        // re-checks inv once, with b in the slot (E088). Commenting out `self.n = n - 1;` gives
         // the probe's error on the write. The guide's object: reshelve, i.e. replace the last
         // book on loan with b.
         fn r4_reshelve(&mut self, b: usize)

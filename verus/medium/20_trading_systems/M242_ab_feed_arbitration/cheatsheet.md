@@ -7,7 +7,7 @@ Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `if`/`else` and early `return`, `u64`,
 `Vec` and its view `v@`, `struct` and `enum`, `spec fn`, `proof fn`, `proof { }` blocks, and `&mut`
-parameters with `old(x)`/`final(x)` (E142). **New here:** a `&mut self` method that keeps a frozen
+parameters with `old(x)`/`final(x)` (E141). **New here:** a `&mut self` method that keeps a frozen
 `wf`, `Ghost<Set<int>>` fields, `set_int_range` and `union`, why `s.contains(x)` needs a witness
 index, `choose`, `assert forall … implies … by`.
 

@@ -8,9 +8,9 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, structs, `&mut self` with
 `old`/`final`, `u32`/`u64` and overflow checks, `spec fn`, `proof fn`, `proof { }` blocks, and
 Rust modules (`mod m { pub ... }`, private fields). **Seen before, repeated here** so the sheet
-stands alone: `#[verifier::type_invariant]` with `use_type_invariant` on a `&self` (E064, E090),
+stands alone: `#[verifier::type_invariant]` with `use_type_invariant` on a `&self` (E064, E089),
 `use_type_invariant(&*self)` on a `&mut self` and the invariant re-checked after every field
-assignment (E089), `pub closed spec fn` observers in a module (E064), and E135's
+assignment (E088), `pub closed spec fn` observers in a module (E064), and E134's
 `Credits`/`try_consume`, a `bool` result specified with `==` and an early `return false`.
 **New here:** two fields tied by the invariant, so the order of their two assignments matters; a
 `Ghost<nat>` field set from a `Ghost(now)` parameter; a `proof fn` with a `tracked` parameter that
@@ -168,11 +168,11 @@ only known to be `<= now`.
 
 ## Part 2 · `try_consume`
 
-Statement: as in E135, `ok == (old(self).avail() > 0)`, where `avail()` is `limit - sent` (an open
+Statement: as in E134, `ok == (old(self).avail() > 0)`, where `avail()` is `limit - sent` (an open
 spec fn over the closed observers): the sender transmits exactly when it holds a credit. Then
 `sent` grows by one. `limit` and `posted` never change here. The `==` rules out "never send".
 
-No new entry: R2 for the old invariant, then E135's shape (test `sent >= limit`, return `false`
+No new entry: R2 for the old invariant, then E134's shape (test `sent >= limit`, return `false`
 there, otherwise add one and return `true`). The trap is R4: `sent + 1 <= limit` follows from the
 test, but the assignment re-checks all of `inv`, also `limit <= posted`, which only R2 supplies.
 
@@ -222,7 +222,7 @@ In the exercise the parameter is already `tracked c: &Credits`: the body is the 
   fails the max in the `ensures`, and also the invariant: the limit could drop below `sent` (R5).
 - **`now` is a spec value.** It may appear in `Ghost(now)` on the right of a ghost field
   assignment, never in exec code (R3).
-- **`try_consume` is specified with `==`.** "Never send" (always `false`) fails it, as in E135.
+- **`try_consume` is specified with `==`.** "Never send" (always `false`) fails it, as in E134.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet
@@ -237,5 +237,5 @@ In the exercise the parameter is already `tracked c: &Credits`: the body is the 
 | keep the max of out-of-order values | `if x > self.f { self.f = x; }`; spec `if x > old { x as nat } else { old }` | R5, W1 |
 | export a private invariant as a public fact | `pub proof fn lem(tracked x: &T) ensures … { use_type_invariant(x); }` in the module | R6 |
 | use that fact outside the module | `proof { m::lem(&v); }` (an exec value passes as `tracked`) | R6 |
-| a `bool` result that is true exactly when `P` | `ensures ok == P`; `if !P { return false; } … true` | E135 |
+| a `bool` result that is true exactly when `P` | `ensures ok == P`; `if !P { return false; } … true` | E134 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`, `spec fn`, `proof fn` and
 `proof { }` blocks, fixed-size arrays `[T; N]` and `a[i]` in specs; `assert … by (bit_vector)` on
-`&` and `>>` (E125); the radix-2^51 value `val`, the split lemma called on every word of a carry
+`&` and `>>` (E124); the radix-2^51 value `val`, the split lemma called on every word of a carry
 chain, and a top carry folded into limb 0 times 19 (M182); `assert … by (nonlinear_arith) requires
 …` (M021, M025). **New here:** a product of two multi-limb numbers expanded row by row with
 `nonlinear_arith` (R1, R2), the fold of the high columns by `2^255 = p + 19`, a bound before a

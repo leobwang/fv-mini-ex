@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants, `u32`/`u64`,
 `Vec` and its view `v@`, `spec fn`, `proof fn`; the M037 constructs (`Vec::new`/`push`, `for`
 loops, loop isolation); `vec![x; n]` and `v.set(i, x)` (H058); the `deep_view` bridge assert
-(E104, M112); walks, `reachable` and induction over a walk by `drop_last` (E105, E106).
+(E103, M112); walks, `reachable` and induction over a walk by `drop_last` (E104, E105).
 **New here:** a ghost `Set` that counts what a loop has marked, `lemma_len_subset` with
 `set_int_range`, a `while` loop over a `Vec` that the body grows, `choose` for a witness walk and
 a new witness by extension, an "every marked item is in the queue" invariant kept across `push`,

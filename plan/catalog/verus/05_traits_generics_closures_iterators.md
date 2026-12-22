@@ -4,7 +4,7 @@ Catalog section for `verus/medium|hard/05_traits_generics_closures_iterators/` (
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E091, E092, E093 and M062. The learner solved M062 in 3 verifier runs (1 to solve, 2 to test checkpoints), used no hints, took about 10-12 min, and both checkpoints it tested matched.)
+**Topic conventions** (from the pilot: E090, E091, E092 and M062. The learner solved M062 in 3 verifier runs (1 to solve, 2 to test checkpoints), used no hints, took about 10-12 min, and both checkpoints it tested matched.)
 
 - **Model shape:** there is no state machine, channel, crash or leakage model. Problems are generic code plus frozen contracts. Repeat these shapes exactly:
   - Higher-order fn: `fn apply<F: Fn(A) -> B>(f: F, x: A) -> (r: B) requires f.requires((x,)), ensures f.ensures((x,), r),`. The closure literal is `|x: u64| -> (y: u64) requires … ensures … { … }`. The closure result's name must differ from the enclosing fn's (`x`/`y` against `p`/`r`). A fact about results is written `forall|z| g.ensures((a,), z) ==> Q`, never `g.ensures((a,), v)`.
@@ -23,9 +23,9 @@ Catalog section for `verus/medium|hard/05_traits_generics_closures_iterators/` (
   - Calibration: M062's SKELETON gave every guard and invariant formula, and the learner called solving it "almost transcription". In later mediums, give each invariant's role and entry, and leave at least one formula for the learner to work out.
 - **GOAL:** when the spec cannot force a construct (calling `apply`, the iterator form, a helper), the GOAL says so: "`p + p / 10` alone also passes, and teaches nothing" or "An index loop also verifies".
 - **Guide placeholders:** never the problem's objects or types.
-  - E091: `run` over `u32` lots with closures `dbl`, `tri` and a 50-cent fee.
-  - E092: generic `T` only (`r1_compare`, `r2_below`).
-  - E093: plain `&Vec<u64>` tasks (`has_seven`, `max`, `capped`).
+  - E090: `run` over `u32` lots with closures `dbl`, `tri` and a 50-cent fee.
+  - E091: generic `T` only (`r1_compare`, `r2_below`).
+  - E092: plain `&Vec<u64>` tasks (`has_seven`, `max`, `capped`).
   - M062: trait `Tank` (`level`/`limit`/`level_exec`/`limit_exec`/`fill_one`) and impl `Cup {ml, max}`, standing for `Sink`/`BoundedLog`. Default-method entries go inside the trait; free-fn entries (`r4_append_prefix` on `Vec<u8>`) and concrete-type entries (`r6_two_more`, `w2_fill_small`) go below it.
   - Entries are named `rN_*`/`wN_*`, with `// ◀ Rk` steps and `// ? ` probes.
 - **Measured traps (cite these, don't re-probe):**
@@ -69,9 +69,9 @@ Catalog section for `verus/medium|hard/05_traits_generics_closures_iterators/` (
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E091 | Closure with a contract | easy | 2-3 min |  |
-| E092 | Generic min through Ord::cmp | easy | 2-3 min |  |
-| E093 | Loop over v.iter() with its ghost index | easy | 2-3 min |  |
+| E090 | Closure with a contract | easy | 2-3 min |  |
+| E091 | Generic min through Ord::cmp | easy | 2-3 min |  |
+| E092 | Loop over v.iter() with its ghost index | easy | 2-3 min |  |
 | M061 | Counter trait | medium | 10-15 min | M26 |
 | M062 | Default method verified once | medium | 10-15 min |  |
 | M063 | Newest version via a total-order trait | medium | 15-20 min |  |
@@ -94,7 +94,7 @@ Catalog section for `verus/medium|hard/05_traits_generics_closures_iterators/` (
 | H033 | A generic runner for transition systems | hard | 1-1.5 h |  |
 | H034 | Simplifier correct for every lawful algebra | hard | 1-1.5 h |  |
 
-#### E091 · Closure with a contract
+#### E090 · Closure with a contract
 
 `closure_with_a_contract` · easy · 2-3 min
 
@@ -102,7 +102,7 @@ Catalog section for `verus/medium|hard/05_traits_generics_closures_iterators/` (
 - **Constructs:** closure literal `|x: u64| -> (r: u64) requires .. ensures .. { .. }`, f.requires / f.ensures
 - **Notes:** Trap (probed): a closure without an `ensures` clause gives the caller no fact about r, so the postcondition fails. Without `requires x <= 1_000_000` the closure body may overflow. This is the warm-up for M41's closure argument. The spec cannot force the call to apply, so the GOAL asks for it. Stub `0 // TODO`.
 
-#### E092 · Generic min through Ord::cmp
+#### E091 · Generic min through Ord::cmp
 
 `generic_min_via_ord` · easy · 2-3 min
 
@@ -110,7 +110,7 @@ Catalog section for `verus/medium|hard/05_traits_generics_closures_iterators/` (
 - **Constructs:** vstd::std_specs::cmp::OrdSpec, obeys_cmp_spec, cmp_spec, match on core::cmp::Ordering
 - **Notes:** Traps (probed): `if a <= b` on a generic T fails, because the PartialOrd operators need obeys_partial_cmp_spec. Exec `a.cmp(&b) == Ordering::Less` also fails, because Ordering's == has no spec, so use match. The stub `a // TODO` fails when a > b. The card shows `use vstd::std_specs::cmp::OrdSpec;`. The card notes that std Ord laws exist in vstd::laws_cmp, but generic non-strict reasoning with them is impractical at the pin, which is why newest_version uses its own trait.
 
-#### E093 · Loop over v.iter() with its ghost index
+#### E092 · Loop over v.iter() with its ghost index
 
 `iterate_with_a_named_iterator` · easy · 2-3 min
 

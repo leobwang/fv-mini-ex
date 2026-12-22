@@ -4,20 +4,20 @@ Catalog section for `verus/medium|hard/08_concurrency/` (warm-ups in `verus/easy
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E100, E101, E102, E103, M099. The learner solved M099 on the first `./check` run with no hints, in about 10-15 min by its own estimate. It was faster than a real learner, so this says little about difficulty. The checkpoints it tried gave the quoted errors, and all 20 guide experiments matched.)
+**Topic conventions** (from the pilot: E099, E100, E101, E102, M099. The learner solved M099 on the first `./check` run with no hints, in about 10-15 min by its own estimate. It was faster than a real learner, so this says little about difficulty. The checkpoints it tried gave the quoted errors, and all 20 guide experiments matched.)
 
 - **Shape so far:** exec fns on a shared vstd object, safety only. There is no transition system yet, and no channel, crash or leakage model. M105-M108, H049 and H054-H056 set the model shape from the Modeling rules below (`struct State`, `init`, `step`, `inv`, `valid_trace`). Interference is never written as a step relation in exec problems: each acquire or atomic op returns a value about which only the invariant is known.
-- **Lock names (M099; repeat them):** stored value `pub struct Accounts { a, b, auth: Tracked<HistoryAuth> }`, predicate `pub struct Bank { id: Loc, total: int }`, `impl RwLockPredicate<Accounts> for Bank { open spec fn inv(self, v) }` as a `&&&` list that includes `total <= u64::MAX`. In E102 `Accounts` is the *predicate*; do not copy that use. Variables: `l` lock, `h` handle, `v` stored value, `view` the caller's half, `auth` the authority.
+- **Lock names (M099; repeat them):** stored value `pub struct Accounts { a, b, auth: Tracked<HistoryAuth> }`, predicate `pub struct Bank { id: Loc, total: int }`, `impl RwLockPredicate<Accounts> for Bank { open spec fn inv(self, v) }` as a `&&&` list that includes `total <= u64::MAX`. In E101 `Accounts` is the *predicate*; do not copy that use. Variables: `l` lock, `h` handle, `v` stored value, `view` the caller's half, `auth` the authority.
 - **Caller's ghost half:** pass `Tracked(view): Tracked<&mut X>` (or `&X` to read), with `requires old(view).id() == l.pred().id` and `ensures final(view).id() == old(view).id()`. Outcomes are `ok == (…old(view)…)`, `ok ==> …`, `!ok ==> final(view)@ == old(view)@`.
 - **"In one step" needs a history.** A before/after spec on a plain `GhostVar` also accepts an operation split over two critical sections. For a linearizability claim, copy M099's frozen `pub mod history` (`HistoryAuth`/`History`, private field `half`, `start`/`agree`/`append`, `now()` = last item) and state `final(view)@ == old(view)@.push(x)`. Say in the GOAL that this is the single-client spec: only the owner of `view` can change the state.
-- **Atomics (E101):** `::vstd::prelude::struct_with_invariants!{ … }` by full path in the spec region, `pub` struct, `pub open spec fn wf(&self)` with `predicate { }` first, then `invariant on off with (phase) is (v: u64, g: ()) { }`. Give a frozen, complete constructor (`new_bump`) that shows `AtomicU64::new(Ghost(k), v, Tracked(g))`. Put a ghost field in the result's spec, so that no constant passes.
-- **Threads (E100):** the learner fn returns `JoinHandle<T>` with `forall|t: T| #[trigger] h.predicate(t) ==> …`. The frozen client after it (`double_via_thread`) has its whole body in the spec region, returns `Option`, and gives `None` on `Err`.
+- **Atomics (E100):** `::vstd::prelude::struct_with_invariants!{ … }` by full path in the spec region, `pub` struct, `pub open spec fn wf(&self)` with `predicate { }` first, then `invariant on off with (phase) is (v: u64, g: ()) { }`. Give a frozen, complete constructor (`new_bump`) that shows `AtomicU64::new(Ghost(k), v, Tracked(g))`. Put a ghost field in the result's spec, so that no constant passes.
+- **Threads (E099):** the learner fn returns `JoinHandle<T>` with `forall|t: T| #[trigger] h.predicate(t) ==> …`. The frozen client after it (`double_via_thread`) has its whole body in the spec region, returns `Option`, and gives `None` on `Err`.
 - **Imports:** explicit names only, outside `verus!`: `vstd::thread::{spawn, JoinHandle}`, `vstd::rwlock::{RwLock, RwLockPredicate}`, `vstd::atomic_ghost::{AtomicU64, atomic_with_ghost}`, `vstd::resource::Loc`, `vstd::resource::ghost_var::{GhostVar, GhostVarAuth}`, `vstd::simple_pptr::{PPtr, PointsTo}`. The only glob is `vstd::prelude::*`. An inner `pub mod` repeats its own `use` lines.
-- **Layout:** header `// ID | Title | time | constructs`, GOAL, GUIDE, imports, `verus! { … } // verus!`, then HINTS H1-H3 (H3 nearly the solution). One `/* SKELETON · fn */` sits directly above each fn's spec region. Medium and hard problems go in `verus/<tier>/08_concurrency/`. ANNOTATION_EFFECTS is `../../` from easy folders and `../../../` from medium/hard. The header time must equal the catalog's: E100 and E101 say 2-3 min, the catalog says 1-3.
+- **Layout:** header `// ID | Title | time | constructs`, GOAL, GUIDE, imports, `verus! { … } // verus!`, then HINTS H1-H3 (H3 nearly the solution). One `/* SKELETON · fn */` sits directly above each fn's spec region. Medium and hard problems go in `verus/<tier>/08_concurrency/`. ANNOTATION_EFFECTS is `../../` from easy folders and `../../../` from medium/hard. The header time must equal the catalog's: E099 and E100 say 2-3 min, the catalog says 1-3.
 - **GOAL must state:** the memory model (sequentially consistent), "safety only", what the ghost objects are in plain words (`Loc`, authority, `x@`), and any wrong solution that still verifies.
 - **Stubs:** a well-typed wrong value (`(0, 0) // TODO`, `false // TODO`, `(false, p) // TODO`); for a fn that returns a lock or a tracked value, `unreached() // TODO`; for a JoinHandle, a `spawn` whose closure has no `ensures`.
 - **SKELETON:** numbered steps in words, each with a right-aligned entry tag (`R2`, `W1`). Then `Checkpoints (try them on a copy with tools/check-file <copy>).` in the form `Without <step>: "<exact message>" on <clause>` or `With <wrong form>: …`. Also list wrong versions that *verify* (a missing release), and say that no checkpoint catches them.
-- **Guide objects (never the exercise's):** heap cells of `u32` with a cap at 100 (E100); `Floor`, `Capped`, `Paged` with spec fn `ok` (E101); `Floor`, `Ordered` (E102); bare halves `a`/`f` and a queue length (E103); `AtMost`, module `trail` (`TrailAuth`/`Trail`), `Meter`/`MeterInv` (M099). Use u32 where the exercise uses u64. Later guides can reuse `trail` and `Meter` unless the exercise is itself a counter (M102, H050, H051).
+- **Guide objects (never the exercise's):** heap cells of `u32` with a cap at 100 (E099); `Floor`, `Capped`, `Paged` with spec fn `ok` (E100); `Floor`, `Ordered` (E101); bare halves `a`/`f` and a queue length (E102); `AtMost`, module `trail` (`TrailAuth`/`Trail`), `Meter`/`MeterInv` (M099). Use u32 where the exercise uses u64. Later guides can reuse `trail` and `Meter` unless the exercise is itself a counter (M102, H050, H051).
 - **Measured, locks:**
   - `acquire_*` gives `l.pred().inv(v)` and nothing else. Two acquisitions are unrelated unless you hold a ghost half and call `agree` in each.
   - `release_write` and `RwLock::new` fail with "precondition not satisfied" pointing into `rwlock.rs`, and the tree does not open `inv`. Put `assert(l.pred().inv(v));` just above to see the failing part.
@@ -51,8 +51,8 @@ Catalog section for `verus/medium|hard/08_concurrency/` (warm-ups in `verus/easy
 
 **Corrections from the re-probe of 2026-12-21** (Verus 0.2026.09.27.3cf1832; every feature above works; these override the entries below):
 
-- E100 repeats E074 (same closure contract, plus the join) and E103 repeats E073 (`bump`, same signature). Reshape each so that it teaches something E073–E076 do not, or drop it.
-- E101 is close to E076; its `Ghost<int>` phase works. For ghost state that is updated inside atomic_ghost use `Ghost<int>`, not a bare `int`.
+- E099 repeats E074 (same closure contract, plus the join) and E102 repeats E073 (`bump`, same signature). Reshape each so that it teaches something E073–E076 do not, or drop it.
+- E100 is close to E076; its `Ghost<int>` phase works. For ghost state that is updated inside atomic_ghost use `Ghost<int>`, not a bare `int`.
 - M100: the ghost snapshot and both asserts are not needed (split_off plus two spawns verifies even at --rlimit 1), so as written it is an easy problem. Give the learner a real step, for example a k-way split or the overflow reasoning. The frozen driver's `a + b` also needs a frozen bound lemma, `0 <= sum(s) <= s.len() * u32::MAX`.
 - M101: `alloc_id` is E075's proof with 4 in place of 2; the new content is `new` and the two-thread driver.
 - M107: `no_early_exit` closes by itself given inv; inv_init and inv_step are the work. inv must also say that the lengths are equal, N >= 1 and pc is 0 or 1.
@@ -70,10 +70,10 @@ Catalog section for `verus/medium|hard/08_concurrency/` (warm-ups in `verus/easy
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E100 | Hand back a thread's promise | easy | 1-3 min |  |
-| E101 | Aligned bump offset | easy | 1-3 min |  |
-| E102 | Consistent snapshot under an RwLock | easy | 1-3 min |  |
-| E103 | Ghost view: agree, then update | easy | 2-3 min |  |
+| E099 | Hand back a thread's promise | easy | 1-3 min |  |
+| E100 | Aligned bump offset | easy | 1-3 min |  |
+| E101 | Consistent snapshot under an RwLock | easy | 1-3 min |  |
+| E102 | Ghost view: agree, then update | easy | 2-3 min |  |
 | M099 | Linearizable transfer under one big lock | medium | 10-15 min |  |
 | M100 | Fork two half-sums | medium | 8-12 min |  |
 | M101 | Striped ID allocator on a raw atomic | medium | 10-15 min |  |
@@ -97,7 +97,7 @@ Catalog section for `verus/medium|hard/08_concurrency/` (warm-ups in `verus/easy
 | H056 | Lamport's bakery for three threads | hard | 45-75 min |  |
 | H163 | Single-decree Paxos: agreement | hard | 1.5-2 h |  |
 
-#### E100 · Hand back a thread's promise
+#### E099 · Hand back a thread's promise
 
 `spawn_handle_predicate` · easy · 1-3 min
 
@@ -105,7 +105,7 @@ Catalog section for `verus/medium|hard/08_concurrency/` (warm-ups in `verus/easy
 - **Constructs:** vstd::thread::spawn, closure ensures, JoinHandle::predicate, join
 - **Notes:** Probed (r01): the stub fails, the solution verifies, and `assert(r is Ok)` after join fails, so None stays in the frozen client only. Import `use vstd::thread::{spawn, JoinHandle};` explicitly: with a glob import, a learner-defined `spawn` shadows vstd's (r03). Use x + x, not a multiplication of variables.
 
-#### E101 · Aligned bump offset
+#### E100 · Aligned bump offset
 
 `atomic_ghost_aligned_offset` · easy · 1-3 min
 
@@ -113,7 +113,7 @@ Catalog section for `verus/medium|hard/08_concurrency/` (warm-ups in `verus/easy
 - **Constructs:** vstd::atomic_ghost::AtomicU64, struct_with_invariants!, atomic_with_ghost! (load)
 - **Notes:** `phase` is ghost, so exec code cannot make up a value with the right residue, and the load is forced. Do NOT add an `advance` fn without ensures, since its empty stub would pass. The GOAL should list the macro's op names. A ghost field as an invariant dependency follows p11 (Ghost<Loc> deps); the exact Ghost<int> phase shape was not probed, so probe it in the pilot.
 
-#### E102 · Consistent snapshot under an RwLock
+#### E101 · Consistent snapshot under an RwLock
 
 `rwlock_consistent_snapshot` · easy · 1-3 min
 
@@ -121,7 +121,7 @@ Catalog section for `verus/medium|hard/08_concurrency/` (warm-ups in `verus/easy
 - **Constructs:** vstd::rwlock::{RwLock, RwLockPredicate}, acquire_read, ReadHandle::borrow, release_read
 - **Notes:** `total` lives in the ghost predicate, so the stub `(0, 0)` and any made-up pair fail. Probed (p04).
 
-#### E103 · Ghost view: agree, then update
+#### E102 · Ghost view: agree, then update
 
 `ghost_var_agree_update` · easy · 2-3 min
 

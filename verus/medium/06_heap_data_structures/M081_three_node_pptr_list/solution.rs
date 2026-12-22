@@ -73,7 +73,7 @@ fn build3(x: u64, y: u64, z: u64) -> (r: (
 }
 
 /* SKELETON · sum3
-  1. Borrow a's node through pa (E095's borrow, as at the start of R2).                       R2
+  1. Borrow a's node through pa (E094's borrow, as at the start of R2).                       R2
   2. Read b's pointer out of that node's next, and borrow b's node with it through pb. The
      link in chain3 (a's next is pb's pointer) is what makes pb usable with that pointer.        R2
   3. The same step again, from b's node to c's.                                                 R2

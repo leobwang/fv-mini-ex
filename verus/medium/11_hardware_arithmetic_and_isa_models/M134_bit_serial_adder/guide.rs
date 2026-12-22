@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no adder, no carry).
 Assumed: Verus basics (fn, requires/ensures, spec fn, proof fn, structs, u16/u32/u64, the bit
 operators & | ^ << >>), induction by a recursive proof fn (M132), and
-`assert(F) by (bit_vector) requires A;` with every wire restated (E111).
+`assert(F) by (bit_vector) requires A;` with every wire restated (E110).
 */
 use vstd::prelude::*;
 

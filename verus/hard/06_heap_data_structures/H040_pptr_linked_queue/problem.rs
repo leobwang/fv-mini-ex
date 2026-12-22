@@ -1,6 +1,6 @@
 // H040 | Linked queue with head and tail PPtrs | 45-90 min | vstd::simple_pptr, two pointers into one chain, take/put through &mut PointsTo, tracked_borrow_mut, tracked_map_keys_in_place, Map::new over Set::range, shifted assert forall
 // GOAL
-//   A FIFO queue of u64 values whose nodes live on the heap behind PPtr<Node> pointers (E095,
+//   A FIFO queue of u64 values whose nodes live on the heap behind PPtr<Node> pointers (E094,
 //   M082). Each node holds val and next, the pointer to the node behind it (None for the last
 //   node). The Queue keeps two exec pointers into the same chain: head to the first node (the
 //   next to leave) and tail to the last (the newest), so enqueue reaches the end in one step. A
@@ -81,7 +81,7 @@ impl Queue {
 // END SPEC
 
     /* SKELETON · enqueue
-      1. Allocate the new node with PPtr::new (E095): val x, next None, since it becomes the last
+      1. Allocate the new node with PPtr::new (E094): val x, next None, since it becomes the last
          node.
       2. `match self.tail`. None: the queue is empty (well_formed's tail clause), so head becomes
          the new pointer as well.

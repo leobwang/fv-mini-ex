@@ -6,8 +6,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `i32`/`u32`,
-`Vec` and its view `v@`, `spec fn`, `proof fn`, calling a lemma. The given `side_at` uses the method of E148
-(orientation test in `i64` without overflow); you only call it, so E148 is not needed.
+`Vec` and its view `v@`, `spec fn`, `proof fn`, calling a lemma. The given `side_at` uses the method of E147
+(orientation test in `i64` without overflow); you only call it, so E147 is not needed.
 **New here:** a `forall` whose trigger is a named spec fn; `assert forall … implies … by` with several
 bound variables; identities and signs of products of variables with `by (nonlinear_arith)`, one step at a
 time; `r <==> forall …` from an early return in nested loops.

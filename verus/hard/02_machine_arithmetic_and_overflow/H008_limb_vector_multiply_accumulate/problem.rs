@@ -25,7 +25,7 @@ verus! {
   One pass over the limbs, low to high, with a carry word c (start 0). At limb i compute the
   128-bit a[i] * w + r[i] + c: its low word goes into r[i], its high word is the next carry.
   The four milestones below the spec are the facts one pass needs; prove them first.
-  1. mul_add_wide (milestone): E083's function. Bound the product first with exactly
+  1. mul_add_wide (milestone): E082's function. Bound the product first with exactly
        assert(x * y <= u64::MAX * u64::MAX) by (nonlinear_arith);
      then the sum in u128, split by / and % 0x1_0000_0000_0000_0000, cast to u64.         R5
   2. lemma_value_prefix_step (milestone): value of a prefix one limb longer.                R4

@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, loops with invariants, `usize`, `Vec` and
 its view `v@`, `struct`, `enum` and `match`, `spec fn`, arithmetic in spec code on `int`; turning a
-heading (E146 is the warm-up). **New here:** a flat array index `row * n + s` and its bound,
+heading (E145 is the warm-up). **New here:** a flat array index `row * n + s` and its bound,
 proved `by (nonlinear_arith)` (a separate proof mode for products of variables); `usize`
 subtraction at an edge; an exec test tied to a spec predicate; a step relation with one arm per
 command; a loop that logs every state.

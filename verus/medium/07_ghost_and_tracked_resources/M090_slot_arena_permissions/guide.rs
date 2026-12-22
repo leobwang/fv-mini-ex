@@ -17,8 +17,8 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no Arena, no slots, no view).
 Assumed: Verus basics (fn, requires/ensures, &mut parameters with old/final, structs, Vec and
-v@, spec fn, proof { } blocks), E098 (a pcell cell and its PointsTo, the id link, read/write),
-E097 and E071 (tracked_remove/tracked_insert on a tracked map) and M087 (`.borrow_mut()` on a
+v@, spec fn, proof { } blocks), E097 (a pcell cell and its PointsTo, the id link, read/write),
+E096 and E071 (tracked_remove/tracked_insert on a tracked map) and M087 (`.borrow_mut()` on a
 Tracked field behind &mut).
 */
 use vstd::prelude::*;

@@ -9,8 +9,8 @@ watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants and
 `decreases`, loop isolation (M037 R3: inside a loop body only the invariant is known), `Vec` and
 `v@`, `Seq` `push`/`subrange`, `spec fn`, `proof fn`, `forall`/`exists`; Rust modules with private
-fields; `impl View` and `self@` (E088); `use_type_invariant` (E089); what a type invariant must
-allow and rule out (E090); and M059: an `ISet<int>` view built with `ISet::new`, a named membership
+fields; `impl View` and `self@` (E087); `use_type_invariant` (E088); what a type invariant must
+allow and rule out (E089); and M059: an `ISet<int>` view built with `ISet::new`, a named membership
 predicate as the trigger of an `exists`, and a witness assert that proves such an `exists`.
 **New here:** proving two `ISet`s equal pointwise with `assert forall … by`, `choose` to name the
 witness of a known `exists`, reshaping a prefix as a `push`, an equation between unions as a loop
@@ -254,7 +254,7 @@ grows. Both end with `s.subrange(0, n) =~= s`.
   separation invariant is "not satisfied before loop"; copying an interval that ends at `lo`
   (`<= lo` in copy_before's loop test, invariant and ensures) makes `valid(out@)` "not satisfied
   before loop". Changing only the test fails copy_before's own invariant `iv[k].1 < lo` instead.
-- **The invariant is not assumed until you ask** (E089): `proof { use_type_invariant(self); }` first.
+- **The invariant is not assumed until you ask** (E088): `proof { use_type_invariant(self); }` first.
   Then the loop body forgets it (loop isolation): restate `valid(s)` in phases 2 and 3, and
   `s == self.iv@`, `n == s.len()` in every loop. Facts about variables a loop does not change do
   survive **after** it: `out` is untouched in phase 2, so its phase-1 facts need no restating there.

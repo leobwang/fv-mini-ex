@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn`/`spec fn`/`proof fn` with `requires`/`ensures`, `&mut` with
 `old`/`final`, `Seq` (`push`, `drop_first`, `last`), `Map` (`dom().contains`, `m[k]`), `forall`
-with `#[trigger]`, `assert forall … implies … by { … }`. E095: `PPtr<T>`, `PointsTo<T>` with
+with `#[trigger]`, `assert forall … implies … by { … }`. E094: `PPtr<T>`, `PointsTo<T>` with
 `pptr()`/`is_init()`/`value()`, `PPtr::new`, `borrow`, `into_inner`, passing a permission as
 `Tracked(..)`. M082: a `Tracked<Map<nat, PointsTo<T>>>` field with `tracked_insert` and
 `tracked_remove` through `borrow_mut()`, assigning a `Ghost` field in `proof { }`, naming one

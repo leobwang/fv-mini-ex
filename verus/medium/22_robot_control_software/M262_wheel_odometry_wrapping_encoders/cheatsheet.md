@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `u8`/`u16`/`i64`,
 `Vec` and its view `v@`, `spec fn`, arithmetic in spec code on `int`. **New here:** a log of counter
-readings modeled by a ghost sequence of true counts; a signed step from two wrapped readings (E147 is
+readings modeled by a ghost sequence of true counts; a signed step from two wrapped readings (E146 is
 the warm-up); a helper `fn` with ghost arguments; telescoping sums; two-sided bounds on a signed total.
 
 ## How to read an entry

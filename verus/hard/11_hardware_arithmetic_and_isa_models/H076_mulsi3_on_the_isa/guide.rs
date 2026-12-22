@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a lift run by a script of
 commands, 8-bit words; no instructions, no registers, no multiplier).
 Assumed: Verus basics (proof fn, requires/ensures, structs and enums, match, Seq, spec fn,
-decreases), E111 (`assert(..) by (bit_vector) requires ..;`), M132's R1, R4 and R5 (induction by
+decreases), E110 (`assert(..) by (bit_vector) requires ..;`), M132's R1, R4 and R5 (induction by
 a recursive proof fn; `by (nonlinear_arith) requires ..`; the value of a factor) and M136 (a
 run(s, k) model, R1's bridges, R3's product written in the goal's shape). R2 and R6 restate
 M136 R1 and M132 R5 on this exercise's shapes.
@@ -100,7 +100,7 @@ proof fn r1_trace(l: Lift)
 
 // R2 · one bit_vector fact with three BRIDGES changes the CONTEXT: x & 1 is x % 2, x >> 1 is
 // x / 2, and x << 1 is low8(2 * x), the doubled value mod 256 (the top bit is lost). Outside
-// bit_vector the three operators mean nothing (E111). State the shift with low8, not with a cast
+// bit_vector the three operators mean nothing (E110). State the shift with low8, not with a cast
 // `(2 * x) as u8`: bit_vector proves both, but only the low8 form means "mod 256" outside it.
 proof fn r2_bridges(x: u8)
     ensures

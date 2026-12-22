@@ -7,7 +7,7 @@ is **wn_…**. Toggle its step, save, and watch the same errors appear. Generic 
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with `invariant` and
 `decreases`, `Vec` and its view `v@`, `spec fn`, `proof fn`, `Option`; `&mut self` with `old(self)` and
-`final(self)`; `impl View` and `self@` (E088, M049); a struct invariant `well_formed` passed in
+`final(self)`; `impl View` and `self@` (E087, M049); a struct invariant `well_formed` passed in
 `requires` and `ensures` (Style W, M050); and all of M055: the `Map::new(s.to_set(), f)` view, `choose`
 and how strictness pins the chosen index, the scan that stops at the first key `>= k`, and absence
 by sortedness. **New here:** a scan that returns a pair, `Seq::insert`/`Seq::remove` and the order

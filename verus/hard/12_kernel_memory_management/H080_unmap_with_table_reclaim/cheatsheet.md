@@ -7,7 +7,7 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** (or **Wn**) here is functi
 
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `assert`, `spec fn`,
 `while` loops with invariants, `u64`, `Vec` and its view `v@`, `Seq` with `s.update(i, x)`, `Map`,
-`&mut self` with `old(self)`/`final(self)`, `Ghost` fields updated in `proof { }` blocks (E115),
+`&mut self` with `old(self)`/`final(self)`, `Ghost` fields updated in `proof { }` blocks (E114),
 `assert forall … implies … by { }`, `assert(F) by (bit_vector);` (E029), and the exec page-table
 walk of M145 (index bridges, the exact `u64 as usize` read, the leaf frame bound). **New here:** a
 word set to 0 is not present (a `bit_vector` fact), the frame fact after `Seq::update`, a

@@ -9,7 +9,7 @@ annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 with invariants and `decreases`, `u32`/`u64`/`usize`, `Vec` and its view `v@`, `spec fn`. M037's
 running total: a recursive sum spec fn unfolded one element with
 `assert(s.subrange(0, k + 1).drop_last() =~= s.subrange(0, k));`, a linear bound `t <= i * K` on the
-total, and the final `assert(v@.subrange(0, v.len() as int) =~= v@);`. E128's two-conjunct guard
+total, and the final `assert(v@.subrange(0, v.len() as int) =~= v@);`. E127's two-conjunct guard
 (here the order of the conjuncts is free). M191's `assert(F) by (nonlinear_arith) requires A;`. **New here:** a fraction
 threshold by cross-multiplication, an overflow bound needed by a loop **guard** (it must be an
 invariant), a minimality invariant `k == 0 || …`, and the two product facts (common factor,
@@ -143,7 +143,7 @@ limit `lim <= 3000`.
 
 **W1 · R3 + M037's running total:** walk shelves from the front, adding each shelf's items `v[k]`
 to a running total `c`, while the load `d * c` is below a limit `q`; stop at the end or once the
-load reaches `q`. Guard: two conjuncts; their order is free here (unlike E128, the guard reads no element, and the
+load reaches `q`. Guard: two conjuncts; their order is free here (unlike E127, the guard reads no element, and the
 R3 invariant already bounds `d * c`), bounds first is only a habit. Invariants: `c` is the stock of
 the scanned shelves (M037), with its linear bound `c <= k * 65536`; `d * c <= 0x1_0000_0000_0000`
 for the guard (R3). Body: unfold `stock` one shelf, add, step, re-prove the R3 bound. It has no

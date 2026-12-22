@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no divider, no remainder).
 Assumed: Verus basics (fn, requires/ensures, spec fn, proof fn, structs, if/else in proofs,
 induction by a proof fn that calls itself), u32/u64 and casts, `by (bit_vector)` with
-`requires` (E111).
+`requires` (E110).
 */
 use vstd::prelude::*;
 
@@ -109,7 +109,7 @@ proof fn r3_run(k: nat)
 
 // R4 · `by (bit_vector)` takes only fixed-width integers: a nat such as t cannot appear in the
 // fact. So name each shift amount as a machine integer, `let a = t as u16;`, and give the
-// relation between the names in the assert's `requires` (bit_vector sees nothing else, E111).
+// relation between the names in the assert's `requires` (bit_vector sees nothing else, E110).
 // A field of a struct variable (w.m for a Walk w) is rejected too, even a u32 field: name it
 // first, `let x = w.m;`, and write x in the fact.
 // The step changes the GOAL: the fact is proved about a and b, and is then known about the

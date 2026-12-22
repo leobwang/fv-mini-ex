@@ -54,7 +54,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | `NOTE: Verus failed to prove an assertion even though all of its sub-assertions succeeded` under a failed postcondition | every part shown in the tree was proved, but the solver could not combine them: a quantified fact it needed did not fire | a step that mentions the term the fact fires on (for `wf(old(mem)@, …)`: `ent(old(mem)@, f, j)`) |
 | assertion failed, on an `assert forall` | the stated fact is not true (or not provable) for some value of the bound variables | a missing antecedent, such as the index bound `i < 16` (R2's probe) |
 | possible arithmetic underflow/overflow on `f * 16 + j` | the index `j` is an unbridged shift-and-mask | M145's bridge |
-| bitvector assertion not satisfied | the formula is false at 64 bits, or needs a fact the bit-vector solver cannot see | check the masks; add `requires` (E114) |
+| bitvector assertion not satisfied | the formula is false at 64 bits, or needs a fact the bit-vector solver cannot see | check the masks; add `requires` (E113) |
 
 In the trees Verus writes `final(mem)` as `mut_ref_future(old(mem))`, `old(mem)` in the body as
 `mut_ref_current(old(mem))`, a parameter `e` as `old(e)`, and `mem@` as `mem.view()`.

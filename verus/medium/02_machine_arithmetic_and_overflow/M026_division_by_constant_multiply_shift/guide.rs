@@ -19,8 +19,8 @@ Part W: entries combined, on objects that are not the exercise's (no magic multi
 divisor, no 32 + s shift: 16-bit shifts and fixed exponents instead).
 Assumed: Verus basics (fn, requires/ensures, u16/u32/u64, `as int`, spec fn, proof fn); spec `/`
 and `%` on int; E051 (lemma_u64_shr_is_div, lemma2_to64); E052 (lemma_pow2_adds); E030 and M021
-(lemma_fundamental_div_mod); M019 and M021 (`assert … by (nonlinear_arith) requires …`); E083 (a
-tight product bound before an exec `*`); E084 (Ghost parameters). R1, R2, R4 and R5 recall those.
+(lemma_fundamental_div_mod); M019 and M021 (`assert … by (nonlinear_arith) requires …`); E082 (a
+tight product bound before an exec `*`); E083 (Ghost parameters). R1, R2, R4 and R5 recall those.
 */
 use vstd::prelude::*;
 use vstd::arithmetic::power2::{pow2, lemma_pow2_adds, lemma2_to64};
@@ -86,7 +86,7 @@ proof fn r3_quotient_from_bounds(x: int, d: int, q: int)
     lemma_fundamental_div_mod_converse(x, d, q, x - q * d);  // ◀ R3
 }
 
-// R4 · a tight product bound before an exec `*` changes the GOAL LIST (E083): the overflow goal of
+// R4 · a tight product bound before an exec `*` changes the GOAL LIST (E082): the overflow goal of
 // `(x as u32) * c` is not proved from bounds on x and c, because Verus does not multiply bounds.
 // nonlinear_arith knows a machine-typed variable's type range (x: u16 gives x <= 0xFFFF), but c
 // is a u32 here, so its smaller bound from the requires must be listed.

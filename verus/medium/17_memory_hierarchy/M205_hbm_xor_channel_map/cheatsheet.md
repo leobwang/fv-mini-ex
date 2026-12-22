@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `assert`, `proof { }`
 blocks inside exec code, `u32`/`u64`, structs with `pub` fields, the bit operators `>>`, `<<`, `&`,
-`|`, `^`. E129 (*Same cache line by XOR*) met `by (bit_vector)` and its blindness to `let`.
+`|`, `^`. E128 (*Same cache line by XOR*) met `by (bit_vector)` and its blindness to `let`.
 **New here:** `by (bit_vector)` on struct-valued spec fns, unpacking a struct variable into locals
 for the bit-vector solver, field-by-field struct equality, sums cast back to `u64` inside a
 bit-vector formula, and a two-sided bijection (encode after decode, decode after encode).

@@ -20,7 +20,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a cloakroom, not a key/value map).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants and decreases, Vec and
-v@, spec fn, proof fn, Option with `is` / `matches`), and impl View with self@ (E088, M049).
+v@, spec fn, proof fn, Option with `is` / `matches`), and impl View with self@ (E087, M049).
 */
 use vstd::prelude::*;
 

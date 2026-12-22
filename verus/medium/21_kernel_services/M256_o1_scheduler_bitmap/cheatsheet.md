@@ -7,8 +7,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`, `Vec`, its view `v@`,
 `push` and `set`, `spec fn`, `&mut` parameters and `&mut self` methods with `old`/`final` and a
-`wf`-style predicate (E115), `forall` with `#[trigger]`, `by (bit_vector)` with `requires`, and the
-vstd spec of `x.trailing_zeros()` (E108). **New here:** mutating one row of a `Vec<Vec<_>>` in place
+`wf`-style predicate (E114), `forall` with `#[trigger]`, `by (bit_vector)` with `requires`, and the
+vstd spec of `x.trailing_zeros()` (E107). **New here:** mutating one row of a `Vec<Vec<_>>` in place
 (`rows[i].push(x)`, `rows[i].remove(0)`), a per-bit `forall` for a word with one bit set or
 cleared, naming a struct field before `by (bit_vector)`, a trigger term that brings a struct
 predicate's `forall` into play, and `assert forall … implies … by { … }` over an `int` range.

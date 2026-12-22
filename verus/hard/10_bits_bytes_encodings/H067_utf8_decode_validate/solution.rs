@@ -2,7 +2,7 @@
 // GOAL
 //   UTF-8 (RFC 3629, shortest form only) writes a Unicode scalar value c in 1 to 4 bytes.
 //   is_scalar(c): c <= 0x10FFFF and c is not a surrogate (0xD800..=0xDFFF). utf8(c) is the
-//   encoding, frozen as in E109: 1 byte below 0x80, 2 below 0x800, 3 below 0x1_0000, else 4. The
+//   encoding, frozen as in E108: 1 byte below 0x80, 2 below 0x800, 3 below 0x1_0000, else 4. The
 //   lead byte is a prefix (none, 0xC0, 0xE0, 0xF0) plus the high bits of c; each continuation
 //   byte is 0x80 plus the next 6 bits. Check value (given, proved): utf8(0x20AC) == [0xE2, 0x82,
 //   0xAC], the euro sign.

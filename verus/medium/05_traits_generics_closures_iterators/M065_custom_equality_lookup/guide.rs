@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no Key, no record ids).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, loop isolation, Vec and
-v@, Option with `r matches Some(i)` / `r is None`), and E092: a generic fn whose `requires` says
+v@, Option with `r matches Some(i)` / `r is None`), and E091: a generic fn whose `requires` says
 the std trait's exec method obeys its vstd spec.
 */
 use vstd::prelude::*;

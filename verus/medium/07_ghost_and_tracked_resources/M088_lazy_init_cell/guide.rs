@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no Lazy, no once-cell).
 Assumed: Verus basics (fn, requires/ensures, &mut parameters with old/final, structs, u32/u64,
-spec fn), E098 (a PCell and its PointsTo, `Tracked(p)` arguments) and M087 (`.borrow_mut()` on a
+spec fn), E097 (a PCell and its PointsTo, `Tracked(p)` arguments) and M087 (`.borrow_mut()` on a
 Tracked field, an exec field kept in step with tracked state by a `wf`-style predicate).
 */
 use vstd::prelude::*;

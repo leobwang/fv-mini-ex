@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no Pages, no page addresses).
 Assumed: Verus basics (fn, requires/ensures, loops with invariants, u32/u64, Vec and v@, spec fn,
-Seq), E093 (for x in it: v.iter() with it.index@), M061 (a trait's method contracts inherited by
+Seq), E092 (for x in it: v.iter() with it.index@), M061 (a trait's method contracts inherited by
 its impls) and M073 (vstd's contract for next, remaining(), decrease(), from the caller's side).
 */
 use vstd::prelude::*;

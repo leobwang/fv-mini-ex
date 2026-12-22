@@ -9,7 +9,7 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is function **rn_…*
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `while` loops with
 invariants and `decreases`, `u32`, `Vec` and its view `v@`, `spec fn`, structs and `&mut self`
 methods with `old(self)`/`final(self)`. Unfolding a `drop_last` spec fn with `=~=` (M037 R6). FCFS
-admission with a token budget and a block budget, and the exec form of `blocks` (M195, E126). A
+admission with a token budget and a block budget, and the exec form of `blocks` (M195, E125). A
 struct invariant `well_formed` kept by `&mut self` methods (M192). **New here:** an induction lemma
 for a sum after `update` (R1), a sum is `>= 0` only by induction, and that fact is an overflow bound
 (R2), `=~=` on a spec map over a concatenation after a `Vec` change (R3), moving `no_duplicates`
@@ -270,5 +270,5 @@ invariants say where the preempted requests went and why the last one could not 
 | move the back of one Vec to the front of another | `let x = r.pop().unwrap(); w.insert(0, x);` | W1 |
 | rewrite entry `i` in a loop | lemma on the old view, `v.set(i, x)`, `=~=` on the spec map | W2 |
 | a loop whose bound shrinks | `while i < v.len() invariant i <= v.len() <= n, … decreases v.len() - i` | Part 1 |
-| block count of `len` in exec code | `let q = len / 16; if len % 16 == 0 { q } else { q + 1 }` | E126 |
+| block count of `len` in exec code | `let q = len / 16; if len % 16 == 0 { q } else { q + 1 }` | E125 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

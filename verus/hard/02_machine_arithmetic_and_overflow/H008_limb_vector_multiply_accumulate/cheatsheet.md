@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `u32`/`u64`,
 `Vec` and its view `v@`, `spec fn`, `proof fn`; M014 (loop isolation: a `requires` the loop needs is
 restated in the invariant); M018 (`=~=` facts about prefixes, for a spec fn that peels off
-`s.drop_last()`); E083 (a multiply-accumulate in `u128`, split into two words by `/` and `%`);
+`s.drop_last()`); E082 (a multiply-accumulate in `u128`, split into two words by `/` and `%`);
 M021 and M025 (`assert … by (nonlinear_arith) requires …`, a little-endian value spec with a weight
 per limb). R4, R5 and R6 recall those. **New here:** writing a `&mut Vec` in place with `set`, and
 `old`/`final` in its contract (R1); the two invariants every in-place loop needs (R2); a ghost
@@ -117,7 +117,7 @@ and `a@`. Placeholders: `s: Seq<u32>`, `k: int` with `0 <= k < s.len()`.
 ### One limb: the multiply-accumulate and its algebra
 
 **R5 · a tight product bound before a widened multiply-accumulate** changes the **goal list**
-(E083): the `+ z` after the `*` is an overflow goal too. The type's maximum covers the `*` only; the
+(E082): the `+ z` after the `*` is an overflow goal too. The type's maximum covers the `*` only; the
 largest product of two `u32`, `u32::MAX * u32::MAX = 2^64 - 2^33 + 1`, leaves room for two more
 `u32`. The split uses `/` and `%` by the literal `2^32`: `>> 32` and a truncating `as u32` have
 unknown values. In the exercise this is milestone `mul_add_wide`, one width up (`u64` limbs, `u128`

@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `&mut` parameters with `old`/`final`,
 structs, `Vec` and `v@`, `for` loops with invariants and loop isolation, `spec fn`, `proof fn`,
-`proof { }` blocks, `map!` and `set!` literals. From E099: the authority `GhostMapAuth`, ids, and
+`proof { }` blocks, `map!` and `set!` literals. From E098: the authority `GhostMapAuth`, ids, and
 `agree`. From M086: tracked values, `let tracked`, `Tracked<T>`, modules with `closed spec fn`,
 lending a tracked value. From M087: `.borrow_mut()` on a `Tracked` field, and an exec field kept in
 step with a tracked one (`wf`). From M093: the submap `GhostSubmap`, `split_points_to` and

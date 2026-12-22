@@ -18,9 +18,9 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no nodes, no epochs, no guards,
 no Domain, no reclaim).
 Assumed: Verus basics (fn, requires/ensures, &mut parameters with old/final, structs, Vec and v@,
-Option with `is`/`->`, spec fn, proof fn, for and while loops with invariants), E097 (tracked Map:
-tracked_empty, tracked_insert, tracked_remove), E098 (PCell, PointsTo, read through a permission),
-E099 (GhostMapAuth, GhostPointsTo, agree, Loc ids), M086 and M087 (Tracked<T> fields, `let tracked`,
+Option with `is`/`->`, spec fn, proof fn, for and while loops with invariants), E096 (tracked Map:
+tracked_empty, tracked_insert, tracked_remove), E097 (PCell, PointsTo, read through a permission),
+E098 (GhostMapAuth, GhostPointsTo, agree, Loc ids), M086 and M087 (Tracked<T> fields, `let tracked`,
 `Tracked(..)` in parameters, results and patterns, .borrow_mut() on a Tracked field, a wf-style
 predicate).
 */
@@ -297,7 +297,7 @@ impl Booth {
     }
 }
 
-// W2 · E099's agree + R4, both through the Booth's gate field: a car leaves. agree first, while
+// W2 · E098's agree + R4, both through the Booth's gate field: a car leaves. agree first, while
 // the ticket is still held, tells the Booth that the ticket's number is below next;
 // delete_points_to then takes the ticket back.
 impl Booth {

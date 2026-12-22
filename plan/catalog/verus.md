@@ -805,3 +805,4 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-22 | H162 | added | Shared row R29 (`NEW:` in shared.md): `06_heap_data_structures/expression_compiler`. Supersedes any earlier note that dropped this problem or put it out of scope. |
 | 2026-12-22 | H164 | added | Shared row R49 (`NEW:` in shared.md): `18_rdma_and_interconnects/ring_allreduce`. Supersedes any earlier note that dropped this problem or put it out of scope. |
 | 2026-12-22 | H165 | added | Shared row R66 (`NEW:` in shared.md): `23_simulation_engine_kernels/abelian_sandpile_least_action`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | E081–E152 | renumbered | Densify pass (BUILD_SPEC §3.2): E080 was dropped, so E081–E152 became E080–E151. Log rows above and the integration notes use the old numbers. |

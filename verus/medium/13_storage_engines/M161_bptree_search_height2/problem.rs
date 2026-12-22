@@ -5,7 +5,7 @@
 //   seps are the separators (u64) and leaves[i] is leaf i, a Vec of (key, value) pairs
 //   (u64, u64), at most 3 per leaf. Leaf i covers the keys k with seps[i - 1] <= k < seps[i]
 //   (in_child(seps, i, k)), with no bound past either end, so a key equal to a separator
-//   belongs to the leaf on its right (E117's convention). wf(t): seps.len() == leaves.len() - 1,
+//   belongs to the leaf on its right (E116's convention). wf(t): seps.len() == leaves.len() - 1,
 //   the separators strictly increase, each leaf's keys strictly increase, and every key of leaf
 //   i is covered by leaf i. in_tree(t, k, v): some leaf holds the pair (k, v).
 //   Return (c, r): c is the leaf the search descends to, the one that covers k

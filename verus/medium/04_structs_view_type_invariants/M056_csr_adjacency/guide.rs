@@ -21,7 +21,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no graph, no vertices,
 neighbors or boundaries).
 Assumed: Verus basics (fn, requires/ensures, structs, Vec and v@, for loops with invariants,
-spec fn, &mut self with old/final, overflow checks), and impl View with self@ (E088).
+spec fn, &mut self with old/final, overflow checks), and impl View with self@ (E087).
 */
 use vstd::prelude::*;
 

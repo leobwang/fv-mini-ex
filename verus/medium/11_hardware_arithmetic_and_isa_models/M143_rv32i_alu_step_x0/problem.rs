@@ -102,7 +102,7 @@ impl View for Cpu {
 
 /* SKELETON · alu_unit
   1. Before the match, one bit-vector fact: the masked amount b & 31u32 is below 32. Exec `<<`
-     and `>>` need their amount below the width (E107), and outside bit_vector `&` has no
+     and `>>` need their amount below the width (E106), and outside bit_vector `&` has no
      arithmetic meaning, so nothing else gives it. One fact serves all three shift arms.       R1
   2. match op, one arm per AluOp, each computing alu's arm in exec code. ADD and SUB: the
      wrapping methods, which the verifier knows equal wrap (M140). XOR, OR, AND, SLTU, SLL and
@@ -110,7 +110,7 @@ impl View for Cpu {
      casts that may not fit #[verifier::truncate]. It proves nothing: it silences a note that
      Verus prints only next to another error in the same function.                             W1
   3. SLT: compare a and b as i32 values, the way an emulator does. For an operand >= 2^31 the
-     cast does not fit, and outside bit_vector the cast's value is unknown (E112): one bridge
+     cast does not fit, and outside bit_vector the cast's value is unknown (E111): one bridge
      fact per operand that ties the cast's int value to signed().                              R2
   Checkpoints. Without step 1: "possible bit shift underflow/overflow" on the SLL and SRL arms,
   plus "note: function body check: not all errors may have been reported": the SRA arm fails
@@ -129,7 +129,7 @@ fn alu_unit(op: &AluOp, a: u32, b: u32) -> (r: u32)
 
 impl Cpu {
     /* SKELETON · step
-      1. Ask for the type invariant of self, a `&mut` reference (E089). It is what makes x0 read
+      1. Ask for the type invariant of self, a `&mut` reference (E088). It is what makes x0 read
          as 0 when the code reads the array, and what the write in step 3 must keep.           R3
       2. match i, one arm per instruction form, giving the destination register and the value.
          Read source registers straight from the array (index `as usize`; wf bounds them); R and

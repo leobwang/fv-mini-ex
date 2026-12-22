@@ -56,7 +56,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | postcondition not satisfied, on a `forall` postcondition | the invariants at `i = 512` do not give that clause | the invariant for that case (R3), or for that fact about the new values (R5) |
 | postcondition not satisfied, on `final(t).len() == 512` | the length was forgotten by the loop | R1 |
 | assertion failed | the asserted fact is not known there | the step that would supply it |
-| bitvector assertion not satisfied | the formula is false at 64 bits, or needs a fact the bit-vector solver cannot see | check the constants; add `requires` (E114) |
+| bitvector assertion not satisfied | the formula is false at 64 bits, or needs a fact the bit-vector solver cannot see | check the constants; add `requires` (E113) |
 
 In the trees Verus writes `final(v)` as `mut_ref_future(old(v))`, `old(v)` as
 `mut_ref_current(old(v))`, and `v[j]` as `v.view().index(j)`.

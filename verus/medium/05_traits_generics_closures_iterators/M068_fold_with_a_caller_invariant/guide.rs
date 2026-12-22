@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no fold over a Vec, no maxs).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, u32, Vec and v@, forall,
 proof fn), sequence extensionality and the drop_last step (M037), and closures with a contract,
-f.requires / f.ensures on one argument (E091, M067).
+f.requires / f.ensures on one argument (E090, M067).
 */
 use vstd::prelude::*;
 

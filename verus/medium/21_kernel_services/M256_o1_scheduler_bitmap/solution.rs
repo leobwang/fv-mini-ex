@@ -85,7 +85,7 @@ impl RunQueue {
     /* SKELETON · pick_next
       1. let b0 = self.bitmap; let p = b0.trailing_zeros() as usize. Its vstd spec: p <= 64,
          p == 64 exactly when b0 == 0, bit p of b0 is 1 when p < 64, and every bit below p is
-         0. These are facts about b0's shifts, not yet about any queue.                     (E108)
+         0. These are facts about b0's shifts, not yet about any queue.                     (E107)
       2. Every queue below p is empty: an `assert forall|q: int| 0 <= q < p implies …` whose
          body asserts that bit q of b0 is 0. That term is the trigger of well_formed()'s
          forall, which then says queue q is empty.                                            R3
@@ -153,7 +153,7 @@ impl RunQueue {
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Each method changes one queue (R1, R5) and then fixes one bit of the bitmap with a
     bit_vector forall about plain words (R2, W1). pick_next starts from trailing_zeros of the
-    bitmap (E108); R4's trigger term and R3's assert forall turn its bit facts into facts
+    bitmap (E107); R4's trigger term and R3's assert forall turn its bit facts into facts
     about the queues.
 H2. enqueue: name the old word, push, set bit p, one bit_vector forall, store. pick_next:
     trailing_zeros first, then prove "every queue below p is empty" before the p == 64 test, so

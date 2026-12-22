@@ -170,7 +170,7 @@ such as `post(b1, txs)`; a forall over indices does not. In the exercise, the co
 
 The probe shows that `assert(b1 == b2);` would do the same job: an `==` between sequences written
 directly in an `assert` is also proved element by element. A `==` inside a spec fn body or a `<==>`
-is not (E119).
+is not (E118).
 
 ### Splitting the log
 

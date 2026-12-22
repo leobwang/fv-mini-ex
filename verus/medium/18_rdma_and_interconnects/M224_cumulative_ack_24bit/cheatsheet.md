@@ -7,8 +7,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`, `spec fn`, structs, `&mut self`
 with `old`/`final`, early return. **Seen before, repeated here** so the sheet stands alone: a
-`bit_vector` assert with `requires` that turns `& 0xFF_FFFF` into `% 2^24` (E134), and `&mut self`
-with an early return that changes nothing (E135), and a `Ghost<nat>` field that mirrors a
+`bit_vector` assert with `requires` that turns `& 0xFF_FFFF` into `% 2^24` (E133), and `&mut self`
+with an early return that changes nothing (E134), and a `Ghost<nat>` field that mirrors a
 truncated register, assigned with `Ghost(…)` (M222's `ci_g`). **New here:** `wrapping_sub`, a
 bit-vector bridge through a local (never a field), a witness assert that refutes a `forall` on the
 left of an `==>`, the half-window distance between two mirrored registers, and a uniqueness fact

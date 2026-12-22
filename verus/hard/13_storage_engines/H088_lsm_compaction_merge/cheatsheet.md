@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn`, `proof fn`, `spec fn`, `requires`/`ensures`, `while` loops with
 invariants and `decreases`, `Vec` and its view `v@`, tuples, `Seq` with `subrange`/`push`/`drop_last`,
 `=~=` on sequences, `forall`. M037's prefix invariant (`acc == f(v@.subrange(0, i as int))`, then
-`v@.subrange(0, v.len() as int) =~= v@` after the loop), E118's `Entry` and M162's runs.
+`v@.subrange(0, v.len() as int) =~= v@` after the loop), E117's `Entry` and M162's runs.
 **New here:** `Map` values in specs: `insert`, `union_prefer_right`, `restrict` with `dom().filter`;
 `==` on maps proved key by key; a recursive spec fn that builds a `Map` from a sequence, its unfolding
 on `push`, and an induction lemma over `drop_last`; a loop with two cursors and invariants about
@@ -242,7 +242,7 @@ with `compacted(merged(…, …), bottom)` in place of `enabled(settings(…))`.
   `newer@.subrange(0, i + 1)` in spec code does not, since `i + 1` is already an `int`.
 - **No map `=~=` is needed in the loop** (R7): the map `==` in the invariant is checked key by key.
   What the verifier cannot do alone is unfold `run_map`: that is the lemma calls.
-- **Exec `!=` on `Entry` means spec `!=`** because `Entry` derives `Structural` (E118).
+- **Exec `!=` on `Entry` means spec `!=`** because `Entry` derives `Structural` (E117).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

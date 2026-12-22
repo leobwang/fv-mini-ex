@@ -16,7 +16,7 @@
 //       at the fraction t / den of the way is v = (den - t) * p + t * q, with 0 <= t <= den.
 //   (2) mission_ok: return true exactly when every waypoint is inside. Then every point of every
 //       leg wps[j] -> wps[j + 1] is inside too. side_at, which computes side at a waypoint, is given.
-//       The coordinate range makes every product fit in i64, so i128 is banned, as in E148.
+//       The coordinate range makes every product fit in i64, so i128 is banned, as in E147.
 //   Example: fence (0,0), (4,0), (4,4), (0,4), leg from (1,1) to (4,2). Halfway, den = 2 and t = 1
 //   give v = (5, 3), the point (2.5, 1.5). For edge 1, from (4,0) to (4,4), side is
 //   0 * (3 - 2 * 0) - 4 * (5 - 2 * 4) = 12, so the point is on the left.
@@ -117,7 +117,7 @@ proof fn leg_inside(poly: Seq<Pt>, p: Pt, q: Pt, v: (int, int), den: int, t: int
 }
 
 /* SKELETON · mission_ok
-  side_at below is given and verified: it computes side at a waypoint in i64 (E148 explains the
+  side_at below is given and verified: it computes side at a waypoint in i64 (E147 explains the
   method; you do not need it here), so there is no arithmetic left to do.
   1. Two nested loops: every waypoint against every edge. Return false at the first waypoint that
      is on the wrong side of an edge. That return needs no proof step.                      R5

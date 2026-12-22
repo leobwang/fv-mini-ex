@@ -74,7 +74,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | assertion failed, on the R5 `assert forall` | a case of it is not known: usually the loop's invariants are too weak to describe the new memory | the R1 and R2 invariants |
 | postcondition not satisfied, on `wf(final(mem)@, n as nat, …)` or `wf(final(mem)@, kpml4 as nat, …)` (tree: `…contains(pte_frame(ent(…))) ✘`) | `wf`'s quantified facts did not fire for the new memory, or a zero entry is not known to be non-present (both `wf` clauses are about `lvl.insert(n as nat, 4)`, so both cover `n`'s zero entries) | the frame argument (R5); the bit fact (R4) |
 | function body check: Resource limit (rlimit) exceeded | the solver ran out of steps, here a sign that it is searching without a fact it needs, not that the proof needs more time. In this exercise it shows up alone without the written-part invariant or without the R5 case for the new table, and beside a named error without the untouched part, without the R5 `assert forall`, or without `kbase == kpml4 * 512` | fix the named errors first, then add the missing fact; do not raise the limit |
-| bitvector assertion not satisfied | the formula is false at 64 bits, or needs a fact the bit-vector solver cannot see | check the constants; add `requires` (E114) |
+| bitvector assertion not satisfied | the formula is false at 64 bits, or needs a fact the bit-vector solver cannot see | check the constants; add `requires` (E113) |
 
 In the trees Verus writes `final(v)` as `mut_ref_future(old(v))`, `old(v)` as
 `mut_ref_current(old(v))`, `v@` as `v.view()`, and `s[k]` as `s.index(k)`.

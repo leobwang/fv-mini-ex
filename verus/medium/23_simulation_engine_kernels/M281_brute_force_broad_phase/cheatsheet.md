@@ -10,7 +10,7 @@ view `v@`, `spec fn`, `forall` with `#[trigger]`. **New here:** a result that ho
 elements with some property (`<==>` over `contains`), a sequence of pairs, `no_duplicates` after a
 push, the library lemma group about `contains`, and nested loops whose invariants fit together.
 `Aabb`, `wf` and `overlaps` are those of
-[E152](../../../easy/E152_aabb_overlap_witness/problem.rs), which proves that for well-formed boxes the
+[E151](../../../easy/E151_aabb_overlap_witness/problem.rs), which proves that for well-formed boxes the
 four comparisons hold exactly when the boxes have a common point. Nothing from it is needed here.
 
 ## How to read an entry

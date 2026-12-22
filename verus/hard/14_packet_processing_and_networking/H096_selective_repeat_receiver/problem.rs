@@ -4,7 +4,7 @@
 //   out-of-order segments and the sender resends only the lost ones), as a TCP receiver
 //   reassembles, over TCP's 32-bit sequence numbers: they wrap mod 2^32 = 0x1_0000_0000
 //   (RFC 9293 §3.4) and compare only within half the space, 2^31 = 0x8000_0000 (RFC 1982
-//   serial-number arithmetic, as in E121). One byte per segment. The sender's whole
+//   serial-number arithmetic, as in E120). One byte per segment. The sender's whole
 //   stream is the ghost sequence sent; byte number a (a = 0, 1, 2, ...) travels with sequence
 //   number a % 2^32. A receiver r: Rx holds
 //     nxt      ghost: the absolute number of the next byte to deliver (bytes 0 .. nxt-1 are out)

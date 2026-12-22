@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (RGBA pixels: four 8-bit colour
 channels in a u32, instead of four 16-bit fields in a u64).
 Assumed: Verus basics (fn, proof fn, requires/ensures, assert, u32/u64, spec fn, exists), and
-the prelude's spec add with `assert(F) by (bit_vector);` for a fact about & (E029, E134).
+the prelude's spec add with `assert(F) by (bit_vector);` for a fact about & (E029, E133).
 */
 use vstd::prelude::*;
 

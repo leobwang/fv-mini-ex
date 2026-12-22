@@ -6,8 +6,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `spec fn`, `u16`/`u32`;
-E111's `assert(F) by (bit_vector) requires A;`, where every wire and every `let` name `F` depends on
-is restated in `A`; E112's `signed(x: u32) -> int` and its arithmetic-shift trick on `w as i32`
+E110's `assert(F) by (bit_vector) requires A;`, where every wire and every `let` name `F` depends on
+is restated in `A`; E111's `signed(x: u32) -> int` and its arithmetic-shift trick on `w as i32`
 (an `i32` shifted right copies its sign bit into the bits shifted in).
 **New here:** int-valued spec fns (`as int`, `+`, `*` by a literal, `if`) inside a bit-vector
 fact, so a whole clause that weighs bit fields as numbers is one fact; one fact per field to find
@@ -34,7 +34,7 @@ To try a step of the exercise, copy `problem.rs` and run `tools/check-file <copy
 |---|---|---|
 | postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | no bit-vector fact gives that clause: the ordinary solver knows nothing about `>>`, `&`, `\|` or a cast that does not fit | one `by (bit_vector)` fact that is the clause itself (R1) |
 | assertion failed | a plain `assert` about shifts and masks went to the ordinary solver | add `by (bit_vector)` (R1) |
-| bitvector assertion not satisfied | the fact is false given only its own `requires`: a `let` name not restated (E111), a fn `requires` not copied in (R3), or a piece of the scramble in the wrong place | restate or copy the missing `requires`; for a wrong piece, one fact per field shows which (R2) |
+| bitvector assertion not satisfied | the fact is false given only its own `requires`: a `let` name not restated (E110), a fn `requires` not copied in (R3), or a piece of the scramble in the wrong place | restate or copy the missing `requires`; for a wrong piece, one fact per field shows which (R2) |
 | requires not satisfied | a `requires` of the bit-vector fact is not known at that point: usually a typo in a restated `let` (if the typo moves a piece, "bitvector assertion not satisfied" comes with it) | copy the `let`'s expression exactly |
 
 In the ✔/✘ tree a parameter `x` prints as `old(x)`, and hex literals print in decimal: the mask
@@ -61,7 +61,7 @@ branch (B-type) holds an even 13-bit offset whose bits `imm[12:1]` are scrambled
 unfolds every non-recursive spec fn in the fact, also one that returns an `int`: `as int`, `+`,
 `*` by a literal and `if` are fine, and it does that arithmetic exactly, with no wrapping. So a
 clause that weighs bit fields as numbers, `signed(..)` included, is proved by one bit-vector fact:
-the clause itself. No bridge facts for the ordinary solver are needed (compare E112's R3 and R4).
+the clause itself. No bridge facts for the ordinary solver are needed (compare E111's R3 and R4).
 The ordinary solver on its own knows nothing about `>>` and `&`. Placeholders: `px: u16`, an
 RGB555 pixel with 5-bit channels `blue(px)` (bits 4..0), `green(px)` (bits 9..5), `red(px)` (bits
 14..10), each an int; `s16` the signed value of a halfword.
@@ -80,7 +80,7 @@ solver. The second shows `s16`, with its `if` and its `- 0x1_0000`, read by the 
 **R2 · one bit-vector fact per field** changes the **goal list**: one goal per field instead of
 one for all of them. A fact about all fields at once fails as a whole, "bitvector assertion not
 satisfied", and says nothing about which piece is wrong. Facts about one field each fail alone, so
-the failing one names the piece. Each fact restates the same wires (E111). Placeholders: `px, q:
+the failing one names the piece. Each fact restates the same wires (E110). Placeholders: `px, q:
 u16` with `q` the pixel with red and blue swapped.
 
 | Experiment | Verifier |
@@ -133,9 +133,9 @@ new entry: encode_b's plan (W2) with the J layout.
 
 ### Worked combinations
 
-**W1 · R1 + E111:** RGB555 to BGR555: each channel kept with a mask and shifted to its new place
+**W1 · R1 + E110:** RGB555 to BGR555: each channel kept with a mask and shifted to its new place
 (green does not move), and the result stated as the input's channels weighed as numbers. The
-clause is the fact (R1), and its `requires` restate the `let` (E111's construct). This is the
+clause is the fact (R1), and its `requires` restate the `let` (E110's construct). This is the
 shape of a decoder.
 
 | Experiment | Verifier |
@@ -143,11 +143,11 @@ shape of a decoder.
 | probe `proof { assert(q as int == 1024 * blue(px) + 32 * green(px) + red(px)) by (bit_vector); }` | ✗ unknown |
 | off W1 `proof { assert(q as int == 1024 * blue(px) + 32 * green(px) + red(px)) by (bit_vector) requires q == ((px & 0x1Fu16) << 10u16) \| (px & 0x3E0u16) \| ((px >> 10u16) & 0x1Fu16); }` | ✗ postcondition `q as int == 1024 * blue(px) + 32 * green(px) + red(px),` |
 
-The probe leaves out the `requires`: inside the fact `q` is any halfword (E111).
+The probe leaves out the `requires`: inside the fact `q` is any halfword (E110).
 
 **W2 · R1 + R3:** pack three channels `r, g, b < 32` into a pixel: shift each to its place, join
 with `|`, put nothing into bit 15. One bit-vector fact proves all four clauses, joined with `&&`.
-Its `requires` restate the `let` (E111) and copy the fn's `requires` (R3). This is the shape of an
+Its `requires` restate the `let` (E110) and copy the fn's `requires` (R3). This is the shape of an
 encoder.
 
 | Experiment | Verifier |
@@ -164,21 +164,21 @@ bits with copies of the sign bit.
 
 ## Traps
 
-- **A `let` name is opaque inside bit_vector** (E111). Restate `imm == <its expression>` or
+- **A `let` name is opaque inside bit_vector** (E110). Restate `imm == <its expression>` or
   `w == <its expression>` as the fact's `requires`, copied exactly. A typo gives "requires not
   satisfied" on that line, and when it also moves a piece, "bitvector assertion not satisfied" on
   the fact as well.
 - **The fn's `requires` do not reach the fact** (R3). An encoder's fact without the range or
   without `imm % 2 == 0` is false: a too large or an odd offset does not fit the word.
 - **`signed()` and the weighted sums can go into the fact as they are** (R1). There is no need to
-  bridge by hand with range facts, as E112 did.
+  bridge by hand with range facts, as E111 did.
 - **The zero-mask clause is a clause too.** It needs the bit-vector fact like the other one; join
   both with `&&` in one fact.
 - **A wrong piece makes the whole fact fail** with no hint where. Prove one field at a time (R2).
 - **`imm[0]` is not stored.** Decoders leave bit 0 of `imm` zero; encoders need `imm % 2 == 0`.
 - **The decoder's sign copies** come from `((w as i32) >> 31u32) as u32` (all ones or all zeros),
   masked to the top bits. The bit-vector solver knows what the cast and the shift do; the ordinary
-  solver does not (E112).
+  solver does not (E111).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

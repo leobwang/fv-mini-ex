@@ -3,7 +3,7 @@
 //   One step of vLLM's continuous-batching scheduler. A request (struct Req) has an id and len,
 //   the number of its tokens whose KV cache (attention keys and values) the step keeps on the
 //   GPU. The cache has 16 blocks of B = 16 token slots, and a request of len tokens holds
-//   blocks(len) = (len + 15) / 16 of them (E126). Sched has the waiting queue, the running batch
+//   blocks(len) = (len + 15) / 16 of them (E125). Sched has the waiting queue, the running batch
 //   (oldest first) and free_blocks. Over a Seq<Req>, used(s) adds blocks(len), tokens(s) adds len,
 //   and ids(s) lists the ids. well_formed (frozen): free_blocks + used(running) == 16 (no block is
 //   lost), every len is in 1 ..= 256 (max_model_len = 256, the whole cache: vLLM refuses to
@@ -97,7 +97,7 @@ impl Sched {
       2. lemma_swap_no_dup: to multisets, swap the two halves there, and back.            R4, R5
       3. preempt_newest: ghost copies of both lists, pop the newest request r, call
          lemma_used_nonneg on what is left (or free_blocks + need may overflow), add r's block
-         count (E126's exec form) to free_blocks, and insert r at index 0 of waiting. The ids of
+         count (E125's exec form) to free_blocks, and insert r at index 0 of waiting. The ids of
          waiting ++ running were rest ++ [r.id] and are now [r.id] ++ rest, where rest is the ids
          of the old waiting ++ the new running: name both with =~=, then lemma_swap_no_dup.
          W1 is the same move in the other direction.                                 R2, R3, W1

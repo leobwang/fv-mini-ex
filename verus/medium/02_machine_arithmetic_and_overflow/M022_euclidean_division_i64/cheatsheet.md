@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `i32`/`u32`, `as int`, `spec fn`,
-`proof fn`, `Option` results with `r is None` and `r matches Some(…) ==> …`; E081 (the magnitude of
+`proof fn`, `Option` results with `r is None` and `r matches Some(…) ==> …`; E080 (the magnitude of
 a signed `x` as `(-(x + 1)) as u64 + 1`, because `-x` overflows at the minimum and a negative
 `x as u64` has no known value); M021 (`lemma_fundamental_div_mod` and
 `assert … by (nonlinear_arith) requires …`). R2 and R3 recall M021's two. **New here:** what exec
@@ -36,9 +36,9 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | precondition not satisfied on an exec signed `x / d` (tree `x.div_req(d)`) | `d != 0` and `!(x == MIN && d == -1)` are not both known there | exclude both cases first (R1); in the exercise this is the `None` test |
 | postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | what the verifier knows at the return does not imply that clause | fix that clause only, even when the tree marks other parts ✘. Usually a missing fact about a product: the div-mod equation (R2), a multiplied-out identity (R3), or the sign flip (R5) |
 | possible arithmetic underflow/overflow on `-e` | the negation may hit the minimum, whose negation does not fit | prove `e > MIN` (R5), or negate something smaller and subtract 1 afterwards (R4) |
-| possible division by zero (unsigned `ua / ub`) | `ub != 0` is not known: often `ub` came from a cast whose value is unknown | compute `ub` so its value is known (E081's route) |
+| possible division by zero (unsigned `ua / ub`) | `ub != 0` is not known: often `ub` came from a cast whose value is unknown | compute `ub` so its value is known (E080's route) |
 | requires not satisfied (on a fact in a `nonlinear_arith` `requires` list) | that fact is not known at this point | establish it first: the lemma call (R2) and the shift (R3) for `a == ub * q + m`, the `None` test for `ub >= 2 \|\| a != i64::MIN` |
-| note: recommendation not met: value may be out of range of the target type | a cast whose operand may not fit, so its value is unknown | make the operand's range known at the cast (R4, E081) |
+| note: recommendation not met: value may be out of range of the target type | a cast whose operand may not fit, so its value is unknown | make the operand's range known at the cast (R4, E080) |
 
 In the trees Verus writes the function's parameters as `old(a)`, `old(b)`. It writes a negation
 `-e` as `0 - e`, or as `tmp% - e` when `e` contains a cast (read both as `-e`). A cast whose value
@@ -118,7 +118,7 @@ values, so the step needs no `requires`. Placeholders: `x d q1 r1: int`, `-x - 1
 | off R3 `assert(d * (-q1 - 1) == -(d * q1) - d) by (nonlinear_arith);` | ✗ postcondition `x == d * (-q1 - 1) + (d - 1 - r1)` |
 
 Why `-x - 1` and not `-x`: `-x` overflows at the minimum, while `-(x + 1)` lies in
-`0 ..= i32::MAX` and its cast to `u32` is exact (E081).
+`0 ..= i32::MAX` and its cast to `u32` is exact (E080).
 
 ### Building a result that may be the minimum
 
@@ -172,8 +172,8 @@ Placeholders: `x: i32`, `e: u32 >= 1`, `q: i32`, `x == e * q`, result `p == -q`.
 | off W1 `lemma_fundamental_div_mod(x1 as int, d as int);` | ✗ postcondition `d * q <= x` · ✗ postcondition `x < d * q + d` · ✘ `old(d) * q <= old(x)` · ✘ `old(x) < old(d) * q + old(d)` |
 | off W1 `assert(d * (-q1 - 1) == -(d * q1) - d) by (nonlinear_arith);` | ✗ postcondition `d * q <= x` · ✗ postcondition `x < d * q + d` · ✘ `old(d) * q <= old(x)` · ✘ `old(x) < old(d) * q + old(d)` |
 
-**W2 · E081 + R2 + R5:** `x >= 0` divided by a negative `d: i32`, as `(q, m)` with
-`x == d * q + m` and `0 <= m < -d`. Take the magnitude `ud` of `d` (E081), divide in `u32` (R2), and
+**W2 · E080 + R2 + R5:** `x >= 0` divided by a negative `d: i32`, as `(q, m)` with
+`x == d * q + m` and `0 <= m < -d`. Take the magnitude `ud` of `d` (E080), divide in `u32` (R2), and
 flip the quotient (R5). Here the quotient is `>= 0`, so `-q` cannot overflow and only the second
 R5 step is needed.
 
@@ -191,7 +191,7 @@ The exercise runs W1 (on `i64` and `u64`, with the magnitude `ub` of `b` as divi
   the spec wants `-4` and `1`. For `b < 0` Verus knows nothing about the exec result (R1).
   Divide magnitudes in `u64`.
 - **`-b` overflows at `i64::MIN`**, and a negative `b as u64` has an unknown value (then
-  `ua / ub` fails "possible division by zero"). Use E081's `(-(b + 1)) as u64 + 1`, which gives
+  `ua / ub` fails "possible division by zero"). Use E080's `(-(b + 1)) as u64 + 1`, which gives
   `2^63` for `b == i64::MIN`.
 - **`-a` overflows at `i64::MIN` too.** For `a < 0` divide `-(a + 1)` (that is `|a| - 1`) and
   shift the result by one (R3): `q = -uq - 1`, `m = ub - 1 - um`. No case split on `um == 0` is
@@ -214,7 +214,7 @@ The exercise runs W1 (on `i64` and `u64`, with the magnitude `ub` of `b` as divi
 | Need | Write | Entry |
 |---|---|---|
 | the two inputs with no `i64` answer | `b == 0 \|\| (a == i64::MIN && b == -1)` | R1 |
-| `\|b\|` as `u64`, also for `i64::MIN` | `if b > 0 { b as u64 } else { (-(b + 1)) as u64 + 1 }` | E081 |
+| `\|b\|` as `u64`, also for `i64::MIN` | `if b > 0 { b as u64 } else { (-(b + 1)) as u64 + 1 }` | E080 |
 | the equation `ua == ub * (ua / ub) + ua % ub` | `proof { lemma_fundamental_div_mod(ua as int, ub as int); }` | R2 |
 | floor quotient and remainder of a negative `a` | divide `ua = (-(a + 1)) as u64`; then `-uq - 1` and `ub - 1 - um` | R3 |
 | multiply out `ub * (-uq - 1)` | `assert(ub * (-uq - 1) == -(ub * uq) - ub) by (nonlinear_arith);` | R3 |

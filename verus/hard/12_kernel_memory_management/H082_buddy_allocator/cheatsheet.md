@@ -8,7 +8,7 @@ is **wn_…**. Toggle its step, save, and watch the same errors appear. Generic 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with `invariant` and
 `decreases`, `Vec` and its view `v@`, `spec fn`, `proof fn`, `Option`; `&mut self` with `old(self)`
 and `final(self)`; a struct with a `Ghost` field, a `wf()` predicate and ghost updates in
-`proof { }` (E115, M153); `Map`, `choose` and `assert forall … implies … by` (H024); vstd's `pow2`
+`proof { }` (E114, M153); `Map`, `choose` and `assert forall … implies … by` (H024); vstd's `pow2`
 and `lemma_u64_shl_is_mul` (M154). **New here:** `% pow2(k)` with a variable `k` through a table
 lemma, witnesses re-indexed after `Seq::remove`/`Seq::push`, naming the pair instance the
 solver misses, a ghost map that carries the block a loop is working on, `loop` with `ensures`

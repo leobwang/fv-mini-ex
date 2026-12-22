@@ -32,7 +32,7 @@ verus! {
   2. In the body ask f about the middle element, f(&v[mid]). The call needs
      f.requires((&v[mid],)); afterwards f.ensures((&v[mid],), c) is known.                    R1
      The tie turns that into c == ord_of(key(v[mid]), target).                                R2
-  3. match on the answer (an exec `==` on Ordering has no spec, E092). Equal: return Some(mid).
+  3. match on the answer (an exec `==` on Ordering has no spec, E091). Equal: return Some(mid).
      Less: key(v[mid]) < target, so lo = mid + 1. Greater: hi = mid.
      Each arm knows its case.                                                                 R3
   4. Invariants. Inside the loop the `requires` are not known, so restate what the body needs:

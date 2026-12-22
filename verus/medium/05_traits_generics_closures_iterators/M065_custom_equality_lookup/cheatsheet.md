@@ -9,7 +9,7 @@ watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, loop
 isolation (M037 R3), `Vec` and its view `v@`, `Option` results with `r matches Some(i)` and
-`r is None`; and E092: a generic fn whose `requires` says that a std trait's exec method obeys its
+`r is None`; and E091: a generic fn whose `requires` says that a std trait's exec method obeys its
 vstd spec (`T::obeys_cmp_spec()`). **New here:** how vstd specifies `PartialEq`
 (`PartialEqSpecImpl`, `obeys_eq_spec`, `eq_spec`); writing `impl PartialEq` against that spec;
 exec `==` on a generic `T`; `eq_spec` versus spec `==`; calling a generic fn on a concrete type

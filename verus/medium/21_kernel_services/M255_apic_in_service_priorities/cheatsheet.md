@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u8`/`u16`/`u32`, `Vec`, its view `v@`
 and `push`, `Seq`, `spec fn`, `proof fn`, `Option`, an early `return`, `&&` guarding its right side
-(E143, R4). **New here:** the topic's interrupt model (vectors, priority classes, the in-service
+(E142, R4). **New here:** the topic's interrupt model (vectors, priority classes, the in-service
 stack), a `&mut Vec` parameter with `old`/`final`, `pop`, a pairwise `forall` predicate kept by push
 and pop, the spec forms `r is None` and `r matches Some(x) ==> P`, exec `>>` read as the spec `>>`,
 a `proof fn … by (bit_vector)` lemma, a proof by induction (a recursive `proof fn` with
@@ -86,7 +86,7 @@ at every return. In the body, `t` is the current value. After `t.push(x)`, `t@` 
 
 **R2 · a guarded reject before the push** changes the **context** for the code after it.
 `n > 0 && x <= t[n - 1]` reads `t[n - 1]` only when there is a last element (the left side of `&&`
-guards the right side, E143's R4). The early return leaves `t` untouched, so `!ok ==> final(t)@ == old(t)@`
+guards the right side, E142's R4). The early return leaves `t` untouched, so `!ok ==> final(t)@ == old(t)@`
 holds there. After the `if`, `n == 0 || x > t[n - 1]` is known, and with it the pairwise predicate
 survives the push (on an empty `t` there is no pair to keep): every earlier element is below the last one, which is below `x`. Placeholders: `t` with
 `rising(old(t)@)`, the result `ok: bool`.

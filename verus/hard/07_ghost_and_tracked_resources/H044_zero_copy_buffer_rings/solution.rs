@@ -188,7 +188,7 @@ impl Ring {
       moves from sq_perms to dev.
       1. Remove sq's head in exec code (R2).                                                    R2
       2. In a proof block, pop sq_perms' head (R2) and insert it into dev under the index
-         (E097's tracked_insert; `i as nat`).                                                    R2
+         (E096's tracked_insert; `i as nat`).                                                    R2
       3. Return the index. remove(0) on the Vec gives drop_first by itself; wf's SQ clauses
          hold for the shifted lists by themselves (R2).
       Checkpoints (measured on the solution). Without step 2: "postcondition not satisfied" on
@@ -223,7 +223,7 @@ impl Ring {
 
     /* SKELETON · device_complete
       The device finishes buffer i: it owns i's permission (in dev), so it may write the cell.
-      1. Take i's permission out of dev into a `let tracked mut` local q (E097's tracked_remove;
+      1. Take i's permission out of dev into a `let tracked mut` local q (E096's tracked_remove;
          the requires says dev holds i).
       2. Do the device's work through it: read bufs[i], lending the local as `Tracked(&q)`,
          then write back the result, lending it as `Tracked(&mut q)` (M089's R4: dev_result is
@@ -234,7 +234,7 @@ impl Ring {
       on `final(self).wf()` (✘ on wf's CQ contents clause) and on `*final(self).cq_perms@.last()
       .value() == dev_result(..)`. Without the tracked push: "postcondition not satisfied" on
       `final(self).wf()` (✘ on wf's CQ length clause) and on `final(self).cq_perms@ ==
-      old(self).cq_perms@.push(..)`. `Tracked(q)` (the owned local, as if it were E098's
+      old(self).cq_perms@.push(..)`. `Tracked(q)` (the owned local, as if it were E097's
       reference) in read: E0308 "mismatched types", expected `&PointsTo<u64>`, found
       `PointsTo<u64>`, and rustc's help "consider borrowing here" `&q` is the fix; in write the
       same with `&mut PointsTo<u64>` and "consider mutably borrowing here" `&mut q`.

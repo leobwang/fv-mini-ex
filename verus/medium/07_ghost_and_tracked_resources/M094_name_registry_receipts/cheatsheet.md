@@ -11,7 +11,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 inside a loop the `requires` and earlier facts are not known, so an invariant restates them. From
 M046: `broadcast use vstd::seq_lib::group_seq_properties;` at file level for `push`/`contains`
 facts. From M087: tracked values, `let tracked`, `Tracked<T>` fields changed in place through
-`.borrow_mut()`. From E099: a `GhostMapAuth` (the authority over a ghost map), a `GhostPointsTo`
+`.borrow_mut()`. From E098: a `GhostMapAuth` (the authority over a ghost map), a `GhostPointsTo`
 (one entry of it), `agree`, and ids of type `Loc`. **New here:** allocating an authority
 (`GhostMapAuth::new`); `insert` on it; turning a points-to into a **persistent** one (`persist`)
 that can be copied (`duplicate`) but never changed; reading an authority in a `Tracked` field

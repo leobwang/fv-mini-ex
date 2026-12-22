@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `if` with an early `return`, `for` loops
 with invariants, `i32`/`i64`, `Vec` and its view `v@`, structs, `spec fn`, `forall`. **New here:**
 comparing with a fraction by cross-multiplication, whose direction depends on a sign; two-sided
-bounds on a product of signed values (E148 is the warm-up); a parity kept by toggling a `bool`; the
+bounds on a product of signed values (E147 is the warm-up); a parity kept by toggling a `bool`; the
 next place on a ring, `(i + 1) % n`; a helper `fn` that returns a specified `bool`.
 
 ## How to read an entry

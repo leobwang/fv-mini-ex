@@ -19,7 +19,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (framebuffers, not matrix tiles).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, loop isolation, usize,
 Vec and v@, Vec::new/push, spec fn), `by (nonlinear_arith)` (E016, M057), and the masked load of
-E136.
+E135.
 */
 use vstd::prelude::*;
 

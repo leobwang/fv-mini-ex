@@ -152,7 +152,7 @@ pub open spec fn lock_inv(
 // END SPEC
 
 /* SKELETON · new_lock
-  1. Make the parts: the cell with its permission (E098), one GhostVarAuth/GhostVar pair for each
+  1. Make the parts: the cell with its permission (E097), one GhostVarAuth/GhostVar pair for each
      user, both 0 (R8), and two tokens from ONE authority over the empty set.             R3, R8
   2. Note all the ids in a `let ghost`, an Ids { … }.                                          R2
   3. Pack the permission and the two authorities into a Payload, and make the atomic: false, with

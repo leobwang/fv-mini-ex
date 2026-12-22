@@ -19,7 +19,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a made-up 32-bit descriptor
 word instead of a 64-bit page-table entry, and no loop).
 Assumed: Verus basics (fn, requires/ensures, assert, spec fn, structs), u32/u64, Vec and v@, `for`
-loops with invariants (M037), and `assert(F) by (bit_vector) requires A;` (E114).
+loops with invariants (M037), and `assert(F) by (bit_vector) requires A;` (E113).
 */
 use vstd::prelude::*;
 

@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `spec fn` and `proof fn` with `requires`/`ensures`, recursive spec fns
 with `decreases`, `Seq` with `s[i]`, `s.len()`, `s.last()`, `s.drop_last()` and `s.update(k, v)`,
-`=~=` (M037), and the one's-complement addition `oc_add` (E120, M167). **New here:** a proof by
+`=~=` (M037), and the one's-complement addition `oc_add` (E119, M167). **New here:** a proof by
 induction on a sequence (a proof fn that calls itself on `s.drop_last()`), facts about `%` by a
 literal, moving a `forall` from `s.drop_last()` to `s` with `assert forall`, `update` against
 `drop_last`, calling lemmas on the right sequences, and naming a witness to refute "every entry

@@ -10,7 +10,7 @@ are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 `match` on an enum, structs and struct update syntax (`S { f: v, ..s }`), `Seq` and its
 operations (`push`, `take`, `remove`, `drop_first`, indexing). From M192:
 `assert forall|x| P(x) implies Q(x) by { … }` proves a forall one instance at a time.
-**Seen before, repeated here** so the sheet stands alone: `psn_add` and 24-bit PSNs (E134, M224),
+**Seen before, repeated here** so the sheet stands alone: `psn_add` and 24-bit PSNs (E133, M224),
 a state machine as spec fns with an invariant you write (H108). **New here:** channels as lossy
 first-in-first-out `Seq`s, a forall over a channel's contents that survives push, remove and
 drop_first, extensionality on `take` prefixes inside an invariant, a bound that makes a wrapped

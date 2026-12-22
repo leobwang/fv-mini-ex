@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, loop
 isolation for `requires` and for checks made before a loop (M037 R3, M250 R3), an early `return`
 inside a loop (M250 R4), `Vec` and its view `v@`, `Option`, `Result` with the topic's `Errno` enum
-(E144). From E025: a `&mut Vec` parameter with `old(v)` (its value at entry) and `final(v)` (its
+(E143). From E025: a `&mut Vec` parameter with `old(v)` (its value at entry) and `final(v)` (its
 value at the return), `v.set(i, x)` (which gives `v@ == old(v)@.update(i, x)` and requires
 `i < v.len()`), and restating `v.len()` in a loop that sets `v` (E025 R2). **New here:** error
 precedence frozen as a spec fn returning `Option<Errno>`, a search loop whose body may `set` the

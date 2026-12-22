@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u8`/`u32`/`u64`, `Vec` and its view
 `v@`, `&mut self` with `old`/`final`, `spec fn`, `Ghost` values, enum results tested with `is`.
 **Seen before, repeated here** so the sheet stands alone: `assert(F) by (bit_vector);` that
-bridges `>>` and `&` to `/` and `%`, with `requires` that name `let` variables (E029, E113, E134);
+bridges `>>` and `&` to `/` and `%`, with `requires` that name `let` variables (E029, E112, E133);
 an enum result specified with `is … <==>`, an overflow-safe range test, a narrowing cast made exact
 by a known bound, and `Vec::set` (M217); `wrapping_add` (E043); a struct whose well-formedness a
 `&mut self` method must keep, with a `Vec` field (M206). **New here:** a ghost `Seq` field updated

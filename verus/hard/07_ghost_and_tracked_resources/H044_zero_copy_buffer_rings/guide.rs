@@ -18,8 +18,8 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no Ring, no queues of buffers,
 no device, no % 251).
 Assumed: Verus basics (fn, requires/ensures, &mut parameters with old/final, structs, Vec and v@,
-spec fn, proof fn, recursion with decreases), E097 (tracked Map: tracked_insert, tracked_remove),
-E098 (PCell, PointsTo, read/write through a permission), M087 and M089 (Tracked<T> fields,
+spec fn, proof fn, recursion with decreases), E096 (tracked Map: tracked_insert, tracked_remove),
+E097 (PCell, PointsTo, read/write through a permission), M087 and M089 (Tracked<T> fields,
 `let tracked`, `Tracked(..)` patterns, .borrow_mut() on a Tracked field, a Ghost field set from
 a spec expression, a wf-style predicate).
 */

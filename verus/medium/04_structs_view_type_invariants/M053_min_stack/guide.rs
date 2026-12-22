@@ -21,7 +21,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no stack, no minimum).
 Assumed: Verus basics (fn, requires/ensures, structs, Vec and v@, spec fn, proof fn, proof { }
 blocks, &mut self with old/final), `exists` and `s.contains(x)` in specs, Rust modules, and
-impl View (E088, M049).
+impl View (E087, M049).
 */
 use vstd::prelude::*;
 

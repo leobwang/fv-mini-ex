@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (numbers, not a graph).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants, u32/u64, Vec and v@,
 spec fn, proof fn), the M037 constructs (Vec::new/push, for loops, loop isolation), the deep_view
-bridge assert (E104, M112), and induction over a sequence by drop_last (E106).
+bridge assert (E103, M112), and induction over a sequence by drop_last (E105).
 */
 use vstd::prelude::*;
 use vstd::set_lib::{set_int_range, lemma_len_subset};

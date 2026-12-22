@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `spec fn` with `decreases`, `proof fn` with `requires`/`ensures`,
 `assert`, a lemma call; `Seq`, `Seq::new`, `s.drop_first()`, `s.subrange(a, b)`;
-`assert(F) by (bit_vector);` and the bridge `x & 31 == x % 32` (E137); the shuffle-down reduction
+`assert(F) by (bit_vector);` and the bridge `x & 31 == x % 32` (E136); the shuffle-down reduction
 (M239), whose rounds are the same lockstep `Seq::new` shape. **New here:** bit-vector facts on
 `u32` copies of `int` arguments, with a disjunction of literals and a computed copy in the
 `requires` (R1, R2); an induction that steps an index by a stride (R3); proving an open-spec

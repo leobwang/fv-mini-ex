@@ -18,7 +18,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on an object that is not the exercise's (a lamp that fades, no random numbers).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, Option, Vec, spec fn, proof fn,
-int arithmetic in spec code, forall/exists), and a spec fn that is a k-fold iterate (E149).
+int arithmetic in spec code, forall/exists), and a spec fn that is a k-fold iterate (E148).
 */
 use vstd::prelude::*;
 use vstd::arithmetic::div_mod::{lemma_fundamental_div_mod, lemma_mod_multiples_basic, lemma_mod_sub_multiples_vanish};

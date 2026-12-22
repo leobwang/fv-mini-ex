@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects (
 numbers, newest first: no LRU, no erase, no trunc).
 Part W: the entries combined, on the same objects, in the shape of the exercise's run lemma.
 Assumed: Verus basics (spec fn with decreases, proof fn, requires/ensures, assert), Seq,
-seq![..] literals and s.drop_first(), E132 (a state threaded through a recursion over a trace).
+seq![..] literals and s.drop_first(), E131 (a state threaded through a recursion over a trace).
 */
 use vstd::prelude::*;
 

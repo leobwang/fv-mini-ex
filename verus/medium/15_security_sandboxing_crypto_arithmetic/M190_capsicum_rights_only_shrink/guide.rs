@@ -21,7 +21,7 @@ Part W: entries combined, on objects that are not the exercise's (flags that onl
 that only shrink).
 Assumed: Verus basics (fn, requires/ensures, u32/u64, proof fn, proof blocks), a struct with
 private fields and pub closed spec fn observers, #[verifier::type_invariant] with
-use_type_invariant (E064, E090).
+use_type_invariant (E064, E089).
 */
 use vstd::prelude::*;
 

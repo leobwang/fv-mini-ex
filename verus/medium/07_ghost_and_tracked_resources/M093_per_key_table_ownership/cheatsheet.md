@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `&mut` parameters with `old`/`final`,
-structs, `Vec` and `v@`, `spec fn`, `proof fn`, `proof { }` blocks, `map!` literals. From E099: the
+structs, `Vec` and `v@`, `spec fn`, `proof fn`, `proof { }` blocks, `map!` literals. From E098: the
 authority `GhostMapAuth`, the points-to `GhostPointsTo`, their ids, and `agree`. From M086: tracked
 values, `let tracked`, `Tracked<T>`, modules with `closed spec fn`, lending a tracked value as
 `Tracked(&k)`. From M087: `.borrow_mut()` on a `Tracked` field, and an exec field kept in step

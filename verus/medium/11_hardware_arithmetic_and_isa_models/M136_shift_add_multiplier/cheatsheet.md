@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `proof fn`, `requires`/`ensures`, structs, `u16`/`u32`/`u64`,
-`spec fn`. E111 (`assert(..) by (bit_vector) requires ..;`, `let` names opaque inside it), M132's
+`spec fn`. E110 (`assert(..) by (bit_vector) requires ..;`, `let` names opaque inside it), M132's
 R1 and R4 (induction by a recursive `proof fn`; `by (nonlinear_arith) requires ..`) and M134's R1
 and R2 (the clocked model `run(st, k)` with induction over cycles; bit_vector facts with a
 variable shift amount). R2 and R5 below recall those two on this problem's shapes. **New here:**
@@ -87,7 +87,7 @@ The first probe goes to the ordinary solver ("assertion failed"). The second is 
 
 **R2 · a bit_vector fact with a variable shift amount** changes the **context**: it says what a
 register looks like after `k` clocks, for every `k` at once. The bound on `k` goes in the
-`requires` (E111): at `k == 0xFFFF`, `(k + 1) as u16` wraps to 0 and the fact is false. A cast
+`requires` (E110): at `k == 0xFFFF`, `(k + 1) as u16` wraps to 0 and the fact is false. A cast
 inside the fact is fine. Placeholders: `x: u16`, `k: u16` with `k < 16`.
 
 | Experiment | Verifier |
@@ -191,7 +191,7 @@ that bit, plus W1's shape facts for both shifting registers. The induction lemma
   the last step of `mul_correct`.
 - **The induction lemma must give `run(init(a, b), k).i == k`.** The shapes are stated with the
   register `i`, and the one-cycle lemma requires `s.i < 32`.
-- **The bit-vector solver sees only its own `requires`** (E111). Registers named with `let` must be
+- **The bit-vector solver sees only its own `requires`** (E110). Registers named with `let` must be
   restated there back to `a`, `b` and `i`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 

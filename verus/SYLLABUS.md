@@ -134,183 +134,183 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E081 | Magnitude of any i64 | i64::MIN asymmetry, signed-to-unsigned cast only when nonnegative, -(x + 1) trick |  | OK |
-| E082 | Checked multiply-add | vstd specs of std checked_mul / checked_add, `?` on Option |  | OK |
-| E083 | Widening multiply into high and low words | u128 widening casts, u128 overflow obligation, splitting by / and % with the literal 2^64 |  | OK |
-| E084 | Wraparound-safe timer comparison | modeling a w-bit hardware counter as true time mod 2^w with Ghost parameters, wrapping_sub as a modular difference |  | OK |
+| E080 | Magnitude of any i64 | i64::MIN asymmetry, signed-to-unsigned cast only when nonnegative, -(x + 1) trick |  | OK |
+| E081 | Checked multiply-add | vstd specs of std checked_mul / checked_add, `?` on Option |  | OK |
+| E082 | Widening multiply into high and low words | u128 widening casts, u128 overflow obligation, splitting by / and % with the literal 2^64 |  | OK |
+| E083 | Wraparound-safe timer comparison | modeling a w-bit hardware counter as true time mod 2^w with Ghost parameters, wrapping_sub as a modular difference |  | OK |
 
 #### 03_vec_and_slice_algorithms
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E085 | Swap two slice entries | index assignment `s[i] = x` on `&mut [T]`, slice view `s@`, the `final(s)@` update chain |  | OK |
-| E086 | Split a slice into halves | range slicing `&s[a..b]`, `&s[..m]` and `&s[m..]`; `s.split_at(m)`; Seq `+` on slice views |  | OK |
-| E087 | Multiset of a split | `vstd::seq_lib::lemma_multiset_commutative`; rewriting `s` as `s.subrange(0, k) + s.subrange(k, n)` with an `=~=` assert |  | OK |
+| E084 | Swap two slice entries | index assignment `s[i] = x` on `&mut [T]`, slice view `s@`, the `final(s)@` update chain |  | OK |
+| E085 | Split a slice into halves | range slicing `&s[a..b]`, `&s[..m]` and `&s[m..]`; `s.split_at(m)`; Seq `+` on slice views |  | OK |
+| E086 | Multiset of a split | `vstd::seq_lib::lemma_multiset_commutative`; rewriting `s` as `s.subrange(0, k) + s.subrange(k, n)` with an `=~=` assert |  | OK |
 
 #### 04_structs_view_type_invariants
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E088 | Read a struct through its view | impl View, self@ with a tuple view, overflow-safe comparison |  | OK |
-| E089 | Use a type invariant | use_type_invariant(self) |  | OK |
-| E090 | Write the type invariant | #[verifier::type_invariant], invariant checked at every construction |  | OK |
+| E087 | Read a struct through its view | impl View, self@ with a tuple view, overflow-safe comparison |  | OK |
+| E088 | Use a type invariant | use_type_invariant(self) |  | OK |
+| E089 | Write the type invariant | #[verifier::type_invariant], invariant checked at every construction |  | OK |
 
 #### 05_traits_generics_closures_iterators
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E091 | Closure with a contract | closure literal `\|x: u64\| -> (r: u64) requires .. ensures .. { .. }`, f.requires / f.ensures |  | OK |
-| E092 | Generic min through Ord::cmp | vstd::std_specs::cmp::OrdSpec, obeys_cmp_spec, cmp_spec, match on core::cmp::Ordering |  | OK |
-| E093 | Loop over v.iter() with its ghost index | `for x in it: v.iter()`, it.index@, `*x == v@[it.index@]` inside the body |  | OK |
+| E090 | Closure with a contract | closure literal `\|x: u64\| -> (r: u64) requires .. ensures .. { .. }`, f.requires / f.ensures |  | OK |
+| E091 | Generic min through Ord::cmp | vstd::std_specs::cmp::OrdSpec, obeys_cmp_spec, cmp_spec, match on core::cmp::Ordering |  | OK |
+| E092 | Loop over v.iter() with its ghost index | `for x in it: v.iter()`, it.index@, `*x == v@[it.index@]` inside the body |  | OK |
 
 #### 06_heap_data_structures
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E094 | Heap root is the minimum | induction along the parent chain (recursive proof fn call on parent(i)), heap index function, decreases on an int index |  | OK |
-| E095 | Allocate, write and read through a PPtr | vstd::simple_pptr::{PPtr, PointsTo}, PPtr::new returning (ptr, Tracked(perm)), p.borrow(Tracked(&perm)), p.write(Tracked(&mut perm), v), returning a Tracked value |  | OK |
-| E096 | Add to a HashMap entry | std::collections::HashMap through its view m@ (Map<u64,u64>), get returning Option<&u64>, insert, dom().contains |  | OK |
+| E093 | Heap root is the minimum | induction along the parent chain (recursive proof fn call on parent(i)), heap index function, decreases on an int index |  | OK |
+| E094 | Allocate, write and read through a PPtr | vstd::simple_pptr::{PPtr, PointsTo}, PPtr::new returning (ptr, Tracked(perm)), p.borrow(Tracked(&perm)), p.write(Tracked(&mut perm), v), returning a Tracked value |  | OK |
+| E095 | Add to a HashMap entry | std::collections::HashMap through its view m@ (Map<u64,u64>), get returning Option<&u64>, insert, dom().contains |  | OK |
 
 #### 07_ghost_and_tracked_resources
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E097 | Move a permission between keys | tracked Map: tracked_remove, tracked_insert; tracked &mut parameters; *final(m) |  | OK |
-| E098 | Bump a PCell through its permission | vstd::cell::pcell::{PCell, PointsTo}, Tracked(&perm)/Tracked(&mut perm) arguments, cell.read/write, *perm.value() |  | OK |
-| E099 | A points-to agrees with its authority | vstd::resource::map::{GhostMapAuth, GhostPointsTo}, calling a resource lemma (agree), Loc ids |  | OK |
+| E096 | Move a permission between keys | tracked Map: tracked_remove, tracked_insert; tracked &mut parameters; *final(m) |  | OK |
+| E097 | Bump a PCell through its permission | vstd::cell::pcell::{PCell, PointsTo}, Tracked(&perm)/Tracked(&mut perm) arguments, cell.read/write, *perm.value() |  | OK |
+| E098 | A points-to agrees with its authority | vstd::resource::map::{GhostMapAuth, GhostPointsTo}, calling a resource lemma (agree), Loc ids |  | OK |
 
 #### 08_concurrency
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E100 | Hand back a thread's promise | vstd::thread::spawn, closure ensures, JoinHandle::predicate, join |  | OK |
-| E101 | Aligned bump offset | vstd::atomic_ghost::AtomicU64, struct_with_invariants!, atomic_with_ghost! (load) |  | OK |
-| E102 | Consistent snapshot under an RwLock | vstd::rwlock::{RwLock, RwLockPredicate}, acquire_read, ReadHandle::borrow, release_read |  | OK |
-| E103 | Ghost view: agree, then update | vstd::resource::ghost_var::{GhostVarAuth, GhostVar}, agree, update |  | OK |
+| E099 | Hand back a thread's promise | vstd::thread::spawn, closure ensures, JoinHandle::predicate, join |  | OK |
+| E100 | Aligned bump offset | vstd::atomic_ghost::AtomicU64, struct_with_invariants!, atomic_with_ghost! (load) |  | OK |
+| E101 | Consistent snapshot under an RwLock | vstd::rwlock::{RwLock, RwLockPredicate}, acquire_read, ReadHandle::borrow, release_read |  | OK |
+| E102 | Ghost view: agree, then update | vstd::resource::ghost_var::{GhostVarAuth, GhostVar}, agree, update |  | OK |
 
 #### 09_graphs_and_dynamic_programming
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E104 | Neighbour lookup in adjacency lists | nested Vec view g@[u]@[k], deep_view, bridge assert to instantiate a two-variable wf forall and a contains witness |  | OK |
-| E105 | Reachability by an explicit walk | reachable as an exists over walks, supplying the walk witness seq![a, b, c] so the walk_from_to trigger fires |  | OK |
-| E106 | Forward edges never return | induction over a walk with decreases p.len() and p.drop_last(), naming the index as int to fire the edge trigger |  | OK |
+| E103 | Neighbour lookup in adjacency lists | nested Vec view g@[u]@[k], deep_view, bridge assert to instantiate a two-variable wf forall and a contains witness |  | OK |
+| E104 | Reachability by an explicit walk | reachable as an exists over walks, supplying the walk witness seq![a, b, c] so the walk_from_to trigger fires |  | OK |
+| E105 | Forward edges never return | induction over a walk with decreases p.len() and p.drop_last(), naming the index as int to fire the edge trigger |  | OK |
 
 #### 10_bits_bytes_encodings
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E107 | Set one bit | bit(x, i) spec convention, per-bit forall postcondition, by (bit_vector) with requires, exec shift-amount check |  | OK |
-| E108 | Lowest set bit | u64::trailing_zeros and its vstd spec (std methods that carry specs) |  | OK |
-| E109 | UTF-8 encode one scalar | case split on code-point ranges against a frozen standard, exact `as u8` casts, Vec::push building a Seq |  | OK |
+| E106 | Set one bit | bit(x, i) spec convention, per-bit forall postcondition, by (bit_vector) with requires, exec shift-amount check |  | OK |
+| E107 | Lowest set bit | u64::trailing_zeros and its vstd spec (std methods that carry specs) |  | OK |
+| E108 | UTF-8 encode one scalar | case split on code-point ranges against a frozen standard, exact `as u8` casts, Vec::push building a Seq |  | OK |
 
 #### 11_hardware_arithmetic_and_isa_models
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E110 | Full adder from gates | exec bool gates ^, &&, \|\|; the b2n bit-to-number convention; tuple return |  | OK |
-| E111 | 32-bit Kogge-Stone in one bit_vector call | assert(..) by (bit_vector) requires ..; wires passed as hypotheses; let-bound names are opaque inside bit_vector |  | OK |
-| E112 | Sign-extend the I-type immediate | the topic's signed(x: u32) -> int convention; u32/i32 casts are known only inside bit_vector; conditional bv facts that carry range bounds |  | OK |
+| E109 | Full adder from gates | exec bool gates ^, &&, \|\|; the b2n bit-to-number convention; tuple return |  | OK |
+| E110 | 32-bit Kogge-Stone in one bit_vector call | assert(..) by (bit_vector) requires ..; wires passed as hypotheses; let-bound names are opaque inside bit_vector |  | OK |
+| E111 | Sign-extend the I-type immediate | the topic's signed(x: u32) -> int convention; u32/i32 casts are known only inside bit_vector; conditional bv facts that carry range bounds |  | OK |
 
 #### 12_kernel_memory_management
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E113 | Split a virtual address | by (bit_vector) on shifts/masks; u64 literals in bit_vector |  | OK |
-| E114 | Build a page-table entry | by (bit_vector) requires ... (bit_vector forgets the context) |  | OK |
-| E115 | Bump frame allocator | Ghost<Set<nat>> field, ghost update in proof { } inside a &mut self method |  | OK |
+| E112 | Split a virtual address | by (bit_vector) on shifts/masks; u64 literals in bit_vector |  | OK |
+| E113 | Build a page-table entry | by (bit_vector) requires ... (bit_vector forgets the context) |  | OK |
+| E114 | Bump frame allocator | Ghost<Set<nat>> field, ghost update in proof { } inside a &mut self method |  | OK |
 
 #### 13_storage_engines
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E116 | Little-endian page header field | u8 to u16 widening casts, % 256 and / 256 as u8 narrowing, frame clause with forall over other bytes |  | OK |
-| E117 | Route a key in a fan-out-3 node | if-else chains, <==> postconditions, the half-open separator convention |  | OK |
-| E118 | A tombstone hides the older value | enum with payload, nested match on Option<Entry>, matches/is in ensures, #[derive(PartialEq, Eq, Structural)] |  | OK |
-| E119 | Detect a torn page by sector stamps | extensional equality =~= with a case split on mask[0], Ghost parameters carrying the crash scenario, the frozen torn-write model |  | OK |
+| E115 | Little-endian page header field | u8 to u16 widening casts, % 256 and / 256 as u8 narrowing, frame clause with forall over other bytes |  | OK |
+| E116 | Route a key in a fan-out-3 node | if-else chains, <==> postconditions, the half-open separator convention |  | OK |
+| E117 | A tombstone hides the older value | enum with payload, nested match on Option<Entry>, matches/is in ensures, #[derive(PartialEq, Eq, Structural)] |  | OK |
+| E118 | Detect a torn page by sector stamps | extensional equality =~= with a case split on mask[0], Ghost parameters carrying the crash scenario, the frozen torn-write model |  | OK |
 
 #### 14_packet_processing_and_networking
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E120 | End-around carry | widening to u32 to avoid overflow, narrowing `as u16` known only when the value fits |  | OK |
-| E121 | Serial-number comparison | wrapping_sub and its mod-2^32 spec |  | OK |
-| E122 | Bounds-checked big-endian read | slices, Option with ->Some_0, overflow-safe bounds check (off <= len - 2 after len >= 2) |  | OK |
+| E119 | End-around carry | widening to u32 to avoid overflow, narrowing `as u16` known only when the value fits |  | OK |
+| E120 | Serial-number comparison | wrapping_sub and its mod-2^32 spec |  | OK |
+| E121 | Bounds-checked big-endian read | slices, Option with ->Some_0, overflow-safe bounds check (off <= len - 2 after len >= 2) |  | OK |
 
 #### 15_security_sandboxing_crypto_arithmetic
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E123 | Constant-time select | by (bit_vector) on a mask identity, BANNED branching keywords, constant-time select idiom |  | OK |
-| E124 | SFI address masking | bit_vector with requires, sandbox region invariant (in-region, and identity on in-region addresses) |  | OK |
-| E125 | Split a wide limb at bit 51 | u128 bit_vector with requires, & and >> instead of % and /, radix-2^51 limbs |  | OK |
+| E122 | Constant-time select | by (bit_vector) on a mask identity, BANNED branching keywords, constant-time select idiom |  | OK |
+| E123 | SFI address masking | bit_vector with requires, sandbox region invariant (in-region, and identity on in-region addresses) |  | OK |
+| E124 | Split a wide limb at bit 51 | u128 bit_vector with requires, & and >> instead of % and /, radix-2^51 limbs |  | OK |
 
 #### 16_ml_llm_systems
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E126 | KV blocks for a sequence | overflow-safe ceiling division, / and % by a literal |  | OK |
-| E127 | Sliding-window causal mask | usize subtraction underflow, && short-circuit guarding a subtraction |  | OK |
-| E128 | Accepted draft prefix | while loop whose two-part exit condition becomes a maximality postcondition |  | OK |
+| E125 | KV blocks for a sequence | overflow-safe ceiling division, / and % by a literal |  | OK |
+| E126 | Sliding-window causal mask | usize subtraction underflow, && short-circuit guarding a subtraction |  | OK |
+| E127 | Accepted draft prefix | while loop whose two-part exit condition becomes a maximality postcondition |  | OK |
 
 #### 17_memory_hierarchy
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E129 | Same cache line by XOR | by (bit_vector) linking XOR to division by a power of two |  | OK |
-| E130 | Direct-mapped hit check | computed Vec index from an address (u64 -> usize cast of a value known < 64), spec fns of the address in ensures |  | OK |
-| E131 | Tree-PLRU protects the two most recent ways | by (bit_vector) over (unfolded) spec fns, proving an exists with a concrete witness |  | OK |
-| E132 | FIFO's Belady anomaly | by (compute_only) on a recursive Seq simulation |  | OK |
+| E128 | Same cache line by XOR | by (bit_vector) linking XOR to division by a power of two |  | OK |
+| E129 | Direct-mapped hit check | computed Vec index from an address (u64 -> usize cast of a value known < 64), spec fns of the address in ensures |  | OK |
+| E130 | Tree-PLRU protects the two most recent ways | by (bit_vector) over (unfolded) spec fns, proving an exists with a concrete witness |  | OK |
+| E131 | FIFO's Belady anomaly | by (compute_only) on a recursive Seq simulation |  | OK |
 
 #### 18_rdma_and_interconnects
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E133 | Access inside a memory region | overflow-safe comparison in u64, `as int` in ensures |  | OK |
-| E134 | PSN addition by masking | by (bit_vector) with requires, spec wrapping `add` |  | OK |
-| E135 | Spend a send credit | &mut self, old/final on struct fields |  | OK |
+| E132 | Access inside a memory region | overflow-safe comparison in u64, `as int` in ensures |  | OK |
+| E133 | PSN addition by masking | by (bit_vector) with requires, spec wrapping `add` |  | OK |
+| E134 | Spend a send credit | &mut self, old/final on struct fields |  | OK |
 
 #### 19_gpu_kernels
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E136 | Masked load with a fill value | bounds-guarded indexing, if-expression in ensures |  | OK |
-| E137 | Lane and warp id by bit operations | by (bit_vector) |  | OK |
-| E138 | Who owns accumulator element (r, c) | tuple return, inverting an index map (literal / and % are automatic) |  | OK |
-| E139 | A misaligned warp request touches a fifth sector | exists with an explicit witness (x = max(base, 32*s)) |  | OK |
+| E135 | Masked load with a fill value | bounds-guarded indexing, if-expression in ensures |  | OK |
+| E136 | Lane and warp id by bit operations | by (bit_vector) |  | OK |
+| E137 | Who owns accumulator element (r, c) | tuple return, inverting an index map (literal / and % are automatic) |  | OK |
+| E138 | A misaligned warp request touches a fifth sector | exists with an explicit witness (x = max(base, 32*s)) |  | OK |
 
 #### 20_trading_systems
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E140 | Does the order cross? | match on an enum in exec and spec code, the domain vocabulary (side, best bid/ask, limit) |  | OK |
-| E141 | Tick and lot validation | `%` with a variable divisor (the exec division-by-zero goal is discharged by requires), a conjunction of venue rules |  | OK |
-| E142 | Iceberg refresh goes to the back | Vec::remove(0) + push specs (re-queueing), with a three-way case split as straight-line code |  | OK |
+| E139 | Does the order cross? | match on an enum in exec and spec code, the domain vocabulary (side, best bid/ask, limit) |  | OK |
+| E140 | Tick and lot validation | `%` with a variable divisor (the exec division-by-zero goal is discharged by requires), a conjunction of venue rules |  | OK |
+| E141 | Iceberg refresh goes to the back | Vec::remove(0) + push specs (re-queueing), with a three-way case split as straight-line code |  | OK |
 
 #### 21_kernel_services
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E143 | access_ok without wraparound | overflow-safe comparison (rearranged to `len <= T && addr <= T - len`), spec const |  | OK |
-| E144 | fget rejects bad descriptors | i32 -> usize cast after a sign check, Result with the frozen Errno enum |  | OK |
-| E145 | SIGKILL and SIGSTOP cannot be blocked | by (bit_vector) with a requires clause tying r to the exec expression |  | OK |
+| E142 | access_ok without wraparound | overflow-safe comparison (rearranged to `len <= T && addr <= T - len`), spec const |  | OK |
+| E143 | fget rejects bad descriptors | i32 -> usize cast after a sign check, Result with the frozen Errno enum |  | OK |
+| E144 | SIGKILL and SIGSTOP cannot be blocked | by (bit_vector) with a requires clause tying r to the exec expression |  | OK |
 
 #### 22_robot_control_software
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E146 | Turning in 90-degree steps | exec match returning an enum, tuple-valued spec fns |  | OK |
-| E147 | Signed tick delta of a wrapping encoder | wrapping_sub on u16, true counts as Ghost<int> parameters |  | OK |
-| E148 | Orientation test in i64 without overflow | i32 -> i64 widening, a by (nonlinear_arith) product bound with requires (applied twice) |  | OK |
+| E145 | Turning in 90-degree steps | exec match returning an enum, tuple-valued spec fns |  | OK |
+| E146 | Signed tick delta of a wrapping encoder | wrapping_sub on u16, true counts as Ghost<int> parameters |  | OK |
+| E147 | Orientation test in i64 without overflow | i32 -> i64 widening, a by (nonlinear_arith) product bound with requires (applied twice) |  | OK |
 
 #### 23_simulation_engine_kernels
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E149 | xorshift32: exec step equals the spec | u32 shift/xor ops agree in exec and spec, by (bit_vector) |  | OK |
-| E150 | Fixed timestep: how many physics steps this frame | u64 / and % by a constant, ghost field update, clamp |  | OK |
-| E151 | Calendar queue: tick pops exactly the due events | IndexMut on a nested Vec (`self.slots[s].push(e)`), std::mem::swap(&mut tmp, &mut self.slots[s]) to take a slot |  | OK |
-| E152 | AABB overlap needs a witness | exists in an ensures, supplying a witness (max of the mins) in a proof block |  | OK |
+| E148 | xorshift32: exec step equals the spec | u32 shift/xor ops agree in exec and spec, by (bit_vector) |  | OK |
+| E149 | Fixed timestep: how many physics steps this frame | u64 / and % by a constant, ghost field update, clamp |  | OK |
+| E150 | Calendar queue: tick pops exactly the due events | IndexMut on a nested Vec (`self.slots[s].push(e)`), std::mem::swap(&mut tmp, &mut self.slots[s]) to take a slot |  | OK |
+| E151 | AABB overlap needs a witness | exists in an ensures, supplying a witness (max of the mins) in a proof block |  | OK |
 
 ## Medium
 

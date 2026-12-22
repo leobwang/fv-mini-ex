@@ -8,7 +8,7 @@ its step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, structs and enums, `Vec` and `v@`, `Seq`,
 `spec fn`, `proof fn`, `proof { }` blocks, `&mut self` with `old(self)`/`final(self)`, `forall`;
-`impl View` and `self@` (E088); Rust modules (`mod m { pub … }`, private fields). **New here:** a
+`impl View` and `self@` (E087); Rust modules (`mod m { pub … }`, private fields). **New here:** a
 `Ghost<T>` field that records history, a well-formedness spec fn (`well_formed`) over the whole
 history, how a `forall`'s trigger decides where it is used, `=~=` for an equality inside a spec fn,
 `match` on `Vec::pop` and on an enum with fields.

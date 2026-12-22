@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a table of slots whose
 cache is a plain usize with a sentinel, refreshed by an upward scan).
 Assumed: Verus basics (fn, requires/ensures, if/else, while loops with invariants, u8/u64/usize,
-Vec and v@, struct, Option, spec fn), and `&mut` parameters with old/final (E142).
+Vec and v@, struct, Option, spec fn), and `&mut` parameters with old/final (E141).
 */
 use vstd::prelude::*;
 

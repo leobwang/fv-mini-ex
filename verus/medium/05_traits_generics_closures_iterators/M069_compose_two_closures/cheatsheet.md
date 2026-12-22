@@ -6,7 +6,7 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is function **rn_…*
 Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `u32`/`u64`,
-`Vec`, `v@` and `push`, `proof fn`; and E091: a closure literal
+`Vec`, `v@` and `push`, `proof fn`; and E090: a closure literal
 `|x: u64| -> (y: u64) requires … ensures … { … }`, `f.requires((x,))` ("f may be called on x"),
 `f.ensures((x,), r)` ("r is a result f may return on x"). **New here:** a fn that returns a
 closure (`impl Fn`), a `move` closure that calls closures it captured, a requirement on every

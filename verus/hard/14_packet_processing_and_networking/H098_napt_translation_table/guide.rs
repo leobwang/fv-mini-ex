@@ -19,7 +19,7 @@ Part W: entries combined, on objects that are not the exercise's (no endpoints, 
 translation table).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants, structs, Vec and v@,
 Seq and Map, spec fn, proof fn, proof { } blocks, assert forall, &mut self with old/final),
-use_type_invariant (E089) and writing inv (E090).
+use_type_invariant (E088) and writing inv (E089).
 */
 use vstd::prelude::*;
 

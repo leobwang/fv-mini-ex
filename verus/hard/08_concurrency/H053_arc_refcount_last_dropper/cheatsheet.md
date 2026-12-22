@@ -7,7 +7,7 @@ annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `spec fn`, `proof fn`, `Option`, `u64`. From
 M104: a reference count as ghost state, with `impl ResourceAlgebra`, `Resource` pieces, `alloc`,
-`split`, `join`, `update`, `validate`. From E101 and M102: `struct_with_invariants!` and
+`split`, `join`, `update`, `validate`. From E100 and M102: `struct_with_invariants!` and
 `atomic_with_ghost!`, an atomic whose ghost state is a pair. From topic 07: `PPtr` and its
 permission `PointsTo`. The entries explain again what this problem uses. **New here:** receipts,
 which prove that somebody else has the memory; an atomic that owns the permission of a heap cell and

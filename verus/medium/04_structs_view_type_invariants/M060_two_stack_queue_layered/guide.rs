@@ -21,7 +21,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no stacks, no queue).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants and decreases, Vec and
 v@, match on Option, &mut with old/final), Rust modules (`mod m { pub ... }`, private fields),
-and `impl View` with a closed view (E088, M049).
+and `impl View` with a closed view (E087, M049).
 */
 use vstd::prelude::*;
 

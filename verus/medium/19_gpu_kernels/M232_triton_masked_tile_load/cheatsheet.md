@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, loop
 isolation (M037 R3), `usize`, `Vec` with `Vec::new`/`push` and its view `v@`, `spec fn`;
 `assert(F) by (nonlinear_arith) requires A;` (E016, M057), recalled in R1; the one-lane masked
-load of E136 (mask `offs < n`, fill value). **New here:** a 2D mask `r < m && c < k` tested before
+load of E135 (mask `offs < n`, fill value). **New here:** a 2D mask `r < m && c < k` tested before
 the flat index is computed (R2); nested loops, where the inner loop forgets the outer loop's range
 (R3) and the invariants come in two levels, full rows and the partial row (R4); `#[trigger]` on a
 flat index `t[i * 4 + j]` (R4); and this topic's 2D Triton tile model: a row-major matrix with a

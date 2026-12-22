@@ -4,18 +4,18 @@ Catalog section for `verus/medium|hard/09_graphs_and_dynamic_programming/` (warm
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E104, E105, E106, M109; learner on M109: solved on the first `./check` run, 0 hints, about 10-12 min)
+**Topic conventions** (from the pilot: E103, E104, E105, M109; learner on M109: solved on the first `./check` run, 0 hints, about 10-12 min)
 
-- **Graph shape.** Exec graphs are `g: &Vec<Vec<usize>>`. Specs are stated over `g.deep_view()` (`Seq<Seq<usize>>`). Lemmas about graphs take `g: Seq<Seq<usize>>` directly (E105, E106). Use the names `n`, `u`, `v`, `k` (k = position in a row), `p` (walk) and `s`, `t` (endpoints, in spec code). An edge list is `edges: &Vec<(usize, usize)>` with `edges[i] = (u, v)`.
-- **Frozen spec fns.** Copy these verbatim from the pilot: `wf` (E104/M109 text, trigger `#[trigger] g[u][k]`), `edge` and `walk_from_to`/`reachable` (E105), `forward` (E106: `u < #[trigger] g[u][k] < g.len()`) and `targets(es, u)` (M109, recursive on `drop_last`). Problems declare plain `spec fn`, not `pub open`.
-- **`is_walk` trigger: needs a decision.** E106 has `#[trigger] edge(g, p[i], p[i + 1])`. E105 and the catalog's Modeling rules have `edge(g, #[trigger] p[i], p[i + 1])`. I measured both on scratch copies:
-  - E105's solution verifies under E106's trigger.
-  - Under E105's trigger, E106's solution needs only the recursive call, so its R3 lesson (the named-index edge assert) disappears.
-  - Recommendation: use E106's form everywhere and change E105 and the catalog rule to match.
+- **Graph shape.** Exec graphs are `g: &Vec<Vec<usize>>`. Specs are stated over `g.deep_view()` (`Seq<Seq<usize>>`). Lemmas about graphs take `g: Seq<Seq<usize>>` directly (E104, E105). Use the names `n`, `u`, `v`, `k` (k = position in a row), `p` (walk) and `s`, `t` (endpoints, in spec code). An edge list is `edges: &Vec<(usize, usize)>` with `edges[i] = (u, v)`.
+- **Frozen spec fns.** Copy these verbatim from the pilot: `wf` (E103/M109 text, trigger `#[trigger] g[u][k]`), `edge` and `walk_from_to`/`reachable` (E104), `forward` (E105: `u < #[trigger] g[u][k] < g.len()`) and `targets(es, u)` (M109, recursive on `drop_last`). Problems declare plain `spec fn`, not `pub open`.
+- **`is_walk` trigger: needs a decision.** E105 has `#[trigger] edge(g, p[i], p[i + 1])`. E104 and the catalog's Modeling rules have `edge(g, #[trigger] p[i], p[i + 1])`. I measured both on scratch copies:
+  - E104's solution verifies under E105's trigger.
+  - Under E104's trigger, E105's solution needs only the recursive call, so its R3 lesson (the named-index edge assert) disappears.
+  - Recommendation: use E105's form everywhere and change E104 and the catalog rule to match.
 - **File layout.**
   - Paths: `verus/easy/E1NN_name/` and `verus/medium|hard/09_graphs_and_dynamic_programming/XNNN_name/`. The cheatsheet links `ANNOTATION_EFFECTS.md` with `../../` (easy) or `../../../` (medium/hard).
   - `problem.rs` in order: header line `// ID | Title | time | tags`, GOAL, GUIDE (lists entries R1–Rn), `use vstd::prelude::*;`, `verus! {`, `/* SKELETON · fn_name … */`, `// BEGIN SPEC` … `// END SPEC`, stub, `} // verus!`, HINTS H1–H3 (H3 = the whole solution).
-  - Preferred SKELETON position is directly above a BEGIN SPEC block that holds the spec fns plus the signature (E104, M109). The split form (E105, E106) is also accepted.
+  - Preferred SKELETON position is directly above a BEGIN SPEC block that holds the spec fns plus the signature (E103, M109). The split form (E104, E105) is also accepted.
   - Stubs: `false // TODO`, `Vec::new() // TODO`, or an empty proof body.
   - The solution carries `// WHY:` comments on its non-obvious asserts.
 - **SKELETON phrasing.**
@@ -24,9 +24,9 @@ Catalog section for `verus/medium|hard/09_graphs_and_dynamic_programming/` (warm
   - Quote Verus's headline: "postcondition not satisfied" (Verus also labels the clause "failed this postcondition"), "precondition not satisfied", "invariant not satisfied before loop" / "at end of loop body", "assertion failed".
 - **Loop and bound-variable names.** Exec loop index: `i`. Bound variable for a restated requires: `j`. Bound variables over rows and entries: `x`, `k`. Never reuse the loop variable as a `forall` bound variable. The learner hit `forall|x| 0 <= x < x` when a draft SKELETON said "for x in 0..n"; it is fixed in M109 now.
 - **Guide placeholder objects.** A guide never uses `g`, `edge`, `wf`, `walk` or `targets`. Its own spec fns are `pub open spec fn`.
-  - E104: table `t: Vec<Vec<u8>>`, `all_small`, a price list.
-  - E105: adjacency matrix `m: Seq<Seq<bool>>` with `linked`, `trail`, `trail_from_to`, `connected`.
-  - E106: jump lengths `d: Seq<int>` with `hop`, `positive`, `hops`.
+  - E103: table `t: Vec<Vec<u8>>`, `all_small`, a price list.
+  - E104: adjacency matrix `m: Seq<Seq<bool>>` with `linked`, `trail`, `trail_from_to`, `connected`.
+  - E105: jump lengths `d: Seq<int>` with `hop`, `positive`, `hops`.
   - M109: `evens(s: Seq<u32>)`, `below(t, b)`, `t: Vec<Vec<u32>>`, `v`.
   - Later problems: tables are `t`, filter or recurrence specs get a non-graph name, and weighted or DP stand-ins use `u32`/`u64` cells.
 - **Measured: bridge assert for exec reads.** An exec read `g[u][k]` does not fire `wf(g.deep_view())`. Bridge it with `assert(g.deep_view()[u as int][k as int] == v);`. Asserting the plain view `g[u as int][k as int] == v` verifies but fires nothing. The same bridge term is the witness for `g.deep_view()[u].contains(v)`.
@@ -70,9 +70,9 @@ I edited no repository files. The trigger test used scratch copies under `/tmp/c
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E104 | Neighbour lookup in adjacency lists | easy | 1-2 min |  |
-| E105 | Reachability by an explicit walk | easy | 1-2 min |  |
-| E106 | Forward edges never return | easy | 2-3 min |  |
+| E103 | Neighbour lookup in adjacency lists | easy | 1-2 min |  |
+| E104 | Reachability by an explicit walk | easy | 1-2 min |  |
+| E105 | Forward edges never return | easy | 2-3 min |  |
 | M109 | Adjacency lists from an edge list | medium | 10-15 min |  |
 | M110 | In-degree of every vertex | medium | 15-20 min |  |
 | M111 | Check a topological order | medium | 15-20 min |  |
@@ -93,7 +93,7 @@ I edited no repository files. The trigger test used scratch copies under `/tmp/c
 | H062 | Dijkstra, dense O(n^2) version | hard | 1-2 h |  |
 | H063 | Kahn's algorithm with a cycle certificate | hard | 1.5-2 h |  |
 
-#### E104 · Neighbour lookup in adjacency lists
+#### E103 · Neighbour lookup in adjacency lists
 
 `neighbour_lookup` · easy · 1-2 min
 
@@ -101,7 +101,7 @@ I edited no repository files. The trigger test used scratch copies under `/tmp/c
 - **Constructs:** nested Vec view g@[u]@[k], deep_view, bridge assert to instantiate a two-variable wf forall and a contains witness
 - **Notes:** Probed: `let v = g[u][k]; mark[v]` alone FAILS (index precondition and edge postcondition); adding `assert(g.deep_view()[u as int][k as int] == v);` verifies. Stub `false // TODO` fails. Lesson: g@[u]@ and g.deep_view()[u] are equal but the verifier must be shown the term that triggers wf.
 
-#### E105 · Reachability by an explicit walk
+#### E104 · Reachability by an explicit walk
 
 `two_hop_reachable` · easy · 1-2 min
 
@@ -109,7 +109,7 @@ I edited no repository files. The trigger test used scratch copies under `/tmp/c
 - **Constructs:** reachable as an exists over walks, supplying the walk witness seq![a, b, c] so the walk_from_to trigger fires
 - **Notes:** Probed: empty body fails; `let p = seq![a, b, c]; assert(walk_from_to(g, p, a, c));` verifies. Introduces the frozen walk vocabulary used by BFS and Dijkstra. Replaces the draft's relax_with_infinity, which duplicated E05 (saturating add / u64::MAX comparison).
 
-#### E106 · Forward edges never return
+#### E105 · Forward edges never return
 
 `forward_edges_no_cycle` · easy · 2-3 min
 

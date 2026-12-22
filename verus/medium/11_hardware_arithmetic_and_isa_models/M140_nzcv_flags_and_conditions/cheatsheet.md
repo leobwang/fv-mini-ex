@@ -6,8 +6,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `spec fn`, structs and
-enums, `u8`/`u32`. E111's `assert(F) by (bit_vector) requires A;` (the bit-vector solver proves
-`F` about `&`, `|`, `^`, `<<`, `>>` from its own `requires` only), E112's `signed(x)` convention,
+enums, `u8`/`u32`. E110's `assert(F) by (bit_vector) requires A;` (the bit-vector solver proves
+`F` about `&`, `|`, `^`, `<<`, `>>` from its own `requires` only), E111's `signed(x)` convention,
 and E040's ghost parameters `Ghost(x): Ghost<T>` (spec values the body cannot read).
 **New here:** bridge facts that turn a bit test into a comparison; one fact for a gate formula
 over several words; which names may stay inside a bit-vector fact; `wrapping_add`/`wrapping_sub`
@@ -89,7 +89,7 @@ knows, such as a wrapped result (R3, W1). Placeholders: `x: u8`, `s8`.
 **R2 · one bit-vector fact for a formula over several words,** stated as a combination of
 comparisons, changes the **context** the same way. One R1 fact per word is not enough: the
 ordinary solver cannot read `x & y` at all, so the fact must be about the whole formula. Which
-names may appear in it? Inside `by (bit_vector)` every name is a word with no known value (E111).
+names may appear in it? Inside `by (bit_vector)` every name is a word with no known value (E110).
 So a fact that depends on how a name was computed (`t` is `x & y`) fails unless it spells the
 name out. A fact that holds for **every** value of a name may keep the name as it is (second
 probe: true for every `t`). Placeholders: `x y: u8`, `t = x & y`.

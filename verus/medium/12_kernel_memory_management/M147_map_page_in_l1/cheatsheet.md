@@ -9,7 +9,7 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** (or **Wn**) here is functi
 `Vec` and its view `v@`, `&mut` parameters (`old(v)` is the value at entry, `final(v)` at exit),
 `Seq::update`, `assert forall|x| P(x) implies Q(x) by { … }`. From M145: the paging model below,
 the `bit_vector` bridge from a shift-and-mask to the spec's `/` and `%` (M145 R1), and exact
-`u64 as usize` casts for `Vec` reads (M145 R3). From E114: a `bit_vector` assert with `requires`.
+`u64 as usize` casts for `Vec` reads (M145 R3). From E113: a `bit_vector` assert with `requires`.
 **New here:** proving several fields of a freshly built entry in one `bit_vector` assert, an exact
 cast for `Vec::set`, the frame fact after a one-word write, a helper lemma whose `requires` carry a
 quantified fact, a `bit_vector` assert where the ordinary solver runs out of resources, and an

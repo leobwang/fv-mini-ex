@@ -100,7 +100,7 @@ spec fn compacted(p: Seq<u8>, q: Seq<u8>) -> bool {
 // END SPEC
 
 // ---- Given (outside the spec: use them, change them, or ignore them) -------------------------
-// E116's le16 writer, with its frame clause.
+// E115's le16 writer, with its frame clause.
 fn write_u16(p: &mut Vec<u8>, off: usize, x: u16)
     requires
         off + 1 < old(p).len(),

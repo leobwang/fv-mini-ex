@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no Memo, no cache of Options).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, Vec and v@, spec fn,
-&mut parameters with old/final), and E091: a closure literal with requires/ensures, f.requires,
+&mut parameters with old/final), and E090: a closure literal with requires/ensures, f.requires,
 f.ensures.
 */
 use vstd::prelude::*;

@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (M145's toy two-level table of
 16-entry tables for 16-bit addresses, with one permission bit).
 Assumed: M145 and M146 (the paging model, index bridges, exact usize casts, the frame step after
-one write), E115 (a Ghost field updated in a proof block), and Verus basics: Vec, Option, Result,
+one write), E114 (a Ghost field updated in a proof block), and Verus basics: Vec, Option, Result,
 `match`, `&mut self` methods with old/final, `assert(F) by (bit_vector) requires A;`.
 */
 use vstd::prelude::*;
@@ -134,7 +134,7 @@ proof fn r2_frame(mem: Seq<u64>, root: nat, i: nat, x: u64)
 }
 
 // R3 · `proof { self.marks@ = self.marks@.insert(k, v); }` changes the CONTEXT: a Ghost<Map>
-// field gets a new value in a proof block of a `&mut self` method (E115 R2 with a Map). Exec
+// field gets a new value in a proof block of a `&mut self` method (E114 R2 with a Map). Exec
 // code never reads it.
 impl Meter {
     fn r3_tick(&mut self, k: u64)

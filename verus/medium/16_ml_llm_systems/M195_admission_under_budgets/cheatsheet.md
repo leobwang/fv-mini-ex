@@ -8,7 +8,7 @@ annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `for` loops with
 invariants, `u32`/`u64` and widening with `as u64`, `Vec` and its view `v@`, `spec fn`,
 `if`/`else`. Unfolding a recursive spec fn on a prefix with `=~=` (M037 R6). A maximality
-`ensures k == n || …` (E128). The exec form of `blocks` (E126). **New here:** one `=~=` assert
+`ensures k == n || …` (E127). The exec form of `blocks` (E125). **New here:** one `=~=` assert
 that unfolds two spec fns at once, `return` inside a `for` loop as the "does not fit" exit, and a
 budget invariant that doubles as the overflow bound.
 
@@ -125,7 +125,7 @@ ensures has the exercise's shape with one cap instead of two.
 own pair of invariants (equal to its spec fn on `lens@.subrange(0, i as int)`, and at most its
 budget). One unfold assert serves both sums (R1). The exit test is one `if` joining the two
 over-budget comparisons with `||`. In that branch only the disjunction is known,
-which is exactly what the last `ensures` asks for. The block count of one prompt is E126's exec
+which is exactly what the last `ensures` asks for. The block count of one prompt is E125's exec
 form, `let q = len / 16; if len % 16 == 0 { q } else { q + 1 }`; with the literal 16 it equals
 `blocks(len as int)` with no proof text. The widened `(len as u64 + 15) / 16` also verifies.
 
@@ -137,7 +137,7 @@ form, `let q = len / 16; if len % 16 == 0 { q } else { q + 1 }`; with the litera
   postcondition at the early exit, and it is also what stops `toks + len as u64` from
   overflowing. The same holds for `blks <= free_blocks`.
 - **Never add 15 to a `u32` length:** `(len + 15) / 16` on `u32` overflows for the 15 largest
-  lengths. Use E126's form, or widen first.
+  lengths. Use E125's form, or widen first.
 - **Round up the block count.** With `need = len / 16` the `blks` invariant is "not satisfied at
   end of loop body": a 17-token prompt needs 2 blocks, not 1.
 - **Do not skip a request that does not fit.** Admitting later requests after a misfit is not a
@@ -155,5 +155,5 @@ form, `let q = len / 16; if len % 16 == 0 { q } else { q + 1 }`; with the litera
 | a running total cannot overflow | `invariant t <= cap` with `cap: u32`, `t: u64` | R3 |
 | one cap, a running total and an early exit | invariants `c == f(v@.subrange(0, i as int))`, `c <= cap`; unfold first; test; return | W1 |
 | two caps | two totals, two invariant pairs, `if t > c1 as u64 \|\| b > c2 as u64 { return i; }` | W1 |
-| blocks for a `u32` length | `let q = len / 16; if len % 16 == 0 { q } else { q + 1 }` | E126 |
+| blocks for a `u32` length | `let q = len / 16; if len % 16 == 0 { q } else { q + 1 }` | E125 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

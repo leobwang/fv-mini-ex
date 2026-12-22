@@ -7,7 +7,7 @@ is **w1_…**. Toggle its step, save, and watch the same errors appear. Generic 
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants and
 `decreases`, `Vec` and `v@`, `match` on an `Option`, `&mut` parameters with `old`/`final`; Rust
-modules (`mod m { pub … }`, private fields); `impl View` with a closed view and `self@` (E088,
+modules (`mod m { pub … }`, private fields); `impl View` with a closed view and `self@` (E087,
 M049). **New here:** a struct built from other verified structs (layered abstraction), proving its
 contracts from the inner type's contracts alone, `Seq::reverse`, and a loop over an inner type's
 methods whose invariant is a rearranged reading of the abstract value.

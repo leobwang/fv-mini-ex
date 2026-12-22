@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `spec fn`, `proof fn` with `requires`/`ensures`, structs, `u16`/`u32`/`u64`
 and the bit operators `& | ^ << >>`; induction by a recursive `proof fn` (M132); and
-`assert(F) by (bit_vector) requires A;` with every wire restated (E111). **New here:** the
+`assert(F) by (bit_vector) requires A;` with every wire restated (E110). **New here:** the
 clocked-circuit model `run(st, k)` and induction over cycles (with a state that holds once done),
 bit-vector facts with a variable shift amount, struct fields copied into plain names for the
 bit-vector solver, sums widened to keep their carry, and the bridge that puts the parts of a word

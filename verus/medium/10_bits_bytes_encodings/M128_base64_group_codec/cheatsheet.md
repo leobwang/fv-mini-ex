@@ -7,7 +7,7 @@ save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, calling a helper `fn`, `spec fn`,
-`u8`/`u32`, `Option`, spec arithmetic on `int`. From E109: a narrowing cast `e as u8` (two casts
+`u8`/`u32`, `Option`, spec arithmetic on `int`. From E108: a narrowing cast `e as u8` (two casts
 of equal values are equal), `assert(x >> 6 == x / 64) by (bit_vector);`, and code that mirrors an
 `if / else if` spec (which is also why an exec encoder would be easy tier, and is not asked). From
 M121: `requires` on a `bit_vector` assert (the bit-vector solver sees only its own `requires`).
@@ -112,7 +112,7 @@ Placeholders: `w: u32`, `b = (w & 0xFF) as u8`, and the goal `b as u32 == w & 0x
 | probe `assert(w & 0xFF < 256);` | ✗ unknown |
 | off R3 `assert(w & 0xFF < 256) by (bit_vector);` | ✗ postcondition `b as u32 == w & 0xFF,` |
 
-E109 needed no such bound, because there both sides were casts of equal values. Here, and in the
+E108 needed no such bound, because there both sides were casts of equal values. Here, and in the
 exercise, the goal does arithmetic on the cast byte: `enc_group` recomputes `b0 * 65536 + b1 * 256
 + b2` from the decoded bytes, so each byte must be known to keep its value.
 
@@ -182,7 +182,7 @@ are needed, each keeping its sextet out of its neighbour's bits.
 | stop at the first bad input | `let v = f(c)?;` (returns `None`; the caller's `ensures` must hold there) | R1 |
 | several fields in one word | `((a as u32) << 12) \| ((b as u32) << 6) \| (c as u32)`, each lower field bounded | R2 |
 | the sum form of a packed word | `assert(w == a * 4096 + b * 64 + c) by (bit_vector) requires w == …, b < 64, c < 64, ;` | R2 |
-| a field back out | `(w >> k) & mask`, equated with `(w / 2^k) % 2^width` by `bit_vector` | E109 |
+| a field back out | `(w >> k) & mask`, equated with `(w / 2^k) % 2^width` by `bit_vector` | E108 |
 | a cast byte that keeps its value | prove `(w >> 8) & 0xFF < 256` inside the `bit_vector` assert | R3 |
 | `spec(decode(x)) == x` | one `bit_vector` assert of the spec's arithmetic on the decoded values | W1, W2 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

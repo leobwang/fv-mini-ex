@@ -25,7 +25,7 @@ verus! {
 
 /* SKELETON · new
   1. A Vec of n zeros: `vec![0u8; n]` has length n and every entry 0.
-  2. Wrap it in the literal Mixer { levels: … }. A literal adds the goal inv of its fields (E090):
+  2. Wrap it in the literal Mixer { levels: … }. A literal adds the goal inv of its fields (E089):
      here every entry is 0, which is <= 100.
   Checkpoints (measured on the solution). The stub's empty Mixer: "postcondition not satisfied"
   on `m@.len() == n` (✘ m.view().len() == old(n)) and on the zeros clause. With
@@ -78,7 +78,7 @@ mod mixer {
 
         /* SKELETON · set_level
           1. Ask for inv of self, a `&mut` reference: `proof { use_type_invariant(&*self); }`
-             (E089). Its facts are about the old levels, which step 2 hands to the local.     (R2)
+             (E088). Its facts are about the old levels, which step 2 hands to the local.     (R2)
           2. Take levels out into a local Vec with std::mem::swap.                               R1
           3. The capped value c: x if x < 100, else 100 (both fit in u8, no widening).
           4. Vec::set on the local, which carries no invariant.                                 R1

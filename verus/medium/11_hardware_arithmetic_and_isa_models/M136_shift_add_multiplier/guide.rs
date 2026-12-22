@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (16-bit words, a counter that
 steps by 3, a register that only shifts right; no multiplier, no accumulator).
-Assumed: Verus basics (proof fn, requires/ensures, structs, u16/u32/u64, spec fn), E111
+Assumed: Verus basics (proof fn, requires/ensures, structs, u16/u32/u64, spec fn), E110
 (`assert(..) by (bit_vector) requires ..;`), M132's R1 and R4 (induction by a recursive proof fn,
 `by (nonlinear_arith) requires ..`) and M134's R1 and R2 (a clocked model run(st, k) with induction
 over cycles; bit_vector facts with a variable shift amount). R2 and R5 recall those two here.
@@ -89,7 +89,7 @@ proof fn r1_halve(x: u16)
 
 // R2 · a bit_vector fact with a VARIABLE shift amount (M134 R2) changes the CONTEXT: it says what a
 // register looks like after k clocks (x shifted k places), for every k at once. The bound on k goes in the
-// `requires` (E111): at k = 0xFFFF, (k + 1) as u16 wraps to 0 and the fact is false. A cast inside
+// `requires` (E110): at k = 0xFFFF, (k + 1) as u16 wraps to 0 and the fact is false. A cast inside
 // is fine too: a u16 shifted left fewer than 16 places into a u32 stays below 2^31.
 proof fn r2_shape(x: u16, k: u16)
     requires

@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, loop
 isolation, `u32`/`u64`, `Vec`, its view `v@` and `push`, `spec fn`, `Option`, `Result`. From M250:
 the topic's user-memory model, matching on the `Option` an exec getter returns, an early `return`
-inside a loop, and a range bound restated in the invariant. From E144: the `Errno` enum.
+inside a loop, and a range bound restated in the invariant. From E143: the `Errno` enum.
 **New here:** a three-way result (two `Ok` shapes and one `Err`), a literal pattern arm
 (`Some(0) =>`) ahead of a general one, an overflow bound that comes from the reads that succeeded
 rather than from a check, choosing a forall's trigger with `#[trigger]`, and an `exists` goal at an

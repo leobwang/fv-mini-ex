@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no Iter, no adapters).
 Assumed: Verus basics (fn, requires/ensures, loops with invariants and decreases, Vec and v@,
-spec fn, proof fn, Seq), and the topic so far: closures with requires/ensures (E091), a trait
+spec fn, proof fn, Seq), and the topic so far: closures with requires/ensures (E090), a trait
 with spec fns and method contracts and its impls (M061, M062), old/final of a &mut.
 */
 use vstd::prelude::*;

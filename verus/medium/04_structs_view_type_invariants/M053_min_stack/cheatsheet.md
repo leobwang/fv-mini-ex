@@ -8,7 +8,7 @@ Toggle its step, save, and watch the same errors appear. Generic annotations are
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, structs, `Vec` and its view `v@`,
 `spec fn`, `proof fn`, `proof { }` blocks, `&mut self` with `old(self)`/`final(self)`; `exists`
-and `s.contains(x)` in specs; Rust modules and private fields; `impl View` and `self@` (E088,
+and `s.contains(x)` in specs; Rust modules and private fields; `impl View` and `self@` (E087,
 M049); a frozen client outside the module (M051). **New here:** an invariant you write yourself as
 a plain `spec fn well_formed` threaded through `requires`/`ensures` (Style W), an auxiliary column
 kept beside the data, an `exists` under a `forall` (and why it needs a name), and keeping the

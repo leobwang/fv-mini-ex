@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, loops with invariants, `u32`/`u64`, `Vec`
 and its view `v@`, `spec fn`, `proof fn`; `by (bit_vector)` with `requires` and
-`x.trailing_zeros()`; the allocator pattern of E115 (a `&mut self` method with
+`x.trailing_zeros()`; the allocator pattern of E114 (a `&mut self` method with
 `old(self)`/`final(self)`, a `Ghost<Set<…>>` field updated in `proof { }`, a `wf()` predicate, an
 `Option` result specified with `match`); M153's single-word bitmap allocator helps but is not
 needed. **New here:** a `wf()` that is a **set-builder** (a `forall` over members with an `exists`
@@ -188,7 +188,7 @@ membership.
 
 ### Worked combination
 
-**W1 · R1 + R2 + R3 and E115's ghost update:** a `Flags` value hands out the 32 flags of one word
+**W1 · R1 + R2 + R3 and E114's ghost update:** a `Flags` value hands out the 32 flags of one word
 `d`; the ghost set `marks` holds the flags handed out, and `ok()` says it is exactly the flags that
 are on. The nonzero assert (R1, no marker here: without it the next assert's `requires` fails),
 `k = (!d).trailing_zeros()`, "flag `k` of `d` is off" (R2), the set-bit assert (R3), and `marks`

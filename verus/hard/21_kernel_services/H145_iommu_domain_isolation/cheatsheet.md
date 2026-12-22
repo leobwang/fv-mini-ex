@@ -9,7 +9,7 @@ are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 `Vec` and its view `v@`, `v.set(i, x)`, `spec fn`, `match`, `for` loops with invariants. From
 M037: building a `Vec` with a push loop (the length and "every entry pushed so far is right" as
 invariants). From M259: `translate` (page number and offset by `/` and `%` by a literal, the
-bound test before the index, perm_ok's own `&` form). From E144: the `Errno` enum, and `match`
+bound test before the index, perm_ok's own `&` form). From E143: the `Errno` enum, and `match`
 to tell enum variants apart in exec code. From H107 (if you did it): a struct invariant on
 `&mut self`, written by you.
 **New here:** writing the invariant of a two-table state yourself; an "at most one mapping"

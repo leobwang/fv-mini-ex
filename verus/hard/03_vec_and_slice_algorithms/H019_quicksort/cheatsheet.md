@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` and `for` loops with invariants,
 `u64`, `usize`, slices and their view `s@`, `spec fn`, `proof fn`, `assert forall … implies … by
 { }`, `old(s)`/`final(s)` for a `&mut` parameter, and writing into a slice with `s[i] = x`
-(E085, M039).
+(E084, M039).
 **New here:** a hand-written swap that keeps the multiset, two `&mut` pieces from `split_at_mut`,
 the multiset of glued pieces, carrying a bound from a sequence to a rearrangement of it, ghost
 snapshots, and an exec fn that recurses on pieces of its slice.

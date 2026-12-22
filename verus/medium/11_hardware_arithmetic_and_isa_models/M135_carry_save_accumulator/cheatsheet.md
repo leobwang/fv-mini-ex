@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `for` loops with
 invariants, `Vec` and its view `v@`, `Seq` with `s.len()`, `s.last()`, `s.drop_last()` and
-`s.subrange(a, b)`. From E111: `assert(F) by (bit_vector) requires A;`, and `wrap` as the meaning of
+`s.subrange(a, b)`. From E110: `assert(F) by (bit_vector) requires A;`, and `wrap` as the meaning of
 a 32-bit result. From M132: induction by a recursive `proof fn`, tuple lets `let (x, y) = e;`. From
 M037: unfolding a last-element spec fn on a prefix with `=~=`. **New here:** a bit_vector fact
 about `let` names with no `requires`, a fact about a truncated shift stated with `wrap`, congruence
@@ -84,7 +84,7 @@ The probe sits before the call: there the hypothesis is not known yet.
 **context**: the bit-vector solver proves `F` for every value the names could have, and afterwards
 `F` is known about those names. It never sees what a name was bound to. When `F` holds for all
 words, that is all it needs. A `requires` is needed only when `F` depends on what the names stand
-for: that was E111's case, where every wire's equation had to be restated. Inside the assert, Verus
+for: that was E110's case, where every wire's equation had to be restated. Inside the assert, Verus
 accepts words, literals, integer `+`, `*` and `%` of them (R3's sums are ints), and non-recursive
 spec fns over them, which unfold there (so `wrap8` is fine). A `Seq` operation such as `s.last()`
 is not accepted: it stops Verus with "unsupported for bit-vector". So name the words with `let`
@@ -105,7 +105,7 @@ drops bit 7 of `y`, so the exact equation `x + (y << 1u8) == x + 2 * y` is false
 `+` in spec code is an integer `+`, even inside bit_vector, and does not wrap. The dropped bit is
 worth 256, which is 0 mod 2^8, so the `wrap8` form is true. Write the bit_vector fact with `wrap8`
 (or `wrap`) on both sides, the form the goal uses. `(e) as u8` means the same to the bit-vector
-solver, but outside it the ordinary solver cannot match it to `wrap8(e)` (E111 R2). Placeholders:
+solver, but outside it the ordinary solver cannot match it to `wrap8(e)` (E110 R2). Placeholders:
 the guide's `wrap8(x)` = `x mod 256` as a `u8`; `x y: u8`.
 
 | Experiment | Verifier |

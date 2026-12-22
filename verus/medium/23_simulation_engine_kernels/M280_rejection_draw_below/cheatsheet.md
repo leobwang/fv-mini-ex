@@ -7,7 +7,7 @@ Toggle its step, save, and watch the same errors appear. Generic annotations are
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `Option`, `Vec`,
 `spec fn`, `proof fn`, `int` arithmetic in spec code, `forall`/`exists`; a `spec fn` that applies a step
-`k` times (E149). **New here:** wrapping subtraction; `%` by a variable and the `vstd` lemmas about it; an
+`k` times (E148). **New here:** wrapping subtraction; `%` by a variable and the `vstd` lemmas about it; an
 invariant that remembers all passes so far; a witness for an `exists` at an early return.
 
 ## How to read an entry

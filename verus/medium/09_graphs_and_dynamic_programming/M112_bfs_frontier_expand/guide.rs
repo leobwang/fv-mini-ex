@@ -23,7 +23,7 @@ and marks only its even entries; W2 marks the values of a flat list).
 This guide has NO `broadcast use` at file level, so that R4 can show what it adds.
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, usize, Vec and v@,
 Vec::new, push and set, old(v)/final(v) on a `&mut` parameter, spec fn, proof fn), nested
-views t[r]@, t[r][k] and t.deep_view() (E104, M109), and loop isolation (M109 R2).
+views t[r]@, t[r][k] and t.deep_view() (E103, M109), and loop isolation (M109 R2).
 */
 use vstd::prelude::*;
 

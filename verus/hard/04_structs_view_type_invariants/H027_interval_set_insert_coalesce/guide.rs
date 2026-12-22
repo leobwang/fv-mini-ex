@@ -21,8 +21,8 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no intervals, no lo/hi pairs).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants and decreases, loop
 isolation (M037 R3), Vec and v@, Seq push/subrange, spec fn, proof fn, forall/exists), Rust
-modules with private fields, impl View (E088), use_type_invariant (E089), writing a type invariant
-(E090), and M059: an ISet<int> view built with ISet::new, a named membership predicate, and a
+modules with private fields, impl View (E087), use_type_invariant (E088), writing a type invariant
+(E089), and M059: an ISet<int> view built with ISet::new, a named membership predicate, and a
 witness assert for an `exists`.
 */
 use vstd::prelude::*;

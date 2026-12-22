@@ -20,7 +20,7 @@ status codes indexed through flag bits set with `|`, and a framebuffer row of 24
 warps, no XOR, no lanes).
 Part W: the entries combined, on the same objects.
 Assumed: Verus basics (spec fn with decreases, proof fn, requires/ensures, assert, a lemma call),
-Seq and Seq::new, s.drop_first() and s.subrange(a, b), `assert(F) by (bit_vector);` (E137).
+Seq and Seq::new, s.drop_first() and s.subrange(a, b), `assert(F) by (bit_vector);` (E136).
 */
 use vstd::prelude::*;
 

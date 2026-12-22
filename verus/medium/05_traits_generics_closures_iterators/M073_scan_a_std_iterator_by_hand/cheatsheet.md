@@ -7,7 +7,7 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is function **rn_…*
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, loops with invariants, loop isolation
 (a loop forgets the `requires`), `Vec` and its view `v@`, `&mut` parameters with `old`/`final`;
-and E093: `for x in it: v.iter()`, with `*x` for the item behind the reference `x: &u64`.
+and E092: `for x in it: v.iter()`, with `*x` for the item behind the reference `x: &u64`.
 **New here:** a std iterator driven by hand with `next()`; vstd's ghost view of it:
 - `src.remaining()`, the `Seq` of items `src` will still return. It is **prophetic**: a spec value
   that talks about the future, allowed in specs and invariants, rejected in a `decreases`;

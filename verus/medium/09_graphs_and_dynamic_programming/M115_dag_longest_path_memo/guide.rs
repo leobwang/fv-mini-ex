@@ -20,7 +20,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no graph, no lp, no memo_ok).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, u32/u64/usize, Vec and v@,
 spec fn, proof fn, recursive spec fns), loop isolation (restate `requires` in the invariant), and
-the deep_view bridge assert of E104.
+the deep_view bridge assert of E103.
 */
 use vstd::prelude::*;
 
@@ -137,7 +137,7 @@ proof fn r2_mention(n: int)
 // R3 · `decreases e` on a recursive exec fn changes the GOAL LIST: every recursive call must
 // make e smaller (and keep it >= 0). Without the clause Verus rejects the fn before verifying.
 // Here e = t.len() - i, and the call on j is smaller only if i < j: ahead says so, but only for
-// the deep_view term t.deep_view()[i][0], so the bridge assert (E104) is part of the step.
+// the deep_view term t.deep_view()[i][0], so the bridge assert (E103) is part of the step.
 // r3_land follows the first jump of every slot and returns the slot where that ends.
 fn r3_land(t: &Vec<Vec<usize>>, i: usize) -> (r: usize)
     requires

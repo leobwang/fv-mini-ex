@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `Vec` and its
 view `v@`, `spec fn`, `proof fn`, recursive spec fns with `decreases`; unfolding a last-element spec
 fn on a prefix with `=~=` (M033, M037); `std::collections::HashMap` with its view `m@`, `insert`, and
-the entry API `m.entry(k).or_insert(v0)` with a write through the reference (E061, E096).
+the entry API `m.entry(k).or_insert(v0)` with a write through the reference (E061, E095).
 **New here:** a map's key set `m@.dom()` as a loop invariant over a growing prefix, a bound on every
 value of a map, `Seq::contains` as an exists that needs its witness named, a proof by induction on
 `s.drop_last()`, and calling a lemma in only the case where its `requires` holds.
@@ -163,7 +163,7 @@ the body; R3's lemma for a value that is new to the map, called as in R4; and R6
   bound on every value of the map in the invariant (R6).
 - **The loop ends with the prefix, not `v@`.** `v@.subrange(0, v.len() as int)` becomes `v@` only
   through `=~=` (W1); without it both postconditions fail.
-- **No `assert` about `m` while the reference `r` from `m.entry(x)` is live** (E096): borrow error
+- **No `assert` about `m` while the reference `r` from `m.entry(x)` is live** (E095): borrow error
   E0502. Put the proof block before `m.entry(x)`.
 - **No `broadcast use` is needed.** With `u64` keys the HashMap view lemmas are already known at this
   pin. `m.get` plus `m.insert` (E061) works as well as the entry API.
@@ -180,5 +180,5 @@ the body; R3's lemma for a value that is new to the map, called as in R4; and R6
 | the keys of a map built by a loop | `invariant forall\|k\| #[trigger] m@.dom().contains(k) <==> P(k, i)` | R5 |
 | a stored value cannot overflow on `+ 1` | `invariant forall\|k\| #[trigger] m@.dom().contains(k) ==> m@[k] <= i` | R6 |
 | the scanned prefix is the whole sequence | `assert(v@.subrange(0, v.len() as int) =~= v@);` | W1 |
-| add 1 to `x`'s entry, 0 if absent | `let r = m.entry(x).or_insert(0); *r = *r + 1;` | E096 |
+| add 1 to `x`'s entry, 0 if absent | `let r = m.entry(x).or_insert(0); *r = *r + 1;` | E095 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

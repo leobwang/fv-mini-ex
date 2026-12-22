@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`, `spec fn`, `proof fn` and
 `proof { }` blocks, fixed-size arrays `[T; N]` and `a[i]` in specs, `assert … by (bit_vector)` on
-`&` and `>>` (E125). **New here:** a radix-2^51 value function with inline literal weights, a bias
+`&` and `>>` (E124). **New here:** a radix-2^51 value function with inline literal weights, a bias
 by a multiple of p against u64 underflow, a split lemma on one plain word called on every limb, a
 carry chain whose top carry re-enters limb 0 times 19, and a `%` postcondition that linear
 arithmetic closes by itself.

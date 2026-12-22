@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `&mut` parameters with `old`/`final`,
-structs, `u32`/`u64`, `spec fn`, `Option` with `is Some`/`->0`. From E098: a `PCell` and its
+structs, `u32`/`u64`, `spec fn`, `Option` with `is Some`/`->0`. From E097: a `PCell` and its
 `PointsTo` permission, passed as `Tracked(p)`, with `p.id() == c.id()` linking them. From M087:
 `.borrow_mut()` on a `Tracked` field, and an exec field kept in step with tracked state by a
 `wf`-style predicate. **New here:** the maybe-uninit cell (`PCell::empty`, `put`, `read`, `take`,
@@ -19,7 +19,7 @@ branch on it; and writing that `wf` yourself. **Recap (R5):** M087's `.borrow_mu
 (empty: no value in it yet) or **initialized** (full). Its contents are reached only through its
 **permission**, a tracked (proof-only) `PointsTo<V>`. On the spec side, `p.id() == c.id()` (two
 `CellId`s) says `p` is the permission for `c`; `p.is_uninit()` says `c` is empty; `p.is_init()`
-says `c` is full, and then `p.value()` is the value (a `V`, not a reference, unlike E098's
+says `c` is full, and then `p.value()` is the value (a `V`, not a reference, unlike E097's
 `pcell`). All of these are spec fns: exec code cannot call them. A **lazy** cell (Rust's
 `OnceCell`) starts empty and is filled on first use; this one can also be emptied again (`take`,
 like `OnceCell::take`) and then refilled.
@@ -227,7 +227,7 @@ empty branch returns `None`.
   `*self = Lazy::new()`) would drop the old permission, which Verus allows, but it fails
   `final(self).cell.id() == old(self).cell.id()`.
 - **`value()` here is a `u64`, not a reference.** In this flavor of PCell, specs write
-  `perm@.value()` with no `*` (E098's `pcell` returns `&V`).
+  `perm@.value()` with no `*` (E097's `pcell` returns `&V`).
 
 ## Cheatsheet
 

@@ -4,18 +4,18 @@ Catalog section for `verus/medium|hard/10_bits_bytes_encodings/` (warm-ups in `v
 
 ## Topic conventions
 
-**Topic conventions (verus 10, fixed by the pilot E107, E108, E109, M121)**
+**Topic conventions (verus 10, fixed by the pilot E106, E107, E108, M121)**
 
-- **Frozen bit spec, copied verbatim:** `spec fn bit(x: u64, i: u64) -> bool { (x >> i) & 1 == 1 }`. It is a plain `spec fn` (not `pub open`), bit 0 is the LSB, and the index is always `u64`, even when the result is `u32` (write `bit(pending, r as u64)`). Every GOAL restates the numbering in one line. A single-function problem puts `bit` in the same `// BEGIN SPEC` block as its fn, after the SKELETON (E107, E108). A problem with several functions gives `bit` its own BEGIN/END SPEC block before the first SKELETON (M121).
-- **Frozen codec specs, copied verbatim from E109:** `is_scalar(c: u32)` and `utf8(c: u32) -> Seq<u8>`, an `if / else if` chain of `seq![…]` arms written with `/`, `%` and `+`, with `as u8` on each element. Every standard comes with a learner-visible `proof fn <name>_check_value() ensures <spec>(input) == seq![…]`, proved `by (compute)`, inside BEGIN SPEC. The GOAL quotes the value.
+- **Frozen bit spec, copied verbatim:** `spec fn bit(x: u64, i: u64) -> bool { (x >> i) & 1 == 1 }`. It is a plain `spec fn` (not `pub open`), bit 0 is the LSB, and the index is always `u64`, even when the result is `u32` (write `bit(pending, r as u64)`). Every GOAL restates the numbering in one line. A single-function problem puts `bit` in the same `// BEGIN SPEC` block as its fn, after the SKELETON (E106, E107). A problem with several functions gives `bit` its own BEGIN/END SPEC block before the first SKELETON (M121).
+- **Frozen codec specs, copied verbatim from E108:** `is_scalar(c: u32)` and `utf8(c: u32) -> Seq<u8>`, an `if / else if` chain of `seq![…]` arms written with `/`, `%` and `+`, with `as u8` on each element. Every standard comes with a learner-visible `proof fn <name>_check_value() ensures <spec>(input) == seq![…]`, proved `by (compute)`, inside BEGIN SPEC. The GOAL quotes the value.
 - **Models:** there is no channel, crash or leakage model. Decoders take arbitrary bytes and have no `requires` on their content. They state soundness plus completeness, or an exact None characterization (catalog Modeling rules). Integers only. Every exec shift amount must be provably below the width, and the spec excludes `w == 64` so that `1u64 << w` stays a valid shift.
-- **Layout:** header `// ID | Title | time | constructs`, then GOAL, then GUIDE ("Entries R1–Rn [and worked combination W1]"). Only `use vstd::prelude::*;` so far. Then `verus! { … } // verus!`, with one `/* SKELETON · <fn> */` above each function's spec. HINTS H1–H3 come after the macro, and H3 is the full answer. The solution differs from the problem only in the bodies, plus `// WHY:` comments. Function names come from the domain (`set_bit`, `next_irq`, `utf8_encode`, `insert_field`, `extract_field`). The folder slug keeps the catalog name. The header time must equal the catalog Time column: E108's header says 2-3 min but the catalog says 1-2, so one of them needs fixing.
+- **Layout:** header `// ID | Title | time | constructs`, then GOAL, then GUIDE ("Entries R1–Rn [and worked combination W1]"). Only `use vstd::prelude::*;` so far. Then `verus! { … } // verus!`, with one `/* SKELETON · <fn> */` above each function's spec. HINTS H1–H3 come after the macro, and H3 is the full answer. The solution differs from the problem only in the bodies, plus `// WHY:` comments. Function names come from the domain (`set_bit`, `next_irq`, `utf8_encode`, `insert_field`, `extract_field`). The folder slug keeps the catalog name. The header time must equal the catalog Time column: E107's header says 2-3 min but the catalog says 1-2, so one of them needs fixing.
 - **Bit-vector assert style:** one `assert(<all postconditions joined with &&, forall inside>) by (bit_vector)` per function or branch. Put `requires` on separate lines, one hypothesis per line, each with a trailing comma, and the `;` on its own line, so every line can be toggled with `// ◀ Rk`.
 - **SKELETON phrasing:** numbered steps with the entry tags right-aligned. For the bit-vector step, give a small table of its requires (hypothesis | why | entry), and give the exact count. When the mask is inline inside r's definition, say "no separate m" (the M121 learner tripped on "four items vs three requires"). End with "Checkpoints." and the exact Verus strings: "postcondition not satisfied", "bitvector assertion not satisfied", "possible arithmetic underflow/overflow", "possible bit shift underflow/overflow".
-- **Guide placeholders:** guides work on `u32` words with `pub open spec fn bit32(x: u32, i: u32) -> bool` (same body) and bound 32. Do not use E107's `on`. They use a different operation than the exercise: clear or toggle instead of set, `|` or `^` instead of `&`, placing a value into a zero word instead of insert. Codec guides use a sibling standard, e.g. UTF-16 (RFC 2781) for UTF-8. Header: "Part W: entries combined, on objects that are not the exercise's (…)".
+- **Guide placeholders:** guides work on `u32` words with `pub open spec fn bit32(x: u32, i: u32) -> bool` (same body) and bound 32. Do not use E106's `on`. They use a different operation than the exercise: clear or toggle instead of set, `|` or `^` instead of `&`, placing a value into a zero word instead of insert. Codec guides use a sibling standard, e.g. UTF-16 (RFC 2781) for UTF-8. Header: "Part W: entries combined, on objects that are not the exercise's (…)".
 - **Measured facts. Restate everything a bit-vector assert needs:**
   - The bit-vector solver sees only its own `requires`: not the fn `requires`, not `let`s, not the branch condition. Restate every `let` and every bound it needs.
-  - It unfolds non-recursive spec fn bodies (`bit`, `bit32`) by itself. Nothing needs unfolding by hand. The catalog's E107 note says otherwise and is wrong.
+  - It unfolds non-recursive spec fn bodies (`bit`, `bit32`) by itself. Nothing needs unfolding by hand. The catalog's E106 note says otherwise and is wrong.
   - In the bit-vector solver a shift by ≥ the width is 0. So a missing `k < 64` hypothesis gives "bitvector assertion not satisfied", not an overflow error.
 - **Measured facts. Exec shifts and the mask's `- 1`:**
   - An exec shift checks only its amount; the shifted value has no overflow goal.
@@ -54,9 +54,9 @@ Catalog section for `verus/medium|hard/10_bits_bytes_encodings/` (warm-ups in `v
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E107 | Set one bit | easy | 2-3 min |  |
-| E108 | Lowest set bit | easy | 1-2 min |  |
-| E109 | UTF-8 encode one scalar | easy | 2-3 min |  |
+| E106 | Set one bit | easy | 2-3 min |  |
+| E107 | Lowest set bit | easy | 1-2 min |  |
+| E108 | UTF-8 encode one scalar | easy | 2-3 min |  |
 | M121 | Register bit fields | medium | 10-15 min |  |
 | M122 | Bitmap over words | medium | 10-15 min |  |
 | M123 | Bits to number | medium | 10-15 min | M43 |
@@ -76,7 +76,7 @@ Catalog section for `verus/medium|hard/10_bits_bytes_encodings/` (warm-ups in `v
 | H069 | Table-driven CRC-32 | hard | 45-90 min |  |
 | H070 | Adler-32 with deferred modulo | hard | 1-2 h |  |
 
-#### E107 · Set one bit
+#### E106 · Set one bit
 
 `set_one_bit` · easy · 2-3 min
 
@@ -84,7 +84,7 @@ Catalog section for `verus/medium|hard/10_bits_bytes_encodings/` (warm-ups in `v
 - **Constructs:** bit(x, i) spec convention, per-bit forall postcondition, by (bit_vector) with requires, exec shift-amount check
 - **Notes:** Introduces the topic's `bit` spec, which later problems reuse. It differs from E29 (fixed bit identities): here the facts are per-bit, under a forall, with requires. Trap for the card: `1u64 << i` needs `i < 64`, otherwise Verus reports a bit shift overflow. The bv assert must restate `r == x | (1u64 << i)` in its requires, and spec fns (`bit`) must be unfolded by hand inside bit_vector. Probed: verifies.
 
-#### E108 · Lowest set bit
+#### E107 · Lowest set bit
 
 `lowest_set_bit` · easy · 1-2 min
 
@@ -92,7 +92,7 @@ Catalog section for `verus/medium|hard/10_bits_bytes_encodings/` (warm-ups in `v
 - **Constructs:** u64::trailing_zeros and its vstd spec (std methods that carry specs)
 - **Notes:** Re-probed: `x.trailing_zeros()` verifies with no lemma call. A shift loop is also accepted. The stub `0 // TODO` fails (x = 2). This is the warm-up for the first-fit allocator, which uses `(!w).trailing_zeros()` plus one bv fact (probed).
 
-#### E109 · UTF-8 encode one scalar
+#### E108 · UTF-8 encode one scalar
 
 `utf8_encode_scalar` · easy · 2-3 min
 

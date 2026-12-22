@@ -22,7 +22,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a parcel depot, not a key/value
 table).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants and decreases, Vec and
-v@, spec fn, proof fn, exists/forall), old(x)/final(x) on a `&mut` parameter (E096, M076), and the
+v@, spec fn, proof fn, exists/forall), old(x)/final(x) on a `&mut` parameter (E095, M076), and the
 loop condition `j < len && row[j] != p` that tests the length first (M055).
 */
 use vstd::prelude::*;

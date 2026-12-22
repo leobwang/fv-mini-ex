@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (8-bit bytes instead of 32-bit
 words; a range check and a parity/sign classifier, no carries and no flags).
 Assumed: Verus basics (fn, proof fn, requires/ensures, spec fn, structs and enums, u8/u32),
-E111's `assert(F) by (bit_vector) requires A;`, and E040's ghost parameters `Ghost(x): Ghost<T>`.
+E110's `assert(F) by (bit_vector) requires A;`, and E040's ghost parameters `Ghost(x): Ghost<T>`.
 */
 use vstd::prelude::*;
 
@@ -76,7 +76,7 @@ proof fn r1_top_bit(x: u8)
 
 // R2 · a bit-vector fact that turns a formula over SEVERAL words into a combination of comparisons
 // changes the CONTEXT the same way. One fact per word (R1) is not enough: the ordinary solver
-// cannot read `x & y` at all. Names in such a fact are opaque to the bit-vector solver (E111). A
+// cannot read `x & y` at all. Names in such a fact are opaque to the bit-vector solver (E110). A
 // fact that depends on how a name was computed must spell the name out (`x & y`, not `t`); a fact
 // that holds for EVERY value of a name may keep the name as it is.
 fn r2_both_neg(x: u8, y: u8) -> (b: bool)

@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no fee, no tax, no u64 prices).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, u32, Vec and v@, Vec::push,
-proof fn), and E091: a closure literal with requires/ensures, f.requires((x,)), f.ensures((x,), r).
+proof fn), and E090: a closure literal with requires/ensures, f.requires((x,)), f.ensures((x,), r).
 */
 use vstd::prelude::*;
 

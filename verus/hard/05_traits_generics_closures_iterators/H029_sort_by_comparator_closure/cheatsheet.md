@@ -6,7 +6,7 @@ is **wn_…**. Toggle its step, save, and watch the same errors appear. Generic 
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, loops with invariants, `Vec` and its
-view `v@`, `spec fn`, `proof fn`; E031: a swap keeps the multiset; E091: a closure literal with
+view `v@`, `spec fn`, `proof fn`; E031: a swap keeps the multiset; E090: a closure literal with
 `requires`/`ensures`, `f.requires((x,))`, `f.ensures((x,), r)`; M070: a comparator closure tied
 to a ghost spec function, and closure facts restated in a loop invariant.
 **New here:** a two-argument closure `F: Fn(T, T) -> bool` whose arguments go in as a pair; the

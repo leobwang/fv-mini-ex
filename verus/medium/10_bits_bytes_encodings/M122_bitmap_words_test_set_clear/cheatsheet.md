@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `assert`, `spec fn`, `Vec` and `v@`, `&mut`
 parameters with `old`/`final`, `u32`/`u64`, spec arithmetic on `int`, and
-`assert(F) by (bit_vector) requires A;` with a `forall` over the bit index (E107, M121).
+`assert(F) by (bit_vector) requires A;` with a `forall` over the bit index (E106, M121).
 **New here:** splitting a bit index into word `i / 64` and offset `i % 64`, the offset as a shift
 amount, a bit test spelled as the spec's own body, one `bit_vector` assert about a changed word,
 and `Vec::set` under a view built with `Seq::new`.

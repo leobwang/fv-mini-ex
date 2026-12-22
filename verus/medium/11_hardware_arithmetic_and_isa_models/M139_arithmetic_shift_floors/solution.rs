@@ -29,11 +29,11 @@ verus! {
   1. Every division below is by p = pow2(k as nat), so first make p > 0 known.                R1
   2. Split on the sign bit: if x < 0x8000_0000 { … } else { … }.
   3. Case x < 2^31. The cast fits, so the ordinary solver already knows that sra(x, k) is the
-     logical shift x >> k (E112). Only `>>` as a division is missing.                         R2
+     logical shift x >> k (E111). Only `>>` as a division is missing.                         R2
   4. Case x >= 2^31, bits. Shifting x in ones is the same as shifting its complement !x in
      zeros and complementing the result: sra(x, k) and (!x) >> k are bitwise complements.
      Write that as one bit-vector fact guarded by the case, as a sum the ordinary solver can
-     use (E112), and also the value of !x as a sum.                                           R3
+     use (E111), and also the value of !x as a sum.                                           R3
   5. Case x >= 2^31, numbers. Name y = (!x) as int. The shift lemma at !x (R2) and the step-4
      facts reduce the goal to floor division of a negative number:
      (-1 - y) / p == -1 - y / p. Prove it as W1 does: the division identity for y (R4), then the

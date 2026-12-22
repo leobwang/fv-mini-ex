@@ -8,7 +8,7 @@ watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, loop
 isolation (M037 R3), `Vec` and its view `v@`, `push` and "every entry pushed so far is right"
-(M037 R7), `Option`, `Result` with `ensures match r { … }` (E144), an enum, a struct, `spec fn`.
+(M037 R7), `Option`, `Result` with `ensures match r { … }` (E143), an enum, a struct, `spec fn`.
 From M253: a `&mut` parameter with `old(v)`/`final(v)` and `v.set(i, x)`, a loop that modifies
 a Vec (restate its length and what is unchanged), and the search invariant "every slot scanned
 so far is in use". **New here:** `match` on an enum that has no exec `==`, struct update syntax,

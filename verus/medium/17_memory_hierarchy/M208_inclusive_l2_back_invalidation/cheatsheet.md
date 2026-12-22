@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `Vec` and
 its view `v@`, `spec fn`, `Option`, a struct method with `&mut self` and `old(self)`/`final(self)`
-in its `ensures`. E135 (*Spend a send credit*) met `&mut self`. **New here:** narrowing casts
+in its `ensures`. E134 (*Spend a send credit*) met `&mut self`. **New here:** narrowing casts
 after a literal modulus, exec `==` on `Option<u64>`, `Vec::set` on a field of `self`, what a loop
 forgets (the `requires`, an `if let` fact), the two frame invariants of an in-place loop, and a
 cross-structure invariant (inclusion) kept by dropping copies.

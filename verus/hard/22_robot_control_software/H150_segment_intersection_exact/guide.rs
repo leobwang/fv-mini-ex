@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no points, no segments).
 Assumed: Verus basics (fn, proof fn, spec fn, requires/ensures, proof blocks, tuples, enums), and
-from E148: i32 -> i64 widening, the sign of a cross product, `by (nonlinear_arith) requires`.
+from E147: i32 -> i64 widening, the sign of a cross product, `by (nonlinear_arith) requires`.
 */
 use vstd::prelude::*;
 

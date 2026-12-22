@@ -7,7 +7,7 @@ annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `u32`/`u64`/`usize`,
 `Vec` and its view `v@`, `spec fn`, `struct` and `impl`, `if`/`else`. That for a divisor `d >= 1`
-the verifier knows `0 <= x % d < d` by itself. `attends` from E127. **New here:** a `Ghost<Seq<_>>`
+the verifier knows `0 <= x % d < d` by itself. `attends` from E126. **New here:** a `Ghost<Seq<_>>`
 history field updated through `&mut self`, `old(self)`/`final(self)` with a `well_formed`
 predicate, `Vec::set` on a field, `%` by a variable as an index, `assert forall … implies … by`
 with a lemma call under an `if`, `lemma_fundamental_div_mod`, `by (nonlinear_arith) requires`.

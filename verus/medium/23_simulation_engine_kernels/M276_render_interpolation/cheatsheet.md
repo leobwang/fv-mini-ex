@@ -8,7 +8,7 @@ Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is function **rn_…*
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `if`, `u32`/`i32`/`u64`/`i64`, casts with
 `as`, arithmetic in spec code on `int`, `proof fn`. To read the frozen `Clock`: a struct with a `&self`
 method, `&&&` ("and", one condition per line), and a `Ghost<int>` field, a proof-only value read with `@`
-([E150](../../../easy/E150_fixed_timestep_accumulator/problem.rs) has the same `Clock` and `wf()`). You do not
+([E149](../../../easy/E149_fixed_timestep_accumulator/problem.rs) has the same `Clock` and `wf()`). You do not
 write any of these: `alpha` uses only the line `self.acc < DT`. **New here:** scaling before dividing; what a
 narrowing cast keeps; overflow goals for a product of two variables and `by (nonlinear_arith)`; the case
 split on a factor's sign; `>>` on signed integers and `by (bit_vector)`.

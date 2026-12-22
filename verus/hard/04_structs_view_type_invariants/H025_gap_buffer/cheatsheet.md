@@ -7,8 +7,8 @@ errors appear. Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANN
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `for` loops with invariants, `Vec` and
 `v@`, `Seq` `subrange` and `+`, `&mut` parameters with `old(v)`/`final(v)`; Rust modules with
-private fields; `impl View` and `self@` (E088); `use_type_invariant(self)` and
-`use_type_invariant(&*self)` (E089); field assignments that re-check the invariant, and a client
+private fields; `impl View` and `self@` (E087); `use_type_invariant(self)` and
+`use_type_invariant(&*self)` (E088); field assignments that re-check the invariant, and a client
 outside the module that sees only contracts (M051); `vec![x; n]`, the `no_unwind` error for a
 `&mut` call on a field, and an IndexMut write into a cell that `inv` constrains (M052; R1 and
 `r2_rack` recap them). **New here:** IndexMut writes into a field whose cells `inv` leaves free;
@@ -261,7 +261,7 @@ R3).
 
 ## Traps
 
-- **The invariant is not assumed until you ask** (E089): every method starts with
+- **The invariant is not assumed until you ask** (E088): every method starts with
   `proof { use_type_invariant(&*self); }`. `use_type_invariant(self)` on a `&mut self` stops Verus
   with "this type is not a datatype".
 - **Ask before you assign or write.** Without the bounds, an IndexMut write fails twice: on the
@@ -284,7 +284,7 @@ R3).
 - **`j + d` can overflow `usize`** (R6): an invariant `nb.len() == b.len() + d` rules it out.
 - **`==` between `Seq`s needs no `=~=` here.** Written directly in an `ensures` (or an `assert`),
   it is proved element by element. A `✘ … =~= …` line in the tree means some cell really differs.
-- **Overflow-safe comparisons** (E088): test first, then subtract (`if self.gs > 0 { … self.gs - 1 … }`).
+- **Overflow-safe comparisons** (E087): test first, then subtract (`if self.gs > 0 { … self.gs - 1 … }`).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

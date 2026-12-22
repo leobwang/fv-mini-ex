@@ -4,7 +4,7 @@
 //   (16 rows x 8 columns, 128 elements) to global memory, as in a CUTLASS direct epilogue. The
 //   warp has 32 lanes; register i (0 <= i < 4) of lane l (0 <= l < 32) holds tile element
 //   (crow(l, i), ccol(l, i)), with crow(l, i) = l / 4 + 8 * (i / 2) and
-//   ccol(l, i) = 2 * (l % 4) + i % 2 (the layout of E138). frag[l][i] is that register's value.
+//   ccol(l, i) = 2 * (l % 4) + i % 2 (the layout of E137). frag[l][i] is that register's value.
 //   The tile is stored row-major: element (r, c) goes to out[r * 8 + c]. The store runs as a
 //   sequential simulation, lane-major: lanes l = 0 .. 31 in order, and in each lane registers
 //   i = 0 .. 3. Every store goes through the frozen module gmem (as in M230): out.data() is the
@@ -104,7 +104,7 @@ spec fn before(k: int, l: int, i: int) -> bool {
   pair comes earlier in lane-major order, and that set is not a prefix of 0 .. 127 (lane 0
   alone stores elements 0, 1, 64 and 65). So describe each element k by its owner.
   1. The owner of element k: its row is k / 8 and its column k % 8; read the layout backwards
-     from there, as in E138. Two spec fns of k, the owner lane and the owner register.       R1
+     from there, as in E137. Two spec fns of k, the owner lane and the owner register.       R1
   2. A spec fn "k's owner comes before (l, i)": an earlier lane, or the same lane and an
      earlier register.                                                                    R2 W1
   3. Outer gap, after `while l < 32`:
@@ -193,7 +193,7 @@ H1. The stored set is not a prefix, so describe element k by the pair that store
     split by "that pair comes before (l, i)" (R2), as W1 does for a tile painted column by
     column. Tie the values to the counter, as W1 does.
 H2. Owner of k: row = k / 8, column = k % 8; lane = (row % 8) * 4 + column / 2, register =
-    (row / 8) * 2 + column % 2 (E138's inverse). before(k, l, i): lane < l, or lane == l and
+    (row / 8) * 2 + column % 2 (E137's inverse). before(k, l, i): lane < l, or lane == l and
     register < i. Counter: writes()[k] == if before(k, l, i) { 1 } else { 0 }. Values:
     writes()[k] == 1 implies data()[k] == frag[lane(k)][register(k)]. Restate frag's shape
     (R4) and out's; the inner list adds l < 32.

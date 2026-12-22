@@ -22,7 +22,7 @@ Part W: entries combined, on objects that are not the exercise's (a delivery van
 under one trolley count, standing in for the queue and its two budgets).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, u32/u64, Vec and v@,
 spec fn, proof fn, if/else), unfolding a recursive spec fn on a prefix with =~= (M037), and a
-maximality ensures `k == n || …` (E128).
+maximality ensures `k == n || …` (E127).
 */
 use vstd::prelude::*;
 

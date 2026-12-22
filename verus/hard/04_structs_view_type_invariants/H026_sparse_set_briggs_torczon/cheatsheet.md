@@ -8,8 +8,8 @@ is **wn_…**. Toggle its step, save, and watch the same errors appear. Generic 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, structs, `Vec` and `v@`, `Seq` and `Set`,
 `spec fn`, `proof fn`, `proof { }` blocks, `assert forall … implies … by { }`, `&mut self` with
 `old(self)`/`final(self)`; Rust modules (`mod m { pub … }`, private fields); `impl View` and `self@`
-(E088); `use_type_invariant(self)` and `use_type_invariant(&*self)`, and the re-check of `inv` after
-each field assignment (E089); a literal checked against `inv` (E090); taking a `Vec` out of a
+(E087); `use_type_invariant(self)` and `use_type_invariant(&*self)`, and the re-check of `inv` after
+each field assignment (E088); a literal checked against `inv` (E089); taking a `Vec` out of a
 type-invariant struct with `std::mem::swap` and putting it back (M052). **New here:** a type
 invariant that leaves some cells unconstrained (garbage), and which IndexMut writes that makes
 legal; swap-and-rebuild of the whole struct when two fields are tied; a `Set` view built with
@@ -164,7 +164,7 @@ of an empty subrange is the empty set without help. No entry is new here.
 
 ## Part 6 · `len`
 
-Statement: `len()` returns `self@.len()`, the number of members. Ask for `inv` (E089), call
+Statement: `len()` returns `self@.len()`, the number of members. Ask for `inv` (E088), call
 lemma_len on the fields (`self.dense@`, `self.sparse@`, `self.n as int`), return `n`. Without the
 `use_type_invariant` line the lemma's `requires` (`linked`) is not known.
 
@@ -188,7 +188,7 @@ struct with cell `i` holding any value. So the write verifies exactly when `inv`
 cell `i` at that moment. A slot past the live ones (`book[n]`, `dense[n]`) is unconstrained. A
 live slot is constrained even when the new value is fine, but it stops being live when you lower
 the count below it first; the assignment that restores the count then re-checks `inv` once, with
-the new value in place (E089). Placeholders: `Desk` with private fields `book: Vec<usize>`,
+the new value in place (E088). Placeholders: `Desk` with private fields `book: Vec<usize>`,
 `due: Vec<u32>`, `n: usize`; `inv`: `n <= book.len()`, and every book on loan (`book[i]`, `i < n`)
 has an id below `due.len()` and a due day `due[book[i]] > 0`. `r4_reshelve` replaces the last book
 on loan, slot `n - 1`, with a book `b` that has a due day.
@@ -236,7 +236,7 @@ new live subrange with the old one pushed with `x`.
 
 **W2 · R4 + R5:** lend book `b` with due day `d`, all in place. R5's assert makes `due[b]`
 unconstrained, `book[n]` is past the live slots (R4), and `self.n = n + 1;` re-checks `inv` with
-slot `n` live (E089's re-check after assignment). The order matters: counting first (the first
+slot `n` live (E088's re-check after assignment). The order matters: counting first (the first
 probe) makes slot `n` live while it still holds a leftover. The second probe stores a due day of `0`:
 the write itself is legal (`b` is not on loan yet), and the count after it is refused, because it
 makes `b` a book on loan without a due day.
@@ -291,11 +291,11 @@ rebuilt literal (Verus would find it alone), and its second gives the view.
 
 Statement: `clear()` empties the set and keeps `universe()`. Set `n = 0`: every cell becomes garbage
 at once, and nothing is cleared. The assignment re-checks `inv`, including `dense.len() ==
-sparse.len()`, a conjunct about fields the line does not touch, so ask for `inv` first (E089).
+sparse.len()`, a conjunct about fields the line does not touch, so ask for `inv` first (E088).
 
 ## Traps
 
-- **The invariant is not assumed until you ask** (E089). Every method that reads or writes the
+- **The invariant is not assumed until you ask** (E088). Every method that reads or writes the
   fields starts with `use_type_invariant(self)`, or `use_type_invariant(&*self)` in a `&mut self`
   method; `use_type_invariant(self)` there stops Verus with "this type is not a datatype".
 - **Ask before you assign.** `self.n = 0;` alone fails in clear, on the length conjunct, although

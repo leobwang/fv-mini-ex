@@ -22,7 +22,7 @@ Part W: entries combined, on objects that are not the exercise's (no pivot, no o
 entries, no three-piece split, no recursion on the pieces).
 Assumed: Verus basics (fn, requires/ensures, while and for loops with invariants, u64, usize,
 slices and s@, spec fn, proof fn, `assert forall … implies … by { }`), `old(s)`/`final(s)` for a
-`&mut` parameter, and writing into a slice with `s[i] = x` (E085, M039).
+`&mut` parameter, and writing into a slice with `s[i] = x` (E084, M039).
 */
 use vstd::prelude::*;
 

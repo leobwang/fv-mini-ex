@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no Table, no shards of eight
 keys, no add_range).
 Assumed: Verus basics (fn, requires/ensures, &mut parameters with old/final, structs, Vec and
-v@, for loops with invariants, spec fn, proof fn, map! and set! literals), E099 (GhostMapAuth,
+v@, for loops with invariants, spec fn, proof fn, map! and set! literals), E098 (GhostMapAuth,
 ids, agree), M086 (Tracked<T>, `let tracked`, lending a tracked value), M087 (.borrow_mut() on a
 Tracked field, an exec field kept in step with a tracked one) and M093 (GhostSubmap,
 split_points_to, combine_points_to, a points-to as the proof of a bound).

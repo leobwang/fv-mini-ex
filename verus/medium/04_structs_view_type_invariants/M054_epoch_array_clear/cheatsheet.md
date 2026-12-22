@@ -8,9 +8,9 @@ the others. Toggle its step, save, and watch the same errors appear. Generic ann
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, structs and `impl` blocks,
 `u32`/`u64`/`usize` and overflow checks, `Vec` with `v@`, `v[i]`, `Vec::set` and `push`,
-`spec fn`, `Seq`, `&mut self` with `old(self)`/`final(self)`; `impl View` and `self@` (E088).
+`spec fn`, `Seq`, `&mut self` with `old(self)`/`final(self)`; `impl View` and `self@` (E087).
 Writing an invariant that is strong enough for the methods and weak enough for the constructor
-(E090). **New here:** a struct invariant as an ordinary `spec fn` that the methods require and
+(E089). **New here:** a struct invariant as an ordinary `spec fn` that the methods require and
 give back (no `#[verifier::type_invariant]`), a view that filters each cell through a test
 (`Seq::new(n, |i| if … { … } else { 0 })`), and a forall bound that makes one scalar step change
 every cell of the view at once.

@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (32-bit flag words, no frames).
 Assumed: Verus basics (fn, requires/ensures, loops with invariants, u32/u64, Vec and v@, spec fn,
-proof fn), by (bit_vector) with requires, x.trailing_zeros(), and the allocator pattern of E115
+proof fn), by (bit_vector) with requires, x.trailing_zeros(), and the allocator pattern of E114
 (a &mut self method, a Ghost<Set<nat>> field, a wf()-style predicate, an Option result).
 */
 use vstd::prelude::*;
@@ -190,7 +190,7 @@ fn r7_clear(d: u32, k: u32) -> (e: u32)
 // ==== Part W ==================================================================================
 
 impl Flags {
-    // W1 · R4 + R1 + R2 + R3 and E115's ghost update: hand out the lowest flag that is off. When
+    // W1 · R4 + R1 + R2 + R3 and E114's ghost update: hand out the lowest flag that is off. When
     // every flag is on, fail, with R4 for "every flag is in marks". Otherwise the lowest 0 bit of
     // d is the lowest 1 bit of !d (R1, R2); set it (R3); record it in marks. ok() for the new
     // state and freshness need no further assert: the set-bit facts and ok() at entry give them.

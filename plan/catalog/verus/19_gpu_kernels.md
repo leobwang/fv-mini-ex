@@ -4,14 +4,14 @@ Catalog section for `verus/medium|hard/19_gpu_kernels/` (warm-ups in `verus/easy
 
 ## Topic conventions
 
-**Topic conventions (verus 19, fixed by the pilot E136, E137, E138, E139, M229. Learner on M229: solved in 2 verifier runs with no hints, in about 10-15 min, which matches the card. Run 2 tested 3 of the SKELETON's checkpoints, and all 3 matched.)**
+**Topic conventions (verus 19, fixed by the pilot E135, E136, E137, E138, M229. Learner on M229: solved in 2 verifier runs with no hints, in about 10-15 min, which matches the card. Run 2 tested 3 of the SKELETON's checkpoints, and all 3 matched.)**
 
 - **Frozen vocabulary. Later problems copy these verbatim and do not redefine them.**
   - **Launch (M229):** `pub open spec fn gid(b: int, t: int, bd: int) -> int { b * bd + t }` and `pub open spec fn cdiv(n: int, bd: int) -> int { (n + bd - 1) / bd }`. The block comes first, the thread second, and the product is written `b * bd`.
-  - **Warp ids (E137):** `warp = tid >> 5`, `lane = tid & 31`, with `tid: u32`. A pair is returned as `(warp, lane)`.
-  - **Masked load (E136):** `r == if offs < n { x[offs as int] } else { other }` with `requires n <= x.len()`. The mask is always `offs < n` and never `offs < x.len()`.
-  - **mma accumulator layout (E138):** `crow(lane, i) = lane / 4 + 8 * (i / 2)`, `ccol(lane, i) = 2 * (lane % 4) + i % 2`. Pairs are ordered `(lane, register)`. M238 reuses these.
-  - **Coalescing (E139):** `sector(x) = x / 32`, and `touches(base, e, s) = exists|x| base <= x < base + 32 * e && #[trigger] sector(x) == s`. Lane `l` reads `e` bytes at `base + l * e`.
+  - **Warp ids (E136):** `warp = tid >> 5`, `lane = tid & 31`, with `tid: u32`. A pair is returned as `(warp, lane)`.
+  - **Masked load (E135):** `r == if offs < n { x[offs as int] } else { other }` with `requires n <= x.len()`. The mask is always `offs < n` and never `offs < x.len()`.
+  - **mma accumulator layout (E137):** `crow(lane, i) = lane / 4 + 8 * (i / 2)`, `ccol(lane, i) = 2 * (lane % 4) + i % 2`. Pairs are ordered `(lane, register)`. M238 reuses these.
+  - **Coalescing (E138):** `sector(x) = x / 32`, and `touches(base, e, s) = exists|x| base <= x < base + 32 * e && #[trigger] sector(x) == s`. Lane `l` reads `e` bytes at `base + l * e`.
 - **State machine, channel, crash and leakage models.** The pilot used none of them: all five problems are pure fns or proof fns over `int`.
   - The first exec launch, M230, fixes the `mod gmem` `Buf` exactly as the Modeling rules give it: `data()`/`writes()` are closed, `wf` is open, and `store` increments `writes[i]`. Later launches copy M230.
   - Ownership (M229 `lemma_unique`) and write-once (`writes[k] == 1`) are separate facts. Cards cite M229 for the first and M230 for the second.
@@ -37,14 +37,14 @@ Catalog section for `verus/medium|hard/19_gpu_kernels/` (warm-ups in `verus/easy
   - End with `Checkpoints.`, giving the exact Verus string and the clause it points at, plus "Try a checkpoint on a copy: `tools/check-file <copy>`".
   - **Run every checkpoint you state.** The learner tested only 3 of the 6 checkpoints M229 states. None of these were tested: `lemma_gid_bound` with only the distributive call, `lemma_covered` without step 2, and `lemma_covered` without step 3.
 - **Guide placeholders.** The guide never uses the exercise's own objects.
-  - E136: a `Vec<u8>` table whose first `k` entries are filled, and a `u32` with a soft and a hard cap.
-  - E137: groups of 8 threads (`x >> 3`, `x & 7`), and a 16x16 block (`t >> 4`, `t & 15`).
-  - E138: the B operand of mma.m16n8k8 (`brow`, `bcol`).
-  - E139: blocks of 128 threads, `block_of(t) = t / 128`.
+  - E135: a `Vec<u8>` table whose first `k` entries are filled, and a `u32` with a soft and a hard cap.
+  - E136: groups of 8 threads (`x >> 3`, `x & 7`), and a 16x16 block (`t >> 4`, `t & 15`).
+  - E137: the B operand of mma.m16n8k8 (`brow`, `bcol`).
+  - E138: blocks of 128 threads, `block_of(t) = t / 128`.
   - M229: memory pages, `page_start(p, s) = p * s`.
   - Later guides pick sibling objects: pages, framebuffer rows, other mma operands or shapes, other bank or sector widths. They never use `gid`, `sector`, 32-lane warps or the exercise's own layout.
 - **Measured facts, arithmetic:**
-  - `/` and `%` by a literal are automatic, including reading a digit back (`(4q + t) / 4 == q` given `0 <= t < 4`). E138 needs no proof lines at all.
+  - `/` and `%` by a literal are automatic, including reading a digit back (`(4q + t) / 4 == q` given `0 <= t < 4`). E137 needs no proof lines at all.
   - With a variable `bd`, Verus knows only `0 <= a % d < d`. Every other fact is a vstd lemma.
   - After `lemma_fundamental_div_mod(i, bd)` (which gives `bd * (i / bd)`), Verus does not match that with `(i / bd) * bd`, so call `lemma_mul_is_commutative(bd, i / bd)`.
   - `lemma_fundamental_div_mod_converse(x, d, q, r)` needs `x == q * d + r`, which is already in `gid`'s order.
@@ -55,10 +55,10 @@ Catalog section for `verus/medium|hard/19_gpu_kernels/` (warm-ups in `verus/easy
 - **Measured facts, bit_vector:** one bridge per operation is enough (`assert(tid >> 5 == tid / 32) by (bit_vector);`, then the same for `&`). After that the rest is linear. The bit-vector solver sees only the assert's own `requires`.
 - **Measured facts, exists:**
   - Verus never invents a witness. The witness assert must mention the body's `#[trigger]` term (`gid(i / bd, i % bd, bd)`, `sector(base)`).
-  - A trigger term that already appears in a frozen `requires` counts as a candidate. That is why E139's `requires` spells out `base / 32` rather than `sector(base)`. Keep that discipline, or the witness step goes away.
+  - A trigger term that already appears in a frozen `requires` counts as a candidate. That is why E138's `requires` spells out `base / 32` rather than `sector(base)`. Keep that discipline, or the witness step goes away.
   - For a missing witness Verus reports "postcondition not satisfied" on the exists. A wrong witness shows up as "assertion failed" on its own assert.
 - **Measured facts, error reporting:**
-  - Verus can stop early ("not all errors may have been reported") and mark a false clause ✔ (E138 W1). Never list a checkpoint clause you have not seen fail.
+  - Verus can stop early ("not all errors may have been reported") and mark a false clause ✔ (E137 W1). Never list a checkpoint clause you have not seen fail.
   - The ✔/✘ tree writes every parameter as `old(x)`, even by-value ones.
 - **Learner feedback on M229:** nothing was misleading or missing. But the SKELETON and cheatsheet named almost every call with its arguments, so the exercise became "careful argument substitution". The only real thinking step was turning `i < n` into `bd + i <= n + bd - 1`.
   - In later mediums the SKELETON names the lemma and the fact it yields. It should leave out the argument tuple at least where choosing the arguments is the lesson.
@@ -84,10 +84,10 @@ Catalog section for `verus/medium|hard/19_gpu_kernels/` (warm-ups in `verus/easy
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E136 | Masked load with a fill value | easy | 1-2 min |  |
-| E137 | Lane and warp id by bit operations | easy | 2-3 min |  |
-| E138 | Who owns accumulator element (r, c) | easy | 2-3 min |  |
-| E139 | A misaligned warp request touches a fifth sector | easy | 2-3 min |  |
+| E135 | Masked load with a fill value | easy | 1-2 min |  |
+| E136 | Lane and warp id by bit operations | easy | 2-3 min |  |
+| E137 | Who owns accumulator element (r, c) | easy | 2-3 min |  |
+| E138 | A misaligned warp request touches a fifth sector | easy | 2-3 min |  |
 | M229 | Each element owned by exactly one thread | medium | 10-15 min |  |
 | M230 | vectorAdd launch writes each output once | medium | 10-15 min |  |
 | M231 | Grid-stride loop visits its residue class | medium | 15-20 min |  |
@@ -107,7 +107,7 @@ Catalog section for `verus/medium|hard/19_gpu_kernels/` (warm-ups in `verus/easy
 | H132 | Stream compaction scatter is race-free | hard | 1-1.5 h |  |
 | H133 | Three-stage cp.async pipeline is safe | hard | 1-2 h |  |
 
-#### E136 · Masked load with a fill value
+#### E135 · Masked load with a fill value
 
 `triton_masked_load` · easy · 1-2 min
 
@@ -115,7 +115,7 @@ Catalog section for `verus/medium|hard/19_gpu_kernels/` (warm-ups in `verus/easy
 - **Constructs:** bounds-guarded indexing, if-expression in ensures
 - **Notes:** Domain warm-up: the mask is the bounds proof. The stub `0 // TODO` fails. MODELS: Triton tutorial 01-vector-add `x = tl.load(x_ptr + offsets, mask=mask)`.
 
-#### E137 · Lane and warp id by bit operations
+#### E136 · Lane and warp id by bit operations
 
 `lane_and_warp_id` · easy · 2-3 min
 
@@ -123,7 +123,7 @@ Catalog section for `verus/medium|hard/19_gpu_kernels/` (warm-ups in `verus/easy
 - **Constructs:** by (bit_vector)
 - **Notes:** Probed (p08, re-run): the arithmetic ensures fail without bit_vector, so one bit_vector assert is the lesson. Close to tour E29 (bit tricks as arithmetic), but here the facts are the lane/warp decomposition reused later in the topic; keep the card pointing at E29.
 
-#### E138 · Who owns accumulator element (r, c)
+#### E137 · Who owns accumulator element (r, c)
 
 `mma_accumulator_owner` · easy · 2-3 min
 
@@ -131,7 +131,7 @@ Catalog section for `verus/medium|hard/19_gpu_kernels/` (warm-ups in `verus/easy
 - **Constructs:** tuple return, inverting an index map (literal / and % are automatic)
 - **Notes:** Reviewer probe r02: the inverse ((r % 8) * 4 + c / 2, (r / 8) * 2 + c % 2) verifies with no proof, and (0, 0) fails. It is easy because the thinking is the inversion. MODELS: PTX ISA 'Matrix Fragments for mma.m16n8k16', accumulator `groupID = laneid >> 2; row = groupID (+8 for c2, c3); col = threadID_in_group * 2 + (i & 1)`. The fragment-store medium reuses it.
 
-#### E139 · A misaligned warp request touches a fifth sector
+#### E138 · A misaligned warp request touches a fifth sector
 
 `warp_request_sectors` · easy · 2-3 min
 

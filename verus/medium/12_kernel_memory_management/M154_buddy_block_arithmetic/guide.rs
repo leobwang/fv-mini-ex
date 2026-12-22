@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (byte offsets inside chunks of
 2^s bytes: no blocks, no buddies, no XOR).
 Assumed: Verus basics (fn, requires/ensures, u64, spec fn, proof fn, proof { } blocks in exec
-code), `assert(F) by (bit_vector) requires A;` (E107), and pow2 from vstd (E051).
+code), `assert(F) by (bit_vector) requires A;` (E106), and pow2 from vstd (E051).
 */
 use vstd::prelude::*;
 use vstd::arithmetic::power2::{pow2, lemma_pow2_unfold};

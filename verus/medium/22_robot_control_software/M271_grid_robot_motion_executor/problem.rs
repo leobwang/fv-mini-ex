@@ -38,7 +38,7 @@ verus! {
        Forward   work out the cell ahead in usize. Heading W at x == 0 and heading S at y == 0
                  have no cell ahead: return the pose unchanged before you subtract.        R2, W1
                  Then ask helper 1 whether to move.
-       turns     a match on the heading, as in E146. Nothing to prove.
+       turns     a match on the heading, as in E145. Nothing to prove.
   3. In execute: a new Vec, then push start. Loop for i in 0..cmds.len(); each pass applies
      cmds[i] to the last pose of the trace and pushes the result.                              R5
   4. Invariants:

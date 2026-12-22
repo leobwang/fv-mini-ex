@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants, `u32`/`u64`,
 `Vec` and its view `v@`, `spec fn`, `proof fn`; the M037 constructs (`Vec::new`/`push`, `for`
 loops, loop isolation); `vec![x; n]` and `v.set(i, x)`; `#[verifier::loop_isolation(false)]` and
-the `is_topo` spec (M111); the `deep_view` bridge assert and the two-level in-degree loop (E104,
+the `is_topo` spec (M111); the `deep_view` bridge assert and the two-level in-degree loop (E103,
 M110); `assert forall … implies … by { … }` and `choose` (H060).
 **New here:** a lemma stated for every prefix bound and proved by a recursive call; an `exists`
 witness inside a `<==>` lemma; counting the rest of a row with `drop_first`; `broadcast use` of

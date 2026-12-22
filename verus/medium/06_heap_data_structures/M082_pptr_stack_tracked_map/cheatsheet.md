@@ -7,14 +7,14 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `spec fn`, `&mut self` with
 `old(self)`/`final(self)`, `Seq` (`push`, `update`, `drop_last`, `last`), `Map` (`dom().contains`,
-`m[k]`), `forall` with `#[trigger]`, `assert forall … implies … by { … }`; and E095: `PPtr<T>`,
+`m[k]`), `forall` with `#[trigger]`, `assert forall … implies … by { … }`; and E094: `PPtr<T>`,
 `PointsTo<T>` with `pptr()`/`is_init()`/`value()`, `PPtr::new`, `into_inner`, passing a
 permission as `Tracked(..)`. **New here:** many permissions in one tracked map stored in a struct
 field (`Tracked<Map<nat, PointsTo<T>>>`), `tracked_insert` and `tracked_remove` through
 `borrow_mut()`, assigning a `Ghost` field in a `proof` block, naming one instance of a
 `forall` (`assert(self.f(k));`), and re-proving a `forall` about `self` after a write to `self`.
 
-**The model.** A pointer is only an address; the right to use its cell is a permission (E095).
+**The model.** A pointer is only an address; the right to use its cell is a permission (E094).
 A structure with many cells keeps their permissions together, in a **tracked map**: a ghost value
 (erased from the compiled code, never copied) from a position to the permission for the cell at
 that position. Next to it, a **ghost sequence** says which pointer sits at each position. Neither
@@ -163,7 +163,7 @@ needed (Traps). Placeholders: a slot `k` the `requires` says is held.
 | off R2 `old(self).owns@.dom().contains(k as nat),` | ✗ precondition `let tracked pj = self.owns.borrow_mut().tracked_remove(k as nat);` |
 | probe `assert(pj == old(self).owns@[k as nat]);` | ✓ known |
 
-Then `q.into_inner(Tracked(pj))` frees the cell and returns the value it held (E095's Traps):
+Then `q.into_inner(Tracked(pj))` frees the cell and returns the value it held (E094's Traps):
 one call instead of `take` followed by `free`.
 
 ### Worked combinations

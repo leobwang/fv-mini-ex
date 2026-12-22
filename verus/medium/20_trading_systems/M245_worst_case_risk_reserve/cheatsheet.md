@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `if`/`else` and `match`, `i64`/`u64` and
 their overflow checks, structs, `&mut` parameters with `old`/`final`, `spec fn`, `proof { }`
-blocks; `Side` and the exec `match` on it from E140. **New here:** `#[verifier::type_invariant]` on
+blocks; `Side` and the exec `match` on it from E139. **New here:** `#[verifier::type_invariant]` on
 a struct changed through `&mut self`, `use_type_invariant(&*self)`, `pub closed spec fn` observers
 in a pub fn's contract, the invariant check at every field assignment (so the order of two
 field assignments matters), `i128` widening for a test that mixes `i64` and `u64`.

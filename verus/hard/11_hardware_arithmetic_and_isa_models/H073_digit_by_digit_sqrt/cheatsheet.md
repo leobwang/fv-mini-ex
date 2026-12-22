@@ -7,7 +7,7 @@ are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn`, `while` loops with `invariant` and `decreases`, `spec fn`,
 `proof fn` with `requires`/`ensures`, structs, `u16`/`u32`/`u64` and `as` casts.
-`assert(F) by (bit_vector) requires A;` with `let` names opaque inside it (E111). M138's proof of a
+`assert(F) by (bit_vector) requires A;` with `let` names opaque inside it (E110). M138's proof of a
 clocked unit: an invariant of one state, a one-cycle lemma, induction over `run` that carries the
 cycle count, shift amounts from a `nat` named as machine integers, and a product multiplied out
 with `by (nonlinear_arith)`. H072's exec loop (`fn divide`) that follows `run` register by
@@ -88,7 +88,7 @@ the `ensures`. The field is a `u16` shift of `w`; the prefix is a `u32` shift of
 index `j` is a `nat`, which bit_vector rejects. So there are four names, `x: u32` for `w` widened,
 `a: u16` for the field and `b c: u32` for the prefix, and their relations go in the assert's
 `requires`, both casts (`x == w as u32`, `c == a as u32`) included: bit_vector sees nothing else,
-not even a `let` value (E111).
+not even a `let` value (E110).
 Placeholders: the move log `w: u16`, 8 moves of 2 bits, the first move on top; `moves(w, j)`, the
 first `j` moves as one base-4 number, `(w as u32) >> (16 - 2 * j) as u32`; `j: nat` with `j < 8`.
 

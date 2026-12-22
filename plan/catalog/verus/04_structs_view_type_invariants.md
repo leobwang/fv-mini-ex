@@ -4,16 +4,16 @@ Catalog section for `verus/medium|hard/04_structs_view_type_invariants/` (warm-u
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E088, E089, E090, M051)
+**Topic conventions** (from the pilot: E087, E088, E089, M051)
 
 - **No channel, crash or leakage model** in this topic. Everything is single-threaded, sequential and functional-correctness only (Modeling rules). The "state machine" is a struct plus its methods.
 - **Data shape.** Fields are private machine ints (u8/u16/u32/u64). Every struct has `impl View for S { type V = …; closed spec fn view(&self) -> V }`, written `self@`. Use a tuple view `(int, int)` / `(nat, nat)` for pairs, or a `nat` view for a scalar encoding (Clock: `(60 * self.h + self.m) as nat`). Contracts on a `pub struct` mention only `self@` and `pub closed spec fn` observers that take `self` by value (`done()`, `total()`, returning `x as int`), never fields.
-- **Style T spelling.** Write `#[verifier::type_invariant] spec fn inv(self) -> bool` (by value, as in E090/M051; E089's `&self` also works, but standardize on `self`). Put one `&&& F` conjunct per line so each line can be toggled. When the learner writes the invariant, the stub is `false // TODO`, and the GOAL says "Write the body of inv (stub: false)". Use the proof lines exactly as written: `proof { use_type_invariant(self); }` for `&self` and `proof { use_type_invariant(&*self); }` for `&mut self`, placed before the first field write.
+- **Style T spelling.** Write `#[verifier::type_invariant] spec fn inv(self) -> bool` (by value, as in E089/M051; E088's `&self` also works, but standardize on `self`). Put one `&&& F` conjunct per line so each line can be toggled. When the learner writes the invariant, the stub is `false // TODO`, and the GOAL says "Write the body of inv (stub: false)". Use the proof lines exactly as written: `proof { use_type_invariant(self); }` for `&self` and `proof { use_type_invariant(&*self); }` for `&mut self`, placed before the first field write.
 - **Module encapsulation (M051 pattern).** Inside `verus!`: `mod m { use vstd::prelude::*; pub struct S { private } impl View … impl S { … } }`. Below the module: a frozen `use m::S; fn client() { … assert(…); }` inside BEGIN/END SPEC, which verifies from the `ensures` alone. Put a frozen `fn is_…(&self) ensures <field bounds> { proof { use_type_invariant(self); } }` inside the module to pin `inv` from above. The view alone is too weak for it (h=0, m=150), so the learner cannot satisfy it with a weaker invariant.
 - **File layout.** Header line `// ID | Title | time | constructs`, then a GOAL block, then a GUIDE block ("Entries R1–Rn…", cheatsheet.md / guide.rs lines). `use vstd::prelude::*;` goes at the top and again inside each `mod`. Each frozen item gets its own `// BEGIN SPEC … // END SPEC` region. To make a frozen `inv` signature with a learner body, end the spec region after `spec fn inv(self) -> bool`. A SKELETON for an item inside a split spec region sits above `mod` or between regions. HINTS H1–H3 go at the end, after `} // verus!`. Stub bodies: `false // TODO` and `0 // TODO`, an empty `{}` for `&mut` unit methods, and a valid placeholder literal for constructors. The solution adds one `// WHY:` comment at the subtle line.
 - **Paths.** Easy problems go in `verus/easy/E0xx_slug/`, mediums in `verus/medium/04_structs_view_type_invariants/Mxxx_slug/`. Link the cheatsheet to ANNOTATION_EFFECTS.md with `../../` from easy folders and `../../../` from medium folders.
 - **SKELETON format.** `/* SKELETON · fn_name` with numbered steps, each ending with the entry it uses (`R4`, `R4, W1`, or `(R2)`). Then add `Checkpoints (measured on the solution).` and the form `Without step k: "<exact Verus message>" on <code>, ✘ <tree line>`. Also cover the stub (`The stub's false: …`) and the wrong-form variant (`With use_type_invariant(self) instead of R4's form: "this type is not a datatype"`). The learner confirmed that all of M051's checkpoints match exactly; keep measuring them this way.
-- **Guide placeholders** (never the exercise's objects): Score{hits,misses} (E088), Battery{charge,cap} (E089), Window{start,len} (E090), Length{ft: u16, inch: u8} in `mod ruler` with `inv` `inch < 12 && ft < 5000` and view `12*ft+inch` (M051). For later problems, pick new everyday objects: no clocks, percentages, progress or ranges, and none of the exercise's own nouns. Guide layout: a "the guide's own objects" header, Part R (one `rk_…` fn per construct, the taught line marked `// ◀ Rk`, probes `// ? …`), then Part W (`wk_…` combinations) for mediums and up. Its HOW TO USE block names `tools/check-file <path>/guide.rs` and `tools/guide_sync.py -v verus ID`.
+- **Guide placeholders** (never the exercise's objects): Score{hits,misses} (E087), Battery{charge,cap} (E088), Window{start,len} (E089), Length{ft: u16, inch: u8} in `mod ruler` with `inv` `inch < 12 && ft < 5000` and view `12*ft+inch` (M051). For later problems, pick new everyday objects: no clocks, percentages, progress or ranges, and none of the exercise's own nouns. Guide layout: a "the guide's own objects" header, Part R (one `rk_…` fn per construct, the taught line marked `// ◀ Rk`, probes `// ? …`), then Part W (`wk_…` combinations) for mediums and up. Its HOW TO USE block names `tools/check-file <path>/guide.rs` and `tools/guide_sync.py -v verus ID`.
 - **Learner snag (fixed in M051, repeat it in every guide).** `tools/check-file` accepts only problem.rs, solution.rs and guide.rs, and refuses scratch copies with "not a problem file". The HOW TO USE block must say: "to try a SKELETON checkpoint in problem.rs, edit problem.rs in place, save, and undo afterwards."
 - **Measured facts at the pinned Verus.** Cite these verbatim:
   - `use_type_invariant(self)` on `&mut self`: "this type is not a datatype". Verus stops before verifying anything.
@@ -29,10 +29,10 @@ Catalog section for `verus/medium|hard/04_structs_view_type_invariants/` (warm-u
   - Each `+ - *` gets its own overflow check (up to 3 errors on one line).
   - `t == 12*(t/12) + t%12` for a literal divisor needs no lemma.
 - **Recurring traps** (put them in every Style T cheatsheet's Traps): the invariant is not assumed until you ask; `&mut` needs `&*self`; ask before you assign; the stub's `false` hides other holes, so fill `inv` first; an invariant that is too weak fails in methods and one that is too strong fails at literals, so read the error's location; overflow-safe comparison (`x >= a && x - a < len`, with the test first); the Style T mutation-rules NOTE (no `&mut` field calls such as push; IndexMut is checked before the store; swap-and-rebuild).
-- **Prerequisites.** Later problems cite E088 (View), E089 (use_type_invariant, `&*self`, assignment re-check) and E090 (writing `inv`: strong enough for methods, weak enough for constructors), not E064 alone. M051's cheatsheet cites M049 for `impl View`, so build M049 before releasing M051 or retarget that citation to E088.
-- **Catalog drift to fix (coordinator).** The built E089 is `get` + `complement` on `Percent` with view `nat`, not `get`/`headroom` with a `value()` accessor. The built E090 is `Progress{done,total}` with `inv` / `new` / `remaining` / `percent` (it adds the division-by-zero goal), not `Ordered{lo,hi}`. M051 as built (k < 1440, wrap with `% 1440`) measured 5 verifier runs and about 8-12 learner minutes against the stated 5-10.
+- **Prerequisites.** Later problems cite E087 (View), E088 (use_type_invariant, `&*self`, assignment re-check) and E089 (writing `inv`: strong enough for methods, weak enough for constructors), not E064 alone. M051's cheatsheet cites M049 for `impl View`, so build M049 before releasing M051 or retarget that citation to E087.
+- **Catalog drift to fix (coordinator).** The built E088 is `get` + `complement` on `Percent` with view `nat`, not `get`/`headroom` with a `value()` accessor. The built E089 is `Progress{done,total}` with `inv` / `new` / `remaining` / `percent` (it adds the division-by-zero goal), not `Ordered{lo,hi}`. M051 as built (k < 1440, wrap with `% 1440`) measured 5 verifier runs and about 8-12 learner minutes against the stated 5-10.
 
-Source files: /home/leobwang/code/learn/fv-mini-ex/verus/easy/E088_read_a_span_through_its_view/, /home/leobwang/code/learn/fv-mini-ex/verus/easy/E089_percent_type_invariant/, /home/leobwang/code/learn/fv-mini-ex/verus/easy/E090_write_the_type_invariant/, /home/leobwang/code/learn/fv-mini-ex/verus/medium/04_structs_view_type_invariants/M051_wall_clock_module/, /home/leobwang/code/learn/fv-mini-ex/plan/catalog/verus/04_structs_view_type_invariants.md
+Source files: /home/leobwang/code/learn/fv-mini-ex/verus/easy/E087_read_a_span_through_its_view/, /home/leobwang/code/learn/fv-mini-ex/verus/easy/E088_percent_type_invariant/, /home/leobwang/code/learn/fv-mini-ex/verus/easy/E089_write_the_type_invariant/, /home/leobwang/code/learn/fv-mini-ex/verus/medium/04_structs_view_type_invariants/M051_wall_clock_module/, /home/leobwang/code/learn/fv-mini-ex/plan/catalog/verus/04_structs_view_type_invariants.md
 
 
 **Scope:** Topic 04 teaches how a Verus struct gets an abstract value and a representation invariant. It covers `impl View` with a `closed spec fn view` and contracts stated only through the view and closed accessors; `spec fn well_formed` threaded through requires/ensures (Style W); and `#[verifier::type_invariant]` with `use_type_invariant` (Style T), including its measured mutation rules (re-check after every field write, IndexMut checked before the store, swap-and-rebuild). It also covers auxiliary or redundant representation state, canonical forms, layered abstraction, and views into Seq, Seq<Seq>, nat, tuple, Map, Set and ISet. Boundaries: raw Vec algorithms with no struct abstraction belong to 03. Traits, generic bounds and closures belong to 05. Box/PPtr linked structures, hash maps and binary heaps belong to 06. Tracked permissions, PCell and arenas belong to 07. Ghost fields that only record history, as in M30 and the undo log, stay here.
@@ -53,9 +53,9 @@ Source files: /home/leobwang/code/learn/fv-mini-ex/verus/easy/E088_read_a_span_t
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E088 | Read a struct through its view | easy | 2-3 min |  |
-| E089 | Use a type invariant | easy | 1-2 min |  |
-| E090 | Write the type invariant | easy | 2-3 min |  |
+| E087 | Read a struct through its view | easy | 2-3 min |  |
+| E088 | Use a type invariant | easy | 1-2 min |  |
+| E089 | Write the type invariant | easy | 2-3 min |  |
 | M049 | Stack with a Seq view | medium | 10-15 min | M16 |
 | M050 | Running statistics | medium | 10-15 min | M30 |
 | M051 | Wall clock behind a module | medium | 5-10 min |  |
@@ -75,7 +75,7 @@ Source files: /home/leobwang/code/learn/fv-mini-ex/verus/easy/E088_read_a_span_t
 | H026 | Sparse set (Briggs-Torczon) | hard | 1-2 h |  |
 | H027 | Interval set: insert with coalescing | hard | 1-2 h |  |
 
-#### E088 · Read a struct through its view
+#### E087 · Read a struct through its view
 
 `read_a_span_through_its_view` · easy · 2-3 min
 
@@ -83,7 +83,7 @@ Source files: /home/leobwang/code/learn/fv-mini-ex/verus/easy/E088_read_a_span_t
 - **Constructs:** impl View, self@ with a tuple view, overflow-safe comparison
 - **Notes:** Trap: computing `self.start + self.len` overflows. Write `x >= self.start && x - self.start < self.len`. The stub body `false` fails. The view is frozen; the lesson is reading contracts through `@`.
 
-#### E089 · Use a type invariant
+#### E088 · Use a type invariant
 
 `percent_type_invariant` · easy · 1-2 min
 
@@ -91,7 +91,7 @@ Source files: /home/leobwang/code/learn/fv-mini-ex/verus/easy/E088_read_a_span_t
 - **Constructs:** use_type_invariant(self)
 - **Notes:** Without `proof { use_type_invariant(self); }` you get 'postcondition not satisfied' and an underflow on 100 - v. This is the only new construct. The guide shows `assert(self.v <= 100)` failing before the call and passing after it. The contracts use value(), not the field, because a pub fn contract on a pub struct cannot name private fields (measured).
 
-#### E090 · Write the type invariant
+#### E089 · Write the type invariant
 
 `write_the_type_invariant` · easy · 2-3 min
 

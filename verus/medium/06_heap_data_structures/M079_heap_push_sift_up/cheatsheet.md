@@ -8,7 +8,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `while` loops with invariants and
 `decreases`, `u32`/`u64`, `Vec` and its view `v@`, `v.set`, `spec fn`; `old(v)`/`final(v)` on a
 `&mut` parameter; `Seq::to_multiset` and `broadcast use` (E031); the heap's `parent` and `is_heap`
-(E094). **New here:** the multiset after `push` and after an exchange, a `&mut Vec` helper whose
+(E093). **New here:** the multiset after `push` and after an exchange, a `&mut Vec` helper whose
 `ensures` carries the multiset, a loop condition that reads the `Vec` with a halving index, and an
 invariant that holds everywhere except at the index the loop is working on.
 

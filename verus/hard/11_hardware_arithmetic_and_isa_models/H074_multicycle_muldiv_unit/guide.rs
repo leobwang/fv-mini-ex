@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (8- and 16-bit registers, a
 unit that counts up by 3 or 5, a unit that only shifts; no multiplier, no divider).
 Assumed: Verus basics (spec fn, proof fn, requires/ensures, structs and enums, Seq, recursive
-proof fns with decreases), E111 (`assert(..) by (bit_vector) requires ..;`), M134 Traps (no
+proof fns with decreases), E110 (`assert(..) by (bit_vector) requires ..;`), M134 Traps (no
 struct field inside bit_vector), and M136/M138 (the cycle/run model, register shapes,
 nonlinear_arith).
 */

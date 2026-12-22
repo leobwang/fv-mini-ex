@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (Base16 hex digits, RFC 4648 §8,
 not Base64; a 15-bit RGB555 pixel stored in two bytes).
-Assumed: Verus basics (fn, requires/ensures, u8/u32, Option, spec fn, calling a helper fn), E109 (a narrowing cast,
+Assumed: Verus basics (fn, requires/ensures, u8/u32, Option, spec fn, calling a helper fn), E108 (a narrowing cast,
 `x >> 6 == x / 64` by (bit_vector), push the arm of an if / else if spec), M121 (requires on a
 bit_vector assert).
 */
@@ -111,7 +111,7 @@ fn r2_pack(a: u8, b: u8) -> (w: u32)
 // R3 · a narrowing cast `x as u8` of a masked value changes the CONTEXT only when x < 256 is
 // known: then `x as u8 == x`. The ordinary solver does not know that `w & 0xFF < 256`, so the
 // cast's value is unknown until a bit_vector assert supplies the bound. (Two casts of equal
-// values are equal without it: E109. A spec that does arithmetic on the cast byte, such as
+// values are equal without it: E108. A spec that does arithmetic on the cast byte, such as
 // b * 256 + …, needs the bound.)
 fn r3_low_byte(w: u32) -> (b: u8)
     ensures

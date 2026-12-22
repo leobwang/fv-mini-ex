@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `spec fn` with `decreases`, `proof fn` with `requires`/`ensures`,
-`assert`, a lemma call; `Seq`, `seq![..]` literals, `s.drop_first()`; E132 (a state threaded
+`assert`, a lemma call; `Seq`, `seq![..]` literals, `s.drop_first()`; E131 (a state threaded
 through a recursion over a trace). **New here:** induction lemmas over front-peeling recursions,
 unfolding a recursive fn on `seq![a] + r`, calling a lemma at a second point, recursion on a
 `nat` argument with `(n - 1) as nat`, generalizing the start state of a run, a recursive call's
@@ -14,7 +14,7 @@ unfolding a recursive fn on `seq![a] + r`, calling a lemma at a second point, re
 
 **Terms.** *LRU* (least recently used): on a miss with all frames full, evict the page whose last
 use is oldest. *Belady's anomaly*: more frames giving more misses on the same trace; FIFO has it
-(E132). *Mattson's inclusion property*: after any trace, the pages LRU holds with c frames are
+(E131). *Mattson's inclusion property*: after any trace, the pages LRU holds with c frames are
 among those it holds with c + 1 frames; here, more strongly, the c-frame state is the first c
 entries of the (c + 1)-frame state. A policy with this property is a *stack algorithm*, and a
 stack algorithm never shows Belady's anomaly: every hit with c frames is a hit with c + 1.

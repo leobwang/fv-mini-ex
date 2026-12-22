@@ -9,7 +9,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 invariants and `decreases`, `Vec` and its view `v@`, `Seq` (`s.take(n)`, `s.update(i, x)`,
 `s.push(x)`), `Set`, `Option` with `is Some` and `->0`, `%` by a literal, `&mut` parameters with
 `old(r)` and `final(r)`. From this topic: wrapping 32-bit sequence numbers that compare only within
-half the space (E121's `seq_lt` idea). **New here:** a ghost absolute counter beside the wrapping
+half the space (E120's `seq_lt` idea). **New here:** a ghost absolute counter beside the wrapping
 `u32` the code sees, `Ghost` struct fields, unwrapping a sequence number with the half-space bound,
 an `exists` in the `requires` as the channel model and `choose` to name its witness, lemmas about
 two snapshots of a struct, keeping a proof far from the resource limit, making a
@@ -23,7 +23,7 @@ application only in order. The *window* is the next W = 8 byte numbers `nxt .. n
 waits in *slot* `p % 8`. TCP numbers bytes with 32-bit *sequence numbers* that wrap, so all
 arithmetic on them is mod `2^32` (RFC 9293 §3.4): byte number `a` travels as `a % 2^32`. Two
 numbers are compared only when they are less than `2^31` apart, the *half-space* rule of RFC 1982
-serial-number arithmetic (E121); the
+serial-number arithmetic (E120); the
 receiver may rely on it because old segments die in the network before numbers come round again
 (the maximum segment lifetime). `rcv_nxt` is the sequence number of the next byte expected, and
 `win_off(seq, rcv_nxt) = (seq - rcv_nxt) mod 2^32` is how far into the window a segment lands. The

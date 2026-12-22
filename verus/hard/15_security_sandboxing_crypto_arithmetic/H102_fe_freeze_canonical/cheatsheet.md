@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`, `spec fn`, `proof fn` and
 `proof { }` blocks, fixed-size arrays `[T; N]` and `a[i]` in specs, `assert … by (bit_vector)` on
-`&` and `>>` (E125), and M182: the radix-2^51 value `val` with inline literal weights, the split
+`&` and `>>` (E124), and M182: the radix-2^51 value `val` with inline literal weights, the split
 lemma on one word, and a carry chain. **New here:** a carry chain whose top carry is a
 **quotient**, stated as a two-sided bound instead of `/`; an **offset** that turns that quotient
 into the comparison `val(h) >= p`; an exec helper whose `ensures` is a **summary** that keeps the

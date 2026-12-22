@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (tickets and a meter, no
 blocks, no frames).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants, u32/u64, Vec and v@,
-spec fn, proof fn), Ghost struct fields and proof { } blocks (E115), Map, choose and
+spec fn, proof fn), Ghost struct fields and proof { } blocks (E114), Map, choose and
 assert forall (topic 04).
 */
 use vstd::prelude::*;

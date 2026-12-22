@@ -7,11 +7,11 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `&mut self` with `old`/`final`, structs,
 `u64`, spec `Map` and `Set` (`contains_key`, `dom()`, `len()`), `proof fn` and `proof { }` blocks.
-From E098: a `PCell<u64>` (`vstd::cell::pcell`) and its permission `PointsTo<u64>` (`p.id()`,
+From E097: a `PCell<u64>` (`vstd::cell::pcell`) and its permission `PointsTo<u64>` (`p.id()`,
 `*p.value()`), `PCell::new`, `c.read(Tracked(&p))`. From M087: tracked values, `let tracked`, a
 `Tracked<T>` field changed in place through `.borrow_mut()`. From M089: a permission kept in a
 `Tracked<Option<PointsTo<u64>>>` field, put there as `Tracked(Some(p))` and taken out with
-`.borrow_mut().tracked_take()`. From E099 and M094: a `GhostMapAuth` (the authority over a ghost
+`.borrow_mut().tracked_take()`. From E098 and M094: a `GhostMapAuth` (the authority over a ghost
 map) and a `GhostPointsTo` (one entry), `GhostMapAuth::new`, `insert`, `agree` (through `.borrow()`
 in a `Tracked` field), and ids of type `Loc`. **New here:** fresh keys from a ghost counter;
 `dom().len()` as a count that an exec number mirrors; a token that proves the count is positive;
@@ -116,7 +116,7 @@ and R3, is what lets a token prove that no writer is active.
 ## Part 2 · `new`
 
 Statement: return a RefCell holding `v`, with no readers and no writer, and `wf()` true. Nothing
-new here: `PCell::new` (E098 R4), `GhostMapAuth::<nat, ()>::new(Map::empty())` in a `let tracked`
+new here: `PCell::new` (E097 R4), `GhostMapAuth::<nat, ()>::new(Map::empty())` in a `let tracked`
 (M094 R2), and the permission put into `perm` as `Tracked(Some(p))` (M089 R2). The stub's
 `GhostMapAuth::dummy()` is an authority whose map nothing is known about.
 
@@ -140,7 +140,7 @@ prove that there is no writer.
 
 **R3 · `t.agree(b)`** changes the **context**: `t`'s key is a key of `b@`, so `b@.dom()` is not
 empty and `b@.dom().len() > 0`. The verifier derives `len > 0` from "contains a key" by itself;
-`agree` is the missing link, since before it nothing ties `t` to `b@` (E099). With `wf` (the count
+`agree` is the missing link, since before it nothing ties `t` to `b@` (E098). With `wf` (the count
 is `readers`; some readers means no writer), this turns a token into "no writer". In exec code the
 authority in a `Tracked` field is lent as `self.rauth.borrow()`. Placeholders: `b` a tracked
 `&GhostMapAuth<nat, u32>`, `t` a tracked `&GhostPointsTo<nat, u32>` (a parking ticket).

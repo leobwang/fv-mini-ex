@@ -10,7 +10,7 @@
 //   enc_group(0xFB, 0xEF, 0xFF) is "++//". Write the decoder: decode_group takes ANY 4 bytes and
 //   returns Some((b0, b1, b2)) whose enc_group is exactly those 4 bytes, or None exactly when one
 //   of them is not in the alphabet. (No exec encoder is asked: copying enc_group's `/`, `%` and
-//   casts verifies with no proof at all, as in E109. The decoder has no such shortcut.)
+//   casts verifies with no proof at all, as in E108. The decoder has no such shortcut.)
 //
 // GUIDE
 //   Entries R1–R3 and worked combinations W1–W2: one per construct, each an experiment (toggle

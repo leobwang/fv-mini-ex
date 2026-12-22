@@ -19,7 +19,7 @@ Part W: entries combined, on objects that are not the exercise's (a lazy-wrap ti
 16-bit words; no divider datapath).
 Assumed: Verus basics (fn, proof fn, requires/ensures, while loops with invariants and decreases,
 structs, spec fn, u16/u32/i64 and casts), loop isolation (M037 R3), `by (bit_vector)` with
-`requires` (E111), and M138 (a clocked datapath proved by an invariant, a one-cycle lemma and an
+`requires` (E110), and M138 (a clocked datapath proved by an invariant, a one-cycle lemma and an
 induction over run).
 */
 use vstd::prelude::*;
@@ -89,7 +89,7 @@ proof fn r1_pow(t: nat)
 
 // R2 · `by (bit_vector)` takes only fixed-width integers, so a nat such as t cannot appear in the
 // fact. Name each shift amount as a machine integer (`let a = t as u16;`) and give the relation
-// between the names in the assert's `requires` (bit_vector sees nothing else, E111). The step
+// between the names in the assert's `requires` (bit_vector sees nothing else, E110). The step
 // changes the GOAL: the fact is proved about a and b, then known about the casts in the ensures.
 // Outside bit_vector a shift has no arithmetic meaning, not even a shift by 0 or by 1 (the
 // probes). So state the fact in the arithmetic form the proof will use, `2 * (..) + ..`:

@@ -19,7 +19,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (UTF-16, not UTF-8).
 Assumed: Verus basics (fn, requires/ensures, spec fn, proof fn, `proof { }` blocks, Option),
-`assert forall|x| … implies … by { … }` (ANNOTATION_EFFECTS.md), E109 (the frozen utf8 and
+`assert forall|x| … implies … by { … }` (ANNOTATION_EFFECTS.md), E108 (the frozen utf8 and
 is_scalar; shifts and masks bridged by bit_vector), M121 (bit_vector requires, one per line).
 */
 use vstd::prelude::*;

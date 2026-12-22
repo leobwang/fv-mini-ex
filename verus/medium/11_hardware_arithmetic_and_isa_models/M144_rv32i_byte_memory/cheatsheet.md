@@ -6,9 +6,9 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` and `proof fn` with `requires`/`ensures`, `spec fn`, enums, `Vec`
-and its view `v@`, `&mut` parameters with `old`/`final`, `u16`/`u32`. E111's
+and its view `v@`, `&mut` parameters with `old`/`final`, `u16`/`u32`. E110's
 `assert(F) by (bit_vector) requires A;` (the bit-vector solver proves `F` about `&`, `|`, `<<`,
-`>>` from its own `requires` only), E112's `signed(x)` convention, and E062's `Result`.
+`>>` from its own `requires` only), E111's `signed(x)` convention, and E062's `Result`.
 **New here:** early returns that must match a spec's trap order; a range test that cannot
 overflow; a bit-vector fact that names a spec fn; the bound of a masked value; a bit-vector fact
 with variable shift amounts; an `assert forall` that proves a view equality index by index after
@@ -140,7 +140,7 @@ ISA's bytes equal to the old bytes with byte `a` replaced by the low byte of `v`
 **R4 · `assert(F) by (bit_vector) requires s == 0 || s == 8, t == 0 || t == 8;`** changes the
 **context**: a bit-vector fact about shifts by variables holds only for the shift amounts that
 pick a part, and its `requires` must say so. The function's own `requires` do not reach the
-bit-vector solver (E111): restate them in the assert. Here the fact says what clearing part `s`
+bit-vector solver (E110): restate them in the assert. Here the fact says what clearing part `s`
 of a cell does to part `t`: `0` if `t == s`, the old part otherwise. Without either `requires`
 the fact is false (`t = 4` reads half of each part), and the failure is "bitvector assertion not
 satisfied". The mask's literal carries its width, `0xFFu16 << s`: inside `bit_vector` nothing
@@ -214,7 +214,7 @@ steering, `sb` is W1 + R4 + R5.
 - **A shifted literal in a bit-vector fact needs its type.** `!(0xFF << s)` compiles in exec
   code but not inside `by (bit_vector)`: write `0xFFu16 << s` (R4).
 - **Shift amounts in a bit-vector fact need their range in the fact's `requires`.** The
-  function's `requires` and `let` names do not reach the bit-vector solver (R4, E111).
+  function's `requires` and `let` names do not reach the bit-vector solver (R4, E110).
 - **Only the written word needs a proof** in a store's `assert forall`; other words come from
   `set` (R5).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.

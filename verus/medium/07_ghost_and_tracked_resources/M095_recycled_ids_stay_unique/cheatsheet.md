@@ -10,7 +10,7 @@ structs, `Vec` and its view `v@`, `Seq` with `s[i]`, `s.last()`, `s.drop_last()`
 `spec fn`, `proof fn`, `proof { }` blocks, `match` on an `Option`, quantifiers with `#[trigger]`.
 From M086 and M087: tracked values, `let tracked`, `Tracked<T>` fields and `Tracked(..)` in
 parameters and results, `.borrow_mut()` on a `Tracked` field, and an exec field kept in step with
-tracked state by a predicate. From E099: a ghost resource has an **authority** and **pieces**,
+tracked state by a predicate. From E098: a ghost resource has an **authority** and **pieces**,
 linked by an id of type `Loc` and by `agree`. **New here:** the ghost *set* resource of
 `vstd::resource::set` (`GhostSetAuth`, `GhostSingleton`) and its proof fns `new`, `insert`,
 `agree`, `delete_singleton` and `disjoint`; `.borrow()` to lend a `Tracked` field read-only, and

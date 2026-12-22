@@ -4,7 +4,7 @@ Catalog section for `verus/medium|hard/02_machine_arithmetic_and_overflow/` (war
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E081–E084 and M021. M021 learner: solved with no hints in 6 runs and passed on the first ./check.)
+**Topic conventions** (from the pilot: E080–E083 and M021. M021 learner: solved with no hints in 6 runs and passed on the first ./check.)
 
 - **Shape.** There is no state machine and no channel, crash or leakage model. Each problem is one or two pure exec fns on fixed-width words, and the `ensures` states the int value. Frozen names that later problems repeat verbatim:
   - `spec fn abs(x: int) -> int { if x < 0 { -x } else { x } }`, frozen inside the BEGIN SPEC region of the fn that uses it.
@@ -19,7 +19,7 @@ Catalog section for `verus/medium|hard/02_machine_arithmetic_and_overflow/` (war
   - Characterize results without `/` when the exec code divides (M021).
 - **File layout.**
   - Header: `// ID | Title | time | constructs`, then `GOAL` prose naming the frozen standard subset and explaining any ban.
-  - Add a `BANNED:` line only when there is a real shortcut: `i128` in E081; `checked_next_multiple_of, nonlinear` in M021. Ban the `nonlinear` attribute whenever products are the lesson.
+  - Add a `BANNED:` line only when there is a real shortcut: `i128` in E080; `checked_next_multiple_of, nonlinear` in M021. Ban the `nonlinear` attribute whenever products are the lesson.
   - Then the standard `GUIDE` block. With two fns it says "Each function below has a SKELETON".
   - Imports: `use vstd::prelude::*;` plus named lemma imports, e.g. `use vstd::arithmetic::div_mod::lemma_fundamental_div_mod;`. No globs.
   - Solutions carry `// WHY:` comments. HINTS H1–H3 go after `} // verus!`, and H3 is a near-solution.
@@ -57,16 +57,16 @@ Catalog section for `verus/medium|hard/02_machine_arithmetic_and_overflow/` (war
   - `✗ overflow` is shorthand for Verus's "possible arithmetic underflow/overflow". When the tree shows `0 <= d - m`, call it an underflow in the prose.
 - **Avoid (from the learner).** When a postcondition fails, the ✔/✘ tree can mark every `ensures` clause ✘, including ones that hold (round-half-up in M021). Every "How to read" row and every checkpoint must say to fix the clause under `failed this postcondition`, not every ✘. Do not write a bare "look at the ✘ part only".
 - **Catalog drift to fix before the batches.**
-  - E082 is now i64 with an i128 checked chain (the catalog says u64, 1-3 min).
-  - E083 is now `mul_add_wide(a, b, c, d)` with `a * b + c + d`, the H008 milestone-1 shape (the catalog says `mul_wide(a, b)`).
+  - E081 is now i64 with an i128 checked chain (the catalog says u64, 1-3 min).
+  - E082 is now `mul_add_wide(a, b, c, d)` with `a * b + c + d`, the H008 milestone-1 shape (the catalog says `mul_wide(a, b)`).
   - M021 needs no `lemma_mod_pos_bound`.
   - References use current IDs (E001, E030, E040, E043, E044, E046, E047, E048, M019).
 
 Files read:
-- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E081_magnitude_of_any_i64/
-- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E082_checked_multiply_add/
-- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E083_widening_multiply_hi_lo/
-- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E084_wraparound_timer_comparison/
+- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E080_magnitude_of_any_i64/
+- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E081_checked_multiply_add/
+- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E082_widening_multiply_hi_lo/
+- /home/leobwang/code/learn/fv-mini-ex/verus/easy/E083_wraparound_timer_comparison/
 - /home/leobwang/code/learn/fv-mini-ex/verus/medium/02_machine_arithmetic_and_overflow/M021_rounding_division_modes/
 - /home/leobwang/code/learn/fv-mini-ex/plan/catalog/verus/02_machine_arithmetic_and_overflow.md
 - /home/leobwang/code/learn/fv-mini-ex/plan/BUILD_SPEC.md (§8, §13)
@@ -92,10 +92,10 @@ Files read:
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E081 | Magnitude of any i64 | easy | 2-3 min |  |
-| E082 | Checked multiply-add | easy | 1-3 min |  |
-| E083 | Widening multiply into high and low words | easy | 2-3 min |  |
-| E084 | Wraparound-safe timer comparison | easy | 2-3 min |  |
+| E080 | Magnitude of any i64 | easy | 2-3 min |  |
+| E081 | Checked multiply-add | easy | 1-3 min |  |
+| E082 | Widening multiply into high and low words | easy | 2-3 min |  |
+| E083 | Wraparound-safe timer comparison | easy | 2-3 min |  |
 | M014 | Sum 0..n by a loop | medium | 5-10 min | M01 |
 | M015 | Powers-of-two table | medium | 10-15 min | M24 |
 | M016 | Digit sum | medium | 10-15 min | M34 |
@@ -118,7 +118,7 @@ Files read:
 | H012 | Inverse mod 2^32 by Newton–Hensel lifting | hard | 1-1.5 h |  |
 | H013 | Montgomery reduction and multiplication (R = 2^32) | hard | 1-2 h |  |
 
-#### E081 · Magnitude of any i64
+#### E080 · Magnitude of any i64
 
 `magnitude_of_any_i64` · easy · 2-3 min
 
@@ -126,7 +126,7 @@ Files read:
 - **Constructs:** i64::MIN asymmetry, signed-to-unsigned cast only when nonnegative, -(x + 1) trick
 - **Notes:** Trap: `-x` overflows at MIN, and `x as u64` for negative x has an unknown value (probed). x.abs(), unsigned_abs() and wrapping_neg() are unsupported at the pin (compile error), so no ban is needed. The Euclidean-division medium reuses this helper.
 
-#### E082 · Checked multiply-add
+#### E081 · Checked multiply-add
 
 `checked_multiply_add` · easy · 1-3 min
 
@@ -134,7 +134,7 @@ Files read:
 - **Constructs:** vstd specs of std checked_mul / checked_add, `?` on Option
 - **Notes:** E20 builds checked subtraction by hand; this one introduces the std methods' specs and `?` (re-probed: verifies with no proof). The guide should explain that chaining is exact because c >= 0: an overflowing product implies an overflowing total.
 
-#### E083 · Widening multiply into high and low words
+#### E082 · Widening multiply into high and low words
 
 `widening_multiply_hi_lo` · easy · 2-3 min
 
@@ -142,7 +142,7 @@ Files read:
 - **Constructs:** u128 widening casts, u128 overflow obligation, splitting by / and % with the literal 2^64
 - **Notes:** Probed: the u128 multiply needs assert(a*b <= (2^64-1)^2) by (nonlinear_arith) before it, otherwise Verus reports overflow. `(p >> 64) as u64` and `p as u64` have unknown values, while / and % by the literal are exact. The medium 'from 32-bit halves' bans u128 and redoes this by hand.
 
-#### E084 · Wraparound-safe timer comparison
+#### E083 · Wraparound-safe timer comparison
 
 `wraparound_timer_comparison` · easy · 2-3 min
 

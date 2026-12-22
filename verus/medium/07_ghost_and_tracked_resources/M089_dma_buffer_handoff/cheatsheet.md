@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `&mut` parameters with `old`/`final`,
-structs, `u64`, `spec fn`, `proof fn`. From E098: `PCell<u64>` and its permission `PointsTo<u64>`,
+structs, `u64`, `spec fn`, `proof fn`. From E097: `PCell<u64>` and its permission `PointsTo<u64>`,
 the link `perm.id() == c.id()`, the contents `*perm.value()`, `c.read(Tracked(..))` and
 `c.write(Tracked(..), v)`. From M086 and M087: a module that keeps a struct's fields private,
 seen outside through `pub closed spec fn`s, and `BANNED: pub, impl`; tracked values,
@@ -156,7 +156,7 @@ needed when the local will be written through (R4).
 ### Working through a permission you own
 
 **R4 · a tracked local `q` that owns a permission** is lent to `read` as `Tracked(&q)` and to
-`write` as `Tracked(&mut q)`, as in E098 for a parameter. It changes the **context**: the value
+`write` as `Tracked(&mut q)`, as in E097 for a parameter. It changes the **context**: the value
 read is `*q.value()`, and after the write `*q.value()` is the new value. A spec fn such as `rem7`
 cannot be called in exec code ("cannot call function … with mode spec"): compute its body, `x % 7`,
 on the value read. A by-value parameter `Tracked(pc)` cannot be written `Tracked(mut pc)` ("ill-formed

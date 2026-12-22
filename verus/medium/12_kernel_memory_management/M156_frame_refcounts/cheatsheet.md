@@ -6,7 +6,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u32`/`u64`, `Vec` and its view `v@`,
-`spec fn`, `proof fn`, a recursive `proof fn` with `decreases`; the allocator pattern of E115: a
+`spec fn`, `proof fn`, a recursive `proof fn` with `decreases`; the allocator pattern of E114: a
 `&mut self` method with `old(self)`/`final(self)`, a `Ghost` field updated in `proof { }`, a
 `wf()` predicate, a result specified with `match`. **New here:** an overflow test that is also the
 `Err` arm, unfolding a last-entry spec fn over a `push` with one `=~=` assert, an induction lemma
@@ -83,7 +83,7 @@ meets unfolds onto the old `maps`.
 
 ### Worked combination
 
-**W1 · R1-style test + R2 + E115's ghost update:** a `Stock` keeps the total weight `left: u32` of the
+**W1 · R1-style test + R2 + E114's ghost update:** a `Stock` keeps the total weight `left: u32` of the
 items whose weights are the ghost list `items`, with `ok()`: `left == weight(items@)`. `add(x)` fails
 when the total would pass `u32::MAX` (the test is `x > u32::MAX - self.left`, since `x` may be
 large), changing nothing. Otherwise it adds `x` to `left`, appends `x` to `items` in a proof block,

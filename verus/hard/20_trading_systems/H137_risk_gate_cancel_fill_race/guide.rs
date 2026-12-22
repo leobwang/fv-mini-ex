@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no slots, no sides, no limits).
 Assumed: Verus basics (fn with requires/ensures, if/else and match, u64/i64 and their overflow
 checks, structs, Vec and v@, spec fn, proof fn, proof { } blocks), M037 (a recursive sum peeled
-with drop_last, `=~=` on sequences), E142 (&mut parameters with old/final; an unassigned field
+with drop_last, `=~=` on sequences), E141 (&mut parameters with old/final; an unassigned field
 keeps its old value) and M245 (the exact i128 limit test and the worst-case model of a risk gate).
 */
 use vstd::prelude::*;

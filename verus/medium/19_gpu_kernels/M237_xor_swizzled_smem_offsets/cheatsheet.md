@@ -7,7 +7,7 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn`, `spec fn`, `proof fn` with `requires`/`ensures`, `u32` and `int`;
 spec `/` and `%` by a literal; `assert(F) by (bit_vector);` and the bridges `x >> 5 == x / 32`,
-`x & 31 == x % 32` (E137). **New here:** bit-vector facts about XOR (`^`, bitwise exclusive or):
+`x & 31 == x % 32` (E136). **New here:** bit-vector facts about XOR (`^`, bitwise exclusive or):
 a bound (R1), cancelling a key (R2), different keys (R3); the bit-vector solver's blindness to
 everything but its own `requires`; and combining one bit fact with the linear arithmetic of
 digits (W1). Exec code needs the same facts in the form the code computes (R4, R5).
@@ -188,7 +188,7 @@ mask is what kernels write, and this part is where you practise bridging it (R4)
 
 **R4 · `assert(p & 15 == p % 16) by (bit_vector);`** changes the **context**: exec code writes the
 mask `p & 15`, the spec writes `p % 16`. To the ordinary solver they are unrelated, so a result
-computed with `&` does not match a spec written with `%` until this bridge is known (as in E137).
+computed with `&` does not match a spec written with `%` until this bridge is known (as in E136).
 Placeholders: `p a: u32`, the result `a ^ (p & 15)` against `skew(p, a)`.
 
 | Experiment | Verifier |
