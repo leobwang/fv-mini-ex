@@ -39,7 +39,7 @@ ids = [r["id"] for r in built]
 def run(*a, **k): return subprocess.run(a, cwd=R, capture_output=True, text=True, **k)
 # The four checks do not depend on each other: run them at the same time, sharing the cores.
 from concurrent.futures import ThreadPoolExecutor
-jobs = "2" if lang == "lean" else "8"
+jobs = "1" if lang == "lean" else "4"  # x4 checks; agents and other jobs share the machine
 with ThreadPoolExecutor(4) as ex:
     fs = [ex.submit(run, "./check", *f, "-j", jobs, lang, *ids) for f in ((), ("--stubs",), ("--solutions",))]
     fs.append(ex.submit(run, "python3", "tools/guide_sync.py", "-j", jobs, lang, *ids))
