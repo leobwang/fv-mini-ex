@@ -893,7 +893,7 @@ BUILD_SPEC §12 passes.
 | H121 | Four-bank DRAM controller timing | per-bank summary registers, monotone-time pairwise lemma, sliding window of last 4 ACTs, set cardinality (min index, subset cardinality by induction) |  | OK |
 | H122 | Refresh within the retention window | counter arithmetic invariant with `/` and `%` by consts, derived ghost count of issued REFs (now / tREFI - owed), round-robin index reasoning, witness index in a lemma |  | OK |
 | H123 | FR-FCFS with a starvation cap | strengthened inductive invariant indexed by queue position, seq removal with index shift, policy case analysis, bounded-response as a safety invariant |  | OK |
-| H162 | LRU inclusion: one more frame never misses more | simulation relation between two runs of one machine with different capacities, induction on the trace generalized over both start states, NoDup and slice reasoning, snoc lemma, one lemma carrying both the state and the counting claim, counterexample by a run written out step by step | R39 | - |
+| H162 | LRU inclusion: one more frame never misses more | simulation relation between two runs of one machine with different capacities, induction on the trace generalized over both start states, NoDup and slice reasoning, snoc lemma, one lemma carrying both the state and the counting claim, counterexample by a run written out step by step | R39 | OK |
 
 ### 18_rdma_and_collectives
 
