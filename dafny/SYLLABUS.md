@@ -572,7 +572,7 @@ BUILD_SPEC §12 passes.
 | M206 | tRRD and tFAW | sliding-window (bounded history) invariant as a seq suffix, append-characterization lemma, max of several constraints, optimality |  | OK |
 | M207 | Open-page command sequences | partial replay function with Option, append lemma `Run(o, a + b)` by induction, loop accumulating a command list |  | OK |
 | M208 | SECDED memory ECC | bv8 bit extraction, syndrome computation, quantified error patterns, result datatype |  | OK |
-| M291 | Store buffer forwarding | snoc lemma for a fold that peels the front, sequence extensionality asserts, backward-scan loop with early return, loop invariant over the unscanned prefix `buf[..i]`, existential postcondition, ghost view of an executable state | R35 | - |
+| M291 | Store buffer forwarding | snoc lemma for a fold that peels the front, sequence extensionality asserts, backward-scan loop with early return, loop invariant over the unscanned prefix `buf[..i]`, existential postcondition, ghost view of an executable state | R35 | OK |
 
 ### 18_rdma_and_collectives
 
