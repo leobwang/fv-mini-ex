@@ -95,6 +95,7 @@ Catalog section for `verus/medium|hard/03_vec_and_slice_algorithms/` (warm-ups i
 | H019 | Quicksort on a slice | hard | 1-1.5 h |  |
 | H020 | K-way merge of sorted runs | hard | 1.5-2 h |  |
 | H021 | Sieve of Eratosthenes | hard | 1-2 h | H07 |
+| H161 | Heapsort on a slice | hard | 1.5-2 h |  |
 
 #### E085 · Swap two slice entries
 
@@ -375,6 +376,25 @@ Catalog section for `verus/medium|hard/03_vec_and_slice_algorithms/` (warm-ups i
   3. proof fn lemma_no_multiple_between(i, kj, m): i > 0, kj*i < m < (kj+1)*i ==> !divides(i, m)
   4. fn mark_multiples(r: &mut Vec<bool>, i, n): clears exactly the multiples 2i, 3i, ... <= n
 - **Notes:** Existing; moves unchanged. Solution path: the outer invariant r[m] == no_div_below(m, i). If r[i] is set, mark its multiples; otherwise every multiple of i is already cleared by transitivity. It is arithmetic-light for this topic (see open questions).
+
+#### H161 · Heapsort on a slice
+
+`heapsort` · hard · 1.5-2 h
+
+- **Spec:** Frozen: `spec fn parent(i: int) -> int { (i - 1) / 2 }`, `spec fn max_heap(s: Seq<u64>, end: int) -> bool` = `forall|i: int| 0 < i < end ==> #[trigger] s[parent(i)] >= #[trigger] s[i]` (a max-heap on the prefix [0, end)), and the topic's `sorted` (i < j form). Three frozen signatures, each a hole with stub body `{ }`:
+  - `fn build_heap(s: &mut [u64])` requires `s.len() <= usize::MAX / 2`; ensures equal length, `max_heap(final(s)@, final(s).len() as int)` and `final(s)@.to_multiset() == old(s)@.to_multiset()`.
+  - `fn pop_max(s: &mut [u64], end: usize)` requires `1 <= end <= s.len() <= usize::MAX / 2` and `max_heap(s@, end as int)`; ensures equal length, equal multiset, `final(s)[end - 1] == old(s)[0]`, `forall|k: int| 0 <= k < end ==> #[trigger] final(s)[k] <= final(s)[end - 1]`, `max_heap(final(s)@, end - 1)`, and the frame `forall|k: int| end <= k < final(s).len() ==> final(s)[k] == old(s)[k]`.
+  - `fn heapsort(s: &mut [u64])` requires `s.len() <= usize::MAX / 2`; ensures equal length, `sorted(final(s)@)` and `final(s)@.to_multiset() == old(s)@.to_multiset()`.
+- **Constructs:** max-heap on a prefix of a slice, sift-down with an end bound and a frame clause, `#[verifier::opaque]` with local `reveal`, step lemma about `Seq::update`, a bound carried by an ensures quantified over u64, extraction loop with a cross invariant (prefix <= sorted suffix), countdown loop, to_multiset, hand-written slice swap [R22]
+- **Milestones:**
+  1. proof fn lemma_sift_step(s, lo, k, c, end): requires 0 <= lo <= k < c < end <= s.len(), heap_except(s, lo, k, end), c a child of k, s[c] > s[k] and s[c] >= every child of k below end; ensures heap_except(s.update(k, s[c]).update(c, s[k]), lo, c, end). Its companion lemma_sift_done (k is >= its children below end ==> heap_from(s, lo, end)) is given, proved
+  2. fn sift_down(s: &mut [u64], lo: usize, end: usize): requires lo < end <= s.len() <= usize::MAX / 2 and heap_from(s@, lo + 1, end); ensures equal length and multiset, heap_from(final(s)@, lo, end), cells at or after end unchanged, and for every b: u64, below(old(s)@, end, b) ==> below(final(s)@, end, b)
+  3. proof fn lemma_root_max(s, end, i): max_heap(s, end) and 0 <= i < end <= s.len() ==> s[i] <= s[0], by recursion on parent(i)
+- **Notes:** Re-added for R22 (removed earlier as a near-duplicate of 06/heap_pop_and_heapify, H038). To keep it different, the sift-down invariant, which is H038's lesson, is GIVEN complete outside the spec: `heap_except(s, lo, k, end)` (opaque; every edge with parent >= lo holds except those out of k, and if k > lo then s[parent(k)] >= every child of k), `heap_from(s, lo, end)`, and `below(s, end, b)` (every cell of the prefix is <= b). The learner's new work is what H038 does not have: a heap that shares its slice with a sorted suffix, the frame, the bound that must survive the sift-down, and the extraction loop. H038 is a min-heap on a whole Vec, has no `end`, and never sorts. The swap is E085's; GOAL says that `s.swap` is unsupported. The contracts do not force the algorithm: a slower body is accepted (a descending sort is a valid build_heap, and heapsort could be another in-place sort). As the topic's complexity rule asks, GOAL names the algorithm and the card says that slower solutions pass.
+  - Probed: a full solution of this shape (about 130 lines of code outside the frozen part, given items and lemmas included) verifies at rlimit 10, at the strict 5, and at 1. With each of the three bodies empty in turn and the other two solved, the file fails ("postcondition not satisfied").
+  - Trap measured: with heap_except transparent and no step lemma, sift_down's loop verifies at rlimit 10 but gives "Resource limit (rlimit) exceeded" at 5. Either change alone repairs it at 5: the step lemma with a transparent predicate, or the opaque predicate with one `reveal` after the swap. The problem uses both.
+  - Checkpoints measured: without sift_down's `below` ensures, "postcondition not satisfied" on pop_max's `final(s)[k] <= final(s)[end - 1]`; without its frame ensures, the same error on `final(s)[end - 1] == old(s)[0]` and on pop_max's frame; without the `if end > 1` guard, "precondition not satisfied" on sift_down; without lemma_root_max, "assertion failed"; without `assert(below(s@, end - 1, b))` before the sift_down call (it is the trigger of the quantified bound), "postcondition not satisfied" in pop_max. Without the cross invariant in heapsort (measured on the transparent version): "invariant not satisfied at end of loop body" and "postcondition not satisfied" on sorted.
+  - Solution path: lemma_sift_step by reveal; sift_down as a `loop` with two breaks and a loop `ensures`; build_heap counts i down from n / 2 with heap_from(s@, i, n); pop_max swaps cells 0 and end - 1, then sifts [0, end - 1) with the old root as the bound b; heapsort loops `while end > 1` with max_heap(s@, end), the suffix sorted, and prefix <= suffix. The whole-slice multiset alone does not say which values are in the prefix, which is why sift_down must carry the bound (or a split-multiset argument with the frame).
 
 **Features checked at the pin:**
 

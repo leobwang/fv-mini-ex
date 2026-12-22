@@ -90,6 +90,7 @@ Catalog section for `dafny/medium|hard/17_memory_hierarchy/` (warm-ups in `dafny
 | M206 | tRRD and tFAW | medium | 15-20 min |  |
 | M207 | Open-page command sequences | medium | 15-20 min |  |
 | M208 | SECDED memory ECC | medium | 12-18 min |  |
+| M291 | Store buffer forwarding | medium | 12-18 min |  |
 | H116 | LRU refines most-recent-k | hard | 75-120 min |  |
 | H117 | Tree-PLRU protects the last h accesses | hard | 60-100 min |  |
 | H118 | Inclusive two-level write-back hierarchy | hard | 60-100 min |  |
@@ -98,6 +99,7 @@ Catalog section for `dafny/medium|hard/17_memory_hierarchy/` (warm-ups in `dafny
 | H121 | Four-bank DRAM controller timing | hard | 90-120 min |  |
 | H122 | Refresh within the retention window | hard | 45-90 min |  |
 | H123 | FR-FCFS with a starvation cap | hard | 60-100 min |  |
+| H162 | LRU inclusion: one more frame never misses more | hard | 45-75 min |  |
 
 #### E126 · Cache address split
 
@@ -219,6 +221,14 @@ Catalog section for `dafny/medium|hard/17_memory_hierarchy/` (warm-ups in `dafny
 - **Constructs:** bv8 bit extraction, syndrome computation, quantified error patterns, result datatype
 - **Notes:** Probe p27 (5M): a syndrome decoder (s1, s2, s4, overall parity; syndrome != 0 with even overall parity => Uncorrectable) verifies with empty lemma bodies. The work is designing the decoder, so the card must give the bit layout precisely. A learner who re-implements Encode and decodes by nearest codeword also solves it; that is still a correct ECC decoder, so no ban. Distinct from M30 bit tricks: about error models.
 
+#### M291 · Store buffer forwarding
+
+`store_buffer_forwarding` · medium · 12-18 min
+
+- **Spec:** One core with a FIFO store buffer in front of memory. Frozen: `Addr` (0..15), `Full(m)` and N from M197; `datatype W = W(a: Addr, v: int)`; `datatype Core = Core(mem: map<Addr, int>, buf: seq<W>)`, oldest store first; `const CAP: int := 4` (buffer entries here); `ghost predicate Valid(c) { Full(c.mem) && |c.buf| <= CAP }`. `ghost function Apply(m, buf)` (requires and ensures Full) applies the buffer oldest first by peeling the FRONT: `if |buf| == 0 then m else Apply(m[buf[0].a := buf[0].v], buf[1..])`. `ghost function View(c) = Apply(c.mem, c.buf)`. `ghost predicate Youngest(buf, a, i)`: `0 <= i < |buf|`, `buf[i].a == a`, and no j with `i < j < |buf|` has `buf[j].a == a`. Three frozen method contracts, each body a hole; all require `Valid(c)`. (1) `Store(c, a, v) returns (c')` requires `|c.buf| < CAP`; ensures `Valid(c')`, `c'.mem == c.mem`, `c'.buf == c.buf + [W(a, v)]`, `View(c') == View(c)[a := v]`. (2) `Drain(c) returns (c')` requires `|c.buf| > 0`; ensures `Valid(c')`, `c'.mem == c.mem[c.buf[0].a := c.buf[0].v]`, `c'.buf == c.buf[1..]`, `View(c') == View(c)`. (3) `Load(c, a) returns (v: int)` ensures `(exists i :: Youngest(c.buf, a, i) && v == c.buf[i].v) || ((forall i :: 0 <= i < |c.buf| ==> c.buf[i].a != a) && v == c.mem[a])`, and `v == View(c)[a]`. The learner also writes a helper lemma outside the spec, named only by its role in the SKELETON (a younger store on the end of the buffer updates Apply's result at its address).
+- **Constructs:** snoc lemma for a fold that peels the front, sequence extensionality asserts, backward-scan loop with early return, loop invariant over the unscanned prefix `buf[..i]`, existential postcondition, ghost view of an executable state [R35]
+- **Notes:** Shared row R35. H072 (topic 10) proves forwarding and drain as pure lemmas, with an Apply that peels the YOUNGEST store and a recursive Lookup. Here Apply peels the oldest store, so the difficulty moves: Drain needs no proof (one unfolding), and forwarding needs the snoc lemma. New over H072 are the executable backward scan and the declarative Youngest clause. Apply and View are ghost, so Load cannot return `View(c)[a]`. The outputs of Store and Drain are pinned, so doing nothing, or draining inside Store, fails. Probed (sb.dfy, 12 verified at 5M; stable under `measure-complexity --mutations 8`): helper `ApplySnoc(m, buf, w): Apply(m, buf + [w]) == Apply(m, buf)[w.a := w.v]`, by the recursive call at `buf[1..]` plus `(buf + [w])[1..] == buf[1..] + [w]`. Load keeps `Apply(c.mem, c.buf[..i])[a] == View(c)[a]` and "no store to a from i on", with `c.buf[..i + 1] == c.buf[..i] + [c.buf[i]]` and one ApplySnoc call per pass. The helper with an empty body fails, with and without {:induction false}. Store without the helper call fails its View clause; Load without it fails the View invariant and the View ensures. Load without the two invariants fails. The Youngest clause needs no witness assert. TRAP: scanning from the OLDEST store fails both clauses of Load (probed). No other cores, no fences and no TSO litmus test (H072 and M125 have those).
+
 #### H116 · LRU refines most-recent-k
 
 `lru_refines_most_recent_k` · hard · 75-120 min
@@ -321,6 +331,19 @@ Catalog section for `dafny/medium|hard/17_memory_hierarchy/` (warm-ups in `dafny
   3. Strengthening: now - q[k].arrival <= CAP + Q - 1 - k for every k (the plain bound is not inductive)
   4. If the forced case does not fire, every queued age is < CAP
 - **Notes:** Draft sim.py checked the strengthened invariant in every reachable state for CAP, Q in 1..4. DRAM timing is abstracted away (one service per cycle), and the GOAL names that simplification. Time passes only through Cycle, so an empty queue makes no progress and the claim stays a safety property.
+
+#### H162 · LRU inclusion: one more frame never misses more
+
+`lru_inclusion_property` · hard · 45-75 min
+
+- **Spec:** Paging with k frames; pages are ints and a state is the recency list `s: seq<int>`, most recent first. Frozen: `NoDup(s)` and `Without(s, x)` as in M201, `Top(s, n)` (the first n entries, or all of s if shorter) as in H116. `function Step(s, x, k: nat): seq<int>` is LRU as the hardware does it: a hit gives `[x] + Without(s, x)`; a miss with `|s| < k` gives `[x] + s`; a miss on a full list drops the last (least recently used) page, `[x] + Top(s, k - 1)`, or `[]` when k == 0. `Run(t, k, s)` is the state after trace t from s, and `Misses(t, k, s)` counts the requests of t that are not resident when they arrive; both peel `t[0]` and continue from the stepped state. Holes: (1) `lemma Inclusion(t: seq<int>, k: nat) ensures Run(t, k, []) == Top(Run(t, k + 1, []), k)` (Mattson's inclusion property: LRU is a stack algorithm). (2) `lemma MoreFramesNeverMissMore(t: seq<int>, k: nat) ensures Misses(t, k + 1, []) <= Misses(t, k, [])` (no Belady anomaly). (3) The contrast: with the frozen `FifoStep(s, x, k) = if x in s then s else Top([x] + s, k)` and `FifoRun`, `lemma FifoIsNotAStack() returns (t: seq<int>, k: nat, x: int) ensures x in FifoRun(t, k, []) && x !in FifoRun(t, k + 1, [])` (with one frame more, FIFO can lose a page that it held). Outside the spec, `ghost predicate Rel(small, big, k)` is a hole (`true // TODO`), and the milestones are stated over it.
+- **Constructs:** simulation relation between two runs of one machine with different capacities, induction on the trace generalized over both start states, NoDup and slice reasoning, snoc lemma, one lemma carrying both the state and the counting claim, counterexample by a run written out step by step [R39]
+- **Milestones:**
+  1. WithoutFacts (M201's helper), for NoDup(s): Without(s, x) has no duplicates, holds exactly the other pages, equals s when x is not in s, and is one shorter when it is
+  2. WithoutSnoc: `Without(s + [y], x) == Without(s, x) + (if y == x then [] else [y])`
+  3. StepRel: the learner's `Rel(small, big, k)` is kept when small steps with k frames and big with k + 1 on the same request
+  4. RunRel: from any related pair, induction on t gives both `Run(t, k, small) == Top(Run(t, k + 1, big), k)` and `Misses(t, k + 1, big) <= Misses(t, k, small)`
+- **Notes:** Shared row R39. The statements start from [], but the induction reaches non-empty states, so finding Rel and generalizing is the lesson. The solution's Rel is `NoDup(big) && |big| <= k + 1 && small == Top(big, k)`; the SKELETON gives the three roles in words, never the formulas, and H3 gives them. Each conjunct matters: Rel left `true`, or without NoDup, or without the length bound, fails (probed). Differs from H116, which relates one LRU cache to a declarative spec: here two caches run side by side and misses are counted. H116's TopCommutes is a close relative of milestone 3, but Step here is a hit / room / full case split and big is at most one page longer than small, so the one-element snoc lemma replaces the general split of Without. Probed end to end (lru4e.dfy, 21 verified at 5M and at 10M; stable under `measure-complexity --mutations 8`). StepRel is WithoutFacts at big and at small, and, when |big| == k + 1, the assert `big == big[..k] + [big[k]]` and WithoutSnoc there; removing the assert, the snoc call or either WithoutFacts call fails. RunRel is StepRel plus the recursive call; `decreases |t|` is optional, because t is the first parameter. The two main lemmas are one call to RunRel at [], []. They fail with empty bodies with and without {:induction false}, so they do not need the attribute. Milestones 1, 2 and 4 keep it, as in M201 and H116, although their empty bodies fail without it too. FIFO witness (an addition to the row, as the topic's rule for 'X is not Y' facts asks): t = [1, 2, 3, 1, 4], k = 2, x = 1 (2 frames end at [4, 1], 3 frames at [4, 3, 2]). The witness alone fails; a helper that takes one FIFO step, called 5 times per run, verifies. This shows that inclusion fails for FIFO, not that it misses more. The miss-count anomaly is only mentioned in the GOAL: an exhaustive search over the joint cache states finds none for 2 vs 3 frames in up to 400 requests, and for 3 vs 4 frames the shortest trace has 12 requests. TRAP: do not start the induction at [].
 
 **Features checked at the pin:**
 

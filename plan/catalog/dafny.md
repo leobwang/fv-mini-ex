@@ -463,23 +463,23 @@ The tour additions below follow. Each introduces one construct the topics need.
 | 04 | Objects and dynamic frames | 3 | 12 | 7 | [04_objects_and_dynamic_frames.md](dafny/04_objects_and_dynamic_frames.md) |
 | 05 | Number theory and arithmetic | 3 | 14 | 7 | [05_number_theory_and_arithmetic.md](dafny/05_number_theory_and_arithmetic.md) |
 | 06 | Graphs and dynamic programming | 4 | 11 | 8 | [06_graphs_and_dynamic_programming.md](dafny/06_graphs_and_dynamic_programming.md) |
-| 07 | Strings, parsing, encodings | 3 | 12 | 7 | [07_strings_parsing_encodings.md](dafny/07_strings_parsing_encodings.md) |
+| 07 | Strings, parsing, encodings | 3 | 14 | 7 | [07_strings_parsing_encodings.md](dafny/07_strings_parsing_encodings.md) |
 | 08 | Languages, compilers, automata | 3 | 13 | 7 | [08_languages_compilers_automata.md](dafny/08_languages_compilers_automata.md) |
 | 09 | Refinement, modules, coinduction | 3 | 13 | 6 | [09_refinement_modules_coinduction.md](dafny/09_refinement_modules_coinduction.md) |
-| 10 | Computer architecture | 3 | 10 | 6 | [10_computer_architecture.md](dafny/10_computer_architecture.md) |
+| 10 | Computer architecture | 3 | 11 | 6 | [10_computer_architecture.md](dafny/10_computer_architecture.md) |
 | 11 | Distributed protocols | 3 | 11 | 9 | [11_distributed_protocols.md](dafny/11_distributed_protocols.md) |
 | 12 | Network protocols | 2 | 11 | 7 | [12_network_protocols.md](dafny/12_network_protocols.md) |
 | 13 | Storage engines and indexes | 3 | 12 | 7 | [13_storage_engines_and_indexes.md](dafny/13_storage_engines_and_indexes.md) |
 | 14 | Transactions and recovery | 4 | 11 | 7 | [14_transactions_and_recovery.md](dafny/14_transactions_and_recovery.md) |
 | 15 | Security and sandboxing | 3 | 12 | 6 | [15_security_and_sandboxing.md](dafny/15_security_and_sandboxing.md) |
-| 16 | Trading systems and ledgers | 3 | 13 | 7 | [16_trading_systems_and_ledgers.md](dafny/16_trading_systems_and_ledgers.md) |
-| 17 | Memory hierarchy and caching | 3 | 12 | 8 | [17_memory_hierarchy.md](dafny/17_memory_hierarchy.md) |
+| 16 | Trading systems and ledgers | 3 | 14 | 7 | [16_trading_systems_and_ledgers.md](dafny/16_trading_systems_and_ledgers.md) |
+| 17 | Memory hierarchy and caching | 3 | 13 | 9 | [17_memory_hierarchy.md](dafny/17_memory_hierarchy.md) |
 | 18 | RDMA, InfiniBand and collectives | 3 | 14 | 6 | [18_rdma_and_collectives.md](dafny/18_rdma_and_collectives.md) |
 | 19 | GPU kernels (modeled) | 3 | 13 | 6 | [19_gpu_kernels.md](dafny/19_gpu_kernels.md) |
-| 20 | Processes and scheduling (OS) | 3 | 12 | 7 | [20_processes_and_scheduling.md](dafny/20_processes_and_scheduling.md) |
+| 20 | Processes and scheduling (OS) | 3 | 13 | 7 | [20_processes_and_scheduling.md](dafny/20_processes_and_scheduling.md) |
 | 21 | File systems | 3 | 15 | 7 | [21_file_systems.md](dafny/21_file_systems.md) |
 | 22 | Robot planning and supervisory control | 2 | 12 | 5 | [22_robot_planning_and_supervisory_control.md](dafny/22_robot_planning_and_supervisory_control.md) |
-| 23 | Discrete-event and physics simulation | 3 | 12 | 7 | [23_discrete_event_and_physics_simulation.md](dafny/23_discrete_event_and_physics_simulation.md) |
+| 23 | Discrete-event and physics simulation | 3 | 13 | 7 | [23_discrete_event_and_physics_simulation.md](dafny/23_discrete_event_and_physics_simulation.md) |
 
 ## Integration changes
 
@@ -795,3 +795,11 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-21 | H158 | reshaped | GRow is gone. One total ghost function At(g, i, j), which is 0 outside the grid, replaces Bit(row, j) and GRow. Bit(b: bool) is only the compiled 0/1 conversion. Cells, Rect and Grid are frozen beside it. |
 | 2026-12-21 | H159 | reshaped | Milestone CellLaws dropped: it verifies with an empty body, so it is no hole. Dafny proves q(Collide(c)) == q(c) by itself at each CollideTotal call; the guide's R1 and a trap cover it. Four milestones remain. |
 | 2026-12-21 | H161 | reshaped | Reports are a multiset, not a set: St(active: set<int>, out: multiset<(int, int)>), and SweepExact ensures Sweep(bs, ev, \|ev\|).out == multiset(AllPairs(bs)). This is stronger than the catalog: every overlapping pair is reported exactly once. |
+| 2026-12-22 | M287 | added | Shared row R31 (`NEW:` in shared.md): `07_strings_parsing_encodings/leb128_round_trip`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M288 | added | Shared row R32 (`NEW:` in shared.md): `07_strings_parsing_encodings/bpe_merge_pass`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M289 | added | Shared row R36 (`NEW:` in shared.md): `10_computer_architecture/write_back_cache_refines_memory`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M290 | added | Shared row R59 (`NEW:` in shared.md): `16_trading_systems_and_ledgers/market_order_sweep`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M291 | added | Shared row R35 (`NEW:` in shared.md): `17_memory_hierarchy/store_buffer_forwarding`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M292 | added | Shared row R58 (`NEW:` in shared.md): `20_processes_and_scheduling/seqlock_reader_model`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M293 | added | Shared row R62 (`NEW:` in shared.md): `23_discrete_event_and_physics_simulation/impulse_collision_conservation`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H162 | added | Shared row R39 (`NEW:` in shared.md): `17_memory_hierarchy/lru_inclusion_property`. Supersedes any earlier note that dropped this problem or put it out of scope. |

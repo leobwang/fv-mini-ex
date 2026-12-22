@@ -52,6 +52,7 @@ Catalog section for `lean/medium|hard/19_randomized_algorithms_and_economics/` (
 | M299 | Cut-and-choose: the median cut is the cutter's guarantee | medium | 10-15 min |  |
 | M300 | Stable roommates can have no stable matching | medium | 15-20 min |  |
 | M301 | Gale–Shapley terminates within n² proposals | medium | 20 min |  |
+| M414 | A Bloom filter has no false negatives | medium | 15-20 min |  |
 | H170 | Fisher–Yates produces a uniform permutation | hard | 45-75 min |  |
 | H171 | Reservoir sampling picks a uniform item | hard | 45-75 min |  |
 | H172 | Freivalds' algorithm checks matrix products | hard | 1-1.5 h |  |
@@ -202,6 +203,14 @@ Catalog section for `lean/medium|hard/19_randomized_algorithms_and_economics/` (
 Prove `step_progress : Step P s s' → progress s' = progress s + 1`, `reach_bound : Reachable P s → progress s ≤ n * n`, and `terminates : ∃ s, Reachable P s ∧ Stuck P s`.
 - **Constructs:** inductive step relation, Finset.sum_update_of_mem / Finset.add_sum_erase, invariant (∀ m, next m ≤ n) by ReflTransGen induction, strong induction on n*n − progress, by_contra/push_neg on Stuck
 - **Notes:** Shares its frozen state machine byte for byte with the Gale–Shapley hard problem (Step as in the draft's p_hard.lean). Teaches a variant function on a nondeterministic transition system. Proof of terminates: induct on n*n − progress s from a reachable s; either s is stuck, or it steps to a reachable s' with larger progress. Together with step_progress, reach_bound says every run stops within n² steps. About 25-30 lines, at the top of the medium band. All tier tactics fail (draft).
+
+#### M414 · A Bloom filter has no false negatives
+
+`bloom_filter_no_false_negatives` · medium · 15-20 min
+
+- **Spec:** Fix hash functions `h : Fin k → α → Fin m`; a filter is a bit vector `Fin m → Bool`. Freeze `empty := fun _ => false`; `addKey h B x := (List.finRange k).foldl (fun B i => Function.update B (h i x) true) B` (k single-bit writes, one per hash); `build h s := s.foldl (addKey h) empty`; and `query h B x := (List.finRange k).all fun i => B (h i x)`. Prove (1) `addKey_apply : addKey h B x j = true ↔ B j = true ∨ ∃ i, h i x = j` (inserting x sets exactly its k hashed bits and clears none); (2) `no_false_negatives : x ∈ s → query h (build h s) x = true`; and (3) `build_eq_union : build h s j = s.any fun x => build h [x] j` (the filter of a key list is the bitwise OR of the single-key filters). Holes: the three proofs.
+- **Constructs:** `List.foldl` with a generalized accumulator (twice: over the hashes, then over the keys), `Function.update_of_ne`, `List.any_eq_true` / `List.all_eq_true`, `Bool.eq_iff_iff`, `List.mem_finRange`
+- **Notes:** Header tag `mathlib`. Shared with Dafny M153 and Verus M163 (k = 2 there). (1) and (3) rule out a filter that is always true. `query = true` means only 'maybe': the GOAL says so. Lemmas for the learner to state: (1) for any list l of hash indices, folding the writes over l gives `B j = true ∨ ∃ i ∈ l, h i x = j`; and `s.foldl (addKey h) B j = true ↔ B j = true ∨ ∃ x ∈ s, ∃ i, h i x = j` for every start filter B, which gives (2) and (3). Probed: full proofs compile, about 30 lines in total. The whole DESIGN §11 list, with `simp`, `simp_all`, `grind` and `aesop` also given the definitions, fails on all three, and `induction s using List.reverseRecOn <;> grind […]`, given (1), fails on (2) and (3). Related to M293 (count-min) in the accumulator generalization; new here are the exact set of bits, the union law and one table shared by all hashes. No false-positive bound is frozen. The optional one, `(univ.filter fun g : Fin k → Fin m => ∀ i, build h s (g i) = true).card ≤ (k * s.length) ^ k`, that is, at most a (k·|s|/m)^k fraction of all hash vectors is accepted, was also proved in the probe, in about 17 more lines (`Fintype.card_piFinset_const`, `Finset.card_image_le`). With it the problem would exceed the medium budget, so it stays out.
 
 #### H170 · Fisher–Yates produces a uniform permutation
 

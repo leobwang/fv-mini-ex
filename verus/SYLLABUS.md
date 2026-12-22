@@ -331,6 +331,7 @@ BUILD_SPEC §12 passes.
 | M011 | Cover relations: witnesses for ∀∃ | choose for witnesses, assert forall with a trigger on the wrapped predicate, explicit witness index (i - a.len() + b.len()), getting ground trigger terms |  | OK |
 | M012 | Counting three ways | vstd::seq_lib (group_to_multiset_ensures, Seq::lemma_filter_push, Seq::lemma_reverse_to_multiset), reveal(Seq::filter), induction with =~=, transport of a fact across equivalent definitions |  | OK |
 | M013 | Modular product under the rlimit | lemma_fundamental_div_mod, lemma_mod_multiples_vanish, small `by (nonlinear_arith) requires ..` steps, reading `Resource limit (rlimit) exceeded` |  | OK |
+| M285 | Quorum intersection | induction on a Set (`decreases b.len()`, `b.choose()`, `b.remove(x)`), =~= on sets, set cardinality, vstd::set_lib::lemma_len_subset, naming the witness of an exists | R42 | - |
 
 ### 02_machine_arithmetic_and_overflow
 
@@ -461,6 +462,9 @@ BUILD_SPEC §12 passes.
 | M106 | Reader-writer lock on one atomic word | counting invariant, recursive count spec, induction lemmas about Seq::update, spec model |  | OK |
 | M107 | Sense-reversing barrier: nobody leaves early | episode ghost counter, counting over local senses, Seq::update count lemma, spec model |  | OK |
 | M108 | ABA: a bad interleaving as a proof | existential witness for a trace, explicit Map/Seq states, step-by-step assert, counterexample as a theorem |  | OK |
+| M286 | Two-phase commit is atomic | message-set network, Step enum, frozen inductive invariant, from a set's size to its members (vstd::set_lib::lemma_subset_equality), assert forall .. implies .. by, trace induction | R43 | - |
+| M287 | OR-set: a concurrent add wins | CRDT as a spec transition system, nested Seq/struct/Set updates, Set::filter and union, freshness invariant, induction that starts in the middle of a trace, exists witness inside a set | R44 | - |
+| M288 | Seqlock: accepted reads are published, and why the even check matters | ghost log of results, carrying the witness of Seq::contains across a push (choose, then assert at the same index), trace induction, counterexample trace as an exists proof | R58 | - |
 
 ### 09_graphs_and_dynamic_programming
 
@@ -750,6 +754,7 @@ BUILD_SPEC §12 passes.
 | H019 | Quicksort on a slice | Lomuto partition with a pivot index; recursion on disjoint subslices via `split_at_mut`; ghost snapshots of subslice views; transferring a bound through multiset equality; sorted concatenation |  | OK |
 | H020 | K-way merge of sorted runs | Vec<Vec<u64>> views; cursor vector `pos: Vec<usize>` updated by `pos[m] = pos[m] + 1`; a multiset fold over a family of runs; a frame lemma and a lemma for advancing one cursor; a ghost termination measure; argmin over run heads |  | OK |
 | H021 | Sieve of Eratosthenes | nested loops, divides via exists + choose, nonlinear_arith, ghost loop counter, snapshot of r before set |  | OK |
+| H161 | Heapsort on a slice | max-heap on a prefix of a slice, sift-down with an end bound and a frame clause, `#[verifier::opaque]` with local `reveal`, step lemma about `Seq::update`, a bound carried by an ensures quantified over u64, extraction loop with a cross invariant (prefix <= sorted suffix), countdown loop, to_multiset, hand-written slice swap | R22 | - |
 
 ### 04_structs_view_type_invariants
 
@@ -785,6 +790,7 @@ BUILD_SPEC §12 passes.
 | H039 | Arena doubly linked list with O(1) unlink | index-linked doubly linked structure with a ghost order Seq, field updates through Vec IndexMut (self.nodes[x].next = y), Seq::remove position reasoning, distinctness to rule out aliasing between the prev and next updates, ghost position argument, frame reasoning for untouched arena slots |  | OK |
 | H040 | Linked queue with head and tail PPtrs | two pointers into one chain (why Box cannot do this), mutating the old tail node through its permission (tracked_remove, take/put, re-insert), moving a tracked map out of a Tracked field (vstd::modes::tracked_swap), reindexing it after removing index 0 (Map::tracked_map_keys with Map::new(Set::range(0, n - 1), \|i\| i + 1)), ghost Seq update |  | OK |
 | H041 | Open-addressing hash map insert | ghost Map field as the abstraction, invariant preservation when a None slot becomes Some (other keys' probe chains only gain occupancy), coverage of all slots by d -> (h + d) % cap for d < cap (vstd div_mod lemmas), uniqueness preservation, overwrite vs fresh-insert case split |  | OK |
+| H162 | Expression compiler to a stack machine | Box enum AST, exec recursion over `&Expr` with `decreases e`, emitting into a `&mut Vec`, claim quantified over a `spec_fn` environment and a start stack, generalizing the empty-stack claim, append lemma for a front-peeling recursive spec, ghost snapshot of the output Vec, `=~=` inside a spec-fn argument | R29 | - |
 
 ### 07_ghost_and_tracked_resources
 
@@ -810,6 +816,7 @@ BUILD_SPEC §12 passes.
 | H054 | SPSC ring buffer: no slot race, FIFO | stale snapshots, ownership of slot ranges, quantified buffer-content invariant, % by a literal, trace induction |  | OK |
 | H055 | Treiber stack without address reuse | heap as Map, recursive list representation, frame lemma, immutability of published nodes, linearization points at CAS, trace induction |  | OK |
 | H056 | Lamport's bakery for three threads | pairwise ordering invariant, lexicographic order on (ticket, id), ghost 'passed' sets, trace induction |  | OK |
+| H163 | Single-decree Paxos: agreement | message-set protocol model, learner-found inductive invariant, quorum intersection as a returned witness, "no other value can be chosen below b" as a stable property, triggers on messages in a set, trace induction | R45 | - |
 
 ### 09_graphs_and_dynamic_programming
 
@@ -930,6 +937,7 @@ BUILD_SPEC §12 passes.
 | H124 | KV-cache offload never reads a block in flight | exec struct with enum-per-block state, learner-written wf with slot-ownership injectivity, free-slot search loop over Vec<bool>, ghost Seq content tags, Vec::set on enum entries |  | OK |
 | H125 | FaRM per-line versions make one READ consistent | interleaving spec state machine, ghost true-version mirrors, truncated-counter window argument, learner-found invariant over observed entries |  | OK |
 | H126 | Dateline virtual channels break the ring cycle | closed-form route via Seq::new and %, exists in the CDG edge definition, learner-found rank function, induction along a path, explicit counterexample witness |  | OK |
+| H164 | Ring all-reduce for every n | nested Seq::new step functions, learner-written window sum, induction on the step count with a quantified hypothesis, triggers at computed ring indices, window sum as a difference of prefix sums, two-phase composition, wraparound without `%` | R49 | - |
 
 ### 19_gpu_kernels
 
@@ -989,6 +997,7 @@ BUILD_SPEC §12 passes.
 | H158 | Abelian sandpile: stabilization conserves grains and terminates | int-valued ghost potential as the loop decreases, weighted-sum update lemma, nonlinear discrete-Laplacian identity, ghost trace of legal moves, overflow bound cell <= total grains |  | OK |
 | H159 | Rollback netcode: a late input gives the state as if it had been known | learner-designed window invariant over two rings (snapshots and inputs), prefix-agreement lemma for run under a Seq update, resimulation loop re-saving snapshots, ghost history update |  | OK |
 | H160 | Discrete-event loop: causality, FIFO ties, nothing lost | loop invariant linking a log, a queue view and a ghost children sequence, key monotonicity (child key > parent key because delay >= 1), multiset accounting across pop and schedule, snoc lemma for a recursive spec, budgeted loop instead of a liveness claim |  | OK |
+| H165 | Abelian sandpile: every stabilization topples the same cells equally often | induction over a trace, closed form of a replay in terms of counts, least-action argument by contradiction at the last toppling, 2-D neighbours in a flat index (div/mod facts from nonlinear_arith), pointwise-to-Seq equality, using one lemma in both directions | R66 | - |
 
 
 <!-- The coverage check below predates v3: it covers only the 100 problems that existed before it, and its ID ranges (written for the old IDs) were renumbered endpoint by endpoint, so a range may include problems it did not mean. -->

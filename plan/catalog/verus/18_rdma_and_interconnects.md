@@ -98,6 +98,7 @@ Catalog section for `verus/medium|hard/18_rdma_and_interconnects/` (warm-ups in 
 | H124 | KV-cache offload never reads a block in flight | hard | 1.5-2 h |  |
 | H125 | FaRM per-line versions make one READ consistent | hard | 1-1.5 h |  |
 | H126 | Dateline virtual channels break the ring cycle | hard | 1-1.5 h |  |
+| H164 | Ring all-reduce for every n | hard | 1-2 h |  |
 
 #### E133 · Access inside a memory region
 
@@ -310,6 +311,23 @@ Catalog section for `verus/medium|hard/18_rdma_and_interconnects/` (warm-ups in 
   3. lemma_one_vc_cycle: with a single VC and n >= 3 there is a CDG cycle (witness routes i -> i+2)
   4. exec route matches spec_route (loop with % and a crossed flag)
 - **Notes:** Solution path (one line): rank(i, vc) = vc * n + i. Each in-route edge either stays on a VC with i increasing or crosses from (n-1, 0) to (0, 1), so induction along the path gives rank(p0) < rank(p0), a contradiction. It contrasts with xy_routing_mesh, where the rank is given. The witness milestone needs a small fuel/=~= chain like header_version_torn_read.
+
+#### H164 · Ring all-reduce for every n
+
+`ring_allreduce` · hard · 1-2 h
+
+- **Spec:** Model: n >= 2 nodes on a unidirectional ring; buf[i][c]: int is node i's copy of chunk c; one step is all nodes exchanging one chunk at once, with no loss and no timing. Frozen: `spec fn back(i: int, k: int, n: int) -> int` (i - k wrapped into 0..n by one `if`, no `%`); `spec fn square(m: Seq<Seq<int>>, n: int) -> bool` (n rows of length n); `spec fn rs_step(buf, n, k)` (node i ADDS its predecessor back(i, 1, n)'s copy into chunk back(i, k + 1, n); all other chunks are kept); `spec fn rs(data, n, k: nat)` (the buffers after reduce-scatter steps 0..k-1); `spec fn ag_step(buf, n, k)` (node i OVERWRITES chunk back(i, k, n) with its predecessor's copy); `spec fn ag(buf, n, k: nat)`; `spec fn all_reduce(data, n) = ag(rs(data, n, (n - 1) as nat), n, (n - 1) as nat)`; and `spec fn col_sum(data: Seq<Seq<int>>, c: int, m: nat) -> int` (chunk c summed over nodes 0..m-1). The steps are written with nested `Seq::new`. One hole: `proof fn ring_all_reduce(data: Seq<Seq<int>>, n: int)` requires `2 <= n` and `square(data, n)`; ensures `square(all_reduce(data, n), n)` and `forall|i: int, c: int| 0 <= i < n && 0 <= c < n ==> #[trigger] all_reduce(data, n)[i][c] == col_sum(data, c, n as nat)`.
+- **Constructs:** nested Seq::new step functions, learner-written window sum, induction on the step count with a quantified hypothesis, triggers at computed ring indices, window sum as a difference of prefix sums, two-phase composition, wraparound without `%` [R49]
+- **Milestones:**
+  1. spec fn window(data, n, c, i, k: nat) -> int (a hole, stub `0 // TODO`): chunk c summed over the k + 1 ranks i, i - 1, ..., i - k, going back round the ring
+  2. proof fn lemma_reduced(data, n, k: nat): for k <= n - 1, rs(data, n, k) is square, node i's chunk back(i, k, n) is window(data, n, back(i, k, n), i, k), and every chunk back(i, t, n) with k < t < n still holds data[i]
+  3. proof fn lemma_window_prefix(data, n, c, i, k: nat): the window as differences of col_sum, one ensures clause for k <= i (not wrapped) and one for i < k (wrapped); at k = n - 1 it is col_sum(data, c, n)
+  4. proof fn lemma_gathered(data, buf, n, k: nat): for k <= n - 1, if every node i holds the full column sum in its chunk i + 1 (wrapped), then after k all-gather steps that chunk still holds it, and so does every chunk back(i, t, n) with t < k
+- **Notes:** A spec-level hard: only the step functions, col_sum and the theorem are frozen. The window sum, the quantity in the reduce-scatter invariant, is the learner's; milestones 2 and 4 state the two phase invariants outside the spec, where the learner may change them. It is the general-n companion of Dafny 18/ring_allreduce (M222), which freezes the window sum and gives the reduce-scatter invariant proved, and it matches Lean 22/ring_allreduce_general_n (H192). Same schedule as both: step k writes chunk back(i, k + 1, n) in reduce-scatter and back(i, k, n) in all-gather. The per-entry ensures over arbitrary data rejects any partial sum, and the shape clause keeps the indices in range. It differs from 19/warp_xor_butterfly_allreduce (H131; a butterfly at a fixed width of 32, on lanes): here n is arbitrary and two phases compose. The topic's IB rules do not apply; GOAL opens with the `Model:` line above.
+  - Probed: a full solution verifies at rlimit 10 and at the strict 5 (8 verified, about 100 lines outside the frozen part, the milestones included), with `fwd(i, k, n)` (i + k wrapped) as a helper. With the four milestones proved, the main theorem still fails with an empty body ("postcondition not satisfied"); with `window` left as 0, lemma_reduced and lemma_window_prefix fail.
+  - Trap measured: lemma_window_prefix is one recursive call at (back(i, 1, n), k - 1), but the wrapped clause also needs `assert(col_sum(data, c, 0) == 0);` for the case i == 0; without it, "postcondition not satisfied" on the wrapped clause.
+  - Index steps measured (without either: "assertion failed"): back(i, back(i, c, n), n) == c in the main theorem, and in lemma_gathered the case of step 0, where the chunk comes from the predecessor's reduced chunk (name buf[j][fwd(j, 1, n)] for j = back(i, 1, n)). Verus finds the other identities without an assert once each invariant has its own `assert forall`: back(back(i, 1, n), k - 1, n) == back(i, k, n), and back(i, n - 1, n) == fwd(i, 1, n) between the phases. All hold by linear case analysis, with no `%`.
+  - Solution path: window and lemma_reduced (30-40 min), lemma_window_prefix (15 min), lemma_gathered (20-30 min, with step 0 as a separate case because it copies the reduced chunk), the composition (15 min).
 
 **Features checked at the pin:**
 

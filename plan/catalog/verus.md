@@ -490,14 +490,14 @@ The tour additions below follow. Each introduces one construct the topics need.
 
 | # | Topic | Easy | Medium | Hard | File |
 |---|---|---|---|---|---|
-| 01 | Specs and proof engineering | 4 | 13 | 7 | [01_specs_and_proof_engineering.md](verus/01_specs_and_proof_engineering.md) |
+| 01 | Specs and proof engineering | 4 | 14 | 7 | [01_specs_and_proof_engineering.md](verus/01_specs_and_proof_engineering.md) |
 | 02 | Machine arithmetic and overflow | 4 | 15 | 6 | [02_machine_arithmetic_and_overflow.md](verus/02_machine_arithmetic_and_overflow.md) |
-| 03 | Vec and slice algorithms | 3 | 20 | 8 | [03_vec_and_slice_algorithms.md](verus/03_vec_and_slice_algorithms.md) |
+| 03 | Vec and slice algorithms | 3 | 20 | 9 | [03_vec_and_slice_algorithms.md](verus/03_vec_and_slice_algorithms.md) |
 | 04 | Structs, View, type invariants | 3 | 12 | 6 | [04_structs_view_type_invariants.md](verus/04_structs_view_type_invariants.md) |
 | 05 | Traits, generics, closures, iterators | 3 | 14 | 7 | [05_traits_generics_closures_iterators.md](verus/05_traits_generics_closures_iterators.md) |
-| 06 | Heap data structures | 3 | 11 | 7 | [06_heap_data_structures.md](verus/06_heap_data_structures.md) |
+| 06 | Heap data structures | 3 | 11 | 8 | [06_heap_data_structures.md](verus/06_heap_data_structures.md) |
 | 07 | Ghost and tracked resources | 3 | 13 | 7 | [07_ghost_and_tracked_resources.md](verus/07_ghost_and_tracked_resources.md) |
-| 08 | Concurrency | 4 | 10 | 8 | [08_concurrency.md](verus/08_concurrency.md) |
+| 08 | Concurrency | 4 | 13 | 9 | [08_concurrency.md](verus/08_concurrency.md) |
 | 09 | Graphs and dynamic programming | 3 | 12 | 7 | [09_graphs_and_dynamic_programming.md](verus/09_graphs_and_dynamic_programming.md) |
 | 10 | Bits, bytes, encodings | 3 | 11 | 7 | [10_bits_bytes_encodings.md](verus/10_bits_bytes_encodings.md) |
 | 11 | Hardware arithmetic and ISA models | 3 | 13 | 7 | [11_hardware_arithmetic_and_isa_models.md](verus/11_hardware_arithmetic_and_isa_models.md) |
@@ -507,12 +507,12 @@ The tour additions below follow. Each introduces one construct the topics need.
 | 15 | Security, sandboxing, crypto arithmetic | 3 | 12 | 6 | [15_security_sandboxing_crypto_arithmetic.md](verus/15_security_sandboxing_crypto_arithmetic.md) |
 | 16 | ML/LLM systems | 3 | 13 | 6 | [16_ml_llm_systems.md](verus/16_ml_llm_systems.md) |
 | 17 | Memory hierarchy | 4 | 13 | 7 | [17_memory_hierarchy.md](verus/17_memory_hierarchy.md) |
-| 18 | RDMA and interconnects | 3 | 12 | 7 | [18_rdma_and_interconnects.md](verus/18_rdma_and_interconnects.md) |
+| 18 | RDMA and interconnects | 3 | 12 | 8 | [18_rdma_and_interconnects.md](verus/18_rdma_and_interconnects.md) |
 | 19 | GPU kernels (modeled) | 4 | 11 | 7 | [19_gpu_kernels.md](verus/19_gpu_kernels.md) |
 | 20 | Trading systems | 3 | 10 | 6 | [20_trading_systems.md](verus/20_trading_systems.md) |
 | 21 | Kernel services | 3 | 12 | 7 | [21_kernel_services.md](verus/21_kernel_services.md) |
 | 22 | Robot control software | 3 | 13 | 6 | [22_robot_control_software.md](verus/22_robot_control_software.md) |
-| 23 | Simulation engine kernels | 4 | 10 | 8 | [23_simulation_engine_kernels.md](verus/23_simulation_engine_kernels.md) |
+| 23 | Simulation engine kernels | 4 | 10 | 9 | [23_simulation_engine_kernels.md](verus/23_simulation_engine_kernels.md) |
 
 ## Integration changes
 
@@ -796,3 +796,12 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-21 | H156 | reshaped | age_and_cull now returns dead: Vec<u32>, the ids that died, each exactly once. New ensures: dead@.no_duplicates() and forall\|id\| dead@.contains(id) <==> old live && old val <= 1. Reason: the engine must know which handles it can reuse, and without it the loo |
 | 2026-12-21 | H159 | reshaped | Time: 1-2 h -> 45-90 min (author's estimate; no learner has tried it). |
 | 2026-12-21 | H160 | reshaped | Sim.wf is a learner hole outside the spec. To rule out a vacuous wf (`false`, or 'everything is empty'), the spec adds a frozen, fully given `Sim::new` (body inside the region) and a second learner method `Sim::schedule(t, kind)`, whose contract mirrors the qu |
+| 2026-12-22 | M285 | added | Shared row R42 (`NEW:` in shared.md): `01_specs_and_proof_engineering/quorum_intersection`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M286 | added | Shared row R43 (`NEW:` in shared.md): `08_concurrency/two_phase_commit_model`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M287 | added | Shared row R44 (`NEW:` in shared.md): `08_concurrency/or_set_add_wins_model`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M288 | added | Shared row R58 (`NEW:` in shared.md): `08_concurrency/seqlock_reader_model`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H163 | added | Shared row R45 (`NEW:` in shared.md): `08_concurrency/paxos_agreement_model`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H161 | added | Shared row R22 (`NEW:` in shared.md): `03_vec_and_slice_algorithms/heapsort`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H162 | added | Shared row R29 (`NEW:` in shared.md): `06_heap_data_structures/expression_compiler`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H164 | added | Shared row R49 (`NEW:` in shared.md): `18_rdma_and_interconnects/ring_allreduce`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H165 | added | Shared row R66 (`NEW:` in shared.md): `23_simulation_engine_kernels/abelian_sandpile_least_action`. Supersedes any earlier note that dropped this problem or put it out of scope. |

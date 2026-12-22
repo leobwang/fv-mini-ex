@@ -76,6 +76,7 @@ Catalog section for `verus/medium|hard/23_simulation_engine_kernels/` (warm-ups 
 | H158 | Abelian sandpile: stabilization conserves grains and terminates | hard | 1-2 h |  |
 | H159 | Rollback netcode: a late input gives the state as if it had been known | hard | 1-2 h |  |
 | H160 | Discrete-event loop: causality, FIFO ties, nothing lost | hard | 1-2 h |  |
+| H165 | Abelian sandpile: every stabilization topples the same cells equally often | hard | 1-2 h |  |
 
 #### E149 · xorshift32: exec step equals the spec
 
@@ -293,6 +294,23 @@ Catalog section for `verus/medium|hard/23_simulation_engine_kernels/` (warm-ups 
   3. wf / loop invariant: every pending key is above the last logged key, q.now == last logged t, every pending seq < next_seq, and next_seq == old next_seq + |children(new, old next_seq)|
   4. proof that logging the popped minimum keeps log strictly increasing (pop returns v.last(), the wf ordering, and pending-above-log)
 - **Notes:** Solution path: loop while new.len() < budget; if the queue is empty or its last (minimum) event has t > t_end, return true; otherwise pop, log and schedule its child. Causality is that the log is sorted and children come later; FIFO ties come from the queue's exact insertion position. The budget keeps this a safety spec. The conservation clause rules out dropping events, and the !done clause rules out doing nothing. Overflow: t <= t_end <= 2^62 and delay <= 255. Decision on the draft's open question: the queue is given verified, so this hard does not repeat the medium.
+
+#### H165 · Abelian sandpile: every stabilization topples the same cells equally often
+
+`abelian_sandpile_least_action` · hard · 1-2 h
+
+- **Spec:** Frozen, copied verbatim from H158: `on(n, r, c)`, `give(g, n, r, c)`, `topple(g, n, k)` (threshold 4 on an n x n row-major grid; grains given across the edge go to the sink), `apply(g, n, tr)`, `legal(g, n, tr)` (every cell of tr is in 0..n*n and had >= 4 grains at its turn) and `stable(g)`. New: `spec fn count(tr: Seq<int>, k: int) -> nat`, the number of times cell k occurs in tr (peels `tr.last()`). One hole: `proof fn abelian(g: Seq<int>, n: int, tr1: Seq<int>, tr2: Seq<int>)` requires `1 <= n`, `g.len() == n * n`, `legal(g, n, tr1)`, `legal(g, n, tr2)`, `stable(apply(g, n, tr1))` and `stable(apply(g, n, tr2))`; ensures `apply(g, n, tr1) == apply(g, n, tr2)` and `forall|k: int| count(tr1, k) == count(tr2, k)`.
+- **Constructs:** induction over a trace, closed form of a replay in terms of counts, least-action argument by contradiction at the last toppling, 2-D neighbours in a flat index (div/mod facts from nonlinear_arith), pointwise-to-Seq equality, using one lemma in both directions [R66]
+- **Milestones:**
+  1. proof fn lemma_legal_in_range(g, n, tr): legal(g, n, tr) ==> every entry of tr is in 0..n*n
+  2. proof fn lemma_give(g, n, r, c, k): for 0 < n, g.len() == n*n and 0 <= k < n*n, give(g, n, r, c) keeps the length, and its cell k is g[k] plus 1 exactly when r == k / n and c == k % n (on or off the table, one statement)
+  3. proof fn lemma_closed_form(g, n, tr): for 1 <= n, g.len() == n*n and tr in range, apply(g, n, tr).len() == n*n and, for every 0 <= k < n*n, apply(g, n, tr)[k] == g[k] - 4 * count(tr, k) + inflow(n, tr, k), where inflow is the sum of the counts of k's on-table neighbours
+  4. proof fn lemma_least_action(g, n, a, b): for 1 <= n and g.len() == n*n, legal(g, n, a), b in range and stable(apply(g, n, b)) ==> forall|k: int| count(a, k) <= count(b, k)
+- **Notes:** The other half of H158, whose GOAL leaves order independence out; H158 keeps termination and grain conservation. No exec code: the grid is Seq<int>. legal already contains the range check, so the shared row's hypothesis that every entry is in 0..n*n is implied and not repeated. No sign, size or total bound on g is needed, and n is any int >= 1 (H158 fixes 2 <= n <= 16 for its exec loop). Existence of a stabilizing trace is H158, not this problem, and GOAL says so. GIVEN outside the spec, proved: H158's index facts lemma_split (k == (k / n) * n + k % n with row and column on the table) and lemma_flat (range and div/mod of r * n + c; H158's extra clauses about the rows above and below are not needed here), plus the definitions `in_range(n, tr)` and `inflow(n, tr, k)`, where an off-table neighbour counts 0. H158's solution also has a lemma_give, about the potential and the total: a different statement. It differs from Dafny 23/abelian_sandpile_least_action (a path of n sites, threshold 2, neighbours v - 1 and v + 1) in the 2-D grid: the four gives must be composed, and the closed form needs the flat-index lemmas.
+  - Probed: a full solution verifies at rlimit 10 and at the strict 5 (13 verified, about 140 lines outside the frozen part, the given items included). With all milestones proved, an empty `abelian` body still fails on both ensures; each milestone also fails with an empty body.
+  - Structure measured: besides lemma_give, the solution has a companion lemma, at_step, that says how one neighbour's count changes when the last toppling is added. In lemma_least_action, naming the comparison inflow(n, p, v) <= inflow(n, b, v) is optional: the proof verifies without it.
+  - Checkpoints measured: in lemma_closed_form, without any one of the four lemma_give calls or the four at_step calls at cell k, "assertion failed" on the `assert forall`; without the induction call, "assertion failed" and "precondition not satisfied". In lemma_least_action, without lemma_legal_in_range for the prefix, "precondition not satisfied" at lemma_closed_form; without lemma_closed_form for the prefix or for b, "assertion failed".
+  - Solution path: lemma_legal_in_range (5 min); lemma_give and the count companion from lemma_split/lemma_flat (20 min); lemma_closed_form, calling both once per neighbour at an arbitrary cell k inside an `assert forall` (25-35 min; separate calls at the toppled cell are not needed, measured); lemma_least_action: with p = a.drop_last() and v = a.last(), if count(p, v) == count(b, v) then v has no more grains after p than after b, but p leaves >= 4 and b leaves < 4 (20 min); abelian uses it in both directions, then compares the closed forms cell by cell (10 min).
 
 **Features checked at the pin:**
 

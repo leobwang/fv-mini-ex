@@ -133,6 +133,18 @@ This area proves textbook physics facts against the real definitions in physlib 
 From the v3 catalog (`plan/catalog/lean.md`, BUILD_SPEC §5 B2). Status: `-` planned, `S` stub+solution
 written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 passes.
 
+### 02_verified_programs (additions)
+
+| ID | Title | New construct(s) | R | Status |
+|---|---|---|---|---|
+| M410 | LEB128 varint codec | fun_induction on a well-founded def and on a decoder (with `generalizing x n`), UInt8 ↔ Nat (UInt8.lt_iff_toNat_lt, UInt8.toNat_lt), Nat div/mod with omega, List.take_succ_cons, Option injection | R31 | - |
+| H236 | Quicksort with an accumulator | generalizing over an accumulator, fun_induction on a function that calls itself inside its own argument, List.Perm chains (perm_middle, append_left, append_right), List.pairwise_cons, a bound moved through a permutation (Perm.mem_iff), List.Perm.eq_of_pairwise | R21 | - |
+| H237 | Heapsort on an array | Array.swapIfInBounds and Array.swap_perm, a read-after-swap equation for `a[k]!`, fun_induction on a well-founded def, an invariant with one hole in it, index arithmetic with (j - 1) / 2 in omega, strong induction up the tree, List.pairwise_iff_getElem | R22 | - |
+| H238 | Edit distance with an optimal script | inductive relation as a spec, induction on a derivation, a recurrence as the meaning of a table, rows as lists and cells as `T[i]![j]!`, List.drop bookkeeping, fun_induction on a two-list function, min with omega | R25 | - |
+| H239 | BFS computes shortest distances | a queue loop with fuel, a termination count (queue length + number of unset cells), Array.countP and countP_set, an invariant structure, List.Pairwise on the queue's distances, induction on walks | R26 | - |
+| H240 | Dijkstra on a weight matrix | Option Nat as distances with ∞, Vector over Fin n (Vector.ofFn, getElem_ofFn, getElem_set), a minimum scan, a greedy invariant, List.erase on a Nodup list, induction on paths | R27 | - |
+| H241 | Union-find with ranks and path compression | a ghost function in a representation predicate, fuel justified by a pigeonhole argument, induction with a list of visited nodes, a read-after-write equation for `set!`, an existential ghost update, case analysis on ranks | R28 | - |
+
 ### 07_numerical_analysis (additions)
 
 | ID | Title | New construct(s) | R | Status |
@@ -167,6 +179,7 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 | H121 | The CYK table is correct | dynamic programming specified by structural recursion on the row bound, induction on n, List.any_eq_true and List.mem_range, Bool/beq reasoning, List.take/drop arithmetic (List.take_append_drop, List.drop_drop, List.take_take), Gen inversion, omega for index bounds |  | - |
 | H122 | Constant propagation for IMP with loops | induction on a big-step derivation generalizing the env, frame lemma for unassigned variables, idempotence of kill (funext), join soundness, evaluation lemmas for simpA/simpB under Agree, update lemmas |  | - |
 | H123 | Register allocation by interference-graph coloring | simulation invariant across a variable renaming, agreement on live variables, list filter/map membership (List.mem_filter, List.mem_map), update lemmas, induction on the program generalizing both states, decide for the concrete coloring |  | - |
+| M411 | UTF-8: the decoder accepts only shortest forms | `repeat' split at h` on nested `if`/`match`, `all_goals`, `Option.some.injEq` / `Prod.mk.injEq`, `if_pos`/`if_neg` with `by omega` side goals, `UInt8.toNat_inj` and `UInt8.toNat_ofNat'` (bytes to `Nat`), `omega` with `/` and `%` by literals | R30 | - |
 
 ### 12_computer_architecture_and_memory_models
 
@@ -274,6 +287,7 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 | H146 | BCNF-style decomposition trees are lossless | cylinders as projections, generalised Heath lemma, induction on a decomposition tree generalizing the schema, ⋂ over a list (Set.mem_iInter₂, List.mem_append) |  | - |
 | H147 | Conflict-serializable iff the precedence graph is acyclic | TransGen induction, topological ranking by counting ancestors (Finset.filter, Finset.card_lt_card), tie-breaking with Fintype.equivFin, injectivity via div/mod, classical decidability |  | - |
 | H148 | Strict two-phase locking: serializable and cascadeless | spec-level lock-table state machine over event positions, case split on lock-acquisition order, Nat.find for commit positions, injective tie-breaking, getElem? reasoning |  | - |
+| M412 | B+-tree search agrees with the flattened leaves | nested inductive type, a `mutual … end` pair of theorems with structural recursion, `match` on two lists, `Or.resolve_left` / `Or.resolve_right`, `List.mem_append`, `Option.eq_none_iff_forall_ne_some`, a `decide` witness | R40 | - |
 
 ### 16_security
 
@@ -331,6 +345,7 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 | H160 | PAC learning a finite hypothesis class | Measure.pi, Measure.pi_pi, Set.pi univ, prob_compl_eq_one_sub, measure_mono, measure_biUnion_finset_le, Finset.sum_le_card_nsmul, pow_le_pow_left, Real.one_sub_le_exp_neg, Real.exp_log, ENNReal.ofReal_pow / ofReal_sub / ofReal_mul / ofReal_natCast |  | OK |
 | H161 | Speculative decoding samples exactly from the target model | min/max case analysis (min_def, max_def, le_total), division by zero (x / 0 = 0), Finset.sum_add_distrib, Finset.sum_mul, Finset.sum_ite_eq', Finset.sum_eq_zero_iff_of_nonneg, min a b + max (a - b) 0 = a, abs via max/min identities, div_mul_cancel₀ |  | OK |
 | H162 | KV-cache and sliding-window decoding equal causal attention | induction on T, List.range_succ, List.map_append, List.sum_range_succ, List.drop_append, List.drop_drop, List.map_drop, List.drop_range', List.range_eq_range', Finset.sum_Ico_eq_sum_range, List.ofFn_succ_last, omega on ℕ subtraction, Prod destructuring of let |  | OK |
+| M413 | A BPE merge pass preserves the decoded text | `fun_induction` on a two-element pattern, `List.flatMap_cons`, `List.infix_cons_iff` (`<:+:` is 'contiguous sublist'), `List.cons_prefix_cons`, `List.foldl` with a generalized start list, `List.mem_cons_of_mem` | R32 | - |
 
 ### 18_quantitative_finance
 
@@ -388,6 +403,7 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 | H175 | Vickrey auction with n bidders | Function.update_self/update_of_ne, Finset.sup over ℕ (le_sup, sup_le, exists_mem_eq_sup), Finset.exists_max_image with a lowest-index tie-break, Fin order lemmas, push_cast to ℤ, win/lose case analysis, omega |  | - |
 | H176 | Gale–Shapley ends in a stable perfect matching | invariant preservation over Relation.ReflTransGen (head_induction_on or tail), Function.update reasoning, Equiv.symm_apply_apply on rankings, pigeonhole via Fintype.card_le_of_injective or Finset.card_le_card_of_injOn, by_contra on Stuck |  | - |
 | H177 | Selfish routing: price of anarchy 4/3 | Finset sums (sum_le_sum, mul_sum, sum_add_distrib), a used link from ∑ f = 1 (by_contra with Finset.sum_nonpos), the variational inequality, the pointwise bound via nlinarith [sq_nonneg (g - f/2)], Fin.sum_univ_two and fin_cases for the instance |  | - |
+| M414 | A Bloom filter has no false negatives | `List.foldl` with a generalized accumulator (twice: over the hashes, then over the keys), `Function.update_of_ne`, `List.any_eq_true` / `List.all_eq_true`, `Bool.eq_iff_iff`, `List.mem_finRange` | R41 | - |
 
 ### 20_control_and_real_time
 
@@ -630,3 +646,6 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 | H233 | Torque-free rigid body: two conserved quantities and minor-axis stability | HasDerivAt.pow/const_mul/add chains, congr_deriv with field_simp, is_const_of_deriv_eq_zero, a derived conserved quadratic form (\|L\|^2 - 2 I1 T), coefficient comparison, div_le_iff₀ |  | - |
 | H234 | Next-event time advance agrees with fixed-tick simulation | list insertion invariants (List.Pairwise preserved by ins), filter characterization of insertion (List.filter_append), a simulation relation between a priority queue and a calendar of buckets, induction on the bucket list generalizing state and queue, Function.iterate_add_apply, induction on T |  | - |
 | H235 | Rollback netcode converges to the authoritative simulation | inductive reachability (rule induction), a chain invariant over a List (A × S), List.getLast?/append lemmas, structure updates, match/if unfolding, a replay lemma by induction |  | - |
+| M415 | Sweep-and-prune finds exactly the overlapping pairs | `List.pairwise_cons`, `List.Pairwise.imp`, induction on a list under a sortedness hypothesis, an early stop justified by sortedness, `split`, `List.mem_toFinset`, `Finset` extensionality, a `decide` witness | R63 | - |
+| M416 | Causal handlers keep the simulation clock monotone | generalizing a statement by a lower bound t, induction on fuel, induction on the inserted list generalizing the queue, `List.pairwise_cons`, `List.mem_cons`, a `decide` witness with a constant handler | R64 | - |
+| H242 | The Abelian sandpile: every stabilization topples the same sites equally often | `funext` with `split_ifs`, induction on a log generalizing the configuration, `List.erase` with `List.erase_cons_head` / `List.erase_cons_tail`, `List.perm_cons_erase`, `List.Perm.cons`, `List.count_cons`, proof by contradiction | R66 | - |

@@ -400,6 +400,8 @@ BUILD_SPEC §12 passes.
 | M088 | Quoted string literals | escaping, a scanner with an escape state, a completeness + soundness pair for a prefix parser, generalising over the rest |  | OK |
 | M089 | Parse what you print | a function postcondition used for termination, structural induction on an AST with the rest generalised, seq associativity asserts (x + y)[1..] == ... |  | OK |
 | M090 | Borders of a string | prefix/suffix slice equalities, a downward search with a 'nothing longer works' invariant, termination at the trivial border 0, slice-of-slice extensionality |  | OK |
+| M287 | LEB128 varint round trip | recursive decoder over a variable-length prefix, nested Option/tuple match, checked narrowing from int to a u64 newtype, induction on x / 128 with an arbitrary rest, induction on s[1..], one extensionality step per direction | R31 | - |
+| M288 | One BPE merge pass | remaining-work loop invariant (`r + ApplyMerge(ids[i..], …) == ApplyMerge(ids, …)`), a loop that steps by 1 or 2, an append lemma for a fold that peels the back, induction that follows a two-element-pattern recursion | R32 | - |
 
 ### 08_languages_compilers_automata
 
@@ -451,6 +453,7 @@ BUILD_SPEC §12 passes.
 | M124 | MESI without a ghost history | refinement mapping instead of a ghost variable, seq comprehension for broadcast state changes, silent transitions |  | OK |
 | M125 | Store buffering: SC forbids, TSO allows | invariant over an interleaving semantics, existential witness by an explicit event trace, recursive function unfolding (fuel) |  | OK |
 | M126 | SIMT reconvergence stack | strengthening a non-inductive safety property (laminar family), set operations on lane masks, seq concatenation reasoning |  | OK |
+| M289 | A write-back cache refines memory | abstraction function computed from the state, controller functions checked by frozen refinement lemmas, index/tag address arithmetic (the victim's address is tag * LINES + Idx(a), not a), datatype and seq updates, building a concrete counterexample state | R36 | - |
 
 ### 11_distributed_protocols
 
@@ -551,6 +554,7 @@ BUILD_SPEC §12 passes.
 | M194 | Feed handler with gap detection | refinement invariant against a ghost log, map-valued book, prefix extensionality |  | OK |
 | M195 | Order throttle and kill switch | counting spec function + snoc lemma, window-roll lemma, latch invariant with nested quantifiers |  | OK |
 | M196 | Limit up-limit down bands and pause | timer state machine tracking the run start in an Option<nat>, existential witness, earliest-start argument with monotone time, explicit triggers |  | OK |
+| M290 | Market order sweep | scan loop with an early return for the partial fill, two conservation invariants (lots of the order, lots of the book), folds that peel the end their sequence changes at, an explicit `nat` local | R59 | - |
 
 ### 17_memory_hierarchy
 
@@ -568,6 +572,7 @@ BUILD_SPEC §12 passes.
 | M206 | tRRD and tFAW | sliding-window (bounded history) invariant as a seq suffix, append-characterization lemma, max of several constraints, optimality |  | OK |
 | M207 | Open-page command sequences | partial replay function with Option, append lemma `Run(o, a + b)` by induction, loop accumulating a command list |  | OK |
 | M208 | SECDED memory ECC | bv8 bit extraction, syndrome computation, quantified error patterns, result datatype |  | OK |
+| M291 | Store buffer forwarding | snoc lemma for a fold that peels the front, sequence extensionality asserts, backward-scan loop with early return, loop invariant over the unscanned prefix `buf[..i]`, existential postcondition, ghost view of an executable state | R35 | - |
 
 ### 18_rdma_and_collectives
 
@@ -622,6 +627,7 @@ BUILD_SPEC §12 passes.
 | M245 | Synchronous IPC endpoint (rendezvous) | seq-as-queue membership after q[1..] and q + [t], a distinctness invariant, datatype with seq payloads, trace induction |  | OK |
 | M246 | Pipe: in order, EOF, EPIPE | ghost history fields, seq prefix `<=`, slicing buf[..m] / buf[m..], min, a non-inductive Safety strengthened by `delivered + buf == written` |  | OK |
 | M247 | Capability derivation never amplifies authority | fuel-indexed recursive function, induction on fuel for a local-to-global lemma, set subset `<=` and intersection, map freshness, trace induction |  | OK |
+| M292 | Seqlock readers never accept a torn snapshot | optimistic read validated by a version counter, inductive invariant with parity and a stale snapshot (s1 <= seqno), ghost history with seq membership, whole-slice extensionality, trace induction, existential witness by an explicit run | R58 | - |
 
 ### 21_file_systems
 
@@ -676,6 +682,7 @@ BUILD_SPEC §12 passes.
 | M284 | Semi-implicit Euler keeps a shadow energy; explicit Euler blows up | n-step induction over an integrator, completing the square as an explicit assert, calc with reassociation of a nonlinear product |  | OK |
 | M285 | Uniform-grid neighbour query is complete when the cell size covers the radius | Euclidean division facts with a symbolic divisor, a nonlinear monotonicity helper lemma, set comprehension over map buckets, counterexample instance |  | OK |
 | M286 | Sweep-and-prune along x finds every overlapping pair | pruning lemma from sortedness (everything past the break is separated on x), recursion over a pair index, set-of-tuples extensionality |  | OK |
+| M293 | A collision impulse conserves momentum and never creates energy | nonlinear integer arithmetic split into helper lemmas on bare variables, quadratic difference factored as `j * ((m1 + m2)*j - 2*d)`, floor division by a variable, exact division by a uniqueness lemma, conditional lemma call in a method, counterexample witness | R62 | - |
 
 ## Hard
 
@@ -886,6 +893,7 @@ BUILD_SPEC §12 passes.
 | H121 | Four-bank DRAM controller timing | per-bank summary registers, monotone-time pairwise lemma, sliding window of last 4 ACTs, set cardinality (min index, subset cardinality by induction) |  | OK |
 | H122 | Refresh within the retention window | counter arithmetic invariant with `/` and `%` by consts, derived ghost count of issued REFs (now / tREFI - owed), round-robin index reasoning, witness index in a lemma |  | OK |
 | H123 | FR-FCFS with a starvation cap | strengthened inductive invariant indexed by queue position, seq removal with index shift, policy case analysis, bounded-response as a safety invariant |  | OK |
+| H162 | LRU inclusion: one more frame never misses more | simulation relation between two runs of one machine with different capacities, induction on the trace generalized over both start states, NoDup and slice reasoning, snoc lemma, one lemma carrying both the state and the counting claim, counterexample by a run written out step by step | R39 | - |
 
 ### 18_rdma_and_collectives
 

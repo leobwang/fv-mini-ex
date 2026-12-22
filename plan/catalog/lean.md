@@ -39,15 +39,16 @@ Added by hand (not from the catalog run). Their folders go in `lean/medium/07_nu
 
 | # | Topic | Easy | Medium | Hard | File |
 |---|---|---|---|---|---|
-| 11 | Formal languages and compilers | 3 | 12 | 8 | [11_formal_languages_and_compilers.md](lean/11_formal_languages_and_compilers.md) |
+| 02 | Verified programs (additions) | 0 | 1 | 6 | [02_verified_programs.md](lean/02_verified_programs.md) |
+| 11 | Formal languages and compilers | 3 | 13 | 8 | [11_formal_languages_and_compilers.md](lean/11_formal_languages_and_compilers.md) |
 | 12 | Computer architecture and memory models | 4 | 10 | 7 | [12_computer_architecture_and_memory_models.md](lean/12_computer_architecture_and_memory_models.md) |
 | 13 | Distributed systems | 4 | 11 | 6 | [13_distributed_systems.md](lean/13_distributed_systems.md) |
 | 14 | Networks | 4 | 13 | 6 | [14_networks.md](lean/14_networks.md) |
-| 15 | Databases (query languages and theory) | 5 | 11 | 6 | [15_databases.md](lean/15_databases.md) |
+| 15 | Databases (query languages and theory) | 5 | 12 | 6 | [15_databases.md](lean/15_databases.md) |
 | 16 | Security | 3 | 13 | 7 | [16_security.md](lean/16_security.md) |
-| 17 | ML theory and LLM math | 3 | 14 | 7 | [17_ml_theory_and_llm_math.md](lean/17_ml_theory_and_llm_math.md) |
+| 17 | ML theory and LLM math | 3 | 15 | 7 | [17_ml_theory_and_llm_math.md](lean/17_ml_theory_and_llm_math.md) |
 | 18 | Quantitative finance (pricing and portfolios) | 3 | 12 | 7 | [18_quantitative_finance.md](lean/18_quantitative_finance.md) |
-| 19 | Randomized algorithms and economics | 4 | 13 | 8 | [19_randomized_algorithms_and_economics.md](lean/19_randomized_algorithms_and_economics.md) |
+| 19 | Randomized algorithms and economics | 4 | 14 | 8 | [19_randomized_algorithms_and_economics.md](lean/19_randomized_algorithms_and_economics.md) |
 | 20 | Control and real-time | 5 | 11 | 7 | [20_control_and_real_time.md](lean/20_control_and_real_time.md) |
 | 21 | Memory hierarchy and caching theory | 4 | 10 | 7 | [21_memory_hierarchy.md](lean/21_memory_hierarchy.md) |
 | 22 | Interconnects and collective communication | 4 | 12 | 6 | [22_interconnects_and_collectives.md](lean/22_interconnects_and_collectives.md) |
@@ -56,7 +57,7 @@ Added by hand (not from the catalog run). Their folders go in `lean/medium/07_nu
 | 25 | Operating-systems theory | 2 | 11 | 6 | [25_os_theory.md](lean/25_os_theory.md) |
 | 26 | Robotics: geometry and estimation | 3 | 12 | 5 | [26_robotics_geometry_and_estimation.md](lean/26_robotics_geometry_and_estimation.md) |
 | 27 | Robot planning and learning theory | 3 | 13 | 7 | [27_robot_planning_and_learning_theory.md](lean/27_robot_planning_and_learning_theory.md) |
-| 28 | Simulation: contact, constraints and dynamics | 4 | 13 | 6 | [28_simulation_contact_and_dynamics.md](lean/28_simulation_contact_and_dynamics.md) |
+| 28 | Simulation: contact, constraints and dynamics | 4 | 15 | 7 | [28_simulation_contact_and_dynamics.md](lean/28_simulation_contact_and_dynamics.md) |
 
 ## Integration changes
 
@@ -183,3 +184,17 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-21 | M221 | reshaped | Shared row R43: the header is tagged [R43]. To match the row's 'unreliable set network', the state has a field `net : Finset Msg` (every message ever sent, never removed; channel model (c) of the Modeling rules) with `Msg = vote p v \| decision v`. The catalog |
 | 2026-12-21 | M222 | reshaped | Added a second spec theorem, `swapped_linearizable : Linearizable K`, where K is H with the two read answers swapped. The learner gives a witness order, and the theorem shows that `Linearizable` is satisfiable. |
 | 2026-12-21 | H133 | reshaped | Added a second spec theorem, later_votes_agree: in a reachable state, if v is chosen at b, every vote at any ballot b' >= b is for v. chosen_values_agree (the catalog theorem, unchanged) then follows from it. Reason: for agreement alone the 'one value per ball |
+| 2026-12-22 | M410 | added | Shared row R31 (`NEW:` in shared.md): `02_verified_programs/leb128_codec`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H236 | added | Shared row R21 (`NEW:` in shared.md): `02_verified_programs/quicksort_sorted_perm`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H237 | added | Shared row R22 (`NEW:` in shared.md): `02_verified_programs/heapsort`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H238 | added | Shared row R25 (`NEW:` in shared.md): `02_verified_programs/edit_distance_with_script`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H239 | added | Shared row R26 (`NEW:` in shared.md): `02_verified_programs/bfs_shortest_distances`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H240 | added | Shared row R27 (`NEW:` in shared.md): `02_verified_programs/dijkstra_dense`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H241 | added | Shared row R28 (`NEW:` in shared.md): `02_verified_programs/union_find_forest`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M411 | added | Shared row R30 (`NEW:` in shared.md): `11_formal_languages_and_compilers/utf8_decode_canonical`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M412 | added | Shared row R40 (`NEW:` in shared.md): `15_databases/bplus_tree_search`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M413 | added | Shared row R32 (`NEW:` in shared.md): `17_ml_theory_and_llm_math/bpe_merge_preserves_decode`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M414 | added | Shared row R41 (`NEW:` in shared.md): `19_randomized_algorithms_and_economics/bloom_filter_no_false_negatives`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M415 | added | Shared row R63 (`NEW:` in shared.md): `28_simulation_contact_and_dynamics/sweep_and_prune_exact`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | M416 | added | Shared row R64 (`NEW:` in shared.md): `28_simulation_contact_and_dynamics/causal_event_loop_monotone`. Supersedes any earlier note that dropped this problem or put it out of scope. |
+| 2026-12-22 | H242 | added | Shared row R66 (`NEW:` in shared.md): `28_simulation_contact_and_dynamics/abelian_sandpile_least_action`. Supersedes any earlier note that dropped this problem or put it out of scope. |
