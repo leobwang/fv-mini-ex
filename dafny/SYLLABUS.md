@@ -247,9 +247,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E135 | Process state transitions | match on a tuple `match (s, e)` with a wildcard case; set-of-tuples membership |  | - |
-| E136 | Interrupt-disable nesting counter | datatype update with two fields `i.(depth := i.depth + 1, enabled := false)` in a function body |  | - |
-| E137 | Zombie children of a process | set comprehension over indices with discriminators `.Used?` and `.Zombie?` |  | - |
+| E135 | Process state transitions | match on a tuple `match (s, e)` with a wildcard case; set-of-tuples membership |  | OK |
+| E136 | Interrupt-disable nesting counter | datatype update with two fields `i.(depth := i.depth + 1, enabled := false)` in a function body |  | OK |
+| E137 | Zombie children of a process | set comprehension over indices with discriminators `.Used?` and `.Zombie?` |  | OK |
 
 #### 21_file_systems
 
@@ -610,18 +610,18 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M236 | Exit reparents orphans to init | for loop over an array with modifies, old(procs[i]) in a frame invariant, datatype update stored into an array, preserving a quantified predicate |  | - |
-| M237 | waitpid(-1, WNOHANG) on a slot table | search loop with two running facts (has-a-child flag, no zombie child below i), a three-outcome postcondition on a result datatype, early return, frame via old(procs[..]) |  | - |
-| M238 | Cyclic PID allocation | wraparound loop driven by a scan counter k, a 'first free in scan order' invariant over a frozen position function, modifies + old frame, -1 sentinel |  | - |
-| M239 | Context switch saves and restores registers | array2 row reads and writes, two loops (save, then load) with frame invariants on the other rows, modifies of two objects, reasoning across a call that has only a modifies clause |  | - |
-| M240 | vCPU exits: trap-and-emulate equals native | match/if on exit reasons with the exit-qualification field, datatype update in a code hole, {:induction false} induction over an instruction sequence that generalizes the EPT state |  | - |
-| M241 | Round-robin bounded waiting | {:induction false} induction on a seq of operations with a second helper lemma (zero head steps keep the head), seq slicing q[1..] + [q[0]], match on an op datatype |  | - |
-| M242 | CFS tick and monotone min_vruntime | argmin loop with a tie-breaking invariant, a second loop computing the minimum tied to a recursive spec through slice extensionality (s[..i+1][..i] == s[..i]), max, quantified window invariant |  | - |
-| M243 | Per-CPU run queues: each task in exactly one queue | multiset(seq) sums, seq split hints before a multiset equation, the topic's trace-induction pattern (first appearance), case analysis over parameterized steps |  | - |
-| M244 | Wait queue never loses a wakeup | inductive invariant stronger than safety (pc-dependent conjuncts), trace induction, existential witness by a concrete seq of states |  | - |
-| M245 | Synchronous IPC endpoint (rendezvous) | seq-as-queue membership after q[1..] and q + [t], a distinctness invariant, datatype with seq payloads, trace induction |  | - |
-| M246 | Pipe: in order, EOF, EPIPE | ghost history fields, seq prefix `<=`, slicing buf[..m] / buf[m..], min, a non-inductive Safety strengthened by `delivered + buf == written` |  | - |
-| M247 | Capability derivation never amplifies authority | fuel-indexed recursive function, induction on fuel for a local-to-global lemma, set subset `<=` and intersection, map freshness, trace induction |  | - |
+| M236 | Exit reparents orphans to init | for loop over an array with modifies, old(procs[i]) in a frame invariant, datatype update stored into an array, preserving a quantified predicate |  | OK |
+| M237 | waitpid(-1, WNOHANG) on a slot table | search loop with two running facts (has-a-child flag, no zombie child below i), a three-outcome postcondition on a result datatype, early return, frame via old(procs[..]) |  | OK |
+| M238 | Cyclic PID allocation | wraparound loop driven by a scan counter k, a 'first free in scan order' invariant over a frozen position function, modifies + old frame, -1 sentinel |  | OK |
+| M239 | Context switch saves and restores registers | array2 row reads and writes, two loops (save, then load) with frame invariants on the other rows, modifies of two objects, reasoning across a call that has only a modifies clause |  | OK |
+| M240 | vCPU exits: trap-and-emulate equals native | match/if on exit reasons with the exit-qualification field, datatype update in a code hole, {:induction false} induction over an instruction sequence that generalizes the EPT state |  | OK |
+| M241 | Round-robin bounded waiting | {:induction false} induction on a seq of operations with a second helper lemma (zero head steps keep the head), seq slicing q[1..] + [q[0]], match on an op datatype |  | OK |
+| M242 | CFS tick and monotone min_vruntime | argmin loop with a tie-breaking invariant, a second loop computing the minimum tied to a recursive spec through slice extensionality (s[..i+1][..i] == s[..i]), max, quantified window invariant |  | OK |
+| M243 | Per-CPU run queues: each task in exactly one queue | multiset(seq) sums, seq split hints before a multiset equation, the topic's trace-induction pattern (first appearance), case analysis over parameterized steps |  | OK |
+| M244 | Wait queue never loses a wakeup | inductive invariant stronger than safety (pc-dependent conjuncts), trace induction, existential witness by a concrete seq of states |  | OK |
+| M245 | Synchronous IPC endpoint (rendezvous) | seq-as-queue membership after q[1..] and q + [t], a distinctness invariant, datatype with seq payloads, trace induction |  | OK |
+| M246 | Pipe: in order, EOF, EPIPE | ghost history fields, seq prefix `<=`, slicing buf[..m] / buf[m..], min, a non-inductive Safety strengthened by `delivered + buf == written` |  | OK |
+| M247 | Capability derivation never amplifies authority | fuel-indexed recursive function, induction on fuel for a local-to-global lemma, set subset `<=` and intersection, map freshness, trace induction |  | OK |
 
 ### 21_file_systems
 
@@ -913,13 +913,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H136 | Process tree: every process reaches init | rank invariant on a ghost field (born[parent] < born[child]), fuel monotonicity lemma, induction on a nat rank, map update and comprehension reasoning, trace induction |  | - |
-| H137 | Round-robin with time quanta: wait bound in ticks | position-weighted linear invariant over seq indices, distinctness and partition of {0,1,2} into ready/cur/blocked, index-shift lemma after removing the head, integer tick counters, trace induction |  | - |
-| H138 | Trap frames and context switch restore user registers | stack-of-frames invariant (bottom frame == userRegs[t]), nesting depth as \|kstack\|, current-thread vs other-thread case split, seq-of-seq-of-seq updates, trace induction |  | - |
-| H139 | Capability revocation removes exactly the descendants | loop over a shrinking map with :\| choice, ghost depth used to find a leaf (a descendant of maximal depth), stability of Up under leaf deletion, map removal cardinality for termination |  | - |
-| H140 | IPC Call/ReplyRecv with one-shot reply capabilities | Option-valued capability field, a queue plus capability-ownership invariant, a two-phase atomic step (reply, then receive) in one transition, trace induction |  | - |
-| H141 | Futex mutex: mutual exclusion and no lost wakeup | multi-thread pc model with seq<Pc>, counting invariant over thread indices (owners <= 1), atomic check-and-sleep step, a nondeterministic choice of the woken thread, quantifier over 3 threads, trace induction |  | - |
-| H142 | Chase-Lev work-stealing deque under SC | interleaved owner/thief pc model with thread-local snapshots, CAS as an atomic conditional step, invariant over stale snapshots (t <= top), the last-element race, multiset bookkeeping, trace induction |  | - |
+| H136 | Process tree: every process reaches init | rank invariant on a ghost field (born[parent] < born[child]), fuel monotonicity lemma, induction on a nat rank, map update and comprehension reasoning, trace induction |  | OK |
+| H137 | Round-robin with time quanta: wait bound in ticks | position-weighted linear invariant over seq indices, distinctness and partition of {0,1,2} into ready/cur/blocked, index-shift lemma after removing the head, integer tick counters, trace induction |  | OK |
+| H138 | Trap frames and context switch restore user registers | stack-of-frames invariant (bottom frame == userRegs[t]), nesting depth as \|kstack\|, current-thread vs other-thread case split, seq-of-seq-of-seq updates, trace induction |  | OK |
+| H139 | Capability revocation removes exactly the descendants | loop over a shrinking map with :\| choice, ghost depth used to find a leaf (a descendant of maximal depth), stability of Up under leaf deletion, map removal cardinality for termination |  | OK |
+| H140 | IPC Call/ReplyRecv with one-shot reply capabilities | Option-valued capability field, a queue plus capability-ownership invariant, a two-phase atomic step (reply, then receive) in one transition, trace induction |  | OK |
+| H141 | Futex mutex: mutual exclusion and no lost wakeup | multi-thread pc model with seq<Pc>, counting invariant over thread indices (owners <= 1), atomic check-and-sleep step, a nondeterministic choice of the woken thread, quantifier over 3 threads, trace induction |  | OK |
+| H142 | Chase-Lev work-stealing deque under SC | interleaved owner/thief pc model with thread-local snapshots, CAS as an atomic conditional step, invariant over stale snapshots (t <= top), the last-element race, multiset bookkeeping, trace induction |  | OK |
 
 ### 21_file_systems
 

@@ -2,7 +2,49 @@
 
 Catalog section for `dafny/medium|hard/20_processes_and_scheduling/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (pilot: E135, E136, E137, M236. Learner on M236: solved in 5 verifier runs: 1 real run, which passed first time, plus 4 optional checkpoint runs. No hints, about 10-15 min. Nothing was misleading, and every checkpoint tried matched its stated error count and kind. Main complaint: the medium reads like a recipe.)
+
+- **Slot-table types. Copy them verbatim from M236 into every process-table problem (M237, M238, H136, ...):** `const INIT: int := 1`, `datatype Status = Running | Zombie(code: int)`, `datatype Slot = Free | Used(parent: int, status: Status)`, the compiled `predicate IsChild(s: Slot, p: int) { s.Used? && s.parent == p }`, and `ghost predicate NoDangling(s: seq<Slot>)`. NoDangling says every Used slot `c != INIT` has `0 <= s[c].parent < |s|`, `s[c].parent != c` and `s[s[c].parent].Used?`. It does not constrain INIT, which is a modeling artifact that each GOAL states in one sentence. Each type or predicate has a one-line `//` comment above it inside BEGIN SPEC. The table is `procs: array<Slot>` with `requires INIT < procs.Length`. Whole-table facts are stated on `procs[..]` and `old(procs[..])`. Per-slot pre-states are `old(procs[k])`. A counter is a recursive `ghost function CountX(s: seq<Slot>, p: int, n: int): nat requires 0 <= n <= |s|` over a prefix, shaped like `CountChildren`, plus `returns (x: nat)`. The zombie-children set is E137's `ZombieChildren(s, p)` comprehension.
+- **Single-process state machines.** These use E135's form: enumerated `PState = New | Ready | Running | Blocked | Zombie`, `Event = Admit | Dispatch | Preempt | Block | Wake | Exit`, `const Table: set<(PState, Event, PState)>`, and the "legal or ignored" ensures `(s, e, Step(s, e)) in Table || (Step(s, e) == s && forall t :: (s, e, t) !in Table)`. PState and Status both have constructors named `Running` and `Zombie`. Never put both in one file; that was not tested, so avoid it.
+- **One kernel operation = one method.** A single-call medium (exit, waitpid, alloc_pid, context switch) is a `method` on the array with `modifies`. Its GOAL says "<Op> is one atomic step under the kernel lock: nothing else runs meanwhile." Multi-step protocol mediums use the frozen St/Init/Next/Safety/IsTrace/Safe shape from the Modeling rules. The pilot did not exercise that shape, so the first protocol writer measures it.
+- **No crash, loss or leakage model.** Each GOAL names its real-interface subset and its exclusions in one sentence: "Linux's exit ... (forget_original_parent, then the zombie state)", "No subreapers, no ptrace, no SIGCHLD", "xv6-riscv push_off/pop_off".
+- **File layout.** Top level, no module. Header `// ID | Title | time | tags`, then GOAL, then the GUIDE three-liner (`Entries R1–Rn[, W1]: ...`). Types go in their own BEGIN/END SPEC region. Then comes `/* SKELETON · <Name> ... */`, then the target's own SPEC region; E135, which has no separate type region, puts the SKELETON first. Give one SKELETON per learner-written function (E136 has two). A frozen test lemma such as E136's `Nesting` gets its own SPEC region with body `{}`.
+- **Stubs and solutions.** A function stub is a wrong value plus `// TODO` (`s`, `i`, `{}`). A method stub is an empty body `{}`. The solution puts a `// WHY:` comment on each non-obvious line. HINTS H1-H3 come last, and H3 gives the key lines nearly verbatim.
+- **SKELETON phrasing.** Numbered steps with entry IDs right-aligned. Say "no step" explicitly wherever automation closes a goal. A `Checkpoints.` paragraph quotes each exact message, where it lands and the error count, and ends with "Try a checkpoint on a copy: tools/check-file <copy>." Re-run every checkpoint.
+- **Guides.** Each guide is `module <ID>Guide` with a "guide's own objects" block, Part R (one entry per construct, `// ◀ Rk` steps, `// ?` probes) and Part W. Guides never use Slot/Status/INIT/procs/IsChild/NoDangling/PState/Table/Irq. Placeholders so far:
+  - E135: the door (`Door = Shut|Ajar|Locked`, `Act`, `Moves`).
+  - E136: the buffer `Buf(n, full)` with `Tidy`.
+  - E137: exam papers (`Paper = Blank|Marked(student, grade)`, `Grade = Pass|Fail(points)`).
+  - M236: wiki pages (`Page = Gone|Live(up, views, retired)`, `HOME = 0`, `LinksTo`, `Linked`, `NoSelfLink`, `CountRetired`).
+  Later in-place table guides may reuse the wiki pages. Otherwise pick a fresh everyday object of the same shape.
+- **Measured automation (no step needed):**
+  - Membership in a set-of-tuples table, including `forall t :: (s,e,t) !in Table`.
+  - Unfolding a non-opaque ghost invariant (`Ok`) on both sides of `Ok(i) ==> Ok(F(i))`.
+  - A comprehension's membership ensures.
+  - `P(procs[..])` in a requires gives cell facts at `procs[p]`. As an ensures, it closes from the loop invariants.
+  - The one-step unfolding `CountX(s, p, i+1) = CountX(s, p, i) + cell i`, with no lemma.
+- **Measured traps (use them as checkpoints):**
+  - A wildcard case placed first gives "this branch is redundant", a warning, so it fails.
+  - A missing wildcard gives "missing case in match expression".
+  - Reading a destructor before its discriminator gives "destructor 'parent' can only be applied ...".
+  - A comprehension with no range gives "must be finite ...".
+  - Testing the old depth instead of the new one gives a postcondition error.
+  - A write placed before the loop gives "could not be proved on entry" on the "untouched" invariant.
+  - `old(...)` in code, or an `if` that tests `old(procs[i])`, is rejected as a ghost context.
+  - Counting in `procs[..]` instead of `old(procs[..])` gives "not maintained" plus the result postcondition error.
+  - Calling a ghost counter in code is rejected. `|set ...|` is not connected to the counter.
+  - An aggregate `forall` statement cannot count.
+- **Learner feedback to carry forward:**
+  - M236's step 3 gives all three invariants as near-syntactic templates, and its W1 is the same loop. Later mediums must follow the Modeling rule: give Inv in words, keep the lesson conjunct for H3 only, and make the W analog differ in shape (an early exit or state carried across slots) rather than mirror the exercise loop.
+  - When a counter is unfolded over `old(procs[..])`, add one sentence explaining why the body's test on `procs[i]` matches: the "untouched" invariant gives `procs[i] == old(procs[i])`, and `old(procs[..])[i]` is `old(procs[i])`, so no assert is needed.
+- **Card deviations to record.**
+  - M236 adds the compiled `IsChild`, `CountChildren` and `returns (adopted: nat)`.
+  - Its catalog row says 10-15 min but the file says 12-18. Set the row to 12-18.
+  - The card's trap "rereading old(procs[p]) after writing" became "the zombie write after the loop", because `old` in code is rejected outright.
+  - "The loop must not reparent p" needs no `k != p`. NoDangling's self-parent exclusion covers it.
+
 
 **Scope:** How an OS kernel manages processes and CPUs, as Dafny state machines and verified methods with safety properties only. It covers the process table and its lifecycle (exit, wait, reap, PID allocation, the parent tree), schedulers (round-robin, CFS, per-CPU run queues and work stealing), sleep and wakeup, synchronous IPC, pipes, seL4-style capabilities, context switches and trap frames, and VM exits. The boundaries with neighbouring topics: "eventually" properties (starvation freedom, liveness of wakeups), EDF and rate-monotonic analysis belong to Lean 20/25. File-descriptor tables and path resolution belong to Dafny 21 and Verus 21. Generic class and dynamic-frames technique belongs to Dafny 04. Distributed message-passing protocols belong to Dafny 11.
 
