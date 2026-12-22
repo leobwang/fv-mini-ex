@@ -5,7 +5,7 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is lemma **Rn** (or
 named in the entry) there. Toggle its step and watch the same errors appear. Generic annotations
 are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E102 and M111 (an `abstract module` with an abstract `type`, bodiless functions and
+**Assumed:** E101 and M111 (an `abstract module` with an abstract `type`, bodiless functions and
 lemmas, a module that `refines` it and redeclares them with the same parameter names and a body),
 M112 (`codatatype Stream<T>`, a `greatest predicate`, a `greatest lemma` that calls itself at the
 next state, `{:induction false}`), M113 (induction on a cycle index `n` into a stream, a `forall`

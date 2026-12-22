@@ -9,7 +9,7 @@ appear. Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION
 
 **Assumed:** M197 (two cache machines over `Addr`, `Line(v, dirty)`, `Full`, a relation written
 as conjuncts of a ghost predicate whose frozen lemmas have empty bodies, `m - {k}` and `m[k := v]`),
-E127 (`Overlay`, the CPU's view of memory under dirty lines) and Dafny basics (functions, methods,
+E126 (`Overlay`, the CPU's view of memory under dirty lines) and Dafny basics (functions, methods,
 `return` with several results, datatype update `s.(f := e)`). **New here:** a two-level
 abstraction function (one `Overlay` over another), an invariant per cache level that holds only
 for clean lines, inclusion and back-invalidation, eviction functions that leave the view unchanged
@@ -42,7 +42,7 @@ caches in the same way.
 | evict `x` from L2 | `x` leaves both levels; the newest dirty value (L1's, else L2's) goes to `mem` |
 
 `View(s)` is what the CPU sees: `Dirty(c)` is the dirty values of cache `c`, `Overlay(m, d)` is `m`
-with `d`'s values on top (E127), and `View` is `Overlay(Overlay(mem, Dirty(l2)), Dirty(l1))`:
+with `d`'s values on top (E126), and `View` is `Overlay(Overlay(mem, Dirty(l2)), Dirty(l1))`:
 L1's dirty value if there is one, else L2's, else memory's. Evictions and fills are **stutter
 steps**: the CPU does not see them, so `View` stays. Read returns `View(s)[a]`; Write changes
 `View` at `a` only. There is no timing and there are no crashes (caches are volatile; persistence

@@ -17,13 +17,13 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (lists of ints and their element
 sets, no maps).
-Assumed: E102 (abstract module, refines, bodiless functions, the abstraction function) and Dafny
+Assumed: E101 (abstract module, refines, bodiless functions, the abstraction function) and Dafny
 basics (functions, lemmas, `requires`/`ensures`, sequences and slices, sets).
 */
 module M108Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
-  // ParitySpec: the interface of a parity bit, as in E102, now with a ghost invariant Inv that
+  // ParitySpec: the interface of a parity bit, as in E101, now with a ghost invariant Inv that
   // every operation requires and keeps. Even(p) (ghost) is the abstraction function; the compiled
   // query Agrees(p, e) says whether p's parity is e (true: even). Two implementations:
   //   FlagParity : P = (nat, bool), a tick count and a cached flag; Inv ties the flag to the count.

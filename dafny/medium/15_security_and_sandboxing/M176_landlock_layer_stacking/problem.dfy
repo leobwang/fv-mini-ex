@@ -3,7 +3,7 @@
 //   Landlock (Linux sandboxing), ABI v1, 4 of its 13 filesystem rights, path-beneath rules only.
 //   A path is a resolved absolute path as its components ([] is /): the kernel has already
 //   resolved "", "." and ".." away. No lemma here depends on that, so the type is plain
-//   seq<string>. p <= q on sequences says p is a prefix of q. Rule and Granted are E121's:
+//   seq<string>. p <= q on sequences says p is a prefix of q. Rule and Granted are E120's:
 //   Granted(rules, path) is the set of rights some rule grants on path. A Layer is one ruleset:
 //   handled is the set of rights it restricts, rules its allow-list. LayerAllows(l, path, req)
 //   says every requested right that l handles is granted on path (req * l.handled is set
@@ -95,10 +95,10 @@ lemma {:induction false} LayerOrderIrrelevant(a: seq<Layer>, b: seq<Layer>, path
 }
 
 /* SKELETON · AddRuleKeepsAccess
-  1. Write a second helper (outside the spec regions): E121's lemma, that one more rule at the
-     end of a rule list never takes a right out of Granted, with E121's proof.              E121
+  1. Write a second helper (outside the spec regions): E120's lemma, that one more rule at the
+     end of a rule list never takes a right out of Granted, with E120's proof.              E120
   2. Call your AddLayerRestricts step-1 helper at both stacks the statement mentions.         R2
-  3. Call the helper of step 1 at the rules of the top layer l.                             E121
+  3. Call the helper of step 1 at the rules of the top layer l.                             E120
   4. The verifier now knows that every layer in the first stack allows, but it uses that fact
      only for layers it sees named as members of that stack, and nothing names l so. One
      assert that mentions l as a member of the first stack.                                   R4
@@ -106,7 +106,7 @@ lemma {:induction false} LayerOrderIrrelevant(a: seq<Layer>, b: seq<Layer>, path
   needs no step 3.
   Checkpoints. Empty body: "a postcondition could not be proved on this return path" on the
   ensures, with the related location at the || of Allows. Leaving out any one of steps 2, 3
-  or 4: the same error. The step-1 helper without E121's index assert: "possible violation of
+  or 4: the same error. The step-1 helper without E120's index assert: "possible violation of
   postcondition of forall statement" on its forall's ensures.
 */
 
@@ -128,18 +128,18 @@ lemma AddRuleKeepsAccess(ls: seq<Layer>, l: Layer, r: Rule, path: seq<string>, r
 H1. Allows checks the layers front to back, but all three lemmas are about WHICH layers are in
     the stack, not their order. Prove once, by induction (R1), that Allows means "every layer
     in the stack allows"; then each lemma starts with calls to that helper (R2). The third one
-    also needs E121's fact about one ruleset: one more rule only adds to Granted.
+    also needs E120's fact about one ruleset: one more rule only adds to Granted.
 H2. The helper ensures Allows(ls, path, req) <==> (a forall over the layers l in ls); its body
     is the R1 recursive call on ls[1..] when |ls| > 0. AddLayerRestricts calls it at ls + [l]
     and at ls. LayerOrderIrrelevant calls it at a and at b, then adds the R3 assert.
-    AddRuleKeepsAccess calls it at both stacks, calls E121's lemma at l.rules, and asserts the
+    AddRuleKeepsAccess calls it at both stacks, calls E120's lemma at l.rules, and asserts the
     membership of l (R4).
 H3. lemma {:induction false} AllowsEach(ls: seq<Layer>, path: seq<string>, req: set<Right>)
       ensures Allows(ls, path, req) <==> forall l :: l in ls ==> LayerAllows(l, path, req)
     { if |ls| > 0 { AllowsEach(ls[1..], path, req); } }
     In LayerOrderIrrelevant:  assert forall l :: l in a <==> l in multiset(a);
     The second helper is GrantedWidens(rules, r, path) ensures Granted(rules, path) <=
-    Granted(rules + [r], path), proved as in E121. In AddRuleKeepsAccess:
+    Granted(rules + [r], path), proved as in E120. In AddRuleKeepsAccess:
       AllowsEach(ls + [l], path, req); AllowsEach(ls + [AddRule(l, r)], path, req);
       GrantedWidens(l.rules, r, path); assert l in ls + [l];
 */

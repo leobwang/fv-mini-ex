@@ -18,13 +18,13 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no heaps, no ranks, no powers
   of 2, no logarithms base 2).
 Assumed: Dafny basics (datatypes, `match`, functions and lemmas with `requires`/`ensures`,
-multisets with `multiset{x}`, `+`, `-` and `in`), and E085's cached field, representation
+multisets with `multiset{x}`, `+`, `-` and `in`), and E084's cached field, representation
 invariant and smart constructor.
 */
 module H018Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
-  // A counted list, as in E085: every cell caches the length of the list from that cell on.
+  // A counted list, as in E084: every cell caches the length of the list from that cell on.
   // Len(l) reads the cache (0 for Nil); Valid(l) checks it at every cell. Vals(l) is the multiset
   // of values, and Ordered(l) says every value is <= every value after it.
   datatype CList = Nil | Cons(len: nat, head: int, tail: CList)

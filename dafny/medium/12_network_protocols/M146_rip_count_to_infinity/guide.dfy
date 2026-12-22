@@ -17,7 +17,7 @@ Part W: the entries combined, on objects that are not the exercise's (two counte
 Assumed: Dafny basics (methods with `ensures`, `while` loops with invariants, `assert`, datatypes
 and record updates `g.(f := e)`, sequences, `ghost predicate`, `exists` and `forall`), and a
 trace of a ghost state machine built from literals with one witness `assert` per step that
-takes a parameter (E111).
+takes a parameter (E110).
 */
 module M146Guide {
 

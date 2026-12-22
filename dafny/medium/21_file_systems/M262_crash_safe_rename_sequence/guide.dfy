@@ -15,7 +15,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no disks, no blocks, no renames).
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, recursive functions, sequences, slices and
-`+`, datatypes), and induction lemmas with `{:induction false}` and `decreases` (E140). R1 reviews
+`+`, datatypes), and induction lemmas with `{:induction false}` and `decreases` (E139). R1 reviews
 that `decreases`.
 */
 module M262Guide {
@@ -46,7 +46,7 @@ module M262Guide {
 
   // ==== Part R ===============================================================================
 
-  // R1 (review of E140) · `decreases ms` on a lemma changes the GOAL LIST: the termination goal
+  // R1 (review of E139) · `decreases ms` on a lemma changes the GOAL LIST: the termination goal
   // of every recursive call compares ms instead of Dafny's default measure, which is the
   // parameters in order (f first). The call below passes the new floor f + ms[0], which can be
   // bigger than f, so the default measure fails; ms[1..] is a part of ms, so `decreases ms`

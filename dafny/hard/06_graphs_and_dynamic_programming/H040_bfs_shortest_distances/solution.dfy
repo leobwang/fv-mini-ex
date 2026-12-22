@@ -62,7 +62,7 @@
      q[pos[u]] == u (R3).                                                                     W1
   7. After the loop head == |q|, so every discovered vertex is done: along every edge out of a
      labelled vertex the label grows by at most one. Copy the labels with
-     dist := new int[|g|](x requires 0 <= x < |g| => d[x]) (E092's lambda with a requires);
+     dist := new int[|g|](x requires 0 <= x < |g| => d[x]) (E091's lambda with a requires);
      then dist[v] == d[v] is known, and the witness postcondition follows from the witnesses
      invariant with no assert (it names P[v]). LowerBound turns "done" into the bound for every
      walk. Call it on d for every v and p with a forall statement.                        R4, W2

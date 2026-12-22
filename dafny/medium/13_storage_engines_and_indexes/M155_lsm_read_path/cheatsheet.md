@@ -6,7 +6,7 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is method or lemma 
 Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: methods and lemmas, `requires`/`ensures`, `while` loops with invariants,
-sequences and slices `s[i..]`, datatypes with `match`, maps with `k in m` and `m[k]` (E113 reads one
+sequences and slices `s[i..]`, datatypes with `match`, maps with `k in m` and `m[k]` (E112 reads one
 key through a memtable). **New here:** the LSM read path over a whole stack of runs; what the
 verifier knows of a ghost function defined from the front on a suffix `F(s[i..])`; a lemma proved
 by induction on an index that shrinks with the sequence, and why Dafny does not find that induction
@@ -24,7 +24,7 @@ first run that has an entry for the key: a `Put(v)` answers `v`, a `Del` answers
 LevelDB's `DBImpl::Get` does this (memtable, immutable memtable, then the files level by level),
 and a deletion marker found there returns `NotFound` without reading further. In the model a run is
 a `map<int, Entry>`, the stack is `runs` with `runs[0]` the newest, and "newer" is position in the
-sequence; real stores also keep per-entry sequence numbers, Bloom filters (E114) and sorted files,
+sequence; real stores also keep per-entry sequence numbers, Bloom filters (E113) and sorted files,
 which this problem leaves out. `Logical(runs)` is what the store means: the runs laid over the
 empty map from the oldest (applied first) to the newest (applied last, so it wins).
 

@@ -8,7 +8,7 @@ step and watch the same errors appear. Generic annotations are in
 **Assumed:** M131's moves: a protocol as a ghost state machine with the obligations `InitInv`,
 `InvStep` and `InvSafe`; a witness `assert P(y, t);` for the one new member of a
 `forall … exists` over a set; naming a known member's witness with `:|`; splitting `Next` with
-`if exists … { var … :| …; } else if …`; a `forall` statement with `ensures`. E108's induction
+`if exists … { var … :| …; } else if …`; a `forall` statement with `ensures`. E107's induction
 over a run (`InvAt`). **New here:** designing the inductive invariant yourself; a ring of any
 size given by `Constants` and `WF`, with no `Node` type, so every index carries its bound; a
 linear hop count around the ring with a full turn; a witness predicate whose bound sits inside

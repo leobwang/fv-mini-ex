@@ -132,12 +132,12 @@ The tour additions below follow. Each introduces one construct the topics need.
 - Probe files: /private/tmp/claude-501/-Users-psixyzt-code-learn-fv-mini-ex/ddbeac06-29d7-4ce7-87d4-522fbd965e93/scratchpad/catalog/dafny_tour/ (p0NN_*.dfy = solutions or construct probes, *_neg*.dfy = must-fail variants, s0NN*.dfy = stubs checked to type-check and fail). The 30 entries are E046-E075 in teaching order: ghost/proof engineering (E046-E052), collection and data syntax (E053-E064), objects (E065-E068), modules (E069-E070), bit-vectors (E071), inductive/coinductive (E072-E075).
 - ID COLLISION: the topic catalogs already assign E046-E085 to topic warm-ups (01: E046-E048, ... 17: E083-E085). BUILD_SPEC §3/§7 puts the tour first, so every topic warm-up must be renumbered to start at E076, and the 'old -> new IDs' table in plan/catalog/dafny.md must be regenerated.
 - DESIGN §8 Dafny easy items: all are covered by E01-E45 (per SYLLABUS's coverage table). The additions add no new easy-checklist item, only topic prerequisites.
-- DESIGN §8 Dafny medium items covered at easy level by these additions (the old mediums remain as applications, and their cards should stop marking these as new): classes/constructor/modifies this (E065 vs M24/M042), opaque + reveal (E049 vs M17/M008), {:trigger} (E051 vs M18/M009), lexicographic decreases (E052 vs M19/M005), mutual recursion (E063 vs M20/M004), assert ... by (E050 vs M15/M002), failure-compatible Result and :- (E061 vs M28/M012), bv8 (E071 vs M30/M059), module/import (E069/E070 vs M31), plus the class Valid() predicate (E067, a part of the M25 item).
-- DESIGN §8 Dafny medium items STILL uncovered by E01-E45 + E046-E075 (they stay with the mediums/hards): shared R problems on arrays (R04-R13, R15-R18; medium by design); `ghost var Repr: set<object>` dynamic frames with fresh(Repr - old(Repr)) (M25/H04); `ghost var Contents: seq<T>` abstraction (M25/H04); generic `datatype List<T>`/`Tree<T>` with lemmas (E28/E29 give a generic Option and an int list only; M21-M23); `trait` + `extends` (M26/M043); `twostate` lemmas / `old` in lemmas (M27/M044); `newtype` with a range (M29/M058); `function ... by method` (M32/M011). All §8 hard ideas are hard by design (H01-H10).
+- DESIGN §8 Dafny medium items covered at easy level by these additions (the old mediums remain as applications, and their cards should stop marking these as new): classes/constructor/modifies this (E064 vs M24/M042), opaque + reveal (E049 vs M17/M008), {:trigger} (E051 vs M18/M009), lexicographic decreases (E052 vs M19/M005), mutual recursion (E062 vs M20/M004), assert ... by (E050 vs M15/M002), failure-compatible Result and :- (E060 vs M28/M012), bv8 (E070 vs M30/M059), module/import (E068/E069 vs M31), plus the class Valid() predicate (E066, a part of the M25 item).
+- DESIGN §8 Dafny medium items STILL uncovered by E01-E45 + E046-E074 (they stay with the mediums/hards): shared R problems on arrays (R04-R13, R15-R18; medium by design); `ghost var Repr: set<object>` dynamic frames with fresh(Repr - old(Repr)) (M25/H04); `ghost var Contents: seq<T>` abstraction (M25/H04); generic `datatype List<T>`/`Tree<T>` with lemmas (E28/E29 give a generic Option and an int list only; M21-M23); `trait` + `extends` (M26/M043); `twostate` lemmas / `old` in lemmas (M27/M044); `newtype` with a range (M29/M058); `function ... by method` (M32/M011). All §8 hard ideas are hard by design (H01-H10).
 - Topic constructs deliberately NOT in the tour, because a topic's own warm-up already introduces them: {:fuel}/unfolding depth (01 warm-up 'Unfolding depth'), lemma call inside a function body `L(x); e` (01 'Lemma call inside an expression'), `hide *; reveal F, G` (01 'Hide and reveal statements'), seq prefix `<=`/`<` (07 'Starts with'), map key removal `m - {k}` (17 'Flush one dirty line'), seq update `s[i := v]` (13 'Bloom filter insert'), modifies a set of objects + aggregate forall over objects (04 'Increment every cell in a set'), reads-clause framing (04 'The reads clause is the frame'). All of these compile at the pin (p080_misc.dfy).
 - Topic constructs still without an easy introduction anywhere (tour or warm-up); the topic's first medium must carry them on its card: {:isolate_assertions} (01, 07, 09, 10; compiles, p080, but no deterministic 1-3 min need for it was found); {:autocontracts} (04, one problem); `older` parameters and twostate lemmas (04); `unchanged(...)` and `label L:` / `old@L(e)` (04; compile, p080, but labels are never forced, since old() with a split invariant always works); loop `modifies` clauses (04, H10); set comprehensions over objects (04); bodyless method with only a modifies clause (20; compiles with no warning, p080); `const` declarations + subset types over a const (11, 12, 16, 17; trivial, compiles, p080); `:|` with several variables (05); iset/imap (09, p078) and replaceable/replaces (09, p079); explicit `decreases t, 1` / `decreases ts, 0` for mutual lemmas (03; not needed for the plain tree/forest shape, so 03 must show the shape that needs it); newtype with range for bytes (05, 07; old M29/M058).
-- Checker-enforcement caveat: in E050 (assert-by vs a top-level reveal), E054 (destructuring vs direct slicing) and E060 (break vs a short-circuit guard), the checker cannot force the taught construct; the guide's probes and H3 carry it. In E064 the `<!S>` variance must be frozen, because a stub without it fails resolution and stubs must type-check. Resolution errors (E046 calling a ghost predicate, E062 reading a ghost field, E064 missing variance) cannot be `// ?` probes in guide.dfy, since they break the whole file; describe them in the entry text and the cheatsheet's 'Reading the verifier output' table instead.
-- Traps measured at the pin, for cards and NOTE lines: bit-vector `|` binds tighter than `<<` (E071); a lemma's default decreases is its first parameter, so codatatype lemmas indexed by k need `decreases k` (E073, E074); `insufficient reads clause` is a verification error, not a resolution error, so stubs may omit reads (E067); spec clauses may appear in any order, so a hole can be a single clause after END SPEC (E052, E068).
+- Checker-enforcement caveat: in E050 (assert-by vs a top-level reveal), E054 (destructuring vs direct slicing) and E059 (break vs a short-circuit guard), the checker cannot force the taught construct; the guide's probes and H3 carry it. In E063 the `<!S>` variance must be frozen, because a stub without it fails resolution and stubs must type-check. Resolution errors (E046 calling a ghost predicate, E061 reading a ghost field, E063 missing variance) cannot be `// ?` probes in guide.dfy, since they break the whole file; describe them in the entry text and the cheatsheet's 'Reading the verifier output' table instead.
+- Traps measured at the pin, for cards and NOTE lines: bit-vector `|` binds tighter than `<<` (E070); a lemma's default decreases is its first parameter, so codatatype lemmas indexed by k need `decreases k` (E072, E073); `insufficient reads clause` is a verification error, not a resolution error, so stubs may omit reads (E066); spec clauses may appear in any order, so a hole can be a single clause after END SPEC (E052, E067).
 
 | ID | Title | Construct |
 |---|---|---|
@@ -151,26 +151,25 @@ The tour additions below follow. Each introduces one construct the topics need.
 | E053 | Multiset multiplicity | multiset multiplicity `m[x]`, multiplicity update `m[x := n]` |
 | E054 | Split and rotate with a tuple | tuple types and literals `(a, b)`, tuple destructuring `var (a, b) := e;` in statements and in expressions |
 | E055 | Kleene conjunction | match on a tuple scrutinee `match (a, b)`, wildcard `_` and overlapping cases (first match wins) |
-| E056 | Pointwise vector sum | partial lambda `i requires P => e` in `seq(n, f)` |
-| E057 | Multiplication table | `array2<T>`, `new T[m, n]((i, j) => e)`, `Length0`/`Length1`, `t[i, j]` |
-| E058 | Inversion pairs | set comprehension with two bound variables and a tuple term |
-| E059 | Disjoint map union | map union `m1 + m2` (right-biased override), disjointness `!!`, `.Keys` |
-| E060 | First negative with break | `break` in a while loop; after the loop the verifier knows 'guard false or broke' |
-| E061 | Two digits with :- | failure-compatible datatype (IsFailure/PropagateFailure/Extract), `:-` elision in a function expression |
-| E062 | Deposit with a ghost history | ghost constructor field in a datatype (erased; compiled code may update but not read it) |
-| E063 | Leaves of a rose tree | datatype nested through `seq<...>`, mutual recursion across a tree and its forest, default termination via 'element of a seq field is smaller than the datatype' |
-| E064 | A DFA as a record of functions | function-typed datatype fields, lambdas stored in a datatype, the variance annotation `<!S>` required when S appears left of an arrow, `const` with a datatype value |
-| E065 | A cell object | `class`, field, `constructor`, `new C(args)`, `modifies this`, `old(field)` |
-| E066 | Next value or own value | nullable class type `C?` vs non-null `C`, `null`, the 'target object might be null' obligation |
-| E067 | Class invariant Valid() | `ghost predicate Valid() reads this` class invariant, `reads this` on functions over fields |
-| E068 | Modify one field only | field-granular frame expressions ``c`f`` in modifies (and reads) |
-| E069 | Use only what is exported | `module`, `import X = M`, export set `export provides ... reveals ...` (signature-only vs full definition) |
-| E070 | Refine an abstract max | `abstract module`, bodiless function in an abstract module, `module B refines A`, abstract import `import S : Spec` and its concrete instantiation `import S = Impl` |
-| E071 | Two bytes into a halfword | bit-vector types bv8/bv16, `as` conversions between widths and to int, `<<`, `>>`, `\|`; `!` and `^` on the card |
-| E072 | Even by rules | `least predicate` (inductive definition), `least lemma` (induction on derivations, implicit prefix predicate Ev#[k]) |
-| E073 | Stream of evens | `codatatype`, corecursive (guarded, non-terminating) function, inductive lemma over an index into a stream |
-| E074 | Increment equals shift, up to depth k | prefix equality `s ==#[k] t` on codatatypes, k: nat |
-| E075 | Every element at least m | `greatest predicate` (coinductive definition), `greatest lemma` (coinduction; recursive calls need no decreases) |
+| E056 | Multiplication table | `array2<T>`, `new T[m, n]((i, j) => e)`, `Length0`/`Length1`, `t[i, j]` |
+| E057 | Inversion pairs | set comprehension with two bound variables and a tuple term |
+| E058 | Disjoint map union | map union `m1 + m2` (right-biased override), disjointness `!!`, `.Keys` |
+| E059 | First negative with break | `break` in a while loop; after the loop the verifier knows 'guard false or broke' |
+| E060 | Two digits with :- | failure-compatible datatype (IsFailure/PropagateFailure/Extract), `:-` elision in a function expression |
+| E061 | Deposit with a ghost history | ghost constructor field in a datatype (erased; compiled code may update but not read it) |
+| E062 | Leaves of a rose tree | datatype nested through `seq<...>`, mutual recursion across a tree and its forest, default termination via 'element of a seq field is smaller than the datatype' |
+| E063 | A DFA as a record of functions | function-typed datatype fields, lambdas stored in a datatype, the variance annotation `<!S>` required when S appears left of an arrow, `const` with a datatype value |
+| E064 | A cell object | `class`, field, `constructor`, `new C(args)`, `modifies this`, `old(field)` |
+| E065 | Next value or own value | nullable class type `C?` vs non-null `C`, `null`, the 'target object might be null' obligation |
+| E066 | Class invariant Valid() | `ghost predicate Valid() reads this` class invariant, `reads this` on functions over fields |
+| E067 | Modify one field only | field-granular frame expressions ``c`f`` in modifies (and reads) |
+| E068 | Use only what is exported | `module`, `import X = M`, export set `export provides ... reveals ...` (signature-only vs full definition) |
+| E069 | Refine an abstract max | `abstract module`, bodiless function in an abstract module, `module B refines A`, abstract import `import S : Spec` and its concrete instantiation `import S = Impl` |
+| E070 | Two bytes into a halfword | bit-vector types bv8/bv16, `as` conversions between widths and to int, `<<`, `>>`, `\|`; `!` and `^` on the card |
+| E071 | Even by rules | `least predicate` (inductive definition), `least lemma` (induction on derivations, implicit prefix predicate Ev#[k]) |
+| E072 | Stream of evens | `codatatype`, corecursive (guarded, non-terminating) function, inductive lemma over an index into a stream |
+| E073 | Increment equals shift, up to depth k | prefix equality `s ==#[k] t` on codatatypes, k: nat |
+| E074 | Every element at least m | `greatest predicate` (coinductive definition), `greatest lemma` (coinduction; recursive calls need no decreases) |
 
 #### E046 · Ghost predicate vs compiled code
 
@@ -252,15 +251,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** match on a tuple scrutinee `match (a, b)`, wildcard `_` and overlapping cases (first match wins)
 - **Notes:** Probe p056 verifies; the stub `U` fails (1). Warms 03 (tuple scrutinees, nested patterns) and 20 (`match (s, e)`).
 
-#### E056 · Pointwise vector sum
-
-`partial_lambda_seq` · easy · 1-2 min
-
-- **Spec:** Implement `function AddVec(a: seq<int>, b: seq<int>): seq<int> requires |a| == |b|` with frozen `ensures |AddVec(a, b)| == |a|` and `ensures forall i :: 0 <= i < |a| ==> AddVec(a, b)[i] == a[i] + b[i]`, as one comprehension `seq(|a|, i requires 0 <= i < |a| => a[i] + b[i])`.
-- **Constructs:** partial lambda `i requires P => e` in `seq(n, f)`
-- **Notes:** Probe p057: `seq(|a|, i => a[i] + b[i])` FAILS with 'index out of range', the trap this problem teaches; the version with `requires` verifies. E35 had only total lambdas. Warms 06, 10, 11, 16, 18 (`seq(N, i requires 0 <= i < N => e)`).
-
-#### E057 · Multiplication table
+#### E056 · Multiplication table
 
 `array2_initializer` · easy · 1-2 min
 
@@ -268,7 +259,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** `array2<T>`, `new T[m, n]((i, j) => e)`, `Length0`/`Length1`, `t[i, j]`
 - **Notes:** Probe p058 verifies at the strict limit. The tour has no array2 before this; old M33 (new M021 matrix transpose) and H10 assume it. Warms 02, 06 (DP tables), 08 (array2 with set-valued cells), 18, 20.
 
-#### E058 · Inversion pairs
+#### E057 · Inversion pairs
 
 `set_of_pairs` · easy · 1-2 min
 
@@ -276,15 +267,15 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** set comprehension with two bound variables and a tuple term
 - **Notes:** Probe p059 verifies; the stub `{}` fails. E41 had only a one-variable image. Warms 03, 11, 14 (conflict and precedence pairs), 21 (pairs and their cardinality).
 
-#### E059 · Disjoint map union
+#### E058 · Disjoint map union
 
 `disjoint_map_union` · easy · 1-2 min
 
 - **Spec:** Implement `function Merge(m1: map<int, int>, m2: map<int, int>): map<int, int> requires m1.Keys !! m2.Keys` with frozen ensures: `Merge(m1, m2).Keys == m1.Keys + m2.Keys`, `forall k :: k in m1 ==> Merge(m1, m2)[k] == m1[k]` and `forall k :: k in m2 ==> Merge(m1, m2)[k] == m2[k]`. The body is the map union `m1 + m2`.
 - **Constructs:** map union `m1 + m2` (right-biased override), disjointness `!!`, `.Keys`
-- **Notes:** Probe p060: the same body WITHOUT the `!!` requires fails the m1 clause, because `+` lets m2 win. That is the guide probe. The stub `m1` fails. Key removal `m - {k}` is left to topic 17's warm-up (currently E084 'Flush one dirty line'). Warms 03, 11, 13, 17.
+- **Notes:** Probe p060: the same body WITHOUT the `!!` requires fails the m1 clause, because `+` lets m2 win. That is the guide probe. The stub `m1` fails. Key removal `m - {k}` is left to topic 17's warm-up (currently E083 'Flush one dirty line'). Warms 03, 11, 13, 17.
 
-#### E060 · First negative with break
+#### E059 · First negative with break
 
 `loop_break` · easy · 1-3 min
 
@@ -292,7 +283,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** `break` in a while loop; after the loop the verifier knows 'guard false or broke'
 - **Notes:** Probe p061 verifies. A short-circuit guard `i < |s| && s[i] >= 0` also works, so the checker cannot force break. The card's NOTE: invariants are not re-checked at a break. Warms 16 (while with break).
 
-#### E061 · Two digits with :-
+#### E060 · Two digits with :-
 
 `failure_compatible_result` · easy · 2-3 min
 
@@ -300,7 +291,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** failure-compatible datatype (IsFailure/PropagateFailure/Extract), `:-` elision in a function expression
 - **Notes:** Probe p062b verifies, and the stub `Err("TODO")` fails 3 postconditions. A first draft whose ensures were only implications from Ok? was passed by the Err stub, so keep the three equality clauses. `:-` also works in methods (probe p062 `TwoDigitsM`). There is no Std.Wrappers: the file declares its own Result. Overlaps old M28 (new M012). Warms 01 and 07 (parsers).
 
-#### E062 · Deposit with a ghost history
+#### E061 · Deposit with a ghost history
 
 `ghost_datatype_field` · easy · 1-2 min
 
@@ -308,7 +299,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** ghost constructor field in a datatype (erased; compiled code may update but not read it)
 - **Notes:** Probe p063 verifies: a compiled update of a ghost field is allowed. Reading it in compiled code, `n := |a.deposits|;`, is a resolution error ('a ghost field is allowed only in specification contexts'), so it goes in the guide as text, not as a probe. Warms 11, 12 (ghost constructor fields), 17 (states with ghost traces), 20.
 
-#### E063 · Leaves of a rose tree
+#### E062 · Leaves of a rose tree
 
 `rose_tree_leaves` · easy · 2-3 min
 
@@ -316,7 +307,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** datatype nested through `seq<...>`, mutual recursion across a tree and its forest, default termination via 'element of a seq field is smaller than the datatype'
 - **Notes:** Probe p064b verifies with no decreases clauses. Termination was automatic for both mutual functions and for mutual lemmas (p064: the lemmas' termination checks passed). The explicit `decreases t, 1` / `decreases ts, 0` of topic 03 is not needed for this shape; topic 03 should introduce it where it is needed. Warms 03 (nested datatypes, mutual lemmas) and 08.
 
-#### E064 · A DFA as a record of functions
+#### E063 · A DFA as a record of functions
 
 `dfa_function_fields` · easy · 1-3 min
 
@@ -324,7 +315,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** function-typed datatype fields, lambdas stored in a datatype, the variance annotation `<!S>` required when S appears left of an arrow, `const` with a datatype value
 - **Notes:** Probe p066_neg: `datatype DFA<S>` with an arrow field is a resolution ERROR ('used left of an arrow ... try -S or !S'). The stub must type-check, so `<!S>` is frozen and taught by the card and the guide text, and the hole is the const (stub s064 `DFA(false, (s, c) => s, s => false) // TODO` fails). Warms 08 (`<!S>`, (S, char) -> S), 14 (DB -> DB fields), 19 (datatypes with function-typed fields).
 
-#### E065 · A cell object
+#### E064 · A cell object
 
 `cell_class` · easy · 1-2 min
 
@@ -332,7 +323,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** `class`, field, `constructor`, `new C(args)`, `modifies this`, `old(field)`
 - **Notes:** Probe p067 verifies; the stub s065 with empty bodies type-checks and fails 2 postconditions. This is the same construct as old M24 Counter class (new M042): consider dropping M042 or rescoping it to `fresh` plus a second object. Warms 04, 15, 16, 21, and topic 04's warm-up E055, which assumes a Cell class.
 
-#### E066 · Next value or own value
+#### E065 · Next value or own value
 
 `nullable_reference` · easy · 1-2 min
 
@@ -340,7 +331,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** nullable class type `C?` vs non-null `C`, `null`, the 'target object might be null' obligation
 - **Notes:** Probe p068_neg: `v := n.next.val;` without a test gives 'target object might be null'. That is the guide probe. Warms 04 (linked nodes `Node?`).
 
-#### E067 · Class invariant Valid()
+#### E066 · Class invariant Valid()
 
 `class_valid_predicate` · easy · 2-3 min
 
@@ -348,7 +339,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** `ghost predicate Valid() reads this` class invariant, `reads this` on functions over fields
 - **Notes:** Probe p069_neg: a Valid() that reads fields without `reads this` gives 'insufficient reads clause'. That is a VERIFICATION error at 4.11, not a resolution error, so a stub without the reads clause still type-checks. Stub s067 fails 4 obligations, including Width's nat constraint, so `true` cannot trivialize Valid. Repr/fresh(Repr) stays with M25/H04. Warms 04, 16 (Valid() reads this), 21.
 
-#### E068 · Modify one field only
+#### E067 · Modify one field only
 
 `field_frame` · easy · 1-2 min
 
@@ -356,7 +347,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** field-granular frame expressions ``c`f`` in modifies (and reads)
 - **Notes:** Probe p070_neg: with `modifies c`, the Client postcondition FAILS. With ``modifies c`val`` it verifies, and ``reads c`tag`` on a function also verifies. Adding `ensures c.tag == old(c.tag)` to SetVal is an accepted alternative. Warms 04 (``c`val``, ``heap`children``).
 
-#### E069 · Use only what is exported
+#### E068 · Use only what is exported
 
 `module_export_set` · easy · 2-3 min
 
@@ -364,7 +355,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** `module`, `import X = M`, export set `export provides ... reveals ...` (signature-only vs full definition)
 - **Notes:** Probe p071_neg: an empty TwoSteps FAILS because Next is only provided. Two NextGrows calls verify. The guide probe `assert C.Next(0) == 1;` is unknown. Old M31 (Modules, 10-12 min) remains the combined medium. Warms 02 (one oracle problem frozen behind an export set) and 09 (export sets, `import A`E`).
 
-#### E070 · Refine an abstract max
+#### E069 · Refine an abstract max
 
 `abstract_module_refines` · easy · 2-3 min
 
@@ -372,7 +363,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** `abstract module`, bodiless function in an abstract module, `module B refines A`, abstract import `import S : Spec` and its concrete instantiation `import S = Impl`
 - **Notes:** Probe p072 verifies; MaxComm and L are proved from the contract alone. Probe p072_neg: an Impl body `a` fails the inherited postcondition. `replaceable module` / `replaces` also compiles at 4.11 (probe p079) but is left to topic 09. Warms 09.
 
-#### E071 · Two bytes into a halfword
+#### E070 · Two bytes into a halfword
 
 `bitvector_widening` · easy · 2-3 min
 
@@ -380,7 +371,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** bit-vector types bv8/bv16, `as` conversions between widths and to int, `<<`, `>>`, `|`; `!` and `^` on the card
 - **Notes:** TRAP for the card's NOTE: without parentheses, `(hi as bv16) << 8 | lo as bv16` parses as `x << (8 | lo as bv16)`, which gives 'shift amount must not exceed the width' and 'might not fit in bv5'. Mixing widths (`hi << 8 | lo` with no `as`) is a resolution error (expected bv16, got bv8), so the stub must already have the right types (`0 // TODO`). Probe p073 also verifies `!x == x ^ 0xFF` and a rotate. Overlaps old M30 (new M059, bv8 only). Warms 05, 09, 10, 19.
 
-#### E072 · Even by rules
+#### E071 · Even by rules
 
 `least_predicate` · easy · 2-3 min
 
@@ -388,7 +379,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** `least predicate` (inductive definition), `least lemma` (induction on derivations, implicit prefix predicate Ev#[k])
 - **Notes:** Probe p074_neg: an empty body fails. Probe p074_neg2: `Ev(4)` for a literal is proved automatically, so concrete membership is not a hole. Overlaps old M44 Reachability, which stays as the medium. Warms 06 (M44) and 11 (happens-before closure).
 
-#### E073 · Stream of evens
+#### E072 · Stream of evens
 
 `codatatype_stream` · easy · 2-3 min
 
@@ -396,7 +387,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** `codatatype`, corecursive (guarded, non-terminating) function, inductive lemma over an index into a stream
 - **Notes:** TRAP: a lemma's default decreases is its first parameter (n: int). The recursive call then gives 'cannot prove termination' plus 'must be bounded below by 0', so `decreases k` is required (probes p075/p076 failed without it). Leave the decreases line to the learner, outside the spec region. Probe p075_guard verifies at the strict limit. Warms 09 (Stream, Colist).
 
-#### E074 · Increment equals shift, up to depth k
+#### E073 · Increment equals shift, up to depth k
 
 `prefix_equality` · easy · 2-3 min
 
@@ -404,7 +395,7 @@ The tour additions below follow. Each introduces one construct the topics need.
 - **Constructs:** prefix equality `s ==#[k] t` on codatatypes, k: nat
 - **Notes:** Probe p076_neg: an empty body fails. Probe p076 verifies, and so does `greatest lemma {:induction false} IncFrom(n) ensures Inc(From(n)) == From(n + 1) { IncFrom(n + 1); }`. That greatest lemma is a good Part W entry: it shows the same proof without the explicit k. The `decreases k` trap is the same as in the previous problem. Warms 09.
 
-#### E075 · Every element at least m
+#### E074 · Every element at least m
 
 `greatest_predicate` · easy · 1-3 min
 
@@ -804,3 +795,4 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-22 | M293 | added | Shared row R62 (`NEW:` in shared.md): `23_discrete_event_and_physics_simulation/impulse_collision_conservation`. Supersedes any earlier note that dropped this problem or put it out of scope. |
 | 2026-12-22 | H162 | added | Shared row R39 (`NEW:` in shared.md): `17_memory_hierarchy/lru_inclusion_property`. Supersedes any earlier note that dropped this problem or put it out of scope. |
 | 2026-12-22 | M293 | reshaped | RoundingUpGains no longer proves `exists p1, .., ed :: RoundUpGains(..)`. It is now `lemma {:isolate_assertions} RoundingUpGains() returns (p1, p2, m1, m2, en, ed, j)` with four ensures: Params, Closing > 0, RoundedUp(j, ..), and a strict Ke2 increase. Reason: |
+| 2026-12-22 | E057–E145 | renumbered | Densify pass (BUILD_SPEC §3.2): E056 was dropped, so E057–E145 became E056–E144. Log rows above and the integration notes use the old numbers. |

@@ -3,7 +3,7 @@
 //   a is sorted: Sorted(s) says s[p] <= s[q] for all positions p < q, and a[..] is the sequence
 //   of a's elements. Integers are unbounded (int). multiset(s)[x] is the multiplicity of x in s:
 //   the number of positions of s that hold x.
-//   LowerBound(a, key) is E081's insertion point under another name: the first index whose
+//   LowerBound(a, key) is E080's insertion point under another name: the first index whose
 //   element is >= key, or a.Length if there is none. Fill its body first.
 //   EqualRange(a, key) returns the run [lo, hi) of positions holding key: every element before
 //   lo is < key, every element in [lo, hi) is == key, every element from hi on is > key, and the
@@ -17,10 +17,10 @@
 //   The methods below have SKELETONs: the order in which those entries are used.
 
 /* SKELETON · LowerBound
-  1. The contract is E081's FirstAtLeast, renamed. Paste E081's scan: i := 0, the guard
+  1. The contract is E080's FirstAtLeast, renamed. Paste E080's scan: i := 0, the guard
      i < a.Length && a[i] < key (range test on the left), the invariants 0 <= i <= a.Length and
      "everything before i is < key", the body i := i + 1. The guide's FirstAtMost is the same
-     loop on a non-increasing array. A binary search (M023's window) also meets the contract.  E081
+     loop on a non-increasing array. A binary search (M023's window) also meets the contract.  E080
   Checkpoints. Empty body: four "a postcondition could not be proved on this return path"
   errors (two on 0 <= i <= a.Length, one on each forall) and "out-parameter 'i' … might be
   uninitialized". The loop without its two invariants: the postcondition error on
@@ -75,7 +75,7 @@ method EqualRange(a: array<int>, key: int) returns (lo: int, hi: int)
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. LowerBound: paste E081's loop. EqualRange is two insertion points, one for key and one for
+H1. LowerBound: paste E080's loop. EqualRange is two insertion points, one for key and one for
     key + 1. What is left is to prove the two results are in order (R4) and that the run counts
     key exactly hi - lo times (R1–R3). W1 does both on a non-increasing array: the exercise is
     W1 mirrored, with one value in the band instead of two.

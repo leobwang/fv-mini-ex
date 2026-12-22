@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, functions, lemmas, `requires`/`ensures`, `while` and `for`
 loops with invariants, sequences, sets (`<=`, `<`, `-`, `in`, and `|S|`, the number of members)
-and `forall`/`exists` in specs; E142 (the one-step shield). **New here:** a compiled set
+and `forall`/`exists` in specs; E141 (the one-step shield). **New here:** a compiled set
 comprehension with a bounded `exists` inside, `while true` with a set-valued `decreases`, a round
 counter tied to a ghost function and to a size, an invariant that quantifies over sets
 (maximality), a lemma by induction on a set (`var x :| x in A;` and a recursive call), a
@@ -29,8 +29,8 @@ all lie in `W`. It is computed by iterating `Pre` from `safe`: `safe ⊇ Pre(saf
 ⊇ …`, and since each round before the fixpoint deletes at least one state, at most `|safe|`
 rounds are needed (`Iter(…, safe, k)` is the set after `k` rounds). A state outside `W` is lost:
 from it the disturbance can force the robot out of `safe` eventually. The shield keeps the robot
-in `W` by allowing only actions whose successors all lie in `W`. `Shield` here extends E142's
-`Shield(safe, a, fallback)`: E142's safe set is the set of actions `a` with `succ[s][a] <= W`, and
+in `W` by allowing only actions whose successors all lie in `W`. `Shield` here extends E141's
+`Shield(safe, a, fallback)`: E141's safe set is the set of actions `a` with `succ[s][a] <= W`, and
 its fallback becomes a search over the actions. A successor `t >= n` is allowed in `succ`, but no
 controlled invariant contains it, so an action that may lead there is never chosen. Not
 modelled: probabilities, costs, liveness (reaching a goal), and partial observation.

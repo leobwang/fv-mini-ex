@@ -7,7 +7,7 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is the lemma whose 
 and watch the same errors appear (R4 has no step: uncomment its probes). Generic annotations are
 in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E046 (ghost predicates), E128 (raising `t` to each bound with an `if`; an optimality
+**Assumed:** E046 (ghost predicates), E127 (raising `t` to each bound with an `if`; an optimality
 postcondition), M205 (registers that summarize a ghost trace: bound lines and witness lines,
 `Fits` against every earlier command), M206 (a register kept equal to the end of a ghost history
 as a suffix slice; naming the broken pair to prove `!P`; a `forall` statement that calls a lemma)
@@ -136,7 +136,7 @@ Statement: `method Issue(c: Ctl, cmd: Cmd) returns (c': Ctl, t: nat)` requires `
 `StateOK(c.banks[cmd.b].open, cmd)`, and ensures: the trace gets `Issued(t, cmd)` appended; it is
 `Legal`; `Valid(c')`; `c.lastCmd < t == c'.lastCmd`; every bank's open register is `OpenAfter` of
 the new trace; and no `u` with `c.lastCmd < u < t` makes `c.trace + [Issued(u, cmd)]` `Legal`.
-The code is E128's running maximum and your function `Next`; the proofs live in the milestones
+The code is E127's running maximum and your function `Next`; the proofs live in the milestones
 `NextValid` (the new registers are `Valid`) and `TooEarly` (no earlier cycle is legal).
 
 They call helper lemmas of your own that never mention `Valid(c)`. Their bodies can stay empty; the
@@ -293,7 +293,7 @@ three cases in its own body and the `ActTimes` assert above the `if`, it ran out
 | a window set equals the prefix's | `assert ActsIn(acts, w) == ActsIn(acts[..m], w);` | R5 |
 | index form to window form | recurse from the last ACT; `SubCard` into the last four positions | W2 |
 | `!RankOK(acts + [u])` | `SubCard` from five positions into one window `ActsIn(acts + [u], w)` | R6 |
-| the earliest cycle | `t := c.lastCmd + 1;` then one `if t < bound { t := bound; }` per rule | E128 |
+| the earliest cycle | `t := c.lastCmd + 1;` then one `if t < bound { t := bound; }` per rule | E127 |
 | "no earlier `u`" | `forall u: nat \| c.lastCmd < u < t ensures … { TooEarly(c, cmd, u); }` | R1 |
 | a proof too big for one method | a function for the new state (its `ensures` names the fields) and a lemma that it is `Valid` | |
 | a lemma out of resource | on a copy: one `assert` per goal and `{:isolate_assertions}`; then a helper lemma without `Valid(c)` for the goal it names | |

@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, sequences, slices `s[..k]` and
 `s[k..]`, recursive functions, helper lemmas called from a proof. The topic's synchronous step
-model (E132: a step is one seq comprehension over the threads). **New here:** a per-lane
+model (E131: a step is one seq comprehension over the threads). **New here:** a per-lane
 invariant whose index is `t % (2 * s)`, a ghost function of your own written as a seq
 comprehension, `reveal` for an opaque function, and chaining lemma calls so that one call's
 `ensures` is the next call's `requires`. The two `Sum` helpers are M226's, word for word: the

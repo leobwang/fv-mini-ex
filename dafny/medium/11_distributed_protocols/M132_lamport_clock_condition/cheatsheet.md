@@ -8,7 +8,7 @@ step and watch the same errors appear. Generic annotations are in
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, datatypes and datatype update
 `d.(f := v)`, sequences, sets, `exists` and `forall`; a protocol as a ghost state machine with an
 inductive invariant (M127); a `least predicate` and a `least lemma` that calls itself on the
-premise of a rule (E072). **New here:** a ghost history (the event log) that the protocol's steps
+premise of a rule (E071). **New here:** a ghost history (the event log) that the protocol's steps
 append to; a least predicate whose rule premise sits under an `exists` (named with `:|`); moving a
 fact about the history between a prefix and the longer log; and a `forall` statement with an
 `ensures` that proves an invariant's `forall` conjunct case by case.

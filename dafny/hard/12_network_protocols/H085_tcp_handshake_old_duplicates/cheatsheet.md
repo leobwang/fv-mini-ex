@@ -7,7 +7,7 @@ Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, datatypes and datatype update
 `d.(f := v)`, sets, `exists` and `forall`; a protocol as a ghost state machine (`Init`, one
-predicate per step, `Next` as their disjunction, `IsTrace`) over a SetNetwork (E111, M138); the
+predicate per step, `Next` as their disjunction, `IsTrace`) over a SetNetwork (E110, M138); the
 three obligations of an inductive invariant (M138). **New here:** designing the inductive invariant
 yourself, by strengthening it at each counterexample to induction; freshness bounds (every number
 on the wire is at most a counter that only grows); a conjunct that holds only in some modes; and the

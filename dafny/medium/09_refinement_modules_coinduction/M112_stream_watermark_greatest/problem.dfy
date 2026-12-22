@@ -114,7 +114,7 @@ greatest lemma {:induction false} WatermarkAboveStart(w: int, s: Stream<int>)
 }
 
 /* SKELETON · WatermarkIdempotent
-  1. An equality of two streams, as in E104 (the verifier unfolds both sides once). The heads
+  1. An equality of two streams, as in E103 (the verifier unfolds both sides once). The heads
      are Max(w, Max(w, s.head)) and Max(w, s.head), equal by themselves. The tails are both
      Watermark calls at the next state m = Max(w, s.head): the outer one at m and the inner
      tail, the right side at m and s.tail.                                                   W2

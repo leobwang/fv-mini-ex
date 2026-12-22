@@ -174,7 +174,7 @@ is R4 with `Insert` for `+`, and `InsertLookup` for the fact R4 gets from `Total
 `BuildCorrect` is then R4's one call at the empty trie. `Granted(rules, q)` splits into the part
 `rules[0]` grants and `Granted(rules[1..], q)` with no step: `rules[1..][j]` is known to be
 `rules[j + 1]`. (A rule appended at the end, `rules + [r]`, is different: there the witness index
-needs an `assert`, E121.)
+needs an `assert`, E120.)
 
 ## Part 4 · `FastCheck`
 

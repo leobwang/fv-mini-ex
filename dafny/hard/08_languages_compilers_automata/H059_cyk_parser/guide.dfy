@@ -16,7 +16,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no grammar, no rules, no
 nonterminals: boolean values of bracketed words, and letter counts).
 Assumed: Dafny basics (methods, lemmas, `requires`/`ensures`, `for` loops with invariants,
-sequences and slices, sets), 2-D arrays `array2` and nested table loops (E095, H042), filling a
+sequences and slices, sets), 2-D arrays `array2` and nested table loops (E094, H042), filling a
 table by the length of a piece (H043), ghost predicates that `reads` an array.
 */
 module H059Guide {

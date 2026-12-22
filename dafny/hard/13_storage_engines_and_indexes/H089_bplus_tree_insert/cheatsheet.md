@@ -8,7 +8,7 @@ step and watch the same errors appear. Generic annotations are in
 **Assumed:** Dafny basics: functions and lemmas with `requires`/`ensures`, datatypes, maps (`m[k]`,
 `k in m`, `m[k := v]`, `a + b`), and M154's entries: a `match` function on a recursive datatype, a
 lemma call on a child at the child's own range, `{:induction false}` against automatic induction,
-and the KeysInRange lemma that rules a key out of a child. E115's leaf split (copy-up) and the
+and the KeysInRange lemma that rules a key out of a child. E114's leaf split (copy-up) and the
 B-tree split (push-up). **New here:** a result datatype for "fits or splits" and a `match` on a
 function's result, a result predicate that carries the height, map updates moved into one part
 of a union, and regrouping a union with a lemma called at chosen maps.

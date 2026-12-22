@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas with `requires` and `ensures`, `if`, recursive functions, sets
 `set<T>` with `in`, union `+`, intersection `*`, difference `-`, subset `<=` and size `|s|`; and
-E110 (calling a given lemma, the union/intersection size identity). **New here:** induction
+E109 (calling a given lemma, the union/intersection size identity). **New here:** induction
 with `{:induction false}` and a recursive lemma call, a helper lemma for a fact the induction
 needs (proved by Dafny's automatic induction), when the size of `a + {x}` is known, and turning a
 subset into a size bound with a disjoint split.
@@ -109,7 +109,7 @@ lemma). Placeholders: `a b: set<T>` for any type `T`.
 | probe `lemma R3_sub<T>(a: set<T>, b: set<T>) ensures \|a * b\| <= \|a\| { assert a * b <= a; }` | ✗ unknown |
 
 For `SubsetCard`, choose which of its two sets to split, and into which two disjoint parts, so
-that the size you need is one of the parts. E110's proof (pick `x` in `a` with `:|`, recurse on
+that the size you need is one of the parts. E109's proof (pick `x` in `a` with `:|`, recurse on
 `a - {x}` and `b - {x}`) works too, but needs an induction.
 
 ## Part 3 · `QuorumsIntersect`

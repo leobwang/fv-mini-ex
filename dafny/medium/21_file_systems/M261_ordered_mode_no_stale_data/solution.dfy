@@ -1,6 +1,6 @@
 // M261 | Ordered mode never exposes stale data | 15-20 min | prefix-step lemma, seq induction, {:induction false}, decreases, slice extensionality, stepping-stone assert, lemma calls at every crash point, lemma returning a witness, crash model, journaling, file systems
 // GOAL
-//   Crash model (as in E140): a disk d: Disk is a sequence of int blocks. Write(addr, val)
+//   Crash model (as in E139): a disk d: Disk is a sequence of int blocks. Write(addr, val)
 //   overwrites block addr with val. An operation is a planned sequence ws of writes; InBounds(d, ws)
 //   says every write addresses a block of d, and Apply(d, ws) performs the writes in order, front to
 //   back. Each write is atomic and writes reach the disk in program order, so a crash after k

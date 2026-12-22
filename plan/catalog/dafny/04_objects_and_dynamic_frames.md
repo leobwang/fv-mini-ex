@@ -4,7 +4,7 @@ Catalog section for `dafny/medium|hard/04_objects_and_dynamic_frames/` (warm-ups
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E086–E088 and M045)
+**Topic conventions** (from the pilot: E085–E087 and M045)
 
 - **Model (no channel, crash or leakage model).** The §13 domains do not apply here, and the only "model" is the heap. Each ADT class uses these exact names: a concrete field `data: array<int>` (or other named fields), `ghost var Contents` (a seq, set or map of ints) and `ghost var Repr: set<object>`. Its invariant is `ghost predicate Valid() reads this, Repr ensures Valid() ==> this in Repr`, with the body starting `this in Repr && data in Repr && …`. Contracts:
   - constructor: `ensures Valid() && fresh(Repr) && Contents == …`
@@ -27,7 +27,7 @@ Catalog section for `dafny/medium|hard/04_objects_and_dynamic_frames/` (warm-ups
   - `Lamp` (`watts`, `on`) for field frames.
   - Each R entry gets its own copy of the class (`R2_Box`, `R3_Box`, `R5_Box`, `W1_Box`) so its errors stay local.
   - Part W uses objects that are not the exercise's.
-  - The guide header gives `tools/check-file <repo path>`. It must also say that check-file takes only repo problem, solution and guide files, and give `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>` for scratch copies. M045 has this line; E086–E088 do not yet.
+  - The guide header gives `tools/check-file <repo path>`. It must also say that check-file takes only repo problem, solution and guide files, and give `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>` for scratch copies. M045 has this line; E085–E087 do not yet.
 - **Cheatsheet sections, in order:**
   - Assumed / New here
   - Terms (mediums)
@@ -38,7 +38,7 @@ Catalog section for `dafny/medium|hard/04_objects_and_dynamic_frames/` (warm-ups
   - `## Cheatsheet` (table: Need | Write | Entry)
 - **ANNOTATION_EFFECTS link:** `../../ANNOTATION_EFFECTS.md` from easy, `../../../ANNOTATION_EFFECTS.md` from medium and hard.
 - **Measured facts: frames.**
-  - A frame lesson needs an `opaque` function or predicate. With a visible body, Dafny unfolds it and `reads *` or `reads s` passes (E087, E088).
+  - A frame lesson needs an `opaque` function or predicate. With a visible body, Dafny unfolds it and `reads *` or `reads s` passes (E086, E087).
   - `reads *` combined with anything else is a resolution error.
   - A field frame `s`f` needs no `s !! t`.
   - A callee's frame must lie inside the caller's. An `ensures …unchanged` does not fix "call might violate context's modifies clause".
@@ -55,7 +55,7 @@ Catalog section for `dafny/medium|hard/04_objects_and_dynamic_frames/` (warm-ups
   - Dropping a mutator's `fresh(Repr - old(Repr))` breaks only the second and later calls: "call might violate context's modifies clause", and the second object's `Valid()` and `Contents` are lost.
   - Every one of these verified with no `{:autocontracts}` and no extra asserts.
 - **Spell out derived facts.** The learner flagged that `s.data.Length == data.Length` is never explained. It follows from the constructor's `Contents == seq(n, _ => 0)` plus `Valid()`'s `Contents == data[..]`. Later SKELETONs must state every such derived fact and say that it needs no assert, as M045's SKELETON now does.
-- **Catalog drift to fix.** The built E088 differs from its card. It is `Node {next: Node?, marked: bool}`, `opaque ghost predicate Closed(s)` with `reads s`next`, and `MarkAll(s)` with `modifies s`marked`, at 2-3 min. The card describes Reset and tag at 1-2 min. H031 (mark phase) should reuse the names `Node`, `next` and `marked`. The migrated problems keep their own field names: M044 `Stack` uses `data` and `size`, H025 `Queue` uses `buf`, `head`, `count` and `Capacity()`. New problems follow M044/M045's field order and contract text word for word.
+- **Catalog drift to fix.** The built E087 differs from its card. It is `Node {next: Node?, marked: bool}`, `opaque ghost predicate Closed(s)` with `reads s`next`, and `MarkAll(s)` with `modifies s`marked`, at 2-3 min. The card describes Reset and tag at 1-2 min. H031 (mark phase) should reuse the names `Node`, `next` and `marked`. The migrated problems keep their own field names: M044 `Stack` uses `data` and `size`, H025 `Queue` uses `buf`, `head`, `count` and `Capacity()`. New problems follow M044/M045's field order and contract text word for word.
 
 
 **Scope:** Dafny's heap: classes and objects, frames (reads, modifies, field-granular frames o`f, fresh, unchanged, old, labels), the dynamic-frames idiom (Valid() plus ghost Repr plus ghost abstract state that clients reason about), traits with frames, and heap-linked structures (node chains, queues, doubly linked lists, mutable trees, hash tables, object graphs). Boundaries: immutable datatype structures belong to 03 (H05's BST stays there), module `refines` and abstract-to-concrete refinement belong to 09, storage-engine indexes (open addressing, persistence, the buffer pool) belong to 13. This topic is about getting heap ownership and frames right.
@@ -78,9 +78,9 @@ Catalog section for `dafny/medium|hard/04_objects_and_dynamic_frames/` (warm-ups
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E086 | Fresh cells in a loop | easy | 2-3 min |  |
-| E087 | The reads clause is the frame | easy | 1-2 min |  |
-| E088 | Frames that name a field | easy | 1-2 min |  |
+| E085 | Fresh cells in a loop | easy | 2-3 min |  |
+| E086 | The reads clause is the frame | easy | 1-2 min |  |
+| E087 | Frames that name a field | easy | 1-2 min |  |
 | M042 | Counter class | medium | 8-12 min | M24 |
 | M043 | Two-state lemma | medium | 15-20 min | M27 |
 | M044 | Growable stack | medium | 15-20 min | M25 |
@@ -101,7 +101,7 @@ Catalog section for `dafny/medium|hard/04_objects_and_dynamic_frames/` (warm-ups
 | H030 | Hash table with chaining refines a map | hard | 60-120 min |  |
 | H031 | Mark phase of a mark-sweep collector | hard | 60-120 min |  |
 
-#### E086 · Fresh cells in a loop
+#### E085 · Fresh cells in a loop
 
 `fresh_cells_in_a_loop` · easy · 2-3 min
 
@@ -109,7 +109,7 @@ Catalog section for `dafny/medium|hard/04_objects_and_dynamic_frames/` (warm-ups
 - **Constructs:** fresh in a loop invariant, new inside a loop, object distinctness
 - **Notes:** Use val == 0, not val == i: with distinct values, distinctness follows from the values (p16b). With val == 0, dropping the distinctness invariant fails the postcondition (p16d). fresh in an invariant means 'allocated since method entry'. Differs from E33 (fresh array): here many objects and their identity.
 
-#### E087 · The reads clause is the frame
+#### E086 · The reads clause is the frame
 
 `reads_clause_is_the_frame` · easy · 1-2 min
 
@@ -117,7 +117,7 @@ Catalog section for `dafny/medium|hard/04_objects_and_dynamic_frames/` (warm-ups
 - **Constructs:** reads clause on a function, frame axiom, opaque function (known from M17)
 - **Notes:** Must be opaque: with a transparent body, `reads *` also passes the Client (p15b). With opaque: `reads *` fails the Client assert, `reads a` fails the reads check, `reads a, b` passes (p15c). Split-region layout per DESIGN 5.
 
-#### E088 · Frames that name a field
+#### E087 · Frames that name a field
 
 `field_granular_frames` · easy · 1-2 min
 

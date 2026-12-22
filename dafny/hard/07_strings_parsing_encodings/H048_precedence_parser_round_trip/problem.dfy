@@ -8,7 +8,7 @@
 //   with the fewest parentheses: only PrintF adds "(" ")", around a sum or a product. So
 //   Add(Lit(1), Mul(Lit(2), Lit(3))) prints 1+2*3, while Mul(Add(..), ..) prints (1+2)*3 and
 //   Add(Lit(1), Add(..)) prints 1+(2+3). ParseE, ParseT and ParseF are the matching
-//   recursive-descent prefix parsers with E097's contract: Some((e, rest)), rest the text not
+//   recursive-descent prefix parsers with E096's contract: Some((e, rest)), rest the text not
 //   consumed, or None. ETail(acc, s) is ParseE's loop: acc was read already, and while s starts
 //   with '+' it reads one more T, t, and continues with Add(acc, t); TTail does the same with
 //   '*' and Mul. The tails make the parse group to the left. A printer calls another printer on

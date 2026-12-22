@@ -213,7 +213,7 @@ lemma InvSafe(s: State)
      every step lemma's body is empty. A split whose branches call nothing still runs out of
      resource: the six branches together are too much for one proof.
   6. InvSafe: once Inv is right there is nothing to write.
-  7. Your own InvAt(t, k): Inv at index k of a trace, by induction on k, as in E108.          R6
+  7. Your own InvAt(t, k): Inv at index k of a trace, by induction on k, as in E107.          R6
      Then TraceSafe is one forall statement with an ensures, calling InvAt and InvSafe.       W2
   Checkpoints (each one change to a working proof). Every error below is "a postcondition could
   not be proved on this return path" unless it says otherwise; "the RecvData step" means your
@@ -274,7 +274,7 @@ H2. Inv: Safety; base <= nxt <= hi <= |input|; |out| <= hi <= base + W; for ever
     for every pair i < j in dc: dc[i].k < dc[j].k + W; for every index i of ac: w == a % N and
     base <= a <= |out|; for every pair i < j in ac: ac[i].a <= ac[j].a. Then InvInit,
     AcceptIsNext, AckIsTrue and InvSafe are empty. InvNext: M127's split, one empty lemma per
-    step. TraceSafe: InvAt (E108, R6) in a forall statement (W2).
+    step. TraceSafe: InvAt (E107, R6) in a forall statement (W2).
 H3. ghost predicate DataOk(s: State, m: DMsg) {
       && m.k < s.hi && m.k < |s.input| && m.w == m.k % N && m.v == s.input[m.k]
       && |s.out| <= m.k + W }

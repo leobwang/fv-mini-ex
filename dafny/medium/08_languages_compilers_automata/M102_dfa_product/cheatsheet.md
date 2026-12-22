@@ -6,7 +6,7 @@ lemmas, `R3_WalkFrom` and `R3_WalkFromZero`). Toggle its step and watch the same
 Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, recursive functions, sequences,
-slices `w[1..]`; and E101: the automaton model of this topic (`datatype DFA<!S>`, the front-first
+slices `w[1..]`; and E100: the automaton model of this topic (`datatype DFA<!S>`, the front-first
 `Run`) and induction on a word whose hypothesis starts from a **new state**. **New here:** tuple
 types `(S, T)` as a state type, lambdas stored in datatype fields, a lemma with two type
 parameters, and **generalizing** a statement (from the start state to any state) so that it can
@@ -114,7 +114,7 @@ about a run from **one** start (`Walk(0, w)`, or the product's start pair) canno
 induction hypothesis: the run unfolds to a run from the state after `w[0]`, and the hypothesis at
 `w[1..]` is still about the old start. The probe in `R3_WalkFromZero` shows it: the call on
 `w[1..]` is valid, and the fact still does not follow. So state the fact from **any** start
-(`R3_WalkFrom(p, w)`) and prove that by the call from the new start (E101's step; the first probe
+(`R3_WalkFrom(p, w)`) and prove that by the call from the new start (E100's step; the first probe
 is the unfolding that needs it). The fixed-start lemma is then one call of the general one, at its
 start. The general guide lemma carries `{:induction false}` because Dafny's automatic induction
 would prove it alone; the exercise's helper it does not prove (Traps). Placeholders: `Walk(p, w)`, the walker's end position from `p`;

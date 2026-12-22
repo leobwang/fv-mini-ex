@@ -4,7 +4,7 @@ Catalog section for `dafny/medium|hard/12_network_protocols/` (warm-ups in `dafn
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E111, E112, M138. The learner solved M138 in 4 runs, PASS on its first real verification, in about 5-8 min. It saw H2's tail and H3 by accident, so the run was not fully hint-free.)
+**Topic conventions** (from the pilot: E110, E111, M138. The learner solved M138 in 4 runs, PASS on its first real verification, in about 5-8 min. It saw H2's tail and H3 by accident, so the run was not fully hint-free.)
 
 - **Precedence:** the Modeling rules above apply, with §3.7 on top. The M138 catalog entry ("write the body of Inv", 2-3 min) is out of date. As built, `Inv` is frozen, `InvInit` and `InvNext` are given already proved inside the spec (they verify with empty bodies), and the hole is `InvSafe` (8-12 min). Obligation names are `InvInit`, `InvNext`, `InvSafe` (not topic 11's `InitInv`/`InvStep`).
 - **Layout:** four files per problem: `problem.dfy`, `solution.dfy`, `guide.dfy`, `cheatsheet.md`. Easy problems live in `dafny/easy/E1xx_<slug>/`. Medium and hard problems live in `dafny/medium|hard/12_network_protocols/<ID>_<slug>/`.
@@ -13,18 +13,18 @@ Catalog section for `dafny/medium|hard/12_network_protocols/` (warm-ups in `dafn
   - Each lemma with a hole gets its own `/* SKELETON · Name */`, placed just before its own `// BEGIN SPEC … // END SPEC` region. That region holds only the signature (M138: one big spec region, then the SKELETON, then a spec region for `InvSafe`).
   - HINTS H1-H3 go after the spoiler rule. The solution has `// WHY:` comments. The cheatsheet links `ANNOTATION_EFFECTS.md` at `../../` (easy) or `../../../` (medium/hard).
 - **State-machine shape (names repeated verbatim):**
-  - `datatype State = State(…, net: set<Msg>)` (E111 calls its message type `Seg`). `ghost predicate Init(s)` is written as `s == State(literal)` or as a per-field equality.
+  - `datatype State = State(…, net: set<Msg>)` (E110 calls its message type `Seg`). `ghost predicate Init(s)` is written as `s == State(literal)` or as a per-field equality.
   - One action predicate per protocol step: `ghost predicate Step(s: State, s': State, params…) { && WF(s) && guard && s' == s.(f := …) }`. Received messages and indices are explicit params.
   - `Next` is `|| (exists u: AS :: A(s, s', u)) || (exists u: AS, m: Msg :: B(s, s', u, m))`. Type every bound variable: an untyped variable over a subset type becomes `int`.
   - `ghost predicate WF(s)` (every per-node seq has length `N`). `Safety` includes `WF(s)`.
   - `ghost predicate IsTrace(t: seq<State>) { |t| >= 1 && Init(t[0]) && forall k :: 0 <= k < |t| - 1 ==> Next(t[k], t[k + 1]) }`.
   - Medium `Inv` is a conjunction, one conjunct per line: `WF`, a fact about each node's state, and `forall m :: m in s.net ==> P(m)` for messages in flight.
 - **Routing:** `const N := 4`, and the node type is `type AS = i: int | 0 <= i < N` (later problems use `type Node = i: int | 0 <= i < N`, same form). Origin/destination is 0. `Adj(a, b)` is a frozen predicate. M138's path predicates are reused verbatim where they apply: `NoRepeat`, `ValidPath(u, p)` (global) and `Route(u, p)` (hop-by-hop, `decreases |p|`).
-  - `N` means two different things: the node count in routing, and the size of the number space in wire problems (E112: `N = 0x1_0000_0000`, `HALF = 0x8000_0000`, `type Serial = x: int | 0 <= x < N`). No problem uses both. If one must, the modulus keeps `N`.
+  - `N` means two different things: the node count in routing, and the size of the number space in wire problems (E111: `N = 0x1_0000_0000`, `HALF = 0x8000_0000`, `type Serial = x: int | 0 <= x < N`). No problem uses both. If one must, the modulus keeps `N`.
 - **Channel model:** the GOAL names the model, e.g. "Channel model: SetNetwork.", then says in words: "net is the set of every message ever sent; sending adds to it, receiving needs m in net and never removes it (so messages may be lost, duplicated, reordered or delayed)". In code, send is `net + {m}` and receive is `m in s.net`. LossyFifo and ReliableFifo follow the Modeling rules: `c + [m]`, `c[0]`/`c[1..]`, `DropAt`. There is no crash model and no leakage model in this topic.
 - **Guide placeholders:** never use TCP, serials, ASes, routes or adjacency.
-  - A toy message exchange is allowed only when the construct taught is the step/trace mechanics itself. E111 does this: ping/pong `G(cli: Phase, served, net: set<Msg>)` with `Msg = Ping(n) | Pong(n)`, `Phase = Idle | Waiting | Done`, and `GInit`/`Send`/`Serve`/`Hear`/`GNext`/`GTrace`. Guide state-machine names take a `G` prefix.
-  - Otherwise use plain seq/int objects. E112: `Hand`/`Beats` (rock-paper-scissors), and `K = 0x100`, `Byte`, `Near`. M138: `Down`/`Falls`, `Hops(x, p)`, `Climb`/`Rising` (to 10), and `Team(start, path)`.
+  - A toy message exchange is allowed only when the construct taught is the step/trace mechanics itself. E110 does this: ping/pong `G(cli: Phase, served, net: set<Msg>)` with `Msg = Ping(n) | Pong(n)`, `Phase = Idle | Waiting | Done`, and `GInit`/`Send`/`Serve`/`Hear`/`GNext`/`GTrace`. Guide state-machine names take a `G` prefix.
+  - Otherwise use plain seq/int objects. E111: `Hand`/`Beats` (rock-paper-scissors), and `K = 0x100`, `Byte`, `Near`. M138: `Down`/`Falls`, `Hops(x, p)`, `Climb`/`Rising` (to 10), and `Team(start, path)`.
 - **Measured facts:**
   - The verifier never picks a witness. Each receive step in a trace needs `assert Step(s_i, s_i+1, m)`. A step without a parameter is checked on the literals with no help: datatype literals equal `s.(f := …)` updates, and set literals are equal whatever their order.
   - An `exists` over several variables needs the whole body asserted. Asserting one conjunct leaves a variable unpinned, and the postcondition error remains.
@@ -63,8 +63,8 @@ Catalog section for `dafny/medium|hard/12_network_protocols/` (warm-ups in `dafn
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E111 | Three-way handshake trace | easy | 2-3 min |  |
-| E112 | Serial-number comparison is not an order | easy | 2-3 min |  |
+| E110 | Three-way handshake trace | easy | 2-3 min |  |
+| E111 | Serial-number comparison is not an order | easy | 2-3 min |  |
 | M138 | AS-path loop detection keeps BGP routes simple | medium | 2-3 min |  |
 | M139 | TCP connection FSM keeps its history straight | medium | 10-15 min |  |
 | M140 | Alternating bit fails over a reordering network | medium | 8-12 min |  |
@@ -84,7 +84,7 @@ Catalog section for `dafny/medium|hard/12_network_protocols/` (warm-ups in `dafn
 | H087 | Asynchronous distance vector is loop-free (n routers) | hard | 75-120 min |  |
 | H088 | DHCP leases never double-assign an address | hard | 60-100 min |  |
 
-#### E111 · Three-way handshake trace
+#### E110 · Three-way handshake trace
 
 `tcp_handshake_trace` · easy · 2-3 min
 
@@ -92,7 +92,7 @@ Catalog section for `dafny/medium|hard/12_network_protocols/` (warm-ups in `dafn
 - **Constructs:** trace witness over IsTrace, `assert Action(s_i, s_i+1, m)` to supply an existential message witness, datatype and set literals
 - **Notes:** Probe e1.dfy: the trace without witness asserts FAILS, and with three witness asserts it passes. The GOAL lists the five states' field values. The learner writes the trace and the three asserts. Warm-up for abp_reordering_counterexample and rip_count_to_infinity.
 
-#### E112 · Serial-number comparison is not an order
+#### E111 · Serial-number comparison is not an order
 
 `rfc1982_serial_numbers` · easy · 2-3 min
 

@@ -114,7 +114,7 @@ module M085Guide {
 
   // R5 · an induction two characters per step changes the CONTEXT: the call L(s[2..]); under
   // `if |s| >= 2` adds the lemma's ensures at s[2..]. The function's unfolding writes the slice
-  // of the concatenation itself, so no cancel step (E098) is needed to see that Swap2(s) minus
+  // of the concatenation itself, so no cancel step (E097) is needed to see that Swap2(s) minus
   // its first two characters is Swap2(s[2..]).
   lemma {:induction false} R5_swap(s: string)
     ensures Swap2(Swap2(s)) == s

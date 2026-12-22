@@ -16,7 +16,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a pickup desk with tickets).
 Assumed: Dafny basics (methods, functions, lemmas, `requires`/`ensures`, datatypes with update
 syntax `d.(f := v)` (E031), maps, sets and sequences, multisets (E053), ghost predicates (E046),
-map comprehensions (E041), ghost constructor fields (E062)).
+map comprehensions (E041), ghost constructor fields (E061)).
 */
 module M198Guide {
 

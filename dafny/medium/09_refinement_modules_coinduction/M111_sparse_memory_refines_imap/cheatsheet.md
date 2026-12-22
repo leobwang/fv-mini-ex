@@ -6,8 +6,8 @@ abstract module `ParitySpec`, R2 the module `NatParity`, the others are lemmas a
 Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E102 (abstract module, `refines`, bodiless functions with `ensures`, redeclaring with
-the same parameter names), E103 (`iset`, `imap`, their comprehensions, `m[k := v]` on an imap), and
+**Assumed:** E101 (abstract module, `refines`, bodiless functions with `ensures`, redeclaring with
+the same parameter names), E102 (`iset`, `imap`, their comprehensions, `m[k := v]` on an imap), and
 Dafny basics: `map<K, V>`, `k in m`, `m[k]`, `m[k := v]`, lemmas. **New here:** a bodiless
 **lemma** in an abstract module that each refinement must prove, a **canonical-form** invariant
 (one stored value per meaning), removing a key from a map (`m - {k}`), a filtered map
@@ -101,7 +101,7 @@ new to learn here. A bare `m[a]` is "element might not be in domain": `a` need n
 ## Part 3 · `Write`
 
 Statement: after `Write(m, a, v)`, address `a` reads `v` and every other address keeps its value:
-`Abs(m)[a := v]` (E103's imap update). The result must also satisfy your `Inv`.
+`Abs(m)[a := v]` (E102's imap update). The result must also satisfy your `Inv`.
 
 ### Removing a key
 

@@ -4,7 +4,7 @@ Catalog section for `dafny/medium|hard/11_distributed_protocols/` (warm-ups in `
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E108, E109, E110, M127; the learner solved M127 in 4 runs with no hints)
+**Topic conventions** (from the pilot: E107, E108, E109, M127; the learner solved M127 in 4 runs with no hints)
 
 - **Precedence:** BUILD_SPEC §3.7 overrides this file's Modeling rules wherever the two differ. **Medium:** `Inv` is a frozen spec predicate, with a comment on each conjunct. The learner proves `InitInv` and `InvStep`, and also `InvSafe` unless it is given. Ignore the catalog's "learner writes Inv's body / conjuncts in words in the SKELETON / formula in H3" for mediums. **Hard:** `Inv` sits outside the spec as `true // TODO` (§3.7, not `false`). Its milestones are the three obligations.
 - **Layout:** each problem has four files in `dafny/easy/E1xx_<slug>/` or `dafny/medium|hard/11_distributed_protocols/<ID>_<slug>/`: `problem.dfy`, `solution.dfy`, `guide.dfy`, `cheatsheet.md`.
@@ -14,9 +14,9 @@ Catalog section for `dafny/medium|hard/11_distributed_protocols/` (warm-ups in `
   - The cheatsheet links `ANNOTATION_EFFECTS.md` at `../../` (easy) or `../../../` (medium/hard).
 - **Shared names, repeated verbatim:**
   - `const N := 3`, `type Node = i: int | 0 <= i < N`, `ghost predicate WF(s)` (every per-node seq has length N).
-  - Epoch lock (E109, M127; reuse in M128/M129): `datatype Msg = Grant(dst: Node, epoch: nat)`, `datatype State = State(held: seq<bool>, epoch: seq<nat>, net: set<Msg>)`, `Init` (`[true, false, false]`, `[1, 0, 0]`, `{}`), `Release(s, s', i, j)`, `Accept(s, s', m)`, `Safety`, `datatype Loc = HeldBy(node: Node) | InFlight(grant: Msg)`, `LockAt(s, e, loc)`, `Inv(s) = exists e: nat, loc: Loc :: LockAt(s, e, loc)`.
+  - Epoch lock (E108, M127; reuse in M128/M129): `datatype Msg = Grant(dst: Node, epoch: nat)`, `datatype State = State(held: seq<bool>, epoch: seq<nat>, net: set<Msg>)`, `Init` (`[true, false, false]`, `[1, 0, 0]`, `{}`), `Release(s, s', i, j)`, `Accept(s, s', m)`, `Safety`, `datatype Loc = HeldBy(node: Node) | InFlight(grant: Msg)`, `LockAt(s, e, loc)`, `Inv(s) = exists e: nat, loc: Loc :: LockAt(s, e, loc)`.
   - Quorums: `IsMajority(q) = 2 * |q| > N` and `lemma SubsetCard<T>(a, b) requires a <= b ensures |a| <= |b|` (M135 reuses both). `QuorumsIntersect(q1, q2) returns (n: Node)`.
-  - Obligations: `InitInv`, `InvStep`, `InvSafe`. Behaviors: `IsBehavior(b)`, `BehaviorSafe` (E108 only).
+  - Obligations: `InitInv`, `InvStep`, `InvSafe`. Behaviors: `IsBehavior(b)`, `BehaviorSafe` (E107 only).
 - **Step shape:** `ghost predicate Step(s: State, s': State, params…) { && WF(s) && guard && s' == s.(f := …) }`. Next is `|| (exists i: Node, j: Node :: StepA(s, s', i, j)) || (exists m: Msg :: StepB(s, s', m))`, with every bound variable typed. Safety includes `WF(s)`.
 - **Channel model:** say it in the GOAL in words: "net is the set of every message ever sent: a send adds to it and a receive never removes, so messages may be lost (never received), duplicated (received again) or reordered." Write sends as `net + {Msg(...)}` and receives as `m in s.net`.
   - No crash step: crash-stop means a node stops stepping.
@@ -33,16 +33,16 @@ Catalog section for `dafny/medium|hard/11_distributed_protocols/` (warm-ups in `
   - `:|` before the split: "cannot establish the existence of LHS values".
   - A `forall` statement without `ensures`: two warnings, and warnings fail the check.
   - Set sizes: `|a + b| + |a * b| == |a| + |b|` is automatic. Subset to cardinality is not (call `SubsetCard` on the union, not on each quorum). A literal's size (`|{0, 1, 2}| == 3`) is known.
-  - CTI (E109): assert the step at concrete params, the breaking entries, and the whole `ensures` body. Datatype literals equal `s.(f := v)` updates with no step.
-  - Opaque `Inv` (E108): only the given lemmas give facts.
+  - CTI (E108): assert the step at concrete params, the breaking entries, and the whole `ensures` body. Datatype literals equal `s.(f := v)` updates with no step.
+  - Opaque `Inv` (E107): only the given lemmas give facts.
 - **SKELETON style:**
   - Numbered steps, each ending with right-aligned entry refs (`R1, W1`). Sub-cases go on indented lines.
   - Medium steps may ask one open question ("where is the lock now, at which epoch?"). The learner found that fair.
   - A `Checkpoints.` paragraph quotes Dafny's exact message, where it is reported, the related location, and the error count. Each was re-measured and matched exactly. Measure against the solution, never against the stub.
 - **Guide placeholders: never nodes, locks, epochs, networks or quorums.**
-  - E108: counter run `seq<int>`, `Up2`, opaque `Even` with `EvenZero`/`EvenPlus2`/`EvenNotOne`.
-  - E109: id allocator `Pool(next, used)`, `Grab`, `Step`, `Distinct`.
-  - E110: `Seat` 0..4, `CardMono`.
+  - E107: counter run `seq<int>`, `Up2`, opaque `Even` with `EvenZero`/`EvenPlus2`/`EvenNotOne`.
+  - E108: id allocator `Pool(next, used)`, `Grab`, `Step`, `Distinct`.
+  - E109: `Seat` 0..4, `CardMono`.
   - M127: `Pair(x, y)`, `Half(p, k)`, `EvenInv`, `Add(p, p', d)`, `Reset`, `Step`.
   - Later guides pick new toy machines of the same size: a two-step machine with one parameterised step, and an `exists`-invariant.
 - **Learner confusion to avoid:** `tools/check-file` refuses any file other than `problem.dfy`/`guide.dfy` ("not a problem file"). Do not tell learners to check scratch copies with it. Phrase checkpoints as "edit problem.dfy temporarily, run `./check dafny <ID>`, revert", or say how to call the pinned dafny binary under `.toolchain/dafny`.
@@ -67,9 +67,9 @@ Catalog section for `dafny/medium|hard/11_distributed_protocols/` (warm-ups in `
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E108 | Safe on every behavior | easy | 2-3 min |  |
-| E109 | Safety is not inductive | easy | 3 min |  |
-| E110 | Two majorities of three meet | easy | 3 min |  |
+| E107 | Safe on every behavior | easy | 2-3 min |  |
+| E108 | Safety is not inductive | easy | 3 min |  |
+| E109 | Two majorities of three meet | easy | 3 min |  |
 | M127 | Epoch lock server | medium | 8-12 min |  |
 | M128 | The channel model decides safety | medium | 15-20 min |  |
 | M129 | Lock server refines one lock | medium | 10-15 min |  |
@@ -91,7 +91,7 @@ Catalog section for `dafny/medium|hard/11_distributed_protocols/` (warm-ups in `
 | H080 | Chandy-Lamport snapshot conserves money | hard | 90-120 min |  |
 | H081 | Single-decree Paxos agreement | hard | 90-120 min |  |
 
-#### E108 · Safe on every behavior
+#### E107 · Safe on every behavior
 
 `behavior_safety_by_induction` · easy · 2-3 min
 
@@ -99,7 +99,7 @@ Catalog section for `dafny/medium|hard/11_distributed_protocols/` (warm-ups in `
 - **Constructs:** behaviors as seq<State>, induction on the prefix b[..|b|-1], forall statement calling a lemma
 - **Notes:** Introduces the topic's framework (Init/Next/Inv/Safety, behaviors). Uses a centralized lock, NOT the epoch lock, so it does not spoil the medium invariant. {:induction false} is needed or the stub could pass. Probe p09 (re-run): the empty stub fails, the 6-line recursion passes. This is the only problem with a behavior lemma; the mediums do not repeat it.
 
-#### E109 · Safety is not inductive
+#### E108 · Safety is not inductive
 
 `counterexample_to_induction` · easy · 3 min
 
@@ -107,7 +107,7 @@ Catalog section for `dafny/medium|hard/11_distributed_protocols/` (warm-ups in `
 - **Constructs:** existential witness with datatype literals (a counterexample to induction, CTI)
 - **Notes:** Teaches why invariants need strengthening: Safety holds in s (one holder, but an unreachable stray Grant with a high epoch is in flight), yet Accept makes two holders. Trap (probe p14, re-run): assert each conjunct (Accept(..), Safety(s), Next(s, s'), !Safety(s')), and give the witnesses as typed Node vars (`var one: Node := 1`). NOTE line on the card: the witness need not be reachable.
 
-#### E110 · Two majorities of three meet
+#### E109 · Two majorities of three meet
 
 `majority_quorums_three` · easy · 3 min
 

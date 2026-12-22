@@ -4,15 +4,15 @@ Catalog section for `dafny/medium|hard/16_trading_systems_and_ledgers/` (warm-up
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E123, E124, E125, M184. Learner on M184: solved, 5 verifier runs, no hints, all 4 checkpoints confirmed, about 10-15 min.)
+**Topic conventions** (from the pilot: E122, E123, E124, M184. Learner on M184: solved, 5 verifier runs, no hints, all 4 checkpoints confirmed, about 10-15 min.)
 
 - **Frozen names: repeat them verbatim.**
-  - Grid: `const TICK: int := 5` and `predicate OnGrid(p: int) { p % TICK == 0 }`. E123's cheatsheet promises "byte for byte". E124 deviates (`const TICK := 5`, inline `o.px % TICK == 0`), so fix E124 or that cheatsheet line. Later problems use E123's form.
+  - Grid: `const TICK: int := 5` and `predicate OnGrid(p: int) { p % TICK == 0 }`. E122's cheatsheet promises "byte for byte". E123 deviates (`const TICK := 5`, inline `o.px % TICK == 0`), so fix E123 or that cheatsheet line. Later problems use E122's form.
   - Book order: `datatype Order = Order(id: nat, owner: nat, px: int, qty: nat, ts: nat)`.
   - Bid priority: `Before(a, b) := a.px > b.px || (a.px == b.px && a.ts < b.ts)` and `BidSorted(s)`, the all-pairs form `forall i, j :: 0 <= i < j < |s| ==> Before(s[i], s[j])`. Ask problems use `AskSorted` with the mirrored `px <`.
   - Newest-order precondition: `requires forall k :: 0 <= k < |s| ==> s[k].ts < o.ts`.
-  - Lifecycle (M185, H112): copy E125 exactly. That is `Status = PendingNew | New | PartiallyFilled | Filled | Canceled | Rejected`, `Ord(qty: nat, cum: nat, st: Status)`, `Ev = Ack | Reject | Fill(q: nat) | Cancel`, `Working`, `Terminal`, and E125's solution body as the frozen `Step`.
-  - Side, only where needed: E124's `datatype Side = Buy | Sell`.
+  - Lifecycle (M185, H112): copy E124 exactly. That is `Status = PendingNew | New | PartiallyFilled | Filled | Canceled | Rejected`, `Ord(qty: nat, cum: nat, st: Status)`, `Ev = Ack | Reject | Fill(q: nat) | Cancel`, `Working`, `Terminal`, and E124's solution body as the frozen `Step`.
+  - Side, only where needed: E123's `datatype Side = Buy | Sell`.
 - **Semantics shape.**
   - Operations are pure functions, or methods returning a new seq. No heap so far.
   - A forbidden event is a no-op guard, `if <not allowed> then o else o.(f := v)`, never a precondition.
@@ -31,14 +31,14 @@ Catalog section for `dafny/medium|hard/16_trading_systems_and_ledgers/` (warm-up
   - Each step says outright which ensures need "no step".
   - Then a `Checkpoints.` paragraph. Every wrong variant quotes the exact message and the related location ("a postcondition could not be proved on this return path", "index out of range", "upper bound below lower bound or above length of sequence"), and names the concrete counterexample input (p = -7 gives -5; Fill(7) at cum = 4).
   - Mediums add "(try each on a copy with tools/check-file <copy>)".
-- **Guide placeholder objects.** These were used, so do not reuse them: a calendar `WEEK`/`IsMonday` (E123), a lift `Move(dir: Dir, floors)` (E124), a loading-dock `Truck(cap, load, st: Dock)`/`Act` (E125), and the ask side `Offer(px, ts)`/`Better`/`AskSorted` (M184).
+- **Guide placeholder objects.** These were used, so do not reuse them: a calendar `WEEK`/`IsMonday` (E122), a lift `Move(dir: Dir, floors)` (E123), a loading-dock `Truck(cap, load, st: Dock)`/`Act` (E124), and the ask side `Offer(px, ts)`/`Better`/`AskSorted` (M184).
   - Do not use the frozen problem names Order/Before/BidSorted/Ord/Status/Ev/Step/Side in a guide.
   - Avoid `AskSorted` in later guides too: M187 and H109 freeze it as a spec name.
   - Mirror images (ask for bid) are allowed only when the cheatsheet has a trap that says "mirror every comparison". Prefer fresh everyday objects: queues, lockers, tickets.
 - **Measured automation (no step needed):**
   - Euclidean `%`/`/`: `p - p % TICK` rounds down even for negative `p`, and `OnGrid` unfolds by itself.
   - A let plus if-then-else predicate with chained ranges proves `PartialFillSafe` with an empty body.
-  - E125-style `Step` lemmas (`Absorbing`, `NoOverfill`) verify with `{}`.
+  - E124-style `Step` lemmas (`Absorbing`, `NoOverfill`) verify with `{}`.
   - All-pairs sortedness gives any pair once both terms appear.
   - `BidSorted(s[..i] + [o] + s[i..])` is automatic from the scan invariant plus the timestamp precondition.
   - The multiset ensures needs `assert s == s[..i] + s[i..];` (and `s[..i] + [s[i]] + s[i+1..]` for removal).
@@ -80,9 +80,9 @@ Catalog section for `dafny/medium|hard/16_trading_systems_and_ledgers/` (warm-up
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E123 | Tick-grid rounding | easy | 1-3 min |  |
-| E124 | Pre-trade risk check | easy | 2-3 min |  |
-| E125 | Order status transition | easy | 2-3 min |  |
+| E122 | Tick-grid rounding | easy | 1-3 min |  |
+| E123 | Pre-trade risk check | easy | 2-3 min |  |
+| E124 | Order status transition | easy | 2-3 min |  |
 | M184 | Price-time priority insert | medium | 8-12 min |  |
 | M185 | Order lifecycle over any event stream | medium | 10-15 min |  |
 | M186 | Cancel/replace priority rules | medium | 15-20 min |  |
@@ -105,7 +105,7 @@ Catalog section for `dafny/medium|hard/16_trading_systems_and_ledgers/` (warm-up
 | H114 | Escrow refunds under re-entrant interleavings | hard | 45-75 min |  |
 | H115 | Market maker against an adversarial market | hard | 45-90 min |  |
 
-#### E123 · Tick-grid rounding
+#### E122 · Tick-grid rounding
 
 `tick_grid_rounding` · easy · 1-3 min
 
@@ -113,7 +113,7 @@ Catalog section for `dafny/medium|hard/16_trading_systems_and_ledgers/` (warm-up
 - **Constructs:** %, integer division by a const, if/else
 - **Notes:** p may be negative. Dafny's % is Euclidean (always >= 0), so `p - p % TICK` is correct and the card should say so. RoundSell needs a case split on p % TICK == 0. Probe p1 verifies with no hints, which is fine for easy.
 
-#### E124 · Pre-trade risk check
+#### E123 · Pre-trade risk check
 
 `pre_trade_risk_check` · easy · 2-3 min
 
@@ -121,7 +121,7 @@ Catalog section for `dafny/medium|hard/16_trading_systems_and_ledgers/` (warm-up
 - **Constructs:** predicate over a datatype, test lemmas
 - **Notes:** Replaces the draft's match_quantity, which was min() under another name (a duplicate of E03 Min as a function and arithmetic in disguise). The stub placeholder `true` fails the rejecting test lemmas, so the stub does not already pass. The position rule checks worst-case exposure after a full fill, which is the same idea the capstone needs.
 
-#### E125 · Order status transition
+#### E124 · Order status transition
 
 `order_status_transition` · easy · 2-3 min
 

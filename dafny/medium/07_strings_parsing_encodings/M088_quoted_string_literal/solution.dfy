@@ -2,7 +2,7 @@
 // GOAL
 //   Escape(s) is the string s with a backslash '\\' put in front of every '"' and every '\\'; every
 //   other character stays as it is. Quote(s) is '"', then Escape(s), then '"': how a string
-//   literal is printed in source code. Write Unquote(t), a prefix parser (E097's contract): it
+//   literal is printed in source code. Write Unquote(t), a prefix parser (E096's contract): it
 //   reads one quoted literal at the front of the input t and returns Some((s, rest)), with s the
 //   contents (escapes undone) and rest the input after the closing quote, or None. Prove Complete
 //   (every printed literal reads back, whatever rest follows it, even one starting with '"') and

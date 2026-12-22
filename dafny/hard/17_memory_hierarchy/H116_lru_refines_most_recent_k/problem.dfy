@@ -4,7 +4,7 @@
 //   fixed it at 4). A hit is a Get of a cached key, a miss a Get of a key that is not cached;
 //   to evict a key is to drop it to make room. The state Cache(cap, data, order, trace, latest)
 //   keeps the cached key -> value pairs in the map data and a recency list order that is yours
-//   to keep (M201's: the cached keys, most recently used first), plus two ghost fields (E062):
+//   to keep (M201's: the cached keys, most recently used first), plus two ghost fields (E061):
 //   trace, every key touched by a Get hit or a Put, oldest first, and latest, the value most
 //   recently Put under each key. Elems(s) is the set of elements of the sequence s, and
 //   LastUse(t, k) the index of the last k in t. The frozen spec of an LRU cache of capacity
@@ -249,7 +249,7 @@ method New(cap: int) returns (c: Cache)
 }
 
 /* SKELETON · Get
-  Compiled code may write the ghost fields but never read them (E062): every compiled value
+  Compiled code may write the ghost fields but never read them (E061): every compiled value
   comes from cap, data and order, and trace and latest are only carried along.
   1. First call the bridge at the OLD state: TopIsMostRecent(c.trace, c.cap). A miss returns
      c itself, and Refines(c) is not in the requires: Valid(c) gives it only through the
@@ -286,7 +286,7 @@ method Get(c: Cache, k: int) returns (c': Cache, r: Option<int>)
   2. Split on whether anything must go: k in c.data || |c.order| < c.cap.
        No eviction: k goes to the front of the list (as in Get), data gets k := v.
        Eviction (k is new and the cache is full): the victim is the list's last key. Drop it
-         from data (m - {x}, E127) before setting k := v, and the new list is k followed by
+         from data (m - {x}, E126) before setting k := v, and the new list is k followed by
          the old list without its last element.
      Both branches append k to the trace and set latest[k := v].
   3. After the if, the bridge at the new state, as in Get (one call serves both branches). W2

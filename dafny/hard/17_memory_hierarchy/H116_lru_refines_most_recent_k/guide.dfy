@@ -14,7 +14,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no cache, no recency list).
 Assumed: Dafny basics (methods, `requires`/`ensures`, datatypes, sequences and slices, sets,
-lemmas with a recursive call as in E017, ghost datatype fields as in E062).
+lemmas with a recursive call as in E017, ghost datatype fields as in E061).
 */
 module H116Guide {
 

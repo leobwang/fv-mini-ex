@@ -3,7 +3,7 @@
 //   A connection delivers a byte stream that may close or stay open forever. It is a Colist<T>,
 //   where T is the type of one byte (no lemma looks at the bytes, so T stays generic): Nil means
 //   "the sender closed", and Cons(head, tail) is the byte head, then the stream tail. Unlike a
-//   Stream (E104), a colist may end, or never end. Infinite(l), a greatest predicate, says that l
+//   Stream (E103), a colist may end, or never end. Infinite(l), a greatest predicate, says that l
 //   never closes. FromSeq(xs) sends the finite message xs (a seq) and closes. Repeat(x) is a line
 //   that sends the fill byte x forever. Append(a, b) is b queued behind a on the same connection:
 //   b's bytes go out once a closes. xs + ys is seq concatenation. Prove five lemmas. FinNotInf: a
@@ -102,7 +102,7 @@ lemma {:induction false} AppFin<T>(xs: seq<T>, ys: seq<T>)
 }
 
 /* SKELETON · RepInf
-  1. A greatest lemma proves Infinite(Repeat(x)) to every depth at once (as in E075). The verifier unfolds
+  1. A greatest lemma proves Infinite(Repeat(x)) to every depth at once (as in E074). The verifier unfolds
      Repeat(x) once and Infinite once; what is left is Infinite of the tail, one level less
      deep. Call the lemma at the argument the tail starts at, as R4 does with n + 1. No
      decreases.                                                                                R4

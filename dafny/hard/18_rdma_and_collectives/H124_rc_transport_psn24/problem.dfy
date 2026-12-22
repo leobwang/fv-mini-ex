@@ -24,7 +24,7 @@
 //   and both channels empty, any sent. Steps (Step, NextStep): Transmit sends message nxt with
 //   PSN nxt24, when nxt < |sent|, nxt - una < WINDOW = 2^22 and FabricLifetime(s). Retransmit(t)
 //   resends message t, for una <= t < nxt, with PSN (una24 + (t - una)) % PSN_MOD. Deliver(p):
-//   Respond classifies p.psn24 against e24 with Classify24 (E130's: Expected if equal, Duplicate
+//   Respond classifies p.psn24 against e24 with Classify24 (E129's: Expected if equal, Duplicate
 //   if it is one of the PSN_HALF = 2^23 PSNs just before e24, Ahead otherwise; ClassifyInt is the
 //   same comparison on true PSNs). Expected appends the payload, advances e24 and E, and ACKs PSN
 //   e24 (the new ePSN - 1); Duplicate re-ACKs PSN (e24 - 1) % PSN_MOD and changes nothing else;
@@ -239,7 +239,7 @@ lemma InvSafe(s: State)
      counters the steps keep up to date. A lower bound has to survive Transmit, which raises
      nxt: read FabricLifetime for what it guarantees.                                   R1, W1
   2. InvInit: once Inv is right there is nothing to write.
-  3. DataClassify. State the window fact over plain ints as your own lemma: E130's Agrees, two
+  3. DataClassify. State the window fact over plain ints as your own lemma: E129's Agrees, two
      ints t, e >= 0 less than PSN_HALF apart (R2). Call it with p.t and s.E. Its precondition
      is what Inv must give about p.t - E, on both sides. (With a right Inv an empty body also
      verifies, but it uses most of the resource limit; with the call it is quick.)          R2
@@ -339,7 +339,7 @@ H1. Safe is the conclusion, not the invariant. Ask what the two receiving steps 
 H2. Inv: Safe(s); E <= nxt <= una + WINDOW and nxt <= |sent|; una24 == una % PSN_MOD and
     nxt24 == nxt % PSN_MOD; every p in data has nxt - LIFETIME <= p.t < nxt, p.t < |sent|,
     p.payload == sent[p.t] and p.psn24 == p.t % PSN_MOD; every a in acks has
-    nxt - LIFETIME - 1 <= a.t < E and a.psn24 == a.t % PSN_MOD. DataClassify: E130's Agrees
+    nxt - LIFETIME - 1 <= a.t < E and a.psn24 == a.t % PSN_MOD. DataClassify: E129's Agrees
     over plain ints, called at (p.t, s.E). AckDecode: a DistDecode(t, lo, hi) over plain ints,
     called at (a.t, s.una, s.nxt), its body calling ModSub. InvNext: one lemma per step label,
     the Transmit and Retransmit ones calling ModAdd, the Deliver one calling DataClassify and

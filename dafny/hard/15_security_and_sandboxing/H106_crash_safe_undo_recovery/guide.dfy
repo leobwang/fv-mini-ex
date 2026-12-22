@@ -114,7 +114,7 @@ module H106Guide {
   // changes the CONTEXT with no step: Dafny knows how `in` behaves on [w] + log, log + [w],
   // log[..n] and log[n..], so the keys of a log with one record added, and the keys of a part of
   // a log, are known. The same set written over INDICES, `set i | 0 <= i < |log| :: log[i].k`
-  // (KeysAt), needs a witness index for each member of [w] + log (E121); the probes show it.
+  // (KeysAt), needs a witness index for each member of [w] + log (E120); the probes show it.
   ghost function KeysAt(log: seq<Was>): set<int>
   {
     set i | 0 <= i < |log| :: log[i].k

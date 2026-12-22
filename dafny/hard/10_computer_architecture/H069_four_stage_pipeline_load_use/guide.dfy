@@ -17,7 +17,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined on a memory machine with ONE write latch and a "port busy" input (a
   write buffer in front of memory), not on the exercise's pipeline: no registers, no x0, no
   fetch latch, no loads.
-Assumed: Dafny basics (functions, lemmas, datatypes, `match`), E105 (Rd, Wr, x0) and M121 (Option
+Assumed: Dafny basics (functions, lemmas, datatypes, `match`), E104 (Rd, Wr, x0) and M121 (Option
 latches, Burch-Dill flushing, the commuting diagram, a recursive call as the induction hypothesis).
 */
 module H069Guide {

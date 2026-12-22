@@ -9,7 +9,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 arrays and `new` (M020), sequences, slices `s[..k]`, membership `x in s`; an early `return` under
 an `ok <==> P` postcondition (E008, M017); nested loops (M017, M068); assign such that `:|` and its
 existence obligation (E026); the topic's graph model (adjacency lists and `ValidGraph`, stated in
-M068) and walks with induction on a walk by dropping its last vertex (E093). **New here:** orders
+M068) and walks with induction on a walk by dropping its last vertex (E092). **New here:** orders
 of the vertices (permutations and topological orders), the inverse array of a permutation and its
 invariant, turning "every value occurs" into an index with `assert v in s;`, `:|` inside a ghost
 function (its `requires` pays the existence obligation), and strengthening a statement that is not
@@ -21,7 +21,7 @@ every vertex exactly once, stated with all four parts so no counting argument is
 `n`, every entry `< n`, `Distinct(order)` (no entry twice), and every `v < n` occurs (`v in order`).
 The **position** of `v` is the index `k` with `order[k] == v`. `TopoOrder(g, order)`: for positions
 `i <= j`, `order[i]` is not a target of `order[j]`. So every edge goes from an earlier position to a
-strictly later one, and there are no self-loops (`i == j`). A **cycle** is a walk (`IsWalk`, E093)
+strictly later one, and there are no self-loops (`i == j`). A **cycle** is a walk (`IsWalk`, E092)
 with at least 2 vertices whose last vertex is its first.
 
 ## How to read an entry
@@ -167,7 +167,7 @@ the second probe is the whole use.
 on the prefix gives a fact that does not reach the last element. "First != last" is such an
 ensures: `p[0] != p[|p| - 2]` says nothing about `p[|p| - 1]` (the `R6_direct` probe). Prove a
 stronger statement (here `p[0] < p[|p| - 1]`, which each step keeps) by induction on the prefix, as
-in E093, then the weak one from it with one call; the call puts the stronger `ensures` into the context.
+in E092, then the weak one from it with one call; the call puts the stronger `ensures` into the context.
 Placeholders: `p: seq<int>` with `StrictUp(p)` (each element below the next).
 
 | Experiment | Verifier |

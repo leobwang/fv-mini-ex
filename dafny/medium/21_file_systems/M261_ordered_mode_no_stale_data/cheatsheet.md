@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, recursive functions, `if`, sequences,
-slices `s[1..]`, `s[..k]` and update `s[i := v]`; the topic's crash model from E140 (`Write`,
+slices `s[1..]`, `s[..k]` and update `s[i := v]`; the topic's crash model from E139 (`Write`,
 `InBounds`, `Apply`, `Crash`). Optional: M260's `ApplySnoc`, which gives a second route to
 `CrashStep` (see the Traps). **New here:** the topic's crash model put to
 work on a journaling protocol; a prefix-step lemma (one more write at the back of a plan that is

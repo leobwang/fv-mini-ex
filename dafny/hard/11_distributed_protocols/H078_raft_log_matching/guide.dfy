@@ -17,7 +17,7 @@ messages: a hash chain and a copy of it).
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, datatypes and datatype update `d.(f := v)`,
 sequences and slices, maps), and from this topic: a protocol as Init, named steps and Next
 (M127), splitting Next with `if exists … { var … :| … }` (M127's R3), and the induction along a
-behavior (E108's InvAt).
+behavior (E107's InvAt).
 */
 module H078Guide {
 

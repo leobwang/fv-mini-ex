@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** the snooping MSI medium (M123: an inductive invariant, strengthened until it is
 inductive, with a ghost `last`), behaviors and an invariant at every index of a run, proved by
-induction on the index and lifted by a `forall` statement (E108), and Dafny basics: lemmas, datatypes and datatype update `d.(f := v)`, `match`, sets and set
+induction on the index and lifted by a `forall` statement (E107), and Dafny basics: lemmas, datatypes and datatype update `d.(f := v)`, `match`, sets and set
 operators. **New here:** a protocol with transient states and messages in flight, an invariant
 that ties the network to the caches and the directory, a counter that must equal the size of a
 set (set comprehensions, set equations, sizes), and one lemma per action, dispatched by `match`.

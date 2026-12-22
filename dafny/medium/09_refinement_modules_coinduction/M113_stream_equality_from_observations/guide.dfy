@@ -15,14 +15,14 @@ HOW TO USE THIS FILE
     On a scratch copy: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no gates, no stream of any T).
-Assumed: E104 (a codatatype stream, corecursive functions, equality of two streams) and Dafny
+Assumed: E103 (a codatatype stream, corecursive functions, equality of two streams) and Dafny
 basics (lemmas that call themselves, `{:induction false}`, `forall` statements, lemma calls).
 */
 module M113Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
   // IStream<T>: an infinite sequence of T values, SCons(hd, tl). Up(n) is n, n + 1, n + 2, …, and
-  // Shift(k, s) adds k to every element of s (E104). At(s, i) is the element at position i: hd at
+  // Shift(k, s) adds k to every element of s (E103). At(s, i) is the element at position i: hd at
   // 0, else At(tl, i - 1). AtUp says what Up holds at every position; it is proved like R1 (its
   // `decreases i` is explained at R2's last probe).
   codatatype IStream<T> = SCons(hd: T, tl: IStream<T>)
@@ -137,7 +137,7 @@ module M113Guide {
     forall k: nat ensures s ==#[k] Up(m) { W1_up_prefix(s, k, m); }   // ◀ W2
   }
 
-  // W3 · R1 + W2: E104 proved Shift(k, Up(n)) == Up(n + k) by coinduction. Here it follows from
+  // W3 · R1 + W2: E103 proved Shift(k, Up(n)) == Up(n + k) by coinduction. Here it follows from
   // what one sees at each position: a `forall` statement over i whose body calls the position
   // lemmas (R1 for Shift, AtUp for Up), then W2 on the stream. A lambda applied to an argument is
   // evaluated by the verifier by itself (the probe).

@@ -8,7 +8,7 @@ step and watch the same errors appear. Generic annotations are in
 **Assumed:** Dafny basics: datatypes, functions defined by `match`, lemmas with
 `requires`/`ensures`, sequences and slices `s[1..]`, sets with `{k}`, `+` (union), `-`
 (difference) and `in`; calling a lemma (its `requires` becomes a goal, its `ensures` a known
-fact); structural induction under `{:induction false}` (E100, whose `EvalAgree` the exercise
+fact); structural induction under `{:induction false}` (E099, whose `EvalAgree` the exercise
 calls). **New here:** induction on a sequence with the recursive call at new states, a two-run
 (relational) property, using a `forall` hypothesis at a new point by mentioning a term, and the
 `forall` statement.
@@ -59,7 +59,7 @@ Statement: `requires Agree(s1, s2, Live(code, out))`, `ensures Agree(Run(code, s
 s2), out)`: if two start states agree on every variable that liveness says is live before
 `code`, they agree on every variable of `out` after it. `Run` and `Live` both peel off
 `code[0]`, so the proof is an induction on `code`. The lemma carries `{:induction false}`, so
-the induction hypothesis is exactly the recursive call you write. `EvalAgree(e, s1, s2)` (E100)
+the induction hypothesis is exactly the recursive call you write. `EvalAgree(e, s1, s2)` (E099)
 is given, proved: two states that agree on `FV(e)` give `e` the same value.
 
 ### The induction
@@ -177,7 +177,7 @@ while W1's `Need` adds nothing.
 | induct on a program | `if \|code\| > 0 { … LiveSound(code[1..], out, t1, t2); }` | R1 |
 | the states after `x := e` | `var t1, t2 := Upd(s1, x, Eval(e, s1)), Upd(s2, x, Eval(e, s2));` | R1 |
 | `Run(code, s)` one step | nothing: inside `if \|code\| > 0` it unfolds by itself | R1 |
-| the new value agrees | `EvalAgree(e, s1, s2);` (before the `forall`) | prose after W1 (E100) |
+| the new value agrees | `EvalAgree(e, s1, s2);` (before the `forall`) | prose after W1 (E099) |
 | use a `forall` hypothesis at `v` | mention a trigger term, guarded: `if v != x { assert v in Live(code, out); }` | R2 |
 | agreement on a whole set | `forall v \| v in L ensures Get(t1, v) == Get(t2, v) { … }` | R3 |
 | a killed variable | case split `if v != x { … }`; `x` itself is the `EvalAgree` case | R2, W1 |

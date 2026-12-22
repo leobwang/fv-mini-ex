@@ -13,7 +13,7 @@ HOW TO USE THIS FILE
     it stands; `tools/guide_sync.py -v dafny H076` runs every experiment and prints what it says.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a club, not a protocol).
-Assumed: Dafny basics, and M127 and E108: a protocol as a ghost state machine, the three
+Assumed: Dafny basics, and M127 and E107: a protocol as a ghost state machine, the three
 obligations of an inductive invariant, splitting Next with `if exists … { var … :| …; }`, and
 induction over the indices of a behavior.
 */

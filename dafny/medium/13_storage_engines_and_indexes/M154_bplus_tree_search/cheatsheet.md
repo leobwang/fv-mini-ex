@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: functions and lemmas with `requires`/`ensures`, datatypes with
-discriminators (`t.Int2?`), maps (`k in m`, `m[k]`), and the B+-tree words from E115 (leaf,
+discriminators (`t.Int2?`), maps (`k in m`, `m[k]`), and the B+-tree words from E114 (leaf,
 separator, copy-up). **New here:** a `match` function over a recursive datatype (whose `ensures`
 call it on a child), map union `a + b`, an induction lemma written by hand under
 `{:induction false}` whose recursive calls carry a *changed* range, and a helper lemma called on
@@ -14,7 +14,7 @@ the children a search skips.
 
 **The B+-tree.** An index on disk is a tree of pages. Only the leaves hold (key, value) pairs; an
 inner node holds separators: a key below separator `s` is in the subtree to the left of `s`, a key
-equal to or above it in the subtree to the right (copy-up, E115, puts the separator in the right
+equal to or above it in the subtree to the right (copy-up, E114, puts the separator in the right
 leaf too). Fan-out 3 means an inner node has 2 or 3 children and a leaf 1 or 2 pairs. `InRange(t,
 lo, hi)` is the B+-tree ordering invariant: every node owns a key range `[lo, hi)`, and its
 separators cut that range into one sub-range per child. `Interp(t)` is what the index *means*: one

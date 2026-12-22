@@ -17,7 +17,7 @@ Part W: entries combined, on objects that are not the exercise's (a walker on th
   no automaton, no pigeonhole: W1 repeats a word that brings the walker back, W2 cuts a word at
   a prefix that comes back; the exercise must first FIND such a prefix, by pigeonhole).
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, recursive functions, sequences and slices),
-  and E101 (RunAppend: induction on a word read front first, from a new start).
+  and E100 (RunAppend: induction on a word read front first, from a new start).
 */
 module H060Guide {
 
@@ -39,7 +39,7 @@ module H060Guide {
     if m == 0 then [] else Copies(u, m - 1) + u
   }
 
-  // E101's lemma for the walker, already proved: reading u + v is reading u, then v.
+  // E100's lemma for the walker, already proved: reading u + v is reading u, then v.
   lemma {:induction false} WalkAppend(p: int, u: seq<char>, v: seq<char>)
     ensures Walk(p, u + v) == Walk(Walk(p, u), v)
     decreases |u|

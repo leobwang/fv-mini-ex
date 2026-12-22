@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a clock and a rising signal, no
 merge).
-Assumed: E104 (a codatatype stream, a corecursive function driven by a state, `{:induction false}`),
+Assumed: E103 (a codatatype stream, a corecursive function driven by a state, `{:induction false}`),
 M112 (greatest predicates, a greatest lemma that calls itself at the next state), M113 (induction
 on a cycle index), E052 (`decreases e1, e2`) and Dafny basics (functions, lemmas,
 `requires`/`ensures`).

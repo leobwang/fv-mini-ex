@@ -16,7 +16,7 @@ Part W: entries combined, on objects that are not the exercise's (no ballots, no
 messages, no majorities).
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, datatypes and datatype update `d.(f := v)`,
 sets, `exists`/`forall`, forall statements), the topic's mediums (state machines, Init/Next, the
-three obligations), E108 (induction over a behavior), E110 and H073 (majorities meet, SafeAt).
+three obligations), E107 (induction over a behavior), E109 and H073 (majorities meet, SafeAt).
 */
 module H081Guide {
 

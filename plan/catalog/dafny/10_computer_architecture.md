@@ -4,7 +4,7 @@ Catalog section for `dafny/medium|hard/10_computer_architecture/` (warm-ups in `
 
 ## Topic conventions
 
-**Topic conventions** (from pilot E105–E107, M117; learner-checked on M117)
+**Topic conventions** (from pilot E104–E106, M117; learner-checked on M117)
 
 - **Frozen names; repeat them exactly.** The register file is `Rd(rf: seq<int>, r: nat): int` (`if r == 0 then 0 else rf[r]`) and `Wr(rf, rd, v)`, whose solution is `if rd == 0 then rf else rf[rd := v]`. Use these names, not the catalog's `ReadReg`/`WriteReg`. Both require `|rf| == 32 && r < 32`. ISA problems may add `Wrap` to the value inside `Wr`, but the x0 arm stays `rf` itself. Never write `rf[0 := 0]`.
 - **Signed values are ghost and named by width.** `ghost function Signed(x: bv8): int { if x < 0x80 then x as int else x as int - 256 }`, plus `Signed12`/`Signed32` for other widths. `x as int` is always the unsigned value; say so in the GOAL.
@@ -18,7 +18,7 @@ Catalog section for `dafny/medium|hard/10_computer_architecture/` (warm-ups in `
   - Put `ensures |F(..)| == 32` first: it is needed before any indexing.
   - A slot that no reader sees needs its own `ensures` on `F(..)[0]`. Without it, `rf[rd := v]` passes every read.
   - A multi-flag method carries `{:isolate_assertions}` so that each wrong flag is reported on its own `ensures`.
-- **Bans.** Use `BANNED: as` when the code needs no width conversion (M117). Use `BANNED: int, nat` when it must widen or narrow (E106). The catalog's plain `BANNED: int` is too weak. A compiled copy of the ghost function that adds up bit weights still dodges `as`; name it as a Trap.
+- **Bans.** Use `BANNED: as` when the code needs no width conversion (M117). Use `BANNED: int, nat` when it must widen or narrow (E105). The catalog's plain `BANNED: int` is too weak. A compiled copy of the ghost function that adds up bit weights still dodges `as`; name it as a Trap.
 - **SKELETON.** Write `/* SKELETON · <Name>` with numbered steps, each ending in right-aligned entry refs (`R1`, `R2, R4, W1`).
   - Then a `Checkpoints.` paragraph. Each checkpoint gives a concrete wrong body and the exact verifier text, usually "a postcondition could not be proved on this return path", plus the `ensures` it points to.
   - Other exact messages: "value to be converted might not fit in bv8"; "literal (8) is too large for the bitvector type bv2"; "ghost variables such as v are allowed only in specification contexts"; `./check`'s "banned for this problem: as".
@@ -66,9 +66,9 @@ Catalog section for `dafny/medium|hard/10_computer_architecture/` (warm-ups in `
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E105 | Register file with hardwired x0 | easy | 1-2 min |  |
-| E106 | Sign-extend a 12-bit immediate | easy | 2-3 min |  |
-| E107 | Little-endian byte lanes | easy | 2-3 min |  |
+| E104 | Register file with hardwired x0 | easy | 1-2 min |  |
+| E105 | Sign-extend a 12-bit immediate | easy | 2-3 min |  |
+| E106 | Little-endian byte lanes | easy | 2-3 min |  |
 | M117 | ALU subtract flags and signed branches | medium | 8-12 min |  |
 | M118 | Ripple-carry adder equals + | medium | 10-15 min |  |
 | M119 | Instruction decode round trip | medium | 15-20 min |  |
@@ -87,7 +87,7 @@ Catalog section for `dafny/medium|hard/10_computer_architecture/` (warm-ups in `
 | H071 | Directory MSI with invalidation messages | hard | 60-120 min |  |
 | H072 | TSO store buffers and message passing | hard | 45-90 min |  |
 
-#### E105 · Register file with hardwired x0
+#### E104 · Register file with hardwired x0
 
 `register_file_x0` · easy · 1-2 min
 
@@ -95,7 +95,7 @@ Catalog section for `dafny/medium|hard/10_computer_architecture/` (warm-ups in `
 - **Constructs:** seq update `s[i := v]`, if-then-else expression, the x0 convention
 - **Notes:** Placeholder body `rf` fails the clause for rd != 0; the body `rf[rd := v]` fails WriteReg(rf, 0, v) == rf. The spec lemma has an empty body and is proved automatically once WriteReg is right, which is fine because the hole is the function. Introduces the x0 convention every later ISA/pipeline problem freezes.
 
-#### E106 · Sign-extend a 12-bit immediate
+#### E105 · Sign-extend a 12-bit immediate
 
 `sign_extend_imm12` · easy · 2-3 min
 
@@ -103,7 +103,7 @@ Catalog section for `dafny/medium|hard/10_computer_architecture/` (warm-ups in `
 - **Constructs:** bv12/bv32 types, widening `as bv32`, `&`/`|` with hex literals, `as int` gives the unsigned value
 - **Notes:** Probe p01 (re-run at 5M) verified the int clause with an empty lemma body once the body is `if imm & 0x800 == 0 then imm as bv32 else (imm as bv32) | 0xFFFF_F000`; that body contains no `int`, so the ban only blocks an int round trip. NOTE on the card: `as int` on a bitvector is the unsigned value.
 
-#### E107 · Little-endian byte lanes
+#### E106 · Little-endian byte lanes
 
 `byte_lanes_little_endian` · easy · 2-3 min
 

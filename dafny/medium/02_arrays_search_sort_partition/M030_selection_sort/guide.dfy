@@ -19,7 +19,7 @@ a smallest element of a PREFIX, and a done part that grows from the RIGHT).
 Part W: the entries combined on a partial sort: only the k smallest elements are put in place, at
 the end of the array, by a `while` loop that counts down.
 Assumed: Dafny basics (methods, `requires`/`ensures`/`modifies`, `for` and `while` loops with
-invariants, arrays and slices), the argmin scan (E080), a call as one step of a proof (E079), and
+invariants, arrays and slices), the argmin scan (E079), a call as one step of a proof (E078), and
 the multiset invariant kept by a one-line swap (M029).
 */
 module M030Guide {

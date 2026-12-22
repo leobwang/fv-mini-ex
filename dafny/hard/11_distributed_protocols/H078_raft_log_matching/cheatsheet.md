@@ -9,7 +9,7 @@ step and watch the same errors appear. Generic annotations are in
 `d.(f := v)`, sequences and slices, maps, `exists` and `forall`. From this topic: a protocol as a
 ghost state machine (`Init`, named steps, `Next`) over a set network and the three obligations of
 an inductive invariant (M127), splitting `Next` with `if exists … { var … :| … }` (M127's R3),
-a counterexample to induction (E109), and `InvAt`, the induction along a behavior (E108).
+a counterexample to induction (E108), and `InvAt`, the induction along a behavior (E107).
 **New here:** designing the invariant yourself, a ghost history variable (`leaderLog`) that the
 invariant talks about, an invariant over every log and every message in flight, naming a
 rebuilt sequence as a slice of a known one, and one lemma per step.
@@ -79,7 +79,7 @@ matching property (W3).
 The SKELETON's checkpoints list, for each role, the step whose lemma fails without it and the
 conjunct it reports. Use them backwards: when a step lemma fails at a conjunct, ask what that
 step would need to know about the old state to keep that conjunct. That is a missing role (the
-lesson of E109).
+lesson of E108).
 
 ## Part 2 · `InitInv`
 
@@ -191,11 +191,11 @@ at index `i` maps to both prefixes before it, so they are equal, and so are the 
 
 ## Part 6 · `BehaviorSafe`
 
-Statement: every state of every behavior is safe. This is E108's lemma for a new protocol: write
+Statement: every state of every behavior is safe. This is E107's lemma for a new protocol: write
 your own `InvAt(b, k)` (`requires IsBehavior(b) && 0 <= k < |b|`, `ensures Inv(b[k])`) by
 induction on `k`, with `InitInv` at `k == 0` and `InvAt` at `k - 1` then `InvStep` otherwise. Then
 `BehaviorSafe` is one `forall k | 0 <= k < |b| ensures Safety(b[k]) { … }` calling `InvAt` and
-`InvSafe`. No new entry: E108's cheatsheet has the experiments.
+`InvSafe`. No new entry: E107's cheatsheet has the experiments.
 
 ## Traps
 
@@ -243,5 +243,5 @@ induction on `k`, with `InitInv` at `k == 0` and `InvAt` at `k - 1` then `InvSte
 | keep a log rebuilt from a kept prefix and a slice | the consistency check gives the prefix; name the result as a prefix of the source | W1 |
 | keep `Inv` across `Next` | `if exists a :: StepA(…) { var a :\| StepA(…); StepALemma(…); } else …` | W2 |
 | matching from a history tie | same value at `i` in both, each tied to one record: equal up to `i` | W3 |
-| `Inv` along a behavior | E108's `InvAt(b, k)`, then a `forall` statement with `ensures` | Part 6 |
+| `Inv` along a behavior | E107's `InvAt(b, k)`, then a `forall` statement with `ensures` | Part 6 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

@@ -7,11 +7,11 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, sequences and slices `s[..k]`, sets
 (`{}`, `{x}`, `+`, `-`, `in`), ghost predicates and functions, and induction with
-`{:induction false}`: on a natural number (E017) and on a sequence prefix (E093). **New here:** a recursive function that builds a set, the size
+`{:induction false}`: on a natural number (E017) and on a sequence prefix (E092). **New here:** a recursive function that builds a set, the size
 `|S|` of a set and which size facts the verifier knows by itself, induction on the width of a range
 of values, proof by contradiction (a branch that cannot happen), and segments `p[i..j + 1]`.
 
-**The walk model** (as in E093). The vertices of the graph `g: seq<seq<nat>>` are `0 .. n - 1` with
+**The walk model** (as in E092). The vertices of the graph `g: seq<seq<nat>>` are `0 .. n - 1` with
 `n = |g|`, and `g[u]` lists the successors of `u`. A **walk** is a nonempty sequence of vertices `p`
 in which every `p[i]` is a vertex and every `p[i + 1]` is a successor of `p[i]` (`IsWalk(g, p)`). It
 has `|p|` vertices and `|p| - 1` edges. The definition is a `forall` over positions, not a recursion.

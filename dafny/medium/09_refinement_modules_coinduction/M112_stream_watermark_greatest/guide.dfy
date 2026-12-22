@@ -16,7 +16,7 @@ HOW TO USE THIS FILE
     `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a running total, no watermark).
-Assumed: E104 (a codatatype stream, a corecursive function driven by a state, a greatest lemma
+Assumed: E103 (a codatatype stream, a corecursive function driven by a state, a greatest lemma
 that proves two streams equal, `{:induction false}`) and Dafny basics (functions, lemmas,
 `requires`/`ensures`).
 */
@@ -65,7 +65,7 @@ module M112Guide {
   }
 
   // R2 · `greatest lemma {:induction false} L(x) ensures P(F(x))` changes the GOAL LIST. Like the
-  // equality greatest lemma of E104, it proves P up to a hidden depth _k, for every _k at once:
+  // equality greatest lemma of E103, it proves P up to a hidden depth _k, for every _k at once:
   // the goal unfolds to Here(F(x)), which the verifier proves from F's body, and P(F(x).tl) up to
   // depth _k - 1. A recursive call L(y) gives exactly that when F(y) is the tail: so call L at the
   // NEXT state, the arguments the tail starts at. Here the tail of Up(n) is Up(n + 1). No
@@ -114,7 +114,7 @@ module M112Guide {
     W1_run_rising(t + s.hd, s.tl);                // ◀ W1
   }
 
-  // W2 · E104's stream equality, with a state that depends on the input: adding k to every output
+  // W2 · E103's stream equality, with a state that depends on the input: adding k to every output
   // of a running total is the running total started k higher. Both tails are the statement at the
   // next state: the total t + s.hd and the input s.tl. The heads are (t + s.hd) + k and
   // (t + k) + s.hd, and the verifier sees the arithmetic by itself, also inside the arguments of

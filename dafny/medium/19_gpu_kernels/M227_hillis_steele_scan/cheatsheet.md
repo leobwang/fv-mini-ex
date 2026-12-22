@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, recursive functions on integers and
 sequences, `forall` in specs, helper lemmas called from a proof, and the seq comprehension
-`seq(n, i => e)` with a lambda precondition (E132). **New here:** strengthening an induction
+`seq(n, i => e)` with a lambda precondition (E131). **New here:** strengthening an induction
 hypothesis to a fact that holds before every phase, an induction on a stride that doubles
 (`decreases BLOCK - s`), and a `forall` statement over a range of threads with a split lemma
 called where two ranges meet.

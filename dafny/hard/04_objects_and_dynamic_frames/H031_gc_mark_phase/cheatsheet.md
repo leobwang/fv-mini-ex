@@ -6,7 +6,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: classes, methods, lemmas, `requires`/`ensures`, `modifies`, `while`
-loops with invariants, sets, sequences and slices `s[..k]`; and E088's field frames (`reads s`f`,
+loops with invariants, sets, sequences and slices `s[..k]`; and E087's field frames (`reads s`f`,
 `modifies s`f`). **New here:** an opaque predicate with a field frame that survives writes, proving
 an `exists` by `reveal` and a witness, using a known `exists` with `:|`, induction along a path, a
 termination measure whose first part is a ghost set, and a worklist loop over objects.

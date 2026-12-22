@@ -18,7 +18,7 @@ Part W: entries combined, on objects that are not the exercise's (a box of three
 with constants, so no expressions and no free variables).
 Assumed: Dafny basics (datatypes, functions defined by `match`, lemmas, `requires`/`ensures`,
 sequences and slices, sets with `{k}`, `+`, `-` and `in`), and structural induction under
-`{:induction false}` (E100).
+`{:induction false}` (E099).
 */
 module M097Guide {
 

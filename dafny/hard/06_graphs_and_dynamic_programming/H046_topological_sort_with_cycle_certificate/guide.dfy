@@ -16,7 +16,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: the entries combined, on objects that are not the exercise's (an edge set of integer
 pairs and number sequences; no adjacency matrix, no vertex numbering, no topological order).
 Assumed: Dafny basics (methods, lemmas, `for` loops with invariants, sequences and slices, sets),
-induction with `{:induction false}` (E093), and the counting lemmas of M072.
+induction with `{:induction false}` (E092), and the counting lemmas of M072.
 */
 module H046Guide {
 

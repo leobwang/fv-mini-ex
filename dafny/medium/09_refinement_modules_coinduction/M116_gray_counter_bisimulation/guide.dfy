@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a 2-bit counter with a carry
 flag, no Gray code, no decoder).
-Assumed: E104 (a codatatype stream, a corecursive function driven by a state, a greatest lemma
+Assumed: E103 (a codatatype stream, a corecursive function driven by a state, a greatest lemma
 that proves two streams equal, `{:induction false}`), M112 (a greatest predicate, a greatest
 lemma that proves one with a call at the next state, a `requires` on a greatest lemma) and Dafny
 basics (functions, lemmas, `requires`/`ensures`).

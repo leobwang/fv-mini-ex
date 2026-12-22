@@ -16,7 +16,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a transit card: no inodes, no
 paths).
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, `if`, sequences, slices and `+`, datatypes,
-`match`), and E140's induction on a sequence.
+`match`), and E139's induction on a sequence.
 */
 module M249Guide {
 

@@ -32,7 +32,7 @@ this responder is in RTR or RTS throughout. Requests are one-packet SENDs or RDM
 modeled: READ and atomics (M211 covers duplicate atomics), posts in ERR (flushed), memory windows,
 zero-length requests, RNR (receiver not ready) NAKs, ACK coalescing (a real responder ACKs only
 packets that set the AckReq bit, so many accepted packets get no ACK of their own; here every
-accepted or duplicate packet gets an `Ack`), and 24-bit PSN wrap-around (E130).
+accepted or duplicate packet gets an `Ack`), and 24-bit PSN wrap-around (E129).
 
 **The channel.** `pkts` is the arrival order at the responder. The fabric may drop a packet (its
 PSN never shows up; a corrupted packet fails its ICRC check, the invariant cyclic redundancy check

@@ -10,7 +10,7 @@ arrays, sequences and slices, sets, ghost variables and ghost predicates; the to
 and nested loops that restate the outer invariants (M068); walks, `IsWalk`/`WalkFromTo`, appending
 a vertex to a walk and the induction that drops a walk's last vertex (M070); set sizes, and the
 lemma `CardBelow` that bounds a set whose members are all below `n` (M072); the array
-initializer lambda with a `requires` (E092). **New here:** a worklist loop
+initializer lambda with a `requires` (E091). **New here:** a worklist loop
 whose end moves, and its measure `n - head`; a ghost set that counts what a sequence holds, to keep
 its length below a cap; a ghost position index; the layered queue invariant; ghost witness
 walks for an `exists` postcondition; a `forall` statement that turns a lemma into a fact for every
@@ -235,7 +235,7 @@ loop, M068), and W2's closing step, with `LowerBound` for `W2_iter` and the pair
   or Dafny build.
 - **The array initializer lambda needs a `requires`.** `new int[|g|](x => d[x])` gets "index out
   of range" at `d[x]`: the lambda is checked for every `x`, not only for indices below `|g|`.
-  Write `x requires 0 <= x < |g| => d[x]` (E092).
+  Write `x requires 0 <= x < |g| => d[x]` (E091).
 - **`{:isolate_assertions}` is part of the spec.** The solution also verifies without it, but as
   one proof that costs 4-6M of the 10M limit (seeds 1 .. 8), against under 2M per piece with it.
   It does not change what is proved, only how the work is split, and it reports each failing

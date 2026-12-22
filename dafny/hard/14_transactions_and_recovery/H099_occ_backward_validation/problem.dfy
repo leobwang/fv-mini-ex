@@ -20,7 +20,7 @@
 //   fails the check; RunOcc instead commits it and reports ok, the verdict on the whole
 //   history. ok must be Validated(d0, h) and db the final OccState.
 //   (2) Prove OccSerializable: a validated run ends in the serial state. Given: SkewRejected,
-//   E119's two doctors under OCC. First-committer-wins (snapshot isolation's check: abort p if
+//   E118's two doctors under OCC. First-committer-wins (snapshot isolation's check: abort p if
 //   some u in start <= u < p wrote a key that p also writes) would let both commit; backward
 //   validation rejects them; and their OCC run ends in a state neither serial order reaches.
 //   The snapshot invariant needs a {:trigger} (R4): without it the verifier runs out of

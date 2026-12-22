@@ -16,8 +16,8 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a two-slot box and a fixed set
 of watched slots, not variables, expressions and liveness).
 Assumed: Dafny basics (functions, lemmas, `requires`/`ensures`, datatypes and `match`, sequences
-and slices), a recursive lemma call from a new start (E101), a lemma call whose `requires` is a
-goal (E100), and M097 (a two-run induction and the `forall` statement; R3 below recaps it).
+and slices), a recursive lemma call from a new start (E100), a lemma call whose `requires` is a
+goal (E099), and M097 (a two-run induction and the `forall` statement; R3 below recaps it).
 */
 module M098Guide {
 

@@ -21,7 +21,7 @@ reflected through the reference point, offsets -(k-1) .. 0 on each axis). Robot 
 "inflating" the map. The model: `Cell(r, c)` over integers, `occ: array2<bool>` with `true` =
 occupied, and the configuration-space map `cf: array2<bool>` with `true` = free, one entry per
 configuration whose footprint fits inside `occ` (`occ.Length0 - k + 1` by `occ.Length1 - k + 1`).
-`Cell` is word for word the text of E141 (Grid neighbours, 4-connected) and `Free` the text of
+`Cell` is word for word the text of E140 (Grid neighbours, 4-connected) and `Free` the text of
 M263 (Occupancy-grid path checker); `FootFree` is new here. Rotation, non-square footprints,
 inflation by a safety margin and the planner itself are not modelled.
 

@@ -157,7 +157,7 @@ lemma InvStep(s: State, s': State)
   2. In its body, name each leader's quorum with :|, as var q1: set<Node> :| …. With the union
      call of step 3 the type may be left out, but write it: an untyped :| can be inferred as
      set<int> (see Traps).                                                                  W2
-  3. The two quorums are majorities of 3 nodes, so they share a node (E110): call SubsetCard on
+  3. The two quorums are majorities of 3 nodes, so they share a node (E109): call SubsetCard on
      their union and the set of all nodes {0, 1, 2}. Nothing more: the verifier then finds the
      shared node n, and the vote conjunct of Inv gives voted[n][t] == l1.cand and == l2.cand.  R3
   Checkpoints. Empty body: "a postcondition could not be proved on this return path", related

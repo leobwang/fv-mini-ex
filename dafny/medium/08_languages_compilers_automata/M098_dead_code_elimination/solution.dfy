@@ -4,7 +4,7 @@
 //   A straight-line language: four variables Var = X | Y | Z | W, expressions AExp (constants
 //   N(n), variables V(v), Plus, Times), and a State giving each variable an unbounded int (Get
 //   reads it, Upd(s, v, n) is s with v set to n; no overflow, nothing fails). Eval(e, s) is the
-//   value of e and FV(e) its set of variables. EvalAgree (E100) is given, proved. A program is a
+//   value of e and FV(e) its set of variables. EvalAgree (E099) is given, proved. A program is a
 //   seq<Instr>; Asgn(x, e) sets x to the value of e, and Run(code, s) runs code front first.
 //   out is the set of variables read after the program. Live(code, out) is the backward liveness
 //   analysis: a superset of the variables whose values before code can still matter for out
@@ -65,7 +65,7 @@ lemma {:induction false} EvalAgree(e: AExp, s1: State, s2: State)
   requires forall v :: v in FV(e) ==> Get(s1, v) == Get(s2, v)
   ensures Eval(e, s1) == Eval(e, s2)
 // END SPEC
-// Given (E100's proof), not a hole.
+// Given (E099's proof), not a hole.
 {
   match e
   case N(_) =>

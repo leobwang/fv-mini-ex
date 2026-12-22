@@ -14,7 +14,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no array, no search, no Pow2).
 Assumed: Dafny basics (methods, `requires`/`ensures`, loops with invariants, classes), modules
-with export sets (E069) and binary search (M023).
+with export sets (E068) and binary search (M023).
 */
 module M024Guide {
 

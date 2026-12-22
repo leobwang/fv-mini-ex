@@ -15,8 +15,8 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no servers, no messages, no
 registers).
 Assumed: M127 and M129 (a protocol as a ghost state machine, an invariant and its obligations, an
-abstraction function with `requires Inv(s)` and a spec step as the goal), E108 (behaviors),
-E109 (counterexamples to induction), and Dafny basics (lemmas, datatypes, sequences, slices).
+abstraction function with `requires Inv(s)` and a spec step as the goal), E107 (behaviors),
+E108 (counterexamples to induction), and Dafny basics (lemmas, datatypes, sequences, slices).
 */
 module H077Guide {
 

@@ -7,17 +7,17 @@ Catalog section for `dafny/medium|hard/07_strings_parsing_encodings/` (warm-ups 
 **Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1)
 
 - **Shape: no state machine, channel, crash or leakage model.** Each problem is a pure `string`/`seq<char>` statement: spec functions and predicates, then lemmas or one method. ASCII literals only. Chars compare by code (`x < y`, `'0' <= ch <= '9'`). `Std` and `real` are not used.
-- **Shared text, copied verbatim into the spec region of every problem that needs it:** `datatype Option<T> = None | Some(value: T)`. Prefix parsers have type `string -> Option<(T, string)>` and use E097's two-clause contract: `P(s).Some? ==> … && s == <printed value> + P(s).value.1` and `P(s).None? ==> !(<prefix> <= s)`. Prefixes are always stated with Dafny's `p <= s` / `p < s`, never a hand-rolled predicate. Orders use M080's `ghost predicate Lt(s: string, t: string) { |t| > 0 && (|s| == 0 || s[0] < t[0] || (s[0] == t[0] && Lt(s[1..], t[1..]))) }`. Round trips cancel the consumed prefix in E098's way: `Cancel(a, x, y)`, with step `assert x == (a + x)[|a|..];`.
+- **Shared text, copied verbatim into the spec region of every problem that needs it:** `datatype Option<T> = None | Some(value: T)`. Prefix parsers have type `string -> Option<(T, string)>` and use E096's two-clause contract: `P(s).Some? ==> … && s == <printed value> + P(s).value.1` and `P(s).None? ==> !(<prefix> <= s)`. Prefixes are always stated with Dafny's `p <= s` / `p < s`, never a hand-rolled predicate. Orders use M080's `ghost predicate Lt(s: string, t: string) { |t| > 0 && (|s| == 0 || s[0] < t[0] || (s[0] == t[0] && Lt(s[1..], t[1..]))) }`. Round trips cancel the consumed prefix in E097's way: `Cancel(a, x, y)`, with step `assert x == (a + x)[|a|..];`.
 - **File layout.** `problem.dfy` and `solution.dfy` have no `module` and no `import`. The order is:
   - header `// ID | Title | time | tags`, then `// GOAL`, then `// GUIDE` (entries R1–Rn, cheatsheet, guide);
   - one `/* SKELETON · <Name> */` directly above each spec item, then `// BEGIN SPEC` … `// END SPEC`, then the body (stub `{ }` or `None // TODO`);
   - the HINTS block H1–H3 at the end, with H3 near-complete code.
   - Cheatsheets link `ANNOTATION_EFFECTS.md` as `../../` from easy problems and `../../../` from medium/hard problems.
 - **`{:induction false}`** goes on every frozen lemma that automatic induction would prove. The pilot probed three that it does: StartsWithIsPrefix, Trans, and the guide's AllSame lemma, all with empty bodies. The GOAL says why in one sentence. When a problem lets the learner add lemmas, its GOAL also carries M080's review rule: every added lemma has `{:induction false}`, and no other `{:induction …}` attribute is allowed. Probed loophole: a helper with Trans's statement and an empty body, or a helper marked `{:induction a, b, c}`, verifies under `./check`. Each problem gets a matching Traps bullet.
-- **Guide objects (never the exercise's own).** The guide is `module <ID>Guide { … }`. It opens with a "the guide's own objects" block, then Part R (one construct per entry, its step marked `// ◀ Rk`, probes written `// ? `), then Part W. Part W is left out when R already combines the entries, as in E098. Placeholders already in use:
-  - E096: `AllSame(s, c)` and `Comparable(p, s)`.
-  - E097: `datatype Maybe<T> = Nothing | Just(get: T)`, which stands in for Option in every later guide; also `IsDigit`, `R2_Any`, `R3_Digit` and `W1_AorB`.
-  - E098: `NoSpace(s)`, and the common-suffix mirror `s + c == t + c`.
+- **Guide objects (never the exercise's own).** The guide is `module <ID>Guide { … }`. It opens with a "the guide's own objects" block, then Part R (one construct per entry, its step marked `// ◀ Rk`, probes written `// ? `), then Part W. Part W is left out when R already combines the entries, as in E097. Placeholders already in use:
+  - E095: `AllSame(s, c)` and `Comparable(p, s)`.
+  - E096: `datatype Maybe<T> = Nothing | Just(get: T)`, which stands in for Option in every later guide; also `IsDigit`, `R2_Any`, `R3_Digit` and `W1_AorB`.
+  - E097: `NoSpace(s)`, and the common-suffix mirror `s + c == t + c`.
   - M080: `Dom(s, t)`, `Pre(p, s)` (a recursive prefix test) and `Num(s)` (leading spaces, then a digit).
   - Reuse these for constructs that recur. A new problem picks fresh objects for the construct it teaches.
 - **SKELETON phrasing.** Number the steps and end each with right-aligned entry refs (`R2, W1`). Then write a `Checkpoints.` paragraph that quotes exact verifier text and the clause or related location it points to. Error texts measured so far:
@@ -65,9 +65,9 @@ Catalog section for `dafny/medium|hard/07_strings_parsing_encodings/` (warm-ups 
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E096 | Starts with | easy | 1-3 min |  |
-| E097 | Parse one character | easy | 1-3 min |  |
-| E098 | Cancel a common prefix | easy | 1-2 min |  |
+| E095 | Starts with | easy | 1-3 min |  |
+| E096 | Parse one character | easy | 1-3 min |  |
+| E097 | Cancel a common prefix | easy | 1-2 min |  |
 | M079 | Palindrome check | medium | 5-10 min | M12 |
 | M080 | Lexicographic order on strings | medium | 15-20 min |  |
 | M081 | Split on a separator | medium | 15-20 min |  |
@@ -90,7 +90,7 @@ Catalog section for `dafny/medium|hard/07_strings_parsing_encodings/` (warm-ups 
 | H052 | Horspool string search | hard | 45-90 min |  |
 | H053 | KMP prefix function | hard | 60-120 min |  |
 
-#### E096 · Starts with
+#### E095 · Starts with
 
 `starts_with_prefix` · easy · 1-3 min
 
@@ -98,7 +98,7 @@ Catalog section for `dafny/medium|hard/07_strings_parsing_encodings/` (warm-ups 
 - **Constructs:** seq prefix operators `<=` / `<`, refuting a prefix with a differing index
 - **Notes:** Probed (r01): the body `|p| <= |s| && s[..|p|] == p` verifies. NotPrefix fails with an empty body and closes with one `assert "ba"[1] != "bca"[1];`. The stub body `false` fails the ensures. The operator is reused in the prefix-free, parser and border problems.
 
-#### E097 · Parse one character
+#### E096 · Parse one character
 
 `parse_one_char` · easy · 1-3 min
 
@@ -106,7 +106,7 @@ Catalog section for `dafny/medium|hard/07_strings_parsing_encodings/` (warm-ups 
 - **Constructs:** Option of a tuple, `.value.0`/`.value.1` projections, the parser contract s == consumed + rest
 - **Notes:** Probed (draft p01): verifies with `if |s| > 0 && s[0] == c then Some((c, s[1..])) else None`. The stub `None` fails the None clause. The GOAL explains the `(T, string)` tuple and that None must mean 'cannot start here'.
 
-#### E098 · Cancel a common prefix
+#### E097 · Cancel a common prefix
 
 `cancel_common_prefix` · easy · 1-2 min
 

@@ -25,7 +25,7 @@
 //   deficit is 0, no node has a parent, every rank is 0 and nextRank is 1, terminated is false.
 //   WF(s): every per-node seq has length 3, and every parent is -1 or a node. Safety(s): once
 //   terminated is set, every node is passive and no work is in flight. A behavior b
-//   (IsBehavior, as in E108) starts in Init and takes Next steps. Prove NoFalseTermination:
+//   (IsBehavior, as in E107) starts in Init and takes Next steps. Prove NoFalseTermination:
 //   every state of every behavior is safe.
 //   Safety alone is not inductive. Inv, the inductive invariant, is yours to design: a hole
 //   outside the spec. The milestones are its obligations, plus two helpers.
@@ -210,7 +210,7 @@ lemma RootAloneWhenIdle(s: State)
 }
 
 // MILESTONE (optional: change or delete)
-// Inv at every index of a behavior: induction on k, as in E108.
+// Inv at every index of a behavior: induction on k, as in E107.
 lemma InvAt(b: seq<State>, k: int)
   requires IsBehavior(b) && 0 <= k < |b|
   ensures Inv(b[k])
@@ -255,8 +255,8 @@ lemma InvAt(b: seq<State>, k: int)
      without the call; with the call, a missing (d) is reported once, at RootAloneWhenIdle,
      and not also twice in the Announce lemma. Then a forall statement over i and j with
      ensures s.work[i][j] == 0, whose body mentions the term that (b) needs.           R1, R2
-  6. InitInv and InvSafe: empty bodies, once Inv is right. InvAt: induction on k (E108).
-  7. NoFalseTermination: a forall statement over k, with InvAt and InvSafe in its body.  E108
+  6. InitInv and InvSafe: empty bodies, once Inv is right. InvAt: induction on k (E107).
+  7. NoFalseTermination: a forall statement over k, with InvAt and InvSafe in its body.  E107
   Checkpoints, each one change to the solution (its Inv has the roles above, one conjunct
   each except (c), which has two; its step lemmas are StepSendWork, StepAttach,
   StepRecvWorkAck, StepAnnounce, …). "Seed n" means the pinned binary run by hand:

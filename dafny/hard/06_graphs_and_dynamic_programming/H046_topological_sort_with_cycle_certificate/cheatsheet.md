@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: methods and lemmas, `requires`/`ensures`, `for` loops with invariants,
-sequences and slices, sets; walk induction with `{:induction false}` (E093); the counting lemmas
+sequences and slices, sets; walk induction with `{:induction false}` (E092); the counting lemmas
 of M072 (a recursive set of values, its member lemma, "no repeats ⇒ as many values as entries",
 "members below `n` ⇒ at most `n` of them"). **New here:** a set built by a loop so that its size is
 known, a set that shrinks by one member per round, a search with a flag and an early `return`, a

@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: functions, lemmas, `requires`/`ensures`, datatypes and `match`,
-sequences and sequence update, lemma calls (M020, E105).
+sequences and sequence update, lemma calls (M020, E104).
 **New here:** `opaque` functions and `reveal`, nonlinear `%` facts proved with arithmetic
 asserts, a `match` that gives each instruction its own lemma calls, and induction over a step
 count (`{:induction false}`, `decreases n`).
@@ -32,7 +32,7 @@ count (`{:induction false}`, `decreases n`).
 Named deviations from RISC-V: Jalr does not clear bit 0 of its target; Beq/Jal offsets are
 multiples of 4 rather than 2 (there are no compressed instructions); and Addi's `imm` and the
 Beq/Jal/Jalr offsets are unbounded ints, where real RISC-V encodes sign-extended 12-, 13- and
-21-bit fields (Addi and Jalr 12, Beq 13, Jal 21; E106 decodes the 12-bit one). The proof never
+21-bit fields (Addi and Jalr 12, Beq 13, Jal 21; E105 decodes the 12-bit one). The proof never
 uses the field widths: every target and value is wrapped anyway.
 
 ## How to read an entry

@@ -11,7 +11,7 @@ lemma under `{:induction false}` does: Dafny never applies automatic induction t
 call only lemmas, so a ghost method cannot stand in for a helper lemma in the exercise.)
 
 **Assumed:** Dafny basics: functions, predicates, lemmas, `requires`/`ensures`, sets (`in`, `*`,
-`<=`), sequences and slices `w[1..]`; E101 (an induction on a word whose hypothesis starts from a
+`<=`), sequences and slices `w[1..]`; E100 (an induction on a word whose hypothesis starts from a
 new state, under `{:induction false}`). **New here:** a set comprehension over two bound variables,
 naming a witness with `:|`, giving the verifier a witness through a membership term, showing a set
 non-empty by a member, and an induction whose hypothesis starts from a new **set** of states.

@@ -4,13 +4,13 @@ Catalog section for `dafny/medium|hard/02_arrays_search_sort_partition/` (warm-u
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E079, E080, E081 and M024. The learner solved M024 in 6 runs with no hints, and all 4 checkpoints it tested matched.)
+**Topic conventions** (from the pilot: E078, E079, E080 and M024. The learner solved M024 in 6 runs with no hints, and all 4 checkpoints it tested matched.)
 
 - **Model shape:** there is no state machine and no channel, crash or leakage model. Data is `array<int>` with unbounded `int`. Copy these frozen names and contract texts verbatim from the pilot files, not from the catalog's prose:
   - `predicate Sorted(s: seq<int>) { forall i, j :: 0 <= i < j < |s| ==> s[i] <= s[j] }`
-  - `CompEx(a, i, j)` with its 4 ensures (E079)
-  - `MinIndex(a, lo) returns (m)` (E080, frozen again in M030)
-  - `FirstAtLeast(a, key) returns (i)` with `requires Sorted(a[..])` (E081). The catalog line still shows an inline forall. M025's `LowerBound` copies the file text.
+  - `CompEx(a, i, j)` with its 4 ensures (E078)
+  - `MinIndex(a, lo) returns (m)` (E079, frozen again in M030)
+  - `FirstAtLeast(a, key) returns (i)` with `requires Sorted(a[..])` (E080). The catalog line still shows an inline forall. M025's `LowerBound` copies the file text.
   - `function Pow2(k: nat): nat { if k == 0 then 1 else 2 * Pow2(k - 1) }` (M024)
 - **Complexity model (oracle):**
   - The first spec region holds all of `module ProbeOracle { export provides Oracle.Contents, Oracle.Repr, Oracle.Valid, Oracle.Probes, Oracle.Len, Oracle.Get reveals Oracle  class Oracle {…} }`. The fields `probes` and `data` are hidden. `Contents` and `Repr` are ghost consts. `Probes()` is a ghost function. `Get` ensures `Probes() == old(Probes()) + 1`.
@@ -20,12 +20,12 @@ Catalog section for `dafny/medium|hard/02_arrays_search_sort_partition/` (warm-u
   - Warm-ups go in flat `dafny/easy/E0NN_<slug>/`; the others go in `dafny/medium|hard/02_arrays_search_sort_partition/<ID>_<slug>/`.
   - A problem has no `module` and no `import` unless it has an oracle.
   - Each method gets its own `BEGIN SPEC`/`END SPEC` region, with its `/* SKELETON · <Name>` directly above it.
-  - Header: `// ID | Title | <catalog time range verbatim> | tags`. M024 says "20 min" but the catalog says "15-20 min", so fix it. Then GOAL, then `BANNED: :|` only where a `:|` cheat verifies (M023, M026). In E080 and E081 it fails on its own, so they have no ban and the case goes in a Traps bullet.
+  - Header: `// ID | Title | <catalog time range verbatim> | tags`. M024 says "20 min" but the catalog says "15-20 min", so fix it. Then GOAL, then `BANNED: :|` only where a `:|` cheat verifies (M023, M026). In E079 and E080 it fails on its own, so they have no ban and the case goes in a Traps bullet.
   - The GUIDE line names every entry, W included ("R1–R4 and W1"). M024's says only "R1–R5", so fix it.
   - HINTS H1–H3 come last, and H3 is a near-solution. Solutions put `// WHY:` on every non-obvious line, such as the lemma call.
 - **Cheatsheet:**
   - The `ANNOTATION_EFFECTS.md` link is `../../` for easy and `../../../` for medium/hard.
-  - After **Assumed/New here**, add a `**Modeling (topic 02):**` paragraph (E081 has one; M024 calls it "The model."). It states the rules that apply: unbounded int, all-pairs Sorted, the two-sided insertion point (no -1), and sorted AND multiset for sorts. E079 and E080 lack this paragraph, so add it when you next touch them.
+  - After **Assumed/New here**, add a `**Modeling (topic 02):**` paragraph (E080 has one; M024 calls it "The model."). It states the rules that apply: unbounded int, all-pairs Sorted, the two-sided insertion point (no -1), and sorted AND multiset for sorts. E078 and E079 lack this paragraph, so add it when you next touch them.
 - **SKELETON phrasing:**
   - Number the steps, with the entry tags (`R2`, `R4, R5`) right-aligned.
   - List invariants in the order they must appear, with the right-hand side elided (`lo <= m < …`, `forall k :: lo <= k < j ==> …`). Say why the order matters ("put it FIRST: … Pow2 takes a nat").
@@ -33,8 +33,8 @@ Catalog section for `dafny/medium|hard/02_arrays_search_sort_partition/` (warm-u
   - State the step arithmetic. For halving: `lo := mid+1` leaves width ⌈w/2⌉−1 and `hi := mid` leaves ⌊w/2⌋, so `2 * w2 <= w`.
   - The `Checkpoints.` paragraph quotes the exact message and where it points, and every checkpoint is measured.
 - **Guide placeholders (never the exercise's objects):**
-  - Each guide is `module <ID>Guide`. It uses `b`/`s`/`t` instead of `a`/`o`, and usually the mirrored order: `Desc`/`MaxFirst(b,p,q)` (E079), `Down` with `W1_first_at_most` (E081).
-  - E080 works on sequences only: `Even`, the longest row in `rows: seq<seq<int>>`, and a counter.
+  - Each guide is `module <ID>Guide`. It uses `b`/`s`/`t` instead of `a`/`o`, and usually the mirrored order: `Desc`/`MaxFirst(b,p,q)` (E078), `Down` with `W1_first_at_most` (E080).
+  - E079 works on sequences only: `Even`, the longest row in `rows: seq<seq<int>>`, and a counter.
   - The oracle's stand-in is the nested `module Meter { class Tally { asked; Count(); Ask() } }`. Each client sits in its own nested module (`R1_client` …) that imports Meter. Halving becomes thirds: `module Thirds { Pow3; lemma R5_third }`.
   - The exercise is then "W1 mirrored" or "W1 with halves". Say which one in the cheatsheet.
 - **Guide header:** add the topic 01 lines about `tools/guide_sync.py --verify <copy>.dfy` (verifies a scratch copy; `check-file` accepts only the 4 folder files). None of the 4 pilot guides has them.
@@ -71,9 +71,9 @@ Catalog section for `dafny/medium|hard/02_arrays_search_sort_partition/` (warm-u
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E079 | Sort three by compare-exchange | easy | 2-3 min |  |
-| E080 | Index of the minimum of a suffix | easy | 2-3 min |  |
-| E081 | Insertion point by linear scan | easy | 2-3 min |  |
+| E078 | Sort three by compare-exchange | easy | 2-3 min |  |
+| E079 | Index of the minimum of a suffix | easy | 2-3 min |  |
+| E080 | Insertion point by linear scan | easy | 2-3 min |  |
 | M014 | Linear search | medium | 5-8 min | M01 |
 | M015 | Is sorted | medium | 5-10 min | M04 |
 | M016 | Count occurrences | medium | 10-15 min | M02 |
@@ -102,7 +102,7 @@ Catalog section for `dafny/medium|hard/02_arrays_search_sort_partition/` (warm-u
 | H016 | LSD radix sort on 4-bit keys | hard | 60-120 min |  |
 | H017 | Binary heap insert | hard | 45-90 min | H06 |
 
-#### E079 · Sort three by compare-exchange
+#### E078 · Sort three by compare-exchange
 
 `sort_three_compare_exchange` · easy · 2-3 min
 
@@ -110,7 +110,7 @@ Catalog section for `dafny/medium|hard/02_arrays_search_sort_partition/` (warm-u
 - **Constructs:** a helper method's contract as the unit of verification, conditional parallel-assignment swap, the sorted + permutation spec shape
 - **Notes:** Card NOTE (measured, reverified): three inline conditional swaps against Sorted(a[..]) run out of resource at 10M; through CompEx it verifies with no hints. This is the topic's first sorted + permutation spec. It differs from E14 (swap, multiset) in that the lesson is modular verification through a contract.
 
-#### E080 · Index of the minimum of a suffix
+#### E079 · Index of the minimum of a suffix
 
 `min_index_of_suffix` · easy · 2-3 min
 
@@ -118,7 +118,7 @@ Catalog section for `dafny/medium|hard/02_arrays_search_sort_partition/` (warm-u
 - **Constructs:** argmin returning an index, a spec quantified over a suffix range, for-loop invariant 'm is an argmin of [lo, j)'
 - **Notes:** Close to E25 (max element VALUE with a ghost witness). The difference: the index is the exec result and the range starts at lo. It is kept because selection sort freezes this exact contract. A `m :| ...` cheat fails (existence not provable, measured).
 
-#### E081 · Insertion point by linear scan
+#### E080 · Insertion point by linear scan
 
 `insertion_point_linear_scan` · easy · 2-3 min
 

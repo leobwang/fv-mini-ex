@@ -6,7 +6,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: methods and lemmas, `requires`/`ensures`, `for` loops with invariants,
-arrays, sequences and slices `s[..k]`, `exists`; E114 (the filter as bits, `H`, `% M` positions).
+arrays, sequences and slices `s[..k]`, `exists`; E113 (the filter as bits, `H`, `% M` positions).
 **New here:** the Bloom filter as an array built from a key list with `k` hashes, an array
 initializer, a nested loop and what it forgets, an invariant with an `exists` in it, a loop that
 computes a ghost `forall`, the sequence constructor `seq(n, f)`, and the three tools for an

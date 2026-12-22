@@ -56,8 +56,8 @@ ghost predicate PumpSplit(d: DFA<nat>, n: nat, w: seq<char>, x: seq<char>, y: se
 /* SKELETON · Pumping
   The milestones come first. They sit below Pumping, outside the spec regions, each with an
   empty body. A helper of your own goes there too; Dafny ignores declaration order.
-  1. RunAppend: E101's proof. No `decreases`: q has the type parameter S, which the default
-     measure skips, so it sees u go down (`decreases |u|` as in WalkAppend does no harm).    E101
+  1. RunAppend: E100's proof. No `decreases`: q has the type parameter S, which the default
+     measure skips, so it sees u go down (`decreases |u|` as in WalkAppend does no harm).    E100
   2. RunIn (a run from a state below n stays below n): induction on u, the call from the state
      after u[0], as in RunAppend; WF says that state is below n too. q is a nat that does not
      go down, so add `decreases |u|` between the ensures and the body.                       R2

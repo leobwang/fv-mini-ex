@@ -111,7 +111,7 @@ must be about that start, and the call passes it. The call also adds a terminati
 default measure is the parameters in order, and the start `p` comes first and is not smaller at
 the call. `decreases |w|` names what does go down. The exercise's snoc lemma has the same shape:
 `q` comes first in its default measure and the call passes `Delta(q, w[0])`, which need not be
-smaller, so it needs the same clause (a lemma whose state is a type parameter, as in E101, does
+smaller, so it needs the same clause (a lemma whose state is a type parameter, as in E100, does
 not: Dafny leaves type parameters out of the default measure). Placeholders: the walker `Step`/`Walk`,
 `R3_Pos(p, w)`: `Walk(p, w) == p + 2 * CountR(w) - |w|`.
 
@@ -186,7 +186,7 @@ not automatic there, so it also calls the mod-step lemma (R1). `Div3` itself is 
 - **`decreases |w|` on the snoc lemma.** The default measure is the parameters in order, so `q`
   comes first, and at the call it changes to `Delta(q, w[0])`, which need not be smaller. The
   default measure fails with "cannot prove termination" (an `int` state would too). With a
-  generic state type (E101's `RunAppend<S>`) no clause is needed.
+  generic state type (E100's `RunAppend<S>`) no clause is needed.
 - **Out of resource is not "false".** Without the mod-step call, the state-invariant lemma gives
   "Verification out of resource", even though every fact it needs is true and each is provable in
   isolation. Give the verifier the intermediate fact: the mod-step lemma (R1), or an

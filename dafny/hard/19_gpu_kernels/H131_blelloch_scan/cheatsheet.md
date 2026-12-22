@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, recursive functions on integers and
 sequences, slices `s[..k]`, `forall` in specs, helper lemmas called from a proof, and the seq
-comprehension `seq(n, i requires … => e)` (E132); the M020 unfolding step for a sum that peels off
+comprehension `seq(n, i requires … => e)` (E131); the M020 unfolding step for a sum that peels off
 the last element; the Hillis-Steele scan of M227, whose run lemma generalizes over the buffer.
 **New here:** a loop-shaped recursion over tree levels whose recursive call changes both the
 level and the array it carries, so the lemma you induct on is a stronger one of your own, stated

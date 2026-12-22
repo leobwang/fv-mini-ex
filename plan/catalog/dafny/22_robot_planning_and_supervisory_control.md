@@ -4,12 +4,12 @@ Catalog section for `dafny/medium|hard/22_robot_planning_and_supervisory_control
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E141, E142, M263)
+**Topic conventions** (from the pilot: E140, E141, M263)
 
-- **Grid model, word for word in every grid problem.** Use `datatype Cell = Cell(r: int, c: int)` (row r, column c, any integers) with the comment `// A grid cell: row r, column c.` Use `predicate Adj4(a: Cell, b: Cell)` with the comment `// 4-connectivity: b is one step from a along a grid axis.`, and copy its two-disjunct body exactly from E141/M263. `Adj4` is not ghost, so code may call it.
+- **Grid model, word for word in every grid problem.** Use `datatype Cell = Cell(r: int, c: int)` (row r, column c, any integers) with the comment `// A grid cell: row r, column c.` Use `predicate Adj4(a: Cell, b: Cell)` with the comment `// 4-connectivity: b is one step from a along a grid axis.`, and copy its two-disjunct body exactly from E140/M263. `Adj4` is not ghost, so code may call it.
 - **Bounds and occupancy.** When the grid is given as `h, w: nat`, bounds are `predicate InGrid(x: Cell, h: nat, w: nat) { 0 <= x.r < h && 0 <= x.c < w }`. When the grid is an `occ: array2<bool>` (true = occupied), use `ghost predicate Free(occ: array2<bool>, x: Cell) reads occ { 0 <= x.r < occ.Length0 && 0 <= x.c < occ.Length1 && !occ[x.r, x.c] }`. `Free` puts its bounds inline and does not call `InGrid`. Keep `Free` ghost: code reads `occ` itself, and the cheatsheet says so.
 - **M263 does not match the catalog.** The catalog entry still says `CheckPath` / `ValidPath(occ, p, s, g)`. The built problem is instead `method SafePrefix(occ, p) returns (k: nat)`, the longest safe prefix. Its four ensures are: `k <= |p|`; every `p[i]` with i < k is Free; `forall i :: 0 <= i < k - 1 ==> Adj4(p[i], p[i + 1])`; and `k < |p| ==> !Free(occ, p[k]) || (0 < k && !Adj4(p[k - 1], p[k]))`. There is no `ValidPath` in the topic. A later problem that needs path validity (M265's `Walk`, M266, H151) restates "consecutive cells are Adj4" in that index form, `forall i :: 0 <= i < |p| - 1 ==> Adj4(p[i], p[i + 1])`. Update the M263 catalog entry.
-- **Shield.** The shape is a function, not a method: `Shield(safe: seq<bool>, a: nat, fallback: nat): nat` (E142). Actions are indices into a safe-set `seq<bool>`. Minimal interference is stated as `safe[a] ==> Shield(…) == a`. H152 extends this text and keeps the name `Shield`.
+- **Shield.** The shape is a function, not a method: `Shield(safe: seq<bool>, a: nat, fallback: nat): nat` (E141). Actions are indices into a safe-set `seq<bool>`. Minimal interference is stated as `safe[a] ==> Shield(…) == a`. H152 extends this text and keeps the name `Shield`.
 - **Dynamics.** Use frozen step functions plus a frozen fold over an event or input `seq`, as the catalog's Modeling rules say. None was built in the pilot, so the first writer of M268 or M269 fixes the fold's name and records it here.
 - **Files.** Use the four files. The header line is `// ID | Title | time | tag, tag, …, robotics`, then `GOAL`, `GUIDE` (lists the entries), `SKELETON · <Name>`, `BEGIN SPEC` … `END SPEC`, and HINTS H1–H3 below the spoiler rule. Only core Dafny 4.11: no imports, no Std, and each problem defines its own Option. The spec region is self-contained, with each shared definition (and its one-line comment) repeated verbatim, and no problem ID appears in it.
 - **Guide and cheatsheet layout.** The guide has `module <ID>Guide { … }` with a "guide's own objects" block, then Part R (one construct each, toggle line `// ◀ Rk`, probes `// ? …`), then Part W (combinations). The cheatsheet has these sections:
@@ -21,9 +21,9 @@ Catalog section for `dafny/medium|hard/22_robot_planning_and_supervisory_control
   - Traps
   - `## Cheatsheet`
 - **Guide placeholder objects.** Never use `Cell`, `occ`, `Adj4` or `Free` in a guide. The pilot's substitutes:
-  - E141: `Pt(x, y)` / `InBox` / `DiagAdj` (diagonal moves) in place of the cell, grid and 4-adjacency.
+  - E140: `Pt(x, y)` / `InBox` / `DiagAdj` (diagonal moves) in place of the cell, grid and 4-adjacency.
   - M263: height map `h: array2<int>`, `Pos(x, y)`, ghost `Below(h, q, cap)` reads h (stands in for `Free`), and ordinary `Gentle(a, b)` (stands in for `Adj4`).
-  - E142: a speed governor `limit[g]` in place of the safe set.
+  - E141: a speed governor `limit[g]` in place of the safe set.
   - Later problems: keep this split (ghost-with-reads stand-in vs. callable stand-in) and pick objects that are not grid cells.
 - **SKELETON style.** Write numbered steps, each ending with the entry tags (`R2, W1`). Then a "Checkpoints." paragraph. Each checkpoint names one removed piece and gives the exact Dafny message plus where it lands (line, or related location the matching ensures). End with "Try a checkpoint on a copy of this file: tools/check-file <copy>." The learner confirmed all 7 M263 checkpoints on a real verifier run. Keep every checkpoint backed by a real run.
 - **Measured facts** (Dafny 4.11):
@@ -68,8 +68,8 @@ I made no edits. The two lines that are not settled yet are the catalog mismatch
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E141 | Grid neighbours, 4-connected | easy | 2-3 min |  |
-| E142 | A safe-RL shield | easy | 1-2 min |  |
+| E140 | Grid neighbours, 4-connected | easy | 2-3 min |  |
+| E141 | A safe-RL shield | easy | 1-2 min |  |
 | M263 | Occupancy-grid path checker | medium | 6-10 min |  |
 | M264 | Configuration space of a square robot | medium | 15-20 min |  |
 | M265 | Manhattan heuristic is admissible on a 4-grid | medium | 6-10 min |  |
@@ -88,7 +88,7 @@ I made no edits. The two lines that are not settled yet are the catalog mismatch
 | H153 | Sensor timestamp pairing: valid, injective, maximal | hard | 30-60 min |  |
 | H154 | Integer trapezoidal velocity profile that stops at the goal | hard | 45-90 min |  |
 
-#### E141 · Grid neighbours, 4-connected
+#### E140 · Grid neighbours, 4-connected
 
 `grid_four_neighbors` · easy · 2-3 min
 
@@ -96,7 +96,7 @@ I made no edits. The two lines that are not settled yet are the catalog mismatch
 - **Constructs:** set comprehension over a set literal of candidates, function ensures
 - **Notes:** p14_easy.dfy verifies the literal-candidates comprehension. Trap (p24, re-run at 10M): `set y: Cell | InGrid(y,h,w) && Adj4(x,y)` is rejected as possibly infinite, and the cheatsheet explains why the candidates are listed. This problem introduces Cell/InGrid/Adj4 for the grid problems.
 
-#### E142 · A safe-RL shield
+#### E141 · A safe-RL shield
 
 `action_shield` · easy · 1-2 min
 
@@ -110,7 +110,7 @@ I made no edits. The two lines that are not settled yet are the catalog mismatch
 
 - **Spec:** Over `occ: array2<bool>` (true = occupied), frozen `Free(occ, x)` (in bounds and not occupied), `Adj4`, and `ghost predicate ValidPath(occ, p, s, g) := |p| >= 1 && p[0] == s && p[|p|-1] == g && every p[i] is Free && consecutive cells are Adj4`. Write `method CheckPath(occ: array2<bool>, p: seq<Cell>, s: Cell, g: Cell) returns (ok: bool)` with `ensures ok <==> ValidPath(occ, p, s, g)`.
 - **Constructs:** array2 indexing with bounds guards, a loop with two prefix invariants (free cells, adjacent pairs), early return, reads clause on a ghost predicate
-- **Notes:** p15_pathcheck.dfy: about 15 lines verify. The iff rules out constant answers. This problem fixes the frozen ValidPath text (grid planning itself is covered by 06/H040, M070 and E093). It is the plan validator that a supervisor runs before executing a plan.
+- **Notes:** p15_pathcheck.dfy: about 15 lines verify. The iff rules out constant answers. This problem fixes the frozen ValidPath text (grid planning itself is covered by 06/H040, M070 and E092). It is the plan validator that a supervisor runs before executing a plan.
 
 #### M264 · Configuration space of a square robot
 
@@ -311,7 +311,7 @@ I made no edits. The two lines that are not settled yet are the catalog mismatch
 - strips_plan_checker: added `!ok ==> bad >= -1` so the diagnostic cases are exhaustive.
 - mapf_reservation_table: AddInv now requires |p| >= 1; Commit's ensures add 'committed is an in-order subsequence of cands' and 'every candidate nonempty'. The notes say park must keep the minimum time (AddInv is unconditional) and that only the vertex part was probed.
 - astar_consistent_heuristic: added the reduced-cost view (A* = Dijkstra on W[u][v] - h[u] + h[v]) to the HeurAlongPath milestone and to the solution path.
-- Cross-catalog duplicate notes: safety_game_shield vs 09 H063 (generic gfp of safety) are distinct; grid_wavefront_planner's Trap milestone reuses 06 E093's closed-set fact; ros2_keep_last_queue vs 04 H025 are distinct.
+- Cross-catalog duplicate notes: safety_game_shield vs 09 H063 (generic gfp of safety) are distinct; grid_wavefront_planner's Trap milestone reuses 06 E092's closed-set fact; ros2_keep_last_queue vs 04 H025 are distinct.
 - features_checked: re-ran 11 drafter probes at the learner limit of 10M (the draft had run most at 5M). All matched. Added reviewer probes r1-r4 with exact evidence, covering the nat-negation and inline-exists trigger traps.
 - Modeling rules: geometry and planner rules updated for the deterministic RRT model and the Dafny 23 collision boundary; trap list extended with `-(step as int)`, `vs[k+1] + 1 == vs[k]` and named-predicate triggers; draft IDs replaced by slugs.
 

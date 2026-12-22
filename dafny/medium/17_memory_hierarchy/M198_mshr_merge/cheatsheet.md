@@ -9,7 +9,7 @@ Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS
 
 **Assumed:** Dafny basics: methods, functions, lemmas, `requires`/`ensures`, datatypes with update
 syntax `d.(f := v)` (E031), maps, sets and sequences, multisets (E053), ghost predicates (E046),
-map comprehensions (E041), ghost constructor fields (E062). **New here:** an invariant line that
+map comprehensions (E041), ghost constructor fields (E061). **New here:** an invariant line that
 ties a ghost record to the compiled data; a ghost field updated by compiled code; map keys and
 size after update and key removal, and a multiset kept equal to `multiset(m.Keys)`; a negated
 `exists` predicate as a freshness requires; a map comprehension over a sequence joined with `+`.
@@ -111,7 +111,7 @@ when `a` has no MSHR and all `MSHRS` are busy, and ask for `Inv(mem, s')`.
 
 ### The ghost field
 
-**R2 · a ghost constructor field** (E062) changes the **goal list** of compiled code: the field
+**R2 · a ghost constructor field** (E061) changes the **goal list** of compiled code: the field
 exists only for the verifier. A compiled method may build it and update it (`t.(log := …)`), and
 specs may read it; compiled code may not read it, a resolution error reported before any
 verification. An update that leaves the ghost field out keeps its old value, so an `ensures` about

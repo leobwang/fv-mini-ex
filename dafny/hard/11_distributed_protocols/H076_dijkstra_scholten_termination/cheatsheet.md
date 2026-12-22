@@ -9,7 +9,7 @@ step and watch the same errors appear. Generic annotations are in
 `d.(f := v)`, sequences and nested sequence update `c[i := c[i][j := v]]`, `forall` statements.
 From M127: a protocol as a ghost state machine (`Init`, named steps, `Next`), the three
 obligations `InitInv`, `InvStep`, `InvSafe`, and splitting `Next` with
-`if exists … { var … :| …; }`. From E108: a behavior (`IsBehavior`) and induction on an index of
+`if exists … { var … :| …; }`. From E107: a behavior (`IsBehavior`) and induction on an index of
 it. **New here:** designing an inductive invariant yourself, a conservation invariant written as
 a sum of explicit terms, a ghost rank that rules out cycles (the minimal-element argument),
 instantiating a `forall` fact at a term, and one helper lemma per kind of step.
@@ -177,13 +177,13 @@ the call it also fails the `Announce` helper twice, at places that look unrelate
 
 ## Part 6 · `InvAt`
 
-Statement: `Inv` holds at every index `k` of a behavior. Induction on `k` as in E108: `k == 0`
+Statement: `Inv` holds at every index `k` of a behavior. Induction on `k` as in E107: `k == 0`
 by `InitInv(b[0])`; otherwise `InvAt(b, k - 1)`, then `InvStep(b[k - 1], b[k])`.
 
 ## Part 7 · `NoFalseTermination`
 
 Statement: every state of every behavior is safe. A `forall` statement over `k` with
-`ensures Safety(b[k])`, whose body calls `InvAt(b, k)` and `InvSafe(b[k])`, as in E108.
+`ensures Safety(b[k])`, whose body calls `InvAt(b, k)` and `InvSafe(b[k])`, as in E107.
 
 ## Traps
 
@@ -242,5 +242,5 @@ Statement: every state of every behavior is safe. A `forall` statement over `k` 
 | use a known `forall` at index `i` | mention its term: `assert s.deficit[i] == 0;` (inside a `forall` statement over `i`) | R2 |
 | a proof that passes on one solver seed only | an assert that mentions the terms it needs; test with `--boogie -randomSeed:n --boogie -randomizeVcIterations:1` | R2 |
 | read a failing step lemma | its related location is the conjunct the step could not keep | W1 |
-| `Inv` at every index of a behavior | `InvAt(b, k)`: induction on `k` with `InitInv` and `InvStep` | E108 |
+| `Inv` at every index of a behavior | `InvAt(b, k)`: induction on `k` with `InitInv` and `InvStep` | E107 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

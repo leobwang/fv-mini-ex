@@ -21,7 +21,7 @@ through each other on the way. A robot whose plan has ended waits at its goal fo
 (wait-at-goal semantics, `Pos`), so a conflict may happen long after one plan ended: a robot can
 drive into another robot parked at its goal. That is why the postconditions range over every tick
 `u: nat`, not just the ticks inside the plans. The model: `Cell(r, c)` over integers, a plan
-`seq<Cell>` with at least one cell. `Cell` (with its comment) is word for word the text of E141
+`seq<Cell>` with at least one cell. `Cell` (with its comment) is word for word the text of E140
 (Grid neighbours, 4-connected) and the topic's other grid problems; `Pos` and `ConflictAt` are
 fixed here, and the reservation-table problem of this topic reuses them. Not modelled: robot size,
 following conflicts (entering a cell another robot is just leaving), more than two robots, and

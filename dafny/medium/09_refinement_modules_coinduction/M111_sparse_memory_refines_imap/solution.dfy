@@ -101,7 +101,7 @@ module SparseMemory refines MemorySpec {
 
 /* SKELETON · Write
   1. The meaning after the write is Abs(m)[a := v]: a reads v, every other address keeps its
-     value (E103's imap update).
+     value (E102's imap update).
   2. Two cases on v. A v that your Inv lets you store goes in with an update m[a := v]. For
      any other v, remove the key with m - {a}, and check that a then reads what
      Abs(m)[a := v] says it reads.                                                       R2, R3

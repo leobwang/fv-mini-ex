@@ -7,7 +7,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, lemmas, `requires`/`ensures`, `if`, `assert`, `var`, an
 `exists` goal proved by giving its witness. From M060: what the verifier knows about `/` and `%`,
-a lemma call at chosen arguments, the decomposition `assert e == t + k * m;`. From E089: the
+a lemma call at chosen arguments, the decomposition `assert e == t + k * m;`. From E088: the
 `Divides` predicate and `DividesLinear`. **New here:** calling a method that has a contract
 (the GIVEN `ExtGcd`), returning an `Option`, proving a `forall` goal with a forall statement, a
 remainder written as a combination of the two numbers, what `d >= 2` rules out, replacing

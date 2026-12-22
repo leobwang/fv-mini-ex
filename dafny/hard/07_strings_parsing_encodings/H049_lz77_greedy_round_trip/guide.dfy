@@ -16,12 +16,12 @@ Part R: one entry per construct the exercise needs, on the guide's own objects (
 copies, no compressor). There is no Part W: R3 already combines R2's induction with the slice
 steps, R4 feeds a lemma into a quantifier, and putting R1–R4 together is the exercise.
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, sequences, slices and concatenation; a
-`string` is a `seq<char>`), induction with `{:induction false}` (M080, M087), E098's Cancel step.
+`string` is a `seq<char>`), induction with `{:induction false}` (M080, M087), E097's Cancel step.
 */
 module H049Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
-  // AllSame(s, c) (E096's placeholder): every character of s is c, tested from the front.
+  // AllSame(s, c) (E095's placeholder): every character of s is c, tested from the front.
   ghost predicate AllSame(s: string, c: char) {
     |s| == 0 || (s[0] == c && AllSame(s[1..], c))
   }
@@ -46,7 +46,7 @@ module H049Guide {
       var (a, b) := Tally(s, d - 1);
       if s[d - 1] == 'a' then (a + 1, b) else (a, b + 1)
   }
-  // Maybe (E097's placeholder for an Option type): Nothing, or Just a value.
+  // Maybe (E096's placeholder for an Option type): Nothing, or Just a value.
   datatype Maybe<T> = Nothing | Just(get: T)
   // Acc(s, i, out): an accumulator. It walks UP from position i to |s| and appends s[i], s[i + 1],
   // … to the end of out, one character per step, so out grows while i grows. At the end it

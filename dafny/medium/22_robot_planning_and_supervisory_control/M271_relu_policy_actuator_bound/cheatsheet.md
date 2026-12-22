@@ -9,14 +9,14 @@ step and watch the same errors appear. Generic annotations are in
 slices `s[1..]`, recursive functions, `forall` in specs. From M270: the interval text (`I`, `In`,
 `Add`, `Scale`, `ScaleSound`), interval soundness, induction as a recursive lemma call under
 `{:induction false}`, and the forall statement; R1 and R3 recap the last two on sequences. From
-E142: what a shield is. **New here:** an `opaque` function used only through a given lemma (R2),
+E141: what a shield is. **New here:** an `opaque` function used only through a given lemma (R2),
 facts about the elements of a seq comprehension (W2), and chaining lemma calls so that one call's
 `ensures` is the next call's `requires` (R4).
 
 **The domain in one paragraph.** A robot's controller can be a small neural network (a policy): it
 reads sensor values `x` and outputs one motor command. The motor saturates outside
 `[-umax, umax]`, so before a shield (a filter between the policy and the motor that passes safe
-commands and replaces unsafe ones, as in E142) or a simplex supervisor (a monitor that switches to
+commands and replaces unsafe ones, as in E141) or a simplex supervisor (a monitor that switches to
 a trusted fallback controller) lets the policy drive, someone must show that the command stays in
 range for every sensor reading the robot can see, not just the readings in a test set. The
 readings are known to lie in a box: `x[k]` in the interval `B[k]`. Interval bound propagation

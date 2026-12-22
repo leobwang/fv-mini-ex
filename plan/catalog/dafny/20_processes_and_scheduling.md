@@ -4,19 +4,19 @@ Catalog section for `dafny/medium|hard/20_processes_and_scheduling/` (warm-ups i
 
 ## Topic conventions
 
-**Topic conventions** (pilot: E135, E136, E137, M236. Learner on M236: solved in 5 verifier runs: 1 real run, which passed first time, plus 4 optional checkpoint runs. No hints, about 10-15 min. Nothing was misleading, and every checkpoint tried matched its stated error count and kind. Main complaint: the medium reads like a recipe.)
+**Topic conventions** (pilot: E134, E135, E136, M236. Learner on M236: solved in 5 verifier runs: 1 real run, which passed first time, plus 4 optional checkpoint runs. No hints, about 10-15 min. Nothing was misleading, and every checkpoint tried matched its stated error count and kind. Main complaint: the medium reads like a recipe.)
 
-- **Slot-table types. Copy them verbatim from M236 into every process-table problem (M237, M238, H136, ...):** `const INIT: int := 1`, `datatype Status = Running | Zombie(code: int)`, `datatype Slot = Free | Used(parent: int, status: Status)`, the compiled `predicate IsChild(s: Slot, p: int) { s.Used? && s.parent == p }`, and `ghost predicate NoDangling(s: seq<Slot>)`. NoDangling says every Used slot `c != INIT` has `0 <= s[c].parent < |s|`, `s[c].parent != c` and `s[s[c].parent].Used?`. It does not constrain INIT, which is a modeling artifact that each GOAL states in one sentence. Each type or predicate has a one-line `//` comment above it inside BEGIN SPEC. The table is `procs: array<Slot>` with `requires INIT < procs.Length`. Whole-table facts are stated on `procs[..]` and `old(procs[..])`. Per-slot pre-states are `old(procs[k])`. A counter is a recursive `ghost function CountX(s: seq<Slot>, p: int, n: int): nat requires 0 <= n <= |s|` over a prefix, shaped like `CountChildren`, plus `returns (x: nat)`. The zombie-children set is E137's `ZombieChildren(s, p)` comprehension.
-- **Single-process state machines.** These use E135's form: enumerated `PState = New | Ready | Running | Blocked | Zombie`, `Event = Admit | Dispatch | Preempt | Block | Wake | Exit`, `const Table: set<(PState, Event, PState)>`, and the "legal or ignored" ensures `(s, e, Step(s, e)) in Table || (Step(s, e) == s && forall t :: (s, e, t) !in Table)`. PState and Status both have constructors named `Running` and `Zombie`. Never put both in one file; that was not tested, so avoid it.
+- **Slot-table types. Copy them verbatim from M236 into every process-table problem (M237, M238, H136, ...):** `const INIT: int := 1`, `datatype Status = Running | Zombie(code: int)`, `datatype Slot = Free | Used(parent: int, status: Status)`, the compiled `predicate IsChild(s: Slot, p: int) { s.Used? && s.parent == p }`, and `ghost predicate NoDangling(s: seq<Slot>)`. NoDangling says every Used slot `c != INIT` has `0 <= s[c].parent < |s|`, `s[c].parent != c` and `s[s[c].parent].Used?`. It does not constrain INIT, which is a modeling artifact that each GOAL states in one sentence. Each type or predicate has a one-line `//` comment above it inside BEGIN SPEC. The table is `procs: array<Slot>` with `requires INIT < procs.Length`. Whole-table facts are stated on `procs[..]` and `old(procs[..])`. Per-slot pre-states are `old(procs[k])`. A counter is a recursive `ghost function CountX(s: seq<Slot>, p: int, n: int): nat requires 0 <= n <= |s|` over a prefix, shaped like `CountChildren`, plus `returns (x: nat)`. The zombie-children set is E136's `ZombieChildren(s, p)` comprehension.
+- **Single-process state machines.** These use E134's form: enumerated `PState = New | Ready | Running | Blocked | Zombie`, `Event = Admit | Dispatch | Preempt | Block | Wake | Exit`, `const Table: set<(PState, Event, PState)>`, and the "legal or ignored" ensures `(s, e, Step(s, e)) in Table || (Step(s, e) == s && forall t :: (s, e, t) !in Table)`. PState and Status both have constructors named `Running` and `Zombie`. Never put both in one file; that was not tested, so avoid it.
 - **One kernel operation = one method.** A single-call medium (exit, waitpid, alloc_pid, context switch) is a `method` on the array with `modifies`. Its GOAL says "<Op> is one atomic step under the kernel lock: nothing else runs meanwhile." Multi-step protocol mediums use the frozen St/Init/Next/Safety/IsTrace/Safe shape from the Modeling rules. The pilot did not exercise that shape, so the first protocol writer measures it.
 - **No crash, loss or leakage model.** Each GOAL names its real-interface subset and its exclusions in one sentence: "Linux's exit ... (forget_original_parent, then the zombie state)", "No subreapers, no ptrace, no SIGCHLD", "xv6-riscv push_off/pop_off".
-- **File layout.** Top level, no module. Header `// ID | Title | time | tags`, then GOAL, then the GUIDE three-liner (`Entries R1–Rn[, W1]: ...`). Types go in their own BEGIN/END SPEC region. Then comes `/* SKELETON · <Name> ... */`, then the target's own SPEC region; E135, which has no separate type region, puts the SKELETON first. Give one SKELETON per learner-written function (E136 has two). A frozen test lemma such as E136's `Nesting` gets its own SPEC region with body `{}`.
+- **File layout.** Top level, no module. Header `// ID | Title | time | tags`, then GOAL, then the GUIDE three-liner (`Entries R1–Rn[, W1]: ...`). Types go in their own BEGIN/END SPEC region. Then comes `/* SKELETON · <Name> ... */`, then the target's own SPEC region; E134, which has no separate type region, puts the SKELETON first. Give one SKELETON per learner-written function (E135 has two). A frozen test lemma such as E135's `Nesting` gets its own SPEC region with body `{}`.
 - **Stubs and solutions.** A function stub is a wrong value plus `// TODO` (`s`, `i`, `{}`). A method stub is an empty body `{}`. The solution puts a `// WHY:` comment on each non-obvious line. HINTS H1-H3 come last, and H3 gives the key lines nearly verbatim.
 - **SKELETON phrasing.** Numbered steps with entry IDs right-aligned. Say "no step" explicitly wherever automation closes a goal. A `Checkpoints.` paragraph quotes each exact message, where it lands and the error count, and ends with "Try a checkpoint on a copy: tools/check-file <copy>." Re-run every checkpoint.
 - **Guides.** Each guide is `module <ID>Guide` with a "guide's own objects" block, Part R (one entry per construct, `// ◀ Rk` steps, `// ?` probes) and Part W. Guides never use Slot/Status/INIT/procs/IsChild/NoDangling/PState/Table/Irq. Placeholders so far:
-  - E135: the door (`Door = Shut|Ajar|Locked`, `Act`, `Moves`).
-  - E136: the buffer `Buf(n, full)` with `Tidy`.
-  - E137: exam papers (`Paper = Blank|Marked(student, grade)`, `Grade = Pass|Fail(points)`).
+  - E134: the door (`Door = Shut|Ajar|Locked`, `Act`, `Moves`).
+  - E135: the buffer `Buf(n, full)` with `Tidy`.
+  - E136: exam papers (`Paper = Blank|Marked(student, grade)`, `Grade = Pass|Fail(points)`).
   - M236: wiki pages (`Page = Gone|Live(up, views, retired)`, `HOME = 0`, `LinksTo`, `Linked`, `NoSelfLink`, `CountRetired`).
   Later in-place table guides may reuse the wiki pages. Otherwise pick a fresh everyday object of the same shape.
 - **Measured automation (no step needed):**
@@ -66,9 +66,9 @@ Catalog section for `dafny/medium|hard/20_processes_and_scheduling/` (warm-ups i
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E135 | Process state transitions | easy | 2-3 min |  |
-| E136 | Interrupt-disable nesting counter | easy | 1-3 min |  |
-| E137 | Zombie children of a process | easy | 1-2 min |  |
+| E134 | Process state transitions | easy | 2-3 min |  |
+| E135 | Interrupt-disable nesting counter | easy | 1-3 min |  |
+| E136 | Zombie children of a process | easy | 1-2 min |  |
 | M236 | Exit reparents orphans to init | medium | 10-15 min |  |
 | M237 | waitpid(-1, WNOHANG) on a slot table | medium | 10-15 min |  |
 | M238 | Cyclic PID allocation | medium | 12-18 min |  |
@@ -90,7 +90,7 @@ Catalog section for `dafny/medium|hard/20_processes_and_scheduling/` (warm-ups i
 | H141 | Futex mutex: mutual exclusion and no lost wakeup | hard | 60-120 min |  |
 | H142 | Chase-Lev work-stealing deque under SC | hard | 90-120 min |  |
 
-#### E135 · Process state transitions
+#### E134 · Process state transitions
 
 `process_state_transitions` · easy · 2-3 min
 
@@ -98,7 +98,7 @@ Catalog section for `dafny/medium|hard/20_processes_and_scheduling/` (warm-ups i
 - **Constructs:** match on a tuple `match (s, e)` with a wildcard case; set-of-tuples membership
 - **Notes:** Probed (r1): the tuple-match body verifies, and the stub `s` fails. The table is deterministic, so the ensures pins Step completely. Trap: a wildcard case placed first.
 
-#### E136 · Interrupt-disable nesting counter
+#### E135 · Interrupt-disable nesting counter
 
 `irq_disable_nesting` · easy · 1-3 min
 
@@ -106,7 +106,7 @@ Catalog section for `dafny/medium|hard/20_processes_and_scheduling/` (warm-ups i
 - **Constructs:** datatype update with two fields `i.(depth := i.depth + 1, enabled := false)` in a function body
 - **Notes:** Trap: an Enable that always sets `enabled := true`; the test lemma catches it. A warm-up for the nesting depth in the trap-frames hard problem.
 
-#### E137 · Zombie children of a process
+#### E136 · Zombie children of a process
 
 `zombie_children_set` · easy · 1-2 min
 

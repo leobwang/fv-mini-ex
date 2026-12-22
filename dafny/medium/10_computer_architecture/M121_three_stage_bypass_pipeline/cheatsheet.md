@@ -5,9 +5,9 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is the lemma or fun
 Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** Dafny basics: functions, lemmas, datatypes and `match`; E105 (the register file `Rd`/`Wr`
+**Assumed:** Dafny basics: functions, lemmas, datatypes and `match`; E104 (the register file `Rd`/`Wr`
 with x0 hardwired, and its `WrSpec`: a frozen lemma with an empty body is a test of the functions it
-mentions, and its errors point at the `ensures` that fails; E105's W1 shows this). **New here:**
+mentions, and its errors point at the `ensures` that fails; E104's W1 shows this). **New here:**
 `Option` latches, a bypass (forwarding) network, Burch-Dill flushing as an abstraction function, the
 commuting diagram, narrowing a test lemma to one case, and induction over clock cycles with
 `{:induction false}`.

@@ -4,21 +4,21 @@ Catalog section for `dafny/medium|hard/23_discrete_event_and_physics_simulation/
 
 ## Topic conventions
 
-**Topic conventions** (pilot: E143, E144, E145, M275. Learner on M275: `./check` passed on the first run, no hints. All checkpoints run and all 22 guide experiments matched the text. The solver already knows Dafny, so this is weak evidence about beginners.)
+**Topic conventions** (pilot: E142, E143, E144, M275. Learner on M275: `./check` passed on the first run, no hints. All checkpoints run and all 22 guide experiments matched the text. The solver already knows Dafny, so this is weak evidence about beginners.)
 
 - **Event queue: copy verbatim from M275, one-line comments included.** `datatype Event = Event(time: int, id: int)`, `ghost predicate Sorted(q: seq<Event>)` (pairwise, by index), `ghost predicate NonDecreasing(t: seq<int>)`, `Insert(q, e)` (stable, `<=` goes behind), `InsertAll(q, xs)` (`decreases |xs|`), the given and proved `InsertOK` / `InsertAllOK` (sortedness plus a multiset equation), and `ghost predicate Causal(h: Event -> seq<Event>)`. For `seq<int>` times (M276, H155, H156) use `NonDecreasing`; keep `Sorted` for events.
 - **Simulator shape.** State datatype + total step function + fuel fold: `datatype Sim = Sim(queue: seq<Event>, log: seq<int>)`, `Step(s, h): Sim` (no change on an empty queue), `Run(s, h, fuel: nat): Sim`, front-recursive with `decreases fuel`. The log is part of the state. These names are for the event loop only: M277 and H157 use `Sim(step, …)` for an input-log fold, and H156 uses `Step` for the action datatype. Never mix the two meanings in one file.
-- **Clocked state (E145).** `St(now, …)`, `ghost predicate Inv(s: St)`, a ghost view (`Pending`) for the specs, and one function `Tick(s: St): St` with the ensures on it. State "nothing is lost" pointwise (`forall t: Timer :: t in … <==> …`), never as a set equality, and always include it: without it a `Tick` that empties the wheel passes.
-- **Invariant tiers.** Medium: freeze `Inv`, as E145 does. M275 is the deliberate exception, because generalizing `Monotone` is its lesson. Hard: `Inv` is a hole, and the SKELETON gives the conjuncts' roles, never their formulas. The pilot did not exercise the `NextStep(s, s', st)` relation or an `Inv` hole; the first hard writer must measure them.
-- **Physics and boxes.** Integer ticks or ms, frozen `const NAME: int := v` with its unit in a comment. Copy `Box(minx, maxx, miny, maxy)`, `ghost predicate WF(b)` and compiled `Contains(b, x, y)` from E144. Its method is `Overlaps`; the frozen predicate in M286 and H161 is `Overlap`, defined by the four `<=` comparisons.
+- **Clocked state (E144).** `St(now, …)`, `ghost predicate Inv(s: St)`, a ghost view (`Pending`) for the specs, and one function `Tick(s: St): St` with the ensures on it. State "nothing is lost" pointwise (`forall t: Timer :: t in … <==> …`), never as a set equality, and always include it: without it a `Tick` that empties the wheel passes.
+- **Invariant tiers.** Medium: freeze `Inv`, as E144 does. M275 is the deliberate exception, because generalizing `Monotone` is its lesson. Hard: `Inv` is a hole, and the SKELETON gives the conjuncts' roles, never their formulas. The pilot did not exercise the `NextStep(s, s', st)` relation or an `Inv` hole; the first hard writer must measure them.
+- **Physics and boxes.** Integer ticks or ms, frozen `const NAME: int := v` with its unit in a comment. Copy `Box(minx, maxx, miny, maxy)`, `ghost predicate WF(b)` and compiled `Contains(b, x, y)` from E143. Its method is `Overlaps`; the frozen predicate in M286 and H161 is `Overlap`, defined by the four `<=` comparisons.
 - **No crash, loss or leakage model in this topic.** The adversary is a function parameter (`h`, `step`, `f`) under a frozen ghost predicate, or an explicit input log. When a hypothesis matters, a second lemma shows it is needed by a concrete `exists` witness (`AcausalBreaks`; later `Tight`, `TooSmallCells`).
-- **Files.** The usual four. Core Dafny only: no imports, no Std, and no module in `problem.dfy` or `solution.dfy`; the guide is `module <ID>Guide`. Order: header `// ID | Title | time | tags [Rnn]`, GOAL, GUIDE, SPEC region with the definitions, then per target a SKELETON, its own SPEC region and the body, then HINTS H1–H3. With a single SPEC region (E143, E144) the SKELETON comes first. Helper lemmas and a learner-found invariant go outside the SPEC regions; the solution names them `Inv` and `RunOK`.
+- **Files.** The usual four. Core Dafny only: no imports, no Std, and no module in `problem.dfy` or `solution.dfy`; the guide is `module <ID>Guide`. Order: header `// ID | Title | time | tags [Rnn]`, GOAL, GUIDE, SPEC region with the definitions, then per target a SKELETON, its own SPEC region and the body, then HINTS H1–H3. With a single SPEC region (E142, E143) the SKELETON comes first. Helper lemmas and a learner-found invariant go outside the SPEC regions; the solution names them `Inv` and `RunOK`.
 - **GOAL.** Define each domain word at first use (clock, causal, stable, accumulator, backlog), and say what happens at the boundary: ties, touching boxes, an empty queue, the clamped case.
 - **SKELETON.** `/* SKELETON · <Name>`, numbered steps in words with entry tags right-aligned, and "nothing to write" said openly where automation closes a goal. Then `Checkpoints.`: remove one piece, quote the exact message, the error count and the related location. End with "Try a checkpoint on a copy: tools/check-file <copy>." Back every checkpoint with a real run.
 - **Guide objects.** No events, queues, clocks, boxes or timers. Used so far:
-  - E143: egg cartons, volume dial, kitchen scale.
-  - E144: hall seats `Seat`, opening hours `Open`, a meeting.
-  - E145: `Game`, rubbish bins `Street`.
+  - E142: egg cartons, volume dial, kitchen scale.
+  - E143: hall seats `Seat`, opening hours `Open`, a meeting.
+  - E144: `Game`, rubbish bins `Street`.
   - M275: `Grows(f)`, coin payer `Pay`/`PayStep`/`PayRun`, `Iter`, work list `Work(todo, done)` with `Visit`/`Explore`.
   - W entries share the exercise's plan but use a different relation: M275's W1 links `done` and `todo` by "not in", the exercise by `<=`.
 - **Closes with no step (pilot):** `x / d * d + x % d == x` and `0 <= x % d < d` for a named constant `d`; one residue per window of `W` consecutive integers; all of `Tick`'s ensures with the 8-slot union written out; `(exists …) ==> r`; the link invariant when the log is empty; applying a lambda (`f(0) == -1`).
@@ -38,7 +38,7 @@ Catalog section for `dafny/medium|hard/23_discrete_event_and_physics_simulation/
 - **Learner feedback.** Nothing blocked. (1) SKELETON step 2 plus the "log's indexes" trap nearly give the link conjunct away. In later mediums, a trap must not spell out the shape of the fact the learner has to find. (2) `tools/guide_sync.py` stops with "missing solution.dfy" if the solution was moved away. M275's guide header now says so; copy that sentence into later guides.
 - **Built specs that differ from their cards (update the cards):**
   - M275: `Run` returns a `Sim`, not `seq<int>`. `Monotone` starts from `Sim(q, [])`, also ensures the final queue is `Sorted`, and has no `{:induction false}`. The learner's lemma uses an invariant on `Sim`, not a `now` parameter.
-  - E143: exactness is `acc + ft < (MAXSTEPS + 1) * DT ==> …`, and an added ensures forces `steps == MAXSTEPS` from that total on.
+  - E142: exactness is `acc + ft < (MAXSTEPS + 1) * DT ==> …`, and an added ensures forces `steps == MAXSTEPS` from that total on.
 
 
 **Scope:** Dafny topic 23 teaches safety and functional correctness of simulators, in integer discrete time. Three strands: (a) discrete-event simulation: stable event queues, causality of handlers, timing wheels, queueing (Lindley recursion and an event-driven single-server queue), snapshot replay and rollback netcode, and conservative parallel DES (Chandy-Misra-Bryant). (b) Cellular automata: double-buffered and line-buffered Life, translation equivariance of torus Life, falling sand, the HPP lattice gas, and the Abelian sandpile. (c) Integer physics stepping: fixed-timestep accumulator, no-tunneling speed bounds, integer Verlet reversibility, symplectic vs explicit Euler, and broad-phase collision (spatial hash, sweep-and-prune, sweep line). Boundaries: narrow-phase geometry, swept-segment tests, kinematics and motion planning belong to the sibling robotics topic (Dafny 22). Priority-queue data structures as such (heaps) belong to Dafny 02/03, and scheduling and timers inside an OS kernel to Dafny 20. Liveness (deadlock freedom of CMB null messages, eventual stabilization as "eventually") and continuous ODEs belong to Lean. Running time is never a theorem.
@@ -58,9 +58,9 @@ Catalog section for `dafny/medium|hard/23_discrete_event_and_physics_simulation/
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E143 | Fixed-timestep accumulator with a spiral-of-death clamp | easy | 2-3 min |  |
-| E144 | An AABB overlap test is exact | easy | 2-3 min |  |
-| E145 | A hashed timing wheel fires exactly the due timers and loses none | easy | 2-3 min |  |
+| E142 | Fixed-timestep accumulator with a spiral-of-death clamp | easy | 2-3 min |  |
+| E143 | An AABB overlap test is exact | easy | 2-3 min |  |
+| E144 | A hashed timing wheel fires exactly the due timers and loses none | easy | 2-3 min |  |
 | M275 | Causal handlers keep the simulation clock monotone | medium | 15-20 min |  |
 | M276 | Replaying a single-server queue log: Lindley's recursion in closed form | medium | 10-15 min |  |
 | M277 | Replay seek: restore a periodic snapshot and re-simulate | medium | 10-15 min |  |
@@ -82,7 +82,7 @@ Catalog section for `dafny/medium|hard/23_discrete_event_and_physics_simulation/
 | H160 | The Abelian sandpile: every stabilization topples the same sites equally often | hard | 45-90 min |  |
 | H161 | Sweep-line broad phase over endpoint events is sound and complete | hard | 60-120 min |  |
 
-#### E143 · Fixed-timestep accumulator with a spiral-of-death clamp
+#### E142 · Fixed-timestep accumulator with a spiral-of-death clamp
 
 `fixed_timestep_accumulator` · easy · 2-3 min
 
@@ -90,7 +90,7 @@ Catalog section for `dafny/medium|hard/23_discrete_event_and_physics_simulation/
 - **Constructs:** multiple return values, / and % by a named constant, clamping
 - **Notes:** Probed (p20, r4): the 3-line body verifies and the stub `steps := 0; acc2 := acc` fails. In the clamped case the spec leaves acc2 free in [0, DT): keeping total % DT and resetting to 0 both pass, and the GOAL says either is a valid drop-the-backlog policy. Trap for the Traps bullet: acc2 := acc + ft - MAXSTEPS * DT breaks 0 <= acc2 < DT. Introduces the topic's integer-tick convention.
 
-#### E144 · An AABB overlap test is exact
+#### E143 · An AABB overlap test is exact
 
 `aabb_overlap_witness` · easy · 2-3 min
 
@@ -98,7 +98,7 @@ Catalog section for `dafny/medium|hard/23_discrete_event_and_physics_simulation/
 - **Constructs:** existential postcondition, witness by assert, if-then-else expression
 - **Notes:** Probed (p01): without the witness assert the <== direction fails; with it, verified. Prepares the Overlap predicate that the sweep-and-prune medium and the sweep-line hard freeze. Touching boxes count as overlapping (closed intervals); the GOAL says so. Coordinate with Dafny 22: its swept-segment-vs-box problem uses the same max-of-mins witness, so 22 must not also add an AABB-overlap easy (or this one moves there and 23 references it).
 
-#### E145 · A hashed timing wheel fires exactly the due timers and loses none
+#### E144 · A hashed timing wheel fires exactly the due timers and loses none
 
 `timing_wheel_tick` · easy · 2-3 min
 

@@ -8,7 +8,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 **Assumed:** Dafny basics: datatypes and `match`, functions, lemmas, `ensures`, lemma calls,
 induction by a recursive lemma call, `{:induction false}`, a `decreases` clause on one parameter
 (M006), a lexicographic `decreases A, B` on parameters (M005, recapped in R1), how far Dafny
-unfolds a recursive function (E076), and a lemma call before a function's result (E077).
+unfolds a recursive function (E075), and a lemma call before a function's result (E076).
 **New here:** a measure computed by functions of a datatype argument, as the components of a
 lexicographic measure; a lemma's `ensures` as the carrier of a fact that the termination check
 misses; and a lemma whose `decreases` repeats a function's.

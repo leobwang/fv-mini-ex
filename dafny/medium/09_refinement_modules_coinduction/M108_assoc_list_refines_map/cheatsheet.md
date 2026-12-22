@@ -6,7 +6,7 @@ there (R1 is `FlagParity`, with its step in `ParitySpec`; R2 and R3 are `LogPari
 step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E102 (an interface as an `abstract module`, `refines`, bodiless functions, the
+**Assumed:** E101 (an interface as an `abstract module`, `refines`, bodiless functions, the
 abstraction function), M107 (an abstraction function plus a data invariant, without modules) and
 Dafny basics: functions, lemmas, `requires`/`ensures`, sequences and slices, sets and maps.
 **New here:** an interface whose ghost invariant `Inv` the implementation designs, recursion inside

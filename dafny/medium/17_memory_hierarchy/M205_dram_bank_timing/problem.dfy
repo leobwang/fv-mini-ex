@@ -135,7 +135,7 @@ lemma ValidInit()
 
 /* SKELETON · Issue
   1. t := c.lastCmd + 1; (one command per cycle, later than lastCmd), then raise t to the one
-     timing rule cmd must obey, with an if statement as in E128: RD and PRE wait for the last
+     timing rule cmd must obey, with an if statement as in E127: RD and PRE wait for the last
      ACT (tRCD, tRAS); ACT waits for the last PRE (tRP), but only if there was one: at
      lastPre == 0 (GOAL) there is nothing to wait for.
   2. Build c' in a match on cmd, with braces round the cases (match cmd { case ACT(r) => … }):
@@ -170,7 +170,7 @@ method {:isolate_assertions} Issue(c: Bank, cmd: Cmd) returns (c': Bank, t: nat)
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Write Issue's code first: the earliest cycle is a running maximum (E128), and c' updates the
+H1. Write Issue's code first: the earliest cycle is a running maximum (E127), and c' updates the
     registers and appends to the ghost trace (R4). Then build Valid from Issue's errors: the old
     trace is Legal (R1), the open register, one bound line per register (R2), and the witnesses
     the last ensures needs (R3). The assert of R5 tells which Fits rule a missing line serves.

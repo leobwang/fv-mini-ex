@@ -2,7 +2,7 @@
 // GOAL
 //   Expressions are a digit, (l+r) or (l*r), always fully parenthesised. Expr is the syntax tree,
 //   WF(e) says every Lit holds one digit 0..9, and Print(e) is the text, e.g. "((1+2)*3)". Parse
-//   is a recursive-descent prefix parser with E097's contract: from the front of s it reads one
+//   is a recursive-descent prefix parser with E096's contract: from the front of s it reads one
 //   expression and returns Some((e, rest)), with rest the text it did not consume, or None.
 //   Option, Expr, WF, Print, Parse's body and the lemma ParseUnfolds are frozen. Two holes:
 //   (1) Parse's second recursive call is on t[1..], where t is the rest returned by its first

@@ -8,7 +8,7 @@ BUILD_SPEC §12 passes.
 
 ## Easy
 
-### Tour (E001–E075)
+### Tour (E001–E074)
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
@@ -67,25 +67,25 @@ BUILD_SPEC §12 passes.
 | E053 | Multiset multiplicity | multiset multiplicity `m[x]`, multiplicity update `m[x := n]` |  | OK |
 | E054 | Split and rotate with a tuple | tuple types and literals `(a, b)`, tuple destructuring `var (a, b) := e;` in statements and in expressions |  | OK |
 | E055 | Kleene conjunction | match on a tuple scrutinee `match (a, b)`, wildcard `_` and overlapping cases (first match wins) |  | OK |
-| E057 | Multiplication table | `array2<T>`, `new T[m, n]((i, j) => e)`, `Length0`/`Length1`, `t[i, j]` |  | OK |
-| E058 | Inversion pairs | set comprehension with two bound variables and a tuple term |  | OK |
-| E059 | Disjoint map union | map union `m1 + m2` (right-biased override), disjointness `!!`, `.Keys` |  | OK |
-| E060 | First negative with break | `break` in a while loop; after the loop the verifier knows 'guard false or broke' |  | OK |
-| E061 | Two digits with :- | failure-compatible datatype (IsFailure/PropagateFailure/Extract), `:-` elision in a function expression |  | OK |
-| E062 | Deposit with a ghost history | ghost constructor field in a datatype (erased; compiled code may update but not read it) |  | OK |
-| E063 | Leaves of a rose tree | datatype nested through `seq<...>`, mutual recursion across a tree and its forest, default termination via 'element of a seq field is smaller than the datatype' |  | OK |
-| E064 | A DFA as a record of functions | function-typed datatype fields, lambdas stored in a datatype, the variance annotation `<!S>` required when S appears left of an arrow, `const` with a datatype value |  | OK |
-| E065 | A cell object | `class`, field, `constructor`, `new C(args)`, `modifies this`, `old(field)` |  | OK |
-| E066 | Next value or own value | nullable class type `C?` vs non-null `C`, `null`, the 'target object might be null' obligation |  | OK |
-| E067 | Class invariant Valid() | `ghost predicate Valid() reads this` class invariant, `reads this` on functions over fields |  | OK |
-| E068 | Modify one field only | field-granular frame expressions ``c`f`` in modifies (and reads) |  | OK |
-| E069 | Use only what is exported | `module`, `import X = M`, export set `export provides ... reveals ...` (signature-only vs full definition) |  | OK |
-| E070 | Refine an abstract max | `abstract module`, bodiless function in an abstract module, `module B refines A`, abstract import `import S : Spec` and its concrete instantiation `import S = Impl` |  | OK |
-| E071 | Two bytes into a halfword | bit-vector types bv8/bv16, `as` conversions between widths and to int, `<<`, `>>`, `\|`; `!` and `^` on the card |  | OK |
-| E072 | Even by rules | `least predicate` (inductive definition), `least lemma` (induction on derivations, implicit prefix predicate Ev#[k]) |  | OK |
-| E073 | Stream of evens | `codatatype`, corecursive (guarded, non-terminating) function, inductive lemma over an index into a stream |  | OK |
-| E074 | Increment equals shift, up to depth k | prefix equality `s ==#[k] t` on codatatypes, k: nat |  | OK |
-| E075 | Every element at least m | `greatest predicate` (coinductive definition), `greatest lemma` (coinduction; recursive calls need no decreases) |  | OK |
+| E056 | Multiplication table | `array2<T>`, `new T[m, n]((i, j) => e)`, `Length0`/`Length1`, `t[i, j]` |  | OK |
+| E057 | Inversion pairs | set comprehension with two bound variables and a tuple term |  | OK |
+| E058 | Disjoint map union | map union `m1 + m2` (right-biased override), disjointness `!!`, `.Keys` |  | OK |
+| E059 | First negative with break | `break` in a while loop; after the loop the verifier knows 'guard false or broke' |  | OK |
+| E060 | Two digits with :- | failure-compatible datatype (IsFailure/PropagateFailure/Extract), `:-` elision in a function expression |  | OK |
+| E061 | Deposit with a ghost history | ghost constructor field in a datatype (erased; compiled code may update but not read it) |  | OK |
+| E062 | Leaves of a rose tree | datatype nested through `seq<...>`, mutual recursion across a tree and its forest, default termination via 'element of a seq field is smaller than the datatype' |  | OK |
+| E063 | A DFA as a record of functions | function-typed datatype fields, lambdas stored in a datatype, the variance annotation `<!S>` required when S appears left of an arrow, `const` with a datatype value |  | OK |
+| E064 | A cell object | `class`, field, `constructor`, `new C(args)`, `modifies this`, `old(field)` |  | OK |
+| E065 | Next value or own value | nullable class type `C?` vs non-null `C`, `null`, the 'target object might be null' obligation |  | OK |
+| E066 | Class invariant Valid() | `ghost predicate Valid() reads this` class invariant, `reads this` on functions over fields |  | OK |
+| E067 | Modify one field only | field-granular frame expressions ``c`f`` in modifies (and reads) |  | OK |
+| E068 | Use only what is exported | `module`, `import X = M`, export set `export provides ... reveals ...` (signature-only vs full definition) |  | OK |
+| E069 | Refine an abstract max | `abstract module`, bodiless function in an abstract module, `module B refines A`, abstract import `import S : Spec` and its concrete instantiation `import S = Impl` |  | OK |
+| E070 | Two bytes into a halfword | bit-vector types bv8/bv16, `as` conversions between widths and to int, `<<`, `>>`, `\|`; `!` and `^` on the card |  | OK |
+| E071 | Even by rules | `least predicate` (inductive definition), `least lemma` (induction on derivations, implicit prefix predicate Ev#[k]) |  | OK |
+| E072 | Stream of evens | `codatatype`, corecursive (guarded, non-terminating) function, inductive lemma over an index into a stream |  | OK |
+| E073 | Increment equals shift, up to depth k | prefix equality `s ==#[k] t` on codatatypes, k: nat |  | OK |
+| E074 | Every element at least m | `greatest predicate` (coinductive definition), `greatest lemma` (coinduction; recursive calls need no decreases) |  | OK |
 
 ### Topic warm-ups
 
@@ -93,186 +93,186 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E076 | Unfolding depth | limited unfolding of recursive functions on symbolic arguments (fuel), intermediate assert as an unfolding hint |  | OK |
-| E077 | Lemma call inside an expression | lemma call as a statement prefix in a function expression (L(x); e), assert ... by inside expressions |  | OK |
-| E078 | Hide and reveal statements | hide *; reveal F, G; (statement-level visibility control) |  | OK |
+| E075 | Unfolding depth | limited unfolding of recursive functions on symbolic arguments (fuel), intermediate assert as an unfolding hint |  | OK |
+| E076 | Lemma call inside an expression | lemma call as a statement prefix in a function expression (L(x); e), assert ... by inside expressions |  | OK |
+| E077 | Hide and reveal statements | hide *; reveal F, G; (statement-level visibility control) |  | OK |
 
 #### 02_arrays_search_sort_partition
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E079 | Sort three by compare-exchange | a helper method's contract as the unit of verification, conditional parallel-assignment swap, the sorted + permutation spec shape |  | OK |
-| E080 | Index of the minimum of a suffix | argmin returning an index, a spec quantified over a suffix range, for-loop invariant 'm is an argmin of [lo, j)' |  | OK |
-| E081 | Insertion point by linear scan | two-sided insertion-point spec (no -1 sentinel), loop guard with short-circuit &&, sortedness used at loop exit |  | OK |
+| E078 | Sort three by compare-exchange | a helper method's contract as the unit of verification, conditional parallel-assignment swap, the sorted + permutation spec shape |  | OK |
+| E079 | Index of the minimum of a suffix | argmin returning an index, a spec quantified over a suffix range, for-loop invariant 'm is an argmin of [lo, j)' |  | OK |
+| E080 | Insertion point by linear scan | two-sided insertion-point spec (no -1 sentinel), loop guard with short-circuit &&, sortedness used at loop exit |  | OK |
 
 #### 03_functional_data_structures
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E082 | Linear-time in-order flatten | generalizing an accumulator into a helper lemma quantified over every acc |  | OK |
-| E083 | Rotate right preserves in-order | nested constructor pattern `case Node(Node(a, x, b), y, c)`, a requires on the tree's shape |  | OK |
-| E084 | Local heap order gives a global minimum | structural induction that picks the child containing x, multiset membership |  | OK |
-| E085 | Leftist smart constructor | datatype with a cached field checked by an invariant, smart constructor |  | OK |
+| E081 | Linear-time in-order flatten | generalizing an accumulator into a helper lemma quantified over every acc |  | OK |
+| E082 | Rotate right preserves in-order | nested constructor pattern `case Node(Node(a, x, b), y, c)`, a requires on the tree's shape |  | OK |
+| E083 | Local heap order gives a global minimum | structural induction that picks the child containing x, multiset membership |  | OK |
+| E084 | Leftist smart constructor | datatype with a cached field checked by an invariant, smart constructor |  | OK |
 
 #### 04_objects_and_dynamic_frames
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E086 | Fresh cells in a loop | fresh in a loop invariant, new inside a loop, object distinctness |  | OK |
-| E087 | The reads clause is the frame | reads clause on a function, frame axiom, opaque function (known from M009) |  | OK |
-| E088 | Frames that name a field | field-granular frame expression o`f in modifies |  | OK |
+| E085 | Fresh cells in a loop | fresh in a loop invariant, new inside a loop, object distinctness |  | OK |
+| E086 | The reads clause is the frame | reads clause on a function, frame axiom, opaque function (known from M009) |  | OK |
+| E087 | Frames that name a field | field-granular frame expression o`f in modifies |  | OK |
 
 #### 05_number_theory_and_arithmetic
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E089 | Common divisors divide linear combinations | Divides as an exists predicate (the topic-wide definition), two `:\|` unpackings, a witness assert with distributivity `assert a * x + b * y == d * (i * x + j * y);` |  | OK |
-| E090 | C-style truncated division | Dafny's Euclidean `/` and `%` (0 <= a % m < m even for a < 0) vs truncation, multiple returns |  | OK |
-| E091 | A composite witness | refuting a bounded forall with an instance (`assert 91 % 7 == 0;`), the topic-wide IsPrime predicate |  | OK |
+| E088 | Common divisors divide linear combinations | Divides as an exists predicate (the topic-wide definition), two `:\|` unpackings, a witness assert with distributivity `assert a * x + b * y == d * (i * x + j * y);` |  | OK |
+| E089 | C-style truncated division | Dafny's Euclidean `/` and `%` (0 <= a % m < m even for a < 0) vs truncation, multiple returns |  | OK |
+| E090 | A composite witness | refuting a bounded forall with an instance (`assert 91 % 7 == 0;`), the topic-wide IsPrime predicate |  | OK |
 
 #### 06_graphs_and_dynamic_programming
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E092 | Adjacency matrix from an edge set | array2 allocation with a two-argument initializer lambda `new bool[n, n]((i, j) => ...)`, Length0/Length1, fresh, tuple membership in a set |  | OK |
-| E093 | A closed set traps every walk | induction on a walk by dropping its last vertex (recursive call on p[..\|p\| - 1]) |  | OK |
-| E094 | Weight of an extended walk | induction lemma on a seq (recursive call on p[1..]) plus the seq extensionality step `(p + [v])[1..] == p[1..] + [v]` |  | OK |
-| E095 | DP table borders | aggregate `forall i \| ... { T[i, 0] := i; }` statement on an array2 (no loop invariants), old on array2 cells |  | OK |
+| E091 | Adjacency matrix from an edge set | array2 allocation with a two-argument initializer lambda `new bool[n, n]((i, j) => ...)`, Length0/Length1, fresh, tuple membership in a set |  | OK |
+| E092 | A closed set traps every walk | induction on a walk by dropping its last vertex (recursive call on p[..\|p\| - 1]) |  | OK |
+| E093 | Weight of an extended walk | induction lemma on a seq (recursive call on p[1..]) plus the seq extensionality step `(p + [v])[1..] == p[1..] + [v]` |  | OK |
+| E094 | DP table borders | aggregate `forall i \| ... { T[i, 0] := i; }` statement on an array2 (no loop invariants), old on array2 cells |  | OK |
 
 #### 07_strings_parsing_encodings
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E096 | Starts with | seq prefix operators `<=` / `<`, refuting a prefix with a differing index |  | OK |
-| E097 | Parse one character | Option of a tuple, `.value.0`/`.value.1` projections, the parser contract s == consumed + rest |  | OK |
-| E098 | Cancel a common prefix | slice of a concatenation `(a + x)[\|a\|..] == x` as an extensionality hint |  | OK |
+| E095 | Starts with | seq prefix operators `<=` / `<`, refuting a prefix with a differing index |  | OK |
+| E096 | Parse one character | Option of a tuple, `.value.0`/`.value.1` projections, the parser contract s == consumed + rest |  | OK |
+| E097 | Cancel a common prefix | slice of a concatenation `(a + x)[\|a\|..] == x` as an extensionality hint |  | OK |
 
 #### 08_languages_compilers_automata
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E099 | Smart constructor for addition | function postconditions over a datatype; .Ctor? discriminators and destructors; a forall over environments in an ensures |  | OK |
-| E100 | Evaluation depends only on free variables | structural induction with match and recursive calls whose precondition follows from FV(a) <= FV(e) |  | OK |
-| E101 | Running a DFA on a concatenation | lemma by induction on a sequence (recursive call on u[1..]); seq extensionality assert (u + v)[1..] == u[1..] + v |  | OK |
+| E098 | Smart constructor for addition | function postconditions over a datatype; .Ctor? discriminators and destructors; a forall over environments in an ensures |  | OK |
+| E099 | Evaluation depends only on free variables | structural induction with match and recursive calls whose precondition follows from FV(a) <= FV(e) |  | OK |
+| E100 | Running a DFA on a concatenation | lemma by induction on a sequence (recursive call on u[1..]); seq extensionality assert (u + v)[1..] == u[1..] + v |  | OK |
 
 #### 09_refinement_modules_coinduction
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E102 | Refine an abstract counter | abstract module, refines, bodiless declarations, re-declaring a function with a body (same parameter names) |  | OK |
-| E103 | Infinite sets and total maps | iset comprehension, imap comprehension, imap update, iset union/intersection |  | OK |
-| E104 | A first infinite stream | codatatype, corecursive (guarded) function, destructors on codatatypes |  | OK |
+| E101 | Refine an abstract counter | abstract module, refines, bodiless declarations, re-declaring a function with a body (same parameter names) |  | OK |
+| E102 | Infinite sets and total maps | iset comprehension, imap comprehension, imap update, iset union/intersection |  | OK |
+| E103 | A first infinite stream | codatatype, corecursive (guarded) function, destructors on codatatypes |  | OK |
 
 #### 10_computer_architecture
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E105 | Register file with hardwired x0 | seq update `s[i := v]`, if-then-else expression, the x0 convention |  | OK |
-| E106 | Sign-extend a 12-bit immediate | bv12/bv32 types, widening `as bv32`, `&`/`\|` with hex literals, `as int` gives the unsigned value |  | OK |
-| E107 | Little-endian byte lanes | narrowing `as bv8` needs a mask first, shift amount type |  | OK |
+| E104 | Register file with hardwired x0 | seq update `s[i := v]`, if-then-else expression, the x0 convention |  | OK |
+| E105 | Sign-extend a 12-bit immediate | bv12/bv32 types, widening `as bv32`, `&`/`\|` with hex literals, `as int` gives the unsigned value |  | OK |
+| E106 | Little-endian byte lanes | narrowing `as bv8` needs a mask first, shift amount type |  | OK |
 
 #### 11_distributed_protocols
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E108 | Safe on every behavior | behaviors as seq<State>, induction on the prefix b[..\|b\|-1], forall statement calling a lemma |  | OK |
-| E109 | Safety is not inductive | existential witness with datatype literals (a counterexample to induction, CTI) |  | OK |
-| E110 | Two majorities of three meet | set cardinality (\|a + b\| + \|a * b\| == \|a\| + \|b\| is automatic), calling a given lemma, :\| to produce the witness |  | OK |
+| E107 | Safe on every behavior | behaviors as seq<State>, induction on the prefix b[..\|b\|-1], forall statement calling a lemma |  | OK |
+| E108 | Safety is not inductive | existential witness with datatype literals (a counterexample to induction, CTI) |  | OK |
+| E109 | Two majorities of three meet | set cardinality (\|a + b\| + \|a * b\| == \|a\| + \|b\| is automatic), calling a given lemma, :\| to produce the witness |  | OK |
 
 #### 12_network_protocols
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E111 | Three-way handshake trace | trace witness over IsTrace, `assert Action(s_i, s_i+1, m)` to supply an existential message witness, datatype and set literals |  | OK |
-| E112 | Serial-number comparison is not an order | existential witness by assert of an instance, int `%`-free wrap-around comparison |  | OK |
+| E110 | Three-way handshake trace | trace witness over IsTrace, `assert Action(s_i, s_i+1, m)` to supply an existential message witness, datatype and set literals |  | OK |
+| E111 | Serial-number comparison is not an order | existential witness by assert of an instance, int `%`-free wrap-around comparison |  | OK |
 
 #### 13_storage_engines_and_indexes
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E113 | Read through a memtable | map membership `k in m`, datatype discriminator `.Put?` / match, user-defined Option |  | OK |
-| E114 | Bloom filter insert | seq update `s[i := v]`, chained updates |  | OK |
-| E115 | B+-tree leaf split (copy-up) | seq slices `s[..i]`, `s[i..]`, tuple return |  | OK |
+| E112 | Read through a memtable | map membership `k in m`, datatype discriminator `.Put?` / match, user-defined Option |  | OK |
+| E113 | Bloom filter insert | seq update `s[i := v]`, chained updates |  | OK |
+| E114 | B+-tree leaf split (copy-up) | seq slices `s[..i]`, `s[i..]`, tuple return |  | OK |
 
 #### 14_transactions_and_recovery
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E116 | Losers at a crash | set comprehension over seq indices in a compiled function, named function result, ensures with <==> |  | OK |
-| E117 | Conflicting operations | predicate over a datatype, discriminators .Read?/.Write?, shared destructors, test lemma |  | OK |
-| E118 | Lock grant check | while loop with an iff invariant over a prefix and an early-exit witness, tuple .0/.1 |  | OK |
-| E119 | Write skew under snapshot isolation | existential witness, assert to unfold concrete function values |  | OK |
+| E115 | Losers at a crash | set comprehension over seq indices in a compiled function, named function result, ensures with <==> |  | OK |
+| E116 | Conflicting operations | predicate over a datatype, discriminators .Read?/.Write?, shared destructors, test lemma |  | OK |
+| E117 | Lock grant check | while loop with an iff invariant over a prefix and an early-exit witness, tuple .0/.1 |  | OK |
+| E118 | Write skew under snapshot isolation | existential witness, assert to unfold concrete function values |  | OK |
 
 #### 15_security_and_sandboxing
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E120 | One path resolution step | match on the sandbox's Seg datatype, seq slice `cur[..\|cur\|-1]`, the POSIX '/..' = '/' clamp |  | OK |
-| E121 | Adding a rule never removes access | forall statement over set members, `:\|` to extract the witness rule index, `(rules + [r])[i] == rules[i]` |  | OK |
-| E122 | Join in a diamond security lattice | function with case analysis over a finite datatype; a frozen lemma as the specification |  | OK |
+| E119 | One path resolution step | match on the sandbox's Seg datatype, seq slice `cur[..\|cur\|-1]`, the POSIX '/..' = '/' clamp |  | OK |
+| E120 | Adding a rule never removes access | forall statement over set members, `:\|` to extract the witness rule index, `(rules + [r])[i] == rules[i]` |  | OK |
+| E121 | Join in a diamond security lattice | function with case analysis over a finite datatype; a frozen lemma as the specification |  | OK |
 
 #### 16_trading_systems_and_ledgers
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E123 | Tick-grid rounding | %, integer division by a const, if/else |  | OK |
-| E124 | Pre-trade risk check | predicate over a datatype, test lemmas |  | OK |
-| E125 | Order status transition | datatype update o.(f := v), match on events |  | OK |
+| E122 | Tick-grid rounding | %, integer division by a const, if/else |  | OK |
+| E123 | Pre-trade risk check | predicate over a datatype, test lemmas |  | OK |
+| E124 | Order status transition | datatype update o.(f := v), match on events |  | OK |
 
 #### 17_memory_hierarchy
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E126 | Cache address split | integer `/` and `%` in functions, function postconditions; introduces tag/index/offset |  | OK |
-| E127 | Flush one dirty line | map update `m[k := v]` and key removal `m - {k}`; introduces the overlay view used by the write-back problems |  | OK |
-| E128 | Earliest legal ACT | optimality postcondition (legal and minimal), max of constraints; introduces cycle-counter timing |  | OK |
+| E125 | Cache address split | integer `/` and `%` in functions, function postconditions; introduces tag/index/offset |  | OK |
+| E126 | Flush one dirty line | map update `m[k := v]` and key removal `m - {k}`; introduces the overlay view used by the write-back problems |  | OK |
+| E127 | Earliest legal ACT | optimality postcondition (legal and minimal), max of constraints; introduces cycle-counter timing |  | OK |
 
 #### 18_rdma_and_collectives
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E129 | Verb gating on a queue pair | datatype update qp.(f := e), set-literal membership on an enum datatype, multiple returns |  | OK |
-| E130 | 24-bit PSN classification | const with a hex literal, Euclidean % by a literal constant, function body checked by a frozen lemma |  | OK |
-| E131 | Memory region remote access check | set membership in a contract, conjunction of bounds, % 8 alignment |  | OK |
+| E128 | Verb gating on a queue pair | datatype update qp.(f := e), set-literal membership on an enum datatype, multiple returns |  | OK |
+| E129 | 24-bit PSN classification | const with a hex literal, Euclidean % by a literal constant, function body checked by a frozen lemma |  | OK |
+| E130 | Memory region remote access check | set membership in a contract, conjunction of bounds, % 8 alignment |  | OK |
 
 #### 19_gpu_kernels
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E132 | One synchronous shared-memory phase | seq comprehension with `i requires 0 <= i < n =>` (partial lambda); the topic's synchronous phase semantics |  | OK |
-| E133 | Find the race in a warp-synchronous tail | existential witness for a negated forall, membership in a set comprehension, datatype values |  | OK |
-| E134 | A guarded launch covers exactly 0..N | forall statement with a witness (b, t) = (i / BLOCK, i % BLOCK) for set-comprehension membership |  | OK |
+| E131 | One synchronous shared-memory phase | seq comprehension with `i requires 0 <= i < n =>` (partial lambda); the topic's synchronous phase semantics |  | OK |
+| E132 | Find the race in a warp-synchronous tail | existential witness for a negated forall, membership in a set comprehension, datatype values |  | OK |
+| E133 | A guarded launch covers exactly 0..N | forall statement with a witness (b, t) = (i / BLOCK, i % BLOCK) for set-comprehension membership |  | OK |
 
 #### 20_processes_and_scheduling
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E135 | Process state transitions | match on a tuple `match (s, e)` with a wildcard case; set-of-tuples membership |  | OK |
-| E136 | Interrupt-disable nesting counter | datatype update with two fields `i.(depth := i.depth + 1, enabled := false)` in a function body |  | OK |
-| E137 | Zombie children of a process | set comprehension over indices with discriminators `.Used?` and `.Zombie?` |  | OK |
+| E134 | Process state transitions | match on a tuple `match (s, e)` with a wildcard case; set-of-tuples membership |  | OK |
+| E135 | Interrupt-disable nesting counter | datatype update with two fields `i.(depth := i.depth + 1, enabled := false)` in a function body |  | OK |
+| E136 | Zombie children of a process | set comprehension over indices with discriminators `.Used?` and `.Zombie?` |  | OK |
 
 #### 21_file_systems
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E138 | Directory lookup | map membership and lookup guarded by a datatype discriminator (`d in fs && fs[d].Dir?`), Option result; introduces the topic's inode-table model |  | OK |
-| E139 | Block bitmap as a set | set comprehension as the abstraction of a bitmap, `modifies` + `old(bm[..])` in a set-valued postcondition |  | OK |
-| E140 | Untouched blocks survive a crash | lemma by induction on a write sequence (recursive call on ws[1..]); introduces the topic's frozen crash model (atomic block writes, program order, crash after any prefix) |  | OK |
+| E137 | Directory lookup | map membership and lookup guarded by a datatype discriminator (`d in fs && fs[d].Dir?`), Option result; introduces the topic's inode-table model |  | OK |
+| E138 | Block bitmap as a set | set comprehension as the abstraction of a bitmap, `modifies` + `old(bm[..])` in a set-valued postcondition |  | OK |
+| E139 | Untouched blocks survive a crash | lemma by induction on a write sequence (recursive call on ws[1..]); introduces the topic's frozen crash model (atomic block writes, program order, crash after any prefix) |  | OK |
 
 #### 22_robot_planning_and_supervisory_control
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E141 | Grid neighbours, 4-connected | set comprehension over a set literal of candidates, function ensures |  | OK |
-| E142 | A safe-RL shield | function requires/ensures, if-then-else expression |  | OK |
+| E140 | Grid neighbours, 4-connected | set comprehension over a set literal of candidates, function ensures |  | OK |
+| E141 | A safe-RL shield | function requires/ensures, if-then-else expression |  | OK |
 
 #### 23_discrete_event_and_physics_simulation
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E143 | Fixed-timestep accumulator with a spiral-of-death clamp | multiple return values, / and % by a named constant, clamping |  | OK |
-| E144 | An AABB overlap test is exact | existential postcondition, witness by assert, if-then-else expression |  | OK |
-| E145 | A hashed timing wheel fires exactly the due timers and loses none | datatype update, seq update s[k := v], constant modulus |  | OK |
+| E142 | Fixed-timestep accumulator with a spiral-of-death clamp | multiple return values, / and % by a named constant, clamping |  | OK |
+| E143 | An AABB overlap test is exact | existential postcondition, witness by assert, if-then-else expression |  | OK |
+| E144 | A hashed timing wheel fires exactly the due timers and loses none | datatype update, seq update s[k := v], constant modulus |  | OK |
 
 ## Medium
 

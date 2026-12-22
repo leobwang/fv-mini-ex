@@ -14,7 +14,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: the entries combined, on objects that are not the exercise's (a ping/log exchange).
 Assumed: Dafny basics (methods with `ensures`, `assert`, datatypes, sequences, sets,
-`ghost predicate`, `exists` and `forall`), and E111's trace mechanics (a step's witness assert,
+`ghost predicate`, `exists` and `forall`), and E110's trace mechanics (a step's witness assert,
 states as literals, a trace as a sequence literal).
 */
 module M140Guide {

@@ -17,7 +17,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a bakery, a wall of hooks, a
 shop's tab).
 Assumed: M277's moves (unfolding a front-recursive function on xs + ys, a recursive lemma call at a
-changed start value, splitting a prefix) and E108's induction over a run.
+changed start value, splitting a prefix) and E107's induction over a run.
 */
 module H157Guide {
 

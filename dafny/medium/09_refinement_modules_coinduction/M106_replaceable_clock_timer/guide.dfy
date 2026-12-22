@@ -16,7 +16,7 @@ HOW TO USE THIS FILE
     On a scratch copy anywhere: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a relay switch, no clock).
-Assumed: E102 (abstract module, `refines`, bodiless functions with `ensures`, same parameter
+Assumed: E101 (abstract module, `refines`, bodiless functions with `ensures`, same parameter
 names), M105 (modules, `import X = A`) and Dafny basics (functions, `while`/`for` loops with
 invariants, `requires`/`ensures`).
 */

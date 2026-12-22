@@ -70,7 +70,7 @@ last element (`Cups` in the guide, `LastWrite` in the exercise) unfolds one step
 probe) to the same function at `s[..|s| - 1]`, and the call supplies the fact there (second probe).
 The call sits under `if |s| > 0`. `s[..|s| - 1]` is a slice of `s`, so Dafny's default measure
 accepts the call with no `decreases`. `{:induction false}` keeps Dafny from making the call by
-itself. `ApplyAt` itself is an induction from the front (as in E140); W1 below and Part 2's
+itself. `ApplyAt` itself is an induction from the front (as in E139); W1 below and Part 2's
 `LastWriteAbsorb` go from the back. Placeholders: `Cups(ns, x)`, the number of orders of cup size
 `x` in a cafe's order list `ns`, peeled from the back; `ensures Cups(ns, x) <= |ns|`.
 
@@ -203,7 +203,7 @@ cannot see what `[3, 5, 3][..2]` is. `ApplyL` peels the front. Placeholders: `Cu
   without it. Without the attribute, Dafny's automatic induction supplies some hypotheses itself:
   `ApplyAt` then verifies with the `LastWriteFront` call alone, and the `k <= n` case of
   `LastWriteAbsorb` with its assert alone. With it, the hypothesis exists only where you call the
-  lemma (R1, and E140's front induction).
+  lemma (R1, and E139's front induction).
 - **The two recursion orders.** `Apply` peels the front and `LastWrite` the back, so neither one's
   unfolding meets the other's. Do not try to make `ApplyAt` an induction from the back: `Apply`
   does not unfold there. Use the given bridge `LastWriteFront` (W1).

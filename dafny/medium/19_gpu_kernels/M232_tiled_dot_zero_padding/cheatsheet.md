@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, sequences, recursive functions with
-`decreases`, helper lemmas called from a proof. Seq comprehensions with a partial lambda (E132).
+`decreases`, helper lemmas called from a proof. Seq comprehensions with a partial lambda (E131).
 **New here:** a masked seq comprehension (zero padding), clamping a bound with `Min` so that one
 statement covers a ragged tail, induction on an int with `{:induction false}`, using a lemma at a
 chosen argument, and the ceil-div tile count.

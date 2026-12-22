@@ -114,7 +114,7 @@ inside `T`. Its value picks `fs0` or `s` by whether the key is in `T`.
 `log[n..]`. So the touched set of a log with one record added, and the fact that a part of a log
 touches no more than the log, are known by themselves. Written over **indices**
 (`set i | 0 <= i < |log| :: log[i].k`, `KeysAt`), the same set needs a witness index for every
-member of `[w] + log` (as in E121). Placeholders: `w: Was`, `log: seq<Was>`, `n <= |log|`,
+member of `[w] + log` (as in E120). Placeholders: `w: Was`, `log: seq<Was>`, `n <= |log|`,
 `Keys(log)` = the flags that `log` has a record for.
 
 | Experiment | Verifier |

@@ -15,7 +15,7 @@ HOW TO USE THIS FILE
     `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>` on the copy.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (two bytes, no allocator).
-Assumed: E102 (abstract module, refines, bodiless functions), M108 (an Inv the implementation
+Assumed: E101 (abstract module, refines, bodiless functions), M108 (an Inv the implementation
 designs, recursion in a helper over the concrete type, an induction lemma on a sequence, a lemma
 call inside a function body) and Dafny basics (methods, `for` loops, sets, sequences).
 */
@@ -55,7 +55,7 @@ module H061Guide {
   }
 
   // R3 · a refining module giving a body to a bodiless METHOD changes the GOAL LIST of that body:
-  // it must meet the method's inherited ensures, exactly as a refined function's body does (E102).
+  // it must meet the method's inherited ensures, exactly as a refined function's body does (E101).
   // The redeclaration repeats the whole signature, the out-parameter names (s', was) included,
   // and adds nothing to it. Inside BoolSwitch every body is visible (the probe).
   module BoolSwitch refines SwitchSpec {

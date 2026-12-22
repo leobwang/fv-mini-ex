@@ -15,9 +15,9 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (numbers and positions on a
 number line: no graphs, no weight matrices, no paths between vertices, no distances d).
 Assumed: Dafny basics (methods, `requires`/`ensures`, `for` and `while` loops with invariants,
-arrays, sequences, sets, ghost variables), E024 (`forall` statements), E060 (`break`), H013
+arrays, sequences, sets, ghost variables), E024 (`forall` statements), E059 (`break`), H013
 (`while true` with a `decreases`), H005 (a `decreases` on a set's size), M068 (nested loops
-restate the outer invariants), M072 (the set-size lemma below) and E094 (a front-recursive sum
+restate the outer invariants), M072 (the set-size lemma below) and E093 (a front-recursive sum
 past an append).
 */
 module H045Guide {

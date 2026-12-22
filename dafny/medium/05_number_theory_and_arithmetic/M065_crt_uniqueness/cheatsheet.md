@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas, `requires`/`ensures`, `assert`, lemma calls, `var x :| P(x);`,
 and an `exists` goal proved by asserting its body at a witness term. From M060: what the verifier
-knows about `/` and `%`, and a nonlinear fact in a lemma of its own. From E089: the `Divides`
+knows about `/` and `%`, and a nonlinear fact in a lemma of its own. From E088: the `Divides`
 predicate and its witness `assert`. **New here:** a witness built from a Bezout certificate, a
 witness that contains a quotient, a regrouping `assert` that makes a product of two numbers ONE
 factor, a helper lemma that keeps a step out of a busy context, and naming witnesses before a

@@ -176,7 +176,7 @@ The exercise is an R1 loop (analysis, building `C`) followed by a W1 loop (redo,
   non-ghost variable is not allowed in this context, because the statement is in a ghost
   context").
 - **Copying the spec skips the exercise.** `C := set i | 0 <= i < |L| && L[i].Commit? :: L[i].t;`
-  (E116's H3 one-liner) is compiled code (its range is bounded by positions) and verifies with
+  (E115's H3 one-liner) is compiled code (its range is bounded by positions) and verifies with
   no loop. A compiled copy of `Replay` called from `Recover` also verifies once a lemma or an
   `ensures` equates it to `Replay` (Dafny proves that by automatic induction with an empty
   body); a bare copy with neither fails the postcondition. The spec cannot ask for loops, so the

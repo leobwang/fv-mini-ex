@@ -17,7 +17,7 @@ or channels: a queue with a moving floor, and a counter machine).
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, datatypes and datatype update `d.(f := v)`,
 sequences and slices, `%`), and from this topic: a protocol as Init, named steps and Next (M138,
 M127), splitting Next with `if … { } else if exists … { var … :| … }` (M127's R3), and the
-induction along a behavior (E108's InvAt).
+induction along a behavior (E107's InvAt).
 */
 module H083Guide {
 

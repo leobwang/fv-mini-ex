@@ -15,7 +15,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no quotes, no escapes).
 Assumed: Dafny basics (functions, lemmas, `requires`/`ensures`, sequences, slices and
-concatenation; a `string` is a `seq<char>`), and E097's prefix parsers (Maybe of a pair, the rest).
+concatenation; a `string` is a `seq<char>`), and E096's prefix parsers (Maybe of a pair, the rest).
 */
 module M088Guide {
 

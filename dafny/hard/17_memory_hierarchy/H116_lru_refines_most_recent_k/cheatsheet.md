@@ -6,7 +6,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: methods with several results, `requires`/`ensures`, datatypes with
-ghost fields (E062), sequences and slices `s[..k]`, sets and maps (`m[k := v]`, `m - {k}`,
+ghost fields (E061), sequences and slices `s[..k]`, sets and maps (`m[k := v]`, `m - {k}`,
 `m.Keys`), lemmas by induction with `{:induction false}` (E017), and M201's LRU cache with its
 `Without` helper. **New here:** a refinement proved in two layers through a ghost replay
 function, a representation invariant you design (the spec only says what it must imply), set

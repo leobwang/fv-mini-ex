@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas, `requires`/`ensures`, `if`, sequences, slices `s[1..]` and
 concatenation `s + t`, datatypes and `match`, maps (`k in m`, `m[k]`); an induction on a sequence
-by a recursive lemma call, as in E140. **New here:** `.` and `..` in the resolver, a `decreases`
+by a recursive lemma call, as in E139. **New here:** `.` and `..` in the resolver, a `decreases`
 clause you add to a lemma, extensionality asserts for an empty prefix and for the slice of a
 concatenation, `match` inside a lemma to name a value for the induction hypothesis, and sequence
 comprehensions `seq(k, f)`.

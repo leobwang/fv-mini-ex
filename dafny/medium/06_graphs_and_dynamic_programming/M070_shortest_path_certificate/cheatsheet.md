@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, sequences and slices `s[..k]`; walk
-induction on the prefix with `{:induction false}` (E093); lemmas with an out-parameter and
+induction on the prefix with `{:induction false}` (E092); lemmas with an out-parameter and
 `var r := L(x);` (E048); `x :| P(x)` (E026); the topic's graph model (M068). **New here:** a
 bound that counts the edges of a walk, a lemma that BUILDS a sequence by calling itself (an
 out-parameter plus a `decreases` measure that is not a parameter), `:|` on an `exists` that sits
@@ -71,7 +71,7 @@ every walk `p` with `p[0] == s` satisfies `0 <= dist[p[|p| - 1]] <= |p| - 1`. Th
 **R1 · `if |p| > 1 { L(p[..|p| - 1]); }`** with a bound in `|p|` changes the **context**: the call
 adds the lemma's `ensures` at the prefix. The prefix is one vertex shorter, so the bound it gives
 has `|p| - 2` where the goal has `|p| - 1`; the last pair adds at most 1, and the verifier does
-that arithmetic by itself. The guard, the base case and the `decreases |p|` are E093's. The
+that arithmetic by itself. The guard, the base case and the `decreases |p|` are E092's. The
 prefix of a walk is again a walk, from the same start, with no step. Placeholders: `Slow(p)` =
 each element is at most one more than the one before; the lemma `|p| >= 1 && Slow(p) ==>
 p[|p| - 1] <= p[0] + |p| - 1`.

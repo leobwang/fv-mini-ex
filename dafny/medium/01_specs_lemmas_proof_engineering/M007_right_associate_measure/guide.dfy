@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (lists, no Expr, no rotation).
 Assumed: Dafny basics (datatypes, `match`, functions, lemmas, `ensures`, lemma calls, induction by
 a recursive lemma call, `{:induction false}`), a `decreases` clause on one parameter (M006), a
-lexicographic `decreases A, B` (M005), and how far Dafny unfolds a recursive function (E076).
+lexicographic `decreases A, B` (M005), and how far Dafny unfolds a recursive function (E075).
 */
 module M007Guide {
 

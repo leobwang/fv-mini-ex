@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `for` loops with invariants, sets and
 sequences, datatypes and `match`, ghost functions (M020), the diamond lattice `Level`/`Flows`
-(E122), and the done + remaining invariant for a left fold (M172). **New here:** a bounded
+(E121), and the done + remaining invariant for a left fold (M172). **New here:** a bounded
 quantifier computed in code, a check that is exact only because the starting state is already
 safe (a local check under an invariant), a `ghost` parameter that the code sees only through a
 compiled view, finding the wrong branch with an `assert`, a loop invariant that carries a
@@ -50,7 +50,7 @@ not the file's owner, decides who may see what. Named subset: the simple-securit
 liberal \*-property, with levels that never change (**tranquility**), and no **discretionary access
 matrix** (BLP's second, owner-set table of who may open which file, checked on top of the levels).
 Subjects (processes) and objects (files) are numbered by `nat`. `cl(s)` is subject `s`'s
-**clearance** and `cls(o)` object `o`'s **classification**, both in E122's diamond lattice:
+**clearance** and `cls(o)` object `o`'s **classification**, both in E121's diamond lattice:
 `Flows(a, b)` holds when `a == Low`, `b == High` or `a == b`, so the compartments `Left` and `Right`
 are incomparable. The **current-access set** `b` holds `Acc(s, o, m)`: `s` has `o` open in mode
 `Read` (observe) or `Write`. `Write` is BLP's **append** mode, a blind write that alters without

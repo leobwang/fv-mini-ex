@@ -14,7 +14,7 @@
 //   asks for a balanced root with keys in [0, KeyMax), KeyMax = 2^32. TInterp and TreeHeight
 //   (Empty: 0 levels; Root(n): Height(n) + 1) lift Interp and Height to trees.
 //   Write Insert(t, k, v): a leaf with a third key SPLITS into two leaves, and the separator
-//   goes up by COPY-UP (it is the right leaf's first key and stays there, as in E115); an inner
+//   goes up by COPY-UP (it is the right leaf's first key and stays there, as in E114); an inner
 //   node with a 4th child splits into two Int2 nodes and the middle separator goes up by PUSH-UP
 //   (it leaves both halves); a split root gets a new root above it. Prove InsertCorrect: the
 //   result is Valid, holds Interp(t) updated at k, and is at most one level taller. InRange,
@@ -33,7 +33,7 @@
      between them, for the parent to absorb. One case per constructor of n.               R3
   2. A leaf: an existing key gets the new value; a new key makes Leaf1 a Leaf2 (keys in
      order) and makes Leaf2 a Split: three sorted pairs, two leaves, and the separator is the
-     right leaf's first key (copy-up, E115). Five cases for Leaf2.
+     right leaf's first key (copy-up, E114). Five cases for Leaf2.
   3. An inner node: pick the child by the separators (k < s1 goes to c1; then, in an Int3,
      k < s2 goes to c2; a key equal to a separator goes right), insert there, and `match` on
      the child's result.
@@ -46,7 +46,7 @@
      root gets a new Int2 root above its two halves (the tree grows one level).
   Insert has no ensures of its own: InsertCorrect checks it. Checkpoints (with the finished
   proof). A Leaf2 split that leaves the separator out of the right leaf (push-up at a leaf, W1
-  of E115): "a postcondition could not be proved on this return path" in InsMap at
+  of E114): "a postcondition could not be proved on this return path" in InsMap at
   `case Leaf2(_, _, _, _) =>`, related location InsMap's ensures. A split root replaced by its
   left half, Root(l): two such errors at InsertCorrect's `case Root(n) =>`, one for the Valid
   ensures and one for the TInterp ensures. No parentheses around the inner `match` in Int2's

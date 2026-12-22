@@ -11,7 +11,7 @@
 //   FV(e); x is live before x := x * 0 although its value cannot matter there).
 //   Agree(s1, s2, L): s1 and s2 give every variable in L the same value. Prove LiveSound: two
 //   states that agree on Live(code, out) still agree on out after running code. EvalAgree
-//   (E100) is given with its proof; call it. LiveSound carries {:induction false}, so Dafny
+//   (E099) is given with its proof; call it. LiveSound carries {:induction false}, so Dafny
 //   does no induction of its own and you write the recursive call yourself.
 //
 // GUIDE
@@ -58,7 +58,7 @@ lemma {:induction false} EvalAgree(e: AExp, s1: State, s2: State)
   requires forall v :: v in FV(e) ==> Get(s1, v) == Get(s2, v)
   ensures Eval(e, s1) == Eval(e, s2)
 // END SPEC
-// Proved for you: this is E100's exercise. Call it; there is nothing to write here.
+// Proved for you: this is E099's exercise. Call it; there is nothing to write here.
 {
   match e
   case N(_) =>

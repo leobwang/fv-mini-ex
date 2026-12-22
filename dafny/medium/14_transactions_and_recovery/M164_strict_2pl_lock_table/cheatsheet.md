@@ -7,7 +7,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `if` statements and early `return`,
 datatypes with destructors, maps `m[x]` and `x in m`, sets and `A - {x}`, `forall`/`exists` in
-specifications, ghost predicates (E118 has the lock modes S and X).
+specifications, ghost predicates (E117 has the lock modes S and X).
 **New here:** a map update `m[x := v]` read through an observer function, a forall statement
 that proves a ghost predicate about a new map, mentioning the terms a two-variable `forall` fact
 needs, a witness for a refuted `forall`, and `var w :| w in A;` to name a member of a non-empty

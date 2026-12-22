@@ -5,8 +5,8 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is lemma **Rn** the
 step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E104 (a `codatatype`, corecursive functions, a `greatest lemma {:induction false}`
-proving two streams equal by a call at the arguments the tails start at); E075 and M112 (a
+**Assumed:** E103 (a `codatatype`, corecursive functions, a `greatest lemma {:induction false}`
+proving two streams equal by a call at the arguments the tails start at); E074 and M112 (a
 `greatest predicate`, what a known one unfolds to, a `greatest lemma` proving one, a greatest
 predicate in a `requires`); and Dafny basics: recursive functions and lemmas on sequences
 (`xs[0]`, `xs[1..]`, `xs + ys`), `{:induction false}`. R1, R4 and R5 recap those on a colist.
@@ -49,11 +49,11 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M114` checks that.
 
 Statement: a connection's byte stream is a `Colist<T>`, with `T` the type of one byte (no lemma
 looks at the bytes, so `T` stays generic). `Nil` means the sender closed; `Cons(head, tail)` is the byte `head`, then the stream
-`tail`. Unlike E104's `Stream`, a colist may end, or never end. `Infinite(l)` says `l` never
+`tail`. Unlike E103's `Stream`, a colist may end, or never end. `Infinite(l)` says `l` never
 closes, and `FromSeq(xs)` sends the finite message `xs` and closes. Prove
 `!Infinite(FromSeq(xs))`: a finite message closes.
 
-### A predicate checked forever (recap of E075 and M112, on a colist)
+### A predicate checked forever (recap of E074 and M112, on a colist)
 
 **R1 · `greatest predicate P(t) { body }`** changes the **context**. `P` is the *largest* predicate
 with `P(t) == body`, so it can hold of a value that never ends: it is checked forever, never
@@ -126,7 +126,7 @@ The rest of `AppFin` is W1 (an equality of finite colists by induction) and W2 (
 Statement: `Repeat(x)` is a line that sends the fill byte `x` forever. Prove `Infinite(Repeat(x))`. It never
 ends, so this is a `greatest lemma`, proved by coinduction.
 
-### Proving a predicate checked forever (recap of E075 and M112)
+### Proving a predicate checked forever (recap of E074 and M112)
 
 **R4 · `greatest lemma {:induction false} L(x) ensures P(F(x))`** changes the **goal list**. It
 proves `P(F(x))` up to a hidden depth `_k`, for every `_k` at once. The verifier unfolds `F(x)` and

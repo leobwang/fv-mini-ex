@@ -13,7 +13,7 @@ HOW TO USE THIS FILE
     it stands; `tools/guide_sync.py -v dafny M206` runs every experiment and prints what it says.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a door log, not DRAM commands).
-Assumed: E046 (ghost predicates), E128 (raising t to a bound with an `if`, an optimality
+Assumed: E046 (ghost predicates), E127 (raising t to a bound with an `if`, an optimality
 postcondition), M205 (a `ghost` datatype field) and Dafny basics (lemmas, methods, `requires`/`ensures`, sequences and slices).
 */
 module M206Guide {
@@ -82,7 +82,7 @@ module M206Guide {
 
   // ==== Part W ===============================================================================
 
-  // W1 · R1 + R2 + R3, with E128's raise: the first cycle t >= lo at which the door may open
+  // W1 · R1 + R2 + R3, with E127's raise: the first cycle t >= lo at which the door may open
   // again. The log h is ghost (a ghost parameter: specs and lemma calls may use it, code may not);
   // the code sees only w, the last two openings (R1). Raise t to the one bound, w[0] + SPAN; then
   // the new log h + [t] is Spaced with no further step (the only new pair ends at t), and the

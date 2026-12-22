@@ -16,7 +16,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: the entries combined, on objects that are not the exercise's (no graphs, no adjacency
 lists, no repeated vertices).
 Assumed: Dafny basics (lemmas with `requires` and `ensures`, sequences and slices `s[..k]`), and
-induction with `{:induction false}` and `decreases` (E030, E093).
+induction with `{:induction false}` and `decreases` (E030, E092).
 */
 module M071Guide {
 

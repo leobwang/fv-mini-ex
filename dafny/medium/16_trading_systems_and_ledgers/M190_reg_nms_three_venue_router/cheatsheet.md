@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `if` statements, datatypes and field
 access `s.dist`, sequences `s[i]`, `multiset{…}` and set literals `{…}`; the simultaneous
-assignment (E014) and the three-compare sorting network (E079), recalled in R1 and R2. **New
+assignment (E014) and the three-compare sorting network (E078), recalled in R1 and R2. **New
 here:** ranking *indices* instead of sorting values (W1: the compare-swaps move venue numbers, and
 the values stay where they are), sequence update `t[i := x]`, and a greedy take with a `nat`
 remainder.

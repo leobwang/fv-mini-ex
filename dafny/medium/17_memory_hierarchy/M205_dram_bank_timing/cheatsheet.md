@@ -8,7 +8,7 @@ Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS
 
 **Assumed:** Dafny basics: functions, lemmas, methods, `requires`/`ensures`, datatypes with update
 syntax `d.(f := v)`, sequences, `if` and `match` statements, ghost predicates (E046), and the
-earliest-legal-cycle running maximum of E128. **New here:** a `ghost` field in a datatype (a trace
+earliest-legal-cycle running maximum of E127. **New here:** a `ghost` field in a datatype (a trace
 the code builds but never reads); a summary invariant `Valid` that ties registers to that trace,
 made of bound lines ("every ACT is at or before `lastAct`") and witness lines ("an ACT at
 `lastAct` is in the trace"); how a recursive predicate unfolds on `tr + [x]`; asserting that
@@ -159,7 +159,7 @@ earlier Stops.
 
 **W1 · R1 + R2 + R3 + R4:** a pump controller. `W1_Ok` says the registers summarize the ghost
 log: the log is good (R1), two bound lines (R2), one witness line (R3). `W1_start` issues a Start
-at the first cycle after `last` that the rule allows (E128's running maximum) and appends it to
+at the first cycle after `last` that the rule allows (E127's running maximum) and appends it to
 the ghost log (R4). The method body has no proof steps; only `W1_Ok` makes it verify.
 
 | Experiment | Verifier |
@@ -219,6 +219,6 @@ rule. `Issue` is W1 with three commands, one rule each, and the open register.
 | a log the code builds but never reads | `ghost` field in the datatype; update with `c.(f := v, trace := c.trace + [x])` | R4 |
 | which rule of a big predicate fails | `assert` its one-level unfolding (`assert Fits(…);`), read the related location | R5 |
 | failing proofs time out instead of reporting | `method {:isolate_assertions} M` (here: part of the spec) | |
-| the earliest cycle after `last` | `t := last + 1; if t < bound { t := bound; }` | W1, E128 |
+| the earliest cycle after `last` | `t := last + 1; if t < bound { t := bound; }` | W1, E127 |
 | try a checkpoint | on a copy: `tools/check-file <copy>` | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

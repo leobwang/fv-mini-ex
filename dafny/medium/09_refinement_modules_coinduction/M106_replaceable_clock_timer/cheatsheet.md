@@ -6,7 +6,7 @@ its comment (R1, R2), a method, function or lemma (R1's lemma, R3, R4, R5, R6), 
 R4's steps are `ensures` lines of `SwitchSpec`. Toggle its step and watch the same errors appear. Generic
 annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E102 (an `abstract module`, `refines`, bodiless functions with `ensures`, redeclaring
+**Assumed:** E101 (an `abstract module`, `refines`, bodiless functions with `ensures`, redeclaring
 a function with the same parameter names), M105 (modules, `import X = A`) and Dafny basics:
 functions, `while`/`for` loops with invariants, `requires`/`ensures`. **New here:** a
 `replaceable module` used by a client, a module that `replaces` it, a loop over functions that
@@ -57,7 +57,7 @@ timer.
 ### A placeholder module and its client
 
 **R1 · `replaceable module SwitchSpec { … }`, imported by name** changes the **context** of the
-client. Like an `abstract module` (E102), it declares types, functions and contracts without
+client. Like an `abstract module` (E101), it declares types, functions and contracts without
 bodies, and a client knows the contracts and nothing else. Unlike an abstract module, a client
 imports it directly (`import SW = SwitchSpec`, or `import Clock` in the exercise), and one other
 module replaces it for the whole program (R2). The client is verified against the contracts only:
@@ -178,7 +178,7 @@ and be enough for `Read` to return a `nat`.
 ### The module that replaces the placeholder
 
 **R2 · `module TallySwitch replaces SwitchSpec`** changes the **goal list**. As with `refines`
-(E102), each declaration is repeated with the placeholder's signature and parameter names, and
+(E101), each declaration is repeated with the placeholder's signature and parameter names, and
 each `ensures` it has in the placeholder becomes a goal for its body, checked in the replacing
 module. Each `requires` it has there is known in its body. A bodiless `type S` may become any
 type: `int` here, a `datatype` in the exercise. A program can replace a module only once.

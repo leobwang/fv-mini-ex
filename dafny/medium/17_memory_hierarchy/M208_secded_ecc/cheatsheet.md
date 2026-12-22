@@ -7,7 +7,7 @@ starts with **Rn** there (R1 is `Chk1` with `R1_sees`, R2 `R2_one` and `R2_two`,
 appear. Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: functions, lemmas, `requires`/`ensures`, datatypes, `if` expressions,
-`var x := e; body` inside a function body; bit-vectors (E071): `bv8`, `as`, `<<`, `>>`, `&`, `|`,
+`var x := e; body` inside a function body; bit-vectors (E070): `bv8`, `as`, `<<`, `>>`, `&`, `|`,
 `^`. **New here:** parity checks as `^` chains of extracted bits; a `requires` on bit-vector
 parameters as an error pattern, checked by the verifier for every value at once; flipping a bit at
 a computed position (`x ^ (1 << k)`, with `k < 8`); a result datatype with guard lines; syndrome

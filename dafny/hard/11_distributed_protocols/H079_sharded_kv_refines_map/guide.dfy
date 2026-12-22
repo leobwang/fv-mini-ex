@@ -14,7 +14,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no hosts, no keys, no messages).
 Assumed: M127 (witnesses for an `exists`, naming a known `exists` with `:|`, splitting a step
-relation), M129 (`:|` in a function body, pinning lemmas), E108 (induction along a behavior), and
+relation), M129 (`:|` in a function body, pinning lemmas), E107 (induction along a behavior), and
 Dafny basics (lemmas, datatypes, sequences, sets and maps).
 */
 module H079Guide {

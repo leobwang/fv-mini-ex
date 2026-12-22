@@ -17,7 +17,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a parity bit, a light switch,
 a stream of even numbers; no counter, no CPUs).
-Assumed: E102 and M111 (abstract module, refines, bodiless functions and lemmas, redeclaring
+Assumed: E101 and M111 (abstract module, refines, bodiless functions and lemmas, redeclaring
 with the same parameter names), M112 (greatest predicate, greatest lemma, {:induction false}),
 M113 (induction on a cycle index, forall statement), M115 (an inductive invariant as the
 requires of a greatest lemma), M041 (var x :| P(x);) and Dafny basics.

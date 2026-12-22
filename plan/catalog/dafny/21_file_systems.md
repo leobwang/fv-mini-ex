@@ -4,20 +4,20 @@ Catalog section for `dafny/medium|hard/21_file_systems/` (warm-ups in `dafny/eas
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E138, E139, E140, M248. Learner on M248: solved in 1 verifier run, 0 hints, about 8 min, every checkpoint it tried matched the documented message.)
+**Topic conventions** (from the pilot: E137, E138, E139, M248. Learner on M248: solved in 1 verifier run, 0 hints, about 8 min, every checkpoint it tried matched the documented message.)
 
 - **Layout.** Each problem has no `module` and no imports. It is self-contained and redefines what it needs in its own `// BEGIN SPEC … // END SPEC` region (core Dafny 4.11 only). Line 1 is `// <ID> | <Title> | <time> | <constructs…>, file systems`. Then come GOAL, GUIDE, then one `/* SKELETON · <Name> */` per learner-written item, placed just above that item's frozen spec. The guide is `module <ID>Guide`, with a header block, then "the guide's own objects", then Part R, then Part W.
 - **Frozen namespace vocabulary** (copy it word for word): `type Ino = nat`, `type Name = string`, `const ROOT: Ino := 0`, `datatype Inode = Dir(entries: map<Name, Ino>) | File(size: nat)` (add `parent: Ino` / `Symlink(...)` only where the catalog says so), `type FS = map<Ino, Inode>`.
-- **Option.** Use `datatype Option<T> = None | Some(v: T)`, which is what M248 and the catalog use. E138 alone uses `Some(value: T)`. Use `v` from now on, and never mix the two within one problem.
+- **Option.** Use `datatype Option<T> = None | Some(v: T)`, which is what M248 and the catalog use. E137 alone uses `Some(value: T)`. Use `v` from now on, and never mix the two within one problem.
 - **Lookup.** `function Lookup(fs, d, n): Option<Ino>` is compiled, with the body `if d in fs && fs[d].Dir? && n in fs[d].entries then Some(fs[d].entries[n]) else None`. Keep that guard order.
 - **Walk.** `ghost function Walk(fs, cur, p: seq<Name>): Option<Ino>` with `decreases |p|`. It is defined as `if |p| == 0 then Some(cur) else match Lookup(fs, cur, p[0]) case None => None case Some(c) => Walk(fs, c, p[1..])`. Resolvers stay front-recursive like this, and specs never put `ghost` on `Lookup`.
-- **Crash model** (E140; reuse it verbatim and extend it, never redefine it):
+- **Crash model** (E139; reuse it verbatim and extend it, never redefine it):
   - `type Blk = int`, `type Disk = seq<Blk>`, `datatype Write = Write(addr: nat, val: Blk)`.
   - `ghost predicate InBounds(d, ws)` is `forall i: nat :: i < |ws| ==> ws[i].addr < |d|`.
   - `function Apply(d, ws)` has `requires InBounds`, `ensures |Apply(d, ws)| == |d|` and `decreases ws`. It peels from the front: `Apply(d[ws[0].addr := ws[0].val], ws[1..])`.
   - `function Crash(d, ws, k) = Apply(d, ws[..k])` for `k <= |ws|`. This is the topic's form of BUILD_SPEC §13's `Crash(s)`. Recovery is a function of the crashed `Disk`.
   - `Untouched(d, ws, a)` already exists as a lemma name. A later problem that needs it restates it in its own spec, with its proof after END SPEC.
-- **Bitmap** (E139): `const NB: nat := 16`. The meaning is `ghost function Used(bm: seq<bool>): set<nat>` with `requires |bm| == NB` and body `set b: nat | b < NB && bm[b]`. Methods take an `array<bool>` and state `Used(bm[..])` against `Used(old(bm[..]))`. Count ensures need the `!bm[b]` / `bm[b]` requires.
+- **Bitmap** (E138): `const NB: nat := 16`. The meaning is `ghost function Used(bm: seq<bool>): set<nat>` with `requires |bm| == NB` and body `set b: nat | b < NB && bm[b]`. Methods take an `array<bool>` and state `Used(bm[..])` against `Used(old(bm[..]))`. Count ensures need the `!bm[b]` / `bm[b]` requires.
 - **Typed binders, always.** Write `forall i: nat ::` and `set b: nat |`. An untyped binder that a set comprehension needs is a resolution error ("must be finite … can't figure out how to produce a bounded set").
 - **SKELETON style.**
   - Numbered steps, each ending in right-aligned entry tags (`R1`, `R4, R3, R2`). Each step states a role ("finishing the walk from here gives the answer"), not code. The exact form goes in H3.
@@ -52,7 +52,7 @@ Catalog section for `dafny/medium|hard/21_file_systems/` (warm-ups in `dafny/eas
   - The learner never needed `ANNOTATION_EFFECTS.md`. Keep the link, and keep each cheatsheet self-sufficient.
   - memguard can queue `./check` for about 70 s. That is not a problem defect.
 
-Files read: /home/leobwang/code/learn/fv-mini-ex/dafny/easy/E138_directory_lookup, E139_bitmap_as_a_set, E140_untouched_block_survives_crash, /home/leobwang/code/learn/fv-mini-ex/dafny/medium/21_file_systems/M248_path_walk_iterative, /home/leobwang/code/learn/fv-mini-ex/plan/catalog/dafny/21_file_systems.md, /home/leobwang/code/learn/fv-mini-ex/plan/BUILD_SPEC.md (§8.1 and §13). No files were edited.
+Files read: /home/leobwang/code/learn/fv-mini-ex/dafny/easy/E137_directory_lookup, E138_bitmap_as_a_set, E139_untouched_block_survives_crash, /home/leobwang/code/learn/fv-mini-ex/dafny/medium/21_file_systems/M248_path_walk_iterative, /home/leobwang/code/learn/fv-mini-ex/plan/catalog/dafny/21_file_systems.md, /home/leobwang/code/learn/fv-mini-ex/plan/BUILD_SPEC.md (§8.1 and §13). No files were edited.
 
 
 **Scope:** Teaches file-system correctness as spec-level state machines over an inode table, directory maps, block bitmaps and a block-addressed disk with an explicit crash model. It covers path resolution (., .., symlink budgets), tree, reachability and link-count invariants, allocation and fsck consistency, extents, copy-on-write refcounts, log-structured cleaning, physical journaling, ordered-mode data safety and soft-updates write ordering. Boundaries: string-level, path-keyed canonicalization, RESOLVE_BENEATH/IN_ROOT and their fuel-monotonicity lemma belong to 15_security_and_sandboxing. Logical/ARIES-style WAL with LSNs, pageLSN idempotence and the intent-journal rename sequence (M128 there) belong to 14_transactions_and_recovery. B-trees, buffer pools and LSMs belong to 13_storage_engines_and_indexes. Here everything goes through inodes, and the journal is a physical block journal (jbd2-like).
@@ -76,9 +76,9 @@ Files read: /home/leobwang/code/learn/fv-mini-ex/dafny/easy/E138_directory_looku
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E138 | Directory lookup | easy | 1-2 min |  |
-| E139 | Block bitmap as a set | easy | 1-2 min |  |
-| E140 | Untouched blocks survive a crash | easy | 2-3 min |  |
+| E137 | Directory lookup | easy | 1-2 min |  |
+| E138 | Block bitmap as a set | easy | 1-2 min |  |
+| E139 | Untouched blocks survive a crash | easy | 2-3 min |  |
 | M248 | Iterative path walk | medium | 8-12 min |  |
 | M249 | Path concatenation and .. at the root | medium | 10-15 min |  |
 | M250 | Symlinks: ELOOP is a budget, not a cycle detector | medium | 10-15 min |  |
@@ -102,7 +102,7 @@ Files read: /home/leobwang/code/learn/fv-mini-ex/dafny/easy/E138_directory_looku
 | H148 | Journaled transactions are atomic and durable | hard | 1.5-2 h |  |
 | H149 | Soft-updates rename: crashes only leak | hard | 1-1.5 h |  |
 
-#### E138 · Directory lookup
+#### E137 · Directory lookup
 
 `directory_lookup` · easy · 1-2 min
 
@@ -110,7 +110,7 @@ Files read: /home/leobwang/code/learn/fv-mini-ex/dafny/easy/E138_directory_looku
 - **Constructs:** map membership and lookup guarded by a datatype discriminator (`d in fs && fs[d].Dir?`), Option result; introduces the topic's inode-table model
 - **Notes:** Warm-up for the inode-table vocabulary that every namespace problem uses. The body is a hole with placeholder `None`, so the stub fails on the iff. Trap: indexing `fs[d].entries` before checking `fs[d].Dir?` gives a destructor precondition error.
 
-#### E139 · Block bitmap as a set
+#### E138 · Block bitmap as a set
 
 `bitmap_as_a_set` · easy · 1-2 min
 
@@ -118,7 +118,7 @@ Files read: /home/leobwang/code/learn/fv-mini-ex/dafny/easy/E138_directory_looku
 - **Constructs:** set comprehension as the abstraction of a bitmap, `modifies` + `old(bm[..])` in a set-valued postcondition
 - **Notes:** Introduces the bitmap-to-set abstraction that the later bitmap and fsck problems use. Reviewer probe r1_easy.dfy: `bm[b] := true;` alone verifies and the empty body fails, so the problem is honestly easy. The lesson is reading the abstraction, not writing a proof.
 
-#### E140 · Untouched blocks survive a crash
+#### E139 · Untouched blocks survive a crash
 
 `untouched_block_survives_crash` · easy · 2-3 min
 

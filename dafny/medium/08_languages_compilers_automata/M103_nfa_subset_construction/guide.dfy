@@ -20,7 +20,7 @@ regions, and the ban covers this file. A ghost method states and proves its cont
 lemma under {:induction false} does: Dafny never applies automatic induction to it. (A lemma may
 call only lemmas, so a ghost method cannot stand in for a helper lemma in the exercise.)
 Assumed: Dafny basics (functions, predicates, lemmas, `requires`/`ensures`, sets, sequences and
-  slices), and E101 (an induction on a word whose hypothesis starts from a new state).
+  slices), and E100 (an induction on a word whose hypothesis starts from a new state).
 */
 module M103Guide {
 
@@ -78,7 +78,7 @@ module M103Guide {
   // R2 · a recursive call FROM A NEW SET changes the CONTEXT. Spread(P, w) unfolds to a
   // Spread on w[1..] from Image(P, w[0]), not from P, so the induction hypothesis must be about
   // those new sets: the call puts its own ensures at Image(P, w[0]), Image(P2, w[0]) and
-  // w[1..] into the context. E101 did this with one start state; here the start is a set.
+  // w[1..] into the context. E100 did this with one start state; here the start is a set.
   // A ghost method gets no automatic induction, so the hypothesis exists only where you call it.
   ghost method R2_mono(P: set<int>, P2: set<int>, w: seq<char>)
     requires P <= P2

@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, datatypes and datatype update
-`d.(f := v)`, sequences, sets and maps, `exists` and `forall`, `:|`. From M127, E110 and M136: a
+`d.(f := v)`, sequences, sets and maps, `exists` and `forall`, `:|`. From M127, E109 and M136: a
 protocol as a ghost state machine (`Init`, named steps, `Next`) over a set network, the three
 obligations of an inductive invariant (`InitInv`, `InvStep`, `InvSafe`), two majorities of three
 sharing a node, and splitting off only the one step of `Next` that needs help (`if exists … {

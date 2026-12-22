@@ -16,7 +16,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (an edge set on the integers,
 no adjacency lists, no distance table).
 Assumed: Dafny basics (lemmas with `requires` and `ensures`, sequences and slices `s[..k]`), walk
-induction on the prefix (E093), lemmas with an out-parameter (E048) and `:|` (E026).
+induction on the prefix (E092), lemmas with an out-parameter (E048) and `:|` (E026).
 */
 module M070Guide {
 
@@ -53,7 +53,7 @@ module M070Guide {
   // R1 · walk induction with a bound that counts steps. The call on the prefix p[..|p| - 1]
   // changes the CONTEXT: the lemma's ensures at the prefix becomes known, and the prefix is one
   // element shorter, so the bound it gives has |p| - 2 where the goal has |p| - 1. The last pair
-  // adds at most 1, which closes the gap. Guard the call with `if |p| > 1` (E093).
+  // adds at most 1, which closes the gap. Guard the call with `if |p| > 1` (E092).
   // `{:induction false}`: the call is yours.
   lemma {:induction false} R1_slow(p: seq<int>)
     requires |p| >= 1 && Slow(p)

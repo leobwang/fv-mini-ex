@@ -16,7 +16,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: the entries combined on sets of odd numbers (no nodes, no quorums).
 Assumed: Dafny basics (lemmas with `requires` and `ensures`, `if`, recursive functions, sets
-`set<T>` with `in`, `+`, `*`, `-`, `<=` and size `|s|`), and E110 (calling a lemma).
+`set<T>` with `in`, `+`, `*`, `-`, `<=` and size `|s|`), and E109 (calling a lemma).
 */
 module M135Guide {
 

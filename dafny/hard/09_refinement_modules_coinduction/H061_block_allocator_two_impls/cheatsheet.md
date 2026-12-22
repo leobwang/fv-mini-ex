@@ -5,7 +5,7 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is the module or le
 there (R1's step is in `SwitchSpec`, R3's in `BoolSwitch`). Toggle its step and watch the same
 errors appear. Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E102 (an interface as an `abstract module`, `refines`, bodiless functions, the
+**Assumed:** E101 (an interface as an `abstract module`, `refines`, bodiless functions, the
 abstraction function), M108 (an `Inv` the implementation designs, recursion in a helper over the
 concrete type, an induction lemma on a sequence, a lemma call inside a function body) and Dafny
 basics: methods with several results, `for` loops with invariants, sets, sequences.
@@ -113,7 +113,7 @@ the word unchanged when every bit is 1.
 ### Refining a method
 
 **R3 · a refining module giving a body to a bodiless method** changes the **goal list** of that
-body: it must meet the method's inherited `ensures`, as a refined function's body does (E102). The
+body: it must meet the method's inherited `ensures`, as a refined function's body does (E101). The
 redeclaration repeats the whole signature, out-parameter names included (`s'`, `was`; in the
 exercise `a'`, `r`), and adds no `requires`. Inside the refining module every body is visible.
 Placeholders: `BoolSwitch` with `S = bool`, `On(s) = s`.

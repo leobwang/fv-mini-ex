@@ -1,6 +1,6 @@
 // M135 | Quorums intersect for any n | 10-15 min | set cardinality, induction on n, {:induction false}, helper lemma, disjoint union, lemma call, flexible quorums [R42]
 // GOAL
-//   A cluster has n nodes, the integers 0 .. n - 1, for any n (E110 fixed n = 3). Range(n) is
+//   A cluster has n nodes, the integers 0 .. n - 1, for any n (E109 fixed n = 3). Range(n) is
 //   that set of ids, built recursively: Range(n) = Range(n - 1) + {n - 1}. A quorum is a set of
 //   ids inside Range(n); |q| is its number of members and q1 * q2 the members two quorums share.
 //   Prove: |Range(n)| == n (RangeCard); a subset is no larger than its superset (SubsetCard); and
@@ -58,7 +58,7 @@ lemma RangeBound(m: nat)
 /* SKELETON · SubsetCard
   1. b falls into two disjoint parts, and a is one of them. The verifier knows the size of a
      disjoint union by itself, so one set equation (proved member by member) is the proof.  R3
-     (E110's proof, an induction that removes one member of a from both sets, also works.)
+     (E109's proof, an induction that removes one member of a from both sets, also works.)
   Checkpoints. The empty body: "a postcondition could not be proved on this return path" (one
   error), related location |a| <= |b|.
 */

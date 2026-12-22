@@ -7,8 +7,8 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: datatypes, functions defined by `match`, lemmas with
 `requires`/`ensures`, sets, and a lemma call adding the lemma's `ensures` at its arguments.
-Structural induction with `{:induction false}` (E030), induction calls guarded by an `if` (E084),
-and a rotation by a nested pattern (E083). **New here:** an invariant with two orders (a global one
+Structural induction with `{:induction false}` (E030), induction calls guarded by an `if` (E083),
+and a rotation by a nested pattern (E082). **New here:** an invariant with two orders (a global one
 on keys, a local one on priorities), a `forall` ensures proved from a local order, a lemma call
 inside a function body, a `match` on a pair of trees, pairs and sets of pairs, and proving two
 datatype values equal through a uniqueness lemma.

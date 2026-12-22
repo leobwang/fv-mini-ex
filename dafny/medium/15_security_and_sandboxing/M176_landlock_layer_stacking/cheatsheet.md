@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, sequences and slices, set operators,
-recursive predicates, `multiset(s)`, and E121 (`Rule`, `Granted`, the prefix test `<=`, and its
+recursive predicates, `multiset(s)`, and E120 (`Rule`, `Granted`, the prefix test `<=`, and its
 proof that one more rule never removes a right: a forall statement over set members, `:|` for the
 rule index, the assert `(rules + [r])[i] == rules[i]`). **New here:** a lemma of your own that
 characterizes a recursive predicate (it says the same thing with the recursion's order taken out),
@@ -37,7 +37,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M176` checks that.
 | … + Related location: this proposition could not be proved, at the `\|\|` of `Allows` (`InAll` in the guide) | the verifier unfolded the recursive predicate one level and could not prove what it got: it does not know the predicate on the rest of the sequence | the characterization lemma, called at that sequence (R2); if it is called everywhere already, a member the `forall` was never applied to (R4) |
 | … + Related location: this proposition could not be proved, at the body of `Has` (the guide) | the verifier could not prove the unfolded predicate for one set: the known `forall` was not applied to it | mention that set as a member (R4) |
 | a precondition for this call could not be proved (+ related location: the `requires`) | at the call, the verifier cannot prove the called lemma's `requires` at these arguments | a fact that rewrites the argument into the form the `requires` needs |
-| possible violation of postcondition of forall statement | inside a forall statement, the body does not establish its `ensures` for an arbitrary member | the witness and index steps of E121 |
+| possible violation of postcondition of forall statement | inside a forall statement, the body does not establish its `ensures` for an arbitrary member | the witness and index steps of E120 |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it (R3 for membership from a multiset equation, R4 for a `forall` at one member) |
 | cannot prove termination; try supplying a decreases clause | a recursive lemma call on an argument that is not smaller (`L(ls)` inside `L(ls)`) | call it on `ls[1..]`, under `if \|ls\| > 0` |
 
@@ -47,7 +47,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M176` checks that.
 
 Statement: if a stack of layers with one more layer `l` on top allows `req` on `path`, then the
 stack without `l` allows it too. Stacking a layer can only take access away. (Inside one layer it
-is the other way round: E121 showed that adding a *rule* never removes access, and Part 3 uses
+is the other way round: E120 showed that adding a *rule* never removes access, and Part 3 uses
 that.)
 
 **The Landlock model** (ABI v1, the four filesystem rights `Execute`, `WriteFile`, `ReadFile`,
@@ -145,8 +145,8 @@ Statement: `AddRule(l, r)` is the ruleset `l` with the rule `r` appended (one mo
 top allows `req` on `path`, so does the stack with `AddRule(l, r)` on top: a rule only ever widens
 its own layer, and the other layers are unchanged. This is where the Landlock structure enters
 the proof: `LayerAllows(AddRule(l, r), path, req)` needs `Granted(l.rules, path)` to be inside
-`Granted(l.rules + [r], path)`, which is E121's lemma. The verifier does not know it by itself
-(the comprehension needs a witness index), so it goes in as a second helper with E121's proof.
+`Granted(l.rules + [r], path)`, which is E120's lemma. The verifier does not know it by itself
+(the comprehension needs a witness index), so it goes in as a second helper with E120's proof.
 
 ### Applying a known forall to one member
 
@@ -177,7 +177,7 @@ characterization at both lists (R2) turns the goal into "every set of `ss + [t +
 
 The exercise's third lemma is W2 with `AddRule(l, r)` for `t + u`. There is one more step: `y in t`
 gives `y in t + u` by itself, but a right granted by `l.rules` is granted by `l.rules + [r]` only
-through E121's lemma, called at `l.rules`.
+through E120's lemma, called at `l.rules`.
 
 ## Traps
 
@@ -199,9 +199,9 @@ through E121's lemma, called at `l.rules`.
 - **In Part 3, every call in place still fails** with the postcondition error at the `||` of
   `Allows` when the top layer was never named as a member of the first stack (R4): the error looks
   like a missing characterization call, but the missing fact is that one layer's instance.
-- **Part 3 without E121's lemma** gives that same error. Asserting the inclusion of the two
+- **Part 3 without E120's lemma** gives that same error. Asserting the inclusion of the two
   `Granted` sets in place of the helper call gives "assertion might not hold" on that assert:
-  proving it needs E121's forall statement, and that forall statement without E121's index assert
+  proving it needs E120's forall statement, and that forall statement without E120's index assert
   gives "possible violation of postcondition of forall statement".
 - **A direct induction on Part 1** (no helper) also works, with a recursive call on the stack
   without its first layer and a sequence-equality assert that rewrites the tail of the appended
@@ -223,5 +223,5 @@ through E121's lemma, called at `l.rules`.
 | membership in `s + t` / `s + [x]` | nothing: known by itself | R2 |
 | membership from `multiset(a) == multiset(b)` (or `<=`) | `assert forall x :: x in a <==> x in multiset(a);` | R3 |
 | a known `forall x :: x in s ==> Q(x)` at one member `t` | `assert t in s;` (or `assert Q(t);`) | R4 |
-| one more rule widens `Granted` | E121's lemma as a helper, called at the rule list | E121 |
+| one more rule widens `Granted` | E120's lemma as a helper, called at the rule list | E120 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

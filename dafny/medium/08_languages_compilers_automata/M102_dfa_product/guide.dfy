@@ -17,7 +17,7 @@ Part W: entries combined, on objects that are not the exercise's (walkers on the
   automaton: W1 pairs a position with a counter, W2 shifts one walking rule built from a lambda;
   the exercise pairs two generic automata and adds an acceptance test).
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, recursive functions, sequences and slices),
-  and E101 (induction on a word read front first, from a new start).
+  and E100 (induction on a word read front first, from a new start).
 */
 module M102Guide {
 
@@ -77,7 +77,7 @@ module M102Guide {
   // R3 · generalize, then instantiate. A fact about a walk from ONE start (0) cannot be its own
   // induction hypothesis: Walk(0, w) unfolds to a walk from Step(0, w[0]), not from 0, so the
   // hypothesis at w[1..] (from 0) is about the wrong term (the probe in R3_WalkFromZero). State it
-  // from ANY start p, prove that by induction (the call from the new start, as in E101), and the
+  // from ANY start p, prove that by induction (the call from the new start, as in E100), and the
   // fixed-start lemma is one call of the general one. The general lemma carries
   // {:induction false}: Dafny's automatic induction would prove it alone, and the step would teach
   // nothing.

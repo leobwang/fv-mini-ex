@@ -16,8 +16,8 @@ HOW TO USE THIS FILE
     `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a tape of ints, no connection).
-Assumed: E104 (a `codatatype`, corecursive functions, a `greatest lemma` proving two streams
-equal), E075 and M112 (a `greatest predicate`, what a known one unfolds to, a `greatest lemma`
+Assumed: E103 (a `codatatype`, corecursive functions, a `greatest lemma` proving two streams
+equal), E074 and M112 (a `greatest predicate`, what a known one unfolds to, a `greatest lemma`
 proving one) and Dafny basics (recursive functions and lemmas, `{:induction false}`, sequences).
 */
 module M114Guide {

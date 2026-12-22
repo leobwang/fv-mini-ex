@@ -32,7 +32,7 @@
 //      (frozen, empty body) checks the power-up controller. Two parts of Valid are holes of
 //      their own above it: BankSummary (one bank's register) and RankSummary (last4).
 //   2. Write Issue(c, cmd): issue cmd (its bank's open register allows it) at the EARLIEST
-//      cycle t after lastCmd at which the trace with Issued(t, cmd) appended is Legal (E128's
+//      cycle t after lastCmd at which the trace with Issued(t, cmd) appended is Legal (E127's
 //      optimality), and return the new registers.
 //   Next (above Issue) is part of Issue's code: the new registers, as a function. The five lemmas
 //   marked MILESTONE lead from Valid to Issue. SubCard and Window carry {:induction false}, which
@@ -279,10 +279,10 @@ lemma NextValid(c: Ctl, cmd: Cmd, t: nat)
   the statement is the work.
   1. t := c.lastCmd + 1; (one command per cycle), then raise t to every bound cmd must obey,
      one if statement per rule, inside a match on cmd with braces round the cases
-     (match cmd { case ACT(_, _) => … }), as in E128 and M206. ACT obeys three: its bank's
+     (match cmd { case ACT(_, _) => … }), as in E127 and M206. ACT obeys three: its bank's
      lastPre + tRP, and the rank's last4 bounds (tRRD from the last entry when there is one,
      tFAW from last4[0] when it holds four). RD and PRE obey one each (lastAct + tRCD,
-     lastAct + tRAS).                                                                E128, M206
+     lastAct + tRAS).                                                                E127, M206
   2. Next(c, cmd, t), above: the registers after cmd issues at t (ACT sets lastAct and opens its
      row, PRE sets lastPre and closes the bank, RD changes no bank register; ACT also pushes t
      onto last4, dropping last4[0] when it holds four), lastCmd t, and the trace with
@@ -358,7 +358,7 @@ method Issue(c: Ctl, cmd: Cmd) returns (c': Ctl, t: nat)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Valid is M205's Valid once per bank (BankSummary, under a forall over banks, R1) plus
     M206's Valid for last4 (RankSummary), plus Legal and three facts about lastCmd. Issue is
-    E128's running maximum over the bounds the registers hold, then two lemmas: NextValid (two
+    E127's running maximum over the bounds the registers hold, then two lemmas: NextValid (two
     helpers that never mention Valid, a forall statement over banks, R1, and RankStep; R2 for
     ActTimes of the new trace) and a forall statement over u calling TooEarly. The window form
     needs counting: SubCard (R3), Window (R4, R5), and in TooEarly one crowded window as the

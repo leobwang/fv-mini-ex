@@ -15,7 +15,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no nodes, rings, ids or messages).
 Assumed: M131's moves (a witness for the one new member of a `forall … exists` over a set, naming
 a known member's witness with `:|`, splitting a step relation with `if exists … { var … :| …; }`,
-a `forall` statement with `ensures`) and E108's induction over a run.
+a `forall` statement with `ensures`) and E107's induction over a run.
 */
 module H074Guide {
 

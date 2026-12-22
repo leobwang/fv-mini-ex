@@ -18,16 +18,16 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a non-increasing array, a band
 of TWO values, no `Sorted`, no "at least key").
 Assumed: Dafny basics (methods, lemmas, `requires`/`ensures`, `while` loops with invariants,
-arrays, sequences and slices `s[i..j]`, `a[..]`), and E081 (the insertion point by a scan).
+arrays, sequences and slices `s[i..j]`, `a[..]`), and E080 (the insertion point by a scan).
 */
 module M025Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
-  // Down(s): s is non-increasing, stated for ALL pairs of positions p < q (E081's guide).
+  // Down(s): s is non-increasing, stated for ALL pairs of positions p < q (E080's guide).
   predicate Down(s: seq<int>) { forall p, q :: 0 <= p < q < |s| ==> s[p] >= s[q] }
 
   // FirstAtMost(b, x): on a non-increasing array, the first index whose element is <= x, or
-  // b.Length if there is none. This is E081's W1; R4 and W1 only CALL it, so only its ensures
+  // b.Length if there is none. This is E080's W1; R4 and W1 only CALL it, so only its ensures
   // matter here.
   method FirstAtMost(b: array<int>, x: int) returns (j: int)
     requires Down(b[..])

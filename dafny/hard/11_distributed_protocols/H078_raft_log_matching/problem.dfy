@@ -199,7 +199,7 @@ lemma InvSafe(s: State)
   5. InvStep: split Next into its four steps (M127's R3), name each step's parameters with :|,
      and call that step's lemma.                                                             W2
   6. InvSafe: once Inv is right there is nothing to write.                                   W3
-  7. Your own InvAt(b, k): Inv at index k of a behavior, by induction on k, exactly E108's.
+  7. Your own InvAt(b, k): Inv at index k of a behavior, by induction on k, exactly E107's.
      Then BehaviorSafe is one forall statement with an ensures, calling InvAt and InvSafe.
   Checkpoints (each one change to a working proof).
   - The stub as given (Inv still `true`, empty bodies): four errors, all "a postcondition could

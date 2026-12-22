@@ -9,7 +9,7 @@ step and watch the same errors appear. Generic annotations are in
 `d.(f := v)`, sets and their size `|s|`, maps, `exists` and `forall`. From M127: a protocol as a
 ghost state machine with the obligations `InitInv`, `InvStep`, `InvSafe`; a witness `assert` for
 an `exists` goal; naming a known `exists` with `:|`; splitting `Next` with
-`if exists … { var … :| …; }`. From E110: two majorities of 3 meet, by bounding their union.
+`if exists … { var … :| …; }`. From E109: two majorities of 3 meet, by bounding their union.
 **New here:** an invariant whose `exists` sits inside a `forall` (one witness per leader),
 carrying each witness to the next state with a `forall` statement, a witness taken from a step's
 parameter, and quorum intersection inside a `forall` statement.
@@ -155,7 +155,7 @@ reads the shared voter's one ballot entry in the exercise.
   preconditions. With the one union call an untyped `:|` happens to verify, but write
   `var q1: set<Node> :| …` so a wrong first try does not bury its real error under type errors.
 - **Do not change `InitInv`, `SubsetCard` or `Inv`.** They are frozen; the work is `InvStep` and
-  `InvSafe`. You may add helper lemmas outside the spec regions (a `QuorumsIntersect` as in E110,
+  `InvSafe`. You may add helper lemmas outside the spec regions (a `QuorumsIntersect` as in E109,
   say), but the one `SubsetCard` call is enough.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a
   probe can pass only because an earlier probe was assumed.

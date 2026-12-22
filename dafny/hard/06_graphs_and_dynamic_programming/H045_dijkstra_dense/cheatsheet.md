@@ -7,10 +7,10 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `for` and `while` loops with invariants,
 arrays, sequences and slices, sets, ghost variables and ghost predicates; initializer lambdas
-`new T[n](i requires … => e)`; `forall` statements (E024); `break` (E060); `while true` with a
+`new T[n](i requires … => e)`; `forall` statements (E024); `break` (E059); `while true` with a
 `decreases` (H013); a `decreases` on a set's size (H005); nested loops that restate the outer
 invariants (M068); the set-size lemma `CardBelow` (M072); the front-recursive `Weight` and
-`WeightSnoc`, its append lemma (E094).
+`WeightSnoc`, its append lemma (E093).
 **New here:** a minimum scan with a sentinel; the measure `n - |S|` on a ghost set, kept `>= 0` by
 a size lemma instead of an invariant, and what is known after the `break`; a ghost witness path
 per vertex; an explicit `{:trigger}` that stops a fact from firing at every array read, and the
@@ -79,7 +79,7 @@ say how `d` is computed.
 
 The milestones: `SettledBound`, the greedy step (the unsettled minimum is final); its helpers
 `FirstExit` (where a path leaves a set) and `WeightSplit` (cut a path's weight at a position);
-`CardBelow` (M072's size lemma, reused); `WeightSnoc` (E094's lemma, reused).
+`CardBelow` (M072's size lemma, reused); `WeightSnoc` (E093's lemma, reused).
 
 ### Finding the next vertex
 
@@ -293,7 +293,7 @@ mentions `Weight(W, p[..k + 1])`, which fires `NoShorter` for `p[k]` with no ext
 | an `exists` that mentions only one array cell | wrap it in a named `ghost predicate` with the cell as an argument | R3 |
 | a lemma returning an index, by recursion on the tail | `k := L(q[1..]); k := k + 1;` | R4 |
 | unfold a front-recursive sum on a prefix | `assert q[..k + 1][1..] == q[1..][..k];` | R5 |
-| unfold a front-recursive sum past an append | `assert (p + [v])[1..] == p[1..] + [v];` (E094) | |
+| unfold a front-recursive sum past an append | `assert (p + [v])[1..] == p[1..] + [v];` (E093) | |
 | extend a witness path | `WeightSnoc(W, P[m], v); P := P[v := P[m] + [v]];` | Part 1 |
 | the greedy step | a step where the path leaves `S`, cut there, settled bound + relaxed bound + minimum | W2 |
 | a part-way invariant in the relax loop | `… && (u != m \|\| x < v) ==> d[x] <= d[u] + W[u][x]` | Part 1 |

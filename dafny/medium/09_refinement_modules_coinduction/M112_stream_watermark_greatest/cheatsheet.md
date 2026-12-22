@@ -5,7 +5,7 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is lemma **Rn** the
 step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E104 (`Stream<T>`, `Nth`, a corecursive function driven by a state, a `greatest lemma`
+**Assumed:** E103 (`Stream<T>`, `Nth`, a corecursive function driven by a state, a `greatest lemma`
 that proves two streams equal, `{:induction false}`) and Dafny basics: functions, lemmas,
 `requires`/`ensures`. **New here:** a `greatest predicate` (a property of every position of an
 infinite stream), what the verifier knows from one and how it proves one, a `greatest lemma` whose
@@ -33,7 +33,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M112` checks that.
 |---|---|---|
 | a postcondition could not be proved on this return path (+ related locations: the `ensures` `P(F(x))`, and "this proposition could not be proved" at the recursive part `P(s.tail)` of the greatest predicate's body) | `P` was unfolded once; the head part is proved, the claim about the tail is not | call the lemma at the arguments the tail starts at (R2); if the lemma's statement does not fit the tail, generalize it (R3) |
 | the same, with "this proposition could not be proved" at the head part (`x <= s.head`) of the predicate's body | at some depth the head condition fails: the facts carried from call to call are too weak | the helper's `requires` (R3) |
-| a postcondition could not be proved on this return path (+ related location: the constructor `Cons(head: T, tail: Stream<T>)` in the `codatatype` declaration) | an equality of two streams: the heads are equal, the tails are not shown equal | the recursive call at the next state (W2, E104 R2) |
+| a postcondition could not be proved on this return path (+ related location: the constructor `Cons(head: T, tail: Stream<T>)` in the `codatatype` declaration) | an equality of two streams: the heads are equal, the tails are not shown equal | the recursive call at the next state (W2, E103 R2) |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
 ---
@@ -76,7 +76,7 @@ exercise, the stub's error points to `Monotone(s.tail)` for the same reason.
 ### Proving a greatest predicate
 
 **R2 · `greatest lemma {:induction false} L(x) ensures P(F(x))`** changes the **goal list**. As
-for the stream equality of E104, it proves `P` up to a hidden depth `_k`, for every `_k` at once.
+for the stream equality of E103, it proves `P` up to a hidden depth `_k`, for every `_k` at once.
 The goal unfolds to `Here(F(x))`, which the verifier proves from `F`'s body, and `P(F(x).tl)` up to
 depth `_k - 1`. A recursive call `L(y)` gives exactly that when `F(y)` is the tail, so call `L` at
 the **next state**, the arguments the tail starts at. The tail of `Up(n)` is `Up(n + 1)`, so the
@@ -157,11 +157,11 @@ statement.
 
 Statement: running a watermark over a watermark changes nothing:
 `Watermark(w, Watermark(w, s)) == Watermark(w, s)`. This is an equality of two streams, proved as in
-E104's R2.
+E103's R2.
 
 ### Worked combination
 
-**W2 · E104's stream equality, with a state that depends on the input:** adding `k` to every output
+**W2 · E103's stream equality, with a state that depends on the input:** adding `k` to every output
 of a running total is the running total started `k` higher,
 `Shift(k, Run(t, s)) == Run(t + k, s)`. Both tails are the statement at the next state: the total
 `t + s.hd` and the input `s.tl`. The heads are `(t + s.hd) + k` and `(t + k) + s.hd`; the verifier
@@ -192,7 +192,7 @@ contains, and both of its `if` cases give `m`. So the call at `(m, s.tail)` matc
   call of a helper, and you have written no recursive call at all. That passes `./check` and teaches
   nothing.
 - **A call at the same arguments fails.** `WatermarkMonotone(w, s)` gives the statement about the
-  same stream, not its tail, and the watermark never comes back to an earlier state the way E104's
+  same stream, not its tail, and the watermark never comes back to an earlier state the way E103's
   toggle does. `WatermarkMonotone(w, s.tail)` fails too: the tail's state is `Max(w, s.head)`,
   not `w`.
 - **The bound must not move with the state** (R3). `WatermarkAboveStart(Max(w, s.head), s.tail)`

@@ -25,7 +25,7 @@
 //   spec only fixes the result. cache and acked are part of the topic's crash model; Recover
 //   reads neither.
 //   REVIEW RULE (./check cannot enforce it): a compiled copy of CommittedSet's comprehension (the
-//   one-line set i | ... :: h[i].t of E116's H3), or a compiled copy of Replay together with a
+//   one-line set i | ... :: h[i].t of E115's H3), or a compiled copy of Replay together with a
 //   lemma or an ensures equating it to Replay (proved by automatic induction with an empty
 //   body), also verifies (cheatsheet Traps); that is not a solution. Write the two loops.
 //

@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: functions, lemmas, `requires`/`ensures`, datatypes and `match`,
 sequences, slices `s[k..]` and concatenation `+`. A `string` is a `seq<char>`, and `p <= s` says
-`p` is a prefix of `s`. From E097: a **prefix parser** returns `Option<(T, string)>`, `None` or
+`p` is a prefix of `s`. From E096: a **prefix parser** returns `Option<(T, string)>`, `None` or
 `Some((v, rest))`, where `rest` is the text it did not consume. From M089: structural induction on
 a syntax tree with `{:induction false}`, a call of the lemma on a field being the induction
 hypothesis, used at whatever rest the parser hands to that field. **New here:** lemmas that call

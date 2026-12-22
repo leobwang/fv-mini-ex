@@ -5,7 +5,7 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is the lemma or pre
 Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** Dafny basics: functions, lemmas, datatypes and `match`; E105 (the register file `Rd`/`Wr`
+**Assumed:** Dafny basics: functions, lemmas, datatypes and `match`; E104 (the register file `Rd`/`Wr`
 with x0 hardwired); M121 (`Option` latches read with `.Some?` or `match`, Burch-Dill flushing, the
 commuting diagram, narrowing a copy of a test lemma to one case, induction over clock cycles with
 `{:induction false}` and `decreases n`). **New here:** a parameter of function type (the branch

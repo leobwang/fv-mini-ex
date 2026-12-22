@@ -19,7 +19,7 @@ Part W: entries combined, on objects that are not the exercise's (no trees, no p
 rotations: a sorted list instead of a treap).
 Assumed: Dafny basics (datatypes, functions defined by `match`, lemmas with `requires` and
 `ensures`, sets), structural induction with `{:induction false}` (E030), guarded induction calls
-(E084), a rotation by a nested pattern (E083), and a lemma call adding its `ensures` at its
+(E083), a rotation by a nested pattern (E082), and a lemma call adding its `ensures` at its
 arguments.
 */
 module H021Guide {

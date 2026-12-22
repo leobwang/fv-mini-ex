@@ -116,7 +116,7 @@ module M205Guide {
   // W1 · R1 + R2 + R3 + R4: a pump controller. W1_Ok says the registers summarize the ghost log:
   // the log is good (R1: extending it needs that), two bound lines (R2: the new event fits every
   // earlier one), and a witness line (R3: no earlier cycle fits). W1_start issues a Start at the
-  // first cycle after last that the rule allows (a running maximum, E128) and appends it to the
+  // first cycle after last that the rule allows (a running maximum, E127) and appends it to the
   // ghost log (R4). Its body has no proof steps: only W1_Ok makes it verify.
   ghost predicate W1_Ok(p: Pump)
   {

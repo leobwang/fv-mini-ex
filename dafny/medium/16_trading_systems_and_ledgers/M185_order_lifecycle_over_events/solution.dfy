@@ -1,13 +1,13 @@
 // M185 | Order lifecycle over any event stream | 15-20 min | induction, {:induction false}, fold over a sequence, sequence extensionality, literal sequences, order lifecycle, FIX OrdStatus, trading systems
 // GOAL
 //   One order's life as the exchange reports it: the FIX OrdStatus/CumQty subset of the easy
-//   problem E125 (dafny/easy/E125_order_status_transition; FIX is the message protocol between
+//   problem E124 (dafny/easy/E124_order_status_transition; FIX is the message protocol between
 //   brokers and exchanges). Ord(qty, cum, st): qty is the order size
 //   in lots, cum the lots executed so far (FIX CumQty), st the status. PendingNew: sent, not yet
 //   acknowledged; New: accepted, nothing filled; PartiallyFilled; and the terminal Filled,
 //   Canceled, Rejected. Working(st) means New or PartiallyFilled. Events: Ack, Reject, Fill(q)
 //   (q more lots executed) and Cancel (a cancel is confirmed). Step(o, e) is given in full (it is
-//   E125's answer), and it ignores every event the exchange would not send in o's status.
+//   E124's answer), and it ignores every event the exchange would not send in o's status.
 //   Run(o, es) folds Step over the event stream es from the left: the order after every event of
 //   es, in order. Good(o) is the bookkeeping invariant: qty > 0, cum <= qty, and cum fits the
 //   status (0 before any fill, between 0 and qty when partially filled, qty when filled, below

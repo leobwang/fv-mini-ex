@@ -29,7 +29,7 @@ randomness is the input sequence
 `samples`, and nearest-neighbour ties go to the earlier node, so `Grow` (the fold of `ExtendT`
 over the samples) is the one tree the planner builds; `None` is then a claim about that tree,
 not "I gave up". No definition here is shared word for word with the topic's grid problems
-(E141, M263, …): this planner lives in the plane, not on `Cell`s. Not modelled: robot size (the
+(E140, M263, …): this planner lives in the plane, not on `Cell`s. Not modelled: robot size (the
 robot is a point), probabilistic completeness, path quality (no RRT\*), and a start that lies
 inside an obstacle (a one-point path has no edge to check).
 

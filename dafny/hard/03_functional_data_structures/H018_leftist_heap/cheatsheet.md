@@ -6,7 +6,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: datatypes, `match`, functions and lemmas with `requires`/`ensures`,
-multisets (`multiset{x}`, `+`, `-`, `in`), and E085: a cached field read through a total function
+multisets (`multiset{x}`, `+`, `-`, `in`), and E084: a cached field read through a total function
 (`Rank(h)`, never `h.rank` on a value that may be `E`), a representation invariant that checks the
 cache, and a smart constructor. **New here:** a function's `ensures` at its own recursive call, a
 `match` on a pair, a `decreases` clause on cached ranks, an `assert forall` inside a function
@@ -49,7 +49,7 @@ Statement: `datatype Heap = E | T(rank: nat, key: int, left: Heap, right: Heap)`
 the cached rank (`0` for `E`), and `Leftist(h)` checks at every node `Rank(right) <= Rank(left)` and
 `rank == Rank(right) + 1`: the rank is the length of the **right spine** (go right until `E`).
 `Elems(h)` is the multiset of keys, and `HeapOrd(h)` says every key is `<=` every key in both of
-its subtrees. `Make(k, a, b)` (E085, frozen with its body) builds a node with key `k`, putting the
+its subtrees. `Make(k, a, b)` (E084, frozen with its body) builds a node with key `k`, putting the
 child with the smaller rank on the right. `Merge(a, b)` keeps both invariants and its `Elems` is
 `Elems(a) + Elems(b)`. Its frozen `decreases Rank(a) + Rank(b)` accepts only recursive calls that
 go down a right spine.

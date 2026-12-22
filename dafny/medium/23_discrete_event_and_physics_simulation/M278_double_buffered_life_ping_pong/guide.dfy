@@ -17,7 +17,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (tables and lists of ints, no
 cells that live or die, no torus).
 Assumed: Dafny basics (methods, `requires`/`ensures`, `for` loops with invariants, arrays, sequences
-and slices, ghost functions), two-dimensional arrays (E057) and nested loops over one (M022).
+and slices, ghost functions), two-dimensional arrays (E056) and nested loops over one (M022).
 */
 module M278Guide {
 

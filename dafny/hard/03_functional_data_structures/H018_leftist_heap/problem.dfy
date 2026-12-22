@@ -5,7 +5,7 @@
 //   Rank(right) <= Rank(left) and that the cached rank is Rank(right) + 1, so Rank(h) is the
 //   length of h's right spine (the path that always goes right until E). Elems(h) is the
 //   multiset of keys, and HeapOrd(h), the heap order, says every key is <= every key below it.
-//   Make(k, a, b) is E085's smart constructor, frozen here with its body. Write Merge, Insert,
+//   Make(k, a, b) is E084's smart constructor, frozen here with its body. Write Merge, Insert,
 //   FindMin and DeleteMin; each keeps both invariants and changes Elems as stated. Merge's
 //   frozen `decreases Rank(a) + Rank(b)` accepts only recursive calls that walk down a right
 //   spine. Then prove why the shape matters. RankBound: Pow2(Rank(h)) <= Size(h) + 1, where

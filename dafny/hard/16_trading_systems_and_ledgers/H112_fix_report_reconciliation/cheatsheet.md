@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: datatypes, `match`, functions and predicates, lemmas with
 `requires`/`ensures`, sequences, slices `s[1..]` and `s[..k]`, concatenation `a + b`, membership
-`x in s`. From M185: the order machine `Step` (E125's), an induction written as a recursive lemma
+`x in s`. From M185: the order machine `Step` (E124's), an induction written as a recursive lemma
 call under `{:induction false}`, and the split lemma `RunSplit` with its two extensionality steps.
 **New here:** designing a two-key order on states so that every step moves forward, naming the
 index of a member with `var i :|`, a `forall` statement over the members of a sequence, a fold
@@ -19,7 +19,7 @@ are no floats. One order is `Ord(qty, cum, st)`: its size `qty`, the lots execut
 (FIX CumQty; FIX is the message protocol between brokers and exchanges; CumQty is cumulative, the
 total so far, not the size of the last fill) and its status `st` (FIX OrdStatus): `PendingNew`,
 `New`, `PartiallyFilled`, and the terminal `Filled`, `Canceled`, `Rejected`. `Step(o, e)` is the
-frozen exchange semantics from E125; an event the exchange would not act on leaves the order
+frozen exchange semantics from E124; an event the exchange would not act on leaves the order
 unchanged. `Run(o, es)` applies the events front first. After each event the exchange sends an
 **execution report** carrying the whole new state, so its log is
 

@@ -6,8 +6,8 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, loops with invariants, classes and
-`modifies`; modules with export sets (E069); binary search with a half-open window and the
-insertion-point spec (M023, E081). **New here:** a class used through an export set (an
+`modifies`; modules with export sets (E068); binary search with a half-open window and the
+insertion-point spec (M023, E080). **New here:** a class used through an export set (an
 *oracle*: hidden data, a hidden counter, only contracts visible), loops that call a method which
 modifies an object, `old(e)` inside loop invariants, ghost snapshots, and moving a nonlinear step
 into a helper lemma.

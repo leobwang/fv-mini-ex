@@ -18,7 +18,7 @@ HOW TO USE THIS FILE
     `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (sparse vectors, no shards).
-Assumed: E102 (abstract module, refines, bodiless functions with ensures), M105 (a hidden
+Assumed: E101 (abstract module, refines, bodiless functions with ensures), M105 (a hidden
 predicate as a token) and Dafny basics (functions, lemmas, sequences, maps).
 */
 module M110Guide {

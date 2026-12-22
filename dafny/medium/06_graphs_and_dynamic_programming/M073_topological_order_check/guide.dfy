@@ -17,7 +17,7 @@ Part W: entries combined, on objects that are not the exercise's (lists of numbe
 no adjacency lists, no walks).
 Assumed: Dafny basics (methods, `requires`/`ensures`, `for` loops with invariants, arrays and
 `new`, sequences, slices, `x in s`), and induction on a sequence by dropping its last element
-(E093).
+(E092).
 */
 module M073Guide {
 

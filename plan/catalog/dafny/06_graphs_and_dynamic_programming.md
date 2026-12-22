@@ -6,14 +6,14 @@ Catalog section for `dafny/medium|hard/06_graphs_and_dynamic_programming/` (warm
 
 **Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1)
 
-- **Status:** the pilot built E092–E095 and M068. E092 differs from its catalog card. As built it is `function AdjMatrix(g: seq<seq<nat>>): (M: seq<seq<bool>>)` with `requires ValidGraph(g)` and `ensures |M| == |g| && SquareB(M)`. It has no `array2` and no `set<(nat, nat)>`. Fix the card. The `array2` initializer lambda is still untaught: a later problem that needs it must teach it in its own R entry. M068's header time is 15-20 min, and the learner confirmed it.
+- **Status:** the pilot built E091–E094 and M068. E091 differs from its catalog card. As built it is `function AdjMatrix(g: seq<seq<nat>>): (M: seq<seq<bool>>)` with `requires ValidGraph(g)` and `ensures |M| == |g| && SquareB(M)`. It has no `array2` and no `set<(nat, nat)>`. Fix the card. The `array2` initializer lambda is still untaught: a later problem that needs it must teach it in its own R entry. M068's header time is 15-20 min, and the learner confirmed it.
 - **Frozen names, repeated verbatim inside each spec region (never imported):**
   - `ValidGraph(g)`, with the body `forall u, i :: 0 <= u < |g| && 0 <= i < |g[u]| ==> g[u][i] < |g|`.
   - `SquareB(M)`, `forall u :: 0 <= u < |M| ==> |M[u]| == |M|`, for `seq<seq<bool>>`.
   - `Square(W)`, the same shape for `seq<seq<nat>>`.
-  - `IsWalk`: exactly E093's quantifier text. `WalkFromTo`, `Reachable`, `Distinct` as in the Modeling rules.
+  - `IsWalk`: exactly E092's quantifier text. `WalkFromTo`, `Reachable`, `Distinct` as in the Modeling rules.
   - `Weight`: a `ghost function` with `requires Square(W)` and `requires forall i :: 0 <= i < |p| ==> p[i] < |W|`, body `if |p| <= 1 then 0 else W[p[0]][p[1]] + Weight(W, p[1..])`.
-  - `Closed(g, S)` as in E093.
+  - `Closed(g, S)` as in E092.
   - Spec predicates are `ghost predicate`. Counts with multiplicity are `multiset(s)[x]`: membership (`in`) is too weak once parallel edges matter.
 - **Variable names:** `g` (graph), `h` (built graph), `u`, `v`, `x` (vertices), `i` (index into `g[u]`), `p` (walk), `W` (weights), `M` (matrix), `T` (DP `array2`), `S` (vertex set).
   - Graph loops are `for u := 0 to |g|`, then `for i := 0 to |g[u]|` with `var v := g[u][i];`.
@@ -43,7 +43,7 @@ Catalog section for `dafny/medium|hard/06_graphs_and_dynamic_programming/` (warm
   - **`array2`:** an aggregate `forall i | 0 <= i < T.Length0 { … }` frames the unwritten cells (`old`) for free. A `for` loop without invariants loses every cell, so all `ensures` fail. A `forall` range with no lower bound is rejected before verification. Length0 counts rows, Length1 columns. Nothing says the table is square.
 - **Cheatsheet:**
   - Sections in order: Assumed/New here, How to read an entry, Reading the verifier output, Part 1 · Name, Rk sections with Experiment|Verifier tables, Worked combinations, Traps, `## Cheatsheet`.
-  - The first problem that uses a model states it in prose. M068 has a "graph model" paragraph, and E094 states the Weight model in Part 1.
+  - The first problem that uses a model states it in prose. M068 has a "graph model" paragraph, and E093 states the Weight model in Part 1.
   - Include the Traps entries "A passing `assert` is a known fact…" and "Could not be proved does not mean false".
 
 
@@ -66,10 +66,10 @@ Catalog section for `dafny/medium|hard/06_graphs_and_dynamic_programming/` (warm
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E092 | Adjacency matrix from an edge set | easy | 1-2 min |  |
-| E093 | A closed set traps every walk | easy | 2-3 min |  |
-| E094 | Weight of an extended walk | easy | 2-3 min |  |
-| E095 | DP table borders | easy | 1-3 min |  |
+| E091 | Adjacency matrix from an edge set | easy | 1-2 min |  |
+| E092 | A closed set traps every walk | easy | 2-3 min |  |
+| E093 | Weight of an extended walk | easy | 2-3 min |  |
+| E094 | DP table borders | easy | 1-3 min |  |
 | M068 | Transpose a graph | medium | 10-15 min |  |
 | M069 | Reachability | medium | 12-18 min | M44 |
 | M070 | Shortest-path certificate | medium | 15-20 min |  |
@@ -90,7 +90,7 @@ Catalog section for `dafny/medium|hard/06_graphs_and_dynamic_programming/` (warm
 | H045 | Dijkstra on a dense graph | hard | 90-120 min |  |
 | H046 | Topological sort with a cycle certificate | hard | 75-120 min |  |
 
-#### E092 · Adjacency matrix from an edge set
+#### E091 · Adjacency matrix from an edge set
 
 `adjacency_matrix_from_edges` · easy · 1-2 min
 
@@ -98,7 +98,7 @@ Catalog section for `dafny/medium|hard/06_graphs_and_dynamic_programming/` (warm
 - **Constructs:** array2 allocation with a two-argument initializer lambda `new bool[n, n]((i, j) => ...)`, Length0/Length1, fresh, tuple membership in a set
 - **Notes:** A one-line solution exists, and nested loops are also fine. New compared with E33 (1-D initializer) and M33 (array2 by loops): the two-index initializer form. The stub assigns `M := new bool[0, 0];` so it type-checks and fails.
 
-#### E093 · A closed set traps every walk
+#### E092 · A closed set traps every walk
 
 `closed_set_traps_walks` · easy · 2-3 min
 
@@ -106,7 +106,7 @@ Catalog section for `dafny/medium|hard/06_graphs_and_dynamic_programming/` (warm
 - **Constructs:** induction on a walk by dropping its last vertex (recursive call on p[..|p| - 1])
 - **Notes:** Reviewer probe r7_closed.dfy: the empty body fails both with and without {:induction false}, and the one-line recursion verifies. This is the topic's first walk induction; the certificate, topological-order and BFS problems reuse its shape. It replaces the draft's 'inductive invariant checker' medium, whose method half duplicated M45-style nested-loop checks. Distinct from 01's H005, which is about a worklist's termination measure, not walks.
 
-#### E094 · Weight of an extended walk
+#### E093 · Weight of an extended walk
 
 `walk_weight_snoc` · easy · 2-3 min
 
@@ -114,7 +114,7 @@ Catalog section for `dafny/medium|hard/06_graphs_and_dynamic_programming/` (warm
 - **Constructs:** induction lemma on a seq (recursive call on p[1..]) plus the seq extensionality step `(p + [v])[1..] == p[1..] + [v]`
 - **Notes:** Reviewer probe r4_weight.dfy: the empty body fails with and without {:induction false}; the recursion alone still fails; recursion plus the extensionality assert verifies. So the card must show the assert shape (E40 taught extensionality). Dijkstra reuses this fact.
 
-#### E095 · DP table borders
+#### E094 · DP table borders
 
 `dp_table_borders` · easy · 1-3 min
 

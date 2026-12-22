@@ -18,7 +18,7 @@ may leave the map or be occupied, and no step may jump. When the plan breaks som
 may still execute the safe start of it, and the planner repairs the plan from the last safe cell,
 so the supervisor reports the length `k` of the longest safe start. The model: `Cell(r, c)` over
 integers, `array2<bool>` with `true` = occupied. `Cell` and `Adj4` are word for word the text of
-E141 (Grid neighbours, 4-connected), and the topic's other grid problems reuse it; `Free` is
+E140 (Grid neighbours, 4-connected), and the topic's other grid problems reuse it; `Free` is
 fixed here. Time, robot size and diagonal moves are not modelled.
 
 ## How to read an entry

@@ -46,8 +46,8 @@ lemma PrefixesComparable(a: string, x: string, b: string, y: string)
      the first codeword followed by Enc(code, m[1..])). PrefixesComparable on these four
      strings says the first codewords are comparable; the prefix-free quantifier (codewords of
      two different symbols are never comparable) then gives the same first symbol by itself.  R2
-  3. Cancel the common first codeword: add E098's Cancel as a helper lemma (its proof is
-     E098's one step) and call it on the first codeword and the two rests. Its requires holds
+  3. Cancel the common first codeword: add E097's Cancel as a helper lemma (its proof is
+     E097's one step) and call it on the first codeword and the two rests. Its requires holds
      only once step 2 is done: the call order matters.                                        R3
   4. The induction hypothesis: Unique on the two rests. Its requires is step 3's result. Equal
      first symbols and equal rests then give m1 == m2 by itself.                               R4

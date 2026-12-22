@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: datatypes, `match`, datatype update `o.(f := v)`, functions and
 predicates, lemmas with `requires`/`ensures`, sequences, slices `s[1..]` and concatenation `a + b`.
-The order machine of E125 (`Step`) is given, not rewritten. **New here:** a left fold over an
+The order machine of E124 (`Step`) is given, not rewritten. **New here:** a left fold over an
 event stream, induction written as a recursive lemma call under `{:induction false}`, the
 `decreases` of a lemma whose state argument changes, extensionality steps for a fold over an
 append, a stepping stone for a fold over a sequence display, and combining lemma calls about an
@@ -17,7 +17,7 @@ arbitrary prefix and suffix.
 are no floats. One order is `Ord(qty, cum, st)`: its size `qty`, the lots executed so far `cum`
 (FIX CumQty; FIX is the message protocol between brokers and exchanges) and its status `st` (FIX
 OrdStatus): `PendingNew`, `New`, `PartiallyFilled`, and the terminal `Filled`, `Canceled`,
-`Rejected`. `Step(o, e)` is the frozen exchange semantics from E125. An event the exchange would
+`Rejected`. `Step(o, e)` is the frozen exchange semantics from E124. An event the exchange would
 never send in that status (a fill after a cancel, an overfill, a cancel after the last fill,
 "too late to cancel") is a no-op, not a precondition. So every theorem holds for **every** event
 stream, however adversarial. `Run(o, es)` applies the events of `es` one after another, from the

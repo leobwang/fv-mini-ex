@@ -8,7 +8,7 @@ step and watch the same errors appear. Generic annotations are in
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, sets and their size `|A|`, tuples,
 `exists` and `forall`; naming a known `exists` with `:|` and splitting with
 `if exists … { … } else { … }` (M127); SubsetCard on a union and `:|` to pick a shared member
-(E110). **New here:** a goal that is a `forall` whose body is an `exists` (two quantifiers deep),
+(E109). **New here:** a goal that is a `forall` whose body is an `exists` (two quantifiers deep),
 proved with a forall statement and a witness from a lemma that returns it; using a `forall`
 hypothesis by mentioning its trigger term, including by asserting a negation; and a case split
 where one case needs no proof.
@@ -69,7 +69,7 @@ of sets come from R1.
 verifier knows `|A + B| + |A * B| == |A| + |B|` by itself, but not that a set of faces has at
 most 6 members. With both, `A` and `B` share at least `4 + 3 - 6 = 1` face. Call the subset lemma
 on the union, not on each set. In the exercise this is SubsetCard on `q1 + q2` and `{0, 1, 2}`, as
-in E110. Placeholders: `Face` (`0 .. 5`), `Tall(A)` (`|A| >= 4`), `Big(B)` (`|B| >= 3`), the
+in E109. Placeholders: `Face` (`0 .. 5`), `Tall(A)` (`|A| >= 4`), `Big(B)` (`|B| >= 3`), the
 guide's `CardLe` (SubsetCard under another name).
 
 | Experiment | Verifier |

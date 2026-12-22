@@ -9,7 +9,7 @@
 //   HBM: the stacked memory on GPUs). tRRD = 2 (row-to-row activation delay): two consecutive
 //   ACTs (any banks) are at least tRRD cycles apart. tFAW = 10 (four-activate window): an ACT and
 //   the fourth ACT after it are at least tFAW cycles apart, so no window of tFAW cycles holds five
-//   ACTs. Per-bank rules (such as E128's tRC, ACT to the next ACT in the same bank, and tRP,
+//   ACTs. Per-bank rules (such as E127's tRC, ACT to the next ACT in the same bank, and tRP,
 //   precharge to ACT) and every other command are out of scope. ActsOK(acts) says a sequence of
 //   ACT cycles obeys both rules.
 //   The scheduler's state Rank(acts, last4): acts is every ACT cycle so far, oldest first. It is
@@ -20,7 +20,7 @@
 //      know about acts. The frozen lemma Start, with its EMPTY body, checks that the empty rank
 //      Rank([], []) is Valid.
 //   2. Write Activate(r, now): issue the next ACT at the EARLIEST cycle t >= now at which the
-//      history r.acts + [t] still obeys both rules (E128's optimality, with the bounds read from
+//      history r.acts + [t] still obeys both rules (E127's optimality, with the bounds read from
 //      last4), and return the new state, with at most four entries in last4.
 //
 // GUIDE
@@ -89,9 +89,9 @@ lemma Start()
 
 /* SKELETON · Activate
   1. Read the register only: n := |r.last4|. Code may not read the ghost r.acts.
-  2. t := now; then one if per rule, as in E128, each raising t to that rule's bound when the
+  2. t := now; then one if per rule, as in E127, each raising t to that rule's bound when the
      bound exists: tRRD needs one ACT held (n >= 1, the last ACT r.last4[n - 1]); tFAW needs
-     four (n == 4, the fourth-back ACT r.last4[0]).                                       R1, E128
+     four (n == 4, the fourth-back ACT r.last4[0]).                                       R1, E127
   3. Above Activate, a helper lemma for the last ensures (any name will do):
        lemma TooEarly(acts: seq<nat>, u: nat)
      requires: u is below the tRRD bound or below the tFAW bound of acts (one || line per rule,
@@ -158,7 +158,7 @@ method Activate(r: Rank, now: nat) returns (r': Rank, t: nat)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Valid ties the register to the history, its length and its contents (a suffix slice, R1),
     and needs one line about acts alone: ActsOK(r'.acts) cannot hold unless the old pairs were
-    fine. Activate is E128's raise over the bounds the register holds, a new register (R1), and
+    fine. Activate is E127's raise over the bounds the register holds, a new register (R1), and
     a forall statement (R3) for the last ensures.
 H2. The new ACT at t adds just two pairs that end at t: (last ACT, t) for tRRD and (fourth-back
     ACT, t) for tFAW. !ActsOK(acts + [u]) says SOME pair breaks a rule: name that pair with an

@@ -77,7 +77,7 @@ lemma {:induction false} ProdRun<S, T>(a: DFA<S>, b: DFA<T>, both: bool, p: S, q
   2. The helper lemma, outside the spec regions (after Product's body, before this SKELETON;
      Dafny ignores declaration order). A generic lemma <S, T> over a, b, any both, any p: S and
      q: T, and w: running Product(a, b, both) from (p, q) on w gives the pair of the two runs,
-     (Run(a, p, w), Run(b, q, w)). Its proof has RunAppend's shape (E101): if |w| > 0, call it
+     (Run(a, p, w), Run(b, q, w)). Its proof has RunAppend's shape (E100): if |w| > 0, call it
      on w[1..] from the pair after w[0], each component moved by its own delta.               R3, W1
   3. ProductCorrect: call the helper at the start pair, once with both = true and once with
      both = false. Accepts, Product and the acc lambda then unfold by themselves.             R3, W2

@@ -98,7 +98,7 @@ method Lookup(tlb: array<Entry>, ghost pt: PageTables, asid: int, vpn: int) retu
   1. Start with j := victim, then Lookup's scan (same loop, same invariant). The scan is
      needed because Fill has no miss precondition: an entry may already answer.          R1, R2
   2. In the body: when entry i answers, remember it (j := i) and leave the loop with
-     break (E060). The invariant is not checked at a break, so it may stay "none so far".    R2
+     break (E059). The invariant is not checked at a break, so it may stay "none so far".    R2
   3. After the loop, ONE write: tlb[j] := the new valid entry. Every other entry is
      unchanged with no step, since the only write is after the loop.                     R3, W1
   4. Nothing else: Valid's no-two-hits line follows from the invariant (no entry answers,

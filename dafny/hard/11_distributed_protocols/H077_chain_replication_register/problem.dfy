@@ -148,7 +148,7 @@ ghost predicate IsSpecBehavior(a: seq<SpecState>, ls: seq<Label>)
      server by server, all the way to the head.                                          R1, R2
   3. Messages tell the truth: what a message in net says about its sender (see Msg) is so.
      For that to make sense, its sender must be a real server.
-  With a role missing, look for the counterexample to induction (E109): a state satisfying
+  With a role missing, look for the counterexample to induction (E108): a state satisfying
   your Inv, unreachable, from which one step breaks it.
   Checkpoints (the solution with one conjunct deleted). Without the sizes: 5 errors, 4 "index
   out of range" (two in Inv itself, one in ChainPrefix's ensures, one in Abs) and "value does

@@ -18,8 +18,8 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no search trees, no heights, no
 balance condition, no rotations that keep an order).
 Assumed: Dafny basics (datatypes, `match`, recursive functions, lemmas, `requires`/`ensures`,
-sets), a cached field read through a total function and a smart constructor (E085), and nested
-patterns (E083).
+sets), a cached field read through a total function and a smart constructor (E084), and nested
+patterns (E082).
 */
 module H022Guide {
 

@@ -99,7 +99,7 @@ count `k` too, but `MatchLen` moves `j` and `i` up while `k` goes down: the call
 call (termination). `decreases |s| - i` says what goes down: the distance to the end. The call then
 adds the `ensures` at `i + 1`, with whatever other arguments the function itself passes there
 (`out + [s[i]]`). A call at `i` itself does not go down, clause or not. Placeholders: `s`, `i <= |s|`,
-`out: string`, `Maybe` (E097's stand-in for `Option`: `Nothing` or `Just(get)`), and
+`out: string`, `Maybe` (E096's stand-in for `Option`: `Nothing` or `Just(get)`), and
 `Acc(s, i, out)`, which appends `s[i]`, `s[i + 1]`, … to `out` one at a time and returns
 `Just(out)` at the end.
 
@@ -140,7 +140,7 @@ copied character turns `s[..i]` into `s[..i] + [s[i - d]]`; the requires at `p =
 an arbitrary `p` in range, here by one lemma call whose arguments are computed from `p` (the offset
 `p - lo` into the slice `s[lo..]`), and then `forall p :: R(p) ==> Q(p)` is known. That is how a
 quantified `requires` of the next call is established (or a quantified `ensures`, as in the guide).
-Placeholders: `s`, `lo <= |s|`, `c: char`, E096's `AllSame(s, c)` (every character of `s` is `c`,
+Placeholders: `s`, `lo <= |s|`, `c: char`, E095's `AllSame(s, c)` (every character of `s` is `c`,
 from the front), and `SameAt(s, c, k)`, the lemma that reads `AllSame` at position `k`.
 
 | Experiment | Verifier |

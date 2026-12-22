@@ -161,7 +161,7 @@ the induction hypothesis the decoder's result is `Some` of the first byte in fro
 
 **R5 · `L(s[2..]);` under `if |s| >= 2`** changes the **context**: the lemma's `ensures` at `s[2..]`
 becomes known (the induction hypothesis). The function's unfolding writes the slice of the
-concatenation itself, so no cancel step (E098) is needed to see that `Swap2(s)` without its first
+concatenation itself, so no cancel step (E097) is needed to see that `Swap2(s)` without its first
 two characters is `Swap2(s[2..])`. The same holds for `HexEncode`: `HexDecode` reads two characters
 and decodes `HexEncode(bs)[2..]`, which the verifier knows is `HexEncode(bs[1..])`. Placeholders:
 `Swap2(s)`, which swaps the characters of each pair.

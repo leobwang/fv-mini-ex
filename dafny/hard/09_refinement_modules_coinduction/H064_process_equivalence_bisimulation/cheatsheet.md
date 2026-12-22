@@ -6,7 +6,7 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is lemma or functio
 are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** M112 and M115 (a `greatest predicate`, a `greatest lemma` that calls itself at the
-next state, `{:induction false}`), E102 (an abstract module and a module that `refines` it) and
+next state, `{:induction false}`), E101 (an abstract module and a module that `refines` it) and
 Dafny basics: datatypes, predicates, lemmas, `requires`/`ensures`, induction on a sequence.
 **New here:** a greatest predicate whose body says "for every step there EXISTS a matching step",
 **witness functions** (a ghost function with a let-such-that) to name those steps, a **forall

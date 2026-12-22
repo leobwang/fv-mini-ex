@@ -31,7 +31,7 @@ any child) and never sleeps (`WNOHANG`: "no hang"): with live children but no zo
 | `procs[..]`, `old(procs[..])` | the table's contents as a `seq<Slot>`, now and when `WaitAny` started |
 | `NoDangling(s)` | every used slot other than `INIT` has a parent that is in range, used, and not itself |
 | `ZombiesChildless(s)` | no used slot other than `INIT` has a zombie parent: exit gave a zombie's children to `INIT` (M236) |
-| `ZombieChildren(s, p)` | the set of PIDs `c` with `IsChild(s[c], p)` and a zombie status (E137); ghost |
+| `ZombieChildren(s, p)` | the set of PIDs `c` with `IsChild(s[c], p)` and a zombie status (E136); ghost |
 | `WaitResult` | `Reaped(pid, code)` (Linux returns `pid`, `code` in `status`), `WouldBlock` (Linux returns 0), `NoChild` (`ECHILD`) |
 
 `WaitAny` is one atomic step under the kernel lock: no other process runs while it does. The

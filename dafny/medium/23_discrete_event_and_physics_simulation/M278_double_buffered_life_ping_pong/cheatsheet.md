@@ -7,7 +7,7 @@ and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `for` loops with invariants, arrays,
-sequences and slices, `ghost function`, `old`; two-dimensional arrays (`array2`: E057) and nested
+sequences and slices, `ghost function`, `old`; two-dimensional arrays (`array2`: E056) and nested
 loops over one (M022; R3 reviews their invariants). **New here:** a compiled function tied to a
 ghost one by an `ensures`, a ghost snapshot of an array, array variables as references that can be
 swapped, and an invariant that counts rounds.

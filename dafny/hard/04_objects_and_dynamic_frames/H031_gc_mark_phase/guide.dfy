@@ -21,7 +21,7 @@ doors contains every room joined from x. R5's loop has the pop / test / light / 
 on purpose, but it refills work with all of s and proves only termination: no soundness or
 nothing-lost invariants.
 Assumed: Dafny basics (classes, methods, lemmas, `requires`/`ensures`, `modifies`, `while` loops
-with invariants, sets and sequences) and E088's field frames (`reads s`f`, `modifies s`f`).
+with invariants, sets and sequences) and E087's field frames (`reads s`f`, `modifies s`f`).
 */
 module H031Guide {
 

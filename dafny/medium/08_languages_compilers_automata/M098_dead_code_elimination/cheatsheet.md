@@ -6,8 +6,8 @@ lemmas, `R2_gen` and `R2_zero`). Toggle its step and watch the same errors appea
 annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: functions, predicates, lemmas, `requires`/`ensures`, datatypes and
-`match`, sequences, slices and `[h] + r`. From E100: the straight-line language (`Var`, `AExp`,
-`State`, `Get`, `Eval`, `FV`) and `EvalAgree`. From E101: a recursive lemma call from a new start.
+`match`, sequences, slices and `[h] + r`. From E099: the straight-line language (`Var`, `AExp`,
+`State`, `Get`, `Eval`, `FV`) and `EvalAgree`. From E100: a recursive lemma call from a new start.
 From M097, the problem just before (same prelude, `Live`, `Agree`): a two-run induction with the
 recursive call at the two new states, and the `forall` statement that proves agreement on a set one
 variable at a time (its R3; R3 here is a short recap on the guide's objects).
@@ -224,7 +224,7 @@ an assignment reads an expression, so the kept case needs `EvalAgree`; and the s
 | two runs of different programs | helper over `s1, s2` with `requires Agree(s1, s2, …)`; DCECorrect calls it with `s, s` | R2, W1 |
 | recursive call after a step | pass both new states: `(t1, t2)` kept, `(s1, t2)` dropped | W1 |
 | agreement on a set, variable by variable | `forall v \| v in L ensures Get(t1, v) == Get(t2, v) { if v != x { assert v in L0; } }` | R3 |
-| equal values from agreeing states | `EvalAgree(e, s1, s2);` | E100 |
+| equal values from agreeing states | `EvalAgree(e, s1, s2);` | E099 |
 | turn off automatic induction (required on `DCESim`) | `lemma {:induction false} L(…)` | Traps |
 | "out of resource" or "timed out" on a correct-looking lemma | add `{:induction false}` first | Traps |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

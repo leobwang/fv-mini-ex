@@ -15,7 +15,7 @@ HOW TO USE THIS FILE
     `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a flight recorder, no queue).
-Assumed: E102 (abstract module, refines, bodiless functions, abstraction function) and Dafny
+Assumed: E101 (abstract module, refines, bodiless functions, abstraction function) and Dafny
 basics (datatypes, sequences, functions, lemmas, `requires`/`ensures`).
 */
 module M109Guide {

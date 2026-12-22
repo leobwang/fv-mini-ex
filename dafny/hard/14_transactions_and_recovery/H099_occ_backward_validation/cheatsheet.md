@@ -7,7 +7,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods and lemmas, `requires`/`ensures`, `for` loops with invariants,
 sequences and slices, datatypes with destructors (`h[p].start`), maps and sets, ghost functions,
-and E119's write-skew doctors. **New here:** a function value stored in a datatype
+and E118's write-skew doctors. **New here:** a function value stored in a datatype
 field and called in code, map restriction by a map comprehension and merge (`+`, `.Keys`, `!!`), sequences of maps built
 at the back, `{:trigger}` against a matching loop, a bool flag through nested loops, and induction
 lemmas with `{:induction false}` that start at a lower bound and call another lemma at a chosen
@@ -157,7 +157,7 @@ the serial run, in which each transaction reads the current state. The proof is 
 behind OCC's correctness. Between `p`'s snapshot and `p`'s commit, every commit wrote keys outside
 `p`'s read set, so `p`'s view of its snapshot *is* its view of the current state (Frame). Then the
 two runs agree after every prefix (Prefix). The given `SkewRejected` shows the condition is needed:
-E119's two doctors read both keys from the same snapshot and write disjoint keys, so
+E118's two doctors read both keys from the same snapshot and write disjoint keys, so
 first-committer-wins (which compares write sets only) lets both commit, but backward validation
 (which compares write sets with read sets) rejects the second, and their unvalidated OCC run ends
 with nobody on call. Neither serial order produces that: the given lemma compares it with the
@@ -232,7 +232,7 @@ two views are equal.
   same bodies, proved equal to the ghost ones by a short induction, let RunOcc be three lines
   (the lemma call, a compiled `forall` for `ok`, and the copy for `db`), with no snapshots kept. That recomputes every snapshot from `d0`
   and is not the OCC engine; the GOAL's REVIEW RULE says it is not a solution.
-- **Validation compares write sets with read sets.** First-committer-wins (M168, E119) compares
+- **Validation compares write sets with read sets.** First-committer-wins (M168, E118) compares
   write sets with write sets and accepts the doctors; backward validation rejects them. That is
   the given `SkewRejected`, which the verifier proves with no steps. It compares the OCC run with
   both serial orders (`Doctors()` and `Swapped()`): one order alone would not show that the run

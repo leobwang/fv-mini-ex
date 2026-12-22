@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: functions, lemmas, `requires`/`ensures`, sequences and slices `s[..k]`.
-An `Option`/`Maybe` result is read with `.Some?`/`.Just?` and `.value`/`.get` (E097); a newtype
+An `Option`/`Maybe` result is read with `.Some?`/`.Just?` and `.value`/`.get` (E096); a newtype
 such as `byte` is a range of ints (M085). **New here:** "Verification out of resource" and what to
 do about it: a case split that names the case a decoder took, a quotient helper lemma with a
 literal divisor called at each layer of a number, and nested quotients stated as asserts.

@@ -6,7 +6,7 @@
 //   LUI rd, imm (rd gets imm * 4096, the immediate in the upper bits), LW rd, off(rs1) (load
 //   word: rd gets the memory word at address x[rs1] + off) and SW rs2, off(rs1) (store word: the
 //   word at x[rs1] + off becomes x[rs2]); from the M extension, MUL (Arith). No branches, no
-//   traps. 32 registers hold mathematical integers (no wrap-around), x0 hardwired through E105's
+//   traps. 32 registers hold mathematical integers (no wrap-around), x0 hardwired through E104's
 //   Rd and Wr. Memory is word-addressed: m maps int addresses to int words, one whole word per
 //   address (real RISC-V addresses bytes; here two words never overlap), and an address never
 //   written reads 0 (Load). A program prog is a seq<Instr>, and an ISA state ISA(pc, x, m) has

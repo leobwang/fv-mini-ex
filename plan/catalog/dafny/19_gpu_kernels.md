@@ -4,20 +4,20 @@ Catalog section for `dafny/medium|hard/19_gpu_kernels/` (warm-ups in `dafny/easy
 
 ## Topic conventions
 
-**Topic conventions** (pilot: E132, E133, E134, M223. Learner on M223: solved in 4 verifier runs, no hints, about 8-12 min, nothing misleading. Three checkpoints were confirmed and three were not tested.)
+**Topic conventions** (pilot: E131, E132, E133, M223. Learner on M223: solved in 4 verifier runs, no hints, about 8-12 min, nothing misleading. Three checkpoints were confirmed and three were not tested.)
 
-- **Frozen race model. Copy the M223 text byte for byte:** the comment `// The race model (a GPUVerify subset): ...`, `datatype Access = Access(tid: int, addr: int, write: bool)`, `predicate Conflict(a: Access, b: Access)` (non-ghost), and `ghost predicate RaceFree(ph: set<Access>)`. E133 is the one exception: it has a non-ghost `predicate RaceFree` and no comment line. Either align E133 when the topic closes, or record it as the only exception. Never write E133's form again.
-- **Constants and indices. Use these exact names:** `const BLOCK: int := 128` (E132 has `nat`: do not copy that) and `const WARP: int := 32`. E133 has an untyped `WARP := 32`, and it uses 32 lanes, not the 16 on the card. `function Gid(b: int, t: int): int { b * BLOCK + t }` and `function Grid(n: int): int { (n + BLOCK - 1) / BLOCK }` come from E134; reuse them verbatim. Thread `t`, second thread `u`, block `b`, stride `s`. Use `tid` only in a `seq(BLOCK, tid requires 0 <= tid < BLOCK => ...)` phase lambda that mirrors CUDA. Never name anything `by`.
+- **Frozen race model. Copy the M223 text byte for byte:** the comment `// The race model (a GPUVerify subset): ...`, `datatype Access = Access(tid: int, addr: int, write: bool)`, `predicate Conflict(a: Access, b: Access)` (non-ghost), and `ghost predicate RaceFree(ph: set<Access>)`. E132 is the one exception: it has a non-ghost `predicate RaceFree` and no comment line. Either align E132 when the topic closes, or record it as the only exception. Never write E132's form again.
+- **Constants and indices. Use these exact names:** `const BLOCK: int := 128` (E131 has `nat`: do not copy that) and `const WARP: int := 32`. E132 has an untyped `WARP := 32`, and it uses 32 lanes, not the 16 on the card. `function Gid(b: int, t: int): int { b * BLOCK + t }` and `function Grid(n: int): int { (n + BLOCK - 1) / BLOCK }` come from E133; reuse them verbatim. Thread `t`, second thread `u`, block `b`, stride `s`. Use `tid` only in a `seq(BLOCK, tid requires 0 <= tid < BLOCK => ...)` phase lambda that mirrors CUDA. Never name anything `by`.
 - **Phase shapes.** An access set is `<Name>Step(...)`: a union of one comprehension per (access kind, address function), e.g. `TailStep8()` and `InterleavedStep(s)`. Every address is a named function such as `Wr/Rd` or `Base/Other`. A synchronous phase is a function `seq<int> -> seq<int>` built as one seq comprehension, e.g. `RedStep(sh, s)` with `requires |sh| == BLOCK && 0 <= s && 2 * s <= BLOCK`. M224+ must reuse RedStep's signature, not the card's general `|sh|`. Inactive threads keep `sh[tid]`. Each GOAL states the synchronous-semantics caveat in one sentence.
 - **Nonlinear addresses are `opaque function`s** whenever the stride is symbolic (M223 `Base(s,t) = 2*s*t`, `Other(s,t) = 2*s*t + s`). Measured effect: the stub then gives a clean postcondition error, not "out of resource", and the learner gets a reveal point. The GOAL says which functions are opaque.
-- **Kernel-source comment.** Put it inside BEGIN SPEC, right above the spec function. Map each CUDA line to `-> Name` (M223 style). Write Harris kernels as "kernel #N" (E132 says "kernel 3", M223 "#2", E133 "kernel 6": normalize to `#N`).
-- **Card deviations to record in the catalog.** E133 has WARP = 32. E132 requires `|sh| == BLOCK`. M223 has three comprehension parts (it adds the read of its own Base), the guard `Other(s,t) < BLOCK` (tightened from Harris's, with a comment for s = 3), and opaque Base/Other.
+- **Kernel-source comment.** Put it inside BEGIN SPEC, right above the spec function. Map each CUDA line to `-> Name` (M223 style). Write Harris kernels as "kernel #N" (E131 says "kernel 3", M223 "#2", E132 "kernel 6": normalize to `#N`).
+- **Card deviations to record in the catalog.** E132 has WARP = 32. E131 requires `|sh| == BLOCK`. M223 has three comprehension parts (it adds the read of its own Base), the guard `Other(s,t) < BLOCK` (tightened from Harris's, with a comment for s = 3), and opaque Base/Other.
 - **File layout.** Top level, no module. Header `// ID | Title | time | tags`, then GOAL, then the GUIDE three-liner. Then `/* SKELETON · <Name> ... */` just above the code it guides. In M223 that falls between two BEGIN/END SPEC regions: the frozen definitions, then the target lemma. Stubs: a lemma gets `{}`, a function a wrong value with `// TODO` (`sh // TODO`). Learners' helper lemmas go outside the spec regions. The solution has one `// WHY:` comment. HINTS H1-H3 come last; H3 gives the key line verbatim.
-- **SKELETON phrasing.** Numbered steps with the entry IDs right-aligned. Name each "no step" direction explicitly; E134's `==>` direction and M223's case split are both "by itself (R4)". Then a `Checkpoints` paragraph ("try each on a copy of this file with `tools/check-file <copy>`") that quotes each exact message and its related location. The writer must re-run every checkpoint. The learner did not test these M223 claims: the stub error, step 1 without the reveal, and the factoring assert without the reveal.
+- **SKELETON phrasing.** Numbered steps with the entry IDs right-aligned. Name each "no step" direction explicitly; E133's `==>` direction and M223's case split are both "by itself (R4)". Then a `Checkpoints` paragraph ("try each on a copy of this file with `tools/check-file <copy>`") that quotes each exact message and its related location. The writer must re-run every checkpoint. The learner did not test these M223 claims: the stub error, step 1 without the reveal, and the factoring assert without the reveal.
 - **Guide placeholders.** No guide uses Access/Conflict/RaceFree/BLOCK/WARP/Gid/Base/Other/Wr/Rd. The race-model stand-in is M223's `Op(who, cell, store)`, `Clash`, `Clean` with N = 90 workers and opaque `Lo/Hi`; reuse it in later race guides. The other objects so far:
-  - E132: generic `R1_Double` and `R2_ShiftUp` phases on a `seq<int>`.
-  - E133: the `Sq/Squares` set, and the parking lot `Car(owner, spot)`, `Home/Guest`, `Clash/NoClash`.
-  - E134: the clock `HOUR = 60`, `Mins(h,m)`, `Day()`, `Twice/Evens`.
+  - E131: generic `R1_Double` and `R2_ShiftUp` phases on a `seq<int>`.
+  - E132: the `Sq/Squares` set, and the parking lot `Car(owner, spot)`, `Home/Guest`, `Clash/NoClash`.
+  - E133: the clock `HOUR = 60`, `Mins(h,m)`, `Day()`, `Twice/Evens`.
   New guides pick fresh everyday objects of the same shape.
 - **Measured automation (no step needed):**
   - Membership in a comprehension hands over the bound variable (`x.cell == Lo(k, x.who)` is known).
@@ -56,9 +56,9 @@ Catalog section for `dafny/medium|hard/19_gpu_kernels/` (warm-ups in `dafny/easy
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E132 | One synchronous shared-memory phase | easy | 1-2 min |  |
-| E133 | Find the race in a warp-synchronous tail | easy | 2-3 min |  |
-| E134 | A guarded launch covers exactly 0..N | easy | 2-3 min |  |
+| E131 | One synchronous shared-memory phase | easy | 1-2 min |  |
+| E132 | Find the race in a warp-synchronous tail | easy | 2-3 min |  |
+| E133 | A guarded launch covers exactly 0..N | easy | 2-3 min |  |
 | M223 | Interleaved-addressing reduction step is race-free | medium | 12-18 min |  |
 | M224 | Bitonic compare-exchange partners via xor | medium | 15-20 min |  |
 | M225 | Barrier divergence: misplaced and early-exit __syncthreads | medium | 10-15 min |  |
@@ -79,7 +79,7 @@ Catalog section for `dafny/medium|hard/19_gpu_kernels/` (warm-ups in `dafny/easy
 | H134 | mbarrier parity waits in a 4-stage async-copy pipeline | hard | 60-120 min |  |
 | H135 | Decoupled look-back single-pass scan | hard | 45-90 min |  |
 
-#### E132 · One synchronous shared-memory phase
+#### E131 · One synchronous shared-memory phase
 
 `synchronous_phase_step` · easy · 1-2 min
 
@@ -87,7 +87,7 @@ Catalog section for `dafny/medium|hard/19_gpu_kernels/` (warm-ups in `dafny/easy
 - **Constructs:** seq comprehension with `i requires 0 <= i < n =>` (partial lambda); the topic's synchronous phase semantics
 - **Notes:** Introduces the step-function model that M4, M5 and H2 freeze. The GOAL explains that synchronous semantics are only valid when the phase is race-free (E2 shows a racy one, and H1 proves the general fact). The stub body is `sh // TODO`, which fails the ensures. Not a duplicate of E35 (plain seq comprehension): the lesson is the partial lambda plus the phase semantics.
 
-#### E133 · Find the race in a warp-synchronous tail
+#### E132 · Find the race in a warp-synchronous tail
 
 `find_the_race` · easy · 2-3 min
 
@@ -95,7 +95,7 @@ Catalog section for `dafny/medium|hard/19_gpu_kernels/` (warm-ups in `dafny/easy
 - **Constructs:** existential witness for a negated forall, membership in a set comprehension, datatype values
 - **Notes:** Models the pre-Volta `if (tid < 32) { sdata[tid] += sdata[tid + 8]; ... }` idiom, which is racy under independent thread scheduling. Probed (r8_e2.dfy): the empty body fails, and two asserts (`Access(0, Rd(0), false)` and `Access(8, Wr(8), true)` are in the set) verify. Named Wr/Rd are REQUIRED: the inline `Access(t, t + 8, false)` gives a trigger warning, which counts as an error.
 
-#### E134 · A guarded launch covers exactly 0..N
+#### E133 · A guarded launch covers exactly 0..N
 
 `guarded_launch_coverage` · easy · 2-3 min
 

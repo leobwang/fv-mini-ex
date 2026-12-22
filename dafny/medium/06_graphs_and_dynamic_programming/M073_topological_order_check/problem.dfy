@@ -78,7 +78,7 @@ method CheckTopo(g: seq<seq<nat>>, order: seq<nat>) returns (ok: bool)
   2. Positions as a ghost function: Pos(order, v) picks an index k with order[k] == v, by
      `var k :| …; k`, under requires v in order (IsPermutation gives that for every vertex).   R5
   3. A helper lemma (yours, outside the spec): for a walk with >= 2 vertices,
-     Pos(order, p[0]) < Pos(order, p[|p| - 1]). Induction as in E093: drop the last vertex,
+     Pos(order, p[0]) < Pos(order, p[|p| - 1]). Induction as in E092: drop the last vertex,
      under if |p| > 2. The last edge u -> v rises by itself: TopoOrder at the positions
      (Pos(order, v), Pos(order, u)) rules out the other order.                                R6
   4. TopoNoCycle: one call of the helper. Equal vertices would have equal positions.      R5, W2

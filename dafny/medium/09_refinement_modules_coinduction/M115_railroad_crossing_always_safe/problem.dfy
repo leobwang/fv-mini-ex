@@ -16,7 +16,7 @@
 //   call is yours. RULE: every greatest lemma you add carries {:induction false} too; ./check
 //   cannot see a missing attribute, and without it Dafny proves a helper copy of InvAlways with an
 //   empty body. ORDINAL (the type of a greatest lemma's hidden prefix depth k, as in Always#[k],
-//   E075) is banned: a plain lemma about Always#[k] gets the same automatic induction.
+//   E074) is banned: a plain lemma about Always#[k] gets the same automatic induction.
 // BANNED: ORDINAL
 //
 // GUIDE

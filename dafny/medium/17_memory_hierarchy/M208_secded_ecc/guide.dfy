@@ -15,7 +15,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on a code that is not the exercise's (a triple-repetition code).
 Assumed: Dafny basics (functions, lemmas, `requires`/`ensures`, datatypes, `if` expressions,
-`var x := e; body` inside a function body) and bit-vectors (E071: bv8, `as`, `<<`, `>>`, `&`,
+`var x := e; body` inside a function body) and bit-vectors (E070: bv8, `as`, `<<`, `>>`, `&`,
 `|`, `^`).
 */
 module M208Guide {

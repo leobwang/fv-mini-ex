@@ -6,7 +6,7 @@ starts with **Rn** there (R1 is `R1_suffix`, R2 `R2_witness`, R3 `R3_all`, W1 `W
 Toggle its step and watch the same errors appear (R1 has no step: uncomment its probes). Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E046 (ghost predicates), E128 (raising `t` to a bound with an `if`; an optimality
+**Assumed:** E046 (ghost predicates), E127 (raising `t` to a bound with an `if`; an optimality
 postcondition "no earlier cycle works"), M205 (a `ghost` datatype field that compiled code may
 not read, kept next to compiled registers) and Dafny basics: lemmas, methods with several
 out-parameters, `requires`/`ensures`, datatypes, sequences, slices `s[lo..]` and `s + [x]`.
@@ -27,7 +27,7 @@ the stacked memory on GPUs):
 | `tRRD` (row-to-row activation delay) | 2 | two consecutive ACTs (any banks) are at least `tRRD` cycles apart | `acts[i + 1] >= acts[i] + tRRD` |
 | `tFAW` (four-activate window) | 10 | an ACT and the fourth ACT after it are at least `tFAW` apart, so no `tFAW` cycles hold five ACTs | `acts[i + 4] >= acts[i] + tFAW` |
 
-Per-bank rules (such as E128's `tRC`, ACT to the next ACT in the same bank, and `tRP`,
+Per-bank rules (such as E127's `tRC`, ACT to the next ACT in the same bank, and `tRP`,
 precharge to ACT) and all other commands are out of scope. The state
 `Rank(acts, last4)` has a **ghost** field `acts`, every ACT cycle so far, oldest first, and a
 compiled field `last4`, the controller's register with up to four recent ACT cycles. You write
@@ -102,7 +102,7 @@ Statement: from a `Valid` state, issue the next ACT at the earliest cycle `t >= 
 both rules, and return `Rank(r.acts + [t], new register)`, again `Valid`, with at most four
 register entries. The new ACT adds only the pairs that end at it, (last ACT, `t`) for `tRRD` and
 (fourth-back ACT, `t`) for `tFAW`, so `t` is the largest of `now` and the bounds that exist, as in
-E128. Proving `ActsOK(r'.acts)` and `Valid(r')` needs no step. The last `ensures`, "no earlier
+E127. Proving `ActsOK(r'.acts)` and `Valid(r')` needs no step. The last `ensures`, "no earlier
 cycle works", is the part that does.
 
 ### "Not legal" needs the broken pair
@@ -145,7 +145,7 @@ value, the verifier has no broken pair.
 
 ### Worked combination
 
-**W1 · R1 + R2 + R3, with E128's raise:** the first cycle `t >= lo` at which the door may open
+**W1 · R1 + R2 + R3, with E127's raise:** the first cycle `t >= lo` at which the door may open
 again. The log `h` is a ghost parameter; the code reads only `w`, the last two openings (R1). Raise
 `t` to the one bound `w[0] + SPAN`. Then `Spaced(h + [t])` needs no step, and a `forall` statement
 over R2's lemma (R3) gives "no earlier cycle works".
@@ -193,7 +193,7 @@ lemma with one branch per rule, and a register of up to four entries.
 | a register equal to the last `k` entries of a ghost history | `&& \|w\| == (if \|h\| < k then \|h\| else k)` then `&& w == h[\|h\| - \|w\|..]` | R1 |
 | append to the history, keep the register | `w + [x]` while short, `w[1..] + [x]` once full | R1 |
 | the last entry, the `k`-th back | `w[\|w\| - 1]`, `w[0]` (when `\|w\| == k`) | R1 |
-| the earliest legal cycle | `t := now;` then `if cond && t < b { t := b; }` per rule | E128, W1 |
+| the earliest legal cycle | `t := now;` then `if cond && t < b { t := b; }` per rule | E127, W1 |
 | prove `!P(s)` for a `forall` predicate `P` | `var g := s;` then `assert g[j] < g[i] + D;` naming the broken pair | R2 |
 | two rules, two cases | `if` on the first rule's bound, one witness assert per branch | R2 |
 | a fact for every `u` in a range | `forall u \| lo <= u < hi ensures Q(u) { L(u); }` | R3 |

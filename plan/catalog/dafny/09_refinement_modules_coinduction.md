@@ -4,10 +4,10 @@ Catalog section for `dafny/medium|hard/09_refinement_modules_coinduction/` (warm
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E102, E103, E104 and M105; learner on M105: solved on the first `./check` run, 0 hints, about 10-15 min, every checkpoint reproduced exactly)
+**Topic conventions** (from the pilot: E101, E102, E103 and M105; learner on M105: solved on the first `./check` run, 0 hints, about 10-15 min, every checkpoint reproduced exactly)
 
 - **Model.** No channel, crash or leakage model: no messages, no crashes, safety only (catalog Modeling rules). Concurrency appears only as an instance of a generic module, written `exists i: nat :: Step(s, s', i)`. Time is a cycle index, and a stream's index n is cycle n.
-- **Interface/refinement shape (E102). Copy the names verbatim.**
+- **Interface/refinement shape (E101). Copy the names verbatim.**
   - The interface is `abstract module <Thing>Spec { type C … }`. It has an abstraction function to a math value, bodiless functions with `ensures`, and lemmas proved `{}` from the contracts alone.
   - The implementation is `module <Impl> refines <Thing>Spec { type C = …`, and `// END SPEC` comes right after the concrete type line. The stub redeclares each function with the parent's exact signature and a `0 // TODO`-style body.
   - State-machine problems use `Init(s)`, `Next(s, s')`, `ghost predicate Inv`, `ghost function Abs`, and `HNext(Abs(s), Abs(s')) || Abs(s') == Abs(s)` (catalog).
@@ -15,16 +15,16 @@ Catalog section for `dafny/medium|hard/09_refinement_modules_coinduction/` (warm
   - One library module has two named sets. `Public` provides everything, the `<Op>Spec` lemmas included, so the type is opaque. `Debug` reveals the datatype and the bodies, and exports no lemmas.
   - The client `Shell` does `import F = Lib`Public` and proves a run by lemma calls. The checker `Fsck` does `import D = Lib`Debug`. Its frozen `{}` lemmas read the fields and pin the representation, which is what makes the spec sound (it rules out degenerate or POSIX-reuse bodies).
   - Per-op lemmas are named `InitSpec`, `OpenSpec(t)` and so on. A function that returns a pair has type `(T, nat)`, and the run names its results with `requires (t1, a) == F.Open(F.Init())`.
-- **Streams (E104). Copy verbatim:** `codatatype Stream<T> = Cons(head: T, tail: Stream<T>)`, `function Nth<T>(s: Stream<T>, n: nat): T` (head at 0), and `function Map<T, U>(f: T -> U, s: Stream<T>): Stream<U>`. A stream driven by state is written `F(state) = Cons(out, F(next state))`. Every spec `greatest lemma` is written `{:induction false}` and has a frozen header. The proof is a plain recursive call at the arguments the two tails start at. Colist text is fixed by the first problem that uses it (M114), and later problems copy it.
-- **iset/imap (E103).** These are `ghost function X(): iset<int>` (the catalog's `ghost const` was replaced). The lemmas are frozen with `{}` and named for what they check (`EvensMembers`, `SquareTotal`, …). State totality as `forall x :: x in m`.
-- **The pilot files win over the catalog text.** E103's lemma names and E104's `Map`/`MapAlternate` replace the catalog drafts.
+- **Streams (E103). Copy verbatim:** `codatatype Stream<T> = Cons(head: T, tail: Stream<T>)`, `function Nth<T>(s: Stream<T>, n: nat): T` (head at 0), and `function Map<T, U>(f: T -> U, s: Stream<T>): Stream<U>`. A stream driven by state is written `F(state) = Cons(out, F(next state))`. Every spec `greatest lemma` is written `{:induction false}` and has a frozen header. The proof is a plain recursive call at the arguments the two tails start at. Colist text is fixed by the first problem that uses it (M114), and later problems copy it.
+- **iset/imap (E102).** These are `ghost function X(): iset<int>` (the catalog's `ghost const` was replaced). The lemmas are frozen with `{}` and named for what they check (`EvensMembers`, `SquareTotal`, …). State totality as `forall x :: x in m`.
+- **The pilot files win over the catalog text.** E102's lemma names and E103's `Map`/`MapAlternate` replace the catalog drafts.
 - **Layout.**
   - Order: the header `// ID | Title | time | tags`, then GOAL, then GUIDE ("Entries R1–Rk …").
   - Each hole gets a `/* SKELETON · Name */` right before its `// BEGIN SPEC`, even inside a module: M105 interleaves SKELETONs between FdTable's declarations, and each `// END SPEC` sits after a signature.
   - The frozen test lemmas and client modules form their own `BEGIN/END SPEC` region.
   - Stubs: functions return a placeholder marked `// TODO`, and lemmas have `{ }`. A corecursive stub must be productive but wrong (`Cons(a, Alternate(a, b))`).
   - `/* HINTS */` H1–H3 comes last, and H3 is nearly the solution.
-  - E103 and E104 are top-level with no module. Module problems put everything in spec modules.
+  - E102 and E103 are top-level with no module. Module problems put everything in spec modules.
 - **SKELETON phrasing.**
   - Numbered steps with the entry tags in the right margin.
   - Then "Checkpoint(s)." For each one: the measured error count, the message verbatim, the lemma, and the clause (`at !IsOpen(t, Open(t).1)`), plus the related location when it points into a body.
@@ -90,9 +90,9 @@ Catalog section for `dafny/medium|hard/09_refinement_modules_coinduction/` (warm
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E102 | Refine an abstract counter | easy | 2-3 min |  |
-| E103 | Infinite sets and total maps | easy | 1-3 min |  |
-| E104 | A first infinite stream | easy | 2-3 min |  |
+| E101 | Refine an abstract counter | easy | 2-3 min |  |
+| E102 | Infinite sets and total maps | easy | 1-3 min |  |
+| E103 | A first infinite stream | easy | 2-3 min |  |
 | M104 | Modules | medium | 10-12 min | M31 |
 | M105 | Opaque handles with named export sets | medium | 10-15 min |  |
 | M106 | A timer over a replaceable clock | medium | 8-12 min |  |
@@ -113,7 +113,7 @@ Catalog section for `dafny/medium|hard/09_refinement_modules_coinduction/` (warm
 | H065 | Diverging loops by coinduction | hard | 60-120 min |  |
 | H066 | Lifting step refinement to infinite traces | hard | 45-90 min |  |
 
-#### E102 · Refine an abstract counter
+#### E101 · Refine an abstract counter
 
 `abstract_counter_refinement` · easy · 2-3 min
 
@@ -121,7 +121,7 @@ Catalog section for `dafny/medium|hard/09_refinement_modules_coinduction/` (warm
 - **Constructs:** abstract module, refines, bodiless declarations, re-declaring a function with a body (same parameter names)
 - **Notes:** Probed (e1_counter / e1b): the placeholder `Zero(): C { 1 }` fails at the abstract ensures, and `{ 0 }` passes. Card: a refining declaration repeats only the signature, with the same parameter names, because the contracts are inherited. TwoIncs is proved in the abstract module from the contracts alone, which shows that clients rely only on the spec.
 
-#### E103 · Infinite sets and total maps
+#### E102 · Infinite sets and total maps
 
 `iset_imap_basics` · easy · 1-3 min
 
@@ -129,7 +129,7 @@ Catalog section for `dafny/medium|hard/09_refinement_modules_coinduction/` (warm
 - **Constructs:** iset comprehension, imap comprehension, imap update, iset union/intersection
 - **Notes:** Probed (e3_iset, e3c_iset): all lemmas pass with empty bodies once the definitions are right. Each one fails with the placeholders `iset{}` and `imap[]` (L4 then reports 'element might not be in domain'). The draft's L2 (`Evens * odd-set == iset{}`) PASSED with the stub, so it was replaced by the version with the union. TRAP for the card: `iset x: int | true` inside a function, predicate or ensures gives a no-trigger warning, which the checker treats as an error. State totality as `forall x :: x in m` instead.
 
-#### E104 · A first infinite stream
+#### E103 · A first infinite stream
 
 `stream_corecursion_first` · easy · 2-3 min
 
@@ -231,7 +231,7 @@ Catalog section for `dafny/medium|hard/09_refinement_modules_coinduction/` (warm
 
 - **Spec:** Frozen deterministic controller: `datatype S = S(d: nat, gate: Gate)` with `const Far: nat := 10`. d is the number of cycles until the train reaches the crossing (0 = in the crossing), and Gate is Open|Lowering|Closed. Frozen `Next(s)`: d counts down, and after the crossing it resets to Far with the gate Open. While 1 <= d <= 3 the gate moves from Open to Lowering to Closed. Also frozen: `Safe(s) = s.d == 0 ==> s.gate == Closed` and `greatest predicate Always(s) { Safe(s) && Always(Next(s)) }`. The learner writes an inductive `ghost predicate Inv(s)` and proves `InvInit: Inv(S(Far, Open))`, `InvStep: Inv(s) ==> Inv(Next(s))`, `InvSafe: Inv(s) ==> Safe(s)` and the theorem `Always(S(Far, Open))`, the last as a `{:induction false}` greatest lemma over Inv.
 - **Constructs:** greatest predicate over a non-coinductive state, coinduction principle (invariant implies gfp), inductive strengthening
-- **Notes:** Probe p17 at 5M: a greatest lemma `requires Inv(s) ensures Always(s) { InvAlways(Next(s)); }` plus a strengthened Inv (d == 1 ==> gate != Open, and so on) verifies. Inv := Safe fails InvStep, because S(1, Open) is safe but its successor is not. That is the checkpoint. The draft's SafeNotInductive lemma was removed, because topic 11 E065 already teaches counterexamples to induction. There is no liveness: we never claim the train arrives. This is the deterministic introduction to the gfp-safety hard.
+- **Notes:** Probe p17 at 5M: a greatest lemma `requires Inv(s) ensures Always(s) { InvAlways(Next(s)); }` plus a strengthened Inv (d == 1 ==> gate != Open, and so on) verifies. Inv := Safe fails InvStep, because S(1, Open) is safe but its successor is not. That is the checkpoint. The draft's SafeNotInductive lemma was removed, because topic 11 E064 already teaches counterexamples to induction. There is no liveness: we never claim the train arrives. This is the deterministic introduction to the gfp-safety hard.
 
 #### M116 · Gray-code counter matches a binary counter
 
@@ -375,7 +375,7 @@ Catalog section for `dafny/medium|hard/09_refinement_modules_coinduction/` (warm
 - Added safety_as_greatest_fixpoint (hard): the generic gfp characterization of safety in both directions (an invariant implies the gfp, and the gfp is equivalent to 'all finite runs safe') over nondeterministic Next, instantiated with the 3-thread spinlock (probed r7b/r7c). The trivial closure lemma verifies with an empty body, so it was left out of the spec.
 - Added colist_packet_stream_append (medium): a codatatype with Nil, where the learner must choose between induction (AppFin) and coinduction (AppInf, AppInfR, RepInf) (probed r5/r5b).
 - block_allocator_two_impls: fixed the frozen Init ensures to use a literal set (the draft's `set i: nat | i < 8` is a warning, hence an error); moved AllocPair into the abstract module as a generic method verified per refinement (probed r15b) instead of an abstract-import Driver; replaced the automatic SetBitUsed milestone; retimed to 45-90 min.
-- railroad_crossing_always_safe: removed SafeNotInductive, which duplicates topic 11 E065; added explicit InvInit, InvStep and InvSafe obligations.
+- railroad_crossing_always_safe: removed SafeNotInductive, which duplicates topic 11 E064; added explicit InvInit, InvStep and InvSafe obligations.
 - Absorbed problems: M31 (Modules) and M41 (Functional queue) are present with existing_id and their current titles, with frozen specs unchanged.
 - Teaching order: 3 easy, then medium (modules, exports, replaceable, M41, assoc list, ring, functor, sparse memory, then the coinduction mediums), then hard (allocator, merge, gfp safety, bisimulation, divergence, trace lifting as the capstone). Totals: 3 easy, 13 medium, 6 hard.
 

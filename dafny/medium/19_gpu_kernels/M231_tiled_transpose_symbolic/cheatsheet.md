@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, `if`, tuples, sets and set
 comprehensions, `forall` statements, helper lemmas called from a proof; `opaque`/`reveal` and the
-witness for a set comprehension as in M223 and E134. **New here:** nonlinear index arithmetic with
+witness for a set comprehension as in M223 and E133. **New here:** nonlinear index arithmetic with
 a symbolic row length, kept in small helper lemmas (a monotonicity helper, a bound, injectivity
 by a case split), what a constant tile size gives for free, and a witness for a set of
 (index, value) pairs named through an opaque function without revealing it.

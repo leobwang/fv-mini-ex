@@ -46,7 +46,7 @@
   5. Settle m. Call SettledBound with d[..] (it gives NoShorter for m), then CardBelow on
      S + {m} (so |S| + 1 <= |W|), then mark m done and add it to S.                     R2, W2
   6. Relax: a for loop over every v. If v is unsettled and d[m] + W[m][v] < d[v], call
-     WeightSnoc on P[m] and v (E094), then d[v] gets d[m] + W[m][v] and P[v] gets P[m] + [v].
+     WeightSnoc on P[m] and v (E093), then d[v] gets d[m] + W[m][v] and P[v] gets P[m] + [v].
      The loop writes d and P, so it restates every main invariant that mentions d or P (M068),
      with "relaxed" weakened to what holds part way: for u == m, only the x already scanned
      (x < v). The facts about done and S need no restating: the loop assigns neither.
@@ -221,7 +221,7 @@ lemma {:induction false} CardBelow(S: set<nat>, n: nat)
 }
 
 // MILESTONE (optional: change or delete)
-// E094's lemma, reused: appending v to a path adds the weight of its last edge.
+// E093's lemma, reused: appending v to a path adds the weight of its last edge.
 lemma {:induction false} WeightSnoc(W: seq<seq<nat>>, p: seq<nat>, v: nat)
   requires Square(W)
   requires |p| >= 1 && v < |W|

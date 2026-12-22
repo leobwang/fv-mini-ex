@@ -4,7 +4,7 @@
 //   expressions AExp built from constants N(n), variables V(v), Plus(a, b) and Times(a, b); a
 //   State gives every variable an unbounded int (Get(s, v) reads it, Upd(s, v, n) writes n into
 //   v; no overflow, nothing can fail). Eval(e, s) is e's value in s and FV(e) its variables;
-//   EvalAgree (E100) is given, proved. A program is a seq<Instr> of assignments Asgn(x, e),
+//   EvalAgree (E099) is given, proved. A program is a seq<Instr> of assignments Asgn(x, e),
 //   "x := e", run from the front by Run(code, s). Live(code, out) is the backward liveness
 //   analysis: the variables whose values before code can matter for the variables in out after
 //   it. The machine has two registers Reg = R0 | R1 and a register state RState(r0, r1) (RGet
@@ -71,7 +71,7 @@ lemma {:induction false} EvalAgree(e: AExp, s1: State, s2: State)
   requires forall v :: v in FV(e) ==> Get(s1, v) == Get(s2, v)
   ensures Eval(e, s1) == Eval(e, s2)
 // END SPEC
-// Given (E100's proof), not a hole. Its shape is the model for the milestone EvalRename.
+// Given (E099's proof), not a hole. Its shape is the model for the milestone EvalRename.
 {
   match e
   case N(_) =>
@@ -263,7 +263,7 @@ lemma {:induction false} CheckCorrect(code: seq<Instr>, out: set<Var>, alloc: Va
 /* SKELETON · AllocSound
   Prove the milestones first; they sit after AllocSound's body.
   1. EvalRename: e has the same value in s as its renamed copy in p, when p holds every variable
-     of e. The shape of EvalAgree's given proof: match e, two recursive calls in Plus and Times. E100
+     of e. The shape of EvalAgree's given proof: match e, two recursive calls in Plus and Times. E099
   2. NoClashTail: no clash in code gives no clash in code[1..]. Two forall statements, one per
      half of NoClash, whose bodies mention the instance about code at k + 1 and at i + 1.      R3
   3. StepSim: one instruction keeps the simulation. Name x := e; the states after it are

@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `for` loops with invariants, sequences;
 2-D arrays (`array2`: `new nat[r, c]`, `T[i, j]`, `T.Length0` rows, `T.Length1` columns) and
-nested loops over a table whose inner loop restates the outer facts (E095, H042); ghost predicates
+nested loops over a table whose inner loop restates the outer facts (E094, H042); ghost predicates
 that `reads` an array; a `forall` statement whose body is one lemma call (E024). **New here:** reading a mutually recursive spec (`decreases e1, e2`),
 filling a table by the length of an interval, a quantifier over a shifted index, a `downto` loop
 that follows a recursion, and an induction whose argument moves up (`decreases k - k0`).

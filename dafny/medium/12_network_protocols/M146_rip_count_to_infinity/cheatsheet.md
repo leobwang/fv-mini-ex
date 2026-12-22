@@ -8,7 +8,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 **Assumed:** Dafny basics: methods with `ensures`, `while` loops with invariants, `assert`,
 datatypes and record updates `s.(f := e)`, sequences, `ghost predicate`, `exists` and `forall`; a
 trace of a ghost state machine written as literals, with one witness `assert` per step that takes a
-parameter (E111). **New here:** a trace too long to write out, built by a `while` loop that appends
+parameter (E110). **New here:** a trace too long to write out, built by a `while` loop that appends
 to it; the two invariants that carry a growing trace; a witness for a step with two parameters;
 invariants that keep the steps enabled and relate two counters; a termination measure written
 with `decreases` for a guard Dafny guesses none for.

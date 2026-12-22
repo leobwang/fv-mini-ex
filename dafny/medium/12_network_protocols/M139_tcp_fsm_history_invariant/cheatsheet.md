@@ -16,7 +16,7 @@ one.
 Each endpoint keeps a connection state (RFC 9293 Figure 5: CLOSED, LISTEN, SYN-SENT, SYN-RECEIVED,
 ESTABLISHED, FIN-WAIT-1, FIN-WAIT-2, CLOSE-WAIT, CLOSING, LAST-ACK, TIME-WAIT) and moves between
 states on application calls (OPEN, CLOSE) and on segments it receives. A connection opens with SYN
-segments (the three-way handshake of E111) and each direction closes with its own FIN; an ACK
+segments (the three-way handshake of E110) and each direction closes with its own FIN; an ACK
 acknowledges a SYN or a FIN. An **active open** connects: the endpoint sends its SYN (SYN-SENT). A
 **passive open** waits in LISTEN for a peer's SYN. The active side's reply from the peer is one
 segment carrying both the peer's SYN and an ACK of ours ("SYN,ACK": `RcvSynAck`); the passive side

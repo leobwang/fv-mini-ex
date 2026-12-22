@@ -4,7 +4,7 @@ Catalog section for `dafny/medium|hard/08_languages_compilers_automata/` (warm-u
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E099, E100, E101 and M091)
+**Topic conventions** (from the pilot: E098, E099, E100 and M091)
 
 - **Model.** None of the §13 channel, crash or leakage models applies. The topic's failure model is the object language's own: an `Option` you declare yourself, or an error constructor, for run-time errors, and `fuel: nat` for divergence (catalog Modeling rules). The pilot language has no errors. M091's Traps bullet ("`x * 0` becomes `0` only because nothing can fail") points ahead to M095. Keep that wording when errors first appear.
 - **Expression language (string variables). Copy these names verbatim:**
@@ -12,7 +12,7 @@ Catalog section for `dafny/medium|hard/08_languages_compilers_automata/` (warm-u
   - `function Eval(e: Expr, env: string -> int): int` defined by `match e`.
   - The smart constructors are `MkAdd` and `MkMul`, the normal form is `predicate Folded`, and the pass is `Fold`, proved by `FoldCorrect(e, env)`.
   - The semantic contract is always written `forall env :: Eval(F(..), env) == …`. The shape contract is `Folded(x) && Folded(y) ==> Folded(MkAdd(x, y))`.
-- **Straight-line prelude.** Copy E100's spec region character for character:
+- **Straight-line prelude.** Copy E099's spec region character for character:
   - `Var = X | Y | Z | W`
   - `AExp = N(n: int) | V(v: Var) | Plus(a: AExp, b: AExp) | Times(a: AExp, b: AExp)`
   - `State = State(x: int, y: int, z: int, w: int)`
@@ -38,7 +38,7 @@ Catalog section for `dafny/medium|hard/08_languages_compilers_automata/` (warm-u
   - The learner reproduced all three checkpoints it tested exactly. Measure every new count; never estimate one.
 - **Helper placement (the learner asked).** When the learner adds functions outside the spec regions, the SKELETON says where: "after Fold's body, before the FoldCorrect SKELETON; Dafny ignores declaration order".
 - **Guide.** The module is `module <ID>Guide`. Part R covers one construct per entry; Part W combines them on objects that are not the exercise's. Placeholders:
-  - Expression languages: `T = Lit(k: int) | Name(s: string) | Sub(l: T, r: T)` (M091) with `Val(t, env)`. The normal form is `Tidy`, the pass is `Simp`, the smart constructor is `R2_MkSub`, and the lemma is `W1_SimpOk`. Use these from now on. E099's `Term = Lit | Ref | Neg` is a one-off.
+  - Expression languages: `T = Lit(k: int) | Name(s: string) | Sub(l: T, r: T)` (M091) with `Val(t, env)`. The normal form is `Tidy`, the pass is `Simp`, the smart constructor is `R2_MkSub`, and the lemma is `W1_SimpOk`. Use these from now on. E098's `Term = Lit | Ref | Neg` is a one-off.
   - Structural induction over two children: `Tree = Leaf | Node(left, key, right)` with `Keys`, `Total` and `MapSum(t, f)`, in place of AExp, FV and State.
   - Word recursion: the walker `Step(p, c)`, `Walk(p, w)` and `CountR(w)`, in place of DFA and Run.
   - The guide never uses Expr, Const, Var, Add, Mul, Eval, Folded, Fold, DFA, Run or State.
@@ -81,9 +81,9 @@ Catalog section for `dafny/medium|hard/08_languages_compilers_automata/` (warm-u
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E099 | Smart constructor for addition | easy | 1-2 min |  |
-| E100 | Evaluation depends only on free variables | easy | 2-3 min |  |
-| E101 | Running a DFA on a concatenation | easy | 2-3 min |  |
+| E098 | Smart constructor for addition | easy | 1-2 min |  |
+| E099 | Evaluation depends only on free variables | easy | 2-3 min |  |
+| E100 | Running a DFA on a concatenation | easy | 2-3 min |  |
 | M091 | Constant folding | medium | 8-12 min |  |
 | M092 | Small steps reach the big-step value | medium | 15-20 min |  |
 | M093 | Type checker: sound and complete, well-typed never errs | medium | 10-15 min |  |
@@ -105,7 +105,7 @@ Catalog section for `dafny/medium|hard/08_languages_compilers_automata/` (warm-u
 | H059 | CYK parser | hard | 60-120 min |  |
 | H060 | Pumping lemma for DFAs | hard | 60-120 min |  |
 
-#### E099 · Smart constructor for addition
+#### E098 · Smart constructor for addition
 
 `smart_add_constructor` · easy · 1-2 min
 
@@ -113,7 +113,7 @@ Catalog section for `dafny/medium|hard/08_languages_compilers_automata/` (warm-u
 - **Constructs:** function postconditions over a datatype; .Ctor? discriminators and destructors; a forall over environments in an ensures
 - **Notes:** Probe easy2/sa.dfy: the body `Add(a, b)` fails 3 ensures; the if-chain verifies. The four ensures are consistent (Const(0) + Const(0) satisfies all of them). Warm-up for constant folding (one node).
 
-#### E100 · Evaluation depends only on free variables
+#### E099 · Evaluation depends only on free variables
 
 `eval_agree_free_vars` · easy · 2-3 min
 
@@ -121,7 +121,7 @@ Catalog section for `dafny/medium|hard/08_languages_compilers_automata/` (warm-u
 - **Constructs:** structural induction with match and recursive calls whose precondition follows from FV(a) <= FV(e)
 - **Notes:** Probe easy2/ea.dfy: with default induction an empty body verifies, so {:induction false} is required (say so on the card). The {:induction false} empty body fails, and two recursive calls per binary case fix it. This is the helper lemma for liveness, DCE and register-allocation validation, which import the same prelude.
 
-#### E101 · Running a DFA on a concatenation
+#### E100 · Running a DFA on a concatenation
 
 `dfa_run_append` · easy · 2-3 min
 

@@ -5,7 +5,7 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is lemma **Rn** the
 step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E104 (`Stream<T>`, `Nth`, a corecursive function driven by a state,
+**Assumed:** E103 (`Stream<T>`, `Nth`, a corecursive function driven by a state,
 `{:induction false}`), M112 (a `greatest predicate`, what a known one unfolds to, a `greatest lemma`
 that calls itself at the next state), M113 (induction on a cycle index with the recursive call at
 `(s.tail, n - 1)`), E052 (`decreases e1, e2`) and Dafny basics: functions, lemmas,

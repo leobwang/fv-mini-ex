@@ -14,7 +14,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no layers, rules or paths).
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, sequences and slices, `multiset(s)`,
-recursive predicates), and E121 (a forall statement over set members, `:|`).
+recursive predicates), and E120 (a forall statement over set members, `:|`).
 */
 module M176Guide {
 

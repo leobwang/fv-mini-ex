@@ -6,7 +6,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: functions, lemmas, `requires`/`ensures`, `if-then-else` expressions,
-sequences, slices `s[k..]` and concatenation `u + v`. A `string` is a `seq<char>`. From E097: a
+sequences, slices `s[k..]` and concatenation `u + v`. A `string` is a `seq<char>`. From E096: a
 prefix parser returns `Option<(T, string)>`, the value read and the unconsumed rest, built with
 double parentheses `Some((v, rest))`. From M080: `{:induction false}` and an induction hypothesis
 written as a call on the tail. **New here:** a recursive parser that builds its value from its

@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** M277's moves: unfolding a front-recursive function on `xs + ys`, a recursive lemma
-call at a changed start value, writing a longer prefix as a shorter one plus an element. E108's
+call at a changed start value, writing a longer prefix as a shorter one plus an element. E107's
 induction over a run. **New here:** a function that walks through two lists at once; a ring
 buffer, where a slot belongs to different frames at different times; a lemma about a recursive
 function that writes a ring, which must also say what is not written; and designing the

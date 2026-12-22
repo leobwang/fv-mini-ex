@@ -1,4 +1,4 @@
-// M074 | Critical path in a task DAG | 15-20 min | DAG, DP in topological order, ghost witness table, {:trigger}, exists by a named witness, chain induction (E093's walk induction), forall statement
+// M074 | Critical path in a task DAG | 15-20 min | DAG, DP in topological order, ghost witness table, {:trigger}, exists by a named witness, chain induction (E092's walk induction), forall statement
 // GOAL
 //   A project has tasks 0..n-1. M is an n-by-n boolean matrix (SquareB(M): every row has n
 //   entries); M[u][v] means task u must finish before task v starts. The tasks are numbered in
@@ -41,7 +41,7 @@
      (W1's probe).                                                                      R3, W1
   5. After the outer loop, Achieved for every v: a forall statement over v whose body names
      the witness, assert IsChain(M, P[v]);                                                     R4
-  6. The upper bound: a helper lemma, by induction on the chain (drop its last task, as E093):
+  6. The upper bound: a helper lemma, by induction on the chain (drop its last task, as E092):
      if every edge u -> x has es[u] + dur[u] <= es[x], then every chain p has
      Before(dur, p) <= es[p[|p| - 1]]. Then a forall statement calls it for every chain p.  R5, R6
   Checkpoints. Steps 1–4 alone: two errors, "a postcondition could not be proved on this
@@ -144,7 +144,7 @@ H1. Compute es in task order: es[v] is the best es[u] + dur[u] over the tasks u 
 H2. Outer invariants: the lengths, the witness table, and "every edge into a finished task is
     respected", with the triggers {:trigger P[x]} and {:trigger M[u][x]} (R4). Inner: best with its chain p (R2), and best beats every
     predecessor y < u. After the loop: a forall statement naming P[v] (R4), and a helper lemma
-    by chain induction (E093's walk induction: drop the last task) for the upper bound, called
+    by chain induction (E092's walk induction: drop the last task) for the upper bound, called
     in a forall statement (R5, R6).
 H3. outer:  invariant forall x {:trigger P[x]} :: 0 <= x < v ==>
               IsChain(M, P[x]) && P[x][|P[x]| - 1] == x && Before(dur, P[x]) == es[x]

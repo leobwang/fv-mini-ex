@@ -9,7 +9,7 @@ step and watch the same errors appear. Generic annotations are in
 loops with invariants, arrays `a` with `a.Length` and `a[i]`, the slices `a[..]` (all of `a`'s
 elements as a sequence), `a[..i]` (the first `i`) and `a[i..]` (from `i` on), and bounded `forall`
 in specs. From earlier problems: the
-argmin scan (E080, whose contract `MinIndex` reuses), a call as one step of a proof (E079), and the
+argmin scan (E079, whose contract `MinIndex` reuses), a call as one step of a proof (E078), and the
 multiset invariant kept by a one-line swap (M029). **New here:** calling a contract-specified
 helper inside a loop, the cross-partition invariant that makes a sorted prefix final, and how one
 swap with the extreme of the rest moves that invariant one place on.
@@ -41,7 +41,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M030` checks that.
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | what the verifier knows at the end (after the loop: the invariants at `i = a.Length`) does not imply that `ensures` | an invariant that carries the missing fact out of the loop |
 | … + related location: this proposition could not be proved (inside `Sorted`) | the failing goal is a `Sorted(…)`; the marked `forall` in its body is the part that failed | depends on the main error. On a **postcondition** (`ensures Sorted(a[..])`): the sorted-prefix invariant `Sorted(a[..i])` is missing. On an **invariant maintained** error (`Sorted(a[..i])`): the cross invariant is missing (R2) |
 | this invariant could not be proved to be maintained by the loop | invariant + guard at the start of the body, then the body, do not give the invariant for `i + 1` | a missing invariant it depends on (the cross fact for the sorted prefix), or the missing step (the swap) |
-| index out of range | `a[m]` with `m` not known to be in `0 .. a.Length - 1`, inside an invariant too | a range invariant on `m`, written before every invariant that reads `a[m]` (E080) |
+| index out of range | `a[m]` with `m` not known to be in `0 .. a.Length - 1`, inside an invariant too | a range invariant on `m`, written before every invariant that reads `a[m]` (E079) |
 | lower bound must not exceed upper bound | `for i := x to y` where `x <= y` is not known before the loop | loop to `a.Length`, not `a.Length - 1` |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
@@ -50,8 +50,8 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M030` checks that.
 ## Part 1 · `MinIndex`
 
 Statement: for `0 <= lo < a.Length`, return a position `m` in `lo .. a.Length - 1` of a smallest
-element of the suffix `a[lo], …, a[a.Length - 1]`. This is E080's exercise, with the same contract
-text; its entries are in E080's cheatsheet (R1 the scan from `lo + 1`, R2 the range invariant on
+element of the suffix `a[lo], …, a[a.Length - 1]`. This is E079's exercise, with the same contract
+text; its entries are in E079's cheatsheet (R1 the scan from `lo + 1`, R2 the range invariant on
 `m`, R3 the "best so far" invariant). The guide's helper `MinBefore` is a different scan (over a
 prefix, from the right, with a `while` loop); it is the guide's own helper, not an entry.
 
@@ -166,7 +166,7 @@ an invariant.
   `a.Length - 1` is `-1` for an empty array: "lower bound must not exceed upper bound", on the
   loop. Looping to `a.Length` is also what makes `Sorted(a[..i])` at the end the first `ensures`.
 - **`MinIndex`: the range invariant first.** `lo <= m < j` must come before the invariant that
-  reads `a[m]`, or that one fails with "index out of range" (E080).
+  reads `a[m]`, or that one fails with "index out of range" (E079).
 - **`m :| lo <= m < a.Length && forall k :: …` does not implement `MinIndex`.** Dafny cannot show
   such an `m` exists ("cannot establish the existence of LHS values that satisfy the such-that
   predicate"); that existence is what the scan proves.

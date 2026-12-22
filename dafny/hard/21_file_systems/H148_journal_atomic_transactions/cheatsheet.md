@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: functions, lemmas, `requires`/`ensures`, datatypes and `match`,
 sequences and slices, `forall` statements, a lemma that calls itself on a smaller argument with
-`{:induction false}` and `decreases`. The topic's crash model (`Apply`, `Crash`, E140) and the
+`{:induction false}` and `decreases`. The topic's crash model (`Apply`, `Crash`, E139) and the
 replay-after-crash idea of M259 and M260.
 **New here:** induction from the back over a plan built from the back; a crash point cut out of a
 concatenated plan; an induction lemma whose accumulator changes at the recursive call; mentioning
@@ -230,7 +230,7 @@ element unchanged and the sequence equality follows (R6).
   might not hold", at that line.
 - **The crash prefix, not the whole plan.** Every lemma about a crash disk is applied to
   `Plan(txs)[..k]` rewritten as `Plan(I) + T[..r]`, never to all of `Plan(txs)` (the same trap as
-  calling a crash lemma on `ws` instead of `ws[..k]` in E140).
+  calling a crash lemma on `ws` instead of `ws[..k]` in E139).
 - **ParseRecs on a partial transaction.** In the records phase, call ParseRecs on `tx[..r]`, the
   records actually written. Block `p + r` is then still `JEmpty` (or the end of the disk), so Parse
   returns `[]` there and the open group is dropped: that is the "uncommitted tail is ignored" rule.

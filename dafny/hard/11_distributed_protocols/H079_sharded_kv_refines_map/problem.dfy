@@ -274,7 +274,7 @@ lemma StepRefines(s: State, s': State, l: Label)
 
 /* SKELETON · Refinement
   1. Inv at every state of a behavior: a helper InvAt(b, ls, i) with requires IsBehavior(b,
-     ls) and 0 <= i < |b|, ensures Inv(b[i]), by induction on i as in E108: InitInv at 0,
+     ls) and 0 <= i < |b|, ensures Inv(b[i]), by induction on i as in E107: InitInv at 0,
      else InvAt at i - 1 and then InvStep at the step before b[i].
   2. SpecInit(Abs(b[0])) needs no step: Init's host maps are literals.
   3. A forall statement over 0 <= i < |ls| whose ensures is the SpecNext fact at i, with
@@ -305,7 +305,7 @@ H2. Inv: WF; every message's seqno is below sent[src][dst]; recvd[b][a] <= sent[
     in no host; two live messages with the same key are the same message. InvStep: one lemma
     each for Delegate and Receive. ValueAtHost: one assert. ValueFrame: Inv at both states, and
     the other requires written with At and Live, as Same uses On. StepRefines: InvStep, then per
-    case a forall over the keys. Refinement: InvAt (E108), then a forall statement calling InvAt
+    case a forall over the keys. Refinement: InvAt (E107), then a forall statement calling InvAt
     and StepRefines.
 H3. Inv:  forall m :: m in s.net ==> m.seqno < s.sent[m.src][m.dst]
           forall a: Node, b: Node :: s.recvd[b][a] <= s.sent[a][b]

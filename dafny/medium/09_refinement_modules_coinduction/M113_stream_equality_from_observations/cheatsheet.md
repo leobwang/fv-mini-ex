@@ -5,7 +5,7 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is lemma **Rn** the
 step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E104 (`codatatype Stream<T>`, corecursive functions, `Nth`, `Map`, equality of two
+**Assumed:** E103 (`codatatype Stream<T>`, corecursive functions, `Nth`, `Map`, equality of two
 streams), lemmas that call themselves, `{:induction false}`, `forall` statements with `ensures`,
 and lemma calls. **New here:** induction on a cycle index into a stream, prefix equality
 `s ==#[k] t` with `k: nat`, making a `forall` hypothesis fire at the cycle you need, shifting a
@@ -143,7 +143,7 @@ depth. The prefix lemma `L` supplies each prefix. Placeholders: `n: int`, the R2
 | off R5 `forall k: nat ensures Shift(0, Up(n)) ==#[k] Up(n) { R2_prefix(k, n); }` | ✗ postcondition `ensures Shift(0, Up(n)) == Up(n)` |
 
 The probe asks for a prefix of depth 5, deeper than the verifier unfolds by itself (R2's probe
-shows depth 2). E104 proved `Shift(0, Up(n)) == Up(n)` only with a greatest lemma; R5 gets it
+shows depth 2). E103 proved `Shift(0, Up(n)) == Up(n)` only with a greatest lemma; R5 gets it
 from R2's induction on `k`.
 
 ## Part 4 · `MapFusion`
@@ -172,7 +172,7 @@ the shape of `PrefixEq`.
 |---|---|
 | off W2 `forall k: nat ensures s ==#[k] Up(m) { W1_up_prefix(s, k, m); }` | ✗ postcondition `ensures s == Up(m)` |
 
-**W3 · R1 + W2:** `Shift(k, Up(n)) == Up(n + k)`, which E104 proved by coinduction, from what one
+**W3 · R1 + W2:** `Shift(k, Up(n)) == Up(n + k)`, which E103 proved by coinduction, from what one
 sees at each position. A `forall` statement over `i` whose body calls the position lemmas (R1 for
 `Shift`, and for `Up` the guide's lemma `AtUp(n, i)`, which proves `At(Up(n), i) == n + i` by the
 same induction) gives `At(Shift(k, Up(n)), i) == n + k + i` for every `i`;
@@ -196,8 +196,8 @@ for the lambda on `s`. Each one is needed: drop any and the `forall` statement's
   part of the statement: moving the statement into a helper lemma without it hands the
   induction back to Dafny and skips Part 1, which is not the exercise.
 - **`greatest` and `ORDINAL` are banned** (and the old spellings `colemma` and `copredicate`).
-  `ORDINAL` is the type of a greatest lemma's hidden prefix depth `_k` (E075). A greatest lemma
-  with one recursive call proves `MapFusion`'s statement directly (E104's method), and the
+  `ORDINAL` is the type of a greatest lemma's hidden prefix depth `_k` (E074). A greatest lemma
+  with one recursive call proves `MapFusion`'s statement directly (E103's method), and the
   checker rejects it ("banned for this problem"). This problem is the other view: equality as the limit of prefixes of finite depth.
 - **The heads need the assert at cycle 0** (R3). The hypothesis fires only at a term `Nth(s, _)`,
   and `s.head == t.head` has none. Without it: a postcondition error at `if k > 0 {`, with the

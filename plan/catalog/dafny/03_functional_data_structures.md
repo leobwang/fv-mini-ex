@@ -4,7 +4,7 @@ Catalog section for `dafny/medium|hard/03_functional_data_structures/` (warm-ups
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E082, E083, E084, E085 and M035. The learner run solved M035 in 7 verifier runs with no hints, and every checkpoint matched Dafny.)
+**Topic conventions** (from the pilot: E081, E082, E083, E084 and M035. The learner run solved M035 in 7 verifier runs with no hints, and every checkpoint matched Dafny.)
 
 - **Model shape:** there is no state machine, channel, crash or leakage model. Each problem is an immutable datatype with a ghost abstraction and, where there is one, a ghost invariant. Repeat these exactly:
   - `datatype Tree = Leaf | Node(left: Tree, key: int, right: Tree)` with `ghost function Inorder` (`Inorder(l) + [k] + Inorder(r)`) or `ghost function Elems(t): multiset<int>` (`Elems(l) + multiset{k} + Elems(r)`).
@@ -13,11 +13,11 @@ Catalog section for `dafny/medium|hard/03_functional_data_structures/` (warm-ups
   - `datatype Rose<T> = Node(val: T, kids: seq<Rose<T>>)` with the pairs `F`/`FAll`. `FAll` is written `if |ts| == 0 then … else F(ts[0]) ⊕ FAll(ts[1..])`. A function that builds a sequence of trees uses `[F(ts[0])] + FAll(ts[1..])`. `MapSeq` peels off the first element.
   - Read a cached field only through a total function, never `.rank` on a child.
 - **Files:** each problem is a top-level file with no `module` and no `import`. Easy problems go in flat `dafny/easy/`; mediums and hards go in `dafny/medium|hard/03_functional_data_structures/<ID>_<slug>/`. A problem with several learner items has one `BEGIN SPEC`/`END SPEC` region per item, with that item's SKELETON just above it (M035 has two). Helper and companion lemmas go after `END SPEC` ("outside the spec regions"). Stubs are `t // TODO` or `E // TODO` for functions and `{}` for lemmas. problem.dfy and solution.dfy differ only in bodies and helpers. A `// WHY:` line goes above each non-obvious helper or assert in the solution.
-- **Header:** `// ID | Title | time | tags`, then GOAL, then the GUIDE block, then `SKELETON · <Name>` blocks, then HINTS H1–H3 at the end of the file. Every `{:induction false}` gets one GOAL clause and one Traps bullet. E084 is an example: "RootIsMin carries {:induction false}, which stops Dafny from proving it by an induction of its own".
+- **Header:** `// ID | Title | time | tags`, then GOAL, then the GUIDE block, then `SKELETON · <Name>` blocks, then HINTS H1–H3 at the end of the file. Every `{:induction false}` gets one GOAL clause and one Traps bullet. E083 is an example: "RootIsMin carries {:induction false}, which stops Dafny from proving it by an induction of its own".
 - **When a spec lemma gets `{:induction false}` (all measured):**
-  - Put it on the spec lemma only if automatic induction proves the empty stub. It does for E084 RootIsMin.
+  - Put it on the spec lemma only if automatic induction proves the empty stub. It does for E083 RootIsMin.
   - Leave it off when the empty stub already fails:
-    - E082 FlattenOk: the accumulator is fixed at `[]`.
+    - E081 FlattenOk: the accumulator is fixed at `[]`.
     - M035 FlattenSize and FlattenMap: automatic induction never makes the call that crosses to the partner lemma.
   - In SKELETONs, tell the learner to put it on their own `…All` companions and sequence helpers:
     - Without it, a companion verifies without its call on `ts[1..]`, but never without the call on `ts[0]`.
@@ -34,15 +34,15 @@ Catalog section for `dafny/medium|hard/03_functional_data_structures/` (warm-ups
   - Measure every checkpoint.
   - **SKELETONs and cheatsheet Traps must never refer to H1–H3.** State the helper in words or as a formula. (M035 had a dangling "H3" reference; it is fixed.)
 - **Guide placeholders** go in `module <ID>Guide`, with entries `R<k>_name` and `W<k>_name`. They never use the exercise's datatype, abstraction or invariant names, and the Part W line names what it avoids.
-  - E082: `List`, `Rev`, `RevAcc`, `FastRev`; in W, `Tree(left, val, right)`, `Size`, `SizeAcc`.
-  - E083: `List`/`Items`, and `Rope = Chunk(c) | Cat(front, back)` with `Flat`.
-  - E084: `BT = Tip | Bin(lo, val, hi)` with `Vals`/`AllBelow`, and `IList` with `LVals`/`Chain`.
-  - E085: `CList = Nil | Cons(len, head, tail)` with `Len`, `Vals`, `Valid`, plus `Pair`/`PairOk`/`W1_MkPair`.
+  - E081: `List`, `Rev`, `RevAcc`, `FastRev`; in W, `Tree(left, val, right)`, `Size`, `SizeAcc`.
+  - E082: `List`/`Items`, and `Rope = Chunk(c) | Cat(front, back)` with `Flat`.
+  - E083: `BT = Tip | Bin(lo, val, hi)` with `Vals`/`AllBelow`, and `IList` with `LVals`/`Chain`.
+  - E084: `CList = Nil | Cons(len, head, tail)` with `Len`, `Vals`, `Valid`, plus `Pair`/`PairOk`/`W1_MkPair`.
   - M035: `Dir(files: nat, subs: seq<Dir>)` with `Files`/`FilesAll`, `Counts`/`CountsAll`, `Total`, `Double`/`DoubleAll`.
   - Later problems: reuse `Dir` for nested datatypes, `Rope` for sequence-as-tree, and `CList` for caches.
 - **Measured facts:**
   - **Unfolding:**
-    - Ghost abstractions unfold by themselves on constructors (two levels each side in E083).
+    - Ghost abstractions unfold by themselves on constructors (two levels each side in E082).
     - `+` regrouping is free, and so are `|a + b| == |a| + |b|` and `s + [] == s`.
     - Multiset membership in `A + B` splits by itself, and `x in Elems(t)` gives `t.Node?`.
     - `x in Elems(l) || x in Elems(r)` is not known (the `x == k` case).
@@ -56,7 +56,7 @@ Catalog section for `dafny/medium|hard/03_functional_data_structures/` (warm-ups
     - Rotations use the nested pattern `case Node(Node(a, x, b), y, c)`. The destructor form also verifies, so note that in Traps.
   - **Guarded calls:** an induction under a `requires` guards each call with `if x in Elems(l) … else if x in Elems(r)`. A plain `else` gives "a precondition for this call could not be proved".
   - **Concatenation helper:** call it at the terms in the exact order of the unfolded goal. Swapped arguments leave the postcondition error.
-- **Learner friction to avoid:** the E082–E085 and M035 guide headers lack M006's two lines on scratch copies:
+- **Learner friction to avoid:** the E081–E084 and M035 guide headers lack M006's two lines on scratch copies:
   - "copy problem.dfy or guide.dfy anywhere and run `tools/guide_sync.py --verify <copy>.dfy`"
   - "(tools/check-file accepts only the four files of a problem folder)"
 
@@ -93,10 +93,10 @@ H06 alone uses an array method with modifies and {:trigger}.
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E082 | Linear-time in-order flatten | easy | 2-3 min |  |
-| E083 | Rotate right preserves in-order | easy | 1-2 min |  |
-| E084 | Local heap order gives a global minimum | easy | 2-3 min |  |
-| E085 | Leftist smart constructor | easy | 2-3 min |  |
+| E081 | Linear-time in-order flatten | easy | 2-3 min |  |
+| E082 | Rotate right preserves in-order | easy | 1-2 min |  |
+| E083 | Local heap order gives a global minimum | easy | 2-3 min |  |
+| E084 | Leftist smart constructor | easy | 2-3 min |  |
 | M031 | Generic list append | medium | 10-15 min | M21 |
 | M032 | List reverse involution | medium | 15-20 min | M22 |
 | M033 | Map and filter | medium | 10-15 min | M34 |
@@ -116,7 +116,7 @@ H06 alone uses an array method with modifies and {:trigger}.
 | H023 | Red-black insert (Okasaki) | hard | 60-120 min |  |
 | H024 | Binomial heap | hard | 90-120 min |  |
 
-#### E082 · Linear-time in-order flatten
+#### E081 · Linear-time in-order flatten
 
 `inorder_with_accumulator` · easy · 2-3 min
 
@@ -124,7 +124,7 @@ H06 alone uses an array method with modifies and {:trigger}.
 - **Constructs:** generalizing an accumulator into a helper lemma quantified over every acc
 - **Notes:** Retiered from medium. Measured (r12): once the learner states `InorderAcc(t, acc) == Inorder(t) + acc`, auto-induction proves it with an empty body, and FlattenOk is one call, so the only content is the generalization idea. The empty FlattenOk stub fails (p11). The GOAL should say 'state a lemma about InorderAcc(t, acc) for every acc'.
 
-#### E083 · Rotate right preserves in-order
+#### E082 · Rotate right preserves in-order
 
 `rotate_right_preserves_inorder` · easy · 1-2 min
 
@@ -132,7 +132,7 @@ H06 alone uses an array method with modifies and {:trigger}.
 - **Constructs:** nested constructor pattern `case Node(Node(a, x, b), y, c)`, a requires on the tree's shape
 - **Notes:** The two shape ensures rule out the identity stub. The proof is automatic once the body is right (p11), so the lesson is the nested pattern. It prepares the AVL, red-black and treap rotations.
 
-#### E084 · Local heap order gives a global minimum
+#### E083 · Local heap order gives a global minimum
 
 `heap_root_is_min` · easy · 2-3 min
 
@@ -140,7 +140,7 @@ H06 alone uses an array method with modifies and {:trigger}.
 - **Constructs:** structural induction that picks the child containing x, multiset membership
 - **Notes:** Without {:induction false}, Dafny proves it alone; the empty stub fails (p11). The point: a local invariant implies a global property. It prepares the binomial heap's RootIsMin over seq kids. The leftist medium deliberately uses global heap order, because with local order its Merge verifies with no proof (r1).
 
-#### E085 · Leftist smart constructor
+#### E084 · Leftist smart constructor
 
 `leftist_smart_constructor` · easy · 2-3 min
 

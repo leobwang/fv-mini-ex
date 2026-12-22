@@ -6,8 +6,8 @@ there (R1 also covers `Join`). Toggle its step and watch the same errors appear.
 annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: datatypes and `match`, recursive functions, lemmas, `requires`/`ensures`,
-sets (`+`, `in`). A cached field read through a total function and a smart constructor (E085),
-nested patterns and rotations (E083), a BST invariant over a `Contents` set and rebuilding a path
+sets (`+`, `in`). A cached field read through a total function and a smart constructor (E084),
+nested patterns and rotations (E082), a BST invariant over a `Contents` set and rebuilding a path
 (H019). **New here:** a smart constructor whose `requires` are the invariants' conditions at one
 node, so each call is its own goal; the set equation of a node you opened, so that a `forall`
 bound on its keys fires; restating an invariant at a deeper node, so that it unfolds one more
@@ -94,7 +94,7 @@ and the inner one needs `x < y`. Placeholders: `x y k: int` with `x < y < k`.
 | probe `assert Vals(Join(Tip, x, Tip, y)) == {x};` | ✓ known |
 
 In the exercise, `Mk`'s body is the node with the cached height that `Balanced` asks for at a
-node, the children's heights read through `H` (E085). Nothing in it needs a proof. The `requires` are what pays off later: when a rotation
+node, the children's heights read through `H` (E084). Nothing in it needs a proof. The `requires` are what pays off later: when a rotation
 is wrong or a fact is missing, the error lands on the one `Mk` call whose node is not balanced or
 not ordered, with the failing clause named. Deleting `Mk`'s contract still lets the solution
 verify (the verifier unfolds a non-recursive function's body), but then a missing step shows up

@@ -17,7 +17,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (lists of int sets searched for
 a negative number; a box of three slots stored in two cells, written with constants).
 Assumed: Dafny basics (datatypes, functions defined by `match`, lemmas, `requires`/`ensures`,
-sequences and slices, sets), structural induction under `{:induction false}` (E100), and
+sequences and slices, sets), structural induction under `{:induction false}` (E099), and
 induction on a sequence with the call at new states, mentioning a term, and the `forall`
 statement (M097).
 */

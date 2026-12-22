@@ -281,7 +281,7 @@ lemma InvSafe(c: Constants, s: State)
 
 /* SKELETON · BehaviorSafe
   1. Inv holds at every index of a behavior: the milestone InvAt, by induction on k with an if
-     on k == 0, as in E108. k == 0: InitInv at b[0]. k > 0: InvAt at k - 1 (the induction
+     on k == 0, as in E107. k == 0: InitInv at b[0]. k > 0: InvAt at k - 1 (the induction
      hypothesis), then InvStep at the pair (b[k - 1], b[k]), which IsBehavior links by Next. R5
   2. BehaviorSafe's body: one forall statement over 0 <= k < |b| with ensures Safety(c, b[k]);
      in its body InvAt at k, then InvSafe at b[k].                                            R5
@@ -322,13 +322,13 @@ lemma InvAt(c: Constants, b: seq<State>, k: int)
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. The work is Inv (R1). Begin with WF and Safety's facts, run InvStep, and strengthen Inv
-    wherever a related location names a conjunct some step breaks. Then BehaviorSafe is E108's
+    wherever a related location names a conjunct some step breaks. Then BehaviorSafe is E107's
     induction (R5), InvStep needs one forall statement for CoordCommit (R2, W1), and InvSafe
     needs the Option split (R3, R4).
 H2. The roles in the Inv SKELETON, in order. The two new with timeouts: a Yes vote message
     means its sender never timed out (so a timed-out participant must already have decided,
     which blocks PartVote), and a participant's own Abort means no Yes from it. The steps:
-    InvAt like E108; InvStep: if CoordCommit(c, s, s') { forall i | 0 <= i < c.n ensures …
+    InvAt like E107; InvStep: if CoordCommit(c, s, s') { forall i | 0 <= i < c.n ensures …
     { assert i in s.coordVotes; } }; InvSafe: DecisionCases on every decision.
 H3. Role 3: forall i :: 0 <= i < c.n && VoteMsg(i, Yes) in s.net ==> c.prefs[i] == Yes && s.voted[i] && !s.timedOut[i]
     Role 7: forall i :: 0 <= i < c.n && s.partDec[i] == Some(Abort) && s.coordDec != Some(Abort)

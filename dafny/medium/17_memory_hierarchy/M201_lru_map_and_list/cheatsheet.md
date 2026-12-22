@@ -9,7 +9,7 @@ Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS
 **Assumed:** Dafny basics: functions, lemmas, methods, `requires`/`ensures`, datatypes, maps
 (`k in m`, `m[k]`, `m[k := v]`), sets and sequences, slices `s[1..]` and `s[..k]`, ghost predicates
 (E046), a user-defined `Option` (E028), a lemma proved by induction with `{:induction false}`
-(E017), map key removal `m - {k}` (E127).
+(E017), map key removal `m - {k}` (E126).
 **New here:** a helper lemma about a recursive sequence function, proved by induction on `s[1..]`;
 stating element facts per member rather than as a set equality; the "head is not in the tail"
 step that puts a no-duplicates predicate to work; calling a lemma inside a compiled method before

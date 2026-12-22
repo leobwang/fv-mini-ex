@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (an unlabelled graph, no
 actions, no traces).
 Assumed: M112 and M115 (a greatest predicate, a greatest lemma that calls itself at the next
-state, `{:induction false}`), E102 (abstract module, refines) and Dafny basics.
+state, `{:induction false}`), E101 (abstract module, refines) and Dafny basics.
 */
 module H064Guide {
 

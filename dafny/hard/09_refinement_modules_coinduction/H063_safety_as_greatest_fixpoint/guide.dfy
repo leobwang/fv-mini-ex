@@ -18,7 +18,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a hopping counter and a parity
 counter, no spinlock and no runs of an abstract system).
 Assumed: M112 (a greatest predicate on a stream, a greatest lemma with `{:induction false}` and a
-recursive call at the next state), E102 (an abstract module and a module that refines it) and
+recursive call at the next state), E101 (an abstract module and a module that refines it) and
 Dafny basics (lemmas, `requires`/`ensures`, sequences, `forall` statements, `var x :| P(x)`).
 */
 module H063Guide {

@@ -6,7 +6,7 @@
 //   of returning wrong data. JEDEC subset: a DDR4/DDR5 ECC DIMM (a DIMM is a plug-in memory
 //   module) has a 72-bit bus, 64 data bits plus 8 check bits of a (72,64) SECDED code, decoded by
 //   the controller ("side-band" ECC). Modeled here only as the same kind of code scaled down: the
-//   (8,4) extended Hamming code, 4 data bits in an 8-bit word, a bv8 (bit-vectors, E071), with bits
+//   (8,4) extended Hamming code, 4 data bits in an 8-bit word, a bv8 (bit-vectors, E070), with bits
 //   numbered 0..7 from the lowest; no bus, bursts or chip layout:
 //       position   0   1   2   3   4   5   6   7
 //       holds      P0  P1  P2  d0  P4  d1  d2  d3

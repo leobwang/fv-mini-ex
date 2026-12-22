@@ -7,7 +7,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `while` loops with invariants, sequences
 and slices `s[i..]`, datatypes with discriminators (`e.Some?`), tuples `(int, Entry)` with fields
-`.0` and `.1`, lemmas and lemma calls. The model of [E113](../../../easy/E113_tombstone_read/):
+`.0` and `.1`, lemmas and lemma calls. The model of [E112](../../../easy/E112_tombstone_read):
 `Entry = Put(v) | Del`, a newer layer shadows an older one. **New here:** a sorted merge whose
 output is specified by a front-recursive lookup, the invariant "output so far, then the unread
 rest", the extensionality step a lemma about `s + [x]` needs (extensionality: two sequences

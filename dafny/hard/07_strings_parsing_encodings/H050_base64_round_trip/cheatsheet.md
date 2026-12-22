@@ -190,7 +190,7 @@ elements.
 | probe `assert ([s[0], s[1], s[2]] + s[3..])[3..] == s[3..];` | ✓ known |
 | off R3 `assert [s[0], s[1], s[2]] + s[3..] == s;` | ✗ postcondition `ensures Just([s[0], s[1], s[2]] + s[3..]) == Just(s)` |
 
-The probe shows the verifier knows the slice of a concatenation (E098's cancel step is not needed
+The probe shows the verifier knows the slice of a concatenation (E097's cancel step is not needed
 here). In `Complete` every case ends with such a goal: `Some([bs[0]]) == Some(bs)` for one byte,
 `Some([bs[0], bs[1]])` for two, `Some([bs[0], bs[1], bs[2]] + bs[3..])` for more.
 

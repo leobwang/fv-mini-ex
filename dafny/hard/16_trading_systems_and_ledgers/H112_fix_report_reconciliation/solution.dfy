@@ -1,11 +1,11 @@
 // H112 | Order-state reconciliation under reordered reports | 45-90 min | witness extraction with :|, forall statement, generalized induction hypothesis, sequence extensionality, {:induction false}, lexicographic order, channel model, membership transfer, milestones, order lifecycle, FIX OrdStatus, trading systems
 // GOAL
-//   The client side of E125's order lifecycle. FIX is the message protocol between brokers and
+//   The client side of E124's order lifecycle. FIX is the message protocol between brokers and
 //   exchanges. After every event on an order the exchange sends the client an execution report
 //   that carries the order's whole state Ord(qty, cum, st): qty is the order size in lots, cum
 //   the lots executed so far (FIX CumQty: cumulative, not the size of the last fill), st the
 //   status (FIX OrdStatus): PendingNew (sent, not yet acknowledged), New, PartiallyFilled, and
-//   the terminal Filled, Canceled, Rejected. Step(o, e) is E125's frozen exchange semantics
+//   the terminal Filled, Canceled, Rejected. Step(o, e) is E124's frozen exchange semantics
 //   (events Ack, Reject, Fill(q), Cancel; an event the exchange would not act on leaves the
 //   order unchanged), and Run(o, es) applies the event stream es to o, front first: the
 //   exchange's final state. Reports(o, es) is the exchange's log: report i is the state after

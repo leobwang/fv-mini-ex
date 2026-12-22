@@ -7,7 +7,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, `requires`/`ensures`, `for` loops with invariants, sequences
 and slices `s[..k]`, sets, datatypes, ghost functions (M020), and membership in a set
-comprehension (E121). **New here:** building a set comprehension in a loop with an accumulation
+comprehension (E120). **New here:** building a set comprehension in a loop with an accumulation
 invariant on the scanned part, the sequence prefix test `<=` in code, narrowing a request with
 `*` before comparing it, and computing a set comparison in code so that the verifier sees the
 spec's own fact.
@@ -47,7 +47,7 @@ files. This topic models ABI v1, four of its thirteen filesystem rights (`Execut
 `LANDLOCK_RULE_PATH_BENEATH` rules. A **path** is a resolved absolute path as its list of
 components: `["usr", "bin", "ls"]` is `/usr/bin/ls` and `[]` is `/`. On sequences `p <= q` is the
 **prefix** test. `Rule(parent, access)` grants the rights in `access` on `parent` and on everything
-beneath it, and `Granted(rules, path)` is the set of rights some rule grants on `path` (E121):
+beneath it, and `Granted(rules, path)` is the set of rights some rule grants on `path` (E120):
 
 `set x, i | 0 <= i < |rules| && rules[i].parent <= path && x in rules[i].access :: x`
 

@@ -7,7 +7,7 @@ Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS
 
 **Assumed:** M127 (an inductive invariant and its obligations, witnesses for an `exists` goal,
 naming a known `exists` with `:|`, splitting `Next` into its steps), M129 (refinement through an
-abstraction function, a `:|` inside a function body, pinning lemmas), E108 (Inv at every state of
+abstraction function, a `:|` inside a function body, pinning lemmas), E107 (Inv at every state of
 a behavior, by induction on the index), and Dafny basics: lemmas, datatypes, sequences, sets and
 maps (`m[k := v]`, `m - {k}`). **New here:** an invariant you design yourself, found conjunct by
 conjunct from the errors of the step lemmas; a **total** abstraction whose `:|` is guarded by
@@ -180,7 +180,7 @@ call: it makes the case independent of the rest of the lemma.
 Statement: along a behavior (`IsBehavior(b, ls)`), `Abs(b[0])` satisfies `SpecInit` and every
 step `i` is `SpecNext(Abs(b[i]), Abs(b[i + 1]), ls[i])`. `Inv` appears nowhere in the frozen
 statement, so any `Inv` you choose is sound: it must be carried along the behavior first. That
-is E108's `InvAt` (induction on `i`), then a `forall` statement over the steps with `InvAt` and
+is E107's `InvAt` (induction on `i`), then a `forall` statement over the steps with `InvAt` and
 `StepRefines` in its body. `SpecInit(Abs(b[0]))` needs no step: `Init`'s host maps are literals.
 No new entry.
 
@@ -227,6 +227,6 @@ No new entry.
 | read `s'.hosts[h][k]` in a `requires` | guard `At(s, h, k) ==> At(s', h, k) && s'.hosts[h][k] == …` | |
 | two map comprehensions are equal | `forall k: Key ensures F(s', k) == G(k) { … }` | R3 |
 | a step changes `Abs` at one key | `forall` over the keys: pin the moved key, frame the others | W1 |
-| `Inv` along a behavior | `InvAt(b, ls, i)` by induction on `i` (E108) | |
+| `Inv` along a behavior | `InvAt(b, ls, i)` by induction on `i` (E107) | |
 | stay inside the resource limit | one lemma per step in `InvStep`; `InvStep` before `StepRefines`' cases | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

@@ -55,7 +55,7 @@ The given lemma `Recovers` says why closest is right: if the true number `x` is 
 from `expected`, every candidate at least as close as `x` with the same low byte is `x` itself.
 So decoding is correct as long as the sender never lets a packet number drift `HALF` or more away
 from what the receiver expects (RFC 9000 §17.1 makes the sender choose a field wide enough for
-that). It is the same half-space rule as RFC 1982 serial numbers (E112).
+that). It is the same half-space rule as RFC 1982 serial numbers (E111).
 
 The exercise is code, not proof: with the literal `W`, every arithmetic fact the verifier needs is
 one it finds by itself (R1). What must be right is the algorithm and its edges, and the

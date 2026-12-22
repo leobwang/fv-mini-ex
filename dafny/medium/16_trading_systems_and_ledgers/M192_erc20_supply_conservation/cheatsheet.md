@@ -7,7 +7,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, lemmas, `requires`/`ensures`, sequences, `s[1..]` and the
 update `s[i := v]`; classes with fields, `modifies this`, `old(field)` and a `ghost predicate
-Valid() reads this` class invariant (E065, E067); the induction lemma for one updated entry of a
+Valid() reads this` class invariant (E064, E066); the induction lemma for one updated entry of a
 head-first sum, `Sum(s[i := v]) == Sum(s) - s[i] + v`, with its call on the tail (M043: here it is
 `SumUpdate`, GIVEN already proved, and the guide's `SetRented` is the same lemma on lockers). **New
 here:** where a lemma call about a field goes (before the assignment it describes), a lower bound

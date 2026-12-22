@@ -7,7 +7,7 @@ errors appear. Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANN
 
 **Assumed:** Dafny basics: methods, lemmas, `requires`/`ensures`, `for` loops with invariants,
 sequences and slices, sets; 2-D arrays (`array2`: `new T[r, c]`, `T[i, j]`, `T.Length0` rows,
-`T.Length1` columns) and nested table loops (E095, H042); filling a table by the length of a piece,
+`T.Length1` columns) and nested table loops (E094, H042); filling a table by the length of a piece,
 with one predicate as the invariant of both loops (H043); ghost predicates that `reads` an array.
 **New here:** a set comprehension with an explicit `{:trigger}`, naming the witness of an `exists`
 with `:|`, slices of a slice, membership in a comprehension over two variables, set equality by

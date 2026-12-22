@@ -16,13 +16,13 @@ Part W: entries combined, on objects that are not the exercise's (no acceptors, 
 quorums).
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, sets and `|A|`, `exists`/`forall`), naming a
 known `exists` with `:|` and splitting on `if exists … { … } else { … }` (M127), and SubsetCard
-on a union (E110).
+on a union (E109).
 */
 module H073Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
   // The six faces of a die, 0 .. 5. A set of faces A is Tall with 4 or more faces, Big with 3 or
-  // more. CardLe is E110's SubsetCard under another name, proved. A colouring c gives each face a
+  // more. CardLe is E109's SubsetCard under another name, proved. A colouring c gives each face a
   // number, and Lit(c, f) says face f has a positive one. Low(A, f): f is in A and below 3.
   // Top(A, m): no low face of A is above m.
   type Face = i: int | 0 <= i < 6

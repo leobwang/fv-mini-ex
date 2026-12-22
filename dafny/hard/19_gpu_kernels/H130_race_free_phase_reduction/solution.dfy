@@ -2,7 +2,7 @@
 // GOAL
 //   GPUVerify's reduction theorem, in its one-thread-at-a-time form: a race-free barrier phase
 //   gives the same memory in any order that runs its threads one after another. The topic's
-//   barrier-phase problems (E132, M226-M228, M231, M232, M235, H131, H133, ...) run a phase
+//   barrier-phase problems (E131, M226-M228, M231, M232, M235, H131, H133, ...) run a phase
 //   synchronously (every thread reads the memory as it was before the phase, all writes land
 //   together), which is faithful only for race-free phases; this problem proves that for such
 //   orders. CUDA subset: one interval between two __syncthreads(), shared memory only. Out of

@@ -58,7 +58,7 @@ adds the **first-committer-wins** rule (FCW): at commit, `T` checks every key it
 transaction committed a version of that key after `T` started (`cts > start`), that transaction was
 the first committer, it wins, and `T` aborts. Otherwise `T` commits: each written key gets a new
 version stamped with the commit timestamp `clock`, larger than `start` and every timestamp in the store, appended
-at the end of its chain. FCW stops lost updates, but not write skew (E119): two transactions with
+at the end of its chain. FCW stops lost updates, but not write skew (E118): two transactions with
 disjoint write sets both commit.
 
 Statement: return `ok` exactly when no key in `ws` has a version with `cts > start`. If `ok`,

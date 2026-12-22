@@ -8,7 +8,7 @@ watch the same errors appear. Generic annotations are in
 
 **Assumed:** M127 and M129: a protocol as a ghost state machine (`Init`, named steps, `Next`), the
 default channel model, an invariant and its obligations, an abstraction function with
-`requires Inv(s)`, a spec step as a goal. E108: a behavior as a `seq<State>`. E109: a
+`requires Inv(s)`, a spec step as a goal. E107: a behavior as a `seq<State>`. E108: a
 counterexample to induction. Dafny basics: lemmas, datatypes, sequences and slices. **New here:**
 steps with labels and label-matching refinement (an `Internal` step is a spec stutter); designing
 both `Inv` and `Abs`; the sequence prefix `<=`; induction along the chain; a lemma call inside a
@@ -35,7 +35,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H077` checks that.
 
 | Dafny says | It means | Usual fix |
 |---|---|---|
-| a postcondition could not be proved on this return path (+ related location a conjunct of your `Inv`, through `Inv(c, s')` or `Inv(c, b[i])`) | that conjunct is not kept by some step: `Inv` is not inductive yet | find the counterexample to induction (E109): which step, from which state? Strengthen `Inv` |
+| a postcondition could not be proved on this return path (+ related location a conjunct of your `Inv`, through `Inv(c, s')` or `Inv(c, b[i])`) | that conjunct is not kept by some step: `Inv` is not inductive yet | find the counterexample to induction (E108): which step, from which state? Strengthen `Inv` |
 | a postcondition could not be proved on this return path (+ related location a case of `SpecNext`, e.g. `a' == a.(pending := …)`) | the chain step does not map to the spec step with its label: a fact about `Abs` of one of the two states is missing | the lemma that gives it (W1), or a better `Abs` |
 | lower bound out of range (at a slice `t[k..]`) | `k <= \|t\|` is not known where the slice is written | a lemma call before it, even inside a function body (R3) |
 | index out of range | the same for an index `t[k]`, or an index written before the guard that bounds it | a lemma call (R3); in a predicate, put the bound first |

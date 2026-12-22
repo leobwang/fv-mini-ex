@@ -21,7 +21,7 @@ GPUVerify, a verifier for CUDA and OpenCL kernels, checks each barrier interval 
 reasons about the interval as if every thread ran on the memory from before it and all writes
 landed at once. This problem proves that this is sound: for a race-free interval, running the
 threads one at a time, each to completion, in any order gives exactly that synchronous result.
-The topic's barrier-phase problems (E132, M226-M228, M231, M232, M235, H131, H133, ...) freeze a
+The topic's barrier-phase problems (E131, M226-M228, M231, M232, M235, H131, H133, ...) freeze a
 synchronous step function and rely on this fact. GPUVerify's own argument also covers orders that
 interleave the instructions of different threads; this model does not (a thread reads, computes
 and makes its single write as one step), and every thread `t < n` writes exactly once.

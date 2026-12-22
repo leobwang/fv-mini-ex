@@ -15,13 +15,13 @@ HOW TO USE THIS FILE
     `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a flag table, no memory).
-Assumed: E102 (abstract module, refines, bodiless functions with ensures), E103 (iset, imap,
+Assumed: E101 (abstract module, refines, bodiless functions with ensures), E102 (iset, imap,
 comprehensions, imap update) and Dafny basics (maps, `k in m`, `m[k := v]`, lemmas).
 */
 module M111Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
-  // ParitySpec / NatParity: E102's parity bit, now with an invariant Inv and a bodiless lemma
+  // ParitySpec / NatParity: E101's parity bit, now with an invariant Inv and a bodiless lemma
   // Same, which says that a value satisfying Inv is fixed by its meaning Even. R1 is ParitySpec,
   // R2 is NatParity.
   // A flag table f: map<nat, bool> holds some flags; a flag with no key is off. Up(f) is the iset

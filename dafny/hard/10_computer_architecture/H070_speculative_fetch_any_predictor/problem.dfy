@@ -5,7 +5,7 @@
 //   seen through Flush, is an ISA run of at most as many steps. The ISA is a named subset of
 //   RISC-V: Alu(op, rd, rs1, rs2) with op ADD, SUB or MUL; Beq(rs1, rs2, off), BEQ: go to pc + off
 //   if the two registers are equal, else to pc + 1; Jal(rd, off), JAL: rd := pc + 1, go to
-//   pc + off. 32 registers hold mathematical integers, x0 hardwired through E105's Rd and Wr. A
+//   pc + off. 32 registers hold mathematical integers, x0 hardwired through E104's Rd and Wr. A
 //   program prog is a seq<Instr>; pc is an int index into it, and InProg(prog, pc) says
 //   0 <= pc < |prog|. IStep runs prog[pc] (Exec for the registers, NextPc for the pc); outside
 //   prog it halts (changes nothing), so a jump out of prog, negative targets too, ends the run.

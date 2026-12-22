@@ -10,10 +10,10 @@ Catalog section for `dafny/medium|hard/15_security_and_sandboxing/` (warm-ups in
 - **problem.dfy order:** header `// ID | Title | time | tags` (append `[Rnn]` when the problem is shared) → `GOAL` → `GUIDE` (entries R1–Rk) → `/* SKELETON · <Name>` → spec → stub → `HINTS` H1–H3 after the spoiler banner. A function stub returns a wrong value that type-checks, followed by `// TODO` (`cur // TODO`, `a // TODO`). A lemma or method stub is an empty body. In solution.dfy the key line carries a `// WHY: …` comment.
 - **Shared declarations (copy them byte for byte, never re-word):**
   - Path model, from M172's spec block: `datatype Seg = Dot | Up | Name(n: string)`, `ghost function Step` (the match body, with the root clamp `if |cur| == 0 then [] else cur[..|cur| - 1]`), `ghost function Resolve(cur, p) decreases |p|` (a front-to-back fold: `Resolve(Step(cur, p[0]), p[1..])`), `ghost function Classify(c: string): Seg`, and `ghost function Parse(raw)` as `seq(|raw|, i requires 0 <= i < |raw| => Classify(raw[i]))`. Include `ghost predicate Clean` too when the problem needs it.
-  - Only E120 has the non-ghost, ensures-specified `Step`. Every later problem copies the ghost version from M172.
+  - Only E119 has the non-ghost, ensures-specified `Step`. Every later problem copies the ghost version from M172.
   - `Jail`/`JailStep` (M173) and the front-recursive `Depth`/`Beneath` (M174) are defined by their first problem. H103 copies those lines verbatim.
-  - Landlock, from E121 including its comment line: `datatype Right = Execute | WriteFile | ReadFile | ReadDir`, `datatype Rule = Rule(parent: seq<string>, access: set<Right>)` and `Granted` = `set x, i | 0 <= i < |rules| && rules[i].parent <= path && x in rules[i].access :: x`. Always write the prefix test as `parent <= path`.
-  - Lattice, from E122: `datatype Level = Low | Left | Right | High` and `predicate Flows(a, b) { a == Low || b == High || a == b }`. M181 reuses it. H108 declares its own two-point `Low | High` lattice.
+  - Landlock, from E120 including its comment line: `datatype Right = Execute | WriteFile | ReadFile | ReadDir`, `datatype Rule = Rule(parent: seq<string>, access: set<Right>)` and `Granted` = `set x, i | 0 <= i < |rules| && rules[i].parent <= path && x in rules[i].access :: x`. Always write the prefix test as `parent <= path`.
+  - Lattice, from E121: `datatype Level = Low | Left | Right | High` and `predicate Flows(a, b) { a == Low || b == High || a == b }`. M181 reuses it. H108 declares its own two-point `Low | High` lattice.
 - **Ghost spec, compiled code:** spec functions that methods are checked against are `ghost`, so code tests the raw data (string literals, fields) itself. `if Clean(c) { r := … }` is rejected before verification with "assignment to non-ghost variable is not allowed in this context". The GOAL says so.
 - **Loop shape for a fold spec:**
   - Use the done + remaining invariant `F(state, M(input)[i..]) == F(init, M(input))`. It needs no assert.
@@ -33,9 +33,9 @@ Catalog section for `dafny/medium|hard/15_security_and_sandboxing/` (warm-ups in
   - Information flow: 2-safety `LowEq` over two runs with equal fuel, termination-insensitive.
   - Attackers are universally quantified inputs or schedules `seq<bool>`, and the GOAL lists their moves.
 - **Guide placeholders:** never use the problem's objects (no `Seg`, path, `Rule`, `Right`, `Level` or string path in a guide). The pilots used:
-  - E120: a ticket queue `Cmd = Wait | Serve | Join(id)`.
-  - E121: `Pos(s)` and `Box(open, items)`/`Visible`.
-  - E122: `Grant = NoGrant | Net | Disk | Gpu | AllGrant` with `Sub`.
+  - E119: a ticket queue `Cmd = Wait | Serve | Join(id)`.
+  - E120: `Pos(s)` and `Box(open, items)`/`Visible`.
+  - E121: `Grant = NoGrant | Net | Disk | Gpu | AllGrant` with `Sub`.
   - M172: `Walk` (an int fold clamped at 0), `Sign`, `Neg`, and `Op = Skip | Undo | Push(v)` with `Do`/`Replay`.
   - Reuse these families for the same construct (Grant/Sub for lattices and rights, Op/Replay for logs and folds). The W entry is the exercise with one change, named in the cheatsheet ("the exercise is W1 with …").
 - **SKELETON phrasing:**
@@ -71,9 +71,9 @@ Catalog section for `dafny/medium|hard/15_security_and_sandboxing/` (warm-ups in
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E120 | One path resolution step | easy | 1-3 min |  |
-| E121 | Adding a rule never removes access | easy | 2-3 min |  |
-| E122 | Join in a diamond security lattice | easy | 2-3 min |  |
+| E119 | One path resolution step | easy | 1-3 min |  |
+| E120 | Adding a rule never removes access | easy | 2-3 min |  |
+| E121 | Join in a diamond security lattice | easy | 2-3 min |  |
 | M172 | Canonicalize a raw path | medium | 10-15 min |  |
 | M173 | A chroot jail is a virtual root | medium | 12-18 min |  |
 | M174 | RESOLVE_BENEATH checker | medium | 10-15 min |  |
@@ -93,7 +93,7 @@ Catalog section for `dafny/medium|hard/15_security_and_sandboxing/` (warm-ups in
 | H107 | Verified bytecode never gets stuck | hard | 30-60 min |  |
 | H108 | Noninterference for a security type system | hard | 60-120 min |  |
 
-#### E120 · One path resolution step
+#### E119 · One path resolution step
 
 `path_step` · easy · 1-3 min
 
@@ -101,7 +101,7 @@ Catalog section for `dafny/medium|hard/15_security_and_sandboxing/` (warm-ups in
 - **Constructs:** match on the sandbox's Seg datatype, seq slice `cur[..|cur|-1]`, the POSIX '/..' = '/' clamp
 - **Notes:** Domain warm-up: it introduces Seg and Step, which every path problem declares again byte-identically. Trap: forgetting the |cur| == 0 case gives an index error, not a postcondition error.
 
-#### E121 · Adding a rule never removes access
+#### E120 · Adding a rule never removes access
 
 `landlock_rule_widens` · easy · 2-3 min
 
@@ -109,7 +109,7 @@ Catalog section for `dafny/medium|hard/15_security_and_sandboxing/` (warm-ups in
 - **Constructs:** forall statement over set members, `:|` to extract the witness rule index, `(rules + [r])[i] == rules[i]`
 - **Notes:** Probed: the empty body fails and the 4-line solution verifies. It introduces Granted and seq prefix, which the layer check, layer stacking and trie problems reuse. GOAL lesson: inside one ruleset the rules are an allow-list, so more rules means more access. Restriction comes only from stacking layers (landlock_layer_stacking).
 
-#### E122 · Join in a diamond security lattice
+#### E121 · Join in a diamond security lattice
 
 `security_lattice_join` · easy · 2-3 min
 

@@ -8,8 +8,8 @@ Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, datatypes and datatype update
 `d.(f := v)`, sequence update `s[i := v]`, maps, sets, `exists` and `forall`; a protocol as a ghost
 state machine (`Init`, named steps, `Next`), the three obligations of an inductive invariant and a
-split on `Next` (M127, M130); a counterexample to induction (E109); the induction over a behavior
-(E108). **New here:** designing the inductive invariant yourself, by strengthening it at each
+split on `Next` (M127, M130); a counterexample to induction (E108); the induction over a behavior
+(E107). **New here:** designing the inductive invariant yourself, by strengthening it at each
 counterexample to induction; facts quantified over a general `n`; a `forall` fact that does not
 fire because the goal has no term matching its trigger; the case split of an `Option<Decision>`
 packed in a lemma and applied at every index; and timeouts, which add unilateral steps that the
@@ -153,7 +153,7 @@ split of every element, which "two decided elements agree" needs. Placeholders:
 ## Part 4 · `BehaviorSafe`
 
 Statement: for every behavior `b` (`IsBehavior(c, b)`: `Init` at `b[0]`, `Next` between
-neighbours), every state is safe. This is E108's proof with your `Inv`: the milestone `InvAt`
+neighbours), every state is safe. This is E107's proof with your `Inv`: the milestone `InvAt`
 proves `Inv` at every index by induction, and `BehaviorSafe` turns it into `Safety` with `InvSafe`.
 
 **R5 · a recursive lemma call on an index** changes the **context**: `R5_at(b, k - 1)` is the

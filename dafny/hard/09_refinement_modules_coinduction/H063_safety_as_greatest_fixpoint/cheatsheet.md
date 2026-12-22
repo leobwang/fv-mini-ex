@@ -6,7 +6,7 @@ the guide's modules `ParitySpec` and `NatParity`). Toggle its step and watch the
 appear. Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** M112 (a `greatest predicate` on a stream, a `greatest lemma` with `{:induction false}`
-whose recursive call sits at the next state), E102 (an abstract module and a module that
+whose recursive call sits at the next state), E101 (an abstract module and a module that
 `refines` it) and Dafny basics: lemmas, `requires`/`ensures`, sequences and slices, `forall`
 statements, `var x :| P(x)`. If you skipped M112: a `greatest predicate` is defined by a body
 that mentions itself, and it means the largest predicate satisfying that equation (see *Words*);

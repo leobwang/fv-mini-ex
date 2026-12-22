@@ -14,7 +14,7 @@
 //     return None and change nothing.
 //   - Put(c, k, v): store v under k and move k to the front. If k is new and the cache is full
 //     (|order| == CAP), first evict the least recently used key (order's last element) from both
-//     data (m - {x}, E127) and order, and report it in the ghost out-parameter evicted (R5);
+//     data (m - {x}, E126) and order, and report it in the ghost out-parameter evicted (R5);
 //     otherwise evicted is None.
 //   Valid(c') needs facts about Without that the verifier does not find by itself: write a helper
 //   lemma, proved by induction on s (E017), and call it.

@@ -6,9 +6,9 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: functions, lemmas, `requires`/`ensures`, datatypes and `match`,
-sequences, slices `s[k..]` and concatenation `+`. A `string` is a `seq<char>`. From E097: a
+sequences, slices `s[k..]` and concatenation `+`. A `string` is a `seq<char>`. From E096: a
 **prefix parser** returns `Option<(T, string)>`, `None` or `Some((v, rest))`, where `rest` is the
-text it did not consume. From E098: the rest of a concatenation, `(u + v)[|u|..]`, is known to be
+text it did not consume. From E097: the rest of a concatenation, `(u + v)[|u|..]`, is known to be
 `v` once it is written down. **New here:** termination of a function whose recursive call is on
 the result of another recursive call (a measure plus a postcondition), structural induction on a
 syntax tree, an induction hypothesis used at a different value of an extra parameter, and

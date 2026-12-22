@@ -9,8 +9,8 @@ their step lemmas). Toggle its step and watch the same errors appear. Generic an
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, datatypes and datatype update
 `d.(f := v)`, sequence update `s[i := v]`, sets, `exists` and `forall`, forall statements; a
 protocol as a ghost state machine (`Init`, named steps, `Next`) and the three obligations of an
-inductive invariant (M127, M130); the induction over a behavior (E108); two majorities of three
-meet (E110); and H073's `Blocks`, `NoneChoosable`, `SafeAt` and its case split on the highest
+inductive invariant (M127, M130); the induction over a behavior (E107); two majorities of three
+meet (E109); and H073's `Blocks`, `NoneChoosable`, `SafeAt` and its case split on the highest
 reported ballot. **New here:** designing a Paxos invariant yourself, by strengthening it at each
 counterexample to induction; a summary predicate "the highest vote below a bound" over an
 `Option`, used at two bounds; carrying a nested quantified fact (`SafeAt`) across a step by
@@ -208,7 +208,7 @@ per order of the two ballots.
 ## Part 5 · `Agreement`
 
 Statement: for every behavior `b` (`IsBehavior(b)`: `Init` at `b[0]`, `Next` between neighbours),
-every state is safe. This is E108's proof with your `Inv`, with no new construct: the milestone
+every state is safe. This is E107's proof with your `Inv`, with no new construct: the milestone
 `InvAt` proves `Inv` at every index by induction on `k`, and `Agreement` is a forall statement over
 the indices that uses `InvAt` and `InvSafe`.
 
@@ -256,5 +256,5 @@ the indices that uses `InvAt` and `InvSafe`.
 | keep a fact about every old item across a step | `forall x \| x in old_items ensures G(s', x) { Stays(s, s', x); }` | W1 |
 | handle the one step that adds an item | `if exists params :: Step(s, s', params) { var params :\| …; Lemma(…); }` | W1 |
 | close a case by contradiction | `if x1 < x2 { assert Clean(p, x1); }`: mention the instance that fires | R5 |
-| `Inv` at every state of a behavior | induction on the index `k`: at `0` the init obligation, else the hypothesis at `k - 1` and the step obligation at `(b[k - 1], b[k])` | E108 |
+| `Inv` at every state of a behavior | induction on the index `k`: at `0` the init obligation, else the hypothesis at `k - 1` and the step obligation at `(b[k - 1], b[k])` | E107 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

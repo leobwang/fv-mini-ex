@@ -6,7 +6,7 @@ Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is the declaration 
 lines of `CellStack.Inv`). Toggle its step and watch the same errors appear. Generic annotations
 are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E102 (an interface as an `abstract module` with bodiless functions and an abstraction
+**Assumed:** E101 (an interface as an `abstract module` with bodiless functions and an abstraction
 function, an implementation that `refines` it, the same parameter names, no added `requires`) and
 Dafny basics: datatypes, sequences, `s[k := v]`, the datatype update `d.(f := v)`, functions and
 lemmas. **New here:** a constant left open in the interface and given its value in the

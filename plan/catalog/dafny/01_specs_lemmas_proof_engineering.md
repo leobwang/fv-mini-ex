@@ -4,15 +4,15 @@ Catalog section for `dafny/medium|hard/01_specs_lemmas_proof_engineering/` (warm
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E076, E077, E078 and M006; learner run on M006 solved it in 8 runs with no hints)
+**Topic conventions** (from the pilot: E075, E076, E077 and M006; learner run on M006 solved it in 8 runs with no hints)
 
-- **Model shape:** there is no state machine, channel, crash or leakage model; this topic is about pure functions and lemmas. Reuse these definitions word for word: `function Pow2(n: nat): nat { if n == 0 then 1 else 2 * Pow2(n - 1) }` (E076, E077, M002, M003, M008), `datatype Expr = Lit(n: int) | Add(l: Expr, r: Expr)` with `Eval`, `Size` and `LeftSize`, `map<nat, set<nat>>` graphs with `ValidGraph`/`Closed`, and bags as `c: seq<nat>` behind `opaque ghost function Abs(c): multiset<nat>`. Use `int`/`nat` only, never `real`.
+- **Model shape:** there is no state machine, channel, crash or leakage model; this topic is about pure functions and lemmas. Reuse these definitions word for word: `function Pow2(n: nat): nat { if n == 0 then 1 else 2 * Pow2(n - 1) }` (E075, E076, M002, M003, M008), `datatype Expr = Lit(n: int) | Add(l: Expr, r: Expr)` with `Eval`, `Size` and `LeftSize`, `map<nat, set<nat>>` graphs with `ValidGraph`/`Closed`, and bags as `c: seq<nat>` behind `opaque ghost function Abs(c): multiset<nat>`. Use `int`/`nat` only, never `real`.
 - **Files:** each problem is a top-level file with no `module` and no `import`. There is no standard library, so a problem defines its own `Option`/`Result`. Mediums and hards go in `dafny/medium|hard/01_specs_lemmas_proof_engineering/<ID>_<slug>/`; warm-ups go in flat `dafny/easy/`. The guide wraps everything in `module <ID>Guide { … }`. The cheatsheet links `ANNOTATION_EFFECTS.md` with the correct `../` depth (two levels for easy, three for medium).
 - **Header:** `// ID | Title | time | tags`, then GOAL, then `BANNED:` if any, then the GUIDE block (cheatsheet/guide), then one `SKELETON · <Name>` block above each learner item, then a `HINTS` block with H1–H3 at the end of the file. problem.dfy and solution.dfy differ only in their bodies. Every `{:induction false}`, BANNED word or loophole is explained in one GOAL clause plus a Traps bullet. No `NOTE:` lines.
-- **Frozen code (termination problems):** split the declaration into several `BEGIN SPEC`/`END SPEC` regions. Only the `ensures`/`decreases` lines are editable (in M006 the TODO comment sits between the signature and the frozen body), or the one proof line in the gap (E077). A lemma's own `decreases` goes between `// END SPEC` and `{`. Statements that are part of the spec stay inside the region (`hide *;` in E078).
-- **BANNED patterns so far:** `if, match, var` (E077: a guard or a shadowing `var` dodges the lemma) and `requires` (M006: `requires false` makes everything vacuous). BANNED also applies to the guide, so the guide's objects must avoid those keywords (E077 uses an opaque `Den(n) = n + 1` with `DenPos`/`DenAbove`, plus a `Quot` that `requires d > 0`).
+- **Frozen code (termination problems):** split the declaration into several `BEGIN SPEC`/`END SPEC` regions. Only the `ensures`/`decreases` lines are editable (in M006 the TODO comment sits between the signature and the frozen body), or the one proof line in the gap (E076). A lemma's own `decreases` goes between `// END SPEC` and `{`. Statements that are part of the spec stay inside the region (`hide *;` in E077).
+- **BANNED patterns so far:** `if, match, var` (E076: a guard or a shadowing `var` dodges the lemma) and `requires` (M006: `requires false` makes everything vacuous). BANNED also applies to the guide, so the guide's objects must avoid those keywords (E076 uses an opaque `Den(n) = n + 1` with `DenPos`/`DenAbove`, plus a `Quot` that `requires d > 0`).
 - **SKELETON phrasing:** numbered steps. Each step is one plain sentence about what the verifier lacks, then the action, with the guide entry ID (`R1`, `R2, W1`) right-aligned. Alternatives go in parentheses with their entry ID. Close with a `Checkpoints.` paragraph that quotes the exact Dafny message and where it points ("at the inner call", "on the ensures", "at the `/`"). The learner checked every M006 checkpoint against Dafny and all of them matched, so keep checkpoints measured, never guessed.
-- **Guide placeholders (never the exercise's objects; Part W says what it avoids, e.g. "no M, no 91"):** E076 uses `Triple(n)`. E077 uses opaque `Den`, `DenPos`, `DenAbove` and `Quot`. E078 uses `Triple(x) = 3 * x`, `Inc` and `Halve` (which has its own `ensures`). M006 uses `R1_Up` (climbs to 50), `R2_Z` (nested, always 0) and `W1_G` (value `max(n, 10)`), with lemmas `R3_UpIs`, `R4_ZIsZero` and `W2_GAtLeast10`. A guide object that one entry defines takes that entry's name (`R1_Up`). A guide lemma whose `◀` step is a recursive call needs `{:induction false}`, or guide_sync reports the step as unnecessary. Probes show both sides of a step: one before it (✗ unknown) and one after it (✓ known).
+- **Guide placeholders (never the exercise's objects; Part W says what it avoids, e.g. "no M, no 91"):** E075 uses `Triple(n)`. E076 uses opaque `Den`, `DenPos`, `DenAbove` and `Quot`. E077 uses `Triple(x) = 3 * x`, `Inc` and `Halve` (which has its own `ensures`). M006 uses `R1_Up` (climbs to 50), `R2_Z` (nested, always 0) and `W1_G` (value `max(n, 10)`), with lemmas `R3_UpIs`, `R4_ZIsZero` and `W2_GAtLeast10`. A guide object that one entry defines takes that entry's name (`R1_Up`). A guide lemma whose `◀` step is a recursive call needs `{:induction false}`, or guide_sync reports the step as unnecessary. Probes show both sides of a step: one before it (✗ unknown) and one after it (✓ known).
 - **Measured facts:**
   - **Unfolding:** recursive functions on a symbolic argument unfold two levels, and never upward. `{:fuel F, k}` gives k + 1 levels: 4 levels need k = 3, and k = 2 fails.
   - **Bare assert of an inductive fact:** `assert Pow2(n) > 0;` alone inside a function hits out of resource. Call the lemma instead.
@@ -21,9 +21,9 @@ Catalog section for `dafny/medium|hard/01_specs_lemmas_proof_engineering/` (warm
   - **Termination errors:** an `int` measure that is negative where a call happens gives "bounded below by 0". A nested call `F(F(x))` with a measure but no `ensures` gives "decreases clause might not decrease" at the outer call. A lemma whose induction goes up needs its own `decreases`.
   - **Automatic induction:** it proves M006's `Closed` from `decreases` alone, so spec lemmas carry `{:induction false}` and the stub must fail with an ordinary error.
   - **Triggers:** `set u: nat | u < n` warns "Could not find a trigger", and warnings are errors.
-- **Accepted loopholes (record them in Traps, do not ban them):** `reveal *;` and a helper lemma proved outside the `hide` (E078); the exact closed form as `M`'s `ensures` (M006).
+- **Accepted loopholes (record them in Traps, do not ban them):** `reveal *;` and a helper lemma proved outside the `hide` (E077); the exact closed form as `M`'s `ensures` (M006).
 - **Things the learner hit that later problems should avoid:**
-  - `tools/check-file` only accepts the four files of a problem folder. To verify a scratch copy, use `tools/guide_sync.py --verify <copy>.dfy`. M006's guide header already says so, but E076–E078's do not. Every later guide header should carry those two lines.
+  - `tools/check-file` only accepts the four files of a problem folder. To verify a scratch copy, use `tools/guide_sync.py --verify <copy>.dfy`. M006's guide header already says so, but E075–E077's do not. Every later guide header should carry those two lines.
   - Every SKELETON checkpoint must be reproducible from a copy of problem.dfy with that one command.
 
 
@@ -46,9 +46,9 @@ Catalog section for `dafny/medium|hard/01_specs_lemmas_proof_engineering/` (warm
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E076 | Unfolding depth | easy | 1-3 min |  |
-| E077 | Lemma call inside an expression | easy | 1-2 min |  |
-| E078 | Hide and reveal statements | easy | 1-3 min |  |
+| E075 | Unfolding depth | easy | 1-3 min |  |
+| E076 | Lemma call inside an expression | easy | 1-2 min |  |
+| E077 | Hide and reveal statements | easy | 1-3 min |  |
 | M001 | Sum of a concatenation | medium | 8-12 min | M14 |
 | M002 | Assert by | medium | 10-15 min | M15 |
 | M003 | Lemma for every element | medium | 10-15 min | M16 |
@@ -70,7 +70,7 @@ Catalog section for `dafny/medium|hard/01_specs_lemmas_proof_engineering/` (warm
 | H006 | Fast-doubling Fibonacci: isolating nonlinear steps | hard | 60-120 min |  |
 | H007 | A bag behind an opaque abstraction | hard | 60-120 min |  |
 
-#### E076 · Unfolding depth
+#### E075 · Unfolding depth
 
 `unfolding_depth` · easy · 1-3 min
 
@@ -78,7 +78,7 @@ Catalog section for `dafny/medium|hard/01_specs_lemmas_proof_engineering/` (warm
 - **Constructs:** limited unfolding of recursive functions on symbolic arguments (fuel), intermediate assert as an unfolding hint
 - **Notes:** Probes: the empty body fails, Pow2(n + 2) == 4 * Pow2(n) passes with an empty body (2 levels by default), and three asserts Pow2(n+k+1) == 2 * Pow2(n+k) pass. guide_sync requires every step to be necessary, so measure which of the three asserts are really needed and keep only those as steps. {:fuel Pow2, 5} works on a learner helper lemma (the spec signature is frozen), and the guide can show it as an alternative. Distinct from E16 (witness assert) and E40 (extensionality assert).
 
-#### E077 · Lemma call inside an expression
+#### E076 · Lemma call inside an expression
 
 `lemma_call_in_expression` · easy · 1-2 min
 
@@ -86,7 +86,7 @@ Catalog section for `dafny/medium|hard/01_specs_lemmas_proof_engineering/` (warm
 - **Constructs:** lemma call as a statement prefix in a function expression (L(x); e), assert ... by inside expressions
 - **Notes:** Stub error: 'possible division by zero'. Dodge (probed): 'if Pow2(n) == 0 then 0 else' on the editable line also verifies, so the card carries BANNED: if, match. The guide's own objects must then avoid if and match (e.g. an opaque function Den(n) { n + 1 } with a revealing lemma DenPos). Functions cannot contain statement blocks, so this is the only way to bring a lemma's fact into a function. right_associate_measure uses this construct.
 
-#### E078 · Hide and reveal statements
+#### E077 · Hide and reveal statements
 
 `hide_and_reveal` · easy · 1-3 min
 

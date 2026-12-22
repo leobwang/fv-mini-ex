@@ -16,7 +16,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (prefix maxima of a list: no
 graphs, no durations, no chains).
 Assumed: Dafny basics (methods, lemmas, `for` loops with invariants, sequences and slices, ghost
-functions and predicates), induction on a sequence by dropping its last element (E093), and
+functions and predicates), induction on a sequence by dropping its last element (E092), and
 `forall x | R(x) { L(x); }` / `ensures` forall statements.
 */
 module M074Guide {
@@ -122,7 +122,7 @@ module M074Guide {
   // The same lemma with Dafny's own triggers ({h[y]} and {P[y]}) and an empty body:
   // ? lemma R4_default(E: set<(int, int)>, h: seq<int>, P: seq<seq<int>>) requires |P| == |h| requires forall y :: 0 <= y < |h| ==> |P[y]| >= 1 && Linked(E, P[y]) && P[y][|P[y]| - 1] == y && Head(P[y]) == h[y] ensures forall y :: 0 <= y < |h| ==> Got(E, y, h[y]) { }
 
-  // R5 · a bound along a sequence, by induction (E093's shape) changes the CONTEXT: the call on
+  // R5 · a bound along a sequence, by induction (E092's shape) changes the CONTEXT: the call on
   // the prefix p[..|p| - 1] gives the bound at the element before the last. One edge fact then
   // carries it to the last element: here each edge (a, b) has a + a <= b, so
   // Head(p) = Head(prefix) + p[|p| - 2] <= p[|p| - 2] + p[|p| - 2] <= p[|p| - 1].

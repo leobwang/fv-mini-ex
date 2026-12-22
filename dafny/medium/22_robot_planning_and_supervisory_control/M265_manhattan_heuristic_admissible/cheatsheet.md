@@ -23,7 +23,7 @@ because one axis move changes the Manhattan distance by exactly 1. With diagonal
 it is not admissible: one diagonal move covers Manhattan distance 2 (8-grid planners use the
 Chebyshev or octile distance instead). The model: `Cell(r, c)` over integers, `cost(z)` the cost
 of entering cell `z`, a walk's cost the sum over the cells it enters (the start is free). `Cell`
-and `Adj4` are word for word the text of E141 (Grid neighbours, 4-connected) and M263
+and `Adj4` are word for word the text of E140 (Grid neighbours, 4-connected) and M263
 (Occupancy-grid path checker); `Walk` states "consecutive cells are `Adj4`" in the same index
 form as M263's postconditions, `forall i :: 0 <= i < |p| - 1 ==> Adj4(p[i], p[i + 1])`.
 Obstacles are not modelled (a blocked cell is one no walk enters; the theorem covers every walk,

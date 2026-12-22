@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: datatypes, recursive functions, lemmas, `requires`/`ensures`,
-sequences, concatenation `s + t` and slices `s[i..j]`; E101 (`RunAppend`: induction on a word
+sequences, concatenation `s + t` and slices `s[i..j]`; E100 (`RunAppend`: induction on a word
 read front first, from a new start, with the two extensionality asserts). **New here:**
 sequence comprehensions, `decreases` on a lemma, the `forall` statement, `exists` in and out
 (`:|` and witness terms), induction on a counter, a case split on an `exists`, and proving an
@@ -15,7 +15,7 @@ sequence comprehensions, `decreases` on a lemma, the `forall` statement, `exists
 A **DFA** (deterministic finite automaton) reads a word one character at a time, moving from
 state to state by `delta`; it **accepts** the word when the state it ends in passes `acc`.
 `Run(d, q, w)` is the state after reading `w` from `q`, first character first. The automaton is
-E101's generic `DFA<!S>` with `S = nat`, and the state count `n` is a separate parameter, not a
+E100's generic `DFA<!S>` with `S = nat`, and the state count `n` is a separate parameter, not a
 field: `WF(d, n)` says the numbers `0 .. n - 1` contain the start and `delta` never leaves them,
 so every run from the start stays below `n`. The **pumping lemma**: every accepted word `w` with
 `|w| >= n` has a nonempty piece `y` within its first `n` characters (`w = x + y + z`,
@@ -60,14 +60,14 @@ Statement: `Pumping(d, n, w)`: if `WF(d, n)`, `d` accepts `w` and `|w| >= n`, th
 `exists x, y, z :: PumpSplit(d, n, w, x, y, z)`, where `PumpSplit` says `w == x + y + z`,
 `|y| > 0`, `|x + y| <= n` and `forall k: nat :: Accepts(d, x + Rep(y, k) + z)`. `Rep(y, k)` is
 `y` written `k` times, the new copy in front: `Rep(y, k) = y + Rep(y, k - 1)`. Four milestones
-come first: `RunAppend` (E101), `RunIn` (a run never leaves `0 .. n - 1`), `Pigeon`
+come first: `RunAppend` (E100), `RunIn` (a run never leaves `0 .. n - 1`), `Pigeon`
 (pigeonhole on a `seq<nat>`) and `RunRep` (a loop can be repeated). Every lemma carries
 `{:induction false}`, so each induction hypothesis is a call you write.
 
 The guide's objects stand in for the DFA: a **walker** on the integer line reads a word,
 `Step(p, c)` moves it one step right on `'R'` and one step left otherwise, and `Walk(p, w)` is
 where it ends from `p`, reading `w` front first, as `Run` does. `Copies(u, m)` is `u` written
-`m` times with the new copy at the END (the other order from `Rep`). `WalkAppend` is E101's
+`m` times with the new copy at the END (the other order from `Rep`). `WalkAppend` is E100's
 lemma for the walker, given with its proof.
 
 ### Building the sequence of states

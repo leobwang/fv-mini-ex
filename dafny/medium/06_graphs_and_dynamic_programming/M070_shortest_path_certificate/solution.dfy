@@ -21,7 +21,7 @@
 //   Each lemma below has a SKELETON: the order in which those entries are used.
 
 /* SKELETON · LowerBound
-  1. Induction on the walk by dropping its LAST vertex, as in E093: split on |p| > 1. The base
+  1. Induction on the walk by dropping its LAST vertex, as in E092: split on |p| > 1. The base
      case |p| == 1 is the walk [s], with 0 edges and dist[s] == 0: nothing to write.         R1
   2. |p| > 1: call LowerBound on the prefix p[..|p| - 1]. It is again a walk from s (a
      `forall`-defined IsWalk carries over to a slice by itself), and the call gives
@@ -120,7 +120,7 @@ lemma {:induction false} Witness(g: seq<seq<nat>>, dist: seq<int>, s: nat, v: na
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. LowerBound is E093's walk induction with a number instead of a set: the induction hypothesis
+H1. LowerBound is E092's walk induction with a number instead of a set: the induction hypothesis
     bounds the label of the vertex before the last, and Triangle adds at most 1 (R1, W1).
     Witness builds the walk backwards from v, one parent at a time (W2).
 H2. LowerBound: if |p| > 1, call it on the prefix p[..|p| - 1]. Witness: if v == s, return [s];

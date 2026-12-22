@@ -16,7 +16,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects (
 messages, no encodings). There is no Part W: R3 already combines R2 with a helper call, R4 is the
 induction, and putting the four together is the exercise.
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, sequences, slices and concatenation; a
-`string` is a `seq<char>`), and E098's Cancel step.
+`string` is a `seq<char>`), and E097's Cancel step.
 */
 module M087Guide {
 
@@ -31,8 +31,8 @@ module M087Guide {
   ghost predicate Pre(p: string, s: string) {
     |p| == 0 || (|s| > 0 && p[0] == s[0] && Pre(p[1..], s[1..]))
   }
-  // Drop is E098's Cancel under another name: what follows a known prefix is determined. Its
-  // body is E098's step. It carries {:induction false} as every added lemma does (M080's rule).
+  // Drop is E097's Cancel under another name: what follows a known prefix is determined. Its
+  // body is E097's step. It carries {:induction false} as every added lemma does (M080's rule).
   lemma {:induction false} Drop(a: string, x: string, y: string)
     requires a + x == a + y
     ensures x == y

@@ -6,7 +6,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: methods with `ensures`, `assert`, datatypes and datatype update
-`d.(f := v)`, sequences, sets, `ghost predicate`, `exists` and `forall`; and E111's trace
+`d.(f := v)`, sequences, sets, `ghost predicate`, `exists` and `forall`; and E110's trace
 mechanics: a protocol as a state machine over a set network, a step's witness assert at its
 message, states as literals, a trace as a sequence literal. **New here:** a **counterexample
 trace** (a run from `Init` to a state where `Safety` fails), choosing the schedule that gets
@@ -20,7 +20,7 @@ bit is the one it expects next, and acks whatever bit it received. One bit is en
 "the next message" from "a copy of the last one" **as long as the channel is FIFO**: copies of an
 old message always arrive before anything newer. On a network that may reorder (here the
 SetNetwork, which keeps every message ever sent), an old copy can arrive late and be taken for
-new data. The exercise finds such a run. It is why real protocols number with many bits (E112's
+new data. The exercise finds such a run. It is why real protocols number with many bits (E111's
 half-space rule says how many a window may use) and bound how long a packet can live (TCP's
 maximum segment lifetime), and why H082 proves ABP safe only over a FIFO channel.
 
@@ -62,7 +62,7 @@ puts `D(Bit(i), input[i])` into `net`. `Deliver(m)` takes a data message `m`, ap
 `out` when `m.b == Bit(|out|)`, keeps `out` otherwise, and always adds the ack `A(m.b)` to `net`.
 `GetAck(m)` takes an ack whose bit is `Bit(i)` and moves `i` on. `Safety` is `out <= input`: what
 was delivered is a prefix of what was sent, so nothing wrong, duplicated or out of order was
-delivered. A **counterexample** is a trace (`IsTrace`, as in E111) whose last state breaks
+delivered. A **counterexample** is a trace (`IsTrace`, as in E110) whose last state breaks
 `Safety`; the `ensures` asks for exactly that. Nothing tells you the run: finding the schedule is
 the exercise. Count the steps you take: each `Deliver` and `GetAck` needs its own witness assert.
 

@@ -9,7 +9,7 @@ step and watch the same errors appear. Generic annotations are in
 `d.(f := v)`, sequences and slices `s[1..]`, `exists`/`forall`. From M127: a protocol as a state
 machine (`Init`, named steps, `Next`), the obligations `InitInv`, `InvStep`, `InvSafe`, and the
 proof pattern for `InvStep` (split `Next` with `if exists`, name the step's parameters with `:|`).
-From E109: a witness built from datatype literals, and asserting the entries that break a
+From E108: a witness built from datatype literals, and asserting the entries that break a
 `forall`. From E024: the `forall` statement with an `ensures`. **New here:** induction on a sequence through a recursive lemma call, evaluating a
 function on a literal, multisets as a channel, lower bounds from a `nat`-valued function, and a
 behavior (a whole run) as a witness.
@@ -159,7 +159,7 @@ two counters, `Inc(r, r', k)` (add 1 to counter `k`) and `Flip`, runs starting a
 
 **W2 · R5 + a broken `forall`:** a run `[0, 1]`, `[1, 1]`, `[2, 1]` (two `Inc` steps at `k = 0`)
 that ends out of order. `!Ordered(last)` is "some pair of entries is decreasing": assert the
-pair, so the verifier has the terms `t[2].v[0]` and `t[2].v[1]` to try (as in E109).
+pair, so the verifier has the terms `t[2].v[0]` and `t[2].v[1]` to try (as in E108).
 
 | Experiment | Verifier |
 |---|---|

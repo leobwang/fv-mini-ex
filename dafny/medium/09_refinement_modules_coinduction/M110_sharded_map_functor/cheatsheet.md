@@ -6,7 +6,7 @@ lemma **Rn**) there; R1, R2, R3 and R6 all live in the functor `TwoCounters`. To
 watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
-**Assumed:** E102 (abstract module, `refines`, bodiless functions with `ensures`, a refining
+**Assumed:** E101 (abstract module, `refines`, bodiless functions with `ensures`, a refining
 declaration repeats the signature with the same parameter names), M105 (a hidden predicate passed
 as a token) and Dafny basics: functions, lemmas, sequences (`s[i]`, `s[i := x]`, `[a, b]`) and maps
 (`m[k]`, `m[k := v]`, `m - {k}`, `m.Keys`, `k in m`). **New here:** an abstract import

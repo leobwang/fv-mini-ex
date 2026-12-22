@@ -23,7 +23,15 @@ for i, l in enumerate(L):
     if re.match(r"\| R\d+ \|", l):
         c = re.split(r"(?<!\\)\|", l); c[col] = sub(c[col]); L[i] = "|".join(c)
 p.write_text("\n".join(L))
-p = R / f"plan/catalog/{lang}.md"; L = p.read_text().split("\n")
+p = R / f"plan/catalog/{lang}.md"; t = p.read_text()
+i = t.find("\n## Easy: tour"); j = t.find("\n## ", i + 5) if i >= 0 else -1
+if i >= 0 and gone in re.findall(r"^#### (\w+) ·", t[i:j], re.M):  # the gap is in the tour: its entries live here
+    n = re.sub(rf"^\| {gone} \|.*\n", "", t[i:j], flags=re.M)
+    n = re.sub(rf"^#### {gone} · .*?(?=^#{{2,4}} |\Z)", "", n, flags=re.M | re.S)
+    for l in n.split("\n"):
+        if re.search(rf"\b{gone}\b", l): print("LEFT:", p.name, l[:300])
+    p.write_text(t[:i] + sub(n) + t[j:])
+L = p.read_text().split("\n")
 i = max(k for k, l in enumerate(L) if l.startswith("| 20")); a, b = min(ids), max(ids)
 L.insert(i + 1, f"| {date.today().isoformat()} | {a}–{b} | renumbered | Densify pass (BUILD_SPEC §3.2): {gone} was dropped, so {a}–{b} became {ids[a]}–{ids[b]}. Log rows above and the integration notes use the old numbers. |")
 p.write_text("\n".join(L))

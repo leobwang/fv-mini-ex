@@ -4,7 +4,7 @@ Catalog section for `dafny/medium|hard/13_storage_engines_and_indexes/` (warm-up
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E113, E114, E115, M149; learner on M149: solved, 7 verifier runs, no hints, no misleading checkpoints)
+**Topic conventions** (from the pilot: E112, E113, E114, M149; learner on M149: solved, 7 verifier runs, no hints, no misleading checkpoints)
 
 - **Frozen names, repeat verbatim.** `datatype Option<T> = None | Some(value: T)` and `datatype Entry = Put(v: int) | Del`, each defined in the file because there is no stdlib. Use `Row(key: int, val: int)` and `StrictlySorted(s)` (all pairs, `ghost predicate`). The slotted page is `const PageSize: nat := 32`, `datatype Slot = Live(off: nat, len: nat) | Dead` and `datatype Page = Page(data: seq<int>, slots: seq<Slot>, free: nat)`, with ghost `InRecordArea`, `Disjoint`, `PageOk` (2*|slots| <= free <= PageSize; live slots in [free, 32) and pairwise disjoint) and `Read(p, i)`. M150 must copy these and only add its `LiveBytes` conjunct. Bloom: `const M: nat := 16`, `const K: nat := 3`, `H(i, key)` with a body.
 - **M149 as built differs from its catalog card.** It has Live/Dead slots, reuses the first `Dead` entry (otherwise it appends), and has a third result `ok` with `ok <==> 2*(entries after insert) + |rec| <= p.free` and `!ok ==> p' == p`. Update the card. Later page problems follow the built version.
@@ -13,9 +13,9 @@ Catalog section for `dafny/medium|hard/13_storage_engines_and_indexes/` (warm-up
 - **GOAL** defines every domain term (memtable, tombstone, copy-up, RowId, Dead = unused) and states which functions are ghost ("PageOk and Read are ghost: code cannot call them").
 - **SKELETON.** Numbered steps, with the entry IDs right-aligned on the step line. It names invariants in words plus a code shape, never the full answer. It says explicitly which ensures need "no step"; the learner said this was the one non-obvious point. Then a `Checkpoints.` paragraph: each wrong variant quotes the exact Dafny message and the ensures it points to ("a postcondition could not be proved on this return path", related location …). Every checkpoint must be re-run; all M149 ones were confirmed by the learner.
 - **Guide placeholder objects** (never reuse the names Entry/Option/Page/Slot/Row/H in a guide):
-  - E113: an office directory `Status = Desk(room) | Away` plus `Maybe<T> = Nothing | Just(x)`
-  - E114: an 8-slot occupancy map, `Slot(i, x) = (x + 3i) % 8`. Avoid `Slot` from now on: it collides with the page datatype.
-  - E115: `Ascending` plus a B-tree `Node` (push-up, as the contrast to copy-up)
+  - E112: an office directory `Status = Desk(room) | Away` plus `Maybe<T> = Nothing | Just(x)`
+  - E113: an 8-slot occupancy map, `Slot(i, x) = (x + 3i) % 8`. Avoid `Slot` from now on: it collides with the page datatype.
+  - E114: `Ascending` plus a B-tree `Node` (push-up, as the contrast to copy-up)
   - M149: theatre seats `Seat = Taken(guest) | Open`, plus a plain `seq<int>` buffer
   
   Later guides pick fresh everyday objects of the same shape: seats, shelves, lockers, badges.
@@ -35,12 +35,12 @@ Catalog section for `dafny/medium|hard/13_storage_engines_and_indexes/` (warm-up
   - Branching on a ghost predicate in code: "return statement is not allowed in this context (because it is guarded by a specification-only expression)"
   - A tuple `ensures var (l, sep, r) := F(..); A && B && …` reports only the first failing conjunct.
   - Probes are cumulative: a passing assert is assumed afterwards. Every cheatsheet repeats this trap.
-- **Learner friction to avoid.** `tools/check-file` rejects files outside a problem folder ("not a problem file"). Every guide's HOW TO USE block must carry M149's line: for a scratch copy, run `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`. E113–E115 guides still lack it; add it there too.
+- **Learner friction to avoid.** `tools/check-file` rejects files outside a problem folder ("not a problem file"). Every guide's HOW TO USE block must carry M149's line: for a scratch copy, run `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`. E112–E114 guides still lack it; add it there too.
 - **Cheatsheet.** Sections in this order: Assumed / New here, a domain paragraph (M149 cites PostgreSQL `LP_UNUSED`), How to read an entry, Reading the verifier output (a table of message, meaning and fix), `Part 1 · \`Fn\``, `###` subsections per entry with Experiment/Verifier tables, Worked combination, Traps, then `## Cheatsheet` (a Need / Write / Entry table). The M149 learner's measured time matched the stated 10–15 min, mostly spent reading the cheatsheet, so keep medium cheatsheets at about M149's length.
 
 Files read:
 - /home/leobwang/code/learn/fv-mini-ex/dafny/medium/13_storage_engines_and_indexes/M149_slotted_page_insert/{problem,solution,guide}.dfy, cheatsheet.md
-- /home/leobwang/code/learn/fv-mini-ex/dafny/easy/E113_tombstone_read, E114_bloom_insert, E115_bplus_leaf_split
+- /home/leobwang/code/learn/fv-mini-ex/dafny/easy/E112_tombstone_read, E113_bloom_insert, E114_bplus_leaf_split
 - /home/leobwang/code/learn/fv-mini-ex/plan/catalog/dafny/13_storage_engines_and_indexes.md
 
 
@@ -64,9 +64,9 @@ Files read:
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E113 | Read through a memtable | easy | 2-3 min |  |
-| E114 | Bloom filter insert | easy | 1-3 min |  |
-| E115 | B+-tree leaf split (copy-up) | easy | 1-2 min |  |
+| E112 | Read through a memtable | easy | 2-3 min |  |
+| E113 | Bloom filter insert | easy | 1-3 min |  |
+| E114 | B+-tree leaf split (copy-up) | easy | 1-2 min |  |
 | M149 | Slotted page insert | medium | 10-15 min |  |
 | M150 | Slotted page compaction keeps RowIds stable | medium | 15-20 min |  |
 | M151 | Range scan on a sorted secondary index | medium | 8-12 min |  |
@@ -87,7 +87,7 @@ Files read:
 | H094 | Grace hash join: partition, then join each partition | hard | 60-100 min |  |
 | H095 | Sort-merge join with duplicate keys | hard | 60-90 min |  |
 
-#### E113 · Read through a memtable
+#### E112 · Read through a memtable
 
 `tombstone_read` · easy · 2-3 min
 
@@ -95,7 +95,7 @@ Files read:
 - **Constructs:** map membership `k in m`, datatype discriminator `.Put?` / match, user-defined Option
 - **Notes:** The stub body `None // TODO` fails the Put case. Trap: checking disk before mem returns stale values. The four ensures pin the function completely.
 
-#### E114 · Bloom filter insert
+#### E113 · Bloom filter insert
 
 `bloom_insert` · easy · 1-3 min
 
@@ -103,7 +103,7 @@ Files read:
 - **Constructs:** seq update `s[i := v]`, chained updates
 - **Notes:** Probed: the chained-update body verifies. The <==> clause rules out returning seq(16, _ => true).
 
-#### E115 · B+-tree leaf split (copy-up)
+#### E114 · B+-tree leaf split (copy-up)
 
 `bplus_leaf_split` · easy · 1-2 min
 

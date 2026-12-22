@@ -6,7 +6,7 @@ step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: lemmas, `requires`/`ensures`, sequences, slices `s[1..]` and
-concatenation `s + t`; a `string` is a `seq<char>`. The prefix operator `p <= s` (E096), E098's
+concatenation `s + t`; a `string` is a `seq<char>`. The prefix operator `p <= s` (E095), E097's
 Cancel step `assert x == (a + x)[|a|..];`, and induction on several strings with
 `{:induction false}` (M080). **New here:** mentioning that a string is a prefix of a
 concatenation, a quantifier over two different positions read backwards, the order of helper
@@ -110,7 +110,7 @@ the verifier concludes that the two first symbols are the same, with no step.
 
 **R3 · a helper lemma call `L(args);`** changes the **context**: `L`'s `requires` at `args` is a goal
 right there, and `L`'s `ensures` is known after it. So the facts its `requires` needs must come
-first. In the guide, `Drop` (E098's Cancel under another name) needs `ws[i] + v == ws[i] + z`,
+first. In the guide, `Drop` (E097's Cancel under another name) needs `ws[i] + v == ws[i] + z`,
 which holds only once `i == j`. The first step writes down the first character of `ws[i] + v`, and
 R2's quantifier then gives `i == j` by itself. The first probe calls `Drop` before that step.
 Placeholders: `ws` with `Initials(ws)`, positions `i`, `j`, strings `v z` with
@@ -164,7 +164,7 @@ cases where a message is empty need nothing: `Enc` unfolds one level, an empty m
   proved" at `Cancel`, related location its `requires a + x == a + y`. The recursive call before
   `Cancel`: the same error at the recursive call, related location
   `requires Enc(code, m1) == Enc(code, m2)`.
-- **E098's step inline instead of the helper call.** Writing `assert x == (a + x)[|a|..];` in
+- **E097's step inline instead of the helper call.** Writing `assert x == (a + x)[|a|..];` in
   `Unique` instead of calling `Cancel` also verifies, and at this version it verifies even without
   the `PrefixesComparable` call: the solver finds the common first symbol through that slice term.
   That is luck, not a proof plan. Keep the call; it is the reason the first symbols agree.
@@ -185,7 +185,7 @@ cases where a message is empty need nothing: `Enc` unfolds one level, an empty m
 | two prefixes of one string are comparable | one R1 step; the verifier compares lengths itself | R1 |
 | "different positions differ" used backwards | nothing: with the terms present, `Q` failing at `i, j` gives `i == j` | R2 |
 | a helper lemma call | `L(args);` after the facts its `requires` needs | R3 |
-| cancel a common first part | E098's Cancel as a helper: `assert x == (a + x)[\|a\|..];` | R3 |
+| cancel a common first part | E097's Cancel as a helper: `assert x == (a + x)[\|a\|..];` | R3 |
 | induction on two sequences | `if \|p\| > 0 && \|s\| > 0 { L(p[1..], s[1..]); }` inside lemma `L` | R4 |
 | make the recursive call required | `lemma {:induction false} L(…)`, also on every helper you add | R4 |
 | `Enc` one level | `Enc(code, m) == code[m[0]] + Enc(code, m[1..])` when `\|m\| > 0` (known by itself) | |

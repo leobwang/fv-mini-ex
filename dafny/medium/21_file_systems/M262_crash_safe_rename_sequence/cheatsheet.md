@@ -8,7 +8,7 @@ step and watch the same errors appear. Generic annotations are in
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, recursive functions, datatypes,
 sequences, slices `s[1..]`, `s[..k]`, concatenation `p + q` and update `s[i := v]`, an
 induction on a sequence by a recursive lemma call on `s[1..]` under `{:induction false}`, and
-`decreases` on a lemma whose first parameter changes (all E140; R1 reviews the last one).
+`decreases` on a lemma whose first parameter changes (all E139; R1 reviews the last one).
 **New here:** extensionality asserts for a concatenation (its tail, its empty case, a cut at a
 point `k`, a prefix split off its first element), `{:fuel}` on a helper lemma for a fixed plan of
 four writes, and an induction over a sequence of operations whose crash point moves back by one
@@ -76,10 +76,10 @@ exercise, copy `solution.dfy` or your own file and run `tools/check-file <copy>`
 
 Statement: applying `p + q` to `d` gives the same disk as applying `p`, then applying `q` to the
 result. It is what lets a crash in the middle of a later rename be read as "the earlier renames in
-full, then a crash of the rest". It needs the induction of E140 (a recursive call on the disk after
+full, then a crash of the rest". It needs the induction of E139 (a recursive call on the disk after
 the first write and `p[1..]`) plus two facts about `p + q` that the verifier does not see alone.
 
-### Termination when the first argument changes (review of E140)
+### Termination when the first argument changes (review of E139)
 
 **R1 · `decreases ms` on a lemma** changes the **goal list**. Every recursive call gets a
 termination goal. With no `decreases`, Dafny compares the parameters in order, first one first.

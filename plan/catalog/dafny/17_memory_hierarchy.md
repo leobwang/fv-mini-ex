@@ -4,14 +4,14 @@ Catalog section for `dafny/medium|hard/17_memory_hierarchy/` (warm-ups in `dafny
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E126, E127, E128, M197. Learner on M197: solved in 2 verifier runs with no hints, about 15–20 min. The learner did not test the checkpoints.)
+**Topic conventions** (from the pilot: E125, E126, E127, M197. Learner on M197: solved in 2 verifier runs with no hints, about 15–20 min. The learner did not test the checkpoints.)
 
 - **Frozen names: repeat them verbatim.**
-  - Address and memory: use M197's form, `const N: int := 16`, `const CAP: int := 4`, `type Addr = a: int | 0 <= a < N`, `ghost predicate Full(m: map<Addr, int>) { forall a: Addr :: a in m }`. E127's inline `type Addr = x: int | 0 <= x < 16` and `requires forall x: Addr :: x in mem` stay only in E127.
+  - Address and memory: use M197's form, `const N: int := 16`, `const CAP: int := 4`, `type Addr = a: int | 0 <= a < N`, `ghost predicate Full(m: map<Addr, int>) { forall a: Addr :: a in m }`. E126's inline `type Addr = x: int | 0 <= x < 16` and `requires forall x: Addr :: x in mem` stay only in E126.
   - Lines and ops: `datatype Line = Line(v: int, dirty: bool)`, `datatype Option<T> = None | Some(val: T)` (no Std), `datatype Op = Read(a: Addr) | Write(a: Addr, v: int) | Fill(a: Addr) | Evict(a: Addr)` (the victim is named in the label).
-  - CPU view: E127's `Overlay(mem, dirty)` = `map x: Addr | x in mem :: if x in dirty then dirty[x] else mem[x]`. A problem with a `Line` cache writes `View(s)` as the same overlay over the dirty lines.
-  - DRAM: E128's untyped `const tRP := 4`, `const tRC := 12` (add tRCD/tRAS/tRRD/tFAW the same way), `datatype Bank = Bank(lastAct: nat, lastPre: nat)` (extend it by adding fields and keep these two names), and `CanAct(b, now, t)` written as leading-`&&` lines, one rule per line, so the related location names the rule.
-  - Const typing is inconsistent: E126's cheatsheet says geometry consts are "typed `nat`", but M197 has `CAP: int` and E128 has untyped consts. Either fix E126's cheatsheet line or keep to these three forms exactly.
+  - CPU view: E126's `Overlay(mem, dirty)` = `map x: Addr | x in mem :: if x in dirty then dirty[x] else mem[x]`. A problem with a `Line` cache writes `View(s)` as the same overlay over the dirty lines.
+  - DRAM: E127's untyped `const tRP := 4`, `const tRC := 12` (add tRCD/tRAS/tRRD/tFAW the same way), `datatype Bank = Bank(lastAct: nat, lastPre: nat)` (extend it by adding fields and keep these two names), and `CanAct(b, now, t)` written as leading-`&&` lines, one rule per line, so the related location names the rule.
+  - Const typing is inconsistent: E125's cheatsheet says geometry consts are "typed `nat`", but M197 has `CAP: int` and E127 has untyped consts. Either fix E125's cheatsheet line or keep to these three forms exactly.
 - **Machine shape (M197):**
   - The state is a datatype record (`WB(mem, cache: map<Addr, Line>)`, `WT(mem, cache: map<Addr, int>)`).
   - `ghost predicate Enabled(keys: set<Addr>, op)` takes the cache's key set, not the state. It is a full `match` with no `case _`. Fill needs `a !in keys && |keys| < CAP`.
@@ -32,15 +32,15 @@ Catalog section for `dafny/medium|hard/17_memory_hierarchy/` (warm-ups in `dafny
   - Say which binders need a type. Only a binder whose guard does not mention a `map<Addr,_>` key needs `: Addr` (`forall a: Addr :: a !in s.cache ==> …`). Binders guarded by `a in s.cache` verify untyped; the learner asked about this.
   - `Checkpoints.` quotes the exact message, the number of errors and the related location, then ends "Try a checkpoint on a copy: tools/check-file <copy>."
 - **Guide placeholders already used (do not reuse them; never use the frozen names in a guide):**
-  - E126: stopwatch `MIN`/`HOUR`.
-  - E127: config `file`/`flags`/`Effective`.
-  - E128: `Ok(a, x, t)`, pedestrian `Light(lastRed)`/`CLEAR`/`CanWalk`.
+  - E125: stopwatch `MIN`/`HOUR`.
+  - E126: config `file`/`flags`/`Effective`.
+  - E127: `Ok(a, x, t)`, pedestrian `Light(lastRed)`/`CLEAR`/`CanWalk`.
   - M197: `Idx` 0..3/`Total4`, `Twin(p, q)`, counters `Two(cur, back)`/`One(n)`/`Act = Bump | Restore`/`RunTwo`/`RunOne`, `Direct`/`Staged`/`TOp = Set | Commit | Get`.
   - Frozen names to keep out of guides: Addr, Line, Op, WB, WT, Full, Enabled, Overlay, View, Bank, CanAct, Rel, Sim, mem, cache.
 - **Measured automation (no step needed):**
-  - Euclidean `/`/`%` recomposition (E126).
-  - Map extensionality: Overlay equations and `m[k := v]`/`m - {k}` facts (E127).
-  - The optimality postcondition, given a running max built with separate `if`s (E128).
+  - Euclidean `/`/`%` recomposition (E125).
+  - Map extensionality: Overlay equations and `m[k := v]`/`m - {k}` facts (E126).
+  - The optimality postcondition, given a running max built with separate `if`s (E127).
   - `Sim` and `InitRel` with the 5-conjunct Rel.
   - `SimRun` verifies with just `Sim(s, t, ops[0])` and then the recursive call, even while Rel is still the stub.
 - **Traps to keep in mind:**
@@ -75,9 +75,9 @@ Catalog section for `dafny/medium|hard/17_memory_hierarchy/` (warm-ups in `dafny
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E126 | Cache address split | easy | 2-3 min |  |
-| E127 | Flush one dirty line | easy | 1-3 min |  |
-| E128 | Earliest legal ACT | easy | 2-3 min |  |
+| E125 | Cache address split | easy | 2-3 min |  |
+| E126 | Flush one dirty line | easy | 1-3 min |  |
+| E127 | Earliest legal ACT | easy | 2-3 min |  |
 | M197 | Write-back simulates write-through | medium | 12-18 min |  |
 | M198 | Non-blocking cache MSHRs | medium | 12-18 min |  |
 | M199 | Tree-PLRU, 4 ways | medium | 6-10 min |  |
@@ -101,7 +101,7 @@ Catalog section for `dafny/medium|hard/17_memory_hierarchy/` (warm-ups in `dafny
 | H123 | FR-FCFS with a starvation cap | hard | 60-100 min |  |
 | H162 | LRU inclusion: one more frame never misses more | hard | 45-75 min |  |
 
-#### E126 · Cache address split
+#### E125 · Cache address split
 
 `cache_address_split` · easy · 2-3 min
 
@@ -109,7 +109,7 @@ Catalog section for `dafny/medium|hard/17_memory_hierarchy/` (warm-ups in `dafny
 - **Constructs:** integer `/` and `%` in functions, function postconditions; introduces tag/index/offset
 - **Notes:** Stub bodies `0 // TODO` fail Recompose. With natural bodies, Recompose and injectivity are automatic (draft probe p9/p13), so injectivity is not a hole. Topic 10's catalog run failed, so the overlap is unknown. If topic 10 later adds its own split, keep this one here as the topic's warm-up.
 
-#### E127 · Flush one dirty line
+#### E126 · Flush one dirty line
 
 `flush_dirty_line` · easy · 1-3 min
 
@@ -117,7 +117,7 @@ Catalog section for `dafny/medium|hard/17_memory_hierarchy/` (warm-ups in `dafny
 - **Constructs:** map update `m[k := v]` and key removal `m - {k}`; introduces the overlay view used by the write-back problems
 - **Notes:** Map extensionality is automatic (draft probe p1), so no assert is needed. The card shows the `m - {k}` syntax. Unassigned out-parameters make the stub fail. Topic 13's M113 proves the frame-level version for a buffer pool, so this stays a one-construct warm-up.
 
-#### E128 · Earliest legal ACT
+#### E127 · Earliest legal ACT
 
 `earliest_activate` · easy · 2-3 min
 

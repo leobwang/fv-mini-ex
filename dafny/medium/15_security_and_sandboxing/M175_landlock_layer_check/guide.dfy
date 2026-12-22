@@ -14,17 +14,17 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no paths, no rules, no rights).
 Assumed: Dafny basics (methods, `requires`/`ensures`, `for` loops with invariants, sequences and
-slices, sets, ghost functions) and set comprehensions with a witness index (E121).
+slices, sets, ghost functions) and set comprehensions with a witness index (E120).
 */
 module M175Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
-  // Pos(s) is the set of the positive numbers in s: a set comprehension over the index i (E121).
+  // Pos(s) is the set of the positive numbers in s: a set comprehension over the index i (E120).
   ghost function Pos(s: seq<int>): set<int> {
     set i | 0 <= i < |s| && s[i] > 0 :: s[i]
   }
 
-  // Dev: a device a sandboxed tool may use (like E122's grants, without the bottom and top).
+  // Dev: a device a sandboxed tool may use (like E121's grants, without the bottom and top).
   datatype Dev = Net | Disk | Gpu
 
   // A Box is open or shut and holds a set of devices. Visible(bs) is the union of the items of

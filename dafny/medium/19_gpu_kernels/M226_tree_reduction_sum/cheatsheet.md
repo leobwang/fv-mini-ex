@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, sequences, slices `s[..k]` and
 `s[k..]`, recursive functions, helper lemmas called from a proof. The topic's synchronous phase
-model (E132: a phase is one seq comprehension over the threads). **New here:** induction lemmas
+model (E131: a phase is one seq comprehension over the threads). **New here:** induction lemmas
 with `{:induction false}` and a recursive call, extensionality steps that let a lemma about
 appends apply to slices, and an induction over a halving stride whose values are listed as a set.
 

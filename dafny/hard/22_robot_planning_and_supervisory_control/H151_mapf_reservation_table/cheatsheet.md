@@ -26,7 +26,7 @@ details make that subtle. A robot that has finished waits at its goal forever (w
 robot that parks on a cell another robot will drive through later collides too. That is what
 `last` and `park` are for. The model: `Cell(r, c)` over integers, plans `seq<Cell>` with at
 least one cell, vertex and swap conflicts at every tick `t: nat`. `Cell` (with its comment) is
-word for word the text of E141 (Grid neighbours, 4-connected) and the topic's other grid
+word for word the text of E140 (Grid neighbours, 4-connected) and the topic's other grid
 problems; `Pos` and `ConflictAt` (with their comments) are word for word M266's. Not modelled:
 the search that proposes candidate plans (they are given), the grid and its obstacles (a plan
 need not be a legal path; a conflict check does not need it), robot size, and following

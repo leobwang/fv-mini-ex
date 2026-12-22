@@ -7,7 +7,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods and lemmas, `for` loops with invariants, sequences and slices,
 ghost functions and predicates; induction on a sequence by dropping its last element, with
-`{:induction false}` and `decreases |p|` (E093); forall statements. **New here:** the task-DAG
+`{:induction false}` and `decreases |p|` (E092); forall statements. **New here:** the task-DAG
 model (a boolean matrix in topological order), a DP that fills a table in task order, a ghost
 table of witnesses, a maximum kept together with its witness, `{:trigger}` to stop two
 invariants from feeding each other, proving a named `exists` by naming the witness, and a bound
@@ -135,7 +135,7 @@ what loops in the exercise, so the exercise takes the trigger and the one-line b
 
 ### The upper-bound half
 
-**R5 · a bound along a sequence by induction** (E093's shape) changes the **context**: the call on
+**R5 · a bound along a sequence by induction** (E092's shape) changes the **context**: the call on
 the prefix `p[..|p| - 1]` gives the bound at the element before the last. One edge fact carries it
 to the last element. Here each edge `(a, b)` has `a + a <= b`, so
 `Head(p) = Head(prefix) + p[|p| - 2] <= p[|p| - 2] + p[|p| - 2] <= p[|p| - 1]`. In the exercise

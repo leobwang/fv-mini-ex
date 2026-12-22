@@ -8,7 +8,7 @@ Generic annotations are in [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, datatypes, `match`, datatype update
 `d.(f := v)`, sequence update `s[i := v]`, `exists`; a fold over an event stream proved by a
 recursive lemma call at the next state (M185); a head-first `Sum` and its update lemma
-`SumUpdate` (M192, given here); a counterexample to induction (E109). **New here:** designing the
+`SumUpdate` (M192, given here); a counterexample to induction (E108). **New here:** designing the
 inductive invariant of an interleaving model yourself; a step lemma as a `match` with one guarded
 lemma call per changed sum; a pointwise identity between sums by induction on four tails; the sum
 of a sequence comprehension; generalizing a fold induction over its start state; splitting a fold

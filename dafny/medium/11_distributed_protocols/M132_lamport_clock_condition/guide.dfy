@@ -15,7 +15,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no events, no clocks, no
 messages).
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, `if`, `exists`/`forall`), a `least
-predicate` and a `least lemma` with a recursive call (E072).
+predicate` and a `least lemma` with a recursive call (E071).
 */
 module M132Guide {
 

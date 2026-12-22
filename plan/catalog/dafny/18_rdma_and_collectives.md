@@ -4,28 +4,28 @@ Catalog section for `dafny/medium|hard/18_rdma_and_collectives/` (warm-ups in `d
 
 ## Topic conventions
 
-**Topic conventions** (from the pilot: E129, E130, E131, M209. The learner solved M209 in 5 verifier runs: the first `./check` passed, and the other 4 runs only checked SKELETON checkpoints. Estimated 15-20 min, which matches the header. It never opened the hints, but a `sed` during setup showed it H1, the start of H2 and one H3 line by accident.)
+**Topic conventions** (from the pilot: E128, E129, E130, M209. The learner solved M209 in 5 verifier runs: the first `./check` passed, and the other 4 runs only checked SKELETON checkpoints. Estimated 15-20 min, which matches the header. It never opened the hints, but a `sed` during setup showed it H1, the start of H2 and one H3 line by accident.)
 
 - **Layout:** four files per problem (`problem.dfy`, `solution.dfy`, `guide.dfy`, `cheatsheet.md`). Easy problems go in `dafny/easy/E1xx_<slug>/`, the rest in `dafny/medium|hard/18_rdma_and_collectives/<ID>_<slug>/`. Problem and solution files have no module and no imports (no Std). The guide is `module <ID>Guide { … }`. File order: header `// ID | Title | time | tags` (tags end with domain words such as `rdma`, `InfiniBand RC`), then GOAL, then GUIDE (entries R1–Rn and W1–Wn), then `// BEGIN SPEC … // END SPEC` regions. Each hole gets its own `/* SKELETON · Name */` placed just before a spec region that holds only that hole's signature. HINTS H1–H3 come after the spoiler rule. The solution carries `// WHY:` comments. The cheatsheet links `ANNOTATION_EFFECTS.md` and ends with `## Cheatsheet`.
 - **GOAL names the IB subset every time:** RC only; RESET/INIT/RTR/RTS/ERR with SQD/SQE omitted; the 7 ModifyQP edges written out; which verb is legal in which state; what is not modeled (posts in ERR being flushed, memory windows, zero-length requests).
 - **Reuse these names verbatim:**
-  - QP states: `datatype QPState = Reset | Init | Rtr | Rts | Err`. This is M209's spelling and the catalog's. E129 is the outlier with `RESET | INIT | RTR | RTS | ERR`; do not copy it.
+  - QP states: `datatype QPState = Reset | Init | Rtr | Rts | Err`. This is M209's spelling and the catalog's. E128 is the outlier with `RESET | INIT | RTR | RTS | ERR`; do not copy it.
   - QP machine (M209): `Verb = Modify(to) | PostSend | PostRecv`, plus `Legal`, `Step(s, v): (QPState, bool)`, `Run` (peels off the LAST verb), `Accepted(trace, i)`, `AcceptedModify`, `NoTeardown`, `Connected(trace, j, m, i)`, `RtrLive`.
-  - Memory regions (E131): `Access = LocalWrite | RemoteRead | RemoteWrite | RemoteAtomic`, `MR(base, length, rkey, access: set<Access>)`, and ghost `InRegion`, `Covers` (a forall over bytes), `RemoteOk`, with `requires 0 < len`.
-  - 24-bit PSNs (E130): `const PSN_MOD := 0x100_0000`, `PSN_HALF := 0x80_0000`, `Kind = Expected | Duplicate | Ahead`, ghost `ClassifyInt`. The classifier is `(e - p) % PSN_MOD <= PSN_HALF` → Duplicate (the tie at PSN_HALF counts as Duplicate).
+  - Memory regions (E130): `Access = LocalWrite | RemoteRead | RemoteWrite | RemoteAtomic`, `MR(base, length, rkey, access: set<Access>)`, and ghost `InRegion`, `Covers` (a forall over bytes), `RemoteOk`, with `requires 0 < len`.
+  - 24-bit PSNs (E129): `const PSN_MOD := 0x100_0000`, `PSN_HALF := 0x80_0000`, `Kind = Expected | Duplicate | Ahead`, ghost `ClassifyInt`. The classifier is `(e - p) % PSN_MOD <= PSN_HALF` → Duplicate (the tie at PSN_HALF counts as Duplicate).
   - Never name a field `old` (it is reserved); use `orig`.
 - **Name clashes (measured):** M209's `function Step` clashes with the Modeling rules' `datatype Step`. A problem that has both QP states and `ghost predicate Init(s)` must write `QPState.Init`: a bare `Init` resolves to the predicate ("arguments must have comparable types (got QPState and State -> bool)"). Do not put M209's fold and the State/Step/NextStep/Next shape in the same file.
 - **State-machine shape:** M209 is a fold over a trace (`Run`), and its `Inv(trace, n)` over prefixes is given. The `State`/`Init`/`NextStep`/`Next`/`IsTrace` shape in the Modeling rules is still unbuilt. The first problem that uses it (M210 or M211) fixes its exact form, and the later ones copy it. Spec functions that an ensures uses are `ghost`. Calling a ghost predicate in code is rejected before verification.
 - **Channel, crash and leakage models:** the pilot built none. Use the Modeling rules' kinds (a), (b), (c) and the FLUSH/Crash(mask) model. The GOAL names the kind in words and says what Drop, Dup and reordering do. There is no leakage model in this topic.
-- **Guide placeholders: never QPs, PSNs, MRs, packets or ranks.** The pilot used: E129 a café (`Phase = Closed|Setup|Open|Cleanup`, `Cafe(phase, orders, crates)`, `R1_Withdraw`); E130 a compass (`FULL = 360`, `HALF_TURN = 180`, `Turn = Hold|Left|Right`, `Steer`/`SteerInt`); E131 a club pass (`Perk`, `Pass(from, days, pin, perks)`, `ValidOn`, `ValidAll`); M209 a door (`Door = Locked|Shut|Open`, `Cmd = Unlock|Lock|Push|Pull`, `DStep`, `DRun`, `Opened`, `OpenSince`). Guide state machines get a prefix (`D…`, or `G…` for a generic one).
+- **Guide placeholders: never QPs, PSNs, MRs, packets or ranks.** The pilot used: E128 a café (`Phase = Closed|Setup|Open|Cleanup`, `Cafe(phase, orders, crates)`, `R1_Withdraw`); E129 a compass (`FULL = 360`, `HALF_TURN = 180`, `Turn = Hold|Left|Right`, `Steer`/`SteerInt`); E130 a club pass (`Perk`, `Pass(from, days, pin, perks)`, `ValidOn`, `ValidAll`); M209 a door (`Door = Locked|Shut|Open`, `Cmd = Unlock|Lock|Push|Pull`, `DStep`, `DRun`, `Opened`, `OpenSince`). Guide state machines get a prefix (`D…`, or `G…` for a generic one).
 - **Measured facts:**
   - A fold that peels off the last element unfolds on `t[..n]` only after `assert t[..n][..n-1] == t[..n-1];`.
   - For a PostSend, `Accepted(trace, i)` unfolds to `Run(trace[..i]) == Rts` by itself.
   - Asserting `RtrLive` or `Connected` at the new length also discharges the `NoTeardown` forall at position n-1 automatically.
   - `var j :| RtrLive(trace, j, n - 1)` prints a "no trigger" note that is harmless: the real cause is that the `exists` is not known yet.
   - Arithmetic inside an `exists` you state yourself (`n + 1`) gives a trigger warning, and warnings are errors. Pass `n1` as its own parameter instead.
-  - E130's frozen `Agrees` proves itself with an empty body once the classifier body is right. Use `int` and `%` by a literal, never bv24.
-  - To refute E131's `Covers`, assert the first or last byte (`addr + len - 1`) is not `InRegion`.
+  - E129's frozen `Agrees` proves itself with an empty body once the classifier body is right. Use `int` and `%` by a literal, never bv24.
+  - To refute E130's `Covers`, assert the first or last byte (`addr + len - 1`) is not `InRegion`.
 - **SKELETONs and checkpoints:**
   - Number the steps and put the guide entry IDs flush right on each step.
   - Give each checkpoint the exact count, message text and related location.
@@ -55,9 +55,9 @@ Catalog section for `dafny/medium|hard/18_rdma_and_collectives/` (warm-ups in `d
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E129 | Verb gating on a queue pair | easy | 2-3 min |  |
-| E130 | 24-bit PSN classification | easy | 2-3 min |  |
-| E131 | Memory region remote access check | easy | 1-3 min |  |
+| E128 | Verb gating on a queue pair | easy | 2-3 min |  |
+| E129 | 24-bit PSN classification | easy | 2-3 min |  |
+| E130 | Memory region remote access check | easy | 1-3 min |  |
 | M209 | QP state machine: no send without RTR then RTS | medium | 15-20 min |  |
 | M210 | RC responder: in order, exactly once, one NAK per gap | medium | 15-20 min |  |
 | M211 | Duplicate atomics are replayed, not re-executed | medium | 12-18 min |  |
@@ -79,7 +79,7 @@ Catalog section for `dafny/medium|hard/18_rdma_and_collectives/` (warm-ups in `d
 | H128 | Lossless dateline ring never gets stuck | hard | 45-90 min |  |
 | H129 | Deadlock freedom on a 2D torus with dimension-order routing | hard | 60-120 min |  |
 
-#### E129 · Verb gating on a queue pair
+#### E128 · Verb gating on a queue pair
 
 `qp_verb_gating` · easy · 2-3 min
 
@@ -87,7 +87,7 @@ Catalog section for `dafny/medium|hard/18_rdma_and_collectives/` (warm-ups in `d
 - **Constructs:** datatype update qp.(f := e), set-literal membership on an enum datatype, multiple returns
 - **Notes:** The card names the IB subset: post_send is legal only in RTS, and post_recv in INIT, RTR or RTS. It also says why a receive may be posted before RTS: so that the peer's first SEND never meets an empty RQ. The stub body `qp' := qp; ok := false;` fails on the Rts case.
 
-#### E130 · 24-bit PSN classification
+#### E129 · 24-bit PSN classification
 
 `psn24_classify` · easy · 2-3 min
 
@@ -95,7 +95,7 @@ Catalog section for `dafny/medium|hard/18_rdma_and_collectives/` (warm-ups in `d
 - **Constructs:** const with a hex literal, Euclidean % by a literal constant, function body checked by a frozen lemma
 - **Notes:** Re-probed (r1_psn.dfy): with the right body, Agrees proves itself with an empty body, so this must stay easy. The placeholder body Expected fails the lemma and both tests. Use int with %, not bv24. Boundary trap for the card: t - e == -2^23 gives (e - p) % M == 2^23, which is still a Duplicate, so the comparison is <= H, not < H. H-rc_transport_psn24 restates Agrees as a milestone.
 
-#### E131 · Memory region remote access check
+#### E130 · Memory region remote access check
 
 `mr_remote_access_check` · easy · 1-3 min
 

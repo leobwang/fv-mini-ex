@@ -15,7 +15,7 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no disks, no inodes, no names).
 Assumed: Dafny basics (lemmas, `requires`/`ensures`, recursive functions, datatypes, maps, sets,
-sequences, slices and `+`), and induction lemmas with `{:induction false}` (E140, M262).
+sequences, slices and `+`), and induction lemmas with `{:induction false}` (E139, M262).
 */
 module H149Guide {
 

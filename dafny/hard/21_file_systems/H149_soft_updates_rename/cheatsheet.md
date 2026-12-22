@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, recursive functions, datatypes,
 maps (`m[k := v]`, `m - {k}`, `k in m`), sets, sequences, slices and `+`, and an induction on a
-sequence by a recursive lemma call under `{:induction false}` (E140, M262). **New here:**
+sequence by a recursive lemma call under `{:induction false}` (E139, M262). **New here:**
 designing the write order of a crash-safe operation; `opaque` and `reveal`; the size of a set
 comprehension through a set equation; a member that makes a set nonempty; the snoc step that
 turns a front-peeling `Apply` into a crash cut at the end; `forall` statements that prove a

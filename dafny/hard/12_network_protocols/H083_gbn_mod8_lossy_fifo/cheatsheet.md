@@ -9,7 +9,7 @@ step and watch the same errors appear. Generic annotations are in
 `d.(f := v)`, sequences and slices, `%`, `exists` and `forall`. From this topic: a protocol as a
 ghost state machine (`Init`, named steps, `Next`) and the obligations of an inductive invariant
 (M138, M127), splitting `Next` with `if … { } else if exists … { var … :| … }` (M127's R3), and
-`InvAt`, the induction along a behavior (E108).
+`InvAt`, the induction along a behavior (E107).
 **New here:** designing the invariant yourself over two lossy FIFO channels, per-message facts
 written by index, a fact about pairs of messages (the channel's order), window arguments for
 numbers taken modulo a constant, ghost constructor fields, and one lemma per step.

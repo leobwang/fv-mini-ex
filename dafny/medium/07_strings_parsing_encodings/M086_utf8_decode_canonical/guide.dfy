@@ -16,7 +16,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects (
 not bytes and not base 64). There is no Part W: R1's last probe already calls R2's helper inside
 a branch, which is how Canonical combines them, and R3 stands alone in Complete.
 Assumed: Dafny basics (functions, lemmas, `requires`/`ensures`, sequences and slices), and
-`Maybe`/`Option` results read with `.Just?` and `.get` (E097).
+`Maybe`/`Option` results read with `.Just?` and `.get` (E096).
 */
 module M086Guide {
 

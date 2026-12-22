@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas with `requires` and `ensures`, sequences and slices `s[..k]`,
 and induction with `{:induction false}` and `decreases`: a lemma body that calls the lemma on
-something smaller (E030), here along a walk (E093). **New here:** lemmas with an out-parameter
+something smaller (E030), here along a walk (E092). **New here:** lemmas with an out-parameter
 (`returns (q)`) that build their result by recursion, strong induction (the recursive call is on
 any strictly shorter sequence, not just one element shorter: R2 halves), naming the witnesses of a failed `forall`
 with `:|`, and what the verifier knows about a cut `p[..a] + p[b..]` by itself.
@@ -43,7 +43,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M071` checks that.
 
 ## Part 1 · `Simple`
 
-Statement: the graph model is E093's. `g: seq<seq<nat>>` is a directed graph given by adjacency
+Statement: the graph model is E092's. `g: seq<seq<nat>>` is a directed graph given by adjacency
 lists: its vertices are `0 .. |g| - 1`, and `g[u]` lists the successors of `u` (repeats and
 self-loops allowed). **The walk model** (every walk problem in this topic uses it): a walk is a
 `seq<nat>` of vertices. `IsWalk(g, p)` says it is nonempty, every vertex is below `|g|`, and each

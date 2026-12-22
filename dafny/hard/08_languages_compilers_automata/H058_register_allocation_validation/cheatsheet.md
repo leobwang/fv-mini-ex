@@ -7,7 +7,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: datatypes, functions defined by `match`, lemmas with
 `requires`/`ensures`, sequences and slices `s[1..]`, sets; structural induction under
-`{:induction false}` (E100, whose `EvalAgree` proof is given in the exercise as a model); the
+`{:induction false}` (E099, whose `EvalAgree` proof is given in the exercise as a model); the
 straight-line language, `Live`, induction on a program with the call at new states, mentioning a
 term so that a `forall` hypothesis fires, and the `forall` statement (M097, M098). **New here:** a
 quantifier inside compiled code, a function that reports where it failed (a `Verdict` carrying an
@@ -158,7 +158,7 @@ out))`, `ensures RegAgree(Run(code, s), RRun(Rename(code, alloc), p), alloc, out
 `RegAgree(s, p, alloc, L)`: for every `v` in `L`, register `alloc(v)` of `p` holds `Get(s, v)`.
 In words: if the registers hold every variable live at the start, then after running the program
 and its renamed copy they hold every variable of `out`. Proof by induction on `code` with the
-milestones: `EvalRename` (an expression and its renamed copy have the same value, E100's shape),
+milestones: `EvalRename` (an expression and its renamed copy have the same value, E099's shape),
 `NoClashTail` (R3) and `StepSim` (one instruction keeps `RegAgree` on the live sets, R4 and W2).
 
 ### A write through a renaming
@@ -284,6 +284,6 @@ recurses on `code[1..]` at the two new states.
 | hypothesis about `code[1..]`, goal about `code` at `i` | `assert !Clobbers(code[1..], out, alloc, i - 1, v);` (`Shares` at `k - 1`) | R3, W1 |
 | a register write leaves `alloc(v)` alone | `alloc(v) != alloc(x)`, from `assert !Clobbers(code, out, alloc, 0, v);` | R4, W2 |
 | agreement on a whole live set | `forall v \| v in Live(code[1..], out) ensures RGet(…, alloc(v)) == Get(…, v) { … }` | W2 |
-| the renamed expression's value | `EvalRename(e, alloc, s, p);` (EvalAgree's shape) | E100 |
+| the renamed expression's value | `EvalRename(e, alloc, s, p);` (EvalAgree's shape) | E099 |
 | induct on a program | `if \|code\| > 0 { …; AllocSound(code[1..], out, alloc, s', p'); }` | M097 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

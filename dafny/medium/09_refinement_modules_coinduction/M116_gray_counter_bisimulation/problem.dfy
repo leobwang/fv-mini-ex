@@ -1,7 +1,7 @@
 // M116 | Gray-code counter matches a binary counter | 10-15 min | codatatype, bv3, greatest predicate, greatest lemma, simulation relation, stream equality
 // GOAL
 //   The write pointer of an async FIFO crosses into another clock domain, so it is a Gray-code
-//   counter: consecutive values differ in exactly one bit. Signals are Stream<T> (E104): a
+//   counter: consecutive values differ in exactly one bit. Signals are Stream<T> (E103): a
 //   codatatype value Cons(head, tail) that never ends, whose value at clock cycle n is Nth(s, n);
 //   Map(f, s) applies f at every cycle. The hardware state HW(g, p) is a 3-bit (bv3) Gray register
 //   g and a phase flip-flop p. Each cycle, Step flips bit 0 of g when p is false; when p is true

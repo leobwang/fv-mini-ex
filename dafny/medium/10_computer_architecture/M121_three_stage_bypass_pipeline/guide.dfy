@@ -16,8 +16,8 @@ HOW TO USE THIS FILE
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined on a two-stage machine with ONE register (a serial shift-and-add unit),
   not on the exercise's pipeline: no register numbers, no x0, no fetch latch.
-Assumed: Dafny basics (functions, lemmas, datatypes, `match`), E105 (Rd, Wr, x0, and a frozen
-lemma with an empty body as a test of the functions it mentions: WrSpec, E105's W1).
+Assumed: Dafny basics (functions, lemmas, datatypes, `match`), E104 (Rd, Wr, x0, and a frozen
+lemma with an empty body as a test of the functions it mentions: WrSpec, E104's W1).
 */
 module M121Guide {
 

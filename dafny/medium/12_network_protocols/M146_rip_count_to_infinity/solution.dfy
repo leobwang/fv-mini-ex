@@ -27,7 +27,7 @@
 //   The method below has a SKELETON: the order in which those entries are used.
 
 /* SKELETON · CountToInfinity
-  1. The first three states as literals, as in E111: s0 is Init's table, s1 follows LinkDown,
+  1. The first three states as literals, as in E110: s0 is Init's table, s1 follows LinkDown,
      s2 follows the Update that closes the loop. Work each out from its step's `s' == s.(…)`.
      LinkDown has no parameter. Next hides `exists u, v` for Update: assert that step at
      both of its parameters.                                                              R2

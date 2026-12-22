@@ -3,7 +3,7 @@
 //   A three-stage pipeline (fetch IF, execute EX, write-back WB) refines the ISA it implements:
 //   n clock cycles of the pipeline do what n ISA steps do. The ISA is a named subset of RISC-V:
 //   register-register ADD, SUB and MUL only (no loads, stores, branches or traps), 32 registers
-//   holding mathematical integers (no wrap-around), x0 hardwired through E105's Rd and Wr. A
+//   holding mathematical integers (no wrap-around), x0 hardwired through E104's Rd and Wr. A
 //   program prog is a seq<Instr>, and an ISA state ISA(pc, x) has pc, an index into prog, and the
 //   register file x. IStep runs prog[pc] (Exec) and moves pc on; at pc >= |prog| it halts (changes
 //   nothing). IRun(prog, s, n) is n steps: n - 1 steps, then one more (the recursion peels off

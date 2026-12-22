@@ -15,7 +15,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (lockers, storage bins).
 Assumed: Dafny basics (methods, lemmas, `requires`/`ensures`, sequences `s[1..]` and updates
 `s[i := v]`) and classes: fields, `modifies this`, `old(field)`, a `ghost predicate Valid()
-reads this` class invariant (E065, E067); the induction lemma for one updated entry of a
+reads this` class invariant (E064, E066); the induction lemma for one updated entry of a
 head-first sum (M043). The guide's SetRented is that lemma on lockers, given complete like the
 exercise's SumUpdate.
 */

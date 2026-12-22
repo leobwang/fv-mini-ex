@@ -3,7 +3,7 @@
 //   Bell-LaPadula (BLP) mandatory access control, named subset: the simple-security property
 //   and the liberal *-property only, fixed levels (tranquility), and no discretionary access
 //   matrix (the per-file owner-set permissions that BLP checks on top of the levels).
-//   Subjects (processes) and objects (files) are numbered by nat. Level and Flows are E122's
+//   Subjects (processes) and objects (files) are numbered by nat. Level and Flows are E121's
 //   diamond: Low, two incomparable compartments Left and Right, and High; Flows(a, b) says data
 //   at level a may flow into level b. cl(s) is subject s's clearance, cls(o) object o's
 //   classification. The current-access set b holds Acc(s, o, m): s has o open in mode m, Read

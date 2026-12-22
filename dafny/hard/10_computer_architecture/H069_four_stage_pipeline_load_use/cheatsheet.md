@@ -6,7 +6,7 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: functions, lemmas, datatypes, `match`, maps (`m[a := v]`, `a in m`);
-E105 (the register file `Rd`/`Wr` with x0 hardwired); M121 (`Option` latches, a bypass, Burch-Dill
+E104 (the register file `Rd`/`Wr` with x0 hardwired); M121 (`Option` latches, a bypass, Burch-Dill
 flushing, the commuting diagram, narrowing a copy of a test lemma to one case, and induction over
 cycles with `{:induction false}`). **New here:** a second in-flight latch and which write is newer,
 a data memory in the abstraction, nested patterns, a stutter in the commuting diagram, an `exists`

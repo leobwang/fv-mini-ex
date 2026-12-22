@@ -7,7 +7,7 @@ Catalog section for `dafny/medium|hard/05_number_theory_and_arithmetic/` (warm-u
 **Topic conventions** (written by the topic pilot, BUILD_SPEC §8.1)
 
 - **Shape: no state machine, channel, crash or leakage model.** The topic models one thing: Dafny's Euclidean `/` and `%`, with a positive divisor (`m > 0`, `m >= 2` or `d >= 1`) in every `requires` that uses them. Use int/nat only, never real or float. Every GOAL says "Integers only" and states the Euclidean-vs-C difference whenever `%` appears (`-7 / 3 == -3`, `-7 % 3 == 2`).
-- **Shared text, copied verbatim** (catalog Modeling rules): `ghost predicate Divides(d: int, n: int) { exists k :: n == d * k }` (it is not `%`, and `d` may be 0 or negative), `ghost predicate IsPrime(n: int) { n >= 2 && forall d :: 2 <= d < n ==> n % d != 0 }`, plus `Product`, `Coprime`, `Digits`, `Value` and `Val` exactly as the catalog gives them. Put a shared definition inside the `// BEGIN SPEC` region of the problem that first needs it, as E089 and E091 do.
+- **Shared text, copied verbatim** (catalog Modeling rules): `ghost predicate Divides(d: int, n: int) { exists k :: n == d * k }` (it is not `%`, and `d` may be 0 or negative), `ghost predicate IsPrime(n: int) { n >= 2 && forall d :: 2 <= d < n ==> n % d != 0 }`, plus `Product`, `Coprime`, `Digits`, `Value` and `Val` exactly as the catalog gives them. Put a shared definition inside the `// BEGIN SPEC` region of the problem that first needs it, as E088 and E090 do.
 - **Mod toolkit, exact names and signatures** (proved in `division_is_unique`):
   - `lemma MulLe(a: int, b: int, c: int) requires a <= b && c >= 0 ensures a * c <= b * c {}`
   - `DivModUnique(x, m, q, r)`: requires `m > 0 && 0 <= r < m && x == q * m + r`, ensures `x / m == q && x % m == r`
@@ -22,10 +22,10 @@ Catalog section for `dafny/medium|hard/05_number_theory_and_arithmetic/` (warm-u
   - the body;
   - the HINTS block H1–H3 at the end. H3 is near-complete code.
   - Helper lemmas the learner writes go above the spec lemma, outside the spec. Each solution has one `// WHY:` comment on the key step.
-- **Guide file.** The guide is `module <ID>Guide { ... }`, with a "the guide's own objects" block, then Part R (one construct per entry, step marked `// ◀ Rk`, probes as `// ? `), then Part W. Leave Part W out when the exercise itself is the combination of the R entries (E090 does this). Placeholder objects the guide uses instead of the exercise's:
-  - E089: `Reach(p, o, s)`, positions on a track, not divisors.
-  - E090: other remainder ranges (`d .. 2d-1` and the balanced range), divisor named `d`, never the C range.
-  - E091: `SevenFree(lo, hi)` and `AllRem1(n, hi)`, no primes.
+- **Guide file.** The guide is `module <ID>Guide { ... }`, with a "the guide's own objects" block, then Part R (one construct per entry, step marked `// ◀ Rk`, probes as `// ? `), then Part W. Leave Part W out when the exercise itself is the combination of the R entries (E089 does this). Placeholder objects the guide uses instead of the exercise's:
+  - E088: `Reach(p, o, s)`, positions on a track, not divisors.
+  - E089: other remainder ranges (`d .. 2d-1` and the balanced range), divisor named `d`, never the C range.
+  - E090: `SevenFree(lo, hi)` and `AllRem1(n, hi)`, no primes.
   - M060: `MulLe`, used for `x / m <= x`, quotient monotonicity and `((x % m) * y) / m <= (x * y) / m`. It never proves uniqueness or the `%` of a sum.
   - Later guides must not prove the exercise's own fact (gcd, CRT, primality) on renamed variables.
 - **SKELETON phrasing.** Number the steps; each step names what to do, not the arguments, with the entry refs right-aligned (`R2, W1`). End with a `Checkpoints.` paragraph that quotes exact verifier text: "Verification out of resource (L)", "a postcondition could not be proved on this return path" on `ensures …`, "assertion might not hold", "unresolved identifier: i". Every checkpoint must be probed at the learner limit. The learner confirmed all of M060's.
@@ -68,9 +68,9 @@ Catalog section for `dafny/medium|hard/05_number_theory_and_arithmetic/` (warm-u
 
 | ID | Title | Tier | Time | Was |
 |---|---|---|---|---|
-| E089 | Common divisors divide linear combinations | easy | 2-3 min |  |
-| E090 | C-style truncated division | easy | 2-3 min |  |
-| E091 | A composite witness | easy | 1-2 min |  |
+| E088 | Common divisors divide linear combinations | easy | 2-3 min |  |
+| E089 | C-style truncated division | easy | 2-3 min |  |
+| E090 | A composite witness | easy | 1-2 min |  |
 | M054 | Fibonacci | medium | 5-8 min | M06 |
 | M055 | Integer square root | medium | 5-10 min | M08 |
 | M056 | Fast exponentiation | medium | 15-20 min | M07 |
@@ -93,7 +93,7 @@ Catalog section for `dafny/medium|hard/05_number_theory_and_arithmetic/` (warm-u
 | H037 | Bignum addition and subtraction | hard | 60-90 min |  |
 | H038 | Bignum schoolbook multiplication | hard | 90-120 min |  |
 
-#### E089 · Common divisors divide linear combinations
+#### E088 · Common divisors divide linear combinations
 
 `divides_linear_combination` · easy · 2-3 min
 
@@ -101,7 +101,7 @@ Catalog section for `dafny/medium|hard/05_number_theory_and_arithmetic/` (warm-u
 - **Constructs:** Divides as an exists predicate (the topic-wide definition), two `:|` unpackings, a witness assert with distributivity `assert a * x + b * y == d * (i * x + j * y);`
 - **Notes:** Probed: the empty body fails, two :| lines without the assert fail, and with the assert it verifies. It overlaps E42 (EvenTimes: one :| and a product witness). It earns its place as the domain warm-up that introduces Divides and the linear-combination fact. extended_euclid ships it GIVEN, and crt_uniqueness / EuclidPrime use the same move. It replaces the draft's transitivity lemma, a closer copy of E42.
 
-#### E090 · C-style truncated division
+#### E089 · C-style truncated division
 
 `truncated_division` · easy · 2-3 min
 
@@ -109,7 +109,7 @@ Catalog section for `dafny/medium|hard/05_number_theory_and_arithmetic/` (warm-u
 - **Constructs:** Dafny's Euclidean `/` and `%` (0 <= a % m < m even for a < 0) vs truncation, multiple returns
 - **Notes:** Probed: the naive body `q, r := a / m, a % m;` fails exactly the sign clause, which is the lesson; adding `if a < 0 && r != 0 { q, r := q + 1, r - m; }` verifies. Guide probes show `-7 % 3 == 2` and `-7 / 3 == -3` as known. Distinct from E22 (repeated subtraction without / or %).
 
-#### E091 · A composite witness
+#### E090 · A composite witness
 
 `composite_witness` · easy · 1-2 min
 

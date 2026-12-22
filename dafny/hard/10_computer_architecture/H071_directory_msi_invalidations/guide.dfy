@@ -15,7 +15,7 @@ Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no caches, no directory, no
 invalidations).
 Assumed: M123 (an inductive invariant for a state machine, strengthened until it is inductive),
-E108's behaviors (a run as a sequence of states, an invariant at every index by induction on the
+E107's behaviors (a run as a sequence of states, an invariant at every index by induction on the
 index, lifted by a forall statement), and Dafny basics (lemmas, datatypes, sets, `match`).
 */
 module H071Guide {

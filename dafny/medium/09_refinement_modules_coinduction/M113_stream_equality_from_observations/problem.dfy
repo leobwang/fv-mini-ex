@@ -1,6 +1,6 @@
 // M113 | Stream equality from finite observations | 12-18 min | prefix equality ==#[k], induction on a cycle index, forall statement, stream equality from prefixes, lambda
 // GOAL
-//   A signal is a Stream<T>: a codatatype value Cons(head, tail) that never ends (E104). Its value
+//   A signal is a Stream<T>: a codatatype value Cons(head, tail) that never ends (E103). Its value
 //   at clock cycle n is Nth(s, n), and Map(f, s) is s passed through a gate f, a function T -> U
 //   applied at every cycle. Each observation of a signal sees one cycle, or a finite prefix of
 //   cycles; prove that agreement on all of them is enough for equality. s ==#[k] t (prefix
@@ -10,7 +10,7 @@
 //   single gate x => f(g(x)) (a lambda). All four lemmas carry {:induction false}, which stops
 //   Dafny from inducting by itself, so the recursive calls are yours. greatest (with its old
 //   spellings colemma and copredicate) and ORDINAL (the type of a greatest lemma's hidden prefix
-//   depth, E075) are banned: the proof is by finite observations, not by E104's coinduction.
+//   depth, E074) are banned: the proof is by finite observations, not by E103's coinduction.
 // BANNED: greatest, colemma, copredicate, ORDINAL
 //
 // GUIDE

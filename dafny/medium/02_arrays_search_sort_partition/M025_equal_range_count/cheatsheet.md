@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: methods, lemmas, `requires`/`ensures`, `while` loops with invariants,
 arrays, sequences `s` with length `|s|` and slices `s[i..j]`, `a[..]` (the sequence of `a`'s
-elements); the insertion point by a scan (E081). **New here:** the multiplicity `multiset(s)[x]`,
+elements); the insertion point by a scan (E080). **New here:** the multiplicity `multiset(s)[x]`,
 splitting a sequence so that its multiset splits, a lemma by induction on a sequence, and relating
 the results of two calls of the same method.
 
@@ -47,10 +47,10 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M025` checks that.
 
 ## Part 1 · `LowerBound`
 
-Statement: the insertion point of `key` in the sorted array `a`, with exactly E081's contract
+Statement: the insertion point of `key` in the sorted array `a`, with exactly E080's contract
 (`FirstAtLeast` there): `0 <= i <= a.Length`, every `a[k]` with `k < i` is `< key`, every `a[k]`
-with `k >= i` is `>= key`. Paste E081's scan. The guide's `FirstAtMost` is the same loop on a
-non-increasing array (E081's W1); E081's R1–R3 explain the guard, the exit and the sorted
+with `k >= i` is `>= key`. Paste E080's scan. The guide's `FirstAtMost` is the same loop on a
+non-increasing array (E080's W1); E080's R1–R3 explain the guard, the exit and the sorted
 precondition. A binary search with M023's half-open window meets the same contract. There are
 no new entries for this part.
 
@@ -121,7 +121,7 @@ the verifier knows each call's `ensures` about its own result, and nothing that 
 `p` (so `b[q] > x`) and from `q` on (so `b[q] <= x - 1`). Naming `b[q]` in an assert makes the
 verifier instantiate both `forall`s there. On integers, "`<= x`" and "not `<= x - 1`" leave only
 `x`, so the elements between the two results need no step. Placeholders: `b: array<int>` with
-`Down(b[..])` (non-increasing, all pairs), the guide's `FirstAtMost(b, x)` (E081's W1: the first
+`Down(b[..])` (non-increasing, all pairs), the guide's `FirstAtMost(b, x)` (E080's W1: the first
 index whose element is `<= x`).
 
 | Experiment | Verifier |

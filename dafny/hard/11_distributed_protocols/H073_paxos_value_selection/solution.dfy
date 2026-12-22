@@ -33,7 +33,7 @@
      over bb: Ballot, w: Value with bb < b and w != v, whose body calls a lemma for that one
      pair: the milestone SafeAtOne.                                                          R3
   2. QuorumsIntersect (milestone): two majorities share an acceptor. SubsetCard on the union
-     and the set of all acceptors, then name a shared one with :| (E110).                     R1
+     and the set of all acceptors, then name a shared one with :| (E109).                     R1
   3. QuorumBlocks (milestone): if every member of one majority q blocks (bb, w), then every
      majority Q has a blocker. NoneChoosable is a forall over Q whose body is an exists: a
      forall statement over Q, and in its body a call of QuorumsIntersect names the witness.
@@ -166,7 +166,7 @@ lemma ValueSelection(s: State, q: set<Node>, b: Ballot, v: Value)
 }
 
 // MILESTONE (optional: change or delete)
-// Two majorities of the 3 acceptors share one; return it (E110).
+// Two majorities of the 3 acceptors share one; return it (E109).
 lemma QuorumsIntersect(q1: set<Node>, q2: set<Node>) returns (n: Node)
   requires IsMajority(q1) && IsMajority(q2)
   ensures n in q1 && n in q2

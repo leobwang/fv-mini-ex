@@ -7,7 +7,7 @@ step and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Dafny basics: lemmas with `requires`/`ensures`, datatypes and datatype update
 `d.(f := v)`, sequences and slices, multisets, `%`, `exists` and `forall`. From earlier problems:
-E130's `Classify24` (24-bit PSN classification), a protocol as `Init`, a `Step` datatype,
+E129's `Classify24` (24-bit PSN classification), a protocol as `Init`, a `Step` datatype,
 `NextStep` and `Next`, naming the step with `var st :| NextStep(s, s', st); match st` (M211),
 sequence extensionality (M020's R3), and from H083 one lemma per step and `InvAt`, the induction
 along a trace.
@@ -141,7 +141,7 @@ numbers, both `>= 0`).
 | probe `assert n % FULL == b % FULL ==> n == b;` | ✓ known |
 
 In the exercise, state the same fact for `Classify24` and `ClassifyInt` as your own lemma over
-plain ints (E130's `Agrees`: `0 <= t`, `0 <= e`, `-PSN_HALF <= t - e < PSN_HALF`), and call it with
+plain ints (E129's `Agrees`: `0 <= t`, `0 <= e`, `-PSN_HALF <= t - e < PSN_HALF`), and call it with
 `p.t` and `s.E`. A lemma over plain ints is small, so its empty body verifies quickly; the call's
 precondition is then exactly the window your `Inv` must give. With a right `Inv`, an empty
 `DataClassify` body verifies too, but it uses most of the resource limit.
@@ -264,7 +264,7 @@ an arbitrary `k` (here by R5 at `k`), and afterwards the whole `forall k` is kno
   perfect `Inv`; the Transmit and Retransmit lemmas and the distance lemma can, depending on the
   layout. Split, and hand over the arithmetic as lemma calls (R4).
 - **Arithmetic over plain ints, then call.** A fact about `% PSN_MOD` stated over the state's
-  fields drags the whole state into the proof. Stated over plain ints (E130's `Agrees`, `ModAdd`,
+  fields drags the whole state into the proof. Stated over plain ints (E129's `Agrees`, `ModAdd`,
   `ModSub`) it verifies with an empty body, the distance lemma with two `ModSub` calls, and the
   call's precondition tells you what `Inv` must provide.
 - **Never bv24.** Use `int` and `%` by the literal `PSN_MOD`; conversions between `bv24` and `int`

@@ -25,7 +25,7 @@ variables (M008 R3; R1 below reviews it).
 module H006Guide {
 
   // ---- the guide's own objects -------------------------------------------------------------
-  // Pow2(n) = 2^n, as in E076. Tri(n) = 0 + 1 + … + n, the n-th triangular number. Both grow with
+  // Pow2(n) = 2^n, as in E075. Tri(n) = 0 + 1 + … + n, the n-th triangular number. Both grow with
   // n, and the products Pow2(n) * Tri(n) are what the entries reason about.
   function Pow2(n: nat): nat { if n == 0 then 1 else 2 * Pow2(n - 1) }
 

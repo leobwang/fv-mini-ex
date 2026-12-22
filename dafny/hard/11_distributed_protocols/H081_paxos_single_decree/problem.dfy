@@ -335,7 +335,7 @@ lemma InvSafe(s: State)
 
 /* SKELETON · Agreement
   1. InvAt (milestone): Inv holds at every index of a behavior, by induction on k with an if
-     on k == 0, as in E108. k == 0: InitInv at b[0] (the verifier also unfolds Init into a good
+     on k == 0, as in E107. k == 0: InitInv at b[0] (the verifier also unfolds Init into a good
      Inv by itself). k > 0: InvAt at k - 1 (the induction hypothesis), then InvStep at the pair
      (b[k - 1], b[k]), which IsBehavior links by Next.
   2. Agreement's body: one forall statement over 0 <= k < |b| with ensures Safety(b[k]); in its
@@ -369,7 +369,7 @@ H1. The work is Inv (R1, R2, W2). Start from WF and role 7 with the proofs writt
     wherever InvStep's related location names a conjunct some step breaks. The proofs
     are short: ProposeSafe is H073's case split on the highest report (R3, R4), InvStep carries
     every old SafeAt across the step and handles the new proposal (R3, W1), InvSafe is a case
-    split on the two ballots (R5), and Agreement is E108's induction.
+    split on the two ballots (R5), and Agreement is E107's induction.
 H2. The roles in the Inv SKELETON, in order. The subtle ones are 5 and 6: one predicate
     HighestBelow(s, a, bound, r) says "r is a's highest vote below bound"; role 5 is it at
     bound maxBal[a] + 1 with r = lastVote[a], role 6 at bound b with the report r. SafeAtStays:

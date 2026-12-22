@@ -266,7 +266,7 @@ H1. Solve is a greatest-fixpoint iteration: start from safe and keep deleting th
     cannot stay, until nothing changes (W1 is this loop with one successor set per element),
     while counting the rounds (R7). Every round that is not the last deletes at least one state,
     and that is why rounds <= |safe|; the verifier needs a size lemma for it (R6). Shield is
-    E142's shape with the fallback replaced by a search over the actions (W2). The run lemma is
+    E141's shape with the fallback replaced by a search over the actions (W2). The run lemma is
     a loop inside the lemma (R5).
 H2. Solve's invariants: W is the iterate of safe after `rounds` rounds; |W| plus rounds is at
     most |safe| (both R7); every controlled invariant inside safe is still inside W (R3). The
