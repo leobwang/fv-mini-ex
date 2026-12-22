@@ -546,25 +546,25 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E182 | A store changes only its own process's memory | Function.update, Function.update_of_ne, Function.update_self |  | - |
-| E183 | Two-stage lookup with Option.bind | Option.bind, Option.bind_eq_some_iff, partial maps as α → Option β |  | - |
-| M359 | A two-level page table implements its map | radix-table address split with Fin.ext + omega, funext, Function.update_apply with case splits, Option match on the allocate and existing-table cases |  | - |
-| M360 | TLB shootdown keeps every CPU coherent | ReflTransGen induction with an inductive invariant, Function.update case splits over Fin 2 × Fin 4, explicit counterexample trace via ReflTransGen.head |  | - |
-| M361 | Disjoint page tables isolate processes | list induction generalizing the memory, Function.update_of_ne with the disjointness hypothesis, existential counterexample |  | - |
-| M362 | Capability derivation only shrinks rights | invariant strengthening to the one-step parent relation, ReflTransGen induction, TransGen induction, Finset.Subset.trans and Finset.inter_subset_left, Function.update over the derivation tree |  | - |
-| M363 | Check-then-sleep without the lock loses the wakeup | explicit trace with ReflTransGen.head, cases on Step to show that no step is enabled, ReflTransGen.head_induction_on for 'stuck forever' |  | - |
-| M364 | Sleeping under the lock never loses the wakeup | invariant strengthening (lock ownership ↔ pcs, flag ↔ signaler pc), ReflTransGen induction, case analysis on a pc match in next |  | - |
-| M365 | A seqlock reader never accepts a torn snapshot | reachable-state invariant relating reader registers to the writer's phase, parity reasoning with % and omega, explicit counterexample trace |  | - |
-| M366 | RCU: one update, two readers, one grace period | ReflTransGen induction, invariant (holding old ⇒ not yet published, or reader in waitset), Finset.erase and Finset.filter over Fin 2, counterexample trace |  | - |
-| M367 | Acquiring locks in order prevents circular wait | TransGen induction with a strengthened statement (wanted locks strictly increase along a chain), Finset membership, lt_irrefl, explicit counterexample |  | - |
-| M368 | Priority inheritance stops the medium thread | reachable-state invariant on mutex ownership and pcs, max reasoning with omega on symbolic priorities, explicit trace, stuck-state proof by cases on the step |  | - |
-| M369 | Write-ahead journaling makes a two-block update atomic | List.take as a crash prefix, List.foldl, by_cases k ≤ 6 with interval_cases, List.take_of_length_le, structure-update simp |  | - |
-| H212 | The unwinding theorem for noninterference | list induction generalizing two states, Equivalence (symm/trans), decidable if-splits in List.filter, instantiating a general theorem with a concrete model, Function.update_of_ne |  | - |
+| E182 | A store changes only its own process's memory | Function.update, Function.update_of_ne, Function.update_self |  | OK |
+| E183 | Two-stage lookup with Option.bind | Option.bind, Option.bind_eq_some_iff, partial maps as α → Option β |  | OK |
+| M359 | A two-level page table implements its map | radix-table address split with Fin.ext + omega, funext, Function.update_apply with case splits, Option match on the allocate and existing-table cases |  | OK |
+| M360 | TLB shootdown keeps every CPU coherent | ReflTransGen induction with an inductive invariant, Function.update case splits over Fin 2 × Fin 4, explicit counterexample trace via ReflTransGen.head |  | OK |
+| M361 | Disjoint page tables isolate processes | list induction generalizing the memory, Function.update_of_ne with the disjointness hypothesis, existential counterexample |  | OK |
+| M362 | Capability derivation only shrinks rights | invariant strengthening to the one-step parent relation, ReflTransGen induction, TransGen induction, Finset.Subset.trans and Finset.inter_subset_left, Function.update over the derivation tree |  | OK |
+| M363 | Check-then-sleep without the lock loses the wakeup | explicit trace with ReflTransGen.head, cases on Step to show that no step is enabled, ReflTransGen.head_induction_on for 'stuck forever' |  | OK |
+| M364 | Sleeping under the lock never loses the wakeup | invariant strengthening (lock ownership ↔ pcs, flag ↔ signaler pc), ReflTransGen induction, case analysis on a pc match in next |  | OK |
+| M365 | A seqlock reader never accepts a torn snapshot | reachable-state invariant relating reader registers to the writer's phase, parity reasoning with % and omega, explicit counterexample trace |  | OK |
+| M366 | RCU: one update, two readers, one grace period | ReflTransGen induction, invariant (holding old ⇒ not yet published, or reader in waitset), Finset.erase and Finset.filter over Fin 2, counterexample trace |  | OK |
+| M367 | Acquiring locks in order prevents circular wait | TransGen induction with a strengthened statement (wanted locks strictly increase along a chain), Finset membership, lt_irrefl, explicit counterexample |  | OK |
+| M368 | Priority inheritance stops the medium thread | reachable-state invariant on mutex ownership and pcs, max reasoning with omega on symbolic priorities, explicit trace, stuck-state proof by cases on the step |  | OK |
+| M369 | Write-ahead journaling makes a two-block update atomic | List.take as a crash prefix, List.foldl, by_cases k ≤ 6 with interval_cases, List.take_of_length_le, structure-update simp |  | OK |
+| H212 | The unwinding theorem for noninterference | list induction generalizing two states, Equivalence (symm/trans), decidable if-splits in List.filter, instantiating a general theorem with a concrete model, Function.update_of_ne |  | OK |
 | H213 | Preemptible revocation removes exactly the derived capabilities | TransGen, Finite.wellFounded_of_trans_of_irrefl (Std.Irrefl), WellFounded.has_min, strong induction on Finset.card with Finset.card_erase_lt_of_mem, ReflTransGen.head_induction_on, invariant preservation |  | - |
 | H214 | Copy-on-write fork refines eager copying | abstraction function and simulation (refinement), decidable ∃ over a Fintype product, Function.update on two levels, freshness invariant, list induction generalizing the state |  | - |
 | H215 | Under fair scheduling the waiter always wakes | traces as ℕ → St, fairness as infinitely-often scheduling, ranking function, strong induction on a natural-number variant, reuse of a safety invariant, explicit periodic schedule |  | - |
 | H216 | RCU grace periods: no reader touches freed memory | invention of a multi-clause inductive invariant, freshness (all ids < fresh), Finset.filter over Fin n, Function.update on reader states, ReflTransGen induction over five step cases |  | - |
-| H217 | Transitive priority inheritance: the CPU always serves an urgent thread | Finset.sup over a filtered univ (classical), Finset.le_sup, Finset.exists_mem_eq_sup, well-founded induction from Finite.wellFounded_of_trans_of_irrefl, TransGen.tail and TransGen.trans |  | - |
+| H217 | Transitive priority inheritance: the CPU always serves an urgent thread | Finset.sup over a filtered univ (classical), Finset.le_sup, Finset.exists_mem_eq_sup, well-founded induction from Finite.wellFounded_of_trans_of_irrefl, TransGen.tail and TransGen.trans |  | OK |
 
 ### 26_robotics_geometry_and_estimation
 
