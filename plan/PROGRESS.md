@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (paused 2026-12-04 ~16:00 for a machine restart; all runs stopped)
+## Resume here (updated 2026-12-21; build running again after the 2026-12-06 weekly-limit stop)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit).
@@ -33,14 +33,21 @@ Lines that are not a pass: none.
 - Phase 3 new entries: Dafny topics 01–16, 18, 19; Verus topics 01–07, 09–21.
 - Phase 4: Lean topics 16, 17, 18, 21, 22, 23, 24.
 
-**Running (2026-12-06):** Lean 13 `wf_52fef1c1-0d3`, Dafny 17 `wf_e574c1cf-edd`
-(resumed after usage-limit stops; Dafny 20, 21, 22 too), Dafny 22 `wf_41494378-fcc`, Dafny 20 `wf_837805aa-754`, Dafny 21
-`wf_e230b00e-26c`. If they are lost, delete each topic's uncommitted folders and specs.json keys and
-rerun `build-topic` with fresh `topic_args.sh` output.
+**Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
-**Resumed runs:** a `resumeFromRunId` rerun can re-run agents for problems already committed and
-edit them; process such a topic in full (no `--only`), so the coordinator rechecks and commits
-every folder.
+| Topic | Runs | Left on 2026-12-21 |
+|---|---|---|
+| Dafny 17 | `wf_e574c1cf-edd,wf_fcc929bb-41b` | H118 (fix pass was cut off), H121 |
+| Dafny 20 | `wf_837805aa-754,wf_1c1f8e1c-ab8` | H136, H139, H140, H141, H142 |
+| Dafny 21 | `wf_e230b00e-26c,wf_7891042b-1d4` | H144, H148 |
+| Dafny 22 | `wf_41494378-fcc,wf_acd14927-15f` | H151 |
+| Lean 13 | `wf_f9274bb2-e13` | everything |
+
+**After a run finishes or stops** (usage limit, restart; also from a new session):
+`python3 plan/coordinator/topic_state.py <lang> <topic> <scratch> <runs> --output <file>`. Exit 0: the
+topic is finished, so run `process_topic.py <file> --commit`. Exit 3: start `build-topic` again with the
+args it printed; finished stages are skipped. Do not use `resumeFromRunId`: it reran most finished
+agents. Two or three full topics at a time.
 
 **Next, in BUILD_SPEC order:**
 - Phase 3 steps 9–10 (§8 table): Verus 08
