@@ -30,7 +30,7 @@ Lines that are not a pass: none.
 - Phase 0 (tooling), Phase 1 (all 198 existing Dafny/Verus problems in the folder format; the
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
-- Phase 3 new entries: Dafny topics 01–23 (all); Verus topics 01–23 (all) plus the shared rows; Verus is renumbered (E080–E151) and complete at 604.
+- Phase 3 new entries: Dafny topics 01–23 (all) plus the shared rows, renumbered (E056–E144) and complete at 599; Verus topics 01–23 (all) plus the shared rows; Verus is renumbered (E080–E151) and complete at 604.
 - Phase 4: Lean topics 11, 13, 15, 16, 17, 18, 21, 22, 23, 24.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
@@ -40,7 +40,6 @@ Lines that are not a pass: none.
 | Lean 02 and 17 additions | `wf_e1bd7afe-cb5` | started 2026-12-22, 02:21: M410, H236–H241 (topic 02), M413 (topic 17); use `--ids` |
 | Lean 12 | `wf_b962224b-617,wf_0065c1c9-36b,wf_402c939f-e5d` | H124–H126, H128, H129 unfinished (their agents failed in the account change); the other 16 are done |
 | Lean 14 | `wf_3203dca4-229` | started 2026-12-22, 02:03; all 23 to write |
-| Dafny | none | all 599 on `main`; densify pass (E057–E145 become E056–E144) on local branch `densify-dafny`, merged when the full checks pass |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22`. If the journals are lost, treat those folders as written but not reviewed.
@@ -55,7 +54,7 @@ agents. Two or three full topics at a time.
 (DESIGN §5, `tools/test_check.py`). Every Dafny/Verus entry in specs.json needs an `env`; `--freeze` writes it.
 
 **Next, in BUILD_SPEC order:**
-- Phase 3 steps 1–10 are done; the shared-row problems and the densify passes are left.
+- Phase 3 is done, both densify passes included.
 - **Shared-row problems (found missing 2026-12-21).** `shared.md` marked 31 problems `NEW:` without a catalog
   ID, so the topic runs skipped them and the totals left them out. True final total: 2,054 (Dafny 599, Verus
   604, Lean 851). They now have IDs and entries, appended at the end of their tier (moving those of the early
@@ -69,7 +68,6 @@ agents. Two or three full topics at a time.
   - Lean M410, H236–H241 (topic 02), M413 (17): running; M411, M412 are done. M414 is built with topic
     19; M415, M416, H242 with topic 28. For topics 11, 15 and 17 give `topic_state.py` the `--ids` to skip or add them.
   - Probe solutions of all 31 are kept in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/probes-shared/`.
-  - Then the densify pass for Dafny (E056): `renumber.py`, then `plan/coordinator/densify_docs.py`, refreeze, full checks.
 - Phase 4: after 12, 14: 25, 19, 20, 26, 27, 28, then topic 07's two
   additions and the shared-row NEWs above.
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
