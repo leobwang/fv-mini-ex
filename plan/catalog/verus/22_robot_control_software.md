@@ -2,7 +2,44 @@
 
 Catalog section for `verus/medium|hard/22_robot_control_software/` (warm-ups in `verus/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../verus.md`](../verus.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E146, E147, E148, M262. Learner on M262: solved, first `./check` passed, no hints; 30 verifier runs in all, 29 of them experiments on scratch copies; about 15 min, a guess.)
+
+- **Frozen names: copy verbatim, visibility included.**
+  - Heading (E146; M271): `#[derive(Clone, Copy)] pub enum Heading { E, N, W, S }`, `pub open spec fn dir(h: Heading) -> (int, int)`, `pub open spec fn rot_ccw(v: (int, int)) -> (int, int) { (-v.1, v.0) }`. x is east, y is north. A right turn is `rot_ccw(dir(r)) == dir(h)`; do not add a clockwise function.
+  - Geometry (E148; M272, M273, H149, H150): `#[derive(Clone, Copy)] struct Pt { x: i32, y: i32 }`, `spec fn in_range(p: Pt)` (both coordinates within `±0x3FFF_FFFF`), `spec fn cross(o, a, b: Pt) -> int`, `enum Orient { Ccw, Cw, Collinear }`. Geometry problems carry `// BANNED: i128` in the header.
+  - All other items are private (no `pub`), as in E148 and M262.
+- **Trace shape (M262; reuse in M263, M264, M271).** Time is discrete and index `k` is control step `k`. The input is `&Vec<…>`. The environment model is one named frozen predicate over `Seq`s (`encoder_trace(samples, tl, tr)`): lengths first, then one `forall|k: int|` triggered on the exec reading (`#[trigger] samples[k]`), with neighbour facts guarded by `k >= 1 ==>`. Outputs are pinned by exact equalities to small spec fns (`travel(t) = t.last() - t[0]`).
+- **Wrapping counters.** The reading is `c == t % 0x1_0000`, the true count is a `Ghost(t): Ghost<int>` or `Ghost<Seq<int>>` parameter, and the window is strict on both sides (`-0x8000 < tc - tp < 0x8000`). Write moduli and limits as hex literals. E147's `tick_delta` returns `i32`, M262's helper `i64`: state the type each time.
+- **Struct state, shields and queues (not piloted).** Follow the Modeling rules: struct + step + `Inv`/`wf`, frozen for mediums, learner-written with frozen obligations for hards. `&mut self` contracts use `old(self)`/`final(self)`. There is no channel, crash or leakage model; the environment is a universally quantified input.
+- **`tdiv` (not piloted; M264 is the first to freeze it).** Use `spec fn tdiv(a: int, b: int) -> int { if a >= 0 { a / b } else { -((-a) / b) } }`. Checked for this block: exec i64 `a / b` equals it with no proof, for a literal divisor and for a variable `b > 0`.
+- **Layout.** Header `// ID | Title | time | constructs`; GOAL (real system, subset modeled, what was added or left out, units, sign convention, a small numeric example where signs matter); the 3-line GUIDE; `use vstd::prelude::*;` (add `vstd::arithmetic::div_mod` lemmas only where needed); `verus! {`; per function a `/* SKELETON · fn */`, `// BEGIN SPEC … // END SPEC` and a stub that fails (`0`, `(0, 0)`, `Heading::E`, each with `// TODO`); `} // verus!`; HINTS H1–H3. Top level, no module. Learner helpers go directly under `verus! {`, above the SKELETON, outside BEGIN/END SPEC. Mediums link `../../../ANNOTATION_EFFECTS.md`, easies `../../`.
+- **SKELETON.** Numbered steps with right-aligned entry IDs. Describe a helper in words, without its signature. Give invariants as a shape (`left == …`, `… <= left <= …`) plus what they say, never the full right-hand side. Say outright where nothing needs proving.
+- **Checkpoints.** Each one names the wrong variant, the exact Verus message and the clause or line it points to, plus the `✘` tree line where useful. Mediums end with "(Try a checkpoint on a copy of this file: tools/check-file <copy>.)".
+- **Learner's one confusion: checkpoints that depend on statement order.** Verus lists only the first failures of a loop ("not all errors may have been reported"). Without the model invariant, M262 shows different error pairs for "call, add, call, add" and "call, call, add, add". Test every loop checkpoint with both orders. If they differ, print both (M262 now does) or fix the order in the step. Keep the `--multiple-errors` row in "Reading the verifier output".
+- **Do not give the solution away.** The learner said M262's entries plus SKELETON give the solution "almost line by line". In later mediums, leave at least one combination or invariant that neither Part W nor the SKELETON spells out.
+- **Guide placeholders.** Use the guide's own objects at another width or in another setting, never the problem's names. Already used: `Gear`/`push`, `Axis`/`unit`/`swap`, `Phase`/`next`, `Corner`/`at`/`mirror` (E146); 8-bit readings and a sensor temperature byte (E147); `Motion`, `Side`/`dot`, power = force * speed (E148); `meter(c, t)`, an up-only 8-bit meter, and `r3_halve` (M262). Pick new ones, and do not use names a later problem freezes (`Pose`, `Cmd`, `In`, `Pi`, `Lim`, `KeepLast`, `Tf`, `Tree`).
+- **Measured: closes with no proof step.**
+  - Unfolding `dir`/`rot_ccw`, and a `match` per variant.
+  - `wrapping_sub` gives `(tc - tp) % 2^w`; with the window, a branch at `2^(w-1)` gives the exact signed step.
+  - A telescoping invariant `acc == t[i - 1] - t[0]` with `for i in 1..n`, and bounds of the form literal `* i`.
+  - The sum or difference of two products, once each product is bounded.
+  - Catalog probes: little-endian u16 decoding, SE(2) composition and associativity.
+- **Measured: needs help.**
+  - A product of two variables needs its own `assert(-K < a * b < K) by (nonlinear_arith) requires <both ends of both factors>;`. Upper bounds alone fail, and so does one assert over the whole `ux * vy - uy * vx`.
+  - A ghost total needs an explicit two-sided bound, because `int` counts give no range.
+  - Loops need the length bound and the model predicate restated.
+  - Catalog probes: stage 2-D identities (one-shot `nonlinear_arith` ran over 2 min; `integer_ring` is unavailable), and give a disjunctive predicate one named spec fn as trigger.
+- **Recurring traps.**
+  - `m as i16` of `m >= 0x8000` has an unknown value: branch and subtract in a wider signed type.
+  - `m - 0x1_0000` on `u16` is "integer literal out of range"; in `u32` it underflows. Widen to a signed type before subtracting, and to i64 before multiplying.
+  - `tl[i]` with a `usize` is E0308: write `tl[i as int]`, also inside `Ghost(…)`.
+  - Exec `h == Heading::E` is E0369 (no `PartialEq`) and `h is E` is spec only: use `match`. A `_` arm hides a missing variant.
+  - `^` is XOR.
+  - Parenthesise casts before `<`: `(a as int) < …`.
+- **Tree notation to explain in the cheatsheet.** `old(x)` is the parameter as passed, `clip(i64, e)` is a cast, `tmp%` is an unnamed value, and hex literals print in decimal (`65536` is `0x1_0000`). Pairs split into `.0` and `.1`; a `✔` on `.1` under a `✘` on `.0` proves nothing about `.1`.
+
 
 **Scope:** Verus topic 22 is verified exec code for the safety-critical parts of a robot software stack. It covers fixed-point control (PI saturation, slew, anti-windup, joint limits), e-stop latches over input traces, odometry from wrapping counters, bounds-checked LD06 LiDAR parsing into a LaserScan subset, ROS 2 KEEP_LAST queues with lost-message accounting, tf2 transform-tree lookup, integer geometry (orientation, segment intersection, geofences, voxel and costmap indexing, Bresenham, integral images), safety of what planners output (RRT trees, multi-robot reservations), and runtime-assurance shields that simulate braking forward. It stops at these boundaries: robot-in-the-loop simulation stays here (grid robot executor, shields), while generic physics and simulator infrastructure (integrators, fixed-timestep accumulators, event queues, cellular automata, rollback rings) belongs to Verus 23. Continuous ODEs go to Lean 28 and PID/Lyapunov theory to Lean 20, generic CRC and marshalling to Verus 10, the generic ring buffer to Verus 04 H022, and atomics to Verus 08.
 

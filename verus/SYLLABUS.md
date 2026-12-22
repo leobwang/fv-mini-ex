@@ -299,9 +299,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E146 | Turning in 90-degree steps | exec match returning an enum, tuple-valued spec fns |  | - |
-| E147 | Signed tick delta of a wrapping encoder | wrapping_sub on u16, true counts as Ghost<int> parameters |  | - |
-| E148 | Orientation test in i64 without overflow | i32 -> i64 widening, a by (nonlinear_arith) product bound with requires (applied twice) |  | - |
+| E146 | Turning in 90-degree steps | exec match returning an enum, tuple-valued spec fns |  | OK |
+| E147 | Signed tick delta of a wrapping encoder | wrapping_sub on u16, true counts as Ghost<int> parameters |  | OK |
+| E148 | Orientation test in i64 without overflow | i32 -> i64 widening, a by (nonlinear_arith) product bound with requires (applied twice) |  | OK |
 
 #### 23_simulation_engine_kernels
 
@@ -684,19 +684,19 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M262 | Differential-drive odometry from wrapping encoders | telescoping-sum loop invariant over ghost sequences, per-step wrapping delta (as in encoder_tick_delta), i64 accumulator bound stated in the invariant |  | - |
-| M263 | Emergency-stop latch over an input trace | exec latch state related to a declarative exists/forall trace spec, choose to extract the trip index, loop invariant `latched <==> tripped_since_reset(ins@, j - 1)` |  | - |
-| M264 | Fixed-point PI controller over a trace: saturation, slew and anti-windup | struct wf with &mut self, nonlinear bounds for runtime-gain products, truncating division matched to tdiv, recursive state spec tied to a loop invariant |  | - |
-| M265 | Joint position, velocity and acceleration limiter | Vec loop with a per-index forall invariant, exists witness for the infeasible joint, three-way interval intersection, Option<Vec> |  | - |
-| M266 | Braking-distance shield for a static obstacle | exec forward simulation of the braking trajectory (a loop computing stop_dist), recursive spec unrolling in a loop invariant, nonlinear bound stop_dist(v) <= v*v for overflow |  | - |
-| M267 | LD06 LiDAR packet into LaserScan bins | LE u16 decoding from a slice, seam-wrapping modular angle, in-place Vec::set fold against a per-bin spec, frame property for untouched bins |  | - |
-| M268 | ROS 2 KEEP_LAST(depth) queue with a lost-message count | struct with Ghost fields as a delivery ledger, wrap-around indices without %, Seq::new view, =~= against a subrange of the ghost history, a counter tied to ghost indices |  | - |
-| M269 | World point to voxel index with floor semantics | exec signed `/` truncation vs spec floor, vstd lemma_fundamental_div_mod(_converse), 3-D linearization with nonlinear bounds, decoding by div/mod by NX and NX*NY |  | - |
-| M270 | Bresenham raytrace picks the nearest cells | loop invariant on an incremental error term, staged nonlinear association/distribution facts, i64 error variable |  | - |
-| M271 | Grid robot executes motion primitives without entering an obstacle | usize underflow at x = 0 heading West, flat index y*W + x with a nonlinear bound, simulation loop invariant over the output trace |  | - |
-| M272 | Ray-casting polygon geofence | recursive count spec over edges, sign-dependent cross-multiplication, i64 product bounds, parity loop invariant, (k+1) % n wrap |  | - |
-| M273 | Convex geofence: checking waypoints suffices | quantified ensures over rational points, affine-in-the-point cross identity, nested loops (legs x edges), triggers on a forall with three bound variables |  | - |
-| M274 | Multi-robot reservation table: no vertex or swap conflicts | learner-written pairwise invariant over a Vec of Vecs, nested search loops with exact exists/forall result, conflict symmetry via choose, push-preserves-pairwise reasoning |  | - |
+| M262 | Differential-drive odometry from wrapping encoders | telescoping-sum loop invariant over ghost sequences, per-step wrapping delta (as in encoder_tick_delta), i64 accumulator bound stated in the invariant |  | OK |
+| M263 | Emergency-stop latch over an input trace | exec latch state related to a declarative exists/forall trace spec, choose to extract the trip index, loop invariant `latched <==> tripped_since_reset(ins@, j - 1)` |  | OK |
+| M264 | Fixed-point PI controller over a trace: saturation, slew and anti-windup | struct wf with &mut self, nonlinear bounds for runtime-gain products, truncating division matched to tdiv, recursive state spec tied to a loop invariant |  | OK |
+| M265 | Joint position, velocity and acceleration limiter | Vec loop with a per-index forall invariant, exists witness for the infeasible joint, three-way interval intersection, Option<Vec> |  | OK |
+| M266 | Braking-distance shield for a static obstacle | exec forward simulation of the braking trajectory (a loop computing stop_dist), recursive spec unrolling in a loop invariant, nonlinear bound stop_dist(v) <= v*v for overflow |  | OK |
+| M267 | LD06 LiDAR packet into LaserScan bins | LE u16 decoding from a slice, seam-wrapping modular angle, in-place Vec::set fold against a per-bin spec, frame property for untouched bins |  | OK |
+| M268 | ROS 2 KEEP_LAST(depth) queue with a lost-message count | struct with Ghost fields as a delivery ledger, wrap-around indices without %, Seq::new view, =~= against a subrange of the ghost history, a counter tied to ghost indices |  | OK |
+| M269 | World point to voxel index with floor semantics | exec signed `/` truncation vs spec floor, vstd lemma_fundamental_div_mod(_converse), 3-D linearization with nonlinear bounds, decoding by div/mod by NX and NX*NY |  | OK |
+| M270 | Bresenham raytrace picks the nearest cells | loop invariant on an incremental error term, staged nonlinear association/distribution facts, i64 error variable |  | OK |
+| M271 | Grid robot executes motion primitives without entering an obstacle | usize underflow at x = 0 heading West, flat index y*W + x with a nonlinear bound, simulation loop invariant over the output trace |  | OK |
+| M272 | Ray-casting polygon geofence | recursive count spec over edges, sign-dependent cross-multiplication, i64 product bounds, parity loop invariant, (k+1) % n wrap |  | OK |
+| M273 | Convex geofence: checking waypoints suffices | quantified ensures over rational points, affine-in-the-point cross identity, nested loops (legs x edges), triggers on a forall with three bound variables |  | OK |
+| M274 | Multi-robot reservation table: no vertex or swap conflicts | learner-written pairwise invariant over a Vec of Vecs, nested search loops with exact exists/forall result, conflict symmetry via choose, push-preserves-pairwise reasoning |  | OK |
 
 ### 23_simulation_engine_kernels
 
@@ -970,12 +970,12 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H147 | tf2 lookup in a static transform tree | recursive transform spec over a parent array, leaf-to-root walk with invariant to_root(src) == compose(to_root(cur), acc), translation-bound invariant for i64 overflow, exec inverse and composition |  | - |
-| H148 | Integral image: O(1) costmap footprint check | 2-D recursive sum specs, induction lemmas, double-loop build invariant, u32 no-overflow/no-underflow argument, O(1) query |  | - |
-| H149 | RRT tree: every returned path is collision-free | learner-written data-structure invariant, parent-index walk with decreases, building and reversing a path Vec, rational-point containment lemma |  | - |
-| H150 | Exact segment intersection, collinear cases included | existential spec with scaled rational witnesses, staged nonlinear_arith identities, orientation-sign case analysis, soundness and completeness directions |  | - |
-| H151 | OctoMap-style log-odds raytrace update, all octants | octant reduction (axis swap, step signs), Bresenham invariant with signed steps, Vec::set frame reasoning, distinctness of ray cells, saturating i16 updates |  | - |
-| H152 | Car-following shield that simulates both vehicles forward (RSS-style) | learner-discovered quantified invariant over simulated trajectories, monotonicity and shift lemmas on recursive specs, exec lockstep simulation loop, nondeterministic environment input |  | - |
+| H147 | tf2 lookup in a static transform tree | recursive transform spec over a parent array, leaf-to-root walk with invariant to_root(src) == compose(to_root(cur), acc), translation-bound invariant for i64 overflow, exec inverse and composition |  | OK |
+| H148 | Integral image: O(1) costmap footprint check | 2-D recursive sum specs, induction lemmas, double-loop build invariant, u32 no-overflow/no-underflow argument, O(1) query |  | OK |
+| H149 | RRT tree: every returned path is collision-free | learner-written data-structure invariant, parent-index walk with decreases, building and reversing a path Vec, rational-point containment lemma |  | OK |
+| H150 | Exact segment intersection, collinear cases included | existential spec with scaled rational witnesses, staged nonlinear_arith identities, orientation-sign case analysis, soundness and completeness directions |  | OK |
+| H151 | OctoMap-style log-odds raytrace update, all octants | octant reduction (axis swap, step signs), Bresenham invariant with signed steps, Vec::set frame reasoning, distinctness of ray cells, saturating i16 updates |  | OK |
+| H152 | Car-following shield that simulates both vehicles forward (RSS-style) | learner-discovered quantified invariant over simulated trajectories, monotonicity and shift lemmas on recursive specs, exec lockstep simulation loop, nondeterministic environment input |  | OK |
 
 ### 23_simulation_engine_kernels
 
