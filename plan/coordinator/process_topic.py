@@ -1,4 +1,4 @@
-"""process_topic.py <task.output> [--commit] [--only ID[,ID...] [ID...]]
+"""process_topic.py <merged output from topic_state.py --output> [--commit] [--only ID[,ID...] [ID...]]
 Summarize a build-topic workflow result, rerun the §12 checks for every built ID, and (with --commit,
 only if every check passes) write the topic conventions, change-log rows, SYLLABUS statuses, stage the
 folders + only these specs.json keys, and commit."""
@@ -81,7 +81,7 @@ msg = (f"{lang} {topic}: {', '.join(ids)} (new{', part of the topic' if only is 
        f"Built by writer agents; every medium/hard had an adversarial worktree review and a fix pass,"
        f" every hard a learner run (verifier runs: {', '.join(learn) or 'n/a'}).\n"
        + (f"Dropped: {', '.join(d['id'] for d in dropped)} (see the catalog change log).\n" if dropped else "")
-       + "All §12 checks rerun by the coordinator.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
-       "Claude-Session: https://claude.ai/code/session_01QTpo6ytGaJzGunsEhbeHRX")
+       + "All §12 checks rerun by the coordinator.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n"
+       "Claude-Session: https://claude.ai/code/session_01PhFqPQoUaGttRcKmpY7xrn")
 c = run("git", "commit", "-q", "-m", msg)
 print(c.stdout, c.stderr, run("git", "log", "--oneline", "-1").stdout)

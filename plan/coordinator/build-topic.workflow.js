@@ -30,7 +30,15 @@ function limiter(n) {
   return (f) => new Promise((res, rej) => { q.push({ f, res, rej }); next() })
 }
 const slot = limiter(LIMIT)
-const run = (prompt, opts) => slot(() => agent(prompt, opts))
+// A usage limit fails every further call: after 4 failures in a row stop starting agents, so the journal
+// stays clean. topic_state.py then computes what is left (args.entries[].have) for the next run.
+let nulls = 0
+const run = (prompt, opts) => slot(async () => {
+  if (nulls >= 4) return null
+  const r = await agent(prompt, opts)
+  if (r == null) { nulls++; if (nulls === 4) log('4 agents failed in a row: not starting more') } else nulls = 0
+  return r
+})
 
 const folderOf = (e) => e.tier === 'easy' ? `${L}/easy/${e.id}_${e.slug}` : `${L}/${e.tier}/${args.topic}/${e.id}_${e.slug}`
 
@@ -92,14 +100,14 @@ const WRITER_SCHEMA = {
 }
 
 function worktreeSetup(e, kind) {
-  const wt = `${REPO}/../wt-${kind}-${L}-${e.id}`
+  const wt = `${REPO}/../wt-b-${kind}-${L}-${e.id}`
   const folder = folderOf(e)
   return { wt, text: `Work in your own git worktree, never in the main checkout (other agents work there):
-  cd ${REPO} && git worktree add ${wt} HEAD    (retry after a few seconds if git reports a lock)
+  cd ${REPO} && git worktree add ${wt} HEAD    (retry after a few seconds if git reports a lock; if ${wt} already exists, it is left over from another run: leave it alone and use ${wt}-2, then -3, ... as your path everywhere below)
   ln -s ${REPO}/.toolchain ${wt}/.toolchain${L === 'lean' ? `\n  ln -s ${REPO}/lean/.lake ${wt}/lean/.lake` : ''}
   rm -rf ${wt}/${folder} && mkdir -p $(dirname ${wt}/${folder}) && cp -r ${REPO}/${folder} ${wt}/${folder}
   cp ${REPO}/${L}/specs.json ${wt}/${L}/specs.json
-Run everything inside ${wt}. When done: cd ${REPO} && git worktree remove --force ${wt}` }
+Run everything inside ${wt}. When done, remove the worktree you created (only that one): cd ${REPO} && git worktree remove --force ${wt}` }
 }
 
 function reviewPrompt(e) {
@@ -137,7 +145,7 @@ function learnerPrompt(e) {
 ${text}
 Then, in the worktree, before reading anything else:
   rm ${wt}/${folder}/solution${EXT}
-  move the HINTS block out of ${wt}/${folder}/problem${EXT} into ${wt}-hints.txt (delete it from the problem)
+  move the HINTS block (from its "HINTS (spoilers" line to the end of that block) out of ${wt}/${folder}/problem${EXT} into ${wt}-hints.txt with a script that prints nothing. Do not cat, tail, grep or open the problem file before that: the hints would spoil the run.
 Open ${wt}-hints.txt only when stuck, and say when and why. Do not look at the main checkout's solution or at any other copy of it. Run ./check ${L} ${e.id} and the guide experiments as often as you like, and COUNT your verifier runs: every invocation of ./check, lake env lean, dafny or verus counts, on any file (scratch copies included). Report also how long you estimate the problem took you as a learner.
 
 Return: solved or not; the verifier-run count; whether you used hints and which; every checkpoint, cheatsheet row or statement that was wrong or misled you, quoted, with what actually happened; and what you were missing.`
@@ -164,31 +172,45 @@ Write the conventions the rest of the topic must follow, as concise Markdown bul
 
 const entries = args.entries.filter(e => !e.exists)
 const ordered = [...entries].sort((a, b) => tierNo[a.tier] - tierNo[b.tier] || a.id.localeCompare(b.id))
-let conventions = args.conventions || null
+let conventions = args.conventions || (args.conventionsFile ? `Read them in ${args.conventionsFile} before anything else.` : null)
 const out = []
 
+// e.have (from topic_state.py): the stages already finished in earlier runs; each is skipped. Reports of
+// finished reviews and learner runs are files.
 async function buildOne(e, conv, withLearner) {
-  const w = await run(writerPrompt(e, conv, null), { label: `write ${e.id}`, phase: 'Write', schema: WRITER_SCHEMA })
-  if (!w || w.status === 'drop') return { e, w, review: null, fix: null, learner: null, fix2: null }
-  let review = null, fix = null, learner = null, fix2 = null
-  if (e.tier !== 'easy') {
-    review = await run(reviewPrompt(e), { label: `review ${e.id}`, phase: 'Review', schema: REVIEW_SCHEMA })
-    const real = review ? review.findings.filter(f => f.severity !== 'minor' || true) : []
-    if (real.length || !w.all_pass) {
-      const issues = (w.all_pass ? '' : 'Your own checks did not all pass; make them pass.\n') + real.map((f, i) => `${i + 1}. [${f.severity}] ${f.text}`).join('\n')
-      fix = await run(writerPrompt(e, conv, issues), { label: `fix ${e.id}`, phase: 'Fix', schema: WRITER_SCHEMA })
-    }
-  } else if (!w.all_pass) {
-    fix = await run(writerPrompt(e, conv, 'Your own checks did not all pass; make them pass.'), { label: `fix ${e.id}`, phase: 'Fix', schema: WRITER_SCHEMA })
+  const have = e.have || {}
+  const r = { e, w: null, review: null, fix: null, learner: null, fix2: null }
+  if (!have.write) {
+    r.w = await run(writerPrompt(e, conv, null), { label: `write ${e.id}`, phase: 'Write', schema: WRITER_SCHEMA })
+    if (!r.w || r.w.status === 'drop') return r
   }
-  if (withLearner) {
-    learner = await run(learnerPrompt(e), { label: `learner ${e.id}`, phase: 'Learner', schema: LEARNER_SCHEMA })
-    if (learner && (learner.misleading.length || !learner.solved || learner.verifier_runs > 40)) {
-      const issues = `A learner simulation (knows only the basics; had problem, guide, cheatsheet) reported: solved=${learner.solved}, verifier runs=${learner.verifier_runs}, hints used: ${learner.hints_used}. Misleading or wrong: ${learner.misleading.map((m, i) => `\n${i + 1}. ${m}`).join('')}\nMissing: ${learner.missing}${learner.verifier_runs > 40 && e.tier === 'hard' ? '\nMore than 40 verifier runs: add milestones or narrow the spec (BUILD_SPEC §8.4).' : ''}`
-      fix2 = await run(writerPrompt(e, conv, issues), { label: `fix-learner ${e.id}`, phase: 'Fix', schema: WRITER_SCHEMA })
+  const passed = !r.w || r.w.all_pass
+  const own = passed ? '' : 'Your own checks did not all pass; make them pass.\n'
+  if (e.tier === 'easy') {
+    if (!passed) r.fix = await run(writerPrompt(e, conv, own), { label: `fix ${e.id}`, phase: 'Fix', schema: WRITER_SCHEMA })
+  } else if (!have.fix) {
+    let issues = null
+    if (have.review) issues = have.findings ? `Read the reviewer's findings in ${have.review}.` : ''
+    else {
+      r.review = await run(reviewPrompt(e), { label: `review ${e.id}`, phase: 'Review', schema: REVIEW_SCHEMA })
+      if (!r.review) return r
+      issues = r.review.findings.map((f, i) => `${i + 1}. [${f.severity}] ${f.text}`).join('\n')
+    }
+    if (issues || own) {
+      r.fix = await run(writerPrompt(e, conv, own + issues), { label: `fix ${e.id}`, phase: 'Fix', schema: WRITER_SCHEMA })
+      if (!r.fix) return r
     }
   }
-  return { e, w, review, fix, learner, fix2 }
+  if (withLearner && !have.learnerFix) {
+    let issues = null
+    if (have.learner) issues = have.needFix ? `Read the learner simulation's report (it knows only the basics; it had problem, guide, cheatsheet) in ${have.learner}.` : null
+    else {
+      const l = r.learner = await run(learnerPrompt(e), { label: `learner ${e.id}`, phase: 'Learner', schema: LEARNER_SCHEMA })
+      if (l && (l.misleading.length || !l.solved || l.verifier_runs > 40)) issues = `A learner simulation (knows only the basics; had problem, guide, cheatsheet) reported: solved=${l.solved}, verifier runs=${l.verifier_runs}, hints used: ${l.hints_used}. Misleading or wrong: ${l.misleading.map((m, i) => `\n${i + 1}. ${m}`).join('')}\nMissing: ${l.missing}${l.verifier_runs > 40 && e.tier === 'hard' ? '\nMore than 40 verifier runs: add milestones or narrow the spec (BUILD_SPEC §8.4).' : ''}`
+    }
+    if (issues) r.fix2 = await run(writerPrompt(e, conv, issues), { label: `fix-learner ${e.id}`, phase: 'Fix', schema: WRITER_SCHEMA })
+  }
+  return r
 }
 
 if (!conventions) {
@@ -201,7 +223,9 @@ if (!conventions) {
   out.push(...pilot.filter(Boolean))
   phase('Conventions')
   const learner = pilot.filter(Boolean).find(r => r.learner)
-  conventions = await agent(conventionsPrompt(pilot.filter(Boolean).map(r => ({ folder: folderOf(r.e) })), learner ? learner.learner : null), { label: 'conventions', phase: 'Conventions' })
+  const earlier = firstMed && firstMed.have && firstMed.have.learner
+  conventions = await run(conventionsPrompt(pilot.filter(Boolean).map(r => ({ folder: folderOf(r.e) })), learner ? learner.learner : earlier ? `the report in ${earlier}` : null), { label: 'conventions', phase: 'Conventions' })
+  if (!conventions) return { stopped: 'no conventions', done: [] }
   log('conventions drafted')
 }
 
@@ -210,18 +234,9 @@ const rest = ordered.filter(e => !done.has(e.id))
 const built = await parallel(rest.map(e => () => buildOne(e, conventions, e.tier === 'hard')))
 out.push(...built.filter(Boolean))
 
+// The full result of every agent is in this run's journal. topic_state.py merges the journals of all runs of
+// the topic into the file process_topic.py reads, so only a summary is returned here.
 return {
-  conventions,
-  results: out.map(r => ({
-    id: r.e.id, tier: r.e.tier, folder: folderOf(r.e),
-    status: (r.fix2 || r.fix || r.w || {}).status || 'no result',
-    all_pass: (r.fix2 || r.fix || r.w || {}).all_pass || false,
-    shared_tag: (r.w && r.w.shared_tag) || '',
-    changes: [...((r.w && r.w.changes) || []), ...((r.fix && r.fix.changes) || []), ...((r.fix2 && r.fix2.changes) || [])],
-    tier_honesty: (r.fix2 || r.fix || r.w || {}).tier_honesty || '',
-    effects: [...((r.w && r.w.effects_needed) || []), ...((r.fix && r.fix.effects_needed) || [])],
-    review: r.review ? r.review.findings : null,
-    learner: r.learner,
-    notes: [r.w && r.w.notes, r.fix && r.fix.notes, r.fix2 && r.fix2.notes].filter(Boolean).join(' | '),
-  })),
+  stopped: nulls >= 4,
+  results: out.map(r => [r.e.id, ...['w', 'review', 'fix', 'learner', 'fix2'].filter(k => r[k])].join(' ')),
 }
