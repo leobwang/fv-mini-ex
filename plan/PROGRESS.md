@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (paused by the user 2026-12-21; nothing is running)
+## Resume here (resumed 2026-12-21, 21:45; runs listed below)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit).
@@ -35,12 +35,12 @@ Lines that are not a pass: none.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
-| Topic | Runs | Left at the pause |
+| Topic | Runs | Left on 2026-12-21, 21:45 |
 |---|---|---|
-| Dafny 21 | `wf_e230b00e-26c,wf_7891042b-1d4` | H144: fixes from its learner run |
-| Verus 22 | `wf_551621a6-9a6` | H148, H149: fixes from their learner runs; H150: review, fix, learner run |
-| Lean 13 | `wf_f9274bb2-e13` | every problem written; M216–M225 and H131–H136 need review, fix (and the hards a learner run) |
-| Verus 08 | `wf_a204126e-b31` | every problem written; M100–M108 and H049–H056 need review, fix (and the hards a learner run). Corrections from the feature re-probe are in its catalog file |
+| Dafny 21 | `wf_e230b00e-26c,wf_7891042b-1d4,wf_a4605d9b-68c` | H144: fixes from its learner run |
+| Verus 22 | `wf_551621a6-9a6,wf_fd485175-d78` | H148, H149: fixes from their learner runs; H150: review, fix, learner run |
+| Lean 13 | `wf_f9274bb2-e13,wf_db9a2e83-2d3` | every problem written; M216–M225 and H131–H136 need review, fix (and the hards a learner run) |
+| Verus 08 | `wf_a204126e-b31,wf_440ffcf3-0cf` | every problem written; M100–M108 and H049–H056 need review, fix (and the hards a learner run). Corrections from the feature re-probe are in its catalog file |
 | Dafny 23 | `wf_238edf83-d92` | pilot done (E143–E145, M275); M276–M286 and H155–H161 to write (some have half-written folders) |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
