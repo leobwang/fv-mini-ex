@@ -223,9 +223,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E126 | Cache address split | integer `/` and `%` in functions, function postconditions; introduces tag/index/offset |  | - |
-| E127 | Flush one dirty line | map update `m[k := v]` and key removal `m - {k}`; introduces the overlay view used by the write-back problems |  | - |
-| E128 | Earliest legal ACT | optimality postcondition (legal and minimal), max of constraints; introduces cycle-counter timing |  | - |
+| E126 | Cache address split | integer `/` and `%` in functions, function postconditions; introduces tag/index/offset |  | OK |
+| E127 | Flush one dirty line | map update `m[k := v]` and key removal `m - {k}`; introduces the overlay view used by the write-back problems |  | OK |
+| E128 | Earliest legal ACT | optimality postcondition (legal and minimal), max of constraints; introduces cycle-counter timing |  | OK |
 
 #### 18_rdma_and_collectives
 
@@ -556,18 +556,18 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M197 | Write-back simulates write-through | simulation relation between two concrete machines, refinement via abstraction function, loop over a shrinking set with compiled `:\|`, map extensionality |  | - |
-| M198 | Non-blocking cache MSHRs | data invariant over nested map/seq, map key removal, set equality, quantified uniqueness across entries |  | - |
-| M199 | Tree-PLRU, 4 ways | datatype update in a function, existential witnesses (one built from w, one concrete counterexample) |  | - |
-| M200 | CLOCK eviction | array `modifies` + `old`, modular index, loop invariants with a frame condition, `decreases`, ghost out-parameter assigned from a compiled counter |  | - |
-| M201 | LRU cache: map plus recency list | seq removal with distinctness/element-set lemmas, map removal, multiple returns with a ghost out-parameter |  | - |
-| M202 | Look-aside cache with leases | inductive invariant over in-flight operations (token == version implies value current), split read/fill steps to expose the race, witness execution |  | - |
-| M203 | Consistent hashing: a join moves only the new arc | sorted insertion into a seq with an element-set proof, predecessor with wraparound, quantified movement postcondition discharged by a lemma in a forall statement |  | - |
-| M204 | ASID-tagged TLB | array of datatypes with `modifies`/`old`, loop invariants with per-entry frame conditions, ghost parameters for the before/after page table |  | - |
-| M205 | Single-bank DRAM timing | ghost trace, summary-register invariant ('latest ACT/PRE time in the trace'), pairwise-from-latest via monotone time, optimality |  | - |
-| M206 | tRRD and tFAW | sliding-window (bounded history) invariant as a seq suffix, append-characterization lemma, max of several constraints, optimality |  | - |
-| M207 | Open-page command sequences | partial replay function with Option, append lemma `Run(o, a + b)` by induction, loop accumulating a command list |  | - |
-| M208 | SECDED memory ECC | bv8 bit extraction, syndrome computation, quantified error patterns, result datatype |  | - |
+| M197 | Write-back simulates write-through | simulation relation between two concrete machines, refinement via abstraction function, loop over a shrinking set with compiled `:\|`, map extensionality |  | OK |
+| M198 | Non-blocking cache MSHRs | data invariant over nested map/seq, map key removal, set equality, quantified uniqueness across entries |  | OK |
+| M199 | Tree-PLRU, 4 ways | datatype update in a function, existential witnesses (one built from w, one concrete counterexample) |  | OK |
+| M200 | CLOCK eviction | array `modifies` + `old`, modular index, loop invariants with a frame condition, `decreases`, ghost out-parameter assigned from a compiled counter |  | OK |
+| M201 | LRU cache: map plus recency list | seq removal with distinctness/element-set lemmas, map removal, multiple returns with a ghost out-parameter |  | OK |
+| M202 | Look-aside cache with leases | inductive invariant over in-flight operations (token == version implies value current), split read/fill steps to expose the race, witness execution |  | OK |
+| M203 | Consistent hashing: a join moves only the new arc | sorted insertion into a seq with an element-set proof, predecessor with wraparound, quantified movement postcondition discharged by a lemma in a forall statement |  | OK |
+| M204 | ASID-tagged TLB | array of datatypes with `modifies`/`old`, loop invariants with per-entry frame conditions, ghost parameters for the before/after page table |  | OK |
+| M205 | Single-bank DRAM timing | ghost trace, summary-register invariant ('latest ACT/PRE time in the trace'), pairwise-from-latest via monotone time, optimality |  | OK |
+| M206 | tRRD and tFAW | sliding-window (bounded history) invariant as a seq suffix, append-characterization lemma, max of several constraints, optimality |  | OK |
+| M207 | Open-page command sequences | partial replay function with Option, append lemma `Run(o, a + b)` by induction, loop accumulating a command list |  | OK |
+| M208 | SECDED memory ECC | bv8 bit extraction, syndrome computation, quantified error patterns, result datatype |  | OK |
 
 ### 18_rdma_and_collectives
 
@@ -878,14 +878,14 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H116 | LRU refines most-recent-k | two-layer refinement (implementation to recursive Recency(t) to the declarative counting spec), set cardinality of seq elements, index/prefix reasoning, induction on append |  | - |
-| H117 | Tree-PLRU protects the last h accesses | structural recursion on a bit tree, induction on height generalized over the access list, filter/projection lemma, concrete witness |  | - |
-| H118 | Inclusive two-level write-back hierarchy | composed abstraction functions, inclusion invariant, back-invalidation, stutter lemmas for internal evictions, `:\|` victim choice |  | - |
-| H119 | Invalidation protocol over FIFO channels | multi-party protocol invariant over message channels, position facts in FIFO seqs (Inv is last), seq comprehension broadcast, set-of-messages reasoning |  | - |
-| H120 | TLB shootdown on three cores | IronFleet-style invariant over per-core state, injectivity invariant, disjunctive 'current or pending-stale' entries, forall statements over cores |  | - |
-| H121 | Four-bank DRAM controller timing | per-bank summary registers, monotone-time pairwise lemma, sliding window of last 4 ACTs, set cardinality (min index, subset cardinality by induction) |  | - |
-| H122 | Refresh within the retention window | counter arithmetic invariant with `/` and `%` by consts, derived ghost count of issued REFs (now / tREFI - owed), round-robin index reasoning, witness index in a lemma |  | - |
-| H123 | FR-FCFS with a starvation cap | strengthened inductive invariant indexed by queue position, seq removal with index shift, policy case analysis, bounded-response as a safety invariant |  | - |
+| H116 | LRU refines most-recent-k | two-layer refinement (implementation to recursive Recency(t) to the declarative counting spec), set cardinality of seq elements, index/prefix reasoning, induction on append |  | OK |
+| H117 | Tree-PLRU protects the last h accesses | structural recursion on a bit tree, induction on height generalized over the access list, filter/projection lemma, concrete witness |  | OK |
+| H118 | Inclusive two-level write-back hierarchy | composed abstraction functions, inclusion invariant, back-invalidation, stutter lemmas for internal evictions, `:\|` victim choice |  | OK |
+| H119 | Invalidation protocol over FIFO channels | multi-party protocol invariant over message channels, position facts in FIFO seqs (Inv is last), seq comprehension broadcast, set-of-messages reasoning |  | OK |
+| H120 | TLB shootdown on three cores | IronFleet-style invariant over per-core state, injectivity invariant, disjunctive 'current or pending-stale' entries, forall statements over cores |  | OK |
+| H121 | Four-bank DRAM controller timing | per-bank summary registers, monotone-time pairwise lemma, sliding window of last 4 ACTs, set cardinality (min index, subset cardinality by induction) |  | OK |
+| H122 | Refresh within the retention window | counter arithmetic invariant with `/` and `%` by consts, derived ghost count of issued REFs (now / tREFI - owed), round-robin index reasoning, witness index in a lemma |  | OK |
+| H123 | FR-FCFS with a starvation cap | strengthened inductive invariant indexed by queue position, seq removal with index shift, policy case analysis, bounded-response as a safety invariant |  | OK |
 
 ### 18_rdma_and_collectives
 

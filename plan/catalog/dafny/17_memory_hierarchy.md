@@ -2,7 +2,55 @@
 
 Catalog section for `dafny/medium|hard/17_memory_hierarchy/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E126, E127, E128, M197. Learner on M197: solved in 2 verifier runs with no hints, about 15–20 min. The learner did not test the checkpoints.)
+
+- **Frozen names: repeat them verbatim.**
+  - Address and memory: use M197's form, `const N: int := 16`, `const CAP: int := 4`, `type Addr = a: int | 0 <= a < N`, `ghost predicate Full(m: map<Addr, int>) { forall a: Addr :: a in m }`. E127's inline `type Addr = x: int | 0 <= x < 16` and `requires forall x: Addr :: x in mem` stay only in E127.
+  - Lines and ops: `datatype Line = Line(v: int, dirty: bool)`, `datatype Option<T> = None | Some(val: T)` (no Std), `datatype Op = Read(a: Addr) | Write(a: Addr, v: int) | Fill(a: Addr) | Evict(a: Addr)` (the victim is named in the label).
+  - CPU view: E127's `Overlay(mem, dirty)` = `map x: Addr | x in mem :: if x in dirty then dirty[x] else mem[x]`. A problem with a `Line` cache writes `View(s)` as the same overlay over the dirty lines.
+  - DRAM: E128's untyped `const tRP := 4`, `const tRC := 12` (add tRCD/tRAS/tRRD/tFAW the same way), `datatype Bank = Bank(lastAct: nat, lastPre: nat)` (extend it by adding fields and keep these two names), and `CanAct(b, now, t)` written as leading-`&&` lines, one rule per line, so the related location names the rule.
+  - Const typing is inconsistent: E126's cheatsheet says geometry consts are "typed `nat`", but M197 has `CAP: int` and E128 has untyped consts. Either fix E126's cheatsheet line or keep to these three forms exactly.
+- **Machine shape (M197):**
+  - The state is a datatype record (`WB(mem, cache: map<Addr, Line>)`, `WT(mem, cache: map<Addr, int>)`).
+  - `ghost predicate Enabled(keys: set<Addr>, op)` takes the cache's key set, not the state. It is a full `match` with no `case _`. Fill needs `a !in keys && |keys| < CAP`.
+  - The step is `ghost function NextX(s, op): (s': X) requires Full(s.mem) && Enabled(s.cache.Keys, op) ensures Full(s'.mem)`. The output is `OutX(s, op): Option<int>`.
+  - Runs are `RunsX(s, ops)` and `OutsX(s, ops)`, recursive on `ops[0]`/`ops[1..]` with `decreases |ops|`.
+  - Start states are inline (`WB(m, map[])`), with no `Init` predicate. Eviction and writeback are steps the CPU does not see (stutters).
+  - The learner writes the body of a frozen-signature `ghost predicate Rel`/`Inv`, with `requires Full(..)` so that lookups in `mem` are safe. The frozen lemmas (`InitRel`, `Sim`, `Inv` preservation) have EMPTY bodies.
+  - Catalog drift: M197 as built has no `View`/`RelView`/`FlushAll`. It has `WBRunsLikeWT` plus a learner helper `SimRun` instead. Update the M197 card.
+- **Channel and crash model:** none in the pilot. There are no crash steps in this topic. The first channel problems (M202, H119) must use the Modeling rules' wording verbatim: a per-client FIFO `seq<Msg>` from server to client, and an unordered `set<CMsg>` from client to server with at most one message of each kind in flight.
+- **Layout:**
+  - Problem files are top level, with no module.
+  - Header line: `// ID | Title | time | tags…, memory hierarchy`. Then GOAL (it defines every hardware term and says "scaled-down cycle counts, not real DDR4/HBM values" when timing appears). Then the fixed GUIDE lines, then `/* SKELETON · Fn */` before each learner body, then `// BEGIN SPEC … // END SPEC` (the frozen lemmas go in a second SPEC block), then the stub (`0 // TODO`, `true // TODO`, `{}`), then HINTS H1–H3.
+  - A prerequisite construct is cited by ID, e.g. "ghost predicate (E046)".
+  - The guide is `module <ID>Guide`. Medium links use `../../../ANNOTATION_EFFECTS.md`.
+- **SKELETON:**
+  - Numbered steps with the entry IDs right-aligned.
+  - A relation is given as conjuncts in words, key-set equality first. M197 spelled out every guard and the order, and the learner said almost nothing was left to discover. Later mediums give the count and the purpose of each line, and leave at least one line to be found from the failing step ("ask what Evict does").
+  - Say which binders need a type. Only a binder whose guard does not mention a `map<Addr,_>` key needs `: Addr` (`forall a: Addr :: a !in s.cache ==> …`). Binders guarded by `a in s.cache` verify untyped; the learner asked about this.
+  - `Checkpoints.` quotes the exact message, the number of errors and the related location, then ends "Try a checkpoint on a copy: tools/check-file <copy>."
+- **Guide placeholders already used (do not reuse them; never use the frozen names in a guide):**
+  - E126: stopwatch `MIN`/`HOUR`.
+  - E127: config `file`/`flags`/`Effective`.
+  - E128: `Ok(a, x, t)`, pedestrian `Light(lastRed)`/`CLEAR`/`CanWalk`.
+  - M197: `Idx` 0..3/`Total4`, `Twin(p, q)`, counters `Two(cur, back)`/`One(n)`/`Act = Bump | Restore`/`RunTwo`/`RunOne`, `Direct`/`Staged`/`TOp = Set | Commit | Get`.
+  - Frozen names to keep out of guides: Addr, Line, Op, WB, WT, Full, Enabled, Overlay, View, Bank, CanAct, Rel, Sim, mem, cache.
+- **Measured automation (no step needed):**
+  - Euclidean `/`/`%` recomposition (E126).
+  - Map extensionality: Overlay equations and `m[k := v]`/`m - {k}` facts (E127).
+  - The optimality postcondition, given a running max built with separate `if`s (E128).
+  - `Sim` and `InitRel` with the 5-conjunct Rel.
+  - `SimRun` verifies with just `Sim(s, t, ops[0])` and then the recursive call, even while Rel is still the stub.
+- **Traps to keep in mind:**
+  - `&` and `>>` on `nat` are rejected; use `%` and `/`.
+  - A ghost predicate (e.g. `CanAct`) in a compiled loop gives "statement is in a ghost context".
+  - After a failed ensures clause, the verifier assumes it, which hides later clauses.
+  - A run lemma without `{:induction false}` is proved by Dafny's own induction with an EMPTY body. Every run or induction helper therefore carries `{:induction false}` and `decreases |ops|`; the default measure starts with the state and fails.
+  - Induction straight from the start states fails; state the lemma for every related pair.
+  - Rel needs the "write-through line equals WT memory" and "clean WB line equals WB memory" lines. Without them, Evict breaks the uncached-memories line, and the error points at that line, not at the missing one.
+
 
 **Scope:** Topic 17 teaches verified models of the memory hierarchy as Dafny state machines and small implementations. It covers cache policies (write-back vs write-through, store buffer, MSHRs, LRU, CLOCK, tree-PLRU), look-aside and distributed caching (leases, consistent hashing, invalidation over channels), address translation (ASID TLB, TLB shootdown), and DRAM controllers (bank timing, tRRD/tFAW, open-page policy, refresh, FR-FCFS), all with safety properties only. Neighbouring topics own the rest: direct-mapped cache refinement and MSI/MESI coherence go to topic 10 (computer architecture), the buffer pool (LRU by lastUse stamps, dirty-page eviction, M113/H063) to topic 13 (storage), persistence and RDMA to topic 18, and performance bounds (competitive ratios, Belady, roofline) to Lean topic 21.
 
