@@ -270,9 +270,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E143 | Fixed-timestep accumulator with a spiral-of-death clamp | multiple return values, / and % by a named constant, clamping |  | - |
-| E144 | An AABB overlap test is exact | existential postcondition, witness by assert, if-then-else expression |  | - |
-| E145 | A hashed timing wheel fires exactly the due timers and loses none | datatype update, seq update s[k := v], constant modulus |  | - |
+| E143 | Fixed-timestep accumulator with a spiral-of-death clamp | multiple return values, / and % by a named constant, clamping |  | OK |
+| E144 | An AABB overlap test is exact | existential postcondition, witness by assert, if-then-else expression |  | OK |
+| E145 | A hashed timing wheel fires exactly the due timers and loses none | datatype update, seq update s[k := v], constant modulus |  | OK |
 
 ## Medium
 
@@ -664,18 +664,18 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M275 | Causal handlers keep the simulation clock monotone | discovering a generalized induction (a clock lower bound as an extra parameter), higher-order function parameter, multiset membership to transport a bound, counterexample witness with a lambda |  | - |
-| M276 | Replaying a single-server queue log: Lindley's recursion in closed form | max-plus induction with :\| witness extraction, case split on which argument of Max wins, accumulator loop |  | - |
-| M277 | Replay seek: restore a periodic snapshot and re-simulate | fold over an input log, snoc lemma for a front-recursive fold, map lookup with a computed key, ghost parameters that keep the full log out of executable code, loop invariant tying a state to a fold |  | - |
-| M278 | Double-buffered Life on a torus with ping-pong buffers | array2 nested loops reading one buffer and writing another, aliasing precondition src != dst, swapping references `cur, nxt := nxt, cur`, ghost iteration Gen |  | - |
-| M279 | Torus Life commutes with translation | per-neighbour transport lemma (Wrap(Wrap(i + d) - 1) == Wrap(Wrap(i - 1) + d)), lifting to the 8-neighbour count, nested forall statements for seq-of-seq extensionality, {:isolate_assertions} as the fix for an out-of-resource extensionality proof |  | - |
-| M280 | A falling-sand gravity tick conserves grains | prefix induction with a boundary carry term, slice extensionality, lifting a per-column fact to a sum over columns |  | - |
-| M281 | Sandpile toppling terminates: a concave potential | ghost potential in a decreases clause, assign-such-that `var v :\| ...`, weighted-sum update lemma, sink boundary via W(-1) = W(n) = 0 |  | - |
-| M282 | No tunneling: a speed bound below the wall thickness | discrete intermediate-value induction on xs[1..], existential witness lifting by index shift, sequence-literal counterexample |  | - |
-| M283 | Integer position Verlet is bit-exactly time-reversible | a commuting lemma (Run(f, Fwd(f, s), n) == Run(f, s, n + 1)), induction through a time flip, function-typed parameter, non-injectivity witness |  | - |
-| M284 | Semi-implicit Euler keeps a shadow energy; explicit Euler blows up | n-step induction over an integrator, completing the square as an explicit assert, calc with reassociation of a nonlinear product |  | - |
-| M285 | Uniform-grid neighbour query is complete when the cell size covers the radius | Euclidean division facts with a symbolic divisor, a nonlinear monotonicity helper lemma, set comprehension over map buckets, counterexample instance |  | - |
-| M286 | Sweep-and-prune along x finds every overlapping pair | pruning lemma from sortedness (everything past the break is separated on x), recursion over a pair index, set-of-tuples extensionality |  | - |
+| M275 | Causal handlers keep the simulation clock monotone | discovering a generalized induction (a clock lower bound as an extra parameter), higher-order function parameter, multiset membership to transport a bound, counterexample witness with a lambda |  | OK |
+| M276 | Replaying a single-server queue log: Lindley's recursion in closed form | max-plus induction with :\| witness extraction, case split on which argument of Max wins, accumulator loop |  | OK |
+| M277 | Replay seek: restore a periodic snapshot and re-simulate | fold over an input log, snoc lemma for a front-recursive fold, map lookup with a computed key, ghost parameters that keep the full log out of executable code, loop invariant tying a state to a fold |  | OK |
+| M278 | Double-buffered Life on a torus with ping-pong buffers | array2 nested loops reading one buffer and writing another, aliasing precondition src != dst, swapping references `cur, nxt := nxt, cur`, ghost iteration Gen |  | OK |
+| M279 | Torus Life commutes with translation | per-neighbour transport lemma (Wrap(Wrap(i + d) - 1) == Wrap(Wrap(i - 1) + d)), lifting to the 8-neighbour count, nested forall statements for seq-of-seq extensionality, {:isolate_assertions} as the fix for an out-of-resource extensionality proof |  | OK |
+| M280 | A falling-sand gravity tick conserves grains | prefix induction with a boundary carry term, slice extensionality, lifting a per-column fact to a sum over columns |  | OK |
+| M281 | Sandpile toppling terminates: a concave potential | ghost potential in a decreases clause, assign-such-that `var v :\| ...`, weighted-sum update lemma, sink boundary via W(-1) = W(n) = 0 |  | OK |
+| M282 | No tunneling: a speed bound below the wall thickness | discrete intermediate-value induction on xs[1..], existential witness lifting by index shift, sequence-literal counterexample |  | OK |
+| M283 | Integer position Verlet is bit-exactly time-reversible | a commuting lemma (Run(f, Fwd(f, s), n) == Run(f, s, n + 1)), induction through a time flip, function-typed parameter, non-injectivity witness |  | OK |
+| M284 | Semi-implicit Euler keeps a shadow energy; explicit Euler blows up | n-step induction over an integrator, completing the square as an explicit assert, calc with reassociation of a nonlinear product |  | OK |
+| M285 | Uniform-grid neighbour query is complete when the cell size covers the radius | Euclidean division facts with a symbolic divisor, a nonlinear monotonicity helper lemma, set comprehension over map buckets, counterexample instance |  | OK |
+| M286 | Sweep-and-prune along x finds every overlapping pair | pruning lemma from sortedness (everything past the break is separated on x), recursion over a pair index, set-of-tuples extensionality |  | OK |
 
 ## Hard
 
@@ -947,13 +947,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H155 | An event-driven single-server queue simulator agrees with Lindley's recursion | discrete-event state machine with an earliest-event-first guard, inductive invariant discovery, relating a simulator to a recursive analytic model |  | - |
-| H156 | Conservative parallel DES (Chandy-Misra-Bryant) never receives a straggler | multi-component state machine with FIFO channels as seqs, invariant across sender and receiver state, safe-time reasoning, Step datatype for Next |  | - |
-| H157 | Rollback netcode: re-simulating after a misprediction reproduces the authoritative state | fold over paired input logs, ring buffer indexed by frame % 8 within a bounded window, a recursive re-simulation function with a correctness lemma, state-machine invariant over predicted vs confirmed inputs |  | - |
-| H158 | In-place Life with two line buffers equals the double-buffered step | in-place array2 update with frame reasoning (rows below i are untouched), line-buffer invariants, opaque cell rule to control resource use, 8-neighbour count from mixed sources (buffers and live rows) |  | - |
-| H159 | The HPP lattice gas conserves mass and momentum exactly | double sums over a 2-D torus, cyclic-shift invariance of a sum, congruence of sums under a per-cell invariant, linearity of Total, function-typed quantity parameter |  | - |
-| H160 | The Abelian sandpile: every stabilization topples the same sites equally often | closed form of a fold (configuration depends only on toppling counts), least-action induction over a legal log, contradiction with stability, prefix legality |  | - |
-| H161 | Sweep-line broad phase over endpoint events is sound and complete | position reasoning in a sorted event permutation, active-set invariant of a sweep fold, interval-interleaving characterization of overlap, tuple normalization |  | - |
+| H155 | An event-driven single-server queue simulator agrees with Lindley's recursion | discrete-event state machine with an earliest-event-first guard, inductive invariant discovery, relating a simulator to a recursive analytic model |  | OK |
+| H156 | Conservative parallel DES (Chandy-Misra-Bryant) never receives a straggler | multi-component state machine with FIFO channels as seqs, invariant across sender and receiver state, safe-time reasoning, Step datatype for Next |  | OK |
+| H157 | Rollback netcode: re-simulating after a misprediction reproduces the authoritative state | fold over paired input logs, ring buffer indexed by frame % 8 within a bounded window, a recursive re-simulation function with a correctness lemma, state-machine invariant over predicted vs confirmed inputs |  | OK |
+| H158 | In-place Life with two line buffers equals the double-buffered step | in-place array2 update with frame reasoning (rows below i are untouched), line-buffer invariants, opaque cell rule to control resource use, 8-neighbour count from mixed sources (buffers and live rows) |  | OK |
+| H159 | The HPP lattice gas conserves mass and momentum exactly | double sums over a 2-D torus, cyclic-shift invariance of a sum, congruence of sums under a per-cell invariant, linearity of Total, function-typed quantity parameter |  | OK |
+| H160 | The Abelian sandpile: every stabilization topples the same sites equally often | closed form of a fold (configuration depends only on toppling counts), least-action induction over a legal log, contradiction with stability, prefix legality |  | OK |
+| H161 | Sweep-line broad phase over endpoint events is sound and complete | position reasoning in a sorted event permutation, active-set invariant of a sweep fold, interval-interleaving characterization of overlap, tuple normalization |  | OK |
 
 
 <!-- The coverage table below predates v3: it covers only the 100 problems that existed before it, and its ID ranges (written for the old IDs) were renumbered endpoint by endpoint, so a range may include problems it did not mean. -->
