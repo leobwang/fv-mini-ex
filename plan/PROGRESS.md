@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (2026-12-22, 11:02: weekly usage limit reported, resets Dec 26, 13:00; finished work is on `main`)
+## Resume here (2026-12-22, 11:06: running again after a usage-limit message)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit).
@@ -39,8 +39,8 @@ Lines that are not a pass: none.
 |---|---|---|
 | Lean 07 additions | `wf_ce819a63-f0a,wf_5bd6c86f-aed,wf_b14c0aa2-733` | M409 on `main`; M408 written, needs review and fix |
 | Lean 14 | `wf_3203dca4-229,wf_4010085b-2e4,wf_b610af4f-3b6` | 20 of 23 on `main`; M235: fix; H138: learner run; H140: review, fix, learner run |
-| Lean 25 | `wf_e7c831d1-03e,wf_476ab7ab-129,wf_f025194b-156` | 15 of 19 on `main`; H213, H216: learner run; H214, H215: fixes from their learner runs |
-| Lean 19 | `wf_fe42f17a-7cb,wf_4753776d-346,wf_87fefb9c-e03` | 5 of 26 on `main`; M290–M301, M414, H170, H171 written, need review and fix (hards also a learner run); H172–H177 to write |
+| Lean 25 | `wf_e7c831d1-03e,wf_476ab7ab-129,wf_f025194b-156,wf_78141e3b-172` | 15 of 19 on `main`; H213, H216: learner run; H214, H215: fixes from their learner runs |
+| Lean 19 | `wf_fe42f17a-7cb,wf_4753776d-346,wf_87fefb9c-e03,wf_6cd8412e-155` | 5 of 26 on `main`; M290–M301, M414, H170, H171 written, need review and fix (hards also a learner run); H172–H177 to write |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22`. If the journals are lost, treat those folders as written but not reviewed.
