@@ -2839,6 +2839,102 @@
    "a593ff46cdffd0fc"
   ]
  },
+ "E149": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "1b3425bc9c1f630f",
+   "df6538c489168aa8",
+   "78968ad0227804ad"
+  ]
+ },
+ "E150": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!",
+     "impl Clock"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "84f62ea4ff4385d5",
+   "0d08adc36c2e7ce7"
+  ]
+ },
+ "E151": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!",
+     "impl Wheel"
+    ],
+    [
+     "verus!",
+     "impl Wheel"
+    ],
+    [
+     "verus!",
+     "impl Wheel"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "ab557e7d489dc2b7",
+   "bbebec74b51260d9",
+   "df32fc5844606ebf",
+   "eea34d8239e034e7"
+  ]
+ },
+ "E152": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "cc1a41943ef5de2c"
+  ]
+ },
  "H001": {
   "banned": [
    "compute",
@@ -7436,6 +7532,213 @@
    "2a4d1c5827e1c8bf",
    "3e97b9fd32df8fb9",
    "bfbbcffbd717fe02"
+  ]
+ },
+ "H153": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "Aabb": "world::Aabb",
+    "Boxes": "world::Boxes",
+    "lemma_len_subset": "vstd::iset_lib::lemma_len_subset",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "232a760d47355122"
+  ]
+ },
+ "H154": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "4d2dbc5c63fe8e24",
+   "aebd56b363f4a142"
+  ]
+ },
+ "H155": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "CELL": "world::CELL",
+    "GH": "world::GH",
+    "GW": "world::GW",
+    "NC": "world::NC",
+    "World": "world::World",
+    "cell_of": "world::cell_of",
+    "cell_x": "world::cell_x",
+    "cell_y": "world::cell_y",
+    "dist2": "world::dist2",
+    "in_cell": "world::in_cell",
+    "is_grid": "world::is_grid",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "a231faece62d2e45"
+  ]
+ },
+ "H156": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "e9c8c8984a188acf",
+   "1a434a8c0cab0e55"
+  ]
+ },
+ "H157": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "d40a0510e9633e0e",
+   "2d8988a47ece11f6",
+   "94360c1910a27991",
+   "8c7fa2e5eb3edede",
+   "e038d5fb2328ea78"
+  ]
+ },
+ "H158": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "lemma_fundamental_div_mod": "vstd::arithmetic::div_mod::lemma_fundamental_div_mod",
+    "lemma_fundamental_div_mod_converse": "vstd::arithmetic::div_mod::lemma_fundamental_div_mod_converse",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "9577449d0ef3a64b"
+  ]
+ },
+ "H159": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!",
+     "impl Session"
+    ],
+    [
+     "verus!",
+     "impl Session"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "a767aa23fd64d6ee",
+   "66cc8a0a156f5d71",
+   "cc35d8c7b7df4fda",
+   "aaa1170f014393e5",
+   "6c19cdcd95fdf055"
+  ]
+ },
+ "H160": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!",
+     "impl Sim"
+    ],
+    [
+     "verus!",
+     "impl Sim"
+    ]
+   ],
+   "names": [
+    "fn wf"
+   ],
+   "uses": {
+    "Multiset": "vstd::multiset::Multiset",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "9f6ee7db2ba7e909",
+   "1ba51d05465821e9",
+   "65d06718b485b750"
   ]
  },
  "M001": {
@@ -14266,6 +14569,273 @@
    "c0649ce476a55d61",
    "bbc99100f1053dd6",
    "fc1b55ae016fbf5d"
+  ]
+ },
+ "M275": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "9feacb88fdde9f75",
+   "41145c132ea877f1",
+   "2225cfc02823b345"
+  ]
+ },
+ "M276": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!",
+     "impl Clock"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "84f62ea4ff4385d5",
+   "32eb37aa8dd71292",
+   "ae0305070b5a51bd"
+  ]
+ },
+ "M277": {
+  "banned": [
+   "checked_rem_euclid",
+   "checked_div_euclid"
+  ],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "lemma_fundamental_div_mod": "vstd::arithmetic::div_mod::lemma_fundamental_div_mod",
+    "lemma_fundamental_div_mod_converse_mod": "vstd::arithmetic::div_mod::lemma_fundamental_div_mod_converse_mod",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "20c863649bfedb63",
+   "19c254cb66f58ae7"
+  ]
+ },
+ "M278": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "9404a72f4f6adb40",
+   "cde0c30e448a25dd",
+   "776b1d7c8e714949",
+   "b465f2899bb09d1c"
+  ]
+ },
+ "M279": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "lemma_div_multiples_vanish": "vstd::arithmetic::div_mod::lemma_div_multiples_vanish",
+    "lemma_fundamental_div_mod": "vstd::arithmetic::div_mod::lemma_fundamental_div_mod",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "c67c9c9f1eadeb37",
+   "8e6294f2d0e03754",
+   "de09ab129da8de0b",
+   "e76cdd25364d2bdd",
+   "e209417272678aa7"
+  ]
+ },
+ "M280": {
+  "banned": [
+   "u64",
+   "u128",
+   "usize",
+   "i64",
+   "i128",
+   "isize"
+  ],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!",
+     "impl Rng"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "lemma_fundamental_div_mod": "vstd::arithmetic::div_mod::lemma_fundamental_div_mod",
+    "lemma_mod_multiples_basic": "vstd::arithmetic::div_mod::lemma_mod_multiples_basic",
+    "lemma_mod_sub_multiples_vanish": "vstd::arithmetic::div_mod::lemma_mod_sub_multiples_vanish",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "60973c1863b4e3fe",
+   "611643d006eaba34",
+   "de2fe0baff8e7005",
+   "4beca2ac471de817"
+  ]
+ },
+ "M281": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "63a8467cf6b1e08e"
+  ]
+ },
+ "M282": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "8b6bb692431f0709"
+  ]
+ },
+ "M283": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "ccf7f985f5e62666",
+   "8d9173e2738bd837",
+   "a597ea00f8e33462"
+  ]
+ },
+ "M284": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!",
+     "impl Queue"
+    ],
+    [
+     "verus!",
+     "impl Queue"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "52b9665c0afe3754",
+   "62b6394c0b6327a9",
+   "e66ad4e637cc56db"
   ]
  }
 }

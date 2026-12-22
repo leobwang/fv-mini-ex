@@ -307,10 +307,10 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E149 | xorshift32: exec step equals the spec | u32 shift/xor ops agree in exec and spec, by (bit_vector) |  | - |
-| E150 | Fixed timestep: how many physics steps this frame | u64 / and % by a constant, ghost field update, clamp |  | - |
-| E151 | Calendar queue: tick pops exactly the due events | IndexMut on a nested Vec (`self.slots[s].push(e)`), std::mem::swap(&mut tmp, &mut self.slots[s]) to take a slot |  | - |
-| E152 | AABB overlap needs a witness | exists in an ensures, supplying a witness (max of the mins) in a proof block |  | - |
+| E149 | xorshift32: exec step equals the spec | u32 shift/xor ops agree in exec and spec, by (bit_vector) |  | OK |
+| E150 | Fixed timestep: how many physics steps this frame | u64 / and % by a constant, ghost field update, clamp |  | OK |
+| E151 | Calendar queue: tick pops exactly the due events | IndexMut on a nested Vec (`self.slots[s].push(e)`), std::mem::swap(&mut tmp, &mut self.slots[s]) to take a slot |  | OK |
+| E152 | AABB overlap needs a witness | exists in an ensures, supplying a witness (max of the mins) in a proof block |  | OK |
 
 ## Medium
 
@@ -702,16 +702,16 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M275 | Bounded particle: no overflow over any number of steps | exec >> 4 bridged to spec /16 by bit_vector, overflow proof from a preserved invariant, reflection bound (VMAX/16 <= 2*ARENA), loop invariant state == run(p0, acc@.take(i)) |  | - |
-| M276 | Render interpolation between two physics states | nonlinear_arith bounds on a product, i64 widening, arithmetic >> bridged by bit_vector, sign case split for betweenness |  | - |
-| M277 | Periodic box: wrap and minimum image | exec % on signed ints is a truncating remainder vs spec Euclidean %, vstd div_mod lemmas, existential witness with a trigger, per-k nonlinear optimality argument |  | - |
-| M278 | Bit-reversible Verlet integration | wrapping_add/wrapping_sub in spec, one-step reversibility by bit_vector, induction from the far end (a run-snoc lemma), explicit unfolding in the base case |  | - |
-| M279 | Collision impulse never creates energy | i128 intermediates with nonlinear bounds before each multiply, floor-division facts (lemma_fundamental_div_mod, lemma_mod_pos_bound, lemma_div_pos_is_pos), splitting a degree-3 identity into small nonlinear steps |  | - |
-| M280 | Unbiased bounded draw by rejection | Lemire's threshold trick (0u32.wrapping_sub(n) % n), vstd div_mod lemmas, existential witness for the accepting index, bounded retry loop instead of an unbounded rejection loop |  | - |
-| M281 | All overlapping pairs, brute force | nested loops with a lexicographic coverage invariant (pairs (a, c) with a < i, or a == i and c < j), <==> spec over a Seq of tuples, no_duplicates from strictly increasing pushes |  | - |
-| M282 | Game of Life step into a second buffer | flat row-major indexing with nonlinear bounds, a guarded neighbour read helper, a two-level loop invariant over written cells, index distinctness (r2*w + c2 != r*w + c) with an explicit trigger |  | - |
-| M283 | Flux-form diffusion conserves mass exactly | periodic neighbour index without %, per-entry exec == spec loop, telescoping-sum lemma with a wrap-around term, overflow bounds on the update |  | - |
-| M284 | Event queue: equal times pop in scheduling order | binary search for an upper-bound insertion point in a descending Vec, lexicographic keys with a monotone tiebreak counter, Vec::insert/pop, pairwise sortedness preserved by insert |  | - |
+| M275 | Bounded particle: no overflow over any number of steps | exec >> 4 bridged to spec /16 by bit_vector, overflow proof from a preserved invariant, reflection bound (VMAX/16 <= 2*ARENA), loop invariant state == run(p0, acc@.take(i)) |  | OK |
+| M276 | Render interpolation between two physics states | nonlinear_arith bounds on a product, i64 widening, arithmetic >> bridged by bit_vector, sign case split for betweenness |  | OK |
+| M277 | Periodic box: wrap and minimum image | exec % on signed ints is a truncating remainder vs spec Euclidean %, vstd div_mod lemmas, existential witness with a trigger, per-k nonlinear optimality argument |  | OK |
+| M278 | Bit-reversible Verlet integration | wrapping_add/wrapping_sub in spec, one-step reversibility by bit_vector, induction from the far end (a run-snoc lemma), explicit unfolding in the base case |  | OK |
+| M279 | Collision impulse never creates energy | i128 intermediates with nonlinear bounds before each multiply, floor-division facts (lemma_fundamental_div_mod, lemma_mod_pos_bound, lemma_div_pos_is_pos), splitting a degree-3 identity into small nonlinear steps |  | OK |
+| M280 | Unbiased bounded draw by rejection | Lemire's threshold trick (0u32.wrapping_sub(n) % n), vstd div_mod lemmas, existential witness for the accepting index, bounded retry loop instead of an unbounded rejection loop |  | OK |
+| M281 | All overlapping pairs, brute force | nested loops with a lexicographic coverage invariant (pairs (a, c) with a < i, or a == i and c < j), <==> spec over a Seq of tuples, no_duplicates from strictly increasing pushes |  | OK |
+| M282 | Game of Life step into a second buffer | flat row-major indexing with nonlinear bounds, a guarded neighbour read helper, a two-level loop invariant over written cells, index distinctness (r2*w + c2 != r*w + c) with an explicit trigger |  | OK |
+| M283 | Flux-form diffusion conserves mass exactly | periodic neighbour index without %, per-entry exec == spec loop, telescoping-sum lemma with a wrap-around term, overflow bounds on the update |  | OK |
+| M284 | Event queue: equal times pop in scheduling order | binary search for an upper-bound insertion point in a descending Vec, lexicographic keys with a monotone tiebreak counter, Vec::insert/pop, pairwise sortedness preserved by insert |  | OK |
 
 ## Hard
 
@@ -981,14 +981,14 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H153 | Sweep and prune: exactly the overlapping pairs, output-sensitive | sweep with an early break justified by sortedness, instrumented cost counter behind module privacy, per-row count of a contiguous x-run, a recursive spec count related to a loop counter, lexicographic no_duplicates |  | - |
-| H154 | Spatial hash by counting sort: every particle in exactly one bucket | 2-D to flat cell index with a nonlinear bound, histogram + exclusive scan with a counting identity, scatter with a cursor array, per-bucket filled-prefix invariant, recursive members spec, permutation as no_duplicates + coverage |  | - |
-| H155 | Grid neighbour query is sound and complete | floor-division neighbourhood lemma, clamped 3x3 cell iteration, bucket-range scan with a visited-cells invariant, no_duplicates from bucket disjointness, instrumented cost bound behind module privacy |  | - |
-| H156 | Particle pool: age and cull by swap-remove without skipping | swap_remove on parallel Vecs inside a loop over the same Vec, index-map (handle) fix-up, liveness via slot check instead of exists, a loop invariant split into processed and unprocessed regions, a loop whose index does not always advance (decreases len - i) |  | - |
-| H157 | Pairwise forces sum to zero: momentum is conserved exactly | recursive double-sum specs, antisymmetry lemma, prefix induction that peels the last row and column of the pair matrix, sum-update lemma for kick, overflow bounds \|f\| <= 255*R |  | - |
-| H158 | Abelian sandpile: stabilization conserves grains and terminates | int-valued ghost potential as the loop decreases, weighted-sum update lemma, nonlinear discrete-Laplacian identity, ghost trace of legal moves, overflow bound cell <= total grains |  | - |
-| H159 | Rollback netcode: a late input gives the state as if it had been known | learner-designed window invariant over two rings (snapshots and inputs), prefix-agreement lemma for run under a Seq update, resimulation loop re-saving snapshots, ghost history update |  | - |
-| H160 | Discrete-event loop: causality, FIFO ties, nothing lost | loop invariant linking a log, a queue view and a ghost children sequence, key monotonicity (child key > parent key because delay >= 1), multiset accounting across pop and schedule, snoc lemma for a recursive spec, budgeted loop instead of a liveness claim |  | - |
+| H153 | Sweep and prune: exactly the overlapping pairs, output-sensitive | sweep with an early break justified by sortedness, instrumented cost counter behind module privacy, per-row count of a contiguous x-run, a recursive spec count related to a loop counter, lexicographic no_duplicates |  | OK |
+| H154 | Spatial hash by counting sort: every particle in exactly one bucket | 2-D to flat cell index with a nonlinear bound, histogram + exclusive scan with a counting identity, scatter with a cursor array, per-bucket filled-prefix invariant, recursive members spec, permutation as no_duplicates + coverage |  | OK |
+| H155 | Grid neighbour query is sound and complete | floor-division neighbourhood lemma, clamped 3x3 cell iteration, bucket-range scan with a visited-cells invariant, no_duplicates from bucket disjointness, instrumented cost bound behind module privacy |  | OK |
+| H156 | Particle pool: age and cull by swap-remove without skipping | swap_remove on parallel Vecs inside a loop over the same Vec, index-map (handle) fix-up, liveness via slot check instead of exists, a loop invariant split into processed and unprocessed regions, a loop whose index does not always advance (decreases len - i) |  | OK |
+| H157 | Pairwise forces sum to zero: momentum is conserved exactly | recursive double-sum specs, antisymmetry lemma, prefix induction that peels the last row and column of the pair matrix, sum-update lemma for kick, overflow bounds \|f\| <= 255*R |  | OK |
+| H158 | Abelian sandpile: stabilization conserves grains and terminates | int-valued ghost potential as the loop decreases, weighted-sum update lemma, nonlinear discrete-Laplacian identity, ghost trace of legal moves, overflow bound cell <= total grains |  | OK |
+| H159 | Rollback netcode: a late input gives the state as if it had been known | learner-designed window invariant over two rings (snapshots and inputs), prefix-agreement lemma for run under a Seq update, resimulation loop re-saving snapshots, ghost history update |  | OK |
+| H160 | Discrete-event loop: causality, FIFO ties, nothing lost | loop invariant linking a log, a queue view and a ghost children sequence, key monotonicity (child key > parent key because delay >= 1), multiset accounting across pop and schedule, snoc lemma for a recursive spec, budgeted loop instead of a liveness claim |  | OK |
 
 
 <!-- The coverage check below predates v3: it covers only the 100 problems that existed before it, and its ID ranges (written for the old IDs) were renumbered endpoint by endpoint, so a range may include problems it did not mean. -->
