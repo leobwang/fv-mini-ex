@@ -331,7 +331,7 @@ BUILD_SPEC §12 passes.
 | M011 | Cover relations: witnesses for ∀∃ | choose for witnesses, assert forall with a trigger on the wrapped predicate, explicit witness index (i - a.len() + b.len()), getting ground trigger terms |  | OK |
 | M012 | Counting three ways | vstd::seq_lib (group_to_multiset_ensures, Seq::lemma_filter_push, Seq::lemma_reverse_to_multiset), reveal(Seq::filter), induction with =~=, transport of a fact across equivalent definitions |  | OK |
 | M013 | Modular product under the rlimit | lemma_fundamental_div_mod, lemma_mod_multiples_vanish, small `by (nonlinear_arith) requires ..` steps, reading `Resource limit (rlimit) exceeded` |  | OK |
-| M285 | Quorum intersection | induction on a Set (`decreases b.len()`, `b.choose()`, `b.remove(x)`), =~= on sets, set cardinality, vstd::set_lib::lemma_len_subset, naming the witness of an exists | R42 | - |
+| M285 | Quorum intersection | induction on a Set (`decreases b.len()`, `b.choose()`, `b.remove(x)`), =~= on sets, set cardinality, vstd::set_lib::lemma_len_subset, naming the witness of an exists | R42 | OK |
 
 ### 02_machine_arithmetic_and_overflow
 

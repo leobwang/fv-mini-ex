@@ -14837,5 +14837,50 @@
    "62b6394c0b6327a9",
    "e66ad4e637cc56db"
   ]
+ },
+ "M285": {
+  "banned": [
+   "rlimit",
+   "lemma_set_intersect_union_lens",
+   "lemma_set_difference_len",
+   "lemma_set_disjoint_lens",
+   "group_set_properties",
+   "lemma_iset_intersect_union_lens",
+   "lemma_iset_difference_len",
+   "lemma_iset_disjoint_lens",
+   "group_iset_properties",
+   "lemma_disjoint_union_size",
+   "lemma_remove_keys_len",
+   "group_map_union",
+   "group_imap_union",
+   "lemma_to_seq_to_set_id"
+  ],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ],
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "lemma_len_subset": "vstd::set_lib::lemma_len_subset",
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "ef817c3b06f1d8a1",
+   "902cc6f0ecd4b028",
+   "4c4c1f32dca0f736",
+   "5a660f093f34dea6"
+  ]
  }
 }
