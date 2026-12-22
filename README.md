@@ -97,6 +97,8 @@ spec edited, or a forbidden construct).
 - No cheating constructs. Lean: no `axiom`/`native_decide`, and spec theorems may depend only on
   `propext`, `Classical.choice`, `Quot.sound` (checked with `#print axioms`). Dafny: no `assume`,
   `expect`, `{:axiom}`, `{:verify false}`. Verus: runs with `--no-cheating`; no `verifier::external*`.
+  In Dafny and Verus the frozen text must also stay where it is: not in a comment, string or macro, not
+  inside a new trait or module, and with no name in it redefined.
 - Some problems ban a library lemma or an automation tactic that would solve them in one line (listed
   under `BANNED:`); a few constructive Lean problems restrict axioms (`AXIOMS:`).
 - Resource limits are deterministic counters (Dafny `--resource-limit`, Verus `--rlimit`), so a pass

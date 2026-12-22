@@ -131,6 +131,14 @@ Verus `assume(`, `admit(`, `verifier::external*`, `assume_specification`, `#[cfg
 (plus Verus runs with `--no-cheating`; Dafny treats warnings as errors, which rejects bodyless lemmas).
 Solutions obey the same rules.
 
+The frozen text must also still count (Dafny, Verus). It may not sit in a comment, a string or a macro
+that discards it, nor be moved into another container (a trait's methods need no body), and code outside
+it may not redefine a name it uses or change an import. `./check --freeze` records what each stub's
+frozen text sits in, its imports and the names it shares with the code around it (`env` in specs.json);
+a learner's file must match that. In Verus only `use` lines and one `verus! { }` block stand at the top
+level, and macros and attributes must be on the lists in `tools/check.py` (extend a list when a new
+problem needs one). `tools/test_check.py` tries the known cheats: run it after changing the checker.
+
 ## 6. Toolchains and limits
 
 Lean 4.32.0 + Mathlib v4.32.0 (`lean/`); Dafny 4.11.0; Verus 0.2026.09.27.3cf1832 (Rust 1.98.1).

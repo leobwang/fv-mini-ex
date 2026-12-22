@@ -22,7 +22,8 @@ folders); single-file problems and a <lang>/solutions/ tree are rejected.
 
 A problem PASSES when the verifier accepts the file, nothing forbidden appears
 in the code, and every BEGIN SPEC ... END SPEC region is byte-identical
-(modulo trailing whitespace) to the frozen stub.
+(modulo trailing whitespace) to the frozen stub. Dafny and Verus also check that the
+frozen text still counts (see "tampering"); tools/test_check.py tests that part.
 """
 from __future__ import annotations
 
@@ -382,6 +383,181 @@ def spec_problems(src: str, pid: str, frozen: dict) -> list[str]:
     return [f"spec region at line {ln} was modified" for (ln, txt), h in zip(regs, want) if sha(txt) != h]
 
 
+# ---------------------------------------------------------------- tampering (Dafny, Verus)
+#
+# The spec hashes show that the frozen text is still in the file, not that it still counts: it could sit
+# in a comment, a string, a macro that discards it or a trait (whose methods need no body), or the names
+# it uses could be redefined. `env` in specs.json records, for the stub, what the frozen text sits in,
+# the imports, and which names in it are declared outside it; a learner's file must keep those. (Lean
+# needs none of this: its probes read the elaborated declarations back.)
+
+CODE_CHAR_RE = re.compile(r"(?<![\w?'])" + CHAR_LIT_RE.pattern)
+CONTAINER_RE = re.compile(r"(?:(?:pub(?:\s*\([^)]*\))?|abstract|replaceable|ghost|unsafe)\s+)*"
+                          r"(impl|trait|mod|module|class|iterator|datatype|codatatype|newtype|type)\b")
+CALLABLE_RE = re.compile(r"\b(fn|method|lemma|function|predicate|constructor)\b(?:\s*\{:[^}]*\})*\s*([\w'?]*)")
+RUST_ITEM_RE = re.compile(r"\b(struct|enum|union|trait|type|mod|const|static|fn)\s+([A-Za-z_]\w*)")
+RUST_MACROS = {
+    "verus", "seq", "set", "map", "vec", "matches", "calc", "assert_by_contradiction", "assert_seqs_equal",
+    "assert_sets_equal", "assert_maps_equal", "struct_with_invariants", "open_atomic_invariant",
+    "open_local_invariant", "atomic_with_ghost"}
+RUST_BEFORE_NOT = {  # words after which `!(` is a negation, not a macro call
+    "if", "while", "in", "return", "match", "else", "requires", "ensures", "recommends", "invariant",
+    "invariant_except_break", "invariant_ensures", "decreases", "returns", "implies", "and", "or", "by", "when"}
+RUST_ATTRS = {"trigger", "auto", "all_triggers", "derive", "via_fn", "inline", "allow", "must_use"} | {
+    f"verifier::{a}" for a in (
+        "inline", "opaque", "type_invariant", "loop_isolation", "truncate", "spinoff_prover", "memoize",
+        "rlimit", "nonlinear", "integer_ring", "ext_equal", "reject_recursive_types",
+        "accept_recursive_types", "reject_recursive_types_in_ground_variants", "when_used_as_spec",
+        "broadcast_forall", "all_triggers")}
+
+
+LIBS = {"vstd", "std", "core", "alloc", "builtin", "builtin_macros", "verus_builtin", "verus"}
+
+
+def code_only(src: str, lang: Lang) -> str:
+    """The live code: no comments, strings or char literals, lines kept."""
+    return CODE_CHAR_RE.sub("' '", strip_comments(src, lang))
+
+
+def enclosing(code: str) -> list[list[str]]:
+    """For each line, the headers of the containers (module, trait, impl, macro call, ...) and callables
+    that enclose its start, outermost first. Other blocks (loops, ifs, proof blocks) are skipped."""
+    lines, stack, head = [[]], [], ""
+    for c in code:
+        if c == "{":
+            h = " ".join(re.sub(r"#!?\[[^\]]*\]|\{:[^}]*\}", " ", head).split())
+            name = None
+            if m := re.search(r"([\w:]+)\s*!$", h):
+                name = m[1].split("::")[-1] + "!"
+            elif CONTAINER_RE.match(h):
+                name = h
+            elif m := CALLABLE_RE.search(h):
+                name = f"{m[1]} {m[2]}"
+            stack.append(name); head = ""
+        elif c == "}":
+            if stack:
+                stack.pop()
+            head = ""
+        elif c == ";":
+            head = ""
+        else:
+            head += c
+        if c == "\n":
+            lines.append([h for h in stack if h])
+    return lines
+
+
+def rust_uses(code: str) -> dict[str, str]:
+    """{name in scope: path} for every `use` (a glob is keyed by its whole path)."""
+    out: dict[str, str] = {}
+
+    def walk(prefix: str, t: str) -> None:
+        t = t.strip()
+        if m := re.match(r"(.*?)\{(.*)\}$", t, re.S):
+            depth, item = 0, ""
+            for c in m[2] + ",":
+                if c == "," and depth == 0:
+                    if item.strip():
+                        walk(prefix + m[1], item)
+                    item = ""
+                else:
+                    depth += (c == "{") - (c == "}"); item += c
+            return
+        path, _, alias = (prefix + t).partition(" as ")
+        path = re.sub(r"\s", "", path)
+        last = path.split("::")[-1]
+        name = alias.strip() or (path.split("::")[-2] if last == "self" and "::" in path else last)
+        out[path if last == "*" else name] = path
+
+    for m in re.finditer(r"(?<!broadcast\s)\buse\s+([^;]+);", code):  # not Verus's `broadcast use`
+        walk("", m[1])
+    return out
+
+
+def spec_env(src: str, lang: Lang) -> dict:
+    """What a stub's frozen text depends on outside itself."""
+    code = code_only(src, lang)
+    around = enclosing(code)
+    live = code.split("\n")
+    env: dict = {"in": []}
+    for start, text in spec_regions(src):
+        # The first line of the region that holds code; the marker is line `start` (1-based).
+        n = len(text.split("\n"))
+        first = next((i for i in range(start, min(start + n + 2, len(live))) if live[i].strip()), start)
+        env["in"].append(around[first])
+    if lang.name == "verus":
+        words = set(re.findall(r"[A-Za-z_]\w*", code_only("\n".join(t for _, t in spec_regions(src)), lang)))
+        free = code_only(blank_spec_regions(src), lang)
+        env["uses"] = rust_uses(code)
+        env["names"] = sorted({f"{k} {n}" for k, n in RUST_ITEM_RE.findall(free) if n in words})
+    return env
+
+
+def tamper_hits(src: str, lang: Lang, entry: dict) -> list[str]:
+    if lang.name == "lean" or not entry:
+        return []
+    try:
+        regs = spec_regions(src)
+    except ValueError:
+        return []  # reported by spec_problems
+    code = code_only(src, lang)
+    live = code.split("\n")
+    hits = []
+    for start, text in regs:
+        want = code_only(text, lang).split("\n")
+        got = live[start:start + len(text.split("\n")) + 2]
+        if [w.split() for w in want if w.strip()] and not any(l.strip() for l in got):
+            hits.append(f"line {start}: the frozen spec is inside a comment or a string")
+    if lang.name == "dafny":
+        hits += [f"line {code.count(chr(10), 0, m.start()) + 1}: include (included files are not verified)"
+                 for m in re.finditer(r"^\s*include\b", code, re.M)]
+    if "env" not in entry:
+        return hits + ["no frozen env (author: run ./check --freeze)"]
+    env, want = spec_env(src, lang), entry["env"]
+    if len(env["in"]) == len(want["in"]):
+        for (start, _), a, b in zip(regs, env["in"], want["in"]):
+            if a != b:
+                hits.append(f"line {start}: the frozen spec was moved: it sits in {a or 'the top level'}, "
+                            f"not {b or 'the top level'}")
+    if lang.name != "verus":
+        return hits
+    at = lambda m: f"line {code.count(chr(10), 0, m.start()) + 1}"
+    for m in re.finditer(r"\b(\w+)\s*!\s*(?=[\[({])", code):
+        if m[1] not in RUST_MACROS and m[1] not in RUST_BEFORE_NOT:
+            hits.append(f"{at(m)}: macro {m[1]}! is not on the checker's list")
+    for m in re.finditer(r"\bmacro_rules\b|\bmacro\s+\w+|\bextern\s+crate\b", code):
+        hits.append(f"{at(m)}: {' '.join(m[0].split())}")
+    for m in re.finditer(r"#\s*!?\s*\[\s*([\w:]+)", code):
+        if m[1] not in RUST_ATTRS and m[1] != "verifier":
+            hits.append(f"{at(m)}: attribute #[{m[1]}] is not on the checker's list")
+    outside = re.sub(r"\buse\s+[^;]+;|;", " ", outside_verus(code))
+    if len(re.findall(r"\bverus\s*!", code)) != 1 or outside.strip():
+        hits.append("only `use` lines and one verus! { } block may stand at the top level")
+    for n, path in want["uses"].items():
+        if env["uses"].get(n, path) != path:  # leaving out an import the solution does not need is fine
+            hits.append(f"the import {path} was changed to {env['uses'][n]}")
+    words = set(re.findall(r"[A-Za-z_]\w*", code_only("\n".join(t for _, t in regs), lang)))
+    for n, path in env["uses"].items():
+        if n not in want["uses"] and n in words:
+            hits.append(f"the import {path} changes the name `{n}` in the frozen spec")
+    for x in env["names"]:
+        if x not in want["names"]:
+            hits.append(f"`{x}` redefines a name the frozen spec uses: rename it")
+    if LIBS & set(env["uses"]) or re.search(rf"\b(mod|struct|enum|union|trait|type)\s+({'|'.join(LIBS)})\b", code):
+        hits.append("nothing may be named like a library (vstd, std, ...)")
+    return hits
+
+
+def outside_verus(code: str) -> str:
+    m = re.search(r"\bverus\s*!\s*\{", code)
+    if not m:
+        return code
+    i, depth = m.end(), 1
+    while depth and i < len(code):
+        depth += (code[i] == "{") - (code[i] == "}"); i += 1
+    return code[:m.start()] + code[i:]
+
+
 # ---------------------------------------------------------------- verifiers
 
 
@@ -548,6 +724,7 @@ def check_one(p: Problem, mode: str, frozen: dict) -> tuple[str, list[str], str]
     src = p.path.read_text()
     issues = [f"forbidden: {h}" for h in forbidden_hits(src, p.lang)]
     issues += spec_problems(src, p.pid, frozen)
+    issues += tamper_hits(src, p.lang, frozen.get(p.pid, {}))
     issues += banned_hits(src, p.lang, frozen.get(p.pid, {}).get("banned", []))
     status, out = VERIFY[p.lang.name](p, mode, frozen.get(p.pid))
     if issues:
@@ -564,6 +741,7 @@ def check_stub(p: Problem, frozen: dict) -> tuple[str, list[str], str]:
     elif h["id"] != p.pid:
         issues.append(f"header id {h['id']} != filename id {p.pid}")
     issues += spec_problems(src, p.pid, frozen)
+    issues += tamper_hits(src, p.lang, frozen.get(p.pid, {}))
     if "HINTS" not in src:
         issues.append("no HINTS section")
     ok, out = wellformed(p)
@@ -604,6 +782,8 @@ def freeze_entry(p: Problem) -> dict:
     if not regs:
         print(f"warning: {p.rel} has no spec regions")
     entry = {"spec": [sha(t) for _, t in regs], "banned": banned_names(src)}
+    if p.lang.name != "lean":
+        entry["env"] = spec_env(src, p.lang)
     if p.lang.name == "lean":
         decls = lean_decls(src)
         entry["axioms"] = allowed_axioms(src)
