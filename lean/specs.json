@@ -17449,5 +17449,35 @@
    "e7eba1d755c8f6ec",
    "c9c6038510ad8b9e"
   ]
+ },
+ "M413": {
+  "axioms": null,
+  "banned": [
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "M413.Rule": "eecde91c85b665bf",
+    "M413.applyMerge": "0b1af23ccc1209c4",
+    "M413.decode": "fc64e34a90804232",
+    "M413.decode_bytes": "5ef2c66a216338ad",
+    "M413.encode": "a5edd93638ed47dc",
+    "M413.encode_round_trip": "b8d99583afb71a83",
+    "M413.merge_preserves_decode": "4d613920c5713cce",
+    "M413.no_pair_left": "7e28e3b56a3d29c8"
+   },
+   "values": {
+    "M413.applyMerge": "e339690004a77569",
+    "M413.decode": "f81f0a32fca730aa",
+    "M413.encode": "4fe59dae63306610"
+   }
+  },
+  "spec": [
+   "d33a1d05dd02233c",
+   "1c06029a8f34495b",
+   "fb53a49d102c46f4",
+   "7507e7b6a8a917f8"
+  ]
  }
 }

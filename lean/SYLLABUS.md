@@ -345,7 +345,7 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 | H160 | PAC learning a finite hypothesis class | Measure.pi, Measure.pi_pi, Set.pi univ, prob_compl_eq_one_sub, measure_mono, measure_biUnion_finset_le, Finset.sum_le_card_nsmul, pow_le_pow_left, Real.one_sub_le_exp_neg, Real.exp_log, ENNReal.ofReal_pow / ofReal_sub / ofReal_mul / ofReal_natCast |  | OK |
 | H161 | Speculative decoding samples exactly from the target model | min/max case analysis (min_def, max_def, le_total), division by zero (x / 0 = 0), Finset.sum_add_distrib, Finset.sum_mul, Finset.sum_ite_eq', Finset.sum_eq_zero_iff_of_nonneg, min a b + max (a - b) 0 = a, abs via max/min identities, div_mul_cancel₀ |  | OK |
 | H162 | KV-cache and sliding-window decoding equal causal attention | induction on T, List.range_succ, List.map_append, List.sum_range_succ, List.drop_append, List.drop_drop, List.map_drop, List.drop_range', List.range_eq_range', Finset.sum_Ico_eq_sum_range, List.ofFn_succ_last, omega on ℕ subtraction, Prod destructuring of let |  | OK |
-| M413 | A BPE merge pass preserves the decoded text | `fun_induction` on a two-element pattern, `List.flatMap_cons`, `List.infix_cons_iff` (`<:+:` is 'contiguous sublist'), `List.cons_prefix_cons`, `List.foldl` with a generalized start list, `List.mem_cons_of_mem` | R32 | - |
+| M413 | A BPE merge pass preserves the decoded text | `fun_induction` on a two-element pattern, `List.flatMap_cons`, `List.infix_cons_iff` (`<:+:` is 'contiguous sublist'), `List.cons_prefix_cons`, `List.foldl` with a generalized start list, `List.mem_cons_of_mem` | R32 | OK |
 
 ### 18_quantitative_finance
 
