@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (resumed 2026-12-22, 00:57; the runs below are active)
+## Resume here (resumed 2026-12-22, 01:54, after an account change; the runs below are active)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit).
@@ -40,8 +40,8 @@ Lines that are not a pass: none.
 | Lean 15 | `wf_d7285f83-a9b,wf_a5ccbe83-019` | H143: review, fix, learner run; H148: learner run (and fixes from it). The other 20 are done. M412 (shared row) not started |
 | Lean 11 | `wf_7f036f23-78f,wf_98607674-f70` | H117–H119, H123: review, fix, learner run; H116, H120–H122: learner run (and fixes from it). The other 15 are done. M411 (shared row) not started |
 | Lean 12 | `wf_b962224b-617,wf_0065c1c9-36b` | E131–E134, M205 done; M206–M213, H125: review and fix (H125 also a learner run); M214, H124, H126–H130 to write |
-| Dafny shared rows | `wf_30d85f11-5ab` | no agent had finished: M287–M290 have folders that may be incomplete; all 8 count as not written |
-| Verus shared rows | `wf_07798e14-aec` | the same: M285–M288 have folders that may be incomplete; all 9 count as not written |
+| Dafny shared rows | `wf_30d85f11-5ab,wf_307ad7cc-f66` | M287–M292 done; H162: fixes from its learner run; M293: review, fix |
+| Verus | none | all 604 on `main`; the densify pass (E081–E152 become E080–E151) is on local branch `densify-verus`, merged when the full checks pass |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22`. If the journals are lost, treat those folders as written but not reviewed.
