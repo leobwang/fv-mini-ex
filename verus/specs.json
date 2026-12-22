@@ -7766,6 +7766,23 @@
    "2490d5db454f62b5"
   ]
  },
+ "H162": {
+  "banned": [],
+  "env": {
+   "in": [
+    [
+     "verus!"
+    ]
+   ],
+   "names": [],
+   "uses": {
+    "vstd::prelude::*": "vstd::prelude::*"
+   }
+  },
+  "spec": [
+   "51d376d83a0f0829"
+  ]
+ },
  "M001": {
   "banned": [
    "rlimit",
