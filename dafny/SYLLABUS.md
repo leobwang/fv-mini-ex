@@ -255,9 +255,9 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E138 | Directory lookup | map membership and lookup guarded by a datatype discriminator (`d in fs && fs[d].Dir?`), Option result; introduces the topic's inode-table model |  | - |
-| E139 | Block bitmap as a set | set comprehension as the abstraction of a bitmap, `modifies` + `old(bm[..])` in a set-valued postcondition |  | - |
-| E140 | Untouched blocks survive a crash | lemma by induction on a write sequence (recursive call on ws[1..]); introduces the topic's frozen crash model (atomic block writes, program order, crash after any prefix) |  | - |
+| E138 | Directory lookup | map membership and lookup guarded by a datatype discriminator (`d in fs && fs[d].Dir?`), Option result; introduces the topic's inode-table model |  | OK |
+| E139 | Block bitmap as a set | set comprehension as the abstraction of a bitmap, `modifies` + `old(bm[..])` in a set-valued postcondition |  | OK |
+| E140 | Untouched blocks survive a crash | lemma by induction on a write sequence (recursive call on ws[1..]); introduces the topic's frozen crash model (atomic block writes, program order, crash after any prefix) |  | OK |
 
 #### 22_robot_planning_and_supervisory_control
 
@@ -627,21 +627,21 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M248 | Iterative path walk | loop invariant relating an iterative state to a recursive spec on the remaining suffix (`Walk(fs, ROOT, p) == Walk(fs, cur, p[i..])`), slice identity `p[i..][1..] == p[i+1..]`, early return on a failed lookup |  | - |
-| M249 | Path concatenation and .. at the root | induction on a seq with concatenation (`(p + q)[1..] == p[1..] + q`), Option chaining in a postcondition, induction on k with `seq(k, f)` comprehensions |  | - |
-| M250 | Symlinks: ELOOP is a budget, not a cycle detector | lemma induction on fuel with a step of 2 (mirroring two expansions), a one-expansion helper lemma with a seq-literal identity (`[t] + [n][1..] == [t]`), case split on the fuel threshold, error-result datatype |  | - |
-| M251 | mkdir and rmdir keep a connected tree | existential witnesses of two kinds (a ranking map built as `depth[f := depth[d] + 1]`, and a name path `p + [n]`), induction lemma that old walks survive a map update (Mkdir adds an unused name; Rmdir removes a leaf, so a walk through c must end at c), `:\|` elimination |  | - |
-| M252 | Link counts equal directory entries | set comprehension of pairs, cardinality of `S + {x}` / `S - {x}` with x not in / in S, set extensionality for the files whose link sets do not change |  | - |
-| M253 | ext4 orphan chain | ghost method parameter and ghost loop index tying a pointer walk to a ghost sequence, termination by `decreases \|c\| - k`, seq slicing in a structural invariant |  | - |
-| M254 | Inode generations and stale handles | class with arrays and ghost state, learner-designed `Valid()` (key clause: an issued handle of a free slot has gen < gen[slot], one of a used slot has gen <= gen[slot]), search loop with a decreases clause |  | - |
-| M255 | Bitmap agrees with block lists | invariant with an `exists` on one side of an iff, forall statements with `:\|` elimination, a disjointness argument (a block cleared by Truncate has no other owner) |  | - |
-| M256 | fsck pass 5: rebuild and compare the bitmap | nested loops over a seq of seqs building a fresh array, an `exists` over processed inodes in the outer invariant plus a slice `tbl[i][..j]` in the inner one, a comparison loop |  | - |
-| M257 | Extent map insert with merge | recursive function over a sorted seq, {:induction false} induction lemmas that mirror the function's case split, a pointwise functional-equality postcondition, a structural size postcondition that forces merging, exists elimination |  | - |
-| M258 | Clone and delete keep refcounts exact | counting functions over a seq of seqs, induction lemma for removing an element from the middle (`Refs(files[..i] + files[i+1..], b) + CountIn(files[i], b) == Refs(files, b)`), per-block delta update of a count vector |  | - |
-| M259 | Physical journal replay is idempotent | last-writer characterisation by induction (with a prefix-split lemma), sequence extensionality to turn pointwise equality into `==` on seqs, an existential proved by an explicit witness |  | - |
-| M260 | Two-block journaled transaction | prefix-step lemma `Apply(d, ws + [w]) == Apply(d, ws)[w.addr := w.val]`, a ghost loop that enumerates crash points with per-phase invariants, an existential counterexample |  | - |
-| M261 | Ordered mode never exposes stale data | safety property quantified over all crash points and the recovery function, write-ordering argument (data before the metadata commit), existential counterexample crash point |  | - |
-| M262 | Crash-safe rename | induction over an op sequence with a k - 4 crash-point decomposition, seq-prefix extensionality ops[..(k+3)/4] == [ops[0]] + ops[1..][..(k-1)/4], datatype update, string-keyed map algebra |  | - |
+| M248 | Iterative path walk | loop invariant relating an iterative state to a recursive spec on the remaining suffix (`Walk(fs, ROOT, p) == Walk(fs, cur, p[i..])`), slice identity `p[i..][1..] == p[i+1..]`, early return on a failed lookup |  | OK |
+| M249 | Path concatenation and .. at the root | induction on a seq with concatenation (`(p + q)[1..] == p[1..] + q`), Option chaining in a postcondition, induction on k with `seq(k, f)` comprehensions |  | OK |
+| M250 | Symlinks: ELOOP is a budget, not a cycle detector | lemma induction on fuel with a step of 2 (mirroring two expansions), a one-expansion helper lemma with a seq-literal identity (`[t] + [n][1..] == [t]`), case split on the fuel threshold, error-result datatype |  | OK |
+| M251 | mkdir and rmdir keep a connected tree | existential witnesses of two kinds (a ranking map built as `depth[f := depth[d] + 1]`, and a name path `p + [n]`), induction lemma that old walks survive a map update (Mkdir adds an unused name; Rmdir removes a leaf, so a walk through c must end at c), `:\|` elimination |  | OK |
+| M252 | Link counts equal directory entries | set comprehension of pairs, cardinality of `S + {x}` / `S - {x}` with x not in / in S, set extensionality for the files whose link sets do not change |  | OK |
+| M253 | ext4 orphan chain | ghost method parameter and ghost loop index tying a pointer walk to a ghost sequence, termination by `decreases \|c\| - k`, seq slicing in a structural invariant |  | OK |
+| M254 | Inode generations and stale handles | class with arrays and ghost state, learner-designed `Valid()` (key clause: an issued handle of a free slot has gen < gen[slot], one of a used slot has gen <= gen[slot]), search loop with a decreases clause |  | OK |
+| M255 | Bitmap agrees with block lists | invariant with an `exists` on one side of an iff, forall statements with `:\|` elimination, a disjointness argument (a block cleared by Truncate has no other owner) |  | OK |
+| M256 | fsck pass 5: rebuild and compare the bitmap | nested loops over a seq of seqs building a fresh array, an `exists` over processed inodes in the outer invariant plus a slice `tbl[i][..j]` in the inner one, a comparison loop |  | OK |
+| M257 | Extent map insert with merge | recursive function over a sorted seq, {:induction false} induction lemmas that mirror the function's case split, a pointwise functional-equality postcondition, a structural size postcondition that forces merging, exists elimination |  | OK |
+| M258 | Clone and delete keep refcounts exact | counting functions over a seq of seqs, induction lemma for removing an element from the middle (`Refs(files[..i] + files[i+1..], b) + CountIn(files[i], b) == Refs(files, b)`), per-block delta update of a count vector |  | OK |
+| M259 | Physical journal replay is idempotent | last-writer characterisation by induction (with a prefix-split lemma), sequence extensionality to turn pointwise equality into `==` on seqs, an existential proved by an explicit witness |  | OK |
+| M260 | Two-block journaled transaction | prefix-step lemma `Apply(d, ws + [w]) == Apply(d, ws)[w.addr := w.val]`, a ghost loop that enumerates crash points with per-phase invariants, an existential counterexample |  | OK |
+| M261 | Ordered mode never exposes stale data | safety property quantified over all crash points and the recovery function, write-ordering argument (data before the metadata commit), existential counterexample crash point |  | OK |
+| M262 | Crash-safe rename | induction over an op sequence with a k - 4 crash-point decomposition, seq-prefix extensionality ops[..(k+3)/4] == [ops[0]] + ops[1..][..(k-1)/4], datatype update, string-keyed map algebra |  | OK |
 
 ### 22_robot_planning_and_supervisory_control
 
@@ -925,13 +925,13 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H143 | realpath: resolve and canonicalize through inodes | loop with lexicographic `decreases fuel, \|rest\|`, a name stack popped on "..", a refinement invariant against a non-tail-recursive spec, WF-dependent lemmas |  | - |
-| H144 | Directory rename keeps the tree acyclic | parent-chain loop whose termination comes from a ghost ranking witness (decreases depth[x]), subtree reasoning via existential paths, constructing a new witness by shifting a subtree's depths (map comprehension), exact characterisation of an error result |  | - |
-| H145 | fsck: clone multiply-claimed blocks | nested loops with a growing `seen` set and a pool cursor, a pointwise content-preservation invariant across in-place copies, pairwise-distinctness invariant over a rewritten prefix |  | - |
-| H146 | Copy-on-write write isolation | counting lemmas under a pointwise seq update, an argument that rc == 1 means the only reference, a free block being unreferenced, isolation postcondition over all other files |  | - |
-| H147 | LFS segment cleaner | loop over a summary block with a liveness test, a slot cursor bounded by SEG, relocation invariant, maintaining a reverse map (summary) alongside the forward map (imap) |  | - |
-| H148 | Journaled transactions are atomic and durable | crash model over a structured plan, parsing a journal prefix, replay as Apply of a flattened prefix, last-writer idempotence for a crash during checkpoint |  | - |
-| H149 | Soft-updates rename: crashes only leak | learner-designed write order checked against a frozen per-crash-point safety property (soft-updates rules: raise a link count before adding the entry; never free before removing the last pointer), set-cardinality lemmas for map updates, crash-point enumeration with a prefix-step lemma, map extensionality for the final-state equality |  | - |
+| H143 | realpath: resolve and canonicalize through inodes | loop with lexicographic `decreases fuel, \|rest\|`, a name stack popped on "..", a refinement invariant against a non-tail-recursive spec, WF-dependent lemmas |  | OK |
+| H144 | Directory rename keeps the tree acyclic | parent-chain loop whose termination comes from a ghost ranking witness (decreases depth[x]), subtree reasoning via existential paths, constructing a new witness by shifting a subtree's depths (map comprehension), exact characterisation of an error result |  | OK |
+| H145 | fsck: clone multiply-claimed blocks | nested loops with a growing `seen` set and a pool cursor, a pointwise content-preservation invariant across in-place copies, pairwise-distinctness invariant over a rewritten prefix |  | OK |
+| H146 | Copy-on-write write isolation | counting lemmas under a pointwise seq update, an argument that rc == 1 means the only reference, a free block being unreferenced, isolation postcondition over all other files |  | OK |
+| H147 | LFS segment cleaner | loop over a summary block with a liveness test, a slot cursor bounded by SEG, relocation invariant, maintaining a reverse map (summary) alongside the forward map (imap) |  | OK |
+| H148 | Journaled transactions are atomic and durable | crash model over a structured plan, parsing a journal prefix, replay as Apply of a flattened prefix, last-writer idempotence for a crash during checkpoint |  | OK |
+| H149 | Soft-updates rename: crashes only leak | learner-designed write order checked against a frozen per-crash-point safety property (soft-updates rules: raise a link count before adding the entry; never free before removing the last pointer), set-cardinality lemmas for map updates, crash-point enumeration with a prefix-step lemma, map extensionality for the final-state equality |  | OK |
 
 ### 22_robot_planning_and_supervisory_control
 

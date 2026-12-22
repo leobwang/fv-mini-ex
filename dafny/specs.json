@@ -1652,6 +1652,47 @@
    "74073e5887d08dad"
   ]
  },
+ "E138": {
+  "banned": [],
+  "env": {
+   "in": [
+    []
+   ]
+  },
+  "spec": [
+   "d9cdd2c03d05d556"
+  ]
+ },
+ "E139": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "6f166499bd8352dc",
+   "b9a67576eb9ba4b9",
+   "dac3ad99c3b4be54"
+  ]
+ },
+ "E140": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "40a0a39f4fb9dd4f",
+   "9c054bd07ff75c5e",
+   "b574a18336972653"
+  ]
+ },
  "E141": {
   "banned": [],
   "env": {
@@ -3950,6 +3991,107 @@
   "spec": [
    "9633a12e756efe3d",
    "1101e0cf72784da2"
+  ]
+ },
+ "H143": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "9d260fbb0848747e",
+   "30c9395c365da5a8"
+  ]
+ },
+ "H144": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "d7121e237a3f2e83",
+   "49fdc77b295cb448"
+  ]
+ },
+ "H145": {
+  "banned": [],
+  "env": {
+   "in": [
+    []
+   ]
+  },
+  "spec": [
+   "6d6d0527f25a1e87"
+  ]
+ },
+ "H146": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "2fd8b1cd27fd3cbd",
+   "6f3fb193bbaf7fae",
+   "4491d6531ae5dfd8",
+   "65a571452841d155",
+   "5aa064b90fd376fe",
+   "10ca813b68080e54"
+  ]
+ },
+ "H147": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "d44fb677379dda6c",
+   "199bdfcb9ef11eb9"
+  ]
+ },
+ "H148": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "2876176ef065bc68",
+   "ee317ed7aba91486"
+  ]
+ },
+ "H149": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "0173b3027256a8e6",
+   "51f98787d434468a",
+   "c8aec735811b66dd",
+   "a0a517b40d1dd932"
   ]
  },
  "H150": {
@@ -7794,6 +7936,255 @@
   "spec": [
    "1ac3416ac9f28bfc",
    "1101e0cf72784da2"
+  ]
+ },
+ "M248": {
+  "banned": [],
+  "env": {
+   "in": [
+    []
+   ]
+  },
+  "spec": [
+   "51e453ecbf246062"
+  ]
+ },
+ "M249": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "2a9c1a1d5fe208ad",
+   "74ee385217d91b62",
+   "021fb596db81e6d0",
+   "7bf80b89d5487020"
+  ]
+ },
+ "M250": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "58ee5f62154ce123",
+   "157e3f9c501fa84d",
+   "1c6079950c7cc7bf",
+   "903892984e55ad5e"
+  ]
+ },
+ "M251": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "479a3ac41b48b131",
+   "70a7e48dca9086ea",
+   "9997c835b80e4fbe",
+   "703fecf39a2bc23e",
+   "1466b11442fbebb1"
+  ]
+ },
+ "M252": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "83b5fa00645f91a8",
+   "e5b02f7e29ed17d3",
+   "cc88b041e5a8cbf7"
+  ]
+ },
+ "M253": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "c760ab5bac4c7645",
+   "4196fc69cd3c4b49",
+   "b09e9b942cd6bc62"
+  ]
+ },
+ "M254": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [
+     "type Ino = nat const NI: nat := 8 datatype Handle = Handle(ino: Ino, gen: nat) class InodeTable"
+    ],
+    [
+     "type Ino = nat const NI: nat := 8 datatype Handle = Handle(ino: Ino, gen: nat) class InodeTable"
+    ],
+    [
+     "type Ino = nat const NI: nat := 8 datatype Handle = Handle(ino: Ino, gen: nat) class InodeTable"
+    ],
+    []
+   ]
+  },
+  "spec": [
+   "31429b6d2f9e499f",
+   "f752b2df39837c76",
+   "ccba68f3c58ce803",
+   "f606e7249a13532a",
+   "a0dee4423e372d2c"
+  ]
+ },
+ "M255": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "68c638bbb53bec30",
+   "8f2f5b4b84ecb43d",
+   "205195fa4ed279ee"
+  ]
+ },
+ "M256": {
+  "banned": [],
+  "env": {
+   "in": [
+    []
+   ]
+  },
+  "spec": [
+   "08ca42609ea87dcd"
+  ]
+ },
+ "M257": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "6bd930d0b846b6c3",
+   "61022a01f3c92c7f",
+   "962af7646e596145"
+  ]
+ },
+ "M258": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "d7db6acf66e6bb6e",
+   "30ec6afbee48c087",
+   "90f131e3da18c03b",
+   "5250f4b7aceb764b",
+   "8fb674ddecc80cf1"
+  ]
+ },
+ "M259": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "79c0b97c0fd1a249",
+   "33fb53ae192be14f",
+   "6658b3cfcc90ccfb",
+   "1d6b0c95d2d39630",
+   "b44728ada704ae26",
+   "16cd495b9278fb47"
+  ]
+ },
+ "M260": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "986d4cba8d817430",
+   "be2fbdefe922e72d",
+   "1dad95629ffd771f",
+   "0b1601c5386c681f"
+  ]
+ },
+ "M261": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "870f41855bf59f29",
+   "3a3bc8f4d8118d68",
+   "123e534377d1e981",
+   "671fb4e084ca3e2e"
+  ]
+ },
+ "M262": {
+  "banned": [],
+  "env": {
+   "in": [
+    [],
+    [],
+    []
+   ]
+  },
+  "spec": [
+   "f82ceb233c1d50f8",
+   "0b914b9f9ed5c652",
+   "88a2e8e9aba3e9ca"
   ]
  },
  "M263": {

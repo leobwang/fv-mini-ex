@@ -2,7 +2,58 @@
 
 Catalog section for `dafny/medium|hard/21_file_systems/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E138, E139, E140, M248. Learner on M248: solved in 1 verifier run, 0 hints, about 8 min, every checkpoint it tried matched the documented message.)
+
+- **Layout.** Each problem has no `module` and no imports. It is self-contained and redefines what it needs in its own `// BEGIN SPEC … // END SPEC` region (core Dafny 4.11 only). Line 1 is `// <ID> | <Title> | <time> | <constructs…>, file systems`. Then come GOAL, GUIDE, then one `/* SKELETON · <Name> */` per learner-written item, placed just above that item's frozen spec. The guide is `module <ID>Guide`, with a header block, then "the guide's own objects", then Part R, then Part W.
+- **Frozen namespace vocabulary** (copy it word for word): `type Ino = nat`, `type Name = string`, `const ROOT: Ino := 0`, `datatype Inode = Dir(entries: map<Name, Ino>) | File(size: nat)` (add `parent: Ino` / `Symlink(...)` only where the catalog says so), `type FS = map<Ino, Inode>`.
+- **Option.** Use `datatype Option<T> = None | Some(v: T)`, which is what M248 and the catalog use. E138 alone uses `Some(value: T)`. Use `v` from now on, and never mix the two within one problem.
+- **Lookup.** `function Lookup(fs, d, n): Option<Ino>` is compiled, with the body `if d in fs && fs[d].Dir? && n in fs[d].entries then Some(fs[d].entries[n]) else None`. Keep that guard order.
+- **Walk.** `ghost function Walk(fs, cur, p: seq<Name>): Option<Ino>` with `decreases |p|`. It is defined as `if |p| == 0 then Some(cur) else match Lookup(fs, cur, p[0]) case None => None case Some(c) => Walk(fs, c, p[1..])`. Resolvers stay front-recursive like this, and specs never put `ghost` on `Lookup`.
+- **Crash model** (E140; reuse it verbatim and extend it, never redefine it):
+  - `type Blk = int`, `type Disk = seq<Blk>`, `datatype Write = Write(addr: nat, val: Blk)`.
+  - `ghost predicate InBounds(d, ws)` is `forall i: nat :: i < |ws| ==> ws[i].addr < |d|`.
+  - `function Apply(d, ws)` has `requires InBounds`, `ensures |Apply(d, ws)| == |d|` and `decreases ws`. It peels from the front: `Apply(d[ws[0].addr := ws[0].val], ws[1..])`.
+  - `function Crash(d, ws, k) = Apply(d, ws[..k])` for `k <= |ws|`. This is the topic's form of BUILD_SPEC §13's `Crash(s)`. Recovery is a function of the crashed `Disk`.
+  - `Untouched(d, ws, a)` already exists as a lemma name. A later problem that needs it restates it in its own spec, with its proof after END SPEC.
+- **Bitmap** (E139): `const NB: nat := 16`. The meaning is `ghost function Used(bm: seq<bool>): set<nat>` with `requires |bm| == NB` and body `set b: nat | b < NB && bm[b]`. Methods take an `array<bool>` and state `Used(bm[..])` against `Used(old(bm[..]))`. Count ensures need the `!bm[b]` / `bm[b]` requires.
+- **Typed binders, always.** Write `forall i: nat ::` and `set b: nat |`. An untyped binder that a set comprehension needs is a resolution error ("must be finite … can't figure out how to produce a bounded set").
+- **SKELETON style.**
+  - Numbered steps, each ending in right-aligned entry tags (`R1`, `R4, R3, R2`). Each step states a role ("finishing the walk from here gives the answer"), not code. The exact form goes in H3.
+  - The `Checkpoints.` paragraph gives the exact verifier messages for each omitted step, with the related location. Check them with `tools/check-file` on copies of the solution.
+  - Hints: H1 names the idea and entries, H2 sketches the code, H3 gives near-literal code.
+- **Learner-added clauses.** A clause the learner must add to a frozen header (for example `decreases ws` on a lemma) goes on its own line after `// END SPEC`, before `{`. The SKELETON says so.
+- **Guide placeholders: never inodes, paths, disks or blocks.** Used so far:
+  - a process table: `Maybe = Nothing | Just(x)`, `Proc = Running(fds) | Zombie(status)`, `PT`;
+  - theatre seats: `SEATS = 8`, `Taken`;
+  - `Total`, `TotalUpto`, `Add(x, ns)`, and lamps `Run(l, ps)` (for Apply);
+  - `Res = Bad | Ok(val)`, `Total(acc, s)`, `Checked(acc, s)`, and a compiled `Price(m, k)` (for Lookup and Walk).
+
+  Pick new placeholders per problem in the same spirit (OS or everyday objects), and keep Part W on objects outside the exercise.
+- **Measured: what automation closes.**
+  - `Walk(fs, cur, p[i..])` unfolds one name by itself, with no slice-identity assert. The catalog's M248 "trap" about a slice assert is false; correct it there and do not repeat it.
+  - A one-write array update closes set equations and `+{b}` / `-{b}` cardinalities with no step.
+  - Non-recursive `Crash` unfolds by itself.
+  - Lemma requires on `ws[1..]` and `ws[..k]` follow by themselves from a `forall` over `ws`.
+  - Last-element recursions DO need `assert s[..k+1][..k] == s[..k];`.
+- **Measured: what does not close.**
+  - Without `{:induction false}` (and with `decreases`), auto-induction proves Untouched. So every learner induction lemma carries `{:induction false}`.
+  - A recursive call with a changed first argument fails the default measure ("cannot prove termination"). Add `decreases <plan>`.
+  - The prefix invariant `Walk(fs, ROOT, p[..i]) == Some(cur)` is not maintained. Iterate front-recursive specs with "what is left": `Walk(fs, ROOT, p) == Walk(fs, cur, p[i..])` plus `i <= |p|`.
+- **Recurring traps to document:**
+  - guard order `d in fs && fs[d].Dir?` (otherwise "element might not be in domain" or "destructor 'entries' …");
+  - calling a ghost function in code ("allowed only in specification contexts");
+  - a failed lookup must `return` (otherwise the invariant is not maintained);
+  - a crash lemma applied to the whole plan instead of `ws[..k]`;
+  - a compiled recursive copy of `Walk` passes `./check`. State "one while loop, no recursion" in the GOAL and the Traps, since the checker cannot enforce it.
+- **Learner feedback.**
+  - M248 was easier than its label because W1 was the solution almost line for line. Later mediums' W entries should combine the constructs on a shape that differs from the exercise's (other recursion order, different early-exit condition, or an extra invariant). Nothing should be copyable.
+  - The learner never needed `ANNOTATION_EFFECTS.md`. Keep the link, and keep each cheatsheet self-sufficient.
+  - memguard can queue `./check` for about 70 s. That is not a problem defect.
+
+Files read: /home/leobwang/code/learn/fv-mini-ex/dafny/easy/E138_directory_lookup, E139_bitmap_as_a_set, E140_untouched_block_survives_crash, /home/leobwang/code/learn/fv-mini-ex/dafny/medium/21_file_systems/M248_path_walk_iterative, /home/leobwang/code/learn/fv-mini-ex/plan/catalog/dafny/21_file_systems.md, /home/leobwang/code/learn/fv-mini-ex/plan/BUILD_SPEC.md (§8.1 and §13). No files were edited.
+
 
 **Scope:** Teaches file-system correctness as spec-level state machines over an inode table, directory maps, block bitmaps and a block-addressed disk with an explicit crash model. It covers path resolution (., .., symlink budgets), tree, reachability and link-count invariants, allocation and fsck consistency, extents, copy-on-write refcounts, log-structured cleaning, physical journaling, ordered-mode data safety and soft-updates write ordering. Boundaries: string-level, path-keyed canonicalization, RESOLVE_BENEATH/IN_ROOT and their fuel-monotonicity lemma belong to 15_security_and_sandboxing. Logical/ARIES-style WAL with LSNs, pageLSN idempotence and the intent-journal rename sequence (M128 there) belong to 14_transactions_and_recovery. B-trees, buffer pools and LSMs belong to 13_storage_engines_and_indexes. Here everything goes through inodes, and the journal is a physical block journal (jbd2-like).
 
