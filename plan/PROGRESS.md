@@ -30,17 +30,17 @@ Lines that are not a pass: none.
 - Phase 0 (tooling), Phase 1 (all 198 existing Dafny/Verus problems in the folder format; the
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
-- Phase 3 new entries: Dafny topics 01–22; Verus topics 01–22.
+- Phase 3 new entries: Dafny topics 01–23 (all); Verus topics 01–22.
 - Phase 4: Lean topics 13, 16, 17, 18, 21, 22, 23, 24.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
 | Topic | Runs | Left on 2026-12-21, 21:45 |
 |---|---|---|
-| Dafny 23 | `wf_238edf83-d92,wf_536ebe61-93c` | pilot done (E143–E145, M275); M276–M286 and H155–H161 to write (some have half-written folders) |
 | Verus 23 | `wf_0573bbd1-390` | started 2026-12-21, 22:12; all 22 to write |
 | Lean 15 | `wf_d7285f83-a9b` | started 2026-12-21, 22:23; all 22 to write |
 | Lean 11 | `wf_7f036f23-78f` | started 2026-12-21, 22:45; all 23 to write |
+| Lean 12 | `wf_b962224b-617` | started 2026-12-21, 23:27; all 21 to write |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-21` (with the
@@ -57,8 +57,14 @@ agents. Two or three full topics at a time.
 
 **Next, in BUILD_SPEC order:**
 - Phase 3 steps 9–10 (§8 table): Verus 23.
+- **Shared-row NEW problems (found missing 2026-12-21).** `shared.md` marks 31 problems `NEW:`; they had no
+  catalog ID, so the topic runs skipped them and the totals (2,025) left them out. True total: 2,056.
+  - They take the next free IDs of their tier, like Lean's: Dafny M287–M293, H162; Verus M285–M288,
+    H161–H165; Lean M410–M416, H236–H242. (So they are not contiguous by topic: moving those of the early topics there would
+    renumber pre-v3 problems, which §3.2 forbids.)
+  - Entries drafted by `wf_9aa02d22-580`; then insert into the topic files, build, and only then densify.
 - Phase 4: after 15 and 11: 12, 14, 25, 19, 20, 26, 27, 28, then topic 07's two
-  additions and the seven shared-row NEWs in topic 02.
+  additions and the shared-row NEWs above.
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
   E080; plus any later drops).
 - Phase 5 (shared R21–R69 tags and DESIGN §7 table), Phase 6 (docs).

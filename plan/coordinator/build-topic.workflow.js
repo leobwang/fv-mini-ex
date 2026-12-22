@@ -40,7 +40,10 @@ const run = (prompt, opts) => slot(async () => {
   return r
 })
 
-const folderOf = (e) => e.tier === 'easy' ? `${L}/easy/${e.id}_${e.slug}` : `${L}/${e.tier}/${args.topic}/${e.id}_${e.slug}`
+// One run may hold entries of several topics (the shared-row problems): an entry's own topic and catalog win.
+const topicOf = (e) => e.topic || args.topic
+const catalogOf = (e) => e.catalog || args.catalog
+const folderOf = (e) => e.tier === 'easy' ? `${L}/easy/${e.id}_${e.slug}` : `${L}/${e.tier}/${topicOf(e)}/${e.id}_${e.slug}`
 
 const VERIFY = {
   lean: `cd ${REPO}/lean && lake env lean <file>   (any path works; put probe files in your scratch dir)`,
@@ -61,9 +64,9 @@ function writerPrompt(e, conventions, fixIssues) {
     : `\nYou are part of the TOPIC PILOT: no topic conventions exist yet. Follow the catalog file's Scope and Modeling rules closely and keep choices simple and reusable; your problem fixes the conventions for the rest of the topic.\n`
   const fix = fixIssues ? `\n\nTHIS IS A FIX PASS: the folder already exists. An independent reviewer/learner reported the issues below. Fix every real one (you may change this NEW problem's spec, then refreeze only your ID with ./check --freeze ${L} ${e.id}); re-measure anything you change; rerun every check. If a finding is wrong, say why in notes.\n${fixIssues}` : ''
   return `You write one problem for the fv-mini-ex repository (${REPO}, branch main; work in this checkout): ${L} ${e.id} "${e.title}" (${e.tier}, ${e.time}), in ${folder}/.
-Read first: DESIGN.md §4–§5, §9, §11 and ${DESIGN_FMT}; plan/BUILD_SPEC.md §3, §12, §13 and §14; the top of ${args.catalog} (Scope, Libraries and features, Modeling rules, Features checked) and the entry "#### ${e.id} " in it (that is your catalog entry); plan/catalog/shared.md (search for "${args.topic.slice(0, 2)}/${e.slug}" or the title: if this problem is a shared row, tag its header [Rnn] and match the row's language-neutral spec); ${EFFECTS}; and all four files of ${EXAMPLE}/. Copy that example's format exactly (no REFERENCE card, no NOTE: line).${conv}
+Read first: DESIGN.md §4–§5, §9, §11 and ${DESIGN_FMT}; plan/BUILD_SPEC.md §3, §12, §13 and §14; the top of ${catalogOf(e)} (Scope, Libraries and features, Modeling rules, Features checked, and its Topic conventions block if it has one) and the entry "#### ${e.id} " in it (that is your catalog entry); plan/catalog/shared.md (search for "${topicOf(e).slice(0, 2)}/${e.slug}" or the title: if this problem is a shared row, tag its header [Rnn] and match the row's language-neutral spec); ${EFFECTS}; and all four files of ${EXAMPLE}/. Copy that example's format exactly (no REFERENCE card, no NOTE: line).${conv}
 Rules:
-- Edit only files inside ${folder}/ (create it with: python3 tools/new_problem.py ${L} ${e.tier} ${e.tier === 'easy' ? '""' : args.topic} ${e.id} ${e.slug} --title "${e.title}"). The one exception: ./check --freeze ${L} ${e.id} (a locked per-ID merge into specs.json). Never edit SYLLABUS.md, INDEX.md, the catalog, PROGRESS.md, REFERENCE.md or ${EFFECTS}. Scratch and probe files go in ${SCRATCH}/build-${L}-${e.id}/ (create it), never in the repo: a stray problem-named file there breaks ./check for everyone.
+- Edit only files inside ${folder}/ (create it with: python3 tools/new_problem.py ${L} ${e.tier} ${e.tier === 'easy' ? '""' : topicOf(e)} ${e.id} ${e.slug} --title "${e.title}"). The one exception: ./check --freeze ${L} ${e.id} (a locked per-ID merge into specs.json). Never edit SYLLABUS.md, INDEX.md, the catalog, PROGRESS.md, REFERENCE.md or ${EFFECTS}. Scratch and probe files go in ${SCRATCH}/build-${L}-${e.id}/ (create it), never in the repo: a stray problem-named file there breaks ./check for everyone.
 - Never write a problem ID inside a BEGIN/END SPEC region. Write the solution by copying the finished stub, so spec regions are byte-identical; then fill the holes.
 - Measure every SKELETON checkpoint, cheatsheet row and proof state on the real tools (${VERIFY}); never guess.
 - Header: DESIGN §4 line 1 (ID | Title | time within the tier band: easy 1-3 min, medium 5-20 min, hard 30 min-2 h | tags [Rnn]), then GOAL (define every symbol at first use), BANNED:/AXIOMS: lines if needed, then the GUIDE block. HINTS H1→H3 climb and name guide entries.
@@ -116,7 +119,7 @@ function reviewPrompt(e) {
   const wrong = L === 'lean'
     ? `If the problem has learner-written defs, write at least two wrong defs (a constant, the identity, an off-by-one, a version that skips the hard case) and try to prove the spec theorems with them: if a theorem still holds for a wrong def, that is a spec bug. For theorem-only problems: show the hypotheses are satisfiable (an instance), that the statement says what the GOAL says, and run the DESIGN §11 automation battery (simp, simp_all, aesop, grind, norm_num, decide, omega, linarith, nlinarith, positivity, fun_prop, exact?, try?) on each main theorem in a probe file: anything that closes it is a finding unless that tactic is BANNED.`
     : `Write at least two wrong solutions that a weak spec would accept, in your worktree's problem${EXT} (return a constant or an empty sequence; skip the hard case; an off-by-one; a sort that returns a sorted sequence of the wrong elements; for protocols, an Inv of true/false or a trivial Abs), and run ./check ${L} ${e.id} on each. Each must fail; report any that passes (spec bug).`
-  return `You review ${L} ${e.id} at ${folder}/ in the fv-mini-ex repository (${REPO}). You did not write it; assume it has a flaw. Read DESIGN.md §9, §11–§13 and plan/BUILD_SPEC.md §12 and §13, and the topic's catalog entry "#### ${e.id} " in ${args.catalog}.
+  return `You review ${L} ${e.id} at ${folder}/ in the fv-mini-ex repository (${REPO}). You did not write it; assume it has a flaw. Read DESIGN.md §9, §11–§13 and plan/BUILD_SPEC.md §12 and §13, and the topic's catalog entry "#### ${e.id} " in ${catalogOf(e)}.
 ${text}
 
 1. ${wrong}

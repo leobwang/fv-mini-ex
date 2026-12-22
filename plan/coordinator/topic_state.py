@@ -1,10 +1,12 @@
-"""topic_state.py <lang> <NN_topic> <scratch dir> <runId>[,<runId>...] [--limit N] [--output FILE]
+"""topic_state.py <lang> <NN_topic> <scratch dir> <runId>[,<runId>...] [--limit N] [--output FILE] [--ids ID,ID...]
 Rebuild every problem's build state from the workflow journals of all runs of one topic, so a run that
 stopped (usage limit, restart) continues at the first unfinished stage instead of redoing finished ones.
 (resumeFromRunId replays only the calls before the first unfinished one and reruns everything after it.)
 Prints the build-topic args: unfinished entries only, each with `have` = its finished stages; review and
 learner reports go to files in the scratch dir. With --output, also writes a merged result in the shape
-process_topic.py reads. Exit code 0: every problem finished; 3: some are not (the args list them)."""
+process_topic.py reads. --ids keeps
+only these problems (shared-row problems added to a topic that is already done; their run may span topics).
+Exit code 0: every problem finished; 3: some are not (the args list them)."""
 import glob, json, re, subprocess, sys
 from pathlib import Path
 S = Path(__file__).resolve().parent
@@ -12,6 +14,10 @@ lang, topic, scratch, runs = sys.argv[1:5]
 opt = lambda n, d: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
 scratch = Path(scratch) / f"state-{lang}-{topic}"; scratch.mkdir(parents=True, exist_ok=True)
 info = json.loads(subprocess.check_output(["python3", str(S / "topic_entries.py"), lang, topic], text=True))
+if "--ids" in sys.argv:
+    only = set(opt("--ids", "").split(","))
+    info["entries"] = [e for e in info["entries"] if e["id"] in only]
+    if len(info["entries"]) != len(only): sys.exit(f"not in the catalog file: {sorted(only - {e['id'] for e in info['entries']})}")
 ev, conventions = {}, None
 for r in [x for x in runs.split(",") if x]:
     js = glob.glob(str(Path.home() / f".claude/projects/*/*/subagents/workflows/{r}/journal.jsonl"))
