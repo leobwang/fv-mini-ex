@@ -237,29 +237,29 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E139 | A run through a lossy channel | Relation.ReflTransGen, ReflTransGen.single/.tail/.head, constructors of an inductive step relation, record update syntax |  | - |
-| E140 | A distance-vector round never beats a neighbour's offer | ℕ∞ (ENat) costs with ⊤, Finset.inf, Finset.inf_le, if_neg |  | - |
-| E141 | NetKAT: a write followed by its own test | Set-valued policy semantics, funext + Set.ext, Set.mem_iUnion₂ / biUnion over a singleton, Function.update_self |  | - |
-| E142 | The geometric queue-length law sums to one | HasSum, hasSum_geometric_of_lt_one, HasSum.mul_left, mul_inv_cancel₀ |  | - |
-| M226 | Stop-and-wait with sequence numbers survives any channel | induction on ReflTransGen, cases on the step relation, strengthening to an inductive invariant, List.IsPrefix / prefix_iff_eq_take / take_add_one |  | - |
-| M227 | The alternating-bit protocol fails over a reordering channel | existential witness traces, ReflTransGen.head chains with inferred intermediate states, decide for list membership and prefix |  | - |
-| M228 | Stop-and-wait delivers everything under bounded loss | liveness as progress under bounded fairness, round counters, safety invariant out = take i ∨ out = take (i+1), monotonicity of i, induction on n |  | - |
-| M229 | Next hops chosen on shortest paths cannot loop | Function.iterate (f^[k]) and iterate_succ_apply', a decreasing potential D(nh^[k] v) + k ≤ D v, induction on k |  | - |
-| M230 | Updating routes destination-first keeps every packet delivered | two-phase delivery argument, strong induction (Nat.strong_induction_on) on a rank, composing iterates (Function.iterate_add_apply), counterexample by an invariant on iterates |  | - |
-| M231 | Count to infinity, and poisoned reverse | ℕ∞ arithmetic (WithTop.add_ne_top, gcongr, push_cast), Finset.inf over Fin 3 (Fin.univ_succ, Finset.inf_insert), Function.iterate_succ_apply', Function.iterate_add_apply, Function.iterate_fixed |  | - |
-| M232 | A NetKAT-style equational theory is sound | rule induction on an inductive equivalence, Set.ext under ⋃, Function.update_comm / update_of_ne, building a derivation from axioms (Eqv.trans chains) |  | - |
-| M233 | Multi-hop forwarding with NetKAT star | Kleene star as a union of iterates, Set.mem_iUnion, induction over Function.iterate, invariant-based (safety) reasoning via star_induct, concrete reachability witnesses |  | - |
-| M234 | A token-bucket shaper's output conforms to (b, r) | recursively defined device state, ℕ subtraction under a ≤ hypothesis, Finset.sum_Ico_succ_top, Nat.le_induction with an accumulated invariant |  | - |
+| E139 | A run through a lossy channel | Relation.ReflTransGen, ReflTransGen.single/.tail/.head, constructors of an inductive step relation, record update syntax |  | OK |
+| E140 | A distance-vector round never beats a neighbour's offer | ℕ∞ (ENat) costs with ⊤, Finset.inf, Finset.inf_le, if_neg |  | OK |
+| E141 | NetKAT: a write followed by its own test | Set-valued policy semantics, funext + Set.ext, Set.mem_iUnion₂ / biUnion over a singleton, Function.update_self |  | OK |
+| E142 | The geometric queue-length law sums to one | HasSum, hasSum_geometric_of_lt_one, HasSum.mul_left, mul_inv_cancel₀ |  | OK |
+| M226 | Stop-and-wait with sequence numbers survives any channel | induction on ReflTransGen, cases on the step relation, strengthening to an inductive invariant, List.IsPrefix / prefix_iff_eq_take / take_add_one |  | OK |
+| M227 | The alternating-bit protocol fails over a reordering channel | existential witness traces, ReflTransGen.head chains with inferred intermediate states, decide for list membership and prefix |  | OK |
+| M228 | Stop-and-wait delivers everything under bounded loss | liveness as progress under bounded fairness, round counters, safety invariant out = take i ∨ out = take (i+1), monotonicity of i, induction on n |  | OK |
+| M229 | Next hops chosen on shortest paths cannot loop | Function.iterate (f^[k]) and iterate_succ_apply', a decreasing potential D(nh^[k] v) + k ≤ D v, induction on k |  | OK |
+| M230 | Updating routes destination-first keeps every packet delivered | two-phase delivery argument, strong induction (Nat.strong_induction_on) on a rank, composing iterates (Function.iterate_add_apply), counterexample by an invariant on iterates |  | OK |
+| M231 | Count to infinity, and poisoned reverse | ℕ∞ arithmetic (WithTop.add_ne_top, gcongr, push_cast), Finset.inf over Fin 3 (Fin.univ_succ, Finset.inf_insert), Function.iterate_succ_apply', Function.iterate_add_apply, Function.iterate_fixed |  | OK |
+| M232 | A NetKAT-style equational theory is sound | rule induction on an inductive equivalence, Set.ext under ⋃, Function.update_comm / update_of_ne, building a derivation from axioms (Eqv.trans chains) |  | OK |
+| M233 | Multi-hop forwarding with NetKAT star | Kleene star as a union of iterates, Set.mem_iUnion, induction over Function.iterate, invariant-based (safety) reasoning via star_induct, concrete reachability witnesses |  | OK |
+| M234 | A token-bucket shaper's output conforms to (b, r) | recursively defined device state, ℕ subtraction under a ≤ hypothesis, Finset.sum_Ico_succ_top, Nat.le_induction with an accumulated invariant |  | OK |
 | M235 | Backlog and delay bounds for a rate-latency server | ∃-form service curves, ℕ→ℝ casts (Nat.cast_sub, push_cast), case split on max, le_div_iff₀ / division bounds, monotone arrivals |  | - |
-| M236 | Lindley's recursion and Reich's backlog formula | Finset.sup' over range, Finset.le_sup' / sup'_le, Finset.sum_Ico_succ_top, le_antisymm induction over ℤ |  | - |
-| M237 | Little's law on a finite sample path | card as a sum of indicators (Finset.card_eq_sum_ones, sum_boole or card_filter), Finset.sum_comm, counting a filtered range as Ico (Nat.card_Ico) |  | - |
-| M238 | M/M/1: the chance that k or more packets are waiting is ρ^k | ProbabilityTheory.geometricMeasure, Measure.real of a set, MeasureTheory.measureReal_compl, MeasureTheory.sum_measureReal_singleton, geometricMeasure_real_singleton, geom_sum_mul, unitInterval coercion |  | - |
-| H137 | Alternating-bit protocol over lossy FIFO channels | inventing an inductive invariant, List.Pairwise as 'bits change at most once', Pairwise.sublist and pairwise_append, List.take/IsPrefix, a case split on rb = sb, induction on ReflTransGen |  | - |
+| M236 | Lindley's recursion and Reich's backlog formula | Finset.sup' over range, Finset.le_sup' / sup'_le, Finset.sum_Ico_succ_top, le_antisymm induction over ℤ |  | OK |
+| M237 | Little's law on a finite sample path | card as a sum of indicators (Finset.card_eq_sum_ones, sum_boole or card_filter), Finset.sum_comm, counting a filtered range as Ico (Nat.card_Ico) |  | OK |
+| M238 | M/M/1: the chance that k or more packets are waiting is ρ^k | ProbabilityTheory.geometricMeasure, Measure.real of a set, MeasureTheory.measureReal_compl, MeasureTheory.sum_measureReal_singleton, geometricMeasure_real_singleton, geom_sum_mul, unitInterval coercion |  | OK |
+| H137 | Alternating-bit protocol over lossy FIFO channels | inventing an inductive invariant, List.Pairwise as 'bits change at most once', Pairwise.sublist and pairwise_append, List.take/IsPrefix, a case split on rb = sb, induction on ReflTransGen |  | OK |
 | H138 | Bellman–Ford distance vectors converge in n − 1 rounds | induction on rounds with Finset.inf_le / exists_mem_eq_inf, ℕ∞ addition, list surgery to cut a cycle (nodup_iff_sublist, cons_sublist_iff, append_of_mem), pigeonhole List.Nodup.length_le_card, strong induction on route length |  | - |
-| H139 | Compiling conditional forwarding to a first-match flow table | writing a compiler def, firstMatch over append (Option.or), guarding rules by prepending a test to every pattern, structural induction on policies, Decidable instance for a ∀-pattern |  | - |
+| H139 | Compiling conditional forwarding to a first-match flow table | writing a compiler def, firstMatch over append (Option.or), guarding rules by prepending a test to every pattern, structural induction on policies, Decidable instance for a ∀-pattern |  | OK |
 | H140 | Network calculus: tandem servers pay the burst only once | min-plus convolution as Finset.inf', Finset.inf'_le / le_inf', composing ∃-form service guarantees, ℕ-subtraction reindexing (t − s₁) − (s₂ − s₁) = t − s₂, max-of-sums inequalities, reuse of a single-node bound |  | - |
-| H141 | M/M/1 has a stationary law iff λ < μ, and it is geometric | deriving cut equations from global balance by induction, closed form by induction, HasSum.unique, hasSum_geometric_of_lt_one.mul_left, non-summability via Summable.tendsto_atTop_zero, case split on π 0 = 0 |  | - |
-| H142 | AIMD congestion control converges to fairness | an iterated state machine over ℝ × ℝ, invariants (nonnegativity, the difference evolves as δ or βδ), bounded-window liveness (a congestion event within N cycles), tendsto_pow_atTop_nhds_zero_of_lt_one, squeeze_zero / Metric.tendsto_atTop |  | - |
+| H141 | M/M/1 has a stationary law iff λ < μ, and it is geometric | deriving cut equations from global balance by induction, closed form by induction, HasSum.unique, hasSum_geometric_of_lt_one.mul_left, non-summability via Summable.tendsto_atTop_zero, case split on π 0 = 0 |  | OK |
+| H142 | AIMD congestion control converges to fairness | an iterated state machine over ℝ × ℝ, invariants (nonnegativity, the difference evolves as δ or βδ), bounded-window liveness (a congestion event within N cycles), tendsto_pow_atTop_nhds_zero_of_lt_one, squeeze_zero / Metric.tendsto_atTop |  | OK |
 
 ### 15_databases
 
