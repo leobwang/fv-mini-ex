@@ -38,9 +38,9 @@ Lines that are not a pass: none.
 | Topic | Runs | Left on 2026-12-22, 00:57 |
 |---|---|---|
 | Lean 11 | `wf_7f036f23-78f,wf_98607674-f70` | H117–H119, H123: review, fix, learner run; H116, H120–H122: learner run (and fixes from it). The other 15 are done. M411 (shared row) not started |
-| Lean 12 | `wf_b962224b-617,wf_0065c1c9-36b` | E131–E134, M205 done; M206–M213, H125: review and fix (H125 also a learner run); M214, H124, H126–H130 to write |
+| Lean 12 | `wf_b962224b-617,wf_0065c1c9-36b,wf_402c939f-e5d` | H124–H126, H128, H129 unfinished (their agents failed in the account change); the other 16 are done |
 | Lean 14 | `wf_3203dca4-229` | started 2026-12-22, 02:03; all 23 to write |
-| Dafny shared rows | `wf_30d85f11-5ab,wf_307ad7cc-f66` | M287–M292 done; H162: fixes from its learner run; M293: review, fix |
+| Dafny | none | all 599 on `main`; densify pass (E057–E145 become E056–E144) on local branch `densify-dafny`, merged when the full checks pass |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22`. If the journals are lost, treat those folders as written but not reviewed.
