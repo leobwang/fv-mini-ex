@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (resumed 2026-12-21, 21:45; runs listed below)
+## Resume here (paused by the user 2026-12-22, 00:50; nothing is running)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit).
@@ -35,15 +35,16 @@ Lines that are not a pass: none.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
-| Topic | Runs | Left on 2026-12-21, 21:45 |
+| Topic | Runs | Left at the pause |
 |---|---|---|
-| Lean 15 | `wf_d7285f83-a9b` | started 2026-12-21, 22:23; all 22 to write |
-| Lean 11 | `wf_7f036f23-78f` | started 2026-12-21, 22:45; all 23 to write |
-| Lean 12 | `wf_b962224b-617` | started 2026-12-21, 23:27; all 21 to write |
+| Lean 15 | `wf_d7285f83-a9b` | H143: review, fix, learner run; H148: learner run (and fixes from it). The other 20 are done. M412 (shared row) not started |
+| Lean 11 | `wf_7f036f23-78f` | H117–H119, H123: review, fix, learner run; H116, H120–H122: learner run (and fixes from it). The other 15 are done. M411 (shared row) not started |
+| Lean 12 | `wf_b962224b-617` | E131–E134, M205 done; M206–M213, H125: review and fix (H125 also a learner run); M214, H124, H126–H130 to write |
+| Dafny shared rows | `wf_0e9de44a-731` | no agent had finished: M287–M290 have folders that may be incomplete; all 8 count as not written |
+| Verus shared rows | `wf_dfd4365c-179` | the same: M285–M288 have folders that may be incomplete; all 9 count as not written |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
-The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-21` (with the
-Verus 08 probe sketches in `scratch/`). If the journals are lost, treat those folders as written but not reviewed.
+The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22`. If the journals are lost, treat those folders as written but not reviewed.
 
 **After a run finishes or stops** (usage limit, restart; also from a new session):
 `python3 plan/coordinator/topic_state.py <lang> <topic> <scratch> <runs> --output <file>`. Exit 0: the
@@ -61,13 +62,16 @@ agents. Two or three full topics at a time.
   604, Lean 851). They now have IDs and entries, appended at the end of their tier (moving those of the early
   topics into place would renumber pre-v3 problems, which §3.2 forbids).
   - Dafny M287–M293, H162: run `wf_0e9de44a-731`. Verus M285–M288, H161–H165: run `wf_dfd4365c-179`.
+    To restart them, call Workflow with the args of those runs (in the session transcript; or rebuild them: lang,
+    topic `shared_rows`, limit 4, `conventions` = "the Topic conventions block of your catalog file" plus where the
+    probe solutions are, and one entry per ID with its own `topic` and `catalog`).
     One run spans several topics: for each topic call `topic_state.py <lang> <topic> <scratch> <run> --ids <its new
     IDs> --output F`, then `process_topic.py F --commit`.
   - Lean M410, H236–H241 (topic 02), M411 (11), M412 (15), M413 (17): not started. M414 is built with topic
     19; M415, M416, H242 with topic 28. For topics 11, 15 and 17 give `topic_state.py` the `--ids` to skip or add them.
   - Probe solutions of all 31 are kept in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/probes-shared/`.
   - Then the densify passes for Dafny (E056) and Verus (E080).
-- Phase 4: after 15 and 11: 12, 14, 25, 19, 20, 26, 27, 28, then topic 07's two
+- Phase 4: after 15, 11, 12: 14, 25, 19, 20, 26, 27, 28, then topic 07's two
   additions and the shared-row NEWs above.
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
   E080; plus any later drops).
