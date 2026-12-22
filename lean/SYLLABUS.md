@@ -185,27 +185,27 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E131 | Full adder cell | Bool.toNat, ^^, Bool.atLeastTwo, exhaustive case split (cases <;> cases <;> cases <;> rfl, decide +revert) |  | - |
-| E132 | Register file with hardwired x0 | Function.update, Function.update_self, Function.update_of_ne, if_pos/if_neg (rw [wr, if_neg h]) |  | - |
-| E133 | Running the tiny ISA: XOR swap and aliasing | symbolic execution of run/istep/exec by simp, Function.update_apply with register disequalities, BitVec.xor_assoc/xor_self/xor_zero |  | - |
-| E134 | An SC interleaving witness | Relation.ReflTransGen, .refl/.tail (or .head/.single), anonymous-constructor witness, rfl for the guards |  | - |
-| M205 | Ripple-carry adder equals BitVec + | BitVec.carry / carry_succ / carry_zero, induction on the bit index, BitVec.eq_of_getLsbD_eq, getLsbD_ofFnLE (Batteries), getLsbD_add, Bool.xor_assoc |  | - |
-| M206 | Carry-lookahead closed form | ∃/∀ over bounded Nat ranges, induction on i with carry_succ, Bool.atLeastTwo case analysis, Nat.lt_succ_iff_lt_or_eq, omega for the index bookkeeping |  | - |
-| M207 | x0 stays zero on every run | induction generalizing s, match on prog[pc]?, cases on Instr including the beq if, wr lemmas (register_file_x0), Function.update_of_ne with Ne.symm |  | - |
-| M208 | A countdown loop terminates and multiplies | loop invariant over machine states, run_add composition, a one-iteration lemma (4 steps), induction on the trip count, BitVec decrement via 0xFF (toNat + omega), ring on BitVec |  | - |
-| M209 | A reorder buffer commits in program order | rule induction on ReflTransGen, List.map over a modified list (map_map, fst unchanged), List.range_succ, List.range_eq_range' + List.range'_eq_append_iff, witness chain |  | - |
-| M210 | A write-back cache refines flat memory | abstraction-function refinement (view), the invariant needed for silent clean evictions, Function.update, funext, div/mod address arithmetic with omega |  | - |
-| M211 | Directory MSI keeps a single writer | invariant strengthening (directory agrees with caches), rule induction, if-then-else on Fin n functions, Option case analysis |  | - |
-| M212 | Store buffering: forbidden under SC, allowed under TSO | inductive invariant strengthening (pc facts plus the final disjunction), rule induction on ReflTransGen with cases on the step, TSO store-buffer semantics, witness chain |  | - |
-| M213 | Message passing: forbidden under TSO, allowed under PSO | invariant over store-buffer contents (the buffer is the right suffix of [(x,1),(y,1)] for pc0 and the drained count), memory monotonicity (mem y = 1 → mem x = 1), List cases on the buffer, contrasting witness chain |  | - |
-| M214 | Store-to-load forwarding is invisible to one thread | List foldl/reverse/find? reasoning (foldl_cons, reverse_cons, find?_append), induction on buf generalizing mem, abstraction function with stuttering (a drain maps to zero SC steps), ReflTransGen.tail in the simulation |  | - |
-| H124 | Burch-Dill flushing for a 2-stage pipeline with branch squash | Burch-Dill flush abstraction, stuttering refinement (k ∈ {0,1}), pipeline invariant relating latch pc to fetch pc, Option/beq case splits, Function.iterate |  | - |
-| H125 | Parallel-prefix (Sklansky) carry network | well-founded recursion and its functional induction (sk.induct, or strong induction on length), associativity, a scan-append lemma, List.getD/getElem with map/range, BitVec.carry_succ |  | - |
-| H126 | Sequential shift-add multiplier | loop invariant acc + a * b = x * y on a sequential circuit, lsb decomposition b = 2*(b >>> 1) + lsb via toNat, shiftLeft as multiplication by 2, iterated shifts (shiftRight_add), ushiftRight_eq_zero, ring on BitVec |  | - |
-| H127 | 3-stage pipeline with forwarding refines the ISA | Burch-Dill with an invariant, bypass/forwarding correctness, the x0 guard in the forwarding condition, Option/product case splits, Function.iterate induction, a concrete counterexample |  | - |
-| H128 | Out-of-order completion with in-order commit is correct | refinement against a fold-defined reference, an invariant with indexed list facts, youngest-writer lookup via reverse/find?, List.set/take/drop/getElem? lemmas, rule induction |  | - |
-| H129 | Snooping MSI coherence refines an atomic memory | labeled transition systems and trace inclusion, forward simulation with an abstraction value, SWMR plus the data-value invariant, Fin n function updates, case split on the owner |  | - |
-| H130 | Fence before every load makes TSO sequentially consistent | lagging-PC forward simulation (SC pc = TSO pc − \|buf\|), buffer-window invariant (buffered entries are exactly the store instructions just before pc), stuttering simulation, rule induction, List drop/take/getElem? reasoning |  | - |
+| E131 | Full adder cell | Bool.toNat, ^^, Bool.atLeastTwo, exhaustive case split (cases <;> cases <;> cases <;> rfl, decide +revert) |  | OK |
+| E132 | Register file with hardwired x0 | Function.update, Function.update_self, Function.update_of_ne, if_pos/if_neg (rw [wr, if_neg h]) |  | OK |
+| E133 | Running the tiny ISA: XOR swap and aliasing | symbolic execution of run/istep/exec by simp, Function.update_apply with register disequalities, BitVec.xor_assoc/xor_self/xor_zero |  | OK |
+| E134 | An SC interleaving witness | Relation.ReflTransGen, .refl/.tail (or .head/.single), anonymous-constructor witness, rfl for the guards |  | OK |
+| M205 | Ripple-carry adder equals BitVec + | BitVec.carry / carry_succ / carry_zero, induction on the bit index, BitVec.eq_of_getLsbD_eq, getLsbD_ofFnLE (Batteries), getLsbD_add, Bool.xor_assoc |  | OK |
+| M206 | Carry-lookahead closed form | ∃/∀ over bounded Nat ranges, induction on i with carry_succ, Bool.atLeastTwo case analysis, Nat.lt_succ_iff_lt_or_eq, omega for the index bookkeeping |  | OK |
+| M207 | x0 stays zero on every run | induction generalizing s, match on prog[pc]?, cases on Instr including the beq if, wr lemmas (register_file_x0), Function.update_of_ne with Ne.symm |  | OK |
+| M208 | A countdown loop terminates and multiplies | loop invariant over machine states, run_add composition, a one-iteration lemma (4 steps), induction on the trip count, BitVec decrement via 0xFF (toNat + omega), ring on BitVec |  | OK |
+| M209 | A reorder buffer commits in program order | rule induction on ReflTransGen, List.map over a modified list (map_map, fst unchanged), List.range_succ, List.range_eq_range' + List.range'_eq_append_iff, witness chain |  | OK |
+| M210 | A write-back cache refines flat memory | abstraction-function refinement (view), the invariant needed for silent clean evictions, Function.update, funext, div/mod address arithmetic with omega |  | OK |
+| M211 | Directory MSI keeps a single writer | invariant strengthening (directory agrees with caches), rule induction, if-then-else on Fin n functions, Option case analysis |  | OK |
+| M212 | Store buffering: forbidden under SC, allowed under TSO | inductive invariant strengthening (pc facts plus the final disjunction), rule induction on ReflTransGen with cases on the step, TSO store-buffer semantics, witness chain |  | OK |
+| M213 | Message passing: forbidden under TSO, allowed under PSO | invariant over store-buffer contents (the buffer is the right suffix of [(x,1),(y,1)] for pc0 and the drained count), memory monotonicity (mem y = 1 → mem x = 1), List cases on the buffer, contrasting witness chain |  | OK |
+| M214 | Store-to-load forwarding is invisible to one thread | List foldl/reverse/find? reasoning (foldl_cons, reverse_cons, find?_append), induction on buf generalizing mem, abstraction function with stuttering (a drain maps to zero SC steps), ReflTransGen.tail in the simulation |  | OK |
+| H124 | Burch-Dill flushing for a 2-stage pipeline with branch squash | Burch-Dill flush abstraction, stuttering refinement (k ∈ {0,1}), pipeline invariant relating latch pc to fetch pc, Option/beq case splits, Function.iterate |  | OK |
+| H125 | Parallel-prefix (Sklansky) carry network | well-founded recursion and its functional induction (sk.induct, or strong induction on length), associativity, a scan-append lemma, List.getD/getElem with map/range, BitVec.carry_succ |  | OK |
+| H126 | Sequential shift-add multiplier | loop invariant acc + a * b = x * y on a sequential circuit, lsb decomposition b = 2*(b >>> 1) + lsb via toNat, shiftLeft as multiplication by 2, iterated shifts (shiftRight_add), ushiftRight_eq_zero, ring on BitVec |  | OK |
+| H127 | 3-stage pipeline with forwarding refines the ISA | Burch-Dill with an invariant, bypass/forwarding correctness, the x0 guard in the forwarding condition, Option/product case splits, Function.iterate induction, a concrete counterexample |  | OK |
+| H128 | Out-of-order completion with in-order commit is correct | refinement against a fold-defined reference, an invariant with indexed list facts, youngest-writer lookup via reverse/find?, List.set/take/drop/getElem? lemmas, rule induction |  | OK |
+| H129 | Snooping MSI coherence refines an atomic memory | labeled transition systems and trace inclusion, forward simulation with an abstraction value, SWMR plus the data-value invariant, Fin n function updates, case split on the owner |  | OK |
+| H130 | Fence before every load makes TSO sequentially consistent | lagging-PC forward simulation (SC pc = TSO pc − \|buf\|), buffer-window invariant (buffered entries are exactly the store instructions just before pc), stuttering simulation, rule induction, List drop/take/getElem? reasoning |  | OK |
 
 ### 13_distributed_systems
 
