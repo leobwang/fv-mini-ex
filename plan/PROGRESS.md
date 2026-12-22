@@ -31,13 +31,13 @@ Lines that are not a pass: none.
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
 - Phase 3 new entries: Dafny topics 01–23 (all); Verus topics 01–23 (all) plus the shared rows; Verus is renumbered (E080–E151) and complete at 604.
-- Phase 4: Lean topics 13, 15, 16, 17, 18, 21, 22, 23, 24.
+- Phase 4: Lean topics 11, 13, 15, 16, 17, 18, 21, 22, 23, 24.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
 | Topic | Runs | Left on 2026-12-22, 00:57 |
 |---|---|---|
-| Lean 11 | `wf_7f036f23-78f,wf_98607674-f70` | H117–H119, H123: review, fix, learner run; H116, H120–H122: learner run (and fixes from it). The other 15 are done. M411 (shared row) not started |
+| Lean 02 and 17 additions | `wf_e1bd7afe-cb5` | started 2026-12-22, 02:21: M410, H236–H241 (topic 02), M413 (topic 17); use `--ids` |
 | Lean 12 | `wf_b962224b-617,wf_0065c1c9-36b,wf_402c939f-e5d` | H124–H126, H128, H129 unfinished (their agents failed in the account change); the other 16 are done |
 | Lean 14 | `wf_3203dca4-229` | started 2026-12-22, 02:03; all 23 to write |
 | Dafny | none | all 599 on `main`; densify pass (E057–E145 become E056–E144) on local branch `densify-dafny`, merged when the full checks pass |
@@ -66,11 +66,11 @@ agents. Two or three full topics at a time.
     probe solutions are, and one entry per ID with its own `topic` and `catalog`).
     One run spans several topics: for each topic call `topic_state.py <lang> <topic> <scratch> <run> --ids <its new
     IDs> --output F`, then `process_topic.py F --commit`.
-  - Lean M410, H236–H241 (topic 02), M413 (17): not started; M411 is in the Lean 11 run, M412 is done. M414 is built with topic
+  - Lean M410, H236–H241 (topic 02), M413 (17): running; M411, M412 are done. M414 is built with topic
     19; M415, M416, H242 with topic 28. For topics 11, 15 and 17 give `topic_state.py` the `--ids` to skip or add them.
   - Probe solutions of all 31 are kept in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/probes-shared/`.
   - Then the densify pass for Dafny (E056): `renumber.py`, then `plan/coordinator/densify_docs.py`, refreeze, full checks.
-- Phase 4: after 11, 12, 14: 25, 19, 20, 26, 27, 28, then topic 07's two
+- Phase 4: after 12, 14: 25, 19, 20, 26, 27, 28, then topic 07's two
   additions and the shared-row NEWs above.
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
   E080; plus any later drops).
