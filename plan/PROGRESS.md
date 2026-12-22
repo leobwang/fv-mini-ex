@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (resumed 2026-12-22, 01:54, after an account change; the runs below are active)
+## Resume here (resumed 2026-12-22, 09:36, after a usage limit; the runs below are active)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit).
@@ -35,12 +35,12 @@ Lines that are not a pass: none.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
-| Topic | Runs | Left on 2026-12-22, 00:57 |
+| Topic | Runs | Left on 2026-12-22, 09:36 |
 |---|---|---|
-| Lean 07 additions | `wf_ce819a63-f0a` | started 2026-12-22, 03:16: M408, M409 |
-| Lean 14 | `wf_3203dca4-229` | started 2026-12-22, 02:03; all 23 to write |
-| Lean 25 | `wf_e7c831d1-03e` | started 2026-12-22, 02:35; all 19 to write |
-| Lean 19 | `wf_fe42f17a-7cb` | started 2026-12-22, 03:16; all 26 to write (M414 included) |
+| Lean 07 additions | `wf_ce819a63-f0a,wf_5bd6c86f-aed` | M409 finished; M408 to write |
+| Lean 14 | `wf_3203dca4-229,wf_4010085b-2e4` | all 23 written, 7 finished; the other 16 need reviews, fixes, and learner runs for the hards |
+| Lean 25 | `wf_e7c831d1-03e,wf_476ab7ab-129` | all 19 written, 3 finished; the other 16 need reviews, fixes, and learner runs for the hards |
+| Lean 19 | `wf_fe42f17a-7cb,wf_4753776d-346` | E157–E160, M289 finished; 21 to write (M414 included; M290–M295 have half-written folders) |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22`. If the journals are lost, treat those folders as written but not reviewed.
