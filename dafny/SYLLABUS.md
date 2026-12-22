@@ -453,7 +453,7 @@ BUILD_SPEC §12 passes.
 | M124 | MESI without a ghost history | refinement mapping instead of a ghost variable, seq comprehension for broadcast state changes, silent transitions |  | OK |
 | M125 | Store buffering: SC forbids, TSO allows | invariant over an interleaving semantics, existential witness by an explicit event trace, recursive function unfolding (fuel) |  | OK |
 | M126 | SIMT reconvergence stack | strengthening a non-inductive safety property (laminar family), set operations on lane masks, seq concatenation reasoning |  | OK |
-| M289 | A write-back cache refines memory | abstraction function computed from the state, controller functions checked by frozen refinement lemmas, index/tag address arithmetic (the victim's address is tag * LINES + Idx(a), not a), datatype and seq updates, building a concrete counterexample state | R36 | - |
+| M289 | A write-back cache refines memory | abstraction function computed from the state, controller functions checked by frozen refinement lemmas, index/tag address arithmetic (the victim's address is tag * LINES + Idx(a), not a), datatype and seq updates, building a concrete counterexample state | R36 | OK |
 
 ### 11_distributed_protocols
 
