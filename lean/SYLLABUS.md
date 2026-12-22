@@ -198,27 +198,27 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E135 | Majority quorums intersect | Finset (Fin n) as a quorum, Finset.card, Finset.inter_nonempty_of_card_lt_card_add_card, Finset.subset_univ, Fintype.card_fin, omega |  | - |
-| E136 | Happens-before through a message | Relation.TransGen (single, head), constructors of an inductive step relation, the frozen Exec structure |  | - |
-| E137 | G-counter merge keeps every increment | Pi lattice ⊔, Pi.sup_apply, le_sup_left, Finset.sum_le_sum |  | - |
-| E138 | A lock server: an inductive invariant over reachable states | Reachable via Relation.ReflTransGen, induction on reachability, cases on Next, Function.update_apply |  | - |
-| M215 | Read/write quorums: R + W > N, and it is tight | Finset.inter_nonempty_of_card_lt_card_add_card, Finset.univ.filter on Fin.val, Fin.card_filter_val_lt, Finset.card_compl, disjoint_compl_right |  | - |
-| M216 | Lamport clocks: the clock condition and its failed converse | TransGen induction, cases on Step, max/omega, a process-preservation invariant to refute HB, building a concrete Exec |  | - |
-| M217 | Consistent cuts form a lattice | TransGen induction, local-step downward closure via omega, Pi.sup_apply / Pi.inf_apply, lt_max_iff / lt_min_iff |  | - |
-| M218 | State-based CRDTs: any merge pattern converges | induction on an inductive tree, least-upper-bound characterization (sup_le_iff), le_antisymm |  | - |
-| M219 | PN-counter: the full merge is exact, a single replica is not | invented invariant (knowledge bounds and exact own slot), ReflTransGen induction, Finset.sup over replicas, Finset.sup_le / Finset.le_sup, funext, push_cast to ℤ, a concrete two-step execution |  | - |
-| M220 | OR-set: fresh tags make a concurrent add win | invented freshness invariant over ReflTransGen, Function.update over Fin 3, Finset.mem_union / mem_insert / mem_filter |  | - |
-| M221 | Two-phase commit is atomic | inductive Next with named guards, ReflTransGen induction, inventing an inductive invariant, Function.update_apply |  | - |
-| M222 | A regular register history that is not linearizable | List.Perm, List.mem_permutations, unfolding List.permutations with simp, rcases over the 6 orders, List.Pairwise, Bool-valued sequential spec |  | - |
-| M223 | Fair token ring: every node gets the token infinitely often | ∀t ∃t'≥t liveness shape, Nat.find for the first move after t, Nat.find_min, induction showing the holder is constant before it, Fin 3 arithmetic by decide, chaining a leads-to step twice |  | - |
-| M224 | Fair gossip makes CRDT replicas converge | monotonicity along the trace (Nat.le_induction), an upper-bound invariant, choose, Finset.sup of the chosen times as T, Finset.sup_le / Finset.le_sup, le_antisymm |  | - |
-| M225 | Consistent hashing: a join moves keys only to the new node | Finset.exists_min_image, injectivity of q ↦ (q + m - p) % m on [0,m) (case split q ≥ p, Nat.mod_eq_of_lt), Finset.mem_insert case split, le_antisymm, lt_of_le_of_ne |  | - |
-| H131 | Vector clocks characterize happens-before | Pi.lt_def / Pi.le_def, Pi.single_apply, TransGen induction, Nat.strong_induction_on on X.time, witness lemma, strict monotonicity of a clock component along a process |  | - |
-| H132 | Chandy-Lamport snapshots are consistent | FIFO channels as lists, Function.update on a doubly indexed channel map, list-shape invariants (xs ++ marker :: ys), ReflTransGen induction, case analysis per action and per channel |  | - |
-| H133 | Paxos voting: chosen values agree | majority quorum intersection, stability of a predicate under all actions, invariant (VotesSafe ∧ OneValuePerBallot), ReflTransGen induction, trichotomy on ballots |  | - |
-| H134 | Paxos: the phase-1 max-vote rule proposes safe values | the phase-1 lemma (ShowsSafe → SafeAt) by trichotomy c < k / c = k / k < c < b, SafeAt stability, an invariant linking votes to proposals to SafeAt, quorum intersection |  | - |
-| H135 | A single-server register is linearizable | ghost linearization log in an existential invariant, List.Perm, List.Pairwise for real-time order, sequential legality of an appended log, Function.update over clients, List.finRange / filterMap |  | - |
-| H136 | Token-ring mutual exclusion is starvation-free | weak fairness as a trace hypothesis, stable predicates, Nat.find for the first change, Fin n ring iteration with ℕ casts (open Fin.NatCast), proof by contradiction over infinite traces |  | - |
+| E135 | Majority quorums intersect | Finset (Fin n) as a quorum, Finset.card, Finset.inter_nonempty_of_card_lt_card_add_card, Finset.subset_univ, Fintype.card_fin, omega |  | OK |
+| E136 | Happens-before through a message | Relation.TransGen (single, head), constructors of an inductive step relation, the frozen Exec structure |  | OK |
+| E137 | G-counter merge keeps every increment | Pi lattice ⊔, Pi.sup_apply, le_sup_left, Finset.sum_le_sum |  | OK |
+| E138 | A lock server: an inductive invariant over reachable states | Reachable via Relation.ReflTransGen, induction on reachability, cases on Next, Function.update_apply |  | OK |
+| M215 | Read/write quorums: R + W > N, and it is tight | Finset.inter_nonempty_of_card_lt_card_add_card, Finset.univ.filter on Fin.val, Fin.card_filter_val_lt, Finset.card_compl, disjoint_compl_right |  | OK |
+| M216 | Lamport clocks: the clock condition and its failed converse | TransGen induction, cases on Step, max/omega, a process-preservation invariant to refute HB, building a concrete Exec |  | OK |
+| M217 | Consistent cuts form a lattice | TransGen induction, local-step downward closure via omega, Pi.sup_apply / Pi.inf_apply, lt_max_iff / lt_min_iff |  | OK |
+| M218 | State-based CRDTs: any merge pattern converges | induction on an inductive tree, least-upper-bound characterization (sup_le_iff), le_antisymm |  | OK |
+| M219 | PN-counter: the full merge is exact, a single replica is not | invented invariant (knowledge bounds and exact own slot), ReflTransGen induction, Finset.sup over replicas, Finset.sup_le / Finset.le_sup, funext, push_cast to ℤ, a concrete two-step execution |  | OK |
+| M220 | OR-set: fresh tags make a concurrent add win | invented freshness invariant over ReflTransGen, Function.update over Fin 3, Finset.mem_union / mem_insert / mem_filter |  | OK |
+| M221 | Two-phase commit is atomic | inductive Next with named guards, ReflTransGen induction, inventing an inductive invariant, Function.update_apply |  | OK |
+| M222 | A regular register history that is not linearizable | List.Perm, List.mem_permutations, unfolding List.permutations with simp, rcases over the 6 orders, List.Pairwise, Bool-valued sequential spec |  | OK |
+| M223 | Fair token ring: every node gets the token infinitely often | ∀t ∃t'≥t liveness shape, Nat.find for the first move after t, Nat.find_min, induction showing the holder is constant before it, Fin 3 arithmetic by decide, chaining a leads-to step twice |  | OK |
+| M224 | Fair gossip makes CRDT replicas converge | monotonicity along the trace (Nat.le_induction), an upper-bound invariant, choose, Finset.sup of the chosen times as T, Finset.sup_le / Finset.le_sup, le_antisymm |  | OK |
+| M225 | Consistent hashing: a join moves keys only to the new node | Finset.exists_min_image, injectivity of q ↦ (q + m - p) % m on [0,m) (case split q ≥ p, Nat.mod_eq_of_lt), Finset.mem_insert case split, le_antisymm, lt_of_le_of_ne |  | OK |
+| H131 | Vector clocks characterize happens-before | Pi.lt_def / Pi.le_def, Pi.single_apply, TransGen induction, Nat.strong_induction_on on X.time, witness lemma, strict monotonicity of a clock component along a process |  | OK |
+| H132 | Chandy-Lamport snapshots are consistent | FIFO channels as lists, Function.update on a doubly indexed channel map, list-shape invariants (xs ++ marker :: ys), ReflTransGen induction, case analysis per action and per channel |  | OK |
+| H133 | Paxos voting: chosen values agree | majority quorum intersection, stability of a predicate under all actions, invariant (VotesSafe ∧ OneValuePerBallot), ReflTransGen induction, trichotomy on ballots |  | OK |
+| H134 | Paxos: the phase-1 max-vote rule proposes safe values | the phase-1 lemma (ShowsSafe → SafeAt) by trichotomy c < k / c = k / k < c < b, SafeAt stability, an invariant linking votes to proposals to SafeAt, quorum intersection |  | OK |
+| H135 | A single-server register is linearizable | ghost linearization log in an existential invariant, List.Perm, List.Pairwise for real-time order, sequential legality of an appended log, Function.update over clients, List.finRange / filterMap |  | OK |
+| H136 | Token-ring mutual exclusion is starvation-free | weak fairness as a trace hypothesis, stable predicates, Nat.find for the first change, Fin n ring iteration with ℕ casts (open Fin.NatCast), proof by contradiction over infinite traces |  | OK |
 
 ### 14_networks
 
