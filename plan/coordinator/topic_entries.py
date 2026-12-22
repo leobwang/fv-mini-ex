@@ -4,7 +4,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 lang, stem = sys.argv[1], sys.argv[2]
 f = ROOT / f"plan/catalog/{lang}/{stem}.md"
-t = f.read_text()
+if f.exists(): t = f.read_text()
+else:  # Lean topic 07 predates v3: its two additions are a section of the index file
+    f = ROOT / f"plan/catalog/{lang}.md"
+    t = f.read_text().split(f"## Topic {stem[:2]} additions", 1)[1].split("\n## ", 1)[0]
 ents = []
 for b in re.split(r"^#### ", t, flags=re.M)[1:]:
     head, _, body = b.partition("\n")
