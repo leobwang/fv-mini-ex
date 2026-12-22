@@ -682,7 +682,7 @@ BUILD_SPEC §12 passes.
 | M284 | Semi-implicit Euler keeps a shadow energy; explicit Euler blows up | n-step induction over an integrator, completing the square as an explicit assert, calc with reassociation of a nonlinear product |  | OK |
 | M285 | Uniform-grid neighbour query is complete when the cell size covers the radius | Euclidean division facts with a symbolic divisor, a nonlinear monotonicity helper lemma, set comprehension over map buckets, counterexample instance |  | OK |
 | M286 | Sweep-and-prune along x finds every overlapping pair | pruning lemma from sortedness (everything past the break is separated on x), recursion over a pair index, set-of-tuples extensionality |  | OK |
-| M293 | A collision impulse conserves momentum and never creates energy | nonlinear integer arithmetic split into helper lemmas on bare variables, quadratic difference factored as `j * ((m1 + m2)*j - 2*d)`, floor division by a variable, exact division by a uniqueness lemma, conditional lemma call in a method, counterexample witness | R62 | - |
+| M293 | A collision impulse conserves momentum and never creates energy | nonlinear integer arithmetic split into helper lemmas on bare variables, quadratic difference factored as `j * ((m1 + m2)*j - 2*d)`, floor division by a variable, exact division by a uniqueness lemma, conditional lemma call in a method, counterexample witness | R62 | OK |
 
 ## Hard
 
