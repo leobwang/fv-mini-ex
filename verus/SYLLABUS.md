@@ -937,7 +937,7 @@ BUILD_SPEC §12 passes.
 | H124 | KV-cache offload never reads a block in flight | exec struct with enum-per-block state, learner-written wf with slot-ownership injectivity, free-slot search loop over Vec<bool>, ghost Seq content tags, Vec::set on enum entries |  | OK |
 | H125 | FaRM per-line versions make one READ consistent | interleaving spec state machine, ghost true-version mirrors, truncated-counter window argument, learner-found invariant over observed entries |  | OK |
 | H126 | Dateline virtual channels break the ring cycle | closed-form route via Seq::new and %, exists in the CDG edge definition, learner-found rank function, induction along a path, explicit counterexample witness |  | OK |
-| H164 | Ring all-reduce for every n | nested Seq::new step functions, learner-written window sum, induction on the step count with a quantified hypothesis, triggers at computed ring indices, window sum as a difference of prefix sums, two-phase composition, wraparound without `%` | R49 | - |
+| H164 | Ring all-reduce for every n | nested Seq::new step functions, learner-written window sum, induction on the step count with a quantified hypothesis, triggers at computed ring indices, window sum as a difference of prefix sums, two-phase composition, wraparound without `%` | R49 | OK |
 
 ### 19_gpu_kernels
 
