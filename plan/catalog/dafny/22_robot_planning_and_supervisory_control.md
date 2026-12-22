@@ -2,7 +2,50 @@
 
 Catalog section for `dafny/medium|hard/22_robot_planning_and_supervisory_control/` (warm-ups in `dafny/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../dafny.md`](../dafny.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E141, E142, M263)
+
+- **Grid model, word for word in every grid problem.** Use `datatype Cell = Cell(r: int, c: int)` (row r, column c, any integers) with the comment `// A grid cell: row r, column c.` Use `predicate Adj4(a: Cell, b: Cell)` with the comment `// 4-connectivity: b is one step from a along a grid axis.`, and copy its two-disjunct body exactly from E141/M263. `Adj4` is not ghost, so code may call it.
+- **Bounds and occupancy.** When the grid is given as `h, w: nat`, bounds are `predicate InGrid(x: Cell, h: nat, w: nat) { 0 <= x.r < h && 0 <= x.c < w }`. When the grid is an `occ: array2<bool>` (true = occupied), use `ghost predicate Free(occ: array2<bool>, x: Cell) reads occ { 0 <= x.r < occ.Length0 && 0 <= x.c < occ.Length1 && !occ[x.r, x.c] }`. `Free` puts its bounds inline and does not call `InGrid`. Keep `Free` ghost: code reads `occ` itself, and the cheatsheet says so.
+- **M263 does not match the catalog.** The catalog entry still says `CheckPath` / `ValidPath(occ, p, s, g)`. The built problem is instead `method SafePrefix(occ, p) returns (k: nat)`, the longest safe prefix. Its four ensures are: `k <= |p|`; every `p[i]` with i < k is Free; `forall i :: 0 <= i < k - 1 ==> Adj4(p[i], p[i + 1])`; and `k < |p| ==> !Free(occ, p[k]) || (0 < k && !Adj4(p[k - 1], p[k]))`. There is no `ValidPath` in the topic. A later problem that needs path validity (M265's `Walk`, M266, H151) restates "consecutive cells are Adj4" in that index form, `forall i :: 0 <= i < |p| - 1 ==> Adj4(p[i], p[i + 1])`. Update the M263 catalog entry.
+- **Shield.** The shape is a function, not a method: `Shield(safe: seq<bool>, a: nat, fallback: nat): nat` (E142). Actions are indices into a safe-set `seq<bool>`. Minimal interference is stated as `safe[a] ==> Shield(…) == a`. H152 extends this text and keeps the name `Shield`.
+- **Dynamics.** Use frozen step functions plus a frozen fold over an event or input `seq`, as the catalog's Modeling rules say. None was built in the pilot, so the first writer of M268 or M269 fixes the fold's name and records it here.
+- **Files.** Use the four files. The header line is `// ID | Title | time | tag, tag, …, robotics`, then `GOAL`, `GUIDE` (lists the entries), `SKELETON · <Name>`, `BEGIN SPEC` … `END SPEC`, and HINTS H1–H3 below the spoiler rule. Only core Dafny 4.11: no imports, no Std, and each problem defines its own Option. The spec region is self-contained, with each shared definition (and its one-line comment) repeated verbatim, and no problem ID appears in it.
+- **Guide and cheatsheet layout.** The guide has `module <ID>Guide { … }` with a "guide's own objects" block, then Part R (one construct each, toggle line `// ◀ Rk`, probes `// ? …`), then Part W (combinations). The cheatsheet has these sections:
+  - Assumed / New here
+  - "The domain in one paragraph". This paragraph names which definitions are word for word from earlier problems, and what is not modelled.
+  - How to read an entry
+  - Reading the verifier output (a table with the exact Dafny messages)
+  - `## Part 1 · \`Name\``, with `###` subsections
+  - Traps
+  - `## Cheatsheet`
+- **Guide placeholder objects.** Never use `Cell`, `occ`, `Adj4` or `Free` in a guide. The pilot's substitutes:
+  - E141: `Pt(x, y)` / `InBox` / `DiagAdj` (diagonal moves) in place of the cell, grid and 4-adjacency.
+  - M263: height map `h: array2<int>`, `Pos(x, y)`, ghost `Below(h, q, cap)` reads h (stands in for `Free`), and ordinary `Gentle(a, b)` (stands in for `Adj4`).
+  - E142: a speed governor `limit[g]` in place of the safe set.
+  - Later problems: keep this split (ghost-with-reads stand-in vs. callable stand-in) and pick objects that are not grid cells.
+- **SKELETON style.** Write numbered steps, each ending with the entry tags (`R2, W1`). Then a "Checkpoints." paragraph. Each checkpoint names one removed piece and gives the exact Dafny message plus where it lands (line, or related location the matching ensures). End with "Try a checkpoint on a copy of this file: tools/check-file <copy>." The learner confirmed all 7 M263 checkpoints on a real verifier run. Keep every checkpoint backed by a real run.
+- **Measured facts** (Dafny 4.11):
+  - The "every element/pair before i" invariant (pair form `forall j :: 0 <= j < i - 1 ==> P(s[j], s[j + 1])`) plus an early `return i` closes first-bad-index specs with no proof step. Z3 matches the new pair (i-1, i) by itself.
+  - Reading an `array2` with no bounds test gives two errors: "index 0 out of range" and "index 1 out of range".
+  - A dropped invariant is reported once per failing ensures, at ONE return path. Which path changes: with one invariant dropped it shows at the first `return i`; with both dropped, both errors show at `return |p|`. State both cases whenever a checkpoint depends on this.
+  - A missing early-return test gives "invariant could not be proved to be maintained".
+  - `if !Free(..) { return i; }` gives "return statement is not allowed in this context (because it is guarded by a specification-only expression)" plus "assignment to non-ghost variable…".
+  - A set comprehension must range over a literal of candidates (`y in {…} && InGrid(y, h, w)`). The unbounded form is rejected as "must be finite".
+  - Dropping the filter adds a no-trigger warning.
+  - `|comprehension|` is unknown without a lemma.
+- **The bounds-test toggle.** `guide_sync.py` has no row kind for the two array2 index messages, so a bounds test cannot be a `// ◀` toggle. Show it with before/after `// ?` probes, and put the error text in the SKELETON checkpoints.
+- **What the learner flagged.** Nothing misleading. Write invariants in index form (`forall j :: 0 <= j < i ==> …`), never `p[..i]` slices, and say once in the cheatsheet why: they then match the index-form ensures with k replaced by i. Keep the medium a close extension of W1 plus one R entry, which gave about 6-8 minutes and 1 verifier run. Hard problems must not exceed the 40-run limit.
+- **Catalog traps to state wherever they occur** (all probed):
+  - a nat local inferred as int;
+  - untyped `t` in `forall c, t` over `set<(Cell, nat)>` becomes int;
+  - negating a nat;
+  - unbounded datatype comprehension;
+  - an inline `exists` over arithmetic has no trigger, so wrap it in a named ghost predicate.
+
+I made no edits. The two lines that are not settled yet are the catalog mismatch for M263 (`SafePrefix` was built, the catalog still says `CheckPath` / `ValidPath`) and the dynamics fold name, which the first writer of M268 or M269 has to set.
+
 
 **Scope:** Dafny topic 22 is about the safety of robot planners and supervisors over discrete integer models: grid and graph planners (path validity, configuration-space inflation, heuristics, RRT, MAPF), task-plan checking (STRIPS), runtime assurance (shields, simplex monitors, watchdogs, safety games), sound over-approximation (interval reachability, ReLU policy bounds), and the mapping and middleware pieces a planner trusts (log-odds grids, voxel filtering, ROS 2 KEEP_LAST queues, timestamp pairing). Simulation belongs to Dafny topic 23: simulator kernels, discrete-event scheduling, deterministic replay, integrators, AABB overlap and tunneling collision all go there. Here, simulation appears only as frozen discrete-time plant step functions that a safety claim is stated over (watchdog travel, simplex plant, reachability tube). Other boundaries: generic BFS, Dijkstra and walk lemmas on adjacency lists are 06; the generic greatest-fixpoint characterization of safety is 09 H063; protocol state machines are 11 and 12; schedulers are 20; continuous ODEs, liveness and probabilistic completeness are Lean.
 

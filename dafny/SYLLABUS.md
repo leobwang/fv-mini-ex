@@ -263,8 +263,8 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E141 | Grid neighbours, 4-connected | set comprehension over a set literal of candidates, function ensures |  | - |
-| E142 | A safe-RL shield | function requires/ensures, if-then-else expression |  | - |
+| E141 | Grid neighbours, 4-connected | set comprehension over a set literal of candidates, function ensures |  | OK |
+| E142 | A safe-RL shield | function requires/ensures, if-then-else expression |  | OK |
 
 #### 23_discrete_event_and_physics_simulation
 
@@ -647,18 +647,18 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| M263 | Occupancy-grid path checker | array2 indexing with bounds guards, a loop with two prefix invariants (free cells, adjacent pairs), early return, reads clause on a ghost predicate |  | - |
-| M264 | Configuration space of a square robot | new array2, four nested loops with quantified row/column/footprint invariants, break out of an inner scan |  | - |
-| M265 | Manhattan heuristic is admissible on a 4-grid | function-typed parameter, {:induction false} recursion on p[1..] combined with a one-step lemma, existential counterexample |  | - |
-| M266 | First conflict between two agents' plans | loop up to the horizon max(\|a\|, \|b\|) with a no-conflict-so-far invariant, a forall statement reducing every u >= horizon to horizon - 1, nat-quantified postconditions |  | - |
-| M267 | STRIPS plan validator | set difference/union/subset, a loop with a 'remaining validity' invariant (Valid(s0, plan, goal) <==> Valid(s, plan[i..], goal)), prefix slices with Final(s0, plan[..i]) == s and a Final-snoc helper, diagnostic out-parameter |  | - |
-| M268 | A heartbeat watchdog bounds unsupervised travel | strengthening the induction hypothesis (the bound grows with Min(now - lastHB, T)), recursion on evs[..\|evs\|-1], match on events |  | - |
-| M269 | Simplex monitor: recoverable set by braking | designing a recursive spec function (stopping distance and stop time), {:induction false} upper-bound and attainment lemmas, forall-n introduction, an index-shift lemma for Iter |  | - |
-| M270 | Interval reachability for a 2-D integer linear plant | composing six scalar soundness facts per step (the empty composition runs out of resources), induction over time steps, a safety corollary from an over-approximation |  | - |
-| M271 | ReLU policy output stays within actuator limits | seq dot-product induction, forall statement over output neurons, layer composition, ReLU monotonicity |  | - |
-| M272 | Clamped log-odds occupancy updates | induction over a fold with two sequences in lockstep, monotonicity of Clamp, concrete counterexample for an exists |  | - |
-| M273 | Voxel-grid downsampling | a compiled seen-set alongside a seq accumulator, a membership invariant with exists, an explicit index proof after append, a final forall statement for the exists postcondition |  | - |
-| M274 | ROS 2 KEEP_LAST(depth) subscription queue | {:induction false} induction on evs[..\|evs\|-1], index-mapping helpers for snoc and drop-oldest on concatenations, a membership-subset assert, match on events |  | - |
+| M263 | Occupancy-grid path checker | array2 indexing with bounds guards, a loop with two prefix invariants (free cells, adjacent pairs), early return, reads clause on a ghost predicate |  | OK |
+| M264 | Configuration space of a square robot | new array2, four nested loops with quantified row/column/footprint invariants, break out of an inner scan |  | OK |
+| M265 | Manhattan heuristic is admissible on a 4-grid | function-typed parameter, {:induction false} recursion on p[1..] combined with a one-step lemma, existential counterexample |  | OK |
+| M266 | First conflict between two agents' plans | loop up to the horizon max(\|a\|, \|b\|) with a no-conflict-so-far invariant, a forall statement reducing every u >= horizon to horizon - 1, nat-quantified postconditions |  | OK |
+| M267 | STRIPS plan validator | set difference/union/subset, a loop with a 'remaining validity' invariant (Valid(s0, plan, goal) <==> Valid(s, plan[i..], goal)), prefix slices with Final(s0, plan[..i]) == s and a Final-snoc helper, diagnostic out-parameter |  | OK |
+| M268 | A heartbeat watchdog bounds unsupervised travel | strengthening the induction hypothesis (the bound grows with Min(now - lastHB, T)), recursion on evs[..\|evs\|-1], match on events |  | OK |
+| M269 | Simplex monitor: recoverable set by braking | designing a recursive spec function (stopping distance and stop time), {:induction false} upper-bound and attainment lemmas, forall-n introduction, an index-shift lemma for Iter |  | OK |
+| M270 | Interval reachability for a 2-D integer linear plant | composing six scalar soundness facts per step (the empty composition runs out of resources), induction over time steps, a safety corollary from an over-approximation |  | OK |
+| M271 | ReLU policy output stays within actuator limits | seq dot-product induction, forall statement over output neurons, layer composition, ReLU monotonicity |  | OK |
+| M272 | Clamped log-odds occupancy updates | induction over a fold with two sequences in lockstep, monotonicity of Clamp, concrete counterexample for an exists |  | OK |
+| M273 | Voxel-grid downsampling | a compiled seen-set alongside a seq accumulator, a membership invariant with exists, an explicit index proof after append, a final forall statement for the exists postcondition |  | OK |
+| M274 | ROS 2 KEEP_LAST(depth) subscription queue | {:induction false} induction on evs[..\|evs\|-1], index-mapping helpers for snoc and drop-oldest on concatenations, a membership-subset assert, match on events |  | OK |
 
 ### 23_discrete_event_and_physics_simulation
 
@@ -937,11 +937,11 @@ BUILD_SPEC §12 passes.
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| H150 | RRT whose every edge is collision-free | growing parallel seqs as a tree with an ordering invariant, a nearest-neighbour scan proved equal to a recursive argmin, a collision loop over obstacles using a given lemma, parent-pointer extraction with decreases, a driver loop over an input sample stream related to a ghost fold |  | - |
-| H151 | Prioritized MAPF with an exact reservation table | a learner-designed abstraction invariant over tuple sets and maps, compiled set/map membership checks, infinite-horizon case analysis (moving vs parked agents), set comprehensions over plan indices, a driver loop |  | - |
-| H152 | Solve a safety game, then shield an agent | greatest-fixpoint iteration on sets (while true, decreases \|W\|), a set comprehension with an inner exists, strict-subset cardinality, a maximality invariant over all controlled invariants, a recursive action-search function, run induction |  | - |
-| H153 | Sensor timestamp pairing: valid, injective, maximal | a two-pointer loop with a sum decreases, cross invariants over unused indices, monotonicity of a ghost 'used' predicate under append, forall proofs for skipped elements using sortedness |  | - |
-| H154 | Integer trapezoidal velocity profile that stops at the goal | seq construction by concatenation (ramp up, plateau, ramp down with one repeated speed), front-recursive Sum with an append lemma, a nonlinear peak-loop invariant, a remainder loop instead of / and %, index reasoning across concatenation boundaries |  | - |
+| H150 | RRT whose every edge is collision-free | growing parallel seqs as a tree with an ordering invariant, a nearest-neighbour scan proved equal to a recursive argmin, a collision loop over obstacles using a given lemma, parent-pointer extraction with decreases, a driver loop over an input sample stream related to a ghost fold |  | OK |
+| H151 | Prioritized MAPF with an exact reservation table | a learner-designed abstraction invariant over tuple sets and maps, compiled set/map membership checks, infinite-horizon case analysis (moving vs parked agents), set comprehensions over plan indices, a driver loop |  | OK |
+| H152 | Solve a safety game, then shield an agent | greatest-fixpoint iteration on sets (while true, decreases \|W\|), a set comprehension with an inner exists, strict-subset cardinality, a maximality invariant over all controlled invariants, a recursive action-search function, run induction |  | OK |
+| H153 | Sensor timestamp pairing: valid, injective, maximal | a two-pointer loop with a sum decreases, cross invariants over unused indices, monotonicity of a ghost 'used' predicate under append, forall proofs for skipped elements using sortedness |  | OK |
+| H154 | Integer trapezoidal velocity profile that stops at the goal | seq construction by concatenation (ramp up, plateau, ramp down with one repeated speed), front-recursive Sum with an append lemma, a nonlinear peak-loop invariant, a remainder loop instead of / and %, index reasoning across concatenation boundaries |  | OK |
 
 ### 23_discrete_event_and_physics_simulation
 
