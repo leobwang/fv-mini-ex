@@ -2,7 +2,52 @@
 
 Catalog section for `lean/medium|hard/26_robotics_geometry_and_estimation/` (warm-ups in `lean/easy/`). Part of `plan/BUILD_SPEC.md`; index and change log in [`../lean.md`](../lean.md). Source: catalog run, reviewed.
 
-<!-- Topic conventions: written by the topic pilot (BUILD_SPEC §8.1) -->
+## Topic conventions
+
+**Topic conventions** (from the pilot: E184–E186 and M370. Learner run on M370: solved with no hints opened. The first `./check` failed only because `by` was typed on the marker line. The learner's time estimate of 10–15 min matches the header.)
+
+- **Layout.** Easy: `lean/easy/E…_<slug>/`. Medium and hard: `lean/<tier>/26_robotics_geometry_and_estimation/<ID>_<slug>/`. Each has 4 files: problem, solution, guide, cheatsheet. The header is `/- <ID> | <Title> | <time> | <tags>, mathlib`, with title and time copied from the catalog. GOAL defines each object in robot terms and says what is excluded. GUIDE uses the standard wording. HINTS H1–H3 come after `end <ID>`: H1 is the idea, H2 the route, H3 nearly the script.
+- **Imports and names.** `import Mathlib`, then `open Matrix` (needed for `*ᵥ`, `ᵥ*`, `⬝ᵥ`, `ᵀ`, `⨯₃`; E186 needs no `open`, `![…]` parses without it), then `namespace <ID>`. The guide uses the same opens and `namespace <ID>Guide`. Theorems are snake_case and named after the claim, one per spec part: `comp_act`, `inv_act_act`, `act_inv_act`, `act_dotProduct_act`, `backproject_project`, `Rz_mem_SO3`. Binders: data first, then hypotheses (`hf`, `hz`).
+- **Frozen SE3 block.** Never import a definition from another problem. Copy this code verbatim into `BEGIN SPEC` (E185 also has `--` comments inside the block; M370 does not):
+  ```lean
+  structure SE3 where
+    R : Matrix.specialOrthogonalGroup (Fin 3) ℝ
+    t : Fin 3 → ℝ
+
+  def SE3.act (T : SE3) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+    (T.R : Matrix (Fin 3) (Fin 3) ℝ) *ᵥ x + T.t
+
+  def SE3.comp (A B : SE3) : SE3 :=
+    ⟨A.R * B.R, (A.R : Matrix (Fin 3) (Fin 3) ℝ) *ᵥ B.t + A.t⟩
+  ```
+  `SE3.inv A` is `⟨A.R⁻¹, -(((A.R⁻¹ : Matrix.specialOrthogonalGroup (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ) *ᵥ A.t)⟩`, in its own SPEC region. If a frozen definition is unused in the problem, GOAL says so (as M370 does for `comp`).
+- **Other frozen names.** `Rz θ` is a `!![…]` literal with `Real.cos`/`Real.sin`. The camera is `structure Intr` (`f cx cy : ℝ`), `project K P : ℝ × ℝ` and `backproject K uv d : Fin 3 → ℝ`; depth is `P 2`. Mark definitions that divide or use trig `noncomputable`. The catalog also requires identical text for `fk` (M373, H218) and for the `S`/gain definitions (M377, H221). The pilot built neither, so the medium fixes the text and the hard copies it.
+- **Model.** No state machine, channel, crash or leakage model here. Semantics are pure functions over ℝ or ℂ: an action on points, a sensor map, a covariance map or a finite sum. Exclusions are explicit hypotheses (`K.f ≠ 0`, `P 2 ≠ 0`), and the guide shows why one is needed (E186 W2: `a / 0 = 0`).
+- **SKELETONs.** `/- SKELETON · <thm>`, then numbered steps in plain words with right-aligned entry refs (`R3 → R4 → R6`; repeats as `R9, R9`; `rw [h], R10`). Show a helper fact with its name and statement (`h : ↑A.R⁻¹ * ↑A.R = 1`, `hd : ∀ u v, …`) and its proof route indented under it. Show the goals left after a big `simp`, and say how many goals it closes. If a displayed `↑` fact must be typed, point to the trap "Typing a cast".
+- **Order of a matrix proof.** Prove the matrix fact first (`have h`), unfold with `simp only [defs]`, use `rw` until the two matrices form one product, then `rw [h]` and `one_mulVec` / `vecMul_one`.
+- **Guide placeholders.** One entry per lemma, with "rest of goal" `P (…)` and a closing `h`. Use another letter if the problem owns `P` (E186 uses `C`; the Kalman problems, with covariance `P`, need the same). Steps that add a hypothesis use `G` with `g : … → G`.
+  - Stand-ins for structures: `Rect` (`turn`, `cut`) and `Line` (`eval`, `swap`) for SE3; `enc`/`dec` with gain `k` and offset `o` for the camera.
+  - Stand-ins for matrices: `D a`, `A` and the mirror `F` for `Rz`; `U : orthogonalGroup (Fin 2) ℝ`, or bare rotations `Q S`, for `A.R`; `N K` with `Nᵀ * K = 1` for `RᵀR = 1`.
+  - W examples change the size, the group or the shape. They never use the exercise's objects.
+- **Cheatsheet.** Order: How to read an entry, Reading the goals, one Part per theorem, Traps, Cheatsheet table. "Reading the goals" covers `↑A.R`, `↑A.R⁻¹` against `(↑A.R)⁻¹`, right-nested `M *ᵥ N *ᵥ v`, and `(fun i => i) ⟨0, ⋯⟩` after `fin_cases`.
+- **Casts (the main trap).** Statements and `have`s write types, never bare arrows.
+  - `(↑A.R)ᵀ * ↑A.R = 1` fails to elaborate (`failed to synthesize instance … HMul`).
+  - `↑A.R⁻¹ * ↑A.R = 1` silently becomes an equation in the group, and the later `rw [h]` finds no match.
+  - `(A.R⁻¹ : Matrix ..)` is the matrix inverse `(↑A.R)⁻¹`, on which `← Submonoid.coe_mul` fails. Use the double cast from `SE3.inv`.
+- **Measured: SO(3).**
+  - Group facts: `rw [← Submonoid.coe_mul, inv_mul_cancel, Submonoid.coe_one]` (or `mul_inv_cancel`). `rfl` also proves the `coe_one` step. `Matrix.specialOrthogonalGroup.coe_inv` does not exist.
+  - `RᵀR = 1`: `have hR := A.R.property; rw [mem_specialOrthogonalGroup_iff, mem_orthogonalGroup_iff'] at hR; exact hR.1`. The unprimed lemma gives `R * Rᵀ = 1`.
+  - To prove membership, rewrite with `mem_specialOrthogonalGroup_iff` before `refine ⟨?_, ?_⟩`. Otherwise the first goal shows `unitaryGroup` and the O(3) lemma does not match.
+- **Measured: closers.**
+  - 3×3 matrix equation: `ext i j; fin_cases i <;> fin_cases j <;> simp [D, Matrix.mul_apply, Fin.sum_univ_three]`. Determinant: `simp [D, Matrix.det_fin_three]`.
+  - Trig leftovers: `linarith [Real.sin_sq_add_cos_sq θ]` closes them. `ring` and `simp` with that fact do not.
+  - Vector equation: `ext i; fin_cases i <;> simp [defs] <;> field_simp`. `field_simp` does not unfold your definitions, and `ring` cannot cancel a denominator.
+  - Dot products: `rw [dotProduct_mulVec, vecMul_mulVec, h, vecMul_one]`. Translations cancel by `add_sub_add_right_eq_sub`, then `← mulVec_sub`.
+  - Unfold with `simp only [SE3.act, SE3.comp]`. `rw [SE3.act, SE3.comp]` unfolds only the first `act` and leaves `{ R := …, t := … }.R` unread.
+  - `rw` with a general lemma fixes its arguments at the first match, so repeat it for each instance (`rw [hd, hd]`).
+  - Tier (catalog probes): `simp` leaves M370's inverse law at `(↑A.R⁻¹ * ↑A.R) *ᵥ x = x`, and `grind` fails. One `simp` with the right lemmas closes E185, which is acceptable only at easy.
+- **Avoid (learner notes).** Each theorem ends `:=`, then `-- END SPEC`, then `sorry`. A `by` typed on the marker line becomes part of the comment, and the checker reports a misleading `nested BEGIN SPEC`. In later cheatsheets add the trap: "Replace `sorry` with `by …` on its own line; leave the `-- END SPEC` line alone." The four pilot problems do not have this note yet.
+
 
 **Scope:** Topic 26 covers the mathematics of robot geometry and state estimation, proved over ℝ (and over ℂ for planar geometry) with Mathlib. The geometry half covers SO(3) and SE(3) rigid transforms, unit quaternions, pinhole cameras and the epipolar constraint, planar 2R arm kinematics (Jacobian, workspace, closed-form IK), unicycle arc odometry, and one simulated range-sensor beam (a ray cast against a circle). Separating-axis collision tests belong to topic 28. The estimation half covers scalar and matrix Kalman updates (optimal gain, Joseph form, information form), log-odds occupancy grids, Markov localization and the Bayes-filter recursion, ICP/Kabsch registration and the RANSAC trial count. Boundaries: physics simulation (impulses and restitution, friction cones, LCP/PGS contact, position-based dynamics, inertia tensors, fixed-timestep loops) belongs to topic 28. Planning and decision-making (finite-MDP Bellman operators, grid BFS, behaviour trees, RRT output safety) belong to topic 27. Lyapunov, PID and EDF belong to topic 20. Fixed-point and contraction arguments (M107, H071) and integrators belong to 07. Bayes and PMF basics belong to 06 (M081). Least squares belongs to H074. Interval bound propagation belongs to 17.
 
