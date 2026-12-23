@@ -18,6 +18,8 @@
 //   pairs of the leaf this descent reaches from n, one child per level.
 //   s.contains(x): x occurs in the sequence s. Write search: return Some(v) with (k, v) in
 //   reached_leaf(self, k) and in flat(self), or None when no pair of flat(self) has the key k.
+//   The last ensures is the converse: whenever (k, v) is in flat(self), the result is Some(v). So
+//   search returns Some(v) exactly when (k, v) is in flat(self).
 //   Descend to one child per level, as a real B+-tree does: a search that tries every child
 //   and returns the first Some fails the reached_leaf clause. lo and hi are Ghost
 //   parameters: they exist only for the proof, a caller passes Ghost(e) for any spec value e
@@ -148,12 +150,15 @@ impl Node {
      After the loop, c == route_from(seps@, k, 0): reached_leaf(*self, k) is child c's.
   4. Recurse on child c with child c's bounds as the Ghost arguments:
        let r = children[c].search(k, Ghost(child_lo(seps@, lo, c as int)), Ghost(…));         R7
-  5. proof { match r { … } }, then return r:                                                 W1
-       Some(v): lemma_flat_from_contains(*self, 0, (k, v)) carries (k, v) up from child c into
-       flat(*self); the reached_leaf clause needs no step after step 3.
-       None: one assert forall over v (R4) whose body calls lemma_flat_from_contains for that
-       v, then, if flat(*self) holds (k, v), chooses the child j holding it (R6): j == c is
-       ruled out by r, and j != c by lemma_route_excludes.
+  5. A proof block about r, then return r:                                                   W1
+       match r, case Some(v): lemma_flat_from_contains(*self, 0, (k, v)) carries (k, v) up from
+       child c into flat(*self); the reached_leaf clause needs no step after step 3.
+       The converse, for both cases of r: one assert forall over v (R4), flat(*self) holds
+       (k, v) implies r == Some(v). Its body calls lemma_flat_from_contains for that v, then
+       chooses the child j holding (k, v) (R6): for j == c the recursive call's own converse
+       gives r == Some(v), and j != c is ruled out by lemma_route_excludes. The None clause
+       follows from it. In a Leaf the converse needs no step: strictly increasing keys (from
+       bounded) hold k at most once.
   Checkpoints. Without the decreases line: "recursive function must have a decreases clause"
   (nothing is verified). Without `c <= seps.len()`: "precondition not satisfied" and "could not
   prove termination", both at the recursive call. Without the forall invariant:
@@ -162,8 +167,12 @@ impl Node {
   `r matches Some(v) ==> reached_leaf(*self, k).contains((k, v))`. With the test `seps[c] < k`
   (an equal key routed left): both of the last two errors. Without the Some arm's call:
   "postcondition not satisfied" on `r matches Some(v) ==> flat(*self).contains((k, v))`.
+  Without the assert forall: "postcondition not satisfied" twice, on the None clause and on
+  the last clause. With an assert forall in the None case only
+  (`!flat(*self).contains((k, v))`): "postcondition not satisfied" on the last clause.
   Without the lemma_route_excludes call: "assertion failed" at the assert forall. Without the
-  None arm's lemma_flat_from_contains call: that "assertion failed" too, plus "precondition not satisfied" at lemma_route_excludes and
+  lemma_flat_from_contains call in its body: that "assertion failed" too, plus "precondition
+  not satisfied" at lemma_route_excludes and
   "note: recommendation not met: cannot prove that there exists values …" at the choose.
   Milestones. Without the R1 assert: "postcondition not satisfied" on
   `r matches Some(v) ==> leaf_pairs(keys@, vals@).contains((k, v))`. Without the invariant
@@ -183,6 +192,7 @@ impl Node {
             r matches Some(v) ==> reached_leaf(*self, k).contains((k, v)),
             r matches Some(v) ==> flat(*self).contains((k, v)),
             r is None ==> forall|v: u64| !flat(*self).contains((k, v)),
+            forall|v: u64| #[trigger] flat(*self).contains((k, v)) ==> r == Some(v),
 // END SPEC
         decreases self,
     {
@@ -205,18 +215,15 @@ impl Node {
                         Some(v) => {
                             lemma_flat_from_contains(*self, 0, (k, v));
                         },
-                        None => {
-                            assert forall|v: u64| !flat(*self).contains((k, v)) by {
-                                lemma_flat_from_contains(*self, 0, (k, v));
-                                if flat(*self).contains((k, v)) {
-                                    let j = choose|j: int| 0 <= j < nkids(*self) && flat(*children[j]).contains((k, v));
-                                    // WHY: j == c is excluded by r is None; only the other children need the bounds.
-                                    if j != c {
-                                        lemma_route_excludes(*self, lo, hi, c as int, j, k, v);
-                                    }
-                                }
-                            }
-                        },
+                        None => {},
+                    }
+                    assert forall|v: u64| #[trigger] flat(*self).contains((k, v)) implies r == Some(v) by {
+                        lemma_flat_from_contains(*self, 0, (k, v));
+                        let j = choose|j: int| 0 <= j < nkids(*self) && flat(*children[j]).contains((k, v));
+                        // WHY: for j == c the recursive call gives r == Some(v); only the other children need the bounds.
+                        if j != c {
+                            lemma_route_excludes(*self, lo, hi, c as int, j, k, v);
+                        }
                     }
                 }
                 r
@@ -315,8 +322,9 @@ H2. lemma_flat_from_contains is an induction on i with decreases nkids(n) - i (R
     vstd concat lemma (R3). lemma_keys_in_bounds is a structural induction with decreases n (R5):
     the concatenation milestone gives an existential child, choose it (R6) and recurse on it.
     search: decreases self; routing invariants c <= seps.len(), the separators passed are <= k,
-    and route_from(seps@, k, c as int) == route_from(seps@, k, 0) (R8); Some arm: one lemma_flat_from_contains call (W1); None arm: an assert
-    forall over v (R4) that chooses the child holding (k, v) and excludes it.
+    and route_from(seps@, k, c as int) == route_from(seps@, k, 0) (R8); Some arm: one
+    lemma_flat_from_contains call (W1); then, for both arms, an assert forall over v (R4) that
+    chooses the child holding (k, v): child c gives r == Some(v), any other is excluded.
 H3. search's loop: while c < seps.len() && seps[c] <= k
         invariant c <= seps.len(), forall|a: int| 0 <= a < c ==> seps[a] <= k,
             route_from(seps@, k, c as int) == route_from(seps@, k, 0),
@@ -325,9 +333,9 @@ H3. search's loop: while c < seps.len() && seps[c] <= k
     lemma_keys_in_bounds, Internal { seps, children }: lemma_flat_from_contains(n, 0, p);
         let j = choose|j: int| 0 <= j < children.len() && flat(*children[j]).contains(p);
         lemma_keys_in_bounds(*children[j], child_lo(seps@, lo, j), child_hi(seps@, hi, j), p);
-    search, None arm: assert forall|v: u64| !flat(*self).contains((k, v)) by {
-        lemma_flat_from_contains(*self, 0, (k, v));
-        if flat(*self).contains((k, v)) { let j = choose|j: int| 0 <= j < nkids(*self)
-            && flat(*children[j]).contains((k, v));
-            if j != c { lemma_route_excludes(*self, lo, hi, c as int, j, k, v); } } }
+    search, after the match on r:
+        assert forall|v: u64| #[trigger] flat(*self).contains((k, v)) implies r == Some(v) by {
+            lemma_flat_from_contains(*self, 0, (k, v));
+            let j = choose|j: int| 0 <= j < nkids(*self) && flat(*children[j]).contains((k, v));
+            if j != c { lemma_route_excludes(*self, lo, hi, c as int, j, k, v); } }
 */

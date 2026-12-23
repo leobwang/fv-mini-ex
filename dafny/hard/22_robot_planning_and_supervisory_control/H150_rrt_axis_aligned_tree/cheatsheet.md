@@ -11,7 +11,8 @@ scan (`return i` inside a loop, "every element before `i`" invariants in index f
 here:** an argmin scan proved equal to a recursive ghost argmin, the two extensionality steps
 that a ghost fold over a prefix needs (one in the body, one after the loop), a given lemma that
 turns a compiled test into a ghost `exists`, how Dafny infers a local's type (and loses
-`0 <= cur`), a backward walk that builds its result by prepending, and a driver loop whose
+`0 <= cur`), a backward walk that builds its result by prepending, a ghost out-parameter that
+records which nodes the walk visited, and a driver loop whose
 invariant is a ghost fold over the inputs read so far.
 
 **The domain in one paragraph.** A rapidly-exploring random tree (RRT) is a sampling planner:
@@ -152,7 +153,11 @@ first hit, `return true` after the loop.
 ## Part 2 · `Extract`
 
 Statement: for a safe tree (`TreeOk`) and a node `k`, return a path that starts at the root
-`t.nodes[0]`, ends at `t.nodes[k]`, and whose consecutive pairs are all `EdgeFree`. This is the
+`t.nodes[0]`, ends at `t.nodes[k]`, and whose consecutive pairs are all `EdgeFree`; and say which
+path it is: the parent walk of `k`. For that, `Extract` has a second, ghost result `ids`, the
+indices of the path's nodes. `ParentWalk(t, ids, path)` says that `path[i]` is the point of node
+`ids[i]` and that node `ids[i - 1]` is the parent of node `ids[i]`; `ids` starts at 0 and ends at
+`k`. Each node has one parent, so this leaves only one possible path. This is the
 shared problem's core: the parent walk from any node is a collision-free path. `TreeOk` says
 `parent[cur] < cur` for `cur >= 1`, so walking to the parent ends at node 0, and the edge
 from `t.nodes[parent[cur]]` to `t.nodes[cur]` is `EdgeFree`, in the direction the path runs.
@@ -191,8 +196,27 @@ loop `c == 0`. Placeholders: `prev` and `v` as in R4, the line `line: seq<nat>`.
 Without the first invariant the pair invariant fails too: the new pair `(0, 1)` is
 `(prev[c], c)` only because `line[0] == c` is known before the prepend.
 
-`Extract` is R5 with points for version numbers: prepend `t.nodes[t.parent[cur]]`, and the pair
-fact is `EdgeFree(path[i], path[i + 1], obs)`, which `TreeOk` supplies for the new pair.
+In `Extract`, `ids` is this line: prepend `t.parent[cur]` to it, and `t.nodes[t.parent[cur]]` to
+`path` in the same pass.
+
+### A ghost result
+
+**R6 · `returns (m: int, ghost at: nat)`** changes the **goal**: the `ensures` may speak about
+`at`, a second result that exists only for the verifier and is erased from the compiled code. It is
+evidence: here `at` says at which index the lowest price `m` sits. The body assigns it next to the
+compiled value it describes, and an invariant ties the two together. No compiled line may read it,
+and a caller takes both results: `var m, _ := R6_lowest(ps);`. Placeholders: `ps: seq<int>`.
+
+| Experiment | Verifier |
+|---|---|
+| off R6 `invariant at < \|ps\| && m == ps[at]` | ✗ postcondition `ensures at < \|ps\| && m == ps[at]` |
+| off R6 `at := i;` | ✗ invariant maintained `invariant at < \|ps\| && m == ps[at]` |
+| probe `assert m in ps;` | ✓ known |
+
+`Extract` is R5 + R6: `ids` is the ghost result, `ParentWalk` ties it to `path`. The one invariant
+is the last `ensures` with `ids[0] == cur` for `ids[0] == 0`. The other two `ensures` need no
+invariant of their own: after the loop, `ParentWalk` turns `path[i]` and `path[i + 1]` into a node
+and its child, and `TreeOk` says that edge is `EdgeFree`.
 
 ## Part 3 · `Plan`
 
@@ -238,9 +262,14 @@ already in `goal`; otherwise `NoNodeIn` fails on entry.
   `j == Nearest(nodes[..i], x)` is "not maintained".
 - **`var cur := k` plus `invariant cur < |t.nodes|` loses `0 <= cur`.** The comparison with
   `|t.nodes|` (an `int`) makes Dafny infer `cur: int`, and `t.nodes[cur]` and `t.parent[cur]`
-  give "index out of range". Declare `var cur: nat := k;`. Without any bound invariant,
+  give "index out of range", unless an earlier invariant gives `0 <= cur` back (`ids[0] == cur`
+  does: `ids` holds nats). Declare `var cur: nat := k;`. Without any bound invariant,
   `var cur := k` stays a `nat` and Dafny bounds it by `k` itself (R4b), but that breaks as soon
   as you add the natural-looking invariant: declare the type.
+- **`Extract` has two results.** In `Plan`, `var path := Extract(...)` gives "the method returns 2
+  values but is assigned to 1 variable". Write `var path, _ := Extract(...);`.
+- **`ids` must follow `path`.** Prepend to both before `cur` moves. If only `path` grows, the walk
+  invariant is "not maintained", with a related location at `|ids| == |path|`.
 - **Negating a nat.** `Steer` writes `-(step as int)`: `-step` with `step: nat` gives "result of
   operation might violate subset type constraint for 'nat'". The topic's other traps do not
   arise here, but are worth knowing: untyped bound variables over a `set<(T, nat)>` are `int`
@@ -283,6 +312,7 @@ already in `goal`; otherwise `NoNodeIn` fails on entry.
 | compiled test for a ghost `exists` | call the given equivalence lemma at the element in hand: `SweptHitsIff(p, q, obs[i]);` | R3 |
 | a counter that stays a valid index | `var cur: nat := k;` (Dafny bounds it by `k` itself) | R4 |
 | build a path back to the root | `path := [t.nodes[t.parent[cur]]] + path; cur := t.parent[cur];` | R5 |
+| say which nodes a path visits | `returns (path: seq<Pt>, ghost ids: seq<nat>)`; `ids := [t.parent[cur]] + ids;` beside the prepend to `path` | R6 |
 | pair invariant for a prepended path | `invariant forall i :: 0 <= i < \|path\| - 1 ==> P(path[i], path[i + 1])` | R5 |
 | compiled argmin = recursive ghost argmin | `invariant j == F(s[..i])`, R1 step, move on strict `<`, R2 step | W1 |
 | first failing element of a ghost test | invariant "none before `i`" + lemma call + `return` | W2 |

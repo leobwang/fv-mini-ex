@@ -10,8 +10,9 @@ step, save, and watch the same errors appear. Generic annotations are in
 `Ghost<Set<…>>` struct field (E114).
 **New here:** a bit array stored in machine words (the word/bit split), the bit-vector solver
 (`by (bit_vector)`) for facts about `>>`, `&`, `|`, a bit-vector `forall` used through its
-trigger, `assert forall … implies … by` to prove a frame clause one position at a time, and a
-`&mut` helper whose `ensures` carry everything its caller needs.
+trigger, `assert forall … implies … by` to prove a frame clause one position at a time, a `&mut`
+helper whose `ensures` carry everything its caller needs, and `choose` with a witness to carry an
+`exists` over to a larger set.
 
 **The filter (frozen in the exercise).** A Bloom filter keeps a bit array instead of its keys. Here
 it has 256 bits in 4 `u64` words. Bit `i` is bit `i % 64` of word `i / 64`, where bit 0 is the
@@ -19,7 +20,11 @@ least significant: `has_bit(w, i) = (w[i / 64] >> (i % 64)) & 1 == 1`. A key `k`
 positions, given by the frozen hashes `h1(k) = k % 256` and `h2(k) = (k / 256) % 256`. `insert(k)`
 sets those two bits, and `may_contain(k)` answers whether both are set. The ghost field `keys`
 (proof-only, erased when the code runs) is the set of keys inserted so far. `wf` says there are 4
-words and every key in `keys` has both bits set, which is exactly "no false negatives". A key
+words, every key in `keys` has both bits set, which is exactly "no false negatives", and every set
+bit `i` satisfies `hashed(keys, i)`: it is a position of some key in `keys`. Together the last two
+say that the set bits are the union, over the inserted keys, of each key's two positions, so the
+filter of a key set is the union of single-key filters. A filter with all bits set fails this when
+`keys` has only one key. A key
 never inserted can still find both of its bits set by other keys: a false positive, which a Bloom
 filter allows.
 
@@ -48,11 +53,11 @@ To try a checkpoint on the exercise itself, work on a copy and run `tools/check-
 
 | Verus says | It means | Usual fix |
 |---|---|---|
-| postcondition not satisfied | what is known at the return does not imply the `ensures` clause marked `failed this postcondition` | the step that supplies it: a bit-vector fact (R2), the ghost update (R5), or an `assert forall` (R6) |
+| postcondition not satisfied | what is known at the return does not imply the `ensures` clause marked `failed this postcondition` | the step that supplies it: a bit-vector fact (R2), the ghost update (R5), an `assert forall` (R6), or a key for a set bit (R7, R8) |
 | bitvector assertion not satisfied | the bit-vector solver could not prove the fact from the assert's own `requires` (it sees nothing else), or the fact is false at the fixed width | add the missing hypothesis to the assert's `requires`, such as `b < 64` (R1) |
 | unsupported for bit-vector: expression conversion `Call(… Seq … index …)` (a long dump), pointing at `has_bit`'s `w[(i / 64) as int]` | a bit-vector assert mentions a `Seq` (here through `has_bit`); the run stops before verification | state the fact about a plain word `x` and a shift `c` instead (R6) |
 | `old` is not supported in `bit_vector` assert | the same, for `old(…)`; the run stops before verification | name the old word with a `let` before the write (W1's `x`) |
-| assertion failed (on an `assert forall … by { }`) | the block did not prove the body for the named value | the step inside the block (R6) |
+| assertion failed (on an `assert forall … by { }`) | the block did not prove the body for the named value | the step inside the block (R6); for a body that is an `exists`, a witness (R8) |
 | cannot access spec-mode place in executable context | exec code wrote `self.keys@ = …` (a spec value); the run stops before verification | wrap it in `proof { }`, or assign `self.keys = Ghost(…)` (R5) |
 | precondition not satisfied, at a call of your own helper | the helper's `requires` (shown as `failed precondition`) is not known at the call | the earlier call's `ensures` must state it (R4) |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
@@ -91,7 +96,8 @@ false at `b = 32`, where `1 << 32` is 0.
 known, and like any `forall` it is used at the terms that match its trigger, here `0u32 >> j`.
 Unfolding `used(m@, p)` on a zero word writes exactly such a term, `0 >> (p % 32)`, so "no page is
 in use" follows with no further step. `vec![0u32; 3]` gives 3 words, each known to be 0. In the
-exercise this is the step of `new`, at width 64. Placeholders: the guide's usage map `m` (3 words
+exercise this is the step of `new`, at width 64; it also gives `wf`'s last part, since with no bit
+set no bit needs a key. Placeholders: the guide's usage map `m` (3 words
 of 32 bits).
 
 | Experiment | Verifier |
@@ -104,7 +110,8 @@ of 32 bits).
 Statement: from a well-formed filter, add `k` to `keys` and set exactly bits `h1(k)` and `h2(k)`:
 for every `i < 256`, `has_bit` after is `has_bit` before, or `i` is one of the two positions. This
 **frame clause** says that every other bit keeps its value, so `insert` cannot just set all bits.
-`wf` must hold again.
+`wf` must hold again,
+including its last part: every bit set now is a position of some key in the new `keys`.
 
 ### Finding a bit
 
@@ -161,6 +168,34 @@ solver never sees `used` itself, since it cannot read a `Seq`. The block's ordin
 | probe `assert(used(m, p));` | ✗ unknown |
 | off R6 `assert((0xFFFF_FFFFu32 >> c) & 1 == 1) by (bit_vector) requires c < 32;` | ✗ assertion `assert forall\|p: u32\| p < 96 implies used(m, p) by {` |
 
+### A key for every set bit
+
+**R7 · writing a trigger term: `assert(on_page(files, h));`** changes the **context**. A `forall`
+marked `#[trigger] on_page(files, q)` is used only at terms of that form. Knowing `used(m, h)`, the
+`forall`'s hypothesis, is not enough: the term must appear. The assert writes it, so the `forall`
+fires at `h` and proves it, and `on_page` then unfolds to its `exists`. In the exercise the last
+part of `wf` has the trigger `hashed(self.keys@, i)`, so the old `wf` says nothing about bit `i`
+until you write `hashed(old(self).keys@, i)`. Placeholders: `m: Seq<u32>`, `files: Set<u32>`, a page
+`h` in use; `on_page(files, h)` says some file `f` in `files` has `h == f % 96`.
+
+| Experiment | Verifier |
+|---|---|
+| probe `assert(used(m, h));` | ✓ known |
+| off R7 `assert(on_page(files, h));` | ✗ postcondition `exists\|f: u32\| #[trigger] files.contains(f) && h == f % 96,` |
+
+**R8 · `let g = choose|g| P(g);` and a witness** change the **context**. When `exists|g| P(g)` is
+known, `choose` gives a named `g` with `P(g)`. An `exists` about another set is proved by a
+**witness**, a value that satisfies it: write the trigger term for `g`,
+`files.insert(f).contains(g)`. The verifier does not try `g` by itself, because so far only
+`files.contains(g)` was written. In the exercise the witness is an old key, or `k` itself for a bit
+that was not set before. Placeholders: `files: Set<u32>`, a new file `f`, a page `p`.
+
+| Experiment | Verifier |
+|---|---|
+| probe `assert(on_page(files.insert(f), p));` | ✗ unknown |
+| probe `assert(p == g % 96);` | ✓ known |
+| off R8 `assert(files.insert(f).contains(g));` | ✗ postcondition `on_page(files.insert(f), p),` |
+
 ### Worked combination
 
 **W1 · R3 + R4 + R6 + R1:** free page `p` and say exactly what changed. Word `w = p / 32`, bit
@@ -194,8 +229,8 @@ No new entry. R3 again: compute `a = k % 256` and `b = (k / 256) % 256`, then re
 `has_bit`'s own formula. `wf` gives 4 words, so `(a / 64) as usize` is in bounds. The last
 `ensures` then needs no step: it mentions `self.keys@.contains(k)`, which is `wf`'s trigger, so the
 `forall` in `wf` fires at `k` and gives both bits. So the theorem "no false negatives" is really
-`wf` itself; the proof work of the exercise is keeping `wf` true across `insert` (its frame clause,
-Part 2). The first clause stops a `may_contain` that
+`wf` itself; the proof work of the exercise is keeping `wf` true across `insert` (its frame clause
+and a key for every set bit, Part 2). The first clause stops a `may_contain` that
 always answers `true`, which would satisfy the last clause on its own.
 
 ## Traps
@@ -211,6 +246,11 @@ always answers `true`, which would satisfy the last clause on its own.
 - **After a call the caller knows only the helper's `ensures`** (R4). The helper must ensure the
   length (the second call needs it) and the exact effect on every bit. With only "bit `i` is set",
   the old keys' bits might have been cleared, and `wf` fails.
+- **`wf`'s last part fires at `hashed(…)`, not at `has_bit(…)`** (R7). Knowing that a bit was set
+  gives no key until you write `hashed(old(self).keys@, i)`. A `choose` without it returns a value
+  about which nothing is known.
+- **"In the old set" does not show "in the new set" by itself** (R8). Write
+  `self.keys@.contains(q)`, the trigger term of the `exists` you are proving.
 - **Casts.** In exec code the word index needs `as usize`: `words[(i / 64) as usize]`. The shift
   amount stays `u64`: `x >> (i % 64)`, `1u64 << b`. In the spec, `has_bit` already writes
   `(i / 64) as int` for you.
@@ -230,5 +270,8 @@ always answers `true`, which would satisfy the last clause on its own.
 | a `&mut` helper called twice | its `ensures` state what the next call's `requires` needs: `final(words).len() == 4` | R4 |
 | update a ghost field | `proof { self.keys@ = self.keys@.insert(k); }`, or in exec code `self.keys = Ghost(self.keys@.insert(k));` | R5 |
 | a frame clause over all bits | `assert forall\|j: u64\| j < 256 implies Q(j) by { let c = j % 64; assert(…) by (bit_vector) requires …; }` | R6, W1 |
+| use a `forall` whose trigger is `hashed(s, i)` | write the term: `assert(hashed(s, i));` | R7 |
+| name the value an `exists` promises | `let q = choose\|q: u64\| #[trigger] s.contains(q) && P(q);` | R8 |
+| prove an `exists` over a larger set | write the witness's trigger term: `assert(s.insert(k).contains(q));` | R8 |
 | set / clear bit `b` of `x` | `x \| (1u64 << b)` / `x & !(1u64 << b)` | W1 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

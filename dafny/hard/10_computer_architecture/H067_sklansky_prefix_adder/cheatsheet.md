@@ -30,8 +30,9 @@ k, `g = a[k] && b[k]` and `p = a[k] xor b[k]`; `Gp(a, b)` lists these pairs.
 A ripple-carry adder (M118) needs w full-adder delays for w bits, because each carry waits for
 the one below. A prefix network computes all the carries at once: Sklansky's network has
 ⌈log2 w⌉ levels. Its correctness rests on one fact, that `Op` is **associative**, so the
-prefixes may be combined in any grouping. Here: `Sk(xs) == Scan(xs)` (the network computes the
-same prefixes as the one-at-a-time chain), and the adder on `Scan` adds.
+prefixes may be combined in any grouping. The spec states that fact as `OpAssoc`, a frozen check
+whose empty body verifies. You prove `Sk(xs) == Scan(xs)` (`SkIsScan`: the network computes the
+same prefixes as the one-at-a-time chain), and that the prefix adder adds (`PrefixAddCorrect`).
 
 ## How to read an entry
 
@@ -60,13 +61,11 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H067` checks that.
 
 ---
 
-## Part 1 · `PrefixAddCorrect`
+## Part 1 · `SkIsScan` and the milestone `ScanAppend`
 
-Statement: for `|a| == |b|`, `PrefixAdd(a, b, cin)` has `|a| + 1` bits and
-`Val(PrefixAdd(a, b, cin)) == Val(a) + Val(b) + B(cin)`. The length clause is automatic (the
-comprehension has that length). The value clause is the work, split into four milestones:
-`ScanAppend` (the scan of a concatenation), `SkIsScan`, `ValSnoc` (M118's) and
-`ScanAdderValue` (the adder on `Scan` adds). `Pow2(n)` = 2^n is given for `ValSnoc`.
+Statement: `Sk(xs) == Scan(xs)` for every `xs`: the Sklansky network computes the sequential
+prefixes. `Sk` splits `xs` in halves and `Scan` grows from the end, so the proof needs the
+milestone `ScanAppend` (the scan of a concatenation).
 
 ### Induction from the end
 
@@ -94,6 +93,7 @@ entry. Placeholders: `xs ys: seq<int>`, both nonempty.
 
 **R3 · `assert (xs + ys)[1..] == xs[1..] + ys;`** changes the **context**: R2's mirror image,
 for a function that peels off the first element (`Cnt` in the guide, `Val` in `ValSnoc`).
+The exercise needs it only in Part 2, for `ValSnoc`; the guide's R4 and W2 use its lemma.
 Afterwards `Cnt(xs + ys)` unfolds to `xs[0]`'s part plus `Cnt(xs[1..] + ys)`, which the
 recursive call covers. Placeholders: `xs ys: seq<int>`.
 
@@ -125,18 +125,7 @@ induction hypothesis per half. A function defined by halves (`AllPos`, `HCnt`, t
 | off R5 `R5_halves(xs[..m]);` | ✗ postcondition `ensures AllPos(xs) <==> forall k :: 0 <= k < \|xs\| ==> xs[k] > 0` |
 | off R5 `R5_halves(xs[m..]);` | ✗ postcondition `ensures AllPos(xs) <==> forall k :: 0 <= k < \|xs\| ==> xs[k] > 0` |
 
-### Comprehensions and datatype equations
-
-**R6 · `assert Dbl(a[..n]) == Dbl(a)[..n];`** changes the **context**. The induction hypothesis
-is about the comprehension built on the prefix, `Dbl(a[..n])`; unfolding the function on
-`Dbl(a)` gives the prefix of the comprehension, `Dbl(a)[..n]`. They agree element by element
-(the probe), but the verifier compares the two sequences only when asked. In the exercise the
-comprehension is `Gp`. Placeholders: `a: seq<int>`, nonempty.
-
-| Experiment | Verifier |
-|---|---|
-| probe `assert Dbl(a[..n])[n - 1] == Dbl(a)[n - 1];` | ✓ known |
-| off R6 `assert Dbl(a[..n]) == Dbl(a)[..n];` | ✗ postcondition `ensures RMax(Dbl(a))[\|a\| - 1] == 2 * RMax(a)[\|a\| - 1]` |
+### Datatype equations
 
 **R7 · an equation between datatype values with `bool` fields** changes nothing: the verifier
 decides it by itself, by splitting on the booleans and comparing field by field. The guide's
@@ -145,7 +134,8 @@ associativity holds and needs no lemma. Order still matters: `Comp` is not commu
 `(g, p)` also acts on a carry-in (carry-out = `g || (p && cin)`), but it is not a table: `(true,
 true)` and `(true, false)` act the same way, so `Op`'s associativity does not follow from
 `Comp`'s. It is a different equation of the same kind, between datatype values with `bool`
-fields, and the verifier decides it the same way. `Op` is not commutative either:
+fields, and the verifier decides it the same way: the spec states it as the frozen check
+`OpAssoc`. `Op` is not commutative either:
 `Op(GP(false, false), GP(true, false))` has `g == false`, the other order `g == true`.
 Placeholders: `f g h: Fn`.
 
@@ -178,16 +168,37 @@ append lemma `ScanAppend` comes without the split: write R4's step yourself.
 | off W2 `W2_hcnt(xs[m..]);` | ✗ postcondition `ensures HCnt(xs) == Cnt(xs)` |
 | off W2 `R4_split(xs, m);` | ✗ postcondition `ensures HCnt(xs) == Cnt(xs)` |
 
+## Part 2 · `PrefixAddCorrect` and the milestones `ValSnoc`, `ScanAdderValue`
+
+Statement: for `|a| == |b|`, `PrefixAdd(a, b, cin)` has `|a| + 1` bits and
+`Val(PrefixAdd(a, b, cin)) == Val(a) + Val(b) + B(cin)`. The length clause is automatic (the
+comprehension has that length). The value clause is the work. `SkIsScan` replaces `Sk` by `Scan`;
+two milestones do the rest: `ValSnoc` (M118's: a recursive call on `u[1..]` and R3) and
+`ScanAdderValue` (the adder on `Scan` adds). `Pow2(n)` = 2^n is given for `ValSnoc`.
+
+### Comprehensions
+
+**R6 · `assert Dbl(a[..n]) == Dbl(a)[..n];`** changes the **context**. The induction hypothesis
+is about the comprehension built on the prefix, `Dbl(a[..n])`; unfolding the function on
+`Dbl(a)` gives the prefix of the comprehension, `Dbl(a)[..n]`. They agree element by element
+(the probe), but the verifier compares the two sequences only when asked. In the exercise the
+comprehension is `Gp`. Placeholders: `a: seq<int>`, nonempty.
+
+| Experiment | Verifier |
+|---|---|
+| probe `assert Dbl(a[..n])[n - 1] == Dbl(a)[n - 1];` | ✓ known |
+| off R6 `assert Dbl(a[..n]) == Dbl(a)[..n];` | ✗ postcondition `ensures RMax(Dbl(a))[\|a\| - 1] == 2 * RMax(a)[\|a\| - 1]` |
+
 `ScanAdderValue` combines R1, R6 and R4 with M118's `ValSnoc`: the hypothesis on the low bits,
 the pairs equation, and five appends.
 
 ## Traps
 
-- **The milestones carry `{:induction false}`.** It turns off Dafny's automatic induction, so
-  the induction hypothesis exists only where you call the lemma on a smaller argument. Without
-  the attribute none of the five holes is proved with an empty body anyway (measured), so the
+- **`SkIsScan` and the milestones carry `{:induction false}`.** It turns off Dafny's automatic
+  induction, so the induction hypothesis exists only where you call the lemma on a smaller
+  argument. Without the attribute none of the five holes is proved with an empty body anyway (measured), so the
   attribute costs nothing and keeps every hypothesis visible.
-- **No associativity lemma is needed.** `ScanAppend` is true because `Op` is associative, and
+- **No call of `OpAssoc` is needed.** `ScanAppend` is true because `Op` is associative, and
   its new last element needs `Op(y, Op(s, t)) == Op(Op(y, s), t)`. The verifier decides that
   equation by itself (R7). If `ScanAppend` fails, look for a missing unfolding step (R2) or the
   empty-`ys` case, not for associativity.

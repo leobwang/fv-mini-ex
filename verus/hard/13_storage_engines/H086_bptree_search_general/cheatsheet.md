@@ -64,8 +64,9 @@ In the trees Verus writes `v[k]` as `v.view().index(k)` and `*subs[j]` as `subs.
 
 Statement: given `bounded(*self, lo, hi)`, return `Some(v)` only when `(k, v)` is in
 `reached_leaf(*self, k)` and in `flat(*self)`, and `None` only when no pair of `flat(*self)` has
-the key `k`. The `reached_leaf` clause makes it a B+-tree search: the value must come from the one
-leaf the routing reaches. The four milestones state the facts
+the key `k`. The last clause is the converse: whenever `(k, v)` is in `flat(*self)`, the result is
+`Some(v)`. So `r == Some(v)` holds exactly when `(k, v)` is in `flat(*self)`. The `reached_leaf`
+clause makes it a B+-tree search: the value must come from the one leaf the routing reaches. The four milestones state the facts
 the proof uses: the leaf scan, membership in `flat_from` (concatenation), the bounds lemma, and the
 routing lemma.
 
@@ -98,6 +99,8 @@ its value comes from the `Seq::new` body. In the exercise this is search_leaf's 
 
 The other direction needs no step: search_leaf's `None` clause follows from the scan invariant by
 itself, since `!s.contains(x)` is a `forall` that the invariant's `keys[jj]` instances cover.
+search's converse clause needs no step in a leaf either: `bounded` says the leaf's keys strictly
+increase, so only one position holds `k`, and its value is the one search_leaf returned.
 
 ### Induction on a child index
 
@@ -132,8 +135,10 @@ Placeholders: `x y: Seq<u64>`, `e: u64` with `y.contains(e)`.
 **R4 · `assert forall|e: u64| A implies Q(e) by { lemma(.., e); }`** changes the **goal list**: a
 lemma call gives a fact for one value, while `Q` must hold for every `e`. Inside `by { }`, `e` is a
 fresh value with `A` assumed; the call there proves `Q(e)`, and afterwards the whole `forall` is in
-the context. In the exercise the `None` case is such a statement, `forall|v: u64|
-!flat(*self).contains((k, v))`, with lemma calls for each `v` in the body. Placeholders:
+the context. In the exercise the converse clause is such a statement, `forall|v: u64|
+#[trigger] flat(*self).contains((k, v)) ==> r == Some(v)`, with lemma calls for each `v` in the
+body. One `assert forall` covers both cases of `r`, and the `None` clause follows from it: no `v`
+makes `None == Some(v)`. Placeholders:
 `x y: Seq<u64>`, a cap `m: u64` that neither part reaches.
 
 | Experiment | Verifier |
@@ -159,7 +164,7 @@ the archive `a`, `capped(a, m)`: every timestamp in `a` is below `m`.
 names one such `j`, with `P(j)` known. With a name, a lemma can be called at that witness, which an
 `exists` alone does not allow. In the exercise lemma_flat_from_contains at `i = 0` gives "some child
 `j` holds `p`"; `choose` names that child for the recursive call (lemma_keys_in_bounds) or for
-lemma_route_excludes (search's `None` case). Write the `choose` with the same condition as the
+lemma_route_excludes (search's converse clause). Write the `choose` with the same condition as the
 `exists` the lemma gave. In the guide, the line `let j: int = 0;` before the `choose` stands for
 any index you could write without it: with the `choose` commented out, `j` is `0`, and nothing is
 known about sub-archive `0`. Placeholders: a `Dir` archive `a` with some sub-archive capped at `m`.
@@ -221,7 +226,8 @@ first timestamp and proves it is one of the archive's stamps. After the recursiv
 value; it is ghost values that may not steer exec code). In a `Dir`, the stamps are
 `stamps(*subs[0]) + stamps_from(*self, 1)`, so R3 carries `r`'s membership up from the first part.
 search's step 5 is the same shape: `Some(v)` from child `c` is carried up by
-lemma_flat_from_contains, and `None` gets an R4 `assert forall` with R6 inside.
+lemma_flat_from_contains. After the `match`, an R4 `assert forall` with R6 inside proves the
+converse for both cases.
 
 | Experiment | Verifier |
 |---|---|
@@ -239,6 +245,10 @@ lemma_flat_from_contains, and `None` gets an R4 `assert forall` with R6 inside.
 - **`<=` in the routing test.** `seps[c] <= k` passes a separator equal to `k`, so `k` goes to the
   right child. With `<`, the `k < n->seps[c]` requirement of lemma_route_excludes fails at its call,
   and so does the `reached_leaf` postcondition: the loop then stops before `route_from` does.
+- **The converse is for `Some` too.** An `assert forall` in the `None` case alone leaves
+  "postcondition not satisfied" on the last clause: when child `c` returns `Some`, another child
+  could still hold `k` with a different value. Write the `assert forall` after the `match`, with
+  `implies r == Some(v)`.
 - **`choose` needs its `exists` first** (R6). Call lemma_flat_from_contains before the `choose`;
   otherwise Verus adds "note: recommendation not met: cannot prove that there exists values …".
 - **Casts.** `c` is a `usize`: `child_lo(seps@, lo, c as int)` and `lemma_route_excludes(…, c as int,
@@ -258,7 +268,7 @@ lemma_flat_from_contains, and `None` gets an R4 `assert forall` with R6 inside.
 | prove `s.contains(x)` for a `Seq::new` sequence | `assert(s[j] == x);` at the witness position (search_leaf: `leaf_pairs(keys@, vals@)[j as int]`; `j` is a `usize`, so `as int`) | R1 |
 | induction on a child index | `decreases nkids(n) - i,` then `if i < nkids(n) { lemma(n, i + 1, ..); }` | R2 |
 | membership in `x + y` | `vstd::seq_lib::lemma_seq_concat_contains_all_elements(x, y, e);` | R3 |
-| a lemma's fact for every `v` | `assert forall\|v: u64\| Q(v) by { lemma(.., v); }` | R4 |
+| a lemma's fact for every `v` with `A(v)` | `assert forall\|v: u64\| A(v) implies Q(v) by { lemma(.., v); }` (search: `A` is `#[trigger] flat(*self).contains((k, v))`, `Q` is `r == Some(v)`) | R4 |
 | induction on the tree | `decreases n,`, `match n { … }`, then `lemma(*children[j], ..)` with the child's bounds | R5 |
 | a name for an `exists` witness | `let j = choose\|j: int\| 0 <= j < children.len() && P(j);` (`j` is already `int`) | R6 |
 | an exec fn that calls itself | `decreases self,` after the `ensures`, before `{` | R7 |

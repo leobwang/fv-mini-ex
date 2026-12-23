@@ -5,10 +5,12 @@
 //   (spec-only state): rep[x] is the representative of x's class, so x and y are in one class
 //   when same(rep, x, y), that is rep[x] == rep[y]; rank[x] is a number you maintain that grows
 //   strictly from a node to its parent, and max_rank bounds every rank, so a walk up the forest
-//   must stop. You write wf() (the invariant tying the four fields together) and the bodies of
-//   new, find, link and union. new(n): n one-element classes. find(x) returns rep[x], keeps rep,
-//   and points x at that root: afterwards parent[x] is the root. The ensures check x's entry
-//   only; the recursive find of the SKELETON also points every node on the path at the root.
+//   must stop. ranked() states exactly that, and new, find, link and union must each ensure it.
+//   You write wf() (the invariant tying the four fields together, strong enough to give
+//   ranked()) and the bodies of new, find, link and union. new(n): n one-element
+//   classes. find(x) returns rep[x], keeps rep, and points x at that root: afterwards parent[x]
+//   is the root. The ensures check x's entry only; the recursive find of the SKELETON also
+//   points every node on the path at the root.
 //   link(ra, rb) joins two different roots by writing ONE parent entry (ra's or rb's), which
 //   rules out relabelling every element (quick-find, M113). joined(s, t, a, b) (M113's spec)
 //   says t's classes are s's with the classes of a and b merged; union(a, b) must change rep
@@ -48,8 +50,20 @@ spec fn joined(s: Seq<int>, t: Seq<int>, a: int, b: int) -> bool {
 // END SPEC
 
 impl UnionFind {
+    // BEGIN SPEC
+    spec fn ranked(&self) -> bool {
+        &&& self.rank@.len() == self.parent.len()
+        &&& forall|x: int| 0 <= x < self.parent.len() ==> {
+            &&& (#[trigger] self.parent[x]) < self.parent.len()
+            &&& (self.parent[x] != x ==> self.rank@[x] < self.rank@[self.parent[x] as int])
+            &&& self.rank@[x] <= self.max_rank@
+        }
+    }
+    // END SPEC
+
     /* SKELETON · wf
-      wf() is in every requires and ensures below, and it is all they know about the fields.
+      wf() is in every requires and ensures below, and it is all a body knows about the fields at
+      entry. ranked() is ensured beside it, so your wf() must imply ranked().
       Write it as two length facts and ONE forall over 0 <= x < n, triggered on self.parent[x]
       (R1), whose body is a `&&&` block. The roles of the parts; the formulas are yours:
       1. Lengths: rank and rep have n entries.
@@ -58,18 +72,22 @@ impl UnionFind {
       4. Roots: x is its own parent exactly when x is its own rep. Both directions: union needs
          "own rep ==> own parent" to see that ra is still a root after find(b) (R6).           R6
       5. Ranks: a non-root's rank is below its parent's rank and below its rep's rank (compress
-         points x straight at its rep), and every rank is at most max_rank (R3).                R3
+         points x straight at its rep), and every rank is at most max_rank (R3). The parent-rank
+         fact, the bound and rank's length are what ranked() says: write them out, or write
+         `self.ranked()` as a part of wf (both verify). The rep-rank fact is not in ranked().   R3
       Checkpoints (measured on the solution). The stub `true`: "assertion failed" at the asserts
       of lemma_step_up and compress; "postcondition not satisfied" on lemma_step_up's ensures, on
-      find's `r == old(self).rep@[x as int]` and on the joined clauses of link and union;
-      "precondition not satisfied" at find's recursive call and union's link call. Without part 1:
-      "postcondition not satisfied" on link's `final(self).wf()`. Without rep's range in part 2:
-      "assertion failed" at compress's assert forall. Without part 3: "postcondition not
+      the ranked() clauses of find and link, on find's `r == old(self).rep@[x as int]` and on the
+      joined clauses of link and union; "precondition not satisfied" at union's link call. Without
+      part 1: "postcondition not satisfied" on link's `final(self).wf()` and on the ranked()
+      clauses of find and link (without rep's length alone: only the first). Without rep's
+      range in part 2: "assertion failed" at compress's assert forall. Without part 3: "postcondition not
       satisfied" on find's `r == old(self).rep@[x as int]` and "precondition not satisfied" at
       the compress call. With part 4 as "own parent ==> own rep" only: "precondition not
       satisfied" at union's link call (tree: `….parent.view().index(tmp%) == tmp% ✘`). Without
       the parent-rank fact or the max_rank bound: "postcondition not satisfied" on
-      lemma_step_up's ensures. Without the rep-rank fact: "postcondition not satisfied" on
+      lemma_step_up's ensures and on the ranked() clauses of find and link (tree: the missing
+      fact ✘). Without the rep-rank fact: "postcondition not satisfied" on
       compress's `final(self).wf()`.
     */
     // BEGIN SPEC
@@ -94,15 +112,18 @@ impl UnionFind {
       1. parent: a new Vec and a for loop that pushes i (as in M037). Invariants: parent.len() == i,
          and every entry pushed so far is its own index, triggered on parent[x].
       2. Return the struct literal: rank all 0 and max_rank 0, rep[x] == x, each ghost sequence
-         built with Ghost(Seq::new(n as nat, |x: int| …)) (R4, R5). wf then needs no step.   R4, R5
+         built with Ghost(Seq::new(n as nat, |x: int| …)) (R4, R5). wf and ranked then need no
+         step.                                                                               R4, R5
       Checkpoints. Without parent.len() == i: "postcondition not satisfied" on `uf.wf()` and on
-      `uf.parent.len() == n`, and "invariant not satisfied at end of loop body" on the entries
-      invariant. Without the entries invariant: "postcondition not satisfied" on `uf.wf()`.
+      `uf.ranked()`, and "invariant not satisfied at end of loop body" on the entries invariant.
+      Without the entries invariant: "postcondition not satisfied" on `uf.wf()` and on
+      `uf.ranked()`.
     */
     // BEGIN SPEC
     fn new(n: usize) -> (uf: Self)
         ensures
             uf.wf(),
+            uf.ranked(),
             uf.parent.len() == n,
             forall|x: int| 0 <= x < n ==> #[trigger] uf.rep@[x] == x,
     // END SPEC
@@ -169,9 +190,9 @@ impl UnionFind {
       2. Otherwise call lemma_step_up(x) in a proof block: rank[x] < rank[p] <= max_rank. So
          the measure max_rank - rank[x], written `decreases …` after END SPEC, shrinks at the
          recursive call and stays >= 0 (R3).                                                R1, R3
-      3. r = self.find(p). Afterwards only find's ensures are known about self (R6): wf, rep
-         unchanged, r == rep[p]; and rep[p] == rep[x] (wf part 3 on the old self).          R6, W1
-      4. compress(x, r) (milestone), then return r.                                           R2
+      3. r = self.find(p). Afterwards only find's ensures are known about self (R6): wf, ranked,
+         rep unchanged, r == rep[p]; and rep[p] == rep[x] (wf part 3 on the old self).          R6, W1
+      4. compress(x, r) (milestone), then return r. ranked() follows from wf().               R2
       Checkpoints. Without the decreases clause: "recursive function must have a decreases
       clause" (before verification). Without the lemma call: "could not prove termination" at
       the recursive call. Without compress: "postcondition not satisfied" on
@@ -185,6 +206,7 @@ impl UnionFind {
             x < old(self).parent.len(),
         ensures
             final(self).wf(),
+            final(self).ranked(),
             final(self).parent.len() == old(self).parent.len(),
             final(self).rep@ == old(self).rep@,
             r == old(self).rep@[x as int],
@@ -214,11 +236,12 @@ impl UnionFind {
          rank[rb] and rank[ra] + 1, written as a ghost if-else.                                 R4
       4. max_rank: raised to that rank when it is larger.                                       R4
       5. rep: Ghost(Seq::new(n, …)) sending every y with rep[y] == ra to rb, the rest unchanged.
-         wf and joined then need no step.                                                       R5
+         wf, ranked and joined then need no step.                                               R5
       Checkpoints. Without the rank update: "postcondition not satisfied" on `final(self).wf()`
-      (tree: both rank facts ✘, the parent-rank and the rep-rank one). Keeping rank[rb] on a tie
-      (>= instead of > in the choice): the same error (tree: only the parent-rank fact ✘).
-      Without the max_rank update: the same error (tree: rank[x] <= max_rank ✘).
+      and on `final(self).ranked()` (wf's tree: both rank facts ✘, the parent-rank and the
+      rep-rank one). Keeping rank[rb] on a tie (>= instead of > in the choice): the same two
+      errors (tree: only the parent-rank fact ✘). Without the max_rank update: the same two
+      errors (tree: rank[x] <= max_rank ✘).
       Without the rep update: "postcondition not satisfied" on `final(self).wf()` and on
       `joined(…)`. Without parent.set: "postcondition not satisfied" on `final(self).wf()` and on
       the `parent@ == …` clause.
@@ -234,6 +257,7 @@ impl UnionFind {
             old(self).parent[rb as int] == rb,
         ensures
             final(self).wf(),
+            final(self).ranked(),
             final(self).parent@ == old(self).parent@.update(ra as int, rb)
                 || final(self).parent@ == old(self).parent@.update(rb as int, ra),
             joined(old(self).rep@, final(self).rep@, ra as int, rb as int),
@@ -266,6 +290,7 @@ impl UnionFind {
             b < old(self).parent.len(),
         ensures
             final(self).wf(),
+            final(self).ranked(),
             final(self).parent.len() == old(self).parent.len(),
             joined(old(self).rep@, final(self).rep@, a as int, b as int),
     // END SPEC
@@ -281,7 +306,8 @@ impl UnionFind {
 } // verus!
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Start with wf: list what each function needs to know about the fields. find must stop
+H1. Start with wf: list what each function needs to know about the fields. It must imply the
+    frozen ranked(), and rep has to be tied to parent as well. find must stop
     (ranks grow upward, bounded by max_rank: R3, W1); compress points x at its rep, so x's rank
     must be below its rep's (R2); union must see that ra is still a root after find(b), from
     facts about rep alone (R6). Guide's Chain.ok() and Desk.ok() show the one-forall shape (R1).

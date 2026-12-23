@@ -10,7 +10,9 @@
 //   lemma_apply_len (apply keeps the length) is given, already proved.
 //   1. lemma_apply_push: a younger store appended to s updates apply's result at its address.
 //   2. load(a): scan from the youngest store to the oldest, return the value of the first one to
-//      address a (store-to-load forwarding), else mem[a]. It must equal view()[a].
+//      address a (store-to-load forwarding), else mem[a]. Prove both: r is that value (the first
+//      ensures: some stores[i] is (a, r) and no later store goes to a, or no store goes to a and
+//      r is mem[a]), and r equals view()[a].
 //   3. store(a, v): append (a, v), leaving mem alone. The view becomes view().update(a, v).
 //   4. drain_one: write the oldest store into mem (mem becomes mem.update(a, v) for the oldest
 //      (a, v)) and remove it from stores. The view does not change.
@@ -92,6 +94,8 @@ impl StoreBuffer {
       2. while i > 0, with `decreases i`, and these invariants:                              R5
            i <= self.stores.len()                    where the next read, stores[i - 1], lands
            a < self.mem.len()                        restated from `requires` (loop isolation)
+           forall|j| i <= j < … ==> …                no store from i on goes to a: this gives the
+                                                     first ensures (trigger: self.stores[j])
            self.view()[a as int] == apply(m, s.take(i as int))[a as int]
                                                      the younger stores do not change word a
       3. In the body read e = self.stores[i - 1] and, in a proof block, with
@@ -102,18 +106,29 @@ impl StoreBuffer {
       4. if e.0 == a, return e.1 (the invariant and step 3 give view()[a] == e.1); else i = i - 1.
       5. After the loop i == 0: s.take(0) is empty and apply(m, empty) is m, with no step. Return
          self.mem[a as usize] (a < mem.len(), so the cast is exact).
-      Checkpoints (try them on a copy with tools/check-file <copy>). Without step 1: "invariant
-      not satisfied before loop". Without the take assert of step 3, or without the
-      lemma_apply_push call: "invariant not satisfied at end of loop body" and "postcondition
-      not satisfied" (at return e.1). Without the lemma_apply_len call, or without the restated
-      `a < self.mem.len()`: "postcondition not satisfied" only. Without `i <= self.stores.len()`:
-      "precondition not satisfied" at stores[i - 1], and "assertion failed" on the take assert.
+      The `exists` in the first ensures needs no step: at return e.1 the verifier finds the index
+      i - 1 itself, from the read self.stores[i - 1].
+      Checkpoints (try them on a copy with tools/check-file <copy>). The stub's 0: "postcondition
+      not satisfied" twice, once per ensures clause. Without step 1: "invariant not satisfied
+      before loop". Without the take assert of step 3, or without the lemma_apply_push call:
+      "invariant not satisfied at end of loop body" and "postcondition not satisfied" on the view
+      clause (at return e.1). Without the lemma_apply_len call, or without the restated
+      `a < self.mem.len()`: only that postcondition error. Without the forall invariant:
+      "postcondition not satisfied" twice, both on the first ensures (at return e.1 and at the
+      end). Without the view invariant: the same two places, both on the view clause. Without
+      `i <= self.stores.len()`: "precondition not satisfied" at stores[i - 1], and "assertion
+      failed" on the take assert.
     */
 // BEGIN SPEC
     fn load(&self, a: u64) -> (r: u64)
         requires
             a < self.mem.len(),
         ensures
+            // r comes from the youngest buffered store to a, or from memory when there is none.
+            (exists|i: int| 0 <= i < self.stores.len() && #[trigger] self.stores[i] == (a, r)
+                && forall|j: int| i < j < self.stores.len() ==> (#[trigger] self.stores[j]).0 != a)
+            || ((forall|i: int| 0 <= i < self.stores.len() ==> (#[trigger] self.stores[i]).0 != a)
+                && r == self.mem[a as int]),
             r == self.view()[a as int],
 // END SPEC
     {
@@ -178,13 +193,15 @@ H1. lemma_apply_push is an induction on s that follows apply's own recursion: a 
     (R1), one =~= to line up the two sequences (R2), and fuel for the base case (R3); W1 is the
     same lemma for a different fold. load is W2 with Vec reads, plus the length lemma (R6).
     store is one lemma call (R7); drain_one is code only (R8).
-H2. load's invariant ties the view to the unscanned, older part of the buffer:
+H2. load needs two invariants. One is about the scanned, younger part: no store from i on goes to
+    a (R5). The other ties the view to the unscanned, older part of the buffer:
     view()[a] == apply(mem@, stores@.take(i))[a]. Each pass splits take(i) into take(i - 1) plus
     stores[i - 1] (R4) and applies lemma_apply_push to it; lemma_apply_len makes the update
     facts at a available (R6). Restate a < mem.len() in the invariant (R5).
 H3. lemma_apply_push: if s.len() == 0 { reveal_with_fuel(apply, 2); } else {
         lemma_apply_push(m.update(s[0].0 as int, s[0].1), s.drop_first(), x);
         assert(s.push(x).drop_first() =~= s.drop_first().push(x)); }
+    load's younger part: forall|j: int| i <= j < self.stores.len() ==> (#[trigger] self.stores[j]).0 != a
     load body: let e = self.stores[i - 1];
         proof { let t = self.stores@.take(i - 1); assert(self.stores@.take(i as int) =~= t.push(e));
                 lemma_apply_push(self.mem@, t, e); lemma_apply_len(self.mem@, t); }

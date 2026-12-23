@@ -180,6 +180,29 @@ module H150Guide {
     }
   }
 
+  // R6 · `returns (m: int, ghost at: nat)` changes the GOAL: the ensures may now speak about at, a
+  // second result that exists only for the verifier. Here at is the evidence that the lowest price
+  // m really is one of the prices, and says which one. The body assigns at like any variable, next
+  // to the compiled value it describes; the invariant ties the two together. Compiled code may not
+  // read at, and it is erased. A caller takes both results: `var m, _ := R6_lowest(ps);`.
+  method R6_lowest(ps: seq<int>) returns (m: int, ghost at: nat)
+    requires |ps| >= 1
+    ensures at < |ps| && m == ps[at]
+    ensures forall i :: 0 <= i < |ps| ==> m <= ps[i]
+  {
+    m, at := ps[0], 0;
+    for i := 1 to |ps|
+      invariant at < |ps| && m == ps[at]   // ◀ R6
+      invariant forall h :: 0 <= h < i ==> m <= ps[h]
+    {
+      if ps[i] < m {
+        m := ps[i];
+        at := i;   // ◀ R6
+      }
+    }
+    // ? assert m in ps;
+  }
+
   // ==== Part W ===============================================================================
 
   // W1 · R1 + R2: the compiled Cheapest, in one pass that keeps j, the best index so far.

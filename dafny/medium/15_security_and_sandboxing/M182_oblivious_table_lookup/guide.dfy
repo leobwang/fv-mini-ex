@@ -130,6 +130,34 @@ module M182Guide {
     }
   }
 
+  // Find(s, k, i): search s for k from index i on and stop at the first hit. It returns whether k
+  // was found and the log of the indices looked at.
+  ghost function Find(s: seq<int>, k: int, i: nat): (bool, seq<nat>)
+    requires i <= |s|
+    decreases |s| - i
+  {
+    if i == |s| then (false, [])
+    else if s[i] == k then (true, [i])
+    else var (found, log) := Find(s, k, i + 1); (found, [i] + log)
+  }
+
+  // R5 · witnesses `t := [0, 7];` in a lemma with `returns` change the GOAL. "There are inputs
+  // with …" is a lemma that returns the inputs; its ensures say what they must satisfy. Once the
+  // out-parameters are concrete sequences, the goals are about concrete values, and the verifier
+  // evaluates the recursive function on them by itself. Without the step, s and t are equal, so
+  // no log can differ. The last probe makes the answers differ instead.
+  lemma R5_witnesses() returns (s: seq<int>, t: seq<int>)
+    ensures |s| == |t|
+    ensures Find(s, 7, 0).0 == Find(t, 7, 0).0
+    ensures Find(s, 7, 0).1 != Find(t, 7, 0).1
+  {
+    s, t := [7, 0], [7, 0];
+    t := [0, 7];   // ◀ R5
+    // ? assert Find(s, 7, 0).1 == [0];
+    // ? assert Find(t, 7, 0).1 == [0, 1];
+    // ? t := [0, 0];
+  }
+
   // ==== Part W ===============================================================================
 
   // W1 · R1 + R2 + R3: return the reading of channel k while polling channels 0 .. n - 1 in

@@ -1,4 +1,4 @@
-// H150 | RRT whose every edge is collision-free | 45-90 min | datatypes, ghost functions, recursive argmin, for loops, while loop, sequence extensionality, early return, Option, local type inference, given lemma, ghost fold, milestones, RRT, robotics [R69]
+// H150 | RRT whose every edge is collision-free | 45-90 min | datatypes, ghost functions, recursive argmin, for loops, while loop, sequence extensionality, ghost out-parameter, early return, Option, local type inference, given lemma, ghost fold, milestones, RRT, robotics [R69]
 // GOAL
 //   A rapidly-exploring random tree (RRT) planner, made deterministic so that its output can be
 //   specified: the random samples are an input sequence, and every choice is frozen. Points are
@@ -18,15 +18,17 @@
 //   Dist from x. AttachT(t, obs, x, step, n) appends q = Steer(nodes[n], x, step) under parent n
 //   if that edge is EdgeFree, else returns t; ExtendT uses n = Nearest(nodes, x); Grow folds
 //   ExtendT over the samples. AttachSafe (given; its proof is empty) says AttachT keeps TreeOk
-//   for ANY parent choice n. Write Extend (compiled ExtendT), Extract (the parent walk from node
-//   k to the root, as a path whose consecutive pairs are all EdgeFree), and Plan: grow the tree
+//   for ANY parent choice n. Write Extend (compiled ExtendT), Extract (the parent walk of node
+//   k: a path from the root to node k whose consecutive pairs are all EdgeFree, and the ghost
+//   result ids, the indices of its nodes; ParentWalk(t, ids, path) says that path[i] is the point
+//   of node ids[i] and that node ids[i - 1] is the parent of node ids[i]), and Plan: grow the tree
 //   from Tree([start], [0]) one sample at a time, return Some(path) from start into goal as soon
 //   as a node lands in goal, and None only if no node of Grow over ALL samples lies in goal
 //   (NoNodeIn). Safety only: no completeness or optimality claim. Nearest, ExtendT, Grow, Hits
 //   and EdgeFree are ghost, so the code computes them itself.
 //
 // GUIDE
-//   Entries R1–R5, W1–W3: one per construct, each an experiment (toggle its step, see the error
+//   Entries R1–R6, W1–W3: one per construct, each an experiment (toggle its step, see the error
 //   it fixes).
 //     cheatsheet.md   read
 //     guide.dfy       run the experiments; Dafny re-verifies as you type
@@ -151,6 +153,15 @@ lemma AttachSafe(t: Tree, obs: seq<Box>, x: Pt, step: nat, n: nat)
 {
 }
 
+// path lists the points of the nodes ids, and each node in ids is the parent of the next one.
+ghost predicate ParentWalk(t: Tree, ids: seq<nat>, path: seq<Pt>)
+{
+  |ids| == |path|
+  && (forall i :: 0 <= i < |ids| ==> ids[i] < |t.nodes| && path[i] == t.nodes[ids[i]])
+  && forall i :: 1 <= i < |ids| ==>
+       1 <= ids[i] < |t.parent| && t.parent[ids[i]] == ids[i - 1]
+}
+
 // No node of t lies in the goal box.
 ghost predicate NoNodeIn(t: Tree, goal: Box)
 {
@@ -202,40 +213,50 @@ method Extend(t: Tree, obs: seq<Box>, x: Pt, step: nat) returns (t': Tree)
 }
 
 /* SKELETON · Extract
-  1. Start at node k with the one-point path [t.nodes[k]]. While cur != 0, PREPEND the
-     parent's point to path and move cur to the parent. TreeOk gives parent[cur] < cur, so
-     the walk ends; Dafny guesses `decreases cur` by itself.                             R5
+  1. Start at node k with the one-point path [t.nodes[k]] and ids := [k]. While cur != 0,
+     PREPEND the parent's point to path and the parent's index to ids, and move cur to the
+     parent. TreeOk gives parent[cur] < cur, so the walk ends; Dafny guesses `decreases cur`
+     by itself. ids is ghost: assign it like any variable, but no compiled line may read it. R5, R6
   2. cur must stay a valid index. Declare it `var cur: nat := k`: then Dafny knows
      0 <= cur <= k by itself (cur is the measure it guessed, and that never exceeds its value
      on entry), so `invariant cur < |t.nodes|` is optional. Written `var cur := k`, a use
-     such as cur < |t.nodes| makes Dafny infer cur: int, and 0 <= cur is lost.            R4
-  3. Two invariants:
-       path is not empty, starts at t.nodes[cur] and ends at t.nodes[k]                   R5
-       every consecutive pair of path is EdgeFree (the second ensures, as is)             R5
-     After the loop cur == 0, so path starts at the root.
-  Checkpoints. Without the pair invariant: "a postcondition could not be proved on this
-  return path" at Extract's opening `{` (related location: the ensures with EdgeFree). With `var cur := k` (no
-  `: nat`) and the invariant cur < |t.nodes|: "index out of range" twice, in the invariant
-  at t.nodes[cur] and at t.parent[cur]. With `: nat` and no bound invariant: it verifies.
+     such as cur < |t.nodes| makes Dafny infer cur: int, and 0 <= cur is lost unless another
+     invariant gives it back.                                                             R4
+  3. One invariant is enough, the last ensures for a walk that has only reached cur:
+       ids and path are a parent walk, ids is not empty, starts at cur and ends at k   R5, R6
+     After the loop cur == 0, so the walk starts at the root. The other two ensures (the end
+     points, EdgeFree pairs) follow from it and TreeOk with no step.
+  Checkpoints. Without that invariant: "a postcondition could not be proved on this return
+  path" five times at Extract's opening `{`, for conjuncts of all three ensures. Without
+  `ids := [k]`: "this loop invariant could not be proved on entry", and "variable 'ids', which
+  is subject to definite-assignment rules, might be uninitialized here" at the invariant.
+  Without the prepend to ids: "this invariant could not be proved to be maintained by the loop"
+  (related location: |ids| == |path| in ParentWalk). Without the conjunct that ids ends at k:
+  the postcondition error twice, at path[|path| - 1] == t.nodes[k] and at
+  ids[|ids| - 1] == k. With `var cur := k` (no `: nat`), the invariant cur < |t.nodes| and then
+  an invariant that reads t.nodes[cur], placed before the walk invariant: "index out of range"
+  at t.nodes[cur]. With `: nat` and no bound invariant: it verifies.
   Try a checkpoint on a copy of this file: tools/check-file <copy>.
 */
 
 // BEGIN SPEC
-method Extract(t: Tree, obs: seq<Box>, k: nat) returns (path: seq<Pt>)
+method Extract(t: Tree, obs: seq<Box>, k: nat) returns (path: seq<Pt>, ghost ids: seq<nat>)
   requires TreeOk(t, obs) && k < |t.nodes|
   ensures |path| >= 1 && path[0] == t.nodes[0] && path[|path| - 1] == t.nodes[k]
   ensures forall i :: 0 <= i < |path| - 1 ==> EdgeFree(path[i], path[i + 1], obs)
+  ensures ParentWalk(t, ids, path) && |ids| >= 1 && ids[0] == 0 && ids[|ids| - 1] == k
 // END SPEC
 {
   var cur: nat := k;
   path := [t.nodes[k]];
+  ids := [k];
   while cur != 0
     invariant cur < |t.nodes|
-    invariant |path| >= 1 && path[0] == t.nodes[cur] && path[|path| - 1] == t.nodes[k]
-    invariant forall i :: 0 <= i < |path| - 1 ==> EdgeFree(path[i], path[i + 1], obs)
+    invariant ParentWalk(t, ids, path) && |ids| >= 1 && ids[0] == cur && ids[|ids| - 1] == k
   {
     var pc := t.parent[cur];
     path := [t.nodes[pc]] + path;
+    ids := [pc] + ids;
     cur := pc;
   }
 }
@@ -249,7 +270,8 @@ method Extract(t: Tree, obs: seq<Box>, k: nat) returns (path: seq<Pt>)
        t is the fold over the samples so far: t == Grow(Tree([start], [0]), obs, samples[..i], step)   R1, W3
        no node of t is in goal: NoNodeIn(t, goal)                                        W3
   3. In the body: the R1 step for samples first, then t2 := Extend(t, obs, samples[i], step).
-     If the LAST node of t2 is in goal, return Some of Extract(t2, obs, |t2.nodes| - 1).
+     If the LAST node of t2 is in goal, call Extract(t2, obs, |t2.nodes| - 1) and
+     return Some of its path. Extract has two results: var path, _ := Extract(...);      R6
      Otherwise t := t2. (When the edge was blocked, t2 == t and its last node is an old one,
      which the invariant already keeps out of goal: no extra test is needed.)            R1, W3
      TreeOk is kept by itself: that is AttachSafe, which the verifier proves with an empty body.
@@ -263,7 +285,8 @@ method Extract(t: Tree, obs: seq<Box>, k: nat) returns (path: seq<Pt>)
   with res.val[0] == start). Without TreeOk: "a precondition for this call could not be
   proved" twice at the Extract call, once per conjunct of TreeOk (related locations:
   TreeOk(t, obs) in Extract's requires, then the line of TreeOk that could not be proved:
-  the size line |t.nodes| >= 1 && ..., and the forall over the edges).
+  the size line |t.nodes| >= 1 && ..., and the forall over the edges). With one variable for
+  Extract's two results: "the method returns 2 values but is assigned to 1 variable".
   Try a checkpoint on a copy of this file: tools/check-file <copy>.
 */
 
@@ -288,7 +311,7 @@ method Plan(start: Pt, goal: Box, obs: seq<Box>, samples: seq<Pt>, step: nat)
     assert samples[..i + 1][..i] == samples[..i];
     var t2 := Extend(t, obs, samples[i], step);
     if InBox(t2.nodes[|t2.nodes| - 1], goal) {
-      var path := Extract(t2, obs, |t2.nodes| - 1);
+      var path, _ := Extract(t2, obs, |t2.nodes| - 1);
       return Some(path);
     }
     t := t2;
@@ -331,16 +354,15 @@ method EdgeOk(p: Pt, q: Pt, obs: seq<Box>) returns (ok: bool)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Three loops do all the work: an argmin scan for Nearest (W1), a first-hit scan over the
     obstacles (W2), and the driver over the samples (W3); Extract walks parent pointers back
-    to the root, prepending (R5). Every loop whose invariant mentions a ghost fold over a
-    prefix needs the two extensionality steps of R1 and R2.
+    to the root, prepending (R5), and records the node indices in ids (R6). Every loop whose
+    invariant mentions a ghost fold over a prefix needs the two extensionality steps of R1 and R2.
 H2. NearestIdx: invariant j == Nearest(nodes[..i], x). EdgeOk: SweptHitsIff at obs[i] before
-    the test (R3). Extract: cur: nat (R4) and the pair invariant. Plan: the root, TreeOk, the
-    Grow invariant, NoNodeIn; test only the LAST node of the extended tree.
+    the test (R3). Extract: cur: nat (R4) and the last ensures with cur for 0. Plan: the root,
+    TreeOk, the Grow invariant, NoNodeIn; test only the LAST node of the extended tree.
 H3. Steps: assert nodes[..i + 1][..i] == nodes[..i];  and after the loop
     assert nodes[..|nodes|] == nodes;  (the same two for samples in Plan).
     Extract: var cur: nat := k;
-      invariant |path| >= 1 && path[0] == t.nodes[cur] && path[|path| - 1] == t.nodes[k]
-      invariant forall i :: 0 <= i < |path| - 1 ==> EdgeFree(path[i], path[i + 1], obs)
+      invariant ParentWalk(t, ids, path) && |ids| >= 1 && ids[0] == cur && ids[|ids| - 1] == k
     Plan: invariant t == Grow(Tree([start], [0]), obs, samples[..i], step)
           invariant NoNodeIn(t, goal)
 */

@@ -1,4 +1,4 @@
-// M180 | Constant-time compare, specified by its trace | 15-20 min | secret bytes behind mod privacy, ghost leakage trace, recursive trace spec, OR-of-XOR accumulator, <==> loop invariant, by (bit_vector) [R54]
+// M180 | Constant-time compare, specified by its trace | 15-20 min | secret bytes behind mod privacy, ghost leakage trace, recursive trace spec, OR-of-XOR accumulator, <==> loop invariant, by (bit_vector), witnesses for a leak [R54]
 // GOAL
 //   Compare two secret byte strings (say, a received MAC tag and the expected one) in constant
 //   time. A ct::SecretBytes keeps its bytes in a field private to mod ct: a@ (its closed view, a
@@ -15,12 +15,15 @@
 //   Declassify, where n = a@.len() and ct_eq_trace(n) = Load(0), Load(0), Load(1), Load(1), …,
 //   Load(n-1), Load(n-1): a function of the public length only. An early-exit memcmp branches
 //   on the bytes, so it needs a Declassify per byte, and its trace depends on where a and b differ.
+//   Prove that leak in early_exit_leaks: early_exit(a, b, 0) is the answer (.0) and the trace (.1)
+//   of such a compare. Return two secrets and one guess, all of the same length, where the two
+//   answers agree and the two traces differ.
 //
 // GUIDE
-//   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
+//   Entries R1–R6: one per construct, each an experiment (toggle its step, see the error it fixes).
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
-//   The function below has a SKELETON: the order in which those entries are used.
+//   Each function below has a SKELETON: the order in which those entries are used.
 
 use vstd::prelude::*;
 
@@ -208,19 +211,64 @@ fn ct_eq(a: &ct::SecretBytes, b: &ct::SecretBytes, leak: &mut ct::Leak) -> (r: b
     ct::declassify_is_zero(&acc, leak)
 }
 
+/* SKELETON · early_exit_leaks
+  1. Let early_exit unfold twice: a compare that gets past byte 0 runs two levels deep.       R6
+  2. Return the triple (first secret, second secret, guess) as three seq! literals. Both
+     answers must be the same and the traces must not, so pick two secrets that are both wrong
+     for the one guess, at different indices.                                                 R6
+  Checkpoints. Without step 1: "postcondition not satisfied" on the .0 ensures and on the .1
+  ensures, although the witnesses are right. Two secrets wrong at the same index (or one-byte
+  secrets, both wrong): "postcondition not satisfied" on the .1 ensures. One right secret and one
+  wrong: the same error on the .0 ensures. Secrets of different lengths: the same error on the
+  length ensures.
+*/
+// BEGIN SPEC
+// An early-exit compare (memcmp) of a and b, from byte i on: its answer (.0) and its trace (.1).
+// Each byte pair is loaded, then declassified to branch on it; the first mismatch returns.
+spec fn early_exit(a: Seq<u8>, b: Seq<u8>, i: nat) -> (bool, Seq<ct::Ev>)
+    decreases a.len() - i,
+{
+    let step = seq![ct::Ev::Load(i), ct::Ev::Load(i), ct::Ev::Declassify];
+    if i >= a.len() {
+        (true, Seq::empty())
+    } else if a[i as int] != b[i as int] {
+        (false, step)
+    } else {
+        let rest = early_exit(a, b, i + 1);
+        (rest.0, step + rest.1)
+    }
+}
+
+// Two secrets w.0, w.1 and one guess w.2: equal lengths, the same answer, different traces.
+proof fn early_exit_leaks() -> (w: (Seq<u8>, Seq<u8>, Seq<u8>))
+    ensures
+        w.0.len() == w.1.len() == w.2.len(),
+        early_exit(w.0, w.2, 0).0 == early_exit(w.1, w.2, 0).0,
+        early_exit(w.0, w.2, 0).1 != early_exit(w.1, w.2, 0).1,
+// END SPEC
+{
+    reveal_with_fuel(early_exit, 2);
+    (seq![1u8, 0], seq![0u8, 1], seq![0u8, 0])
+}
+
 } // verus!
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. The only exec bool a secret can give is declassify_is_zero, and the trace allows exactly one
     Declassify, at the end. So fold every byte difference into one secret word and declassify
     that word once: W1's plan, with xor added. The trace is just another loop invariant (R2).
+    early_exit_leaks needs no lemma, only good witnesses (R6).
 H2. Invariants: the trace for the first i bytes (R2), and acc@ == 0 exactly when a and b agree
     on the first i bytes (R4). The verifier knows nothing about | and ^: a helper lemma on u64
     words, proved by bit_vector (R3), called on acc@, x@, y@ before acc is overwritten (R4).
     After the loop, one assert turns "every byte agrees" into a@ == b@ (R5).
+    early_exit_leaks: two bytes are enough. One secret differs from the guess in its first byte,
+    the other only in its last, so the compare stops after one byte or after two.
 H3. helper:  ensures (acc | (x ^ y)) == 0 <==> (acc == 0 && x == y)   (one bit_vector assert)
     invariant n == a@.len(), a@.len() == b@.len(),
               leak.log() == old(leak).log() + ct_eq_trace(i as nat),
               acc@ == 0 <==> forall|k: int| 0 <= k < i ==> a@[k] == b@[k],
     after the loop:  assert(acc@ == 0 ==> a@ == b@);  then  ct::declassify_is_zero(&acc, leak)
+    early_exit_leaks: reveal_with_fuel(early_exit, 2);  the guess is seq![0u8, 0] and the first
+    secret seq![1u8, 0]. Choose the second.
 */

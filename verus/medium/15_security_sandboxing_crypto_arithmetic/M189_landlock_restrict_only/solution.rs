@@ -9,18 +9,20 @@
 //   ruleset) restricts only the rights in its handled mask: allowed_layer(l, p, req) says every
 //   requested right that l handles is granted on p. Each landlock_restrict_self pushes one more
 //   layer, and allowed(layers, p, req) says every layer allows. s.insert(i, r) is s with r put at
-//   index i, s.push(l) is s with l at the end. Prove three facts: a right granted on a directory
-//   is granted beneath it (granted_beneath); adding a rule to a layer, at any index, never takes
-//   a right away (add_rule_never_revokes); stacking a layer never grants anything the stack did
-//   not already allow (stack_never_grants). No mask is limited to bits 0-12, and a rule's access
-//   need not lie inside handled: the three facts hold for every u64 mask, so no such hypothesis
-//   is missing.
+//   index i, s.push(l) is s with l at the end. Prove four facts: a right granted on a directory
+//   is granted beneath it (granted_beneath); adding a rule to a rule list, at any index, never
+//   takes a granted right away (add_rule_never_revokes); stacking a layer never grants anything
+//   the stack did not already allow (stack_never_grants); adding a rule to the newest layer, the
+//   only one whose ruleset can still be filled before it is enforced, never revokes anything the
+//   whole stack allowed (add_rule_keeps_access). No mask is limited to bits 0-12, and a rule's
+//   access need not lie inside handled: the four facts hold for every u64 mask, so no such
+//   hypothesis is missing.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
-//   The three proof fns below have SKELETONs: the order in which those entries are used.
+//   The four proof fns below have SKELETONs: the order in which those entries are used.
 
 use vstd::prelude::*;
 
@@ -31,7 +33,7 @@ verus! {
      words a, b, c, each ensures proved by (bit_vector): a & !a == 0, and, when a & !b == 0,
      both a & !(b | c) == 0 and (a | c) & !(b | c) == 0. OR-ing c into the bigger side keeps
      a subset; OR-ing it into both sides too. granted_beneath and add_rule_never_revokes
-     use it; stack_never_grants does not.                                                     R1
+     use it; the other two do not.                                                            R1
   1. No rules: both sides are 0. Call the helper at 0 so that 0 & !0 == 0 is known.           R1
   2. Otherwise, induction: the recursive call on rules.drop_last() gives the subset for the
      list without its last rule r.                                                            R2
@@ -175,17 +177,57 @@ proof fn stack_never_grants(layers: Seq<Layer>, l: Layer, p: Seq<Seq<u8>>, req: 
     assert(layers.push(l).drop_last() =~= layers);
 }
 
+/* SKELETON · add_rule_keeps_access
+  0. First write a second bit_vector helper of your own on plain u64 words a, b, c: subset is
+     transitive, a & !b == 0 and b & !c == 0 give a & !c == 0.                                R1
+  1. allowed unfolds both pushed stacks onto their drop_last(). Say that each of the two is
+     layers: two =~= asserts, one with l pushed, one with add_rule(l, i, r) pushed.           R4
+  2. Only the last layer differs, and only in its rules: call add_rule_never_revokes on them.
+  3. Call the helper of step 0 at req & l.handled, the old grant and the new grant.           R1
+  Checkpoints. Empty body: "postcondition not satisfied" on the ensures. The same error, and
+  nothing else, without either =~= assert, without step 2, or without step 3.
+*/
+// BEGIN SPEC
+// the layer l with one more rule r, put at index i of its rules
+spec fn add_rule(l: Layer, i: int, r: Rule) -> Layer {
+    Layer { handled: l.handled, rules: l.rules.insert(i, r) }
+}
+
+proof fn add_rule_keeps_access(layers: Seq<Layer>, l: Layer, i: int, r: Rule, p: Seq<Seq<u8>>, req: u64)
+    requires
+        0 <= i <= l.rules.len(),
+        allowed(layers.push(l), p, req),
+    ensures
+        allowed(layers.push(add_rule(l, i, r)), p, req),
+// END SPEC
+{
+    assert(layers.push(l).drop_last() =~= layers);
+    assert(layers.push(add_rule(l, i, r)).drop_last() =~= layers);
+    add_rule_never_revokes(l.rules, i, r, p);
+    subset_trans(req & l.handled, granted(l.rules, p), granted(l.rules.insert(i, r), p));
+}
+
+proof fn subset_trans(a: u64, b: u64, c: u64)
+    ensures
+        a & !b == 0 && b & !c == 0 ==> a & !c == 0,
+{
+    assert(a & !b == 0 && b & !c == 0 ==> a & !c == 0) by (bit_vector);
+}
+
 } // verus!
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. All three are about folds that peel off the LAST element (granted over rules, allowed over
+H1. All four are about folds that peel off the LAST element (granted over rules, allowed over
     layers), so the first two are inductions with a recursive call on drop_last() (R2), and the
     third only needs the pushed stack's drop_last() to be the old stack (R4). The OR and subset
-    facts come from one helper on plain u64 words proved by bit_vector (R1), as in W1.
+    facts come from one helper on plain u64 words proved by bit_vector (R1), as in W1. The
+    fourth has no induction of its own: it reuses add_rule_never_revokes on the last layer.
 H2. Helper: proof fn or_keeps_subset(a: u64, b: u64, c: u64) with three ensures (a & !a == 0, and
     two implications from a & !b == 0). granted_beneath: base case helper at 0; else recursive
     call, R3's subrange =~= when the last rule's path is a prefix of q, helper call.
     add_rule_never_revokes: split on i == rules.len() (W2's split), R4's =~= in each branch.
+    add_rule_keeps_access: R4's =~= at both pushed stacks, add_rule_never_revokes at l.rules, then
+    a second helper, proof fn subset_trans(a: u64, b: u64, c: u64), at a = req & l.handled.
 H3. ensures a & !a == 0,  a & !b == 0 ==> a & !(b | c) == 0,  a & !b == 0 ==> (a | c) & !(b | c) == 0,
     granted_beneath, step 3:
         if is_prefix(r.path, q) {
@@ -193,4 +235,6 @@ H3. ensures a & !a == 0,  a & !b == 0 ==> a & !(b | c) == 0,  a & !b == 0 ==> (a
     add_rule_never_revokes:  assert(rules.insert(i, r).drop_last() =~= rules);   (i == len)
                              assert(rules.insert(i, r).drop_last() =~= rules.drop_last().insert(i, r));
     stack_never_grants:      assert(layers.push(l).drop_last() =~= layers);
+    add_rule_keeps_access:   assert(layers.push(add_rule(l, i, r)).drop_last() =~= layers);  (and for l)
+        subset_trans ensures a & !b == 0 && b & !c == 0 ==> a & !c == 0
 */
