@@ -32,7 +32,10 @@ const revPrompt = ([l, id, row, what], f) => `Review a spec change to ${l} ${id}
 Work on copies in ${S}/align-review-${l}-${id}/ (create it) with ./check --scratch <file> (Lean: cd lean && lake env lean <file>). Check: (1) the clause of the row in plan/catalog/shared.md is now stated and not vacuous; (2) a solution that violates the clause fails, while the problem's reference solution passes; (3) each new hole left as its stub fails, unless it is a frozen check; (4) every SKELETON checkpoint, cheatsheet row, hint and GOAL sentence that the change touches is true; (5) nothing else in the frozen spec changed or got weaker; (6) the tier and time are still honest. Report only real findings with evidence. ${RULES}`
 return await parallel(T.map(t => async () => {
   const n = `${t[0]} ${t[1]}`
-  const f = await slot(() => agent(fixPrompt(t), { label: `fix ${n}`, phase: 'Fix', schema: FIX }))
+  // args.fixed: problems whose fix pass is finished (plan/shared-spec-fixes.json); they start at the review
+  const f = args && args.fixed && args.fixed.includes(n)
+    ? { all_pass: true, changed: `see the entry "${n}" in ${REPO}/plan/shared-spec-fixes.json`, notes: '' }
+    : await slot(() => agent(fixPrompt(t), { label: `fix ${n}`, phase: 'Fix', schema: FIX }))
   if (!f) return { t: n, stage: 'fix did not finish' }
   const r = await slot(() => agent(revPrompt(t, f), { label: `review ${n}`, phase: 'Review', schema: REV }))
   if (!r) return { t: n, stage: 'review did not finish', f }
