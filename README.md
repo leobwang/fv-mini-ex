@@ -1,6 +1,6 @@
 # fv-mini-ex
 
-Hands-on exercises for writing proofs and verified programs in **Lean 4**, **Dafny** and **Verus**
+2,054 hands-on exercises for writing proofs and verified programs in **Lean 4**, **Dafny** and **Verus**
 (a verifier for Rust). You fill the holes in a file, and a checker tells you whether the result is a proof.
 
 | Track | Easy | Medium | Hard | Total | Libraries |
@@ -15,7 +15,8 @@ Hands-on exercises for writing proofs and verified programs in **Lean 4**, **Daf
 | medium | 5–20 min | a few constructs together: a loop invariant, an induction with a helper lemma, a data-structure invariant |
 | hard | 30 min–2 h | a verified algorithm, system model or theorem; almost all have optional milestones (helper lemmas) |
 
-Each problem's first line gives its own time estimate. IDs are a tier letter and three digits, such as
+Each problem's first line gives its own time estimate; five Lean problems run a few minutes over their tier's
+range. IDs are a tier letter and three digits, such as
 `E007`, `M041` or `H010`. Each language has its own numbering.
 
 **Contents:** [Start](#start) · [Setup](#setup) · [Workflow](#workflow) · [Rules](#rules-the-checker-enforces) ·
@@ -73,8 +74,8 @@ tools/setup.sh --check    # only report what is installed
 - **Lean** is the large part: `lean/.lake/` takes about 9 GB, and Lean itself about 3 GB in `~/.elan/`. The
   first run downloads the prebuilt Mathlib cache, then compiles the physlib modules the exercises import
   (10–20 minutes, once).
-- [`VERSIONS.md`](VERSIONS.md) lists sources and tested platforms. The solutions have been checked on Linux
-  x86-64, and not yet on macOS.
+- [`VERSIONS.md`](VERSIONS.md) lists sources and tested platforms. All 2,054 problems
+  passed the full checks (stub, solution and guide) on Linux x86-64 on 2026-12-23. macOS has not been tested yet.
 
 **Editors.** The repository has VS Code settings and tasks, and recommends the Lean and Dafny extensions.
 
@@ -368,3 +369,4 @@ Where a cell has two IDs, two problems share the idea between them.
 | [`VERSIONS.md`](VERSIONS.md) | pinned versions and tested platforms |
 | [`DESIGN.md`](DESIGN.md) | how problems are built, for adding your own |
 | `tools/` | setup, the checker, and the tools for guides and new problems |
+| `plan/` | the plan, topic catalogs and build log behind the exercises; you do not need it to solve them, and it contains spoilers |
