@@ -251,3 +251,9 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-22 | M378 | reshaped | Part (c) is now `theorem clampUpd_not_comm : ¬ RightCommutative clampUpd` instead of the fixed inequality with 0, 3, -3. Reason: the fixed version needs only unfolding and norm_num (`norm_num [clampUpd]` evaluates both sides to -1 and 1). The new form makes th |
 | 2026-12-22 | H219 | reshaped | Part (a), ‖uOpt‖ = 1, is no longer a spec theorem of its own, because `unfold uOpt; split <;> simp_all` closes it. It is now milestone 1 (norm_uOpt) and the first conjunct of the main theorem. |
 | 2026-12-22 | H222 | reshaped | Part (a) is unchanged (`alpha_eq_sum_joint`). |
+| 2026-12-22 | M383 | reshaped | Spec is as planned: three frozen theorems, bellman_mono, bellman_add_const and bellman_contraction, on E187's MDP block (checked byte-identical). |
+| 2026-12-22 | M384 | reshaped | Dropped the catalog's [Nonempty S] hypothesis from policy_improvement: the claim is true for empty S. The proof gets the instance from the introduced state (have : Nonempty S := ⟨s⟩) before Finite.exists_min. |
+| 2026-12-22 | M387 | reshaped | The Lipschitz helper for evalOp is now a frozen spec theorem with its own hole and SKELETON: evalOp_sub_norm_le : ‖evalOp M π V - evalOp M π W‖ ≤ M.γ * ‖V - W‖. |
+| 2026-12-22 | M390 | reshaped | PV is a frozen structure with fields p and v, and the shielded run is a frozen recursive def `run o b dt anom s0 k`. |
+| 2026-12-22 | M393 | reshaped | (b) restricted to plans over a given action list `acts`: `(hrel : ∀ plan, (∀ a ∈ plan, a ∈ acts) → ¬ Solves (plan.map relax) s goal)` gives the same for real plans. As planned, with plans over all possible actions, the hypothesis is never true (an action with  |
+| 2026-12-22 | M394 | reshaped | (a) keeps its content but is stated with named frozen defs `reduced c h` and `Consistent c h`; theorem `pathCost_reduced`. |
