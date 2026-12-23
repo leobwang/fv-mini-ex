@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (2026-12-23, 01:30: all 2,054 problems are on `main`; documentation and final checks running)
+## Status: the build is complete (2026-12-23)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit).
@@ -33,48 +33,16 @@ Lines that are not a pass: none.
 - Phase 3 new entries: Dafny topics 01–23 (all) plus the shared rows, renumbered (E056–E144) and complete at 599; Verus topics 01–23 (all) plus the shared rows; Verus is renumbered (E080–E151) and complete at 604.
 - Phase 4: Lean topics 11–28 and the additions to 02 and 07: all 851 problems.
 
-**Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
+**Phase 5** (shared problems R21–R69) and **Phase 6** (docs) are done. The full §12 checks of all three tracks passed on
+2026-12-23: Lean 851, Dafny 599, Verus 604 (VERSIONS.md). Nothing is running and nothing is left to build.
 
-| Topic | Runs | Left at the pause (commit the rest with `--only`) |
-|---|---|---|
+**Open points for the user** (older problems, left as they are):
+- Time estimates outside the tier band: Lean E048, E089, E092 (3–5 min; easy is 1–3), M143, M145 (20–25 min; medium is 5–20).
+- Lean hards outside the 2–5 milestones rule: H021 and H039 have none, H029 one, H030 one in another form, H012 and H199 six.
+- macOS is not verified (VERSIONS.md).
 
-`topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
-The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22b`. If the journals are lost, treat those folders as written but not reviewed.
-
-**After a run finishes or stops** (usage limit, restart; also from a new session):
-`python3 plan/coordinator/topic_state.py <lang> <topic> <scratch> <runs> --output <file>`. Exit 0: the
-topic is finished, so run `process_topic.py <file> --commit`. Exit 3: start `build-topic` again with the
-args it printed; finished stages are skipped. Do not use `resumeFromRunId`: it reran most finished
-agents. Two or three full topics at a time.
-
-**Checker (2026-12-21):** `./check` now refuses Dafny and Verus files whose frozen spec no longer counts
-(DESIGN §5, `tools/test_check.py`). Every Dafny/Verus entry in specs.json needs an `env`; `--freeze` writes it.
-
-**Next, in BUILD_SPEC order:**
-- Phase 3 is done, both densify passes included.
-- **Shared-row problems (found missing 2026-12-21).** `shared.md` marked 31 problems `NEW:` without a catalog
-  ID, so the topic runs skipped them and the totals left them out. True final total: 2,054 (Dafny 599, Verus
-  604, Lean 851). They now have IDs and entries, appended at the end of their tier (moving those of the early
-  topics into place would renumber pre-v3 problems, which §3.2 forbids).
-  - Dafny M287–M293, H162: run `wf_30d85f11-5ab`. Verus M285–M288, H161–H165: run `wf_07798e14-aec`.
-    To restart them, call Workflow with the args of those runs (in the session transcript; or rebuild them: lang,
-    topic `shared_rows`, limit 4, `conventions` = "the Topic conventions block of your catalog file" plus where the
-    probe solutions are, and one entry per ID with its own `topic` and `catalog`).
-    One run spans several topics: for each topic call `topic_state.py <lang> <topic> <scratch> <run> --ids <its new
-    IDs> --output F`, then `process_topic.py F --commit`.
-  - Lean M410–M413 and H236–H241 are done. M414 is built with topic
-    19; M415, M416, H242 with topic 28. For topics 11, 15 and 17 give `topic_state.py` the `--ids` to skip or add them.
-  - Probe solutions of all 31 are kept in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/probes-shared/`.
-- Phase 4 is done (topic 07 and its
-  additions are done).
-- End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
-  E080; plus any later drops).
-- Phase 5 is done: every R21–R69 problem exists in all three languages and is tagged; the specs of all 49 rows were compared
-  (`plan/shared-spec-comparison.json`), and the eleven rows that missed a clause somewhere are fixed, reviewed and committed.
-- Phase 6 (docs) is done except VERSIONS.md: README, DESIGN, REFERENCE, effect and tactic tables, SYLLABUS and INDEX files are final, and the
-  wrong statements the doc checks found in problem files are corrected (`a0932b58`). Running: the full §12 checks of all three tracks; then
-  record them in VERSIONS.md. Heavy checks: queue with `srun -n 1 -c 8 --mem=14G` (a plain command gets at most 8 GB).
-- Lean needs no densify pass: E001–E193, M001–M416, H001–H242 have no gaps (851 problems).
+**Adding problems later:** `plan/coordinator/README.md`. Continue a stopped run with `topic_state.py`, not `resumeFromRunId`.
+Queue heavy checks with `srun -n 1 -c 8 --mem=14G`; a plain command gets at most 8 GB on this machine.
 
 ## Phase status
 

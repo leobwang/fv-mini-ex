@@ -12,5 +12,5 @@
 
 | Platform | Status |
 |---|---|
-| Linux x86-64 | all solutions verified 2026-10-24 (Dafny, Verus, Lean v1); Lean v2 (434 problems) verified 2026-11-14 |
+| Linux x86-64 | all 2,054 problems (Lean 851, Dafny 599, Verus 604) passed all four checks (`./check`, `--stubs`, `--solutions`, `tools/guide_sync.py`) on 2026-12-23 |
 | macOS arm64 | not yet verified: run `tools/setup.sh && ./check --solutions` once and record the result here |
