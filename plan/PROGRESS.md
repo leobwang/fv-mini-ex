@@ -71,7 +71,12 @@ agents. Two or three full topics at a time.
   additions are done).
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
   E080; plus any later drops).
-- Phase 5 (shared R21–R69 tags and DESIGN §7 table), Phase 6 (docs).
+- Phase 5 (started 2026-12-22): every R21–R69 problem outside Lean 27/28 exists and is tagged. Specs compared across languages for 44 rows
+  (`plan/shared-spec-comparison.json`): 35 agree or differ as DESIGN §7 allows; R28, R34, R35, R40, R41, R52, R54, R60, R69 miss a clause
+  somewhere. `plan/coordinator/align-shared-specs.workflow.js` fixes and reviews 11 problems (all v3; uncommitted until the §12 checks are rerun).
+  Left: Lean H229 (R69: consecutive path pairs satisfy `ok`; fix after Lean 27 is committed), rows R61, R63, R64, R66, R67 (compare after Lean 28),
+  the optional row-text edits in the JSON, and the DESIGN §7 table.
+- Phase 6 (docs).
 
 ## Phase status
 
