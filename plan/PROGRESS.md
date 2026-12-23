@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (paused by the user 2026-12-22, 20:56; nothing is running)
+## Resume here (resumed 2026-12-22, 23:06; the runs below are active)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit).
@@ -37,8 +37,8 @@ Lines that are not a pass: none.
 
 | Topic | Runs | Left at the pause (commit the rest with `--only`) |
 |---|---|---|
-| Lean 28 | `wf_753262d5-68a` | 5 of 26 on `main`; H235 to write; the other 20 written, need review and fix (hards also a learner run) |
-| Lean 27 | `wf_0de20461-622` | 14 of 23 on `main`; M389, M392, H223–H229 written, need review and fix (hards also a learner run) |
+| Lean 28 | `wf_753262d5-68a,wf_1d430984-a00` | 5 of 26 on `main`; H235 to write; the other 20 written, need review and fix (hards also a learner run) |
+| Lean 27 | `wf_0de20461-622,wf_ef98082d-556` | 14 of 23 on `main`; M389, M392, H223–H229 written, need review and fix (hards also a learner run) |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22b`. If the journals are lost, treat those folders as written but not reviewed.
@@ -75,8 +75,8 @@ agents. Two or three full topics at a time.
   (`plan/shared-spec-comparison.json`): 35 agree or differ as DESIGN §7 allows; R28, R34, R35, R40, R41, R52, R54, R60, R69 miss a clause
   somewhere. `plan/coordinator/align-shared-specs.workflow.js` fixes and reviews 11 problems (all v3; uncommitted until the §12 checks are rerun).
   At the pause ten had finished their fix pass (`plan/shared-spec-fixes.json`) but no review; Dafny H150 was cut off mid-fix. To continue, launch the
-  workflow with args {"fixed": [the ten keys of that JSON]}: those start at the review, H150 at the fix. Then rerun §12 on all 11 and commit.
-  Left: Lean H229 (R69: consecutive path pairs satisfy `ok`; fix after Lean 27 is committed), rows R61, R63, R64, R66, R67 (compare after Lean 28),
+  workflow with args {"fixed": [the ten keys of that JSON]}: those start at the review, H150 at the fix (running: `wf_490622eb-0df`). Then rerun §12 on all 11 and commit.
+  Left: Lean H229 (R69: consecutive path pairs satisfy `ok`; added to its fix pass in the Lean 27 run), rows R61, R63, R64, R66, R67 (compare after Lean 28),
   the optional row-text edits in the JSON, and the DESIGN §7 table.
 - Phase 6 (docs).
 

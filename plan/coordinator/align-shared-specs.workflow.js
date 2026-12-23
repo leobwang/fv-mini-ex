@@ -4,7 +4,7 @@ export const meta = {
   phases: [{ title: 'Fix' }, { title: 'Review' }, { title: 'Refix' }],
 }
 const REPO = '/home/leobwang/code/learn/fv-mini-ex'
-const S = '/tmp/claude-1000/s/669246830199/scratchpad'
+const S = args.scratch  // required: a scratch directory
 const T = [
   ['verus', 'H061', 'R28', 'Freeze the rank clause: add a frozen `spec fn ranked(&self) -> bool` (a non-root has a smaller rank than its parent; max_rank bounds every rank, if the solution uses it so) and ensure it in new, find, link and union. wf() stays the learner\'s hole.'],
   ['dafny', 'H067', 'R34', 'Freeze "network = sequential scan": move the statement of SkIsScan into the spec region with a hole as its body. State associativity of the combine operator there too, as a frozen lemma with an empty body if Dafny proves it by itself (a check, not an exercise).'],
@@ -19,7 +19,7 @@ const T = [
   ['dafny', 'H150', 'R69', 'Make Extract\'s contract say that the path is the parent walk (or at least that its points are tree nodes linked by parent), if that keeps the problem within its time band; otherwise add to the GOAL the sentence Verus H149 has, that the contract does not say the points are nodes of the tree, and say which you did.'],
 ]
 let active = 0; const q = []
-const next = () => { if (active < 2 && q.length) { active++; const { f, ok, no } = q.shift(); f().then(ok, no).finally(() => { active--; next() }) } }
+const next = () => { if (active < (args.limit || 2) && q.length) { active++; const { f, ok, no } = q.shift(); f().then(ok, no).finally(() => { active--; next() }) } }
 const slot = f => new Promise((ok, no) => { q.push({ f, ok, no }); next() })
 const RULES = `Never run a recursive delete (rm -r, rm -rf, find -delete): it can stop the session. Never commit. Memory is tight: run one check at a time with -j 1, and if a command says it was not started because of memory, wait and retry.`
 const FIX = { type: 'object', required: ['id', 'changed', 'all_pass', 'check_lines', 'notes'], properties: { id: { type: 'string' }, changed: { type: 'string', description: 'the exact frozen text added or changed, and the time estimate if changed' }, all_pass: { type: 'boolean' }, check_lines: { type: 'array', items: { type: 'string' } }, notes: { type: 'string' } } }
