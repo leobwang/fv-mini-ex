@@ -10799,6 +10799,200 @@
    "fd7694a6fdac8e0a"
   ]
  },
+ "H223": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H223.MDP": "43fee031a18c10d0",
+    "H223.evalOp": "6e838459b7fa6e2a",
+    "H223.pathProb": "451c31aeba799dc2",
+    "H223.pathProb_dist": "d1565c1c8e2accaa",
+    "H223.pathRet": "cf57f1060ab2dc60",
+    "H223.qval": "acaa6cd8da1af631",
+    "H223.rolloutValue": "29ae83db60dbf6f2",
+    "H223.rollout_eq_iterate": "9a53d56227354aa6",
+    "H223.rollout_truncation_error": "a60fd35794fdbbc6"
+   },
+   "values": {
+    "H223.evalOp": "a2dea56b10aa2e0d",
+    "H223.pathProb": "21e1d8dd7b528139",
+    "H223.pathRet": "da22b8e409985cc1",
+    "H223.qval": "781510898e71a2df",
+    "H223.rolloutValue": "95c3dc5225da00c8"
+   }
+  },
+  "spec": [
+   "591d6a9a6a692971",
+   "9caac554a0bb66f3",
+   "172f0f3858747ed8",
+   "a84f5924eb59d7eb"
+  ]
+ },
+ "H224": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H224.MDP": "b979ed9cfa3008f5",
+    "H224.bellman": "278284cb5a14eff9",
+    "H224.bellman_contracting": "a28998f310e45294",
+    "H224.evalOp": "41148bd2805313ad",
+    "H224.greedy_policy_optimal": "c4fb9e2957ee0d42",
+    "H224.qval": "74685648201777cd",
+    "H224.value_iteration_converges": "56d02251e90a187f",
+    "H224.\u03b3NN": "12e4e5e7413c7b75"
+   },
+   "values": {
+    "H224.bellman": "285d39d9097ec7a8",
+    "H224.evalOp": "551c585365929d8e",
+    "H224.qval": "7f142a066609f4bd",
+    "H224.\u03b3NN": "29b5ef1f1e12e3ed"
+   }
+  },
+  "spec": [
+   "ca6b8ec2f9b9c8df",
+   "b8437b548317e7e9",
+   "633227be015dc152",
+   "748dc04be8d03b06",
+   "10b68a53ac134231"
+  ]
+ },
+ "H225": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H225.MDP": "44a63f1ffd945b8b",
+    "H225.bellman": "48c0ddcba3dae0f2",
+    "H225.evalOp": "d45cfd7fa4008974",
+    "H225.policy_iteration_terminates": "4333f6e00819542b",
+    "H225.qval": "6ddda110ff7097df"
+   },
+   "values": {
+    "H225.bellman": "e54965da064fdd99",
+    "H225.evalOp": "f62eff5f28f03aea",
+    "H225.qval": "90882ec56dae1439"
+   }
+  },
+  "spec": [
+   "ca6b8ec2f9b9c8df",
+   "02e6a6d5fcaaea4b"
+  ]
+ },
+ "H226": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H226.GoodEvent": "e2075b8a4423dbac",
+    "H226.IsUCB": "112d8ef052dc88b9",
+    "H226.bad_pulls_le": "25718767cd767436",
+    "H226.bonus": "df49ee21ab6bbd4e",
+    "H226.cnt": "b27b234198fd7578",
+    "H226.index": "6ed65a610bdaf7b3",
+    "H226.regret_le": "fe53c8aa7b1eb5ef"
+   },
+   "values": {
+    "H226.GoodEvent": "f7015595e43e12bd",
+    "H226.IsUCB": "97f7f8164a51009f",
+    "H226.bonus": "9881137dcb580078",
+    "H226.cnt": "0d0402033faa38f9",
+    "H226.index": "abb9762b9782c96d"
+   }
+  },
+  "spec": [
+   "9723dbaaa5f0642a",
+   "6b8e6574acf72e32",
+   "efe60e1f6fc7e08b"
+  ]
+ },
+ "H227": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H227.Pk": "0b092545f0f73ff8",
+    "H227.cost": "08866c776a11dd04",
+    "H227.gain": "ab511a4d1f1b7885",
+    "H227.riccati": "1f3d5adfbe8481e4",
+    "H227.riccati_attained": "25674c83531445f9",
+    "H227.riccati_lower_bound": "29627d0233483794",
+    "H227.traj": "ed15f726d2dc0382"
+   },
+   "values": {
+    "H227.Pk": "1ba63553facb3f8f",
+    "H227.cost": "a4ba6d95c0311498",
+    "H227.gain": "47a4eec028dd9c2f",
+    "H227.riccati": "90ebb8bf596c34a5",
+    "H227.traj": "50deb047ed0fa063"
+   }
+  },
+  "spec": [
+   "c59f9d6cbc7dedc4",
+   "fd4b07390ed6f17f",
+   "b98c495a7f34b5db"
+  ]
+ },
+ "H228": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H228.Reach": "c6e0e6b7ca50744b",
+    "H228.bfs_complete": "8f6e0f9dc52f04ab",
+    "H228.doorMap": "935dc72b335088a7",
+    "H228.door_opens": "eda0d81183e86370",
+    "H228.layer": "9059a6eac04f0e23",
+    "H228.nbr4": "7605dfb68141ea25",
+    "H228.wallMap": "5cecb608e1ca506b",
+    "H228.wall_blocks": "021002d8baef8ec3"
+   },
+   "values": {
+    "H228.Reach": "d654638aeb8e0196",
+    "H228.doorMap": "2b10ec779e5408e5",
+    "H228.layer": "7ef8d17b9239ba22",
+    "H228.nbr4": "e2245e40622bdbe0",
+    "H228.wallMap": "fb3c123db35f824c"
+   }
+  },
+  "spec": [
+   "a909474532cda712",
+   "c404304fd1b7f123",
+   "48bece4be450ceac",
+   "85dd285b44be0d6d",
+   "9d43b189aa641baf"
+  ]
+ },
+ "H229": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "H229.Built": "c57eb05c7c7a496d",
+    "H229.Node": "7aafff2798109181",
+    "H229.Point": "84ee94fbb8cd1d56",
+    "H229.Step": "1da62b293ef4eff3",
+    "H229.lerp": "28d751ed784138f4",
+    "H229.parOf": "8f50193e544fdade",
+    "H229.pathTo": "487ee385df953133",
+    "H229.ptOf": "f453728fd42126cf",
+    "H229.rrt_path_safe": "e45a26c5501a9274"
+   },
+   "values": {
+    "H229.Built": "4b43844e570e0062",
+    "H229.Point": "57f3d696e46bce8a",
+    "H229.lerp": "d8b3940e280a406e",
+    "H229.parOf": "f76800b1aabeea3a",
+    "H229.pathTo": "4c5e13049862c1c8",
+    "H229.ptOf": "b960d90398f6fa21"
+   }
+  },
+  "spec": [
+   "391f8f256a11a4b0",
+   "d3b9ad13fbc6f334"
+  ]
+ },
  "H236": {
   "axioms": null,
   "banned": [
@@ -20424,6 +20618,31 @@
    "bc9698a3f08714d8"
   ]
  },
+ "M389": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M389.barrier_lower_bound": "5e34177cd81121e3",
+    "M389.filt": "e8aa9aed22cac3ad",
+    "M389.filter_keeps_barrier": "4e68dc54ccb47342",
+    "M389.filter_least_change": "cb39b6b40412d37f",
+    "M389.filtered_run_safe": "4ecddb17bcf7bee2",
+    "M389.run": "5a96762135236d15"
+   },
+   "values": {
+    "M389.filt": "d92c4fd88a6792c2",
+    "M389.run": "e25cf8dede5b748c"
+   }
+  },
+  "spec": [
+   "50a941a73a6ea247",
+   "994b21c0ea5c65e6",
+   "5ba42c22f904ba57",
+   "747a14665ad4011f",
+   "6cf5be9327a796d4"
+  ]
+ },
  "M390": {
   "axioms": null,
   "banned": [
@@ -20478,6 +20697,39 @@
    "2fdbcd994dcc48be",
    "c03ed366149024db",
    "349dd40031e7576b"
+  ]
+ },
+ "M392": {
+  "axioms": null,
+  "banned": [
+   "aesop",
+   "grind",
+   "try?"
+  ],
+  "elab": {
+   "types": {
+    "M392.BT": "dfff518a8ff22f9c",
+    "M392.Status": "3574dd3243236fdb",
+    "M392.Status.invert": "587aa3dda89df1bd",
+    "M392.fb_never_fails": "a3e67fb653b61f66",
+    "M392.inv_seq": "b646448c18c209c2",
+    "M392.seq_append": "67b710d3fc7aaa57",
+    "M392.tick": "6b414396e15c78f2",
+    "M392.tickFb": "348914cf4cf24b18",
+    "M392.tickSeq": "633caa7809070d5b"
+   },
+   "values": {
+    "M392.Status.invert": "7f3bc6c338aa89fc",
+    "M392.tick": "3fdf6a8676e4a030",
+    "M392.tickFb": "a5773fb6d799539c",
+    "M392.tickSeq": "4916045bccabdd8f"
+   }
+  },
+  "spec": [
+   "17097c8facbae2a8",
+   "fddc6b79f957cbad",
+   "dd8950ec22af174c",
+   "5a89b7ccc5988abb"
   ]
  },
  "M393": {
