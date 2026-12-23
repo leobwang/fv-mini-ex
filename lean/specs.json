@@ -4260,6 +4260,78 @@
    "7952a918bc05c6b4"
   ]
  },
+ "E190": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E190.collide": "127b2515c78193b6",
+    "E190.restitution_law": "52095568c4c6f4f0"
+   },
+   "values": {
+    "E190.collide": "42962313b4f65c5a"
+   }
+  },
+  "spec": [
+   "4c87bf92cdf04b40",
+   "a537469a21186c42"
+  ]
+ },
+ "E191": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E191.Comp": "af8fa60bd3777ac2",
+    "E191.contact_iff_projection": "d53d77ac8b6033b1"
+   },
+   "values": {
+    "E191.Comp": "e9f619402c86a9b9"
+   }
+  },
+  "spec": [
+   "d303c813372bc8be",
+   "e71e969e34c41bf9"
+  ]
+ },
+ "E192": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E192.V2": "ee06b199595b2c34",
+    "E192.inner_tangential_eq_zero": "b43189f94edc600c",
+    "E192.tangential": "939c49a2ecd867cd"
+   },
+   "values": {
+    "E192.V2": "cd571eb8ddde265f",
+    "E192.tangential": "430824c93c5b282f"
+   }
+  },
+  "spec": [
+   "e1cb440bba09a981",
+   "beb59c61af7faac5"
+  ]
+ },
+ "E193": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "E193.restore_and_replay": "a068c1ccf4b07a9a",
+    "E193.run": "f98b3357db4ada0b",
+    "E193.run_append": "25ce17f082bc74f5"
+   },
+   "values": {
+    "E193.run": "adeb1491f2e2ebcc"
+   }
+  },
+  "spec": [
+   "3b34c7718fcd2e62",
+   "50e3b0d4fc59f10c",
+   "41f89ab49f631262"
+  ]
+ },
  "H001": {
   "axioms": null,
   "banned": [],
@@ -20476,6 +20548,29 @@
    "92a2922860fe967b",
    "ba960e73c3cebd26",
    "32d3d980a0d9b98a"
+  ]
+ },
+ "M395": {
+  "axioms": null,
+  "banned": [],
+  "elab": {
+   "types": {
+    "M395.KE": "efd5afa8df0b1cc1",
+    "M395.collide": "18a12f055ad089d9",
+    "M395.collide_energy_eq_iff": "0e6fb6b5f3c2a048",
+    "M395.collide_energy_le": "442fd3a898eec671",
+    "M395.collide_momentum": "dba67627465db919"
+   },
+   "values": {
+    "M395.KE": "ceabee5167ca34ac",
+    "M395.collide": "af05e2d8781a4287"
+   }
+  },
+  "spec": [
+   "f623e03d94bd92da",
+   "e70009bfe35f1d31",
+   "5d2ec7eaf6ca898c",
+   "5bab00a28b7f7c0a"
   ]
  },
  "M408": {

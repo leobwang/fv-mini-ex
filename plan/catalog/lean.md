@@ -257,3 +257,4 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-22 | M390 | reshaped | PV is a frozen structure with fields p and v, and the shielded run is a frozen recursive def `run o b dt anom s0 k`. |
 | 2026-12-22 | M393 | reshaped | (b) restricted to plans over a given action list `acts`: `(hrel : ∀ plan, (∀ a ∈ plan, a ∈ acts) → ¬ Solves (plan.map relax) s goal)` gives the same for real plans. As planned, with plans over all possible actions, the hypothesis is never true (an action with  |
 | 2026-12-22 | M394 | reshaped | (a) keeps its content but is stated with named frozen defs `reduced c h` and `Consistent c h`; theorem `pathCost_reduced`. |
+| 2026-12-22 | M395 | reshaped | Parts (a), (b), (c) are three separate frozen theorems: collide_momentum, collide_energy_le, collide_energy_eq_iff. The spec writes `collide m1 m2 e v1 v2` out instead of `let p' := ...`. |

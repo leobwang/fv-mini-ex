@@ -623,11 +623,11 @@ written, `G` guide and cheatsheet written, `OK` everything in BUILD_SPEC §12 pa
 
 | ID | Title | New construct(s) | R | Status |
 |---|---|---|---|---|
-| E190 | Newton's restitution law for a 1-D impulse collision | noncomputable def with let, Prod projections, simp only unfolding, field_simp, ring |  | - |
-| E191 | A single contact is a complementarity problem solved by a projection | Prop-valued def, iff, max, case split on the sign of a |  | - |
-| E192 | The tangential part of a contact velocity | EuclideanSpace ℝ (Fin 2), ⟪·,·⟫_ℝ with open scoped InnerProductSpace, inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq |  | - |
-| E193 | Simulation as a pure function: restoring a snapshot and replaying | List.foldl, List.foldl_append, List.take_append_drop, simp |  | - |
-| M395 | Impulse collisions conserve momentum and never create energy | discovering and proving the loss identity by field_simp; ring, nonnegativity of a product, mul_eq_zero for the equality case |  | - |
+| E190 | Newton's restitution law for a 1-D impulse collision | noncomputable def with let, Prod projections, simp only unfolding, field_simp, ring |  | OK |
+| E191 | A single contact is a complementarity problem solved by a projection | Prop-valued def, iff, max, case split on the sign of a |  | OK |
+| E192 | The tangential part of a contact velocity | EuclideanSpace ℝ (Fin 2), ⟪·,·⟫_ℝ with open scoped InnerProductSpace, inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq |  | OK |
+| E193 | Simulation as a pure function: restoring a snapshot and replaying | List.foldl, List.foldl_append, List.take_append_drop, simp |  | OK |
+| M395 | Impulse collisions conserve momentum and never create energy | discovering and proving the loss identity by field_simp; ring, nonnegativity of a product, mul_eq_zero for the equality case |  | OK |
 | M396 | Newton's cradle: equal-mass elastic collisions pass the impulse along | Function.update, Pi.single, induction on the cascade length, funext with case analysis on the index |  | - |
 | M397 | Contact impulse on a spinning planar body: effective mass | structure for the twist, 2-D cross product, effective mass, field_simp plus linear_combination with the unit-normal hypothesis, sign of a quotient |  | - |
 | M398 | Swept collision detection: continuous-time overlap and tunnelling | existential witness by an explicit time of impact s := (a-x)/v or (b-x)/v, min/max case analysis, div_le_iff₀ / div_le_iff_of_neg, abs case split, a concrete counterexample by norm_num |  | - |
