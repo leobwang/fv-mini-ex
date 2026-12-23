@@ -21,7 +21,7 @@ Machine: Linux x86-64 workstation (32 cores, 123 GB RAM), 2026-12-02, commit `71
 
 Lines that are not a pass: none.
 
-## Resume here (resumed 2026-12-22, 23:06; the runs below are active)
+## Resume here (2026-12-23, 01:30: all 2,054 problems are on `main`; documentation and final checks running)
 
 **State.** Everything on `main` is complete and checked (every committed problem passes all four
 §12 checks; rerun by the coordinator before each commit).
@@ -31,13 +31,12 @@ Lines that are not a pass: none.
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
 - Phase 3 new entries: Dafny topics 01–23 (all) plus the shared rows, renumbered (E056–E144) and complete at 599; Verus topics 01–23 (all) plus the shared rows; Verus is renumbered (E080–E151) and complete at 604.
-- Phase 4: Lean topics 11–27 (all), 28 in part.
+- Phase 4: Lean topics 11–28 and the additions to 02 and 07: all 851 problems.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
 | Topic | Runs | Left at the pause (commit the rest with `--only`) |
 |---|---|---|
-| Lean 28 | `wf_753262d5-68a,wf_1d430984-a00` | 5 of 26 on `main`; the rest in review, fix and learner runs |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22b`. If the journals are lost, treat those folders as written but not reviewed.
@@ -66,17 +65,17 @@ agents. Two or three full topics at a time.
   - Lean M410–M413 and H236–H241 are done. M414 is built with topic
     19; M415, M416, H242 with topic 28. For topics 11, 15 and 17 give `topic_state.py` the `--ids` to skip or add them.
   - Probe solutions of all 31 are kept in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/probes-shared/`.
-- Phase 4: finish 28 (topic 07 and its
+- Phase 4 is done (topic 07 and its
   additions are done).
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
   E080; plus any later drops).
 - Phase 5: every R21–R69 problem outside Lean 28 exists and is tagged. Specs compared across languages for 44 rows
   (`plan/shared-spec-comparison.json`); the nine rows that missed a clause somewhere are fixed, reviewed and committed (2026-12-23).
-  Left: compare rows R61, R63, R64, R66, R67 after Lean 28; the optional row-text edits in the JSON.
+  Left: rows R61, R63, R64, R66, R67 (being compared); the optional row-text edits in the JSON.
 - Phase 6 (docs): running, `plan/coordinator/docs.workflow.js` (pass finished labels in `args.done` to continue it; copies of its
   input notes are in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/docs-inputs/`, to be put in `<scratch>/docs/`).
   Then: regenerate the three INDEX.md files, the full Lean check, VERSIONS.md.
-- Lean needs no densify pass: E001–E193, M001–M416, H001–H242 have no gaps (once topic 28 is in).
+- Lean needs no densify pass: E001–E193, M001–M416, H001–H242 have no gaps (851 problems).
 
 ## Phase status
 
