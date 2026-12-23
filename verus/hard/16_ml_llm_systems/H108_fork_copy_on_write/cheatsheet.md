@@ -53,8 +53,9 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | note: recommendation not met (pointing into `map.rs`) | a map is read at a key not known to be in its domain; information only, printed beside a real error | nothing, or the domain fact (R4) |
 | note: function body check: not all errors may have been reported | Verus stopped listing failures in that function | fix the listed ones and save again |
 
-In this exercise the trees are long: `./check verus H108` prints only the last 25 lines of
-Verus's output. `./check -v verus H108` prints all of it.
+In this exercise the trees are long: `./check verus H108` prints the last 25 lines of Verus's
+output and only the message and location of each earlier error. `./check -v verus H108` prints
+all of it.
 
 ---
 
@@ -233,8 +234,8 @@ to mention it.
 - **A forall fires only at its trigger** (R6). An assert that mentions the trigger term at the
   right arguments is often the whole proof.
 - **`assert forall … ==> …` does not assume the left side** inside its `by` block: write `implies`.
-- **The trees are long.** `./check verus H108` cuts Verus's output at 25 lines; run
-  `./check -v verus H108` to see every `✘`.
+- **The trees are long.** `./check verus H108` can cut off the top of one, and lists an earlier
+  error without its tree; run `./check -v verus H108` to see every `✘`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

@@ -221,7 +221,8 @@ its `ensures` is an `==` of sequences that the final `ensures` uses element by e
 - **`by (bit_vector)` reads no field and no sequence element.** `r.level` and `t[0]` give
   "unsupported for bit-vector"; name them with `let` first.
 - **`be` unfolds one level by default** (R3): 4 bytes need `reveal_with_fuel(be, 5)`; fuel 4 is one
-  short. Fuel revealed inside an `if` branch or a `by { }` block ends with it.
+  short. Fuel revealed inside a `by { }` block ends with it; revealed in one branch of an `if`, it is
+  missing on the path through the other.
 - **`=~=` is needed where a spec fn reads a subrange** (R2, in `decode_encode`), not where a
   subrange is passed to your own lemma (in `encode_decode`).
 - **`final(out)` and `old(out)`:** a bare `out` in an `ensures` is rejected before verification.

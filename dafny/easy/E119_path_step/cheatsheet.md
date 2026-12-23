@@ -58,10 +58,11 @@ Folding `Step` over a parsed path resolves the whole path; later problems of thi
 **R1 · `match c { case Join(x) => … case _ => … }`** (a `match` expression) changes the **goal
 list**: the body splits into one branch per case, and every `ensures` is a goal on every branch.
 In the branch `case Join(x)`, `c == Join(x)` is known and `x` names the field (`x == c.id`).
-`case _` catches every constructor not listed above it. A `match` must cover every constructor:
-leaving one out is the error "missing case in match expression". Placeholders: the guide's
-`datatype Cmd = Wait | Serve | Join(id: int)`, `R1_Code(c)` (the ticket number `c` carries, or
-`0`), and the lemma `R1_cases(c)` with a `match` statement for the probes.
+`case _` catches every constructor not listed above it. A `match` must cover every constructor that
+the value may have there: leaving one out is the error "missing case in match expression", unless a
+known fact rules it out (`requires c != Wait`). Placeholders: the guide's
+`datatype Cmd = Wait | Serve | Join(id: int)`, `R1_Code(c)` (the ticket number `c` carries, or `0`),
+and the lemma `R1_cases(c)` with a `match` statement for the probes.
 
 | Experiment | Verifier |
 |---|---|
@@ -121,9 +122,9 @@ instead of the first, and `Dot` in the role of `Wait`.
   slice behind the test but breaks the third `ensures`: `/usr/lib` would go to `/lib`.
 - **The stub is right in two cases.** `cur` already satisfies the `Dot` clause and the `Up`-at-root
   clause, so the stub gives exactly two errors, both at `cur`: `Up` away from the root and `Name`.
-- **Every constructor needs a case.** Leaving out `case Name(n)` gives "missing case in match
-  expression: Name(_)" at the `match`. A `case _` instead covers it silently, with whatever value
-  it returns.
+- **All three constructors need a case.** Leaving out `case Name(n)` gives "missing case in match
+  expression: Name(_)" at the `match`. A `case _` instead covers it silently, with whatever value it
+  returns.
 - **`""` and `"."` both mean "stay".** They are already `Dot` here; the parsing of raw strings into
   `Seg` comes in later problems. `".."` is the only string that moves up.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe

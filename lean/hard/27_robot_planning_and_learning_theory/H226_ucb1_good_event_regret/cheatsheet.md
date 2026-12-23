@@ -160,8 +160,9 @@ hypothesis with its arguments, such as `hG 0 t ht`. Placeholders: `(a b : ℝ) (
 | `h : \|a\| ≤ b ⊢ T` | `h' : -b ≤ a ∧ a ≤ b ⊢ T` |
 
 **R12 · `linarith [e₁, e₂]`** **closes** an inequality in `ℝ` that you get by adding known inequalities, each times a number. It uses the
-context and the extra facts `e₁, e₂`. It does not look inside an `∧`, so pass the halves. It treats each `√…`, each quotient by a variable
-and each product as one unknown, after multiplying out. Placeholders: `(a b c : ℝ)`; here `linarith [h'.1, h'.2]`.
+context and the extra facts `e₁, e₂`. It reads both halves of an `∧` hypothesis by itself, so passing the halves is optional; it shows
+the reader which ones count. It treats each `√…`, each quotient by a variable and each product as one unknown, after multiplying out.
+Placeholders: `(a b c : ℝ)`; here `linarith [h'.1, h'.2]`.
 
 | Before | After |
 |---|---|

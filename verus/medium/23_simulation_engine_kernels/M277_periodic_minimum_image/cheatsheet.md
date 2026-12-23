@@ -95,10 +95,10 @@ range `0 .. d` fits, which is why this is enough. Placeholders: ints `x`, `d`, `
 ### Multiplying out
 
 **R4 · `assert((a + b) * d == a * d + b * d) by (nonlinear_arith);`** changes the **context**. For the
-verifier a product of two unknowns is one opaque number. It knows that the order of the factors does not
-matter, but it does not multiply out a sum or move a minus sign out of a product. After the step the rest
-is linear in `a * d` and `b * d`, which it handles alone. Placeholders: ints `a`, `b`, `d`, and
-`t == a * d`.
+verifier a product of two unknowns is one opaque number. It knows `a * d == d * a` (the first probe;
+inside `%`, or with a quotient as a factor, the swap can need `lemma_mul_is_commutative`, M229), but it
+does not multiply out a sum or move a minus sign out of a product. After the step the rest is linear in
+`a * d` and `b * d`, which it handles alone. Placeholders: ints `a`, `b`, `d`, and `t == a * d`.
 
 | Experiment | Verifier |
 |---|---|

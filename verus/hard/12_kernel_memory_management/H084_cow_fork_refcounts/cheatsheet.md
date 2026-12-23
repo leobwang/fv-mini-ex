@@ -55,8 +55,9 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only. `mut_ref_future(old(self))` is `final(self)`, `mut_ref_current(old(self))` is `old(self)`, `old(x)` is the parameter `x` |
 | note: automatically chose triggers … low confidence | information about a `forall`, not an error | nothing, or a `#[trigger]` of your choice |
 
-In this exercise the trees are long: `./check verus H084` prints only the last 25 lines of
-Verus's output. `./check -v verus H084` prints all of it.
+In this exercise the trees are long: `./check verus H084` prints the last 25 lines of Verus's
+output and only the message and location of each earlier error. `./check -v verus H084` prints
+all of it.
 
 ---
 

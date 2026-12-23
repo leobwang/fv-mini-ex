@@ -138,8 +138,8 @@ up on disk. `Away` plays `Del`'s part: an answer that ends the search.
 - **`mem[k].v` is a field read.** `if k in mem then Some(mem[k].v) else …` fails with "destructor
   'v' can only be applied to datatype values constructed by 'Put'": a `Del` has no value. Use the
   `match`.
-- **Every constructor needs a case.** A `match mem[k]` with only `case Put(v)` gives "missing case
-  in match expression: Del" at the `match`.
+- **Both constructors need a case.** A `match mem[k]` with only `case Put(v)` gives "missing case in
+  match expression: Del" at the `match`: nothing there rules out a `Del`.
 - **The stub is right in two cases.** `None` already satisfies the `Del` clause and the
   "nowhere" clause, so the stub gives exactly two errors, both at `None`: the `Put` clause and the
   disk clause.

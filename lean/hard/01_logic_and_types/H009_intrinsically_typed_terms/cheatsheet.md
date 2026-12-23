@@ -219,7 +219,7 @@ indices is the identity, and `simp` removes it. After R12, the `h✝ ▸ x'` of 
 | `h : i = i ⊢ P (h ▸ x)` | `⊢ P x` |
 
 **R14 · `simp at h` on `some ⟨i, x⟩ = some ⟨j, y⟩`** changes the **context**. Two simp lemmas fire:
-`Option.some.injEq : (some a = some b) = (a = b)` and `Sigma.mk.inj_iff : ⟨a₁, b₁⟩ = ⟨a₂, b₂⟩ ↔ a₁ = a₂ ∧ b₁ ≍ b₂`.
+`Option.some.injEq : (some a = some b) = (a = b)` and `Sigma.mk.injEq : (⟨a₁, b₁⟩ = ⟨a₂, b₂⟩) = (a₁ = a₂ ∧ b₁ ≍ b₂)`.
 The second components get `≍`, because before you know `i = j` they have different types `F i`, `F j`.
 Placeholders: `{ι : Type} {F : ι → Type} (i j : ι) (x : F i) (y : F j) (G : Prop)`.
 

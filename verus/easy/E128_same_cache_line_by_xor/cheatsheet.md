@@ -34,9 +34,9 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | assertion failed | a plain `assert` about `^` went to the ordinary solver | add `by (bit_vector)` (R1) |
 | bitvector assertion not satisfied | the bit-vector solver could not prove the fact from the assert's own `requires`: a `let`-bound name with no `requires` line, or a fact that is false at that width (`<= 0x100` in place of `< 0x100`) | pass the missing `requires` line (R3), or fix the fact (R2) |
 
-In the ✔/✘ tree an equality of bools `A == B` is split into its two sides, `✘ A ✘` and `✘ B ✘`:
-neither side is known, so their equality is not either. `old(x)` is the parameter `x` as it was
-passed in.
+In the ✔/✘ tree an equality of bools `A == B` is split into two implications, `A ==>` with `B ✘`
+below it and `B ==>` with `A ✘` below it: neither direction is known, so the equality is not either.
+`old(x)` is the parameter `x` as it was passed in.
 
 ---
 

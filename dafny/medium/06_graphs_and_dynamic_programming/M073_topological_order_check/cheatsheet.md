@@ -228,7 +228,7 @@ verifier draws that by itself, so the helper's body is the same one line as `W2_
 | its invariant | `invariant forall l :: 0 <= l < k ==> pos[order[l]] == l` (kept by `Distinct`) | R1 |
 | the inverse the other way, at `v` | `assert v in order;` then `order[pos[v]] == v` is known | R2 |
 | `ok <==> forall …` by scanning | invariant "scanned part passes"; `return false` at the first failure | R3 |
-| inner loop that writes nothing the outer facts mention | no restating; only its own invariant | R4 |
+| inner loop that writes nothing the outer facts mention | no restating; only its own invariant (a lemma or method call in the body can still lose array facts) | R4 |
 | loop over the edges | `for u := 0 to \|g\| { for i := 0 to \|g[u]\| { var v := g[u][i]; … } }` | R4 |
 | pick a witness in a spec function | `ghost function Where(s: seq<nat>, v: nat): nat requires v in s { var k :\| 0 <= k < \|s\| && s[k] == v; k }` | R5 |
 | equal arguments, equal results | `Where(s, a) < Where(s, b) ==> a != b` is known | R5 |

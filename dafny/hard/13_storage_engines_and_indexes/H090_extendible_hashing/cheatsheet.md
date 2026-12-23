@@ -152,9 +152,10 @@ every `Inv` and needs about nine times the verifier's work (most of your limit).
 
 **R2 · `CardMono(t.Keys, m.Keys);`** changes the **context**: `|t.Keys| <= |m.Keys|`, and the size of
 a map is the size of its key set, so `|t| <= |m|`. The verifier never compares the sizes of two
-sets by itself, even when one is a subset of the other; that takes an induction, which the given
-`CardMono` did once. In `SplitInv`, this is the only `Inv` conjunct that needs a step: one call for
-each of the two halves. Placeholders: `m: map<int, int>`, `t` its odd part.
+sets by itself, even when one is a subset of the other; that takes a step, which the given
+`CardMono` supplies (`assert m.Keys == t.Keys + (m.Keys - t.Keys);` would do too). In `SplitInv`,
+this is the only `Inv` conjunct that needs a step: one call for each of the two halves.
+Placeholders: `m: map<int, int>`, `t` its odd part.
 
 | Experiment | Verifier |
 |---|---|
@@ -254,8 +255,8 @@ its `Abs`; `Double`'s `ensures` keep every key's bucket number), then `SplitBuck
 - **`Target` and `Abs` are ghost.** `if k in Target(st, k).items { r := … }` in `Get` is rejected:
   "assignment to non-ghost variable is not allowed in this context, because the statement is in a
   ghost context". Read the bucket through `st.dir` in code.
-- **Sizes need `CardMono`.** `|filter| <= |items|` is not known by itself (R1, R2); pass the key
-  sets: `CardMono(t.items.Keys, bk.items.Keys)`.
+- **Sizes need a step.** `|filter| <= |items|` is not known by itself (R1, R2); call `CardMono` on
+  the key sets: `CardMono(t.items.Keys, bk.items.Keys)`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a
   probe can pass only because an earlier probe was assumed.
 

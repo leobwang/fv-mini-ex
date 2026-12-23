@@ -50,12 +50,13 @@ must equal `|ToSeq(l)|`, the number of elements.
 names one constructor of the datatype. Inside the case the verifier knows that `t` was built with
 that constructor, and the names in the pattern are `t`'s fields: in `case Node(_, k, _)` it knows
 `k == t.key` and `t == Node(t.left, k, t.right)`. `_` stands for a field you do not need. The cases
-must cover every constructor (else "missing case in match expression"). In a function body
+must cover every constructor that `t` can have there (else "missing case in match expression"); only
+one that a known fact rules out, such as `requires t.Node?`, may be left out. In a function body
 `match` is an expression: `match t case Leaf => e1 case Node(l, k, r) => e2`. The braces around the
 cases are optional, in a method and in a function alike. In R1's `ensures`, `t.Node?` is true when
-`t` was built with `Node` (and false when it is `Leaf`): every constructor `C` gives such a test `t.C?`.
-Placeholders: the guide's `datatype Tree = Leaf | Node(left: Tree, key: int, right: Tree)`; the
-result `n` starts at `0`.
+`t` was built with `Node` (and false when it is `Leaf`): every constructor `C` gives such a test
+`t.C?`. Placeholders: the guide's `datatype Tree = Leaf | Node(left: Tree, key: int, right: Tree)`;
+the result `n` starts at `0`.
 
 | Experiment | Verifier |
 |---|---|
@@ -117,8 +118,8 @@ recursive result, with the new element placed where the walk stops.
 - **Recurse on the tail, not on `l`.** `Snoc(l, x)` inside `Snoc`'s own `Cons` case gives "cannot
   prove termination; try supplying a decreases clause". A call on the field `t` needs no
   `decreases`.
-- **One case per constructor.** A `match` without a `Nil` (or `Cons`) case gives "missing case in
-  match expression".
+- **One case per constructor.** Here nothing is known about the shape of `l`, so a `match` without a
+  `Nil` (or `Cons`) case gives "missing case in match expression".
 - **No lemma is needed.** The `ensures` of `Length` and `Snoc` is the induction hypothesis at the
   recursive call (R2), and the verifier rearranges `[h] + (ToSeq(t) + [x])` itself.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe

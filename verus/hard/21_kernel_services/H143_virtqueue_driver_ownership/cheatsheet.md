@@ -227,8 +227,9 @@ free list twice (a double free), and `lemma_push`'s `requires` is where that sho
 - **Free-running indices wrap.** `avail_idx + 1` and `last_used + 1` overflow at `65535`: use
   `wrapping_add` (R6). `num_free + 1` is a count, so it needs a bound instead (W2).
 - **Verus stops listing errors** in a function after a few ("not all errors may have been
-  reported"). `./check verus H143` shows only the last 25 lines of the output: use
-  `./check -v verus H143`, or `tools/check-file <copy>` for an experiment.
+  reported"). `./check verus H143` prints the last 25 lines of the output and only the message and
+  location of each earlier error: for the rest use `./check -v verus H143`, or
+  `tools/check-file <copy>` for an experiment.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

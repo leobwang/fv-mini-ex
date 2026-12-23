@@ -247,8 +247,8 @@ parts. Add `List.count_nil` when a list ends in `[]`, and R17 when there is a `L
 | `⊢ P (List.count a (K ++ b :: L))` | `⊢ P (List.count a K + (List.count a L + if (b == a) = true then 1 else 0))` |
 
 **R16 · `omega`** **closes** a goal of linear arithmetic over ℕ or ℤ that follows from the hypotheses, or finds
-that the hypotheses contradict each other. A count is an unknown number for it, and it splits an `if` between
-numbers. Placeholders: as in R15.
+that the hypotheses contradict each other. A count is an unknown number for it, and so is an `if` over ℕ. Below that
+is enough: an unknown number of ℕ is at least 0. If you need its value, use `split_ifs` first. Placeholders: as in R15.
 
 | Before | After |
 |---|---|

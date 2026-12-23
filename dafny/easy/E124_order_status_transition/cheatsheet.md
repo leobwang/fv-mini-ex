@@ -75,8 +75,8 @@ silently gets the catch-all value. Placeholders: the guide's `datatype Act = Loa
 | off R1 `case Load(k) => k` | ✗ postcondition `ensures R1_Pallets(Load(3)) == 3` |
 
 In the exercise, write all four cases (`Ack`, `Reject`, `Fill(q)`, `Cancel`) and no catch-all: a
-case you forget then shows up as "missing case in match expression" before verification, instead
-of as a wrong answer.
+case you forget then shows up as "missing case in match expression" at the `match`, instead of as a
+wrong answer.
 
 ### Changing some fields
 

@@ -124,7 +124,7 @@ substituted for `d`, leaving the `0 +` that R8 removes.
 
 **R7 · `omega`** **closes** the goal when it is linear arithmetic over `Nat` or `Int`: `+`, `-`, numerals,
 multiplication by a numeral, `=`, `<`, `≤` and the connectives. Every other subterm, such as `f x`, `count k xs`
-or `if p then 1 else 0`, is an unknown number (an *atom*), so regrouping and reordering a sum of atoms is fine.
+or a `Nat`-valued `if p then 1 else 0`, is an unknown number (an *atom*), so regrouping and reordering a sum of atoms is fine.
 Placeholders: `(f : Nat → Nat) (x c n a b : Nat)`, `(p : Prop) [Decidable p]` (`p` can be tested, as `a = k`
 on `Nat` can).
 

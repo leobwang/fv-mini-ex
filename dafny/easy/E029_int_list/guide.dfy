@@ -34,9 +34,10 @@ module E029Guide {
   // R1 · `match t { case Leaf => … case Node(_, k, _) => … }` changes the CONTEXT. Each case
   // names one constructor; inside it the verifier knows that t was built with that constructor,
   // and the names in the pattern are t's fields: here k == t.key, and t == Node(t.left, k, t.right).
-  // `_` stands for a field you do not need. The cases must cover every constructor. In a function
-  // body `match` is an expression: `match t case Leaf => e1 case Node(l, k, r) => e2`. The braces
-  // around the cases are optional, in a method and in a function alike.
+  // `_` stands for a field you do not need. The cases must cover every constructor that t can have
+  // there. In a function body `match` is an expression: `match t case Leaf => e1
+  // case Node(l, k, r) => e2`. The braces around the cases are optional, in a method and in a
+  // function alike.
   // `t.Node?` (in the ensures) is true when t was built with Node, false when it is Leaf.
   method R1_match(t: Tree) returns (n: int)
     ensures t.Node? ==> n == t.key

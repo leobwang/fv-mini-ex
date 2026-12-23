@@ -56,9 +56,9 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 
 ## Reading the verifier output
 
-Run `./check -v verus H105` (or the "Watch Verus" task) to see every error. Plain
-`./check verus H105` prints only the last 25 lines, and in a failing run of this problem those are
-filled by "automatically chose triggers" notes: the `error:` line and its ✔/✘ tree are cut off.
+Run `./check -v verus H105` (or the "Watch Verus" task) to see every error in full.
+Plain `./check verus H105` hides trigger notes and prints the last 25 lines of the rest; an error
+that starts above them is listed by its message and location, so its ✔/✘ tree can be missing.
 
 | Verus says | It means | Usual fix |
 |---|---|---|

@@ -16,8 +16,9 @@ HOW TO USE THIS FILE
     stands; `tools/guide_sync.py -v verus H125` runs every experiment and prints what it says.
   - To try a SKELETON checkpoint, edit a copy of problem.rs or solution.rs and run
     `tools/check-file <copy>` on it (the learner's settings, without the frozen-spec check).
-  - `./check verus H125` prints only the last 25 lines of Verus's output, which can cut off the
-    top of a long ✔/✘ tree. `./check -v verus H125` prints all of it.
+  - `./check verus H125` prints the last 25 lines of Verus's output, which can cut off the top
+    of a long ✔/✘ tree, and only the message and location of each earlier error.
+    `./check -v verus H125` prints all of it.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a teapot that pours cups; a
 depot whose crates are stamped with the last digit of the week they were packed, and an auditor

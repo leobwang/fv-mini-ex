@@ -200,9 +200,9 @@ does not, so test the size first (in the exercise: is the level full?). Placehol
 **R5 · map sizes after `m - {k}` and `m[j := t]`** change the **context** with no step: removing a
 key shrinks the size by one, adding a new key grows it by one, updating an old key or removing a
 missing one keeps it, and key-set inclusions follow. So the capacities in `Shape` need no step. A
-size comparison between two maps from an inclusion of their keys is **not** known (it needs an
-induction), and the exercise never needs one. Placeholders: `m q: map<Slot, Tag>`, `k` a key of
-`m`, `j` not a key, `m.Keys <= q.Keys`, `t: Tag`.
+size comparison between two maps from an inclusion of their keys is **not** known (it needs a step,
+`assert q.Keys == m.Keys + (q.Keys - m.Keys);`), and the exercise never needs one. Placeholders:
+`m q: map<Slot, Tag>`, `k` a key of `m`, `j` not a key, `m.Keys <= q.Keys`, `t: Tag`.
 
 | Experiment | Verifier |
 |---|---|

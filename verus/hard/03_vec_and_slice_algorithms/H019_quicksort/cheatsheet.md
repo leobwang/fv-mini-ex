@@ -41,7 +41,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | Could not automatically infer triggers for this quantifier | a `forall` whose body has no usable trigger term, such as `lo <= a[k] <= hi` (a chained comparison) | write `lo <= a[k] && a[k] <= hi`, as the milestone does |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
 | note: recommendation not met (pointing into `seq.rs` or `slice.rs`) | a spec-code use such as `s[k]` or `t[p as int]` whose range condition is not known there. Not an error: it is printed only beside a real error in the same function | fix the real errors; the note goes with them |
-| (the verifier output ends in `recommendation not met` notes and shows no error) | plain `./check verus H019` prints only the last 25 lines of a failing run, so the real error can be cut off | rerun as `./check -v verus H019`, which prints the whole output |
+| `(errors above the tail; ./check -v shows everything)`, then lines `error: … --> file:line:column` | plain `./check verus H019` prints the last 25 lines of a failing run; an error that starts above them is listed here by its message and location, so its source lines and ✔/✘ tree can be missing. It hides trigger notes and says how many | read the listed errors first, or rerun as `./check -v verus H019`, which prints the whole output |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall`, not an error; only the `verification results:: N verified, M errors` line counts | nothing |
 
 In the trees Verus writes `old(s)` as `mut_ref_current(old(s))` and `final(s)` as

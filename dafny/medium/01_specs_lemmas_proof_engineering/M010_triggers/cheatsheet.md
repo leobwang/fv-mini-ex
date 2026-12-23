@@ -61,9 +61,9 @@ trigger from the body. For `h(n + 1) == h(n) + 2` it is the pair `{h(n), h(n + 1
 **multi-trigger**), so the instance at `t` needs both `h(t)` and `h(t + 1)`. The goal
 `h(2) == h(0) + 4` mentions only `h(0)` and `h(2)`, so no instance fires. A ghost `var mid := h(1);`
 makes `h(1)` occur, which completes the instances at `0` (`h(0)`, `h(1)`) and at `1` (`h(1)`,
-`h(2)`). A mention helps only the lines after it. A reflexive fact such as `assert h(1) == h(1);`
-mentions nothing: it is simplified to `true` first (lemma `R1_reflexive`). Placeholders: the
-uninterpreted `h: int -> int`.
+`h(2)`). This mention helps only the lines after it (Traps). A reflexive fact such as
+`assert h(1) == h(1);` mentions nothing: it is simplified to `true` first (lemma `R1_reflexive`).
+Placeholders: the uninterpreted `h: int -> int`.
 
 | Experiment | Verifier |
 |---|---|
@@ -72,8 +72,8 @@ uninterpreted `h: int -> int`.
 | probe `assert h(1) == h(0) + 2;` | ✓ known |
 | probe `assert h(2) - h(0) == 4;` | ✗ unknown |
 
-The first probe sits before the step: the step is still there, but a mention later in the body
-does not help an assert above it. The last probe is in `R1_reflexive`, after
+The first probe sits before the step: the step is still there, but this mention, in a `var` later in
+the body, does not help the assert above it. The last probe is in `R1_reflexive`, after
 `assert h(1) == h(1);`.
 
 ### Chained comparisons
@@ -183,8 +183,10 @@ mentions.
   `assert forall x :: f(x) < f(x + 1) < f(x + 2);` gives "Could not find a trigger for this
   quantifier", an error under the checker, and the postcondition still fails. Use
   `forall x ensures … { … }` (R3).
-- **A mention helps only the lines after it.** An assert above the mention does not see it (R1's
-  first probe).
+- **A mention belongs before the line that needs it.** The step `var mid := h(1);` does not help an
+  assert above it (R1's first probe). A term in a later `assert` of the same body can: with
+  `assert h(1) == h(0) + 2;` in place of the step, that same probe verifies. So such a probe can
+  pass although its fact does not follow from the lines above it.
 - **A chain may stop early.** A term the goal already mentions needs no help: in `R2_chain`,
   `assert h(4) <= h(3) <= h(2);` in place of the step still verifies, since `h(1)` occurs in the
   goal.

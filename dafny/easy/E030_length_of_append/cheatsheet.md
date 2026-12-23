@@ -33,7 +33,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E030` checks that.
 |---|---|---|
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | in the `case` the error points to, what the verifier knows does not give the `ensures`; in an induction this is usually the missing induction hypothesis | a call of the lemma on the part (R1) |
 | cannot prove termination; try supplying a decreases clause | a recursive lemma call is on something not known to be smaller than the argument, e.g. on the argument itself | call the lemma on a part bound by the `case` (`t`, not `a`) |
-| missing case in match statement | a `match` must have a `case` for every constructor | add the case, with an empty body if nothing is needed there |
+| missing case in match statement | a `match` has no `case` for a constructor that the value may have there | add the case, with an empty body if nothing is needed there |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
 ---
@@ -104,8 +104,9 @@ as in `R1_mirror_twice`: in the `Cons` case, with `a == Cons(h, t)`, `Append(a, 
   instance: "a postcondition could not be proved on this return path".
 - **Call on the part, not the whole.** `LengthAppend(a, b)` inside the `Cons` case gives "cannot
   prove termination; try supplying a decreases clause". Use the name the `case` binds (`t`).
-- **Every constructor needs a `case`.** Leaving out the `Nil` case (or the `Cons` case) gives
-  "missing case in match statement"; an empty case is fine.
+- **Both constructors need a `case`.** Leaving out the `Nil` case (or the `Cons` case) gives
+  "missing case in match statement"; an empty case is fine. (Only a constructor that the context
+  rules out, for example by `requires a != Nil`, may be left out.)
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
   can pass only because an earlier probe was assumed.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with what

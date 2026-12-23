@@ -61,11 +61,11 @@ return a value `r` with `r <= v[i]` for every index `i`. `sorted` is opaque.
 **R1 · `#[verifier::opaque]` and `reveal(f);`** change the **context**. An opaque spec fn is a name
 without a body: from `all_below(s, b)` the verifier learns nothing about `s[k]`. `reveal(f);` in
 proof code makes the body known from its line on, along every path that passes through it. It is
-not limited to its block: after an inner `{ reveal(f); }` or `proof { reveal(f); }` closes, the body
-is still known (R2 relies on this). But a reveal inside one branch of an `if` does not hold after
-the `if`, since the other path never ran it. Only `assert(..) by { reveal(f); }` confines a reveal
-to one assertion (R5). Opaque keeps a big quantified definition from flooding the solver in proofs
-that never need it.
+not limited to its block: after an inner `{ reveal(f); }` or `proof { reveal(f); }` closes, the
+body is still known (R2 relies on this). But a reveal inside one branch of an `if` does not hold
+after the `if`, since the other path never ran it (with a reveal in every branch it does hold).
+Only `assert(..) by { reveal(f); }` confines a reveal to one assertion (R5). Opaque keeps a big
+quantified definition from flooding the solver in proofs that never need it.
 Placeholders: `all_below(s, b)` = every element of `s` is below `b`, `k` an index of `s`.
 
 | Experiment | Verifier |
@@ -243,16 +243,16 @@ sequence is the prefix `v@.subrange(0, i)`, and the step for `i + 1` also needs 
   `reveal(sorted);` is accepted there too, but the proof block says that nothing runs.
 - **A reveal acts from its line on** (R1, R2). Put it above the first line that needs the body: an
   overflow check or `assert` above the reveal still fails. It survives the end of a `{ }` or
-  `proof { }` block, but not of an `if` branch: reveal before the `if`, not inside one branch.
+  `proof { }` block. After an `if` it holds only if every branch had it: reveal before the `if`.
 - **The goal is opaque too** (R3). `ensures sorted(s.subrange(lo, hi))` needs the reveal even though
   `sorted(s)` is already known: different arguments, different fact.
 - **A scoped reveal stays in its block** (R5). After `assert(F) by { reveal(f); }`, only `F` is
   known, not the body of `f`.
 - **`final(v)` and `old(v)`** (R4). In `push_sorted`'s `ensures`, `final(v)` is `v` at the exit and
   `old(v)` at the start; in the body, plain `v` is the current value.
-- **A loop body forgets everything but its invariants** (R6). `requires` and a reveal above the loop
-  do not reach into it. In `check_sorted` that is why each step inside the loop has its own scoped
-  reveal.
+- **A loop body forgets everything but its invariants** (R6). `requires` and a reveal above the
+  loop do not reach into it (they do under `#[verifier::loop_isolation(false)]`). In `check_sorted`
+  that is why each step inside the loop has its own scoped reveal.
 - **An opaque invariant needs a reveal only where it changes** (R6, R5): on entry (the empty
   prefix) and for the longer prefix. Carrying it unchanged needs none.
 - **No hand-written quantifier** (`BANNED: forall, exists`). An invariant such as

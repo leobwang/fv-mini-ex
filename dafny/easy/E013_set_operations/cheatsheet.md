@@ -98,7 +98,8 @@ differences equals the difference of a union).
   (`x in s`) or a range (`0 <= x < n`).
 - **`!=` on booleans is exclusive or.** `(x in a) != (x in b)` holds when exactly one side is true.
 - **Sizes need more than membership.** The verifier knows every membership fact about `+ * -` but
-  not, say, `|A * B| <= |A|`; such facts need a lemma (later problems).
+  not, say, `|A * B| <= |A|`; such a fact needs a step: `assert A == A * B + (A - B);`, which splits
+  `A` into two disjoint parts, or a lemma (later problems).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
   can pass only because an earlier probe was assumed.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with what

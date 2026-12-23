@@ -45,7 +45,8 @@ must be proved at all). Then it lists its experiments:
 
 Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py verus M255` checks that.
 To try a step of the exercise, edit a copy of `problem.rs` and run `tools/check-file <copy>`
-(it prints every error; plain `./check` cuts a long output to its last lines).
+(it prints every error in full; plain `./check` prints the last 25 lines and only the message and
+location of each earlier error).
 
 ## Reading the verifier output
 

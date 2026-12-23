@@ -41,7 +41,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | postcondition not satisfied, on `!….contains(x)` | the loop's fact covers the prefix, not (visibly) the whole view | a per-index invariant, or `s.subrange(0, s.len()) =~= s` after the loop (R3) |
 | cannot index into a value of type `vstd::seq::Seq<usize>` (E0608) | exec code tried to read the ghost field (`self.order@[0]`) | walk from `self.head` instead; `order@` is for specs, invariants and asserts |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
-| only `note:` lines (trigger notes) and `verification results:: N verified, M errors`, no `error:` line | plain `./check verus M080` prints only the last 25 lines of a failing run, so the `error:` line with its kind can be cut off | rerun as `./check -v verus M080`, which prints the whole output |
+| `(errors above the tail; ./check -v shows everything)`, then lines `error: … --> file:line:column` | plain `./check verus M080` prints the last 25 lines of a failing run; an error that starts above them is listed here by its message and location, so its source lines and ✔/✘ tree can be missing. It hides trigger notes and says how many | read the listed errors first, or rerun as `./check -v verus M080`, which prints the whole output |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall`, not an error; only the `verification results:: N verified, M errors` line counts | nothing |
 
 In the trees Verus writes `self` and `x` as `old(self)` and `old(x)` (the values passed in),

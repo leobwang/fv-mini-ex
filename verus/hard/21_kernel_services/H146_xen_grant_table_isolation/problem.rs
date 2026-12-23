@@ -220,8 +220,9 @@ proof fn init_inv(s: St)
        it in t, so the `exists` at t finds it                                              R4
        MapGrant's new entry: mention the grant it maps, in t                               R5
   2. DecreaseReservation's check is a forall over keys written `(d, r)`. For a grant key g it
-     fires only on a term written as a tuple, `(g.0, g.1)`: restate the grants conjunct for t
-     with an `assert forall` whose block mentions that term                                R3
+     fires only on a term written as a tuple, `(g.0, g.1)` (or when both g.0 and g.1 already
+     appear): restate the grants conjunct for t with an `assert forall` whose block mentions
+     that term                                                                             R3
   Checkpoints (measured on the solution; try them on a copy with `tools/check-file <copy>`). Without
   the `choose` witness mentioned in t, or without MapGrant's mention: "assertion failed" on the
   backing `assert forall`. Without the `(g.0, g.1)` mention: "assertion failed" on the

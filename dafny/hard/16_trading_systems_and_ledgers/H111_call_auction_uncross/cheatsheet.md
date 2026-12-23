@@ -272,9 +272,10 @@ the prefix lemma turns that into `SumQ`.
   (R3). Without the attribute Dafny would supply the same-`k` hypothesis for the first branch by
   itself, but never the `k - 1` one, so the last branch fails either way without its call.
 - **`s[..k]` with `k == |s|` is not `s` to the verifier** until you say `assert s[..k] == s;` (R4).
-- **`var rem := v;` is an `int`.** The loop then forgets `rem >= 0`: "value does not satisfy the
-  subset constraints of 'nat'" where entry `i`'s share is computed, and the postcondition error on
-  `SumF(f) == v`. Write `var rem: nat := v;`.
+- **`var rem := v;` is an `int` here.** Dafny takes the type from every use of `rem`, not only from
+  `v`. The loop then forgets `rem >= 0`: "value does not satisfy the subset constraints of 'nat'"
+  where entry `i`'s share is computed, and the postcondition error on `SumF(f) == v`. Write
+  `var rem: nat := v;`.
 - **A strict scan guard leaves out the orders at exactly p.** With `bids[kb].px > p` the scan stops
   at a bid priced p, and DemandPrefix's `requires` "every bid from k on is below p" fails at the
   call ("a precondition for this call could not be proved"). One bid at 10, p = 10: Demand is its

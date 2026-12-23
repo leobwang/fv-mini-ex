@@ -77,8 +77,8 @@ the copy, and run `tools/check-file <copy>`.
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only. `old(st2)` is the parameter `st2`; `x.0` is `x->0`; `tmp%` is an argument at a call; `tmp%%` is one side of a comparison that Verus named (inside an `exists`, the bounds of `t`); `clip(nat, e)` is `e` as a `nat` |
 | note: function body check: not all errors may have been reported | Verus stopped listing failures in that function | fix the listed ones and save again |
 
-The trees can be long: `./check verus H125` prints only the last 25 lines of Verus's output.
-`./check -v verus H125` prints all of it.
+The trees can be long: `./check verus H125` prints the last 25 lines of Verus's output and only the
+message and location of each earlier error. `./check -v verus H125` prints all of it.
 
 ---
 
@@ -241,8 +241,8 @@ the exercise, also call inv_safe at `bh[k]` in the block.
   updated sequences are unknown, and the ✘ line points at conjunct 3 or 7, not at a length.
 - **Empty bodies are the goal, not a mistake.** With the full `inv`, init_inv, step_preserves and
   inv_safe verify with `{ }`. If one fails, the fix is almost always in `inv`.
-- **The trees are long.** `./check verus H125` cuts Verus's output at 25 lines; run
-  `./check -v verus H125` to see every `✘`.
+- **The trees are long.** `./check verus H125` can cut off the top of one, and lists an earlier
+  error without its tree; run `./check -v verus H125` to see every `✘`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

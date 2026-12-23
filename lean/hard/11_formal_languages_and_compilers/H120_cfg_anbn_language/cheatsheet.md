@@ -1,4 +1,4 @@
-# H120 · The grammar S → aSb | ε generates exactly aⁿbⁿ: cheatsheet
+# H120 · The grammar S → aSb or ε generates exactly aⁿbⁿ: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is

@@ -266,8 +266,9 @@ Spec fns, lemmas and exec helpers of your own go below the function, outside BEG
   a 14-byte block, or an Add Order whose side byte is neither `b'B'` nor `b'S'`, gives `None`.
 - **"Always None" fails.** The ensures pins every result, so `None` everywhere fails on every
   well-formed packet.
-- **Fuel inside a branch ends with the branch.** In `decode_msg`, put `reveal_with_fuel(be, 5)` at
-  the top of the body; the 8-byte `seq` needs `reveal_with_fuel(be, 9)` (fuel 8 is one short).
+- **Fuel holds only on the paths that ran it.** Revealed in one branch, it is missing on the path
+  through the other. In `decode_msg`, put `reveal_with_fuel(be, 5)` at the top of the body; the
+  8-byte `seq` needs `reveal_with_fuel(be, 9)` (fuel 8 is one short).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

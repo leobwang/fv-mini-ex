@@ -159,7 +159,7 @@ Placeholders: `(o : AllGe lo (.bin x l r))`.
 | `o : AllGe lo (Tree.bin x l r) ⊢ P` | `hr : AllGe lo r ⊢ P` |
 
 **R10 · `omega`** **closes** a goal of linear arithmetic over `Nat`/`Int`, using hypotheses with `=`, `≤`,
-`<`, `¬`. Anything else (`l.rank`, `2 ^ k`, `if … then 1 else 0`) is an unknown atom; equal atoms are
+`<`, `¬`. Anything else (`l.rank`, `2 ^ k`, a `Nat`-valued `if … then 1 else 0`) is an unknown atom; equal atoms are
 recognised. Placeholders: `(x y : Nat)`.
 
 | Before | After |

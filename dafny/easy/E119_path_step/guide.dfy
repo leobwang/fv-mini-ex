@@ -29,8 +29,8 @@ module E119Guide {
   // R1 · `match c { case Join(x) => … case _ => … }` (a match expression) changes the GOAL LIST:
   // the body splits into one branch per case, and every ensures is a goal on every branch. In the
   // branch `case Join(x)`, c == Join(x) is known and x names c's field (x == c.id). `case _`
-  // catches every constructor not listed above it. A match must cover every constructor: a
-  // missing one is the error "missing case in match expression".
+  // catches every constructor not listed above it. A match must cover every constructor
+  // that the value may have there: a missing one is the error "missing case in match expression".
   // R1_Code(c) = the ticket number c carries, or 0.
   function R1_Code(c: Cmd): int
     ensures c.Join? ==> R1_Code(c) == c.id

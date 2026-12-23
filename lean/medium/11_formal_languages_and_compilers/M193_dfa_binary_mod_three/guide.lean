@@ -81,8 +81,9 @@ example {α β : Type} (f : β → α → β) (c : β) (a : α) (P : β → Prop
 
 /-! ## Arithmetic with `%` -/
 
-/-! ### R8. `omega` · closes linear arithmetic over `ℕ`, with `%` by a numeral and `if … then … else …`
-It uses the equations in the context by itself, here `hr`. -/
+/-! ### R8. `omega` · closes linear arithmetic over `ℕ`, with `%` by a numeral
+It uses the equations in the context by itself, here `hr`. An `if … then … else …` over `ℕ` counts as one unknown
+number. That is enough here, because the same `if` stands on both sides. -/
 example (a r : ℕ) (b : Bool) (hr : r = a % 5) :
     (3 * r + if b then 2 else 0) % 5 = (3 * a + if b then 2 else 0) % 5 := by
   omega

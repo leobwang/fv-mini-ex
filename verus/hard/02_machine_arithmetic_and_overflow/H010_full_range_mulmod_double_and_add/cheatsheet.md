@@ -109,9 +109,10 @@ so cast with `as nat`. Placeholders: `s d: u32`, `s < d`.
 | probe `assert(0int % (d as int) == 0);` | ✓ known |
 | off R3 `lemma_small_mod(s as nat, d as nat);` | ✗ postcondition `r == s % d` |
 
-The one remainder Verus does know by itself is `0 % d == 0` (third probe), so entering
-`mul_mod`'s loop with `r = 0` needs no R3. The exercise needs R3 in four places: `add_mod`'s other branch (`x + y < m`), `lemma_absorb`
-(`(r % m) % m == r % m`: `r % m` is below `m`), and twice in `mul_mod` (`r % m == r` for `r < m`).
+Two remainders Verus does know by itself: `d % d == 0`, and `0 % d == 0` (third probe), so entering
+`mul_mod`'s loop with `r = 0` needs no R3. The exercise needs R3 in four places: `add_mod`'s other
+branch (`x + y < m`), `lemma_absorb` (`(r % m) % m == r % m`: `r % m` is below `m`), and twice in
+`mul_mod` (`r % m == r` for `r < m`).
 
 ### Worked combination
 
@@ -237,8 +238,8 @@ taken mod `m`. Carrying it over one pass is `lemma_halve` then `lemma_absorb`, i
   `assert(x * (k % 2) == x)` fails for the `u64` locals of `mul_mod`. So `lemma_halve` states the
   two cases separately, with `+ x` and with nothing.
 - **A remainder below the modulus is not known by itself** for a variable modulus: not
-  `s % m == s` for `s < m`, nor `(r % m) % m == r % m`. Name it with R2 or R3. The exception is
-  `0 % m == 0`, which is known (R3's third probe).
+  `s % m == s` for `s < m`, nor `(r % m) % m == r % m`. Name it with R2 or R3. The exceptions are
+  `0 % m == 0` (R3's third probe) and `m % m == 0`, which are known.
 - **The function's `requires` are not known inside the loop.** `m > 0` must come from an
   invariant. In `mul_mod` it already does: `x < m` with `x: u64` gives it, so it needs no
   invariant of its own (adding one does no harm).

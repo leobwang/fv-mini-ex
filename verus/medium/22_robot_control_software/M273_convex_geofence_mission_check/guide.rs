@@ -77,7 +77,7 @@ proof fn r2_every(rules: Seq<(int, int)>, ms: Seq<(int, int)>)
 }
 
 // R3 · an identity between products of variables. The default solver does not multiply out a
-// product of variables or reorder its factors; `by (nonlinear_arith)` does. Afterwards the equation
+// product of variables or regroup its factors; `by (nonlinear_arith)` does. Afterwards the equation
 // is in the CONTEXT. Keep each assert to one multiplication step.
 proof fn r3_factor(a: int, s: int, m: int, n: int)
     ensures

@@ -18,7 +18,8 @@ HOW TO USE THIS FILE
     /tmp/m203.rs), edit the copy and run `tools/check-file /tmp/m203.rs`: it verifies any .rs file
     with the learner settings.
   - `./check -v verus M203` checks problem.rs and prints its whole output. Plain `./check` keeps
-    only the last lines, and hides the trigger notes that Verus prints for the foralls.
+    the last 25 lines and only the message and location of each earlier error, and hides the
+    trigger notes that Verus prints for the foralls.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (noise readings in the rooms of
 a building, 8 rooms per floor; the loudest room of a floor stands in for a maximum over a stretch

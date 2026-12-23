@@ -101,7 +101,8 @@ fn r2_rescale(p: i64) -> (r: i64)
 
 // R3 · `reveal(f);` changes the CONTEXT: the body of an opaque spec fn becomes known, from this
 // line on for the rest of the function. A `proof { … }` or plain `{ … }` block around it does not end
-// it; an `if` branch or an `assert(…) by { … }` does, and a later loop body needs its own reveal.
+// it; an `assert(…) by { … }` does. After an `if` the body is known only when every branch revealed
+// it. A later loop body needs its own reveal, except under #[verifier::loop_isolation(false)].
 // Without it, f(…) is a name with no properties.
 proof fn r3_reveal(gain: i32, level: int, x: i16)
     ensures

@@ -48,7 +48,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H091` checks that.
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | at that point (the body's `{`, the `if`/`else` or the `case` whose branch ends there) the context does not imply that `ensures` | the lemma call or `assert` that supplies the missing fact: the induction hypothesis, a reshaping, a stepping stone, a milestone |
 | a precondition for this call could not be proved (+ related location: the `requires`) | a lemma is called where its `requires` is not known; in `BottomAt`, `Logical(t1) == Logical(t2)` for two short literal stacks | a stepping stone before the call (R4) |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
-| missing case in match statement: Flush (also `Delete(_)`, `Write(_, _)`; before verification) | a `match` on `op` without a case for every constructor and no `case _ =>` | add the catch-all `case _ =>` (R5) |
+| missing case in match statement: Flush (also `Delete(_)`, `Write(_, _)`) | a `match` on `op` without a case for every constructor and no `case _ =>` | add the catch-all `case _ =>` (R5) |
 
 ---
 
@@ -159,11 +159,10 @@ equal to `Apply(map[], s.runs[n - 1])`. Without it the `LogicalFrame` call fails
 **R5 · `match c` in a lemma** changes the **goal list**: one goal per constructor, each with `c`
 equal to that constructor known. A case the verifier proves alone needs an empty body, and
 `case _ =>` collects all of those; only the case that needs a lemma gets one. Without the
-catch-all, every constructor needs its own case: in `StepRefines`, deleting `case _ =>` gives
-"missing case in match statement" for `Flush`, `Delete(_)` and `Write(_, _)`, before
-verification.
-Placeholders: `Cmd = Push(n) | Clear | Twice`, `Do(xs, c)` the list after `c`, `Effect(t, c)`
-what `c` does to the total.
+catch-all, every constructor that `c` may have needs its own case: in `StepRefines`, deleting
+`case _ =>` gives "missing case in match statement" for `Flush`, `Delete(_)` and `Write(_, _)`.
+Placeholders: `Cmd = Push(n) | Clear | Twice`, `Do(xs, c)` the list after `c`, `Effect(t, c)` what
+`c` does to the total.
 
 | Experiment | Verifier |
 |---|---|

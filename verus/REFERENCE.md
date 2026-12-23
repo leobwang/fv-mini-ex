@@ -168,9 +168,9 @@ A quantified fact is used only at terms that match its *trigger*, a term of its 
 | termination by its own proof | `decreases n via l` on the spec fn, `#[via_fn] proof fn l(..) { if <the branch> { .. } }`: same parameters, no contract | E069 |
 | library facts for the whole block | `broadcast use vstd::seq_lib::group_to_multiset_ensures;`. Your own: `broadcast proof fn`, see [Specs and proof engineering](#01-specs-and-proof-engineering) | E031, E068, E078 |
 
-- **Scope.** `reveal`, `reveal_with_fuel` and `broadcast use` act from their line to the end of the block. They do not leave an `if` branch or a `by { }` block, and do not enter the body of a later loop: repeat them there, or write `broadcast use` at file level, outside every fn. [M001, M038, M045]
+- **Scope.** `reveal`, `reveal_with_fuel` and `broadcast use` act from their line on. They do not leave a `by { }` block. After an `if` they hold only when every arm had them. They do not enter the body of a later loop, except under `#[verifier::loop_isolation(false)]`: repeat them there, or write `broadcast use` at file level, outside every fn. [M001, M038, M045, H137]
 - **Equality of sequences, sets, maps.** `==` is compared entry by entry only when it is written directly in an `assert`, `ensures` or invariant. Inside a spec fn, a function argument, a `let` or a `<==>` it is not: first `assert(s =~= t);`, and inside a spec fn write `=~=`. [E034, E118, H023, H049, H054, H085]
-- **Known without help:** linear arithmetic, `/` and `%` by a literal, `p * q == q * p`. **Not known:** `a * (i + 1) == a * i + a`, `x > 0 ==> x * x > 0`, `x == d * (x / d) + x % d` for a variable `d`. [E007, E011, E030]
+- **Known without help:** linear arithmetic, `/` and `%` by a literal, `n % n == 0` for `n > 0`, `p * q == q * p` (not always when a factor is a quotient or the product stands inside `%`, see [Machine arithmetic](#02-machine-arithmetic-and-overflow)). **Not known:** `a * (i + 1) == a * i + a`, `x > 0 ==> x * x > 0`, `x == d * (x / d) + x % d` for a variable `d`. [E007, E011, E030]
 
 ### Sequences, sets, maps, multisets
 
@@ -289,6 +289,7 @@ More: [Heap data structures](#06-heap-data-structures), [Ghost and tracked resou
 | "could not prove termination" | the branch around the recursive call, then the measure |
 | "The Verus types 'nat' and 'int' can only be used in ghost code", "cannot call function .. with mode proof" | proof code outside `proof { }` |
 | "note: recommendation not met" | nothing by itself; a hint beside a real error |
+| "invalid character ' ' in crate name" | the file name: it contains a space, so Verus stops before it checks anything. Rename the file |
 
 [`ANNOTATION_EFFECTS.md`](ANNOTATION_EFFECTS.md) lists the effect of every annotation, and all messages.
 
@@ -404,7 +405,7 @@ fn scale(x: u64, num: u64, den: u64) -> (q: u64)
 |---|---|---|
 | an unbounded product or sum | "possible arithmetic underflow/overflow", ✘ on the half that fails (`0 <= a - b` is an underflow). State the bound just above the line | E016, E082 |
 | a `nonlinear_arith` step | it sees only its own `requires`. "requires not satisfied": a listed fact is not known yet. "assertion failed": a fact, often a sign such as `s >= 0`, is not listed | H009 |
-| a product in another shape than the goal or the lemma has it | `(2 * p) * h` and `2 * (p * h)`, `-k * x` and `k * x` are different terms, and a lemma's `d * (x / d)` is not always matched to `q * d`: write the same grouping and order, or call `lemma_mul_is_commutative` | M021, M136, M231, H072, H127, H150 |
+| a product in another shape than the goal or the lemma has it | `(2 * p) * h` and `2 * (p * h)`, `-k * x` and `k * x` are different terms, a lemma's `d * (x / d)` is not always matched to `q * d`, nor its `(d * k + x) % d` to `(k * d + x) % d`: write the same grouping and order, or call `lemma_mul_is_commutative` | M021, M136, M231, H013, H072, H127, H150 |
 | a cast that may not fit | only a note, "value may be out of range of the target type". The value is then unknown, not wrapped | E083, H013 |
 | `k as usize`, or a product of `usize` values | a `usize` may have 32 bits (✘ `clip(usize, a) * clip(usize, c) < 4294967296`), and a bound on `mem@.len()` does not count: `assert(k < mem.len());` before the first use, or end the chain of bounds in a literal or a `Vec` length | M145, M191, M200, H080, H112 |
 | exec `/`, `%` on signed types | they truncate; spec `/` floors for a positive divisor. "precondition not satisfied" with `x.div_req(d)`: exclude `d == 0` and `MIN / -1` | M022 |
@@ -1262,7 +1263,7 @@ fn rent(t: &mut Vec<Option<u32>>, i: usize, who: u32) -> (r: Result<(), Fault>)
 | Trap or message | Cause and fix | IDs |
 |---|---|---|
 | the loop may `set` the table, even just before a `return` | the table is loop-modified: restate its length and `t@ == old(t)@` | M253, H141 |
-| a trigger `m.contains_key((d, r))` and a key `g` in a variable | it does not fire: write `(g.0, g.1)` | H146 |
+| a trigger `m.contains_key((d, r))` and a key `g` in a variable | it does not fire unless both `g.0` and `g.1` already appear: write `(g.0, g.1)` | H146 |
 
 ## 22 Robot control software
 

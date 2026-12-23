@@ -27,8 +27,8 @@ must be proved at all). Then it lists its experiments:
 
 Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py verus H067` checks that.
 From a terminal, run experiments on the exercise with `./check -v verus H067` (or
-`tools/check-file` on `problem.rs`, which adds `-v`): plain `./check` prints only the last 25 lines
-of Verus output, and trigger notes can fill them so that the errors are cut off.
+`tools/check-file` on `problem.rs`, which adds `-v`): plain `./check` hides trigger notes and
+prints the last 25 lines of the rest, with only the message and location of each earlier error.
 
 ## Reading the verifier output
 
@@ -206,4 +206,4 @@ shaped but whose value is not allowed (overlong, surrogate, past `0x10FFFF`). Th
 | lead payload masks | `0x1F` (2 bytes), `0x0F` (3), `0x07` (4); continuation `0x3F`; shifts 6, 12, 18 | |
 | value tests after assembling | 3 bytes: `c < 0x800` or `0xD800..=0xDFFF`; 4 bytes: `c < 0x1_0000` or `c > 0x10FFFF` | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |
-| see every error of the exercise | `./check -v verus H067` (plain `./check` shows the last 25 lines) | |
+| see every error of the exercise in full | `./check -v verus H067` (plain `./check` shows the last 25 lines, and the message and location of each earlier error) | |

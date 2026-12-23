@@ -1,6 +1,6 @@
 """process_topic.py <merged output from topic_state.py --output> [--commit] [--only ID[,ID...] [ID...]]
 Summarize a build-topic workflow result, rerun the §12 checks for every built ID, and (with --commit,
-only if every check passes) write the topic conventions, change-log rows, SYLLABUS statuses, stage the
+only if every check passes) write the topic conventions and change-log rows, check that SYLLABUS.md has a row per ID, stage the
 folders + only these specs.json keys, and commit."""
 import json, os, re, subprocess, sys
 from datetime import date
@@ -80,7 +80,8 @@ if cl:
 syl = R / f"{lang}/SYLLABUS.md"; s = syl.read_text()
 s = "\n".join(l for l in s.split("\n") if not any(l.startswith(f"| {d['id']} |") for d in dropped))
 syl.write_text(s)
-run("python3", str(S / "set_status.py"), lang, "OK", *ids, check=True)
+noted = set(re.findall(r"^\| ([EMH]\d{3}) \|", s, re.M))
+if set(ids) - noted: sys.exit(f"add a row to {lang}/SYLLABUS.md first: {sorted(set(ids) - noted)}")
 run("git", "add", *[r["folder"] for r in built], str(syl.relative_to(R)), f"plan/catalog/{lang}.md", f"plan/catalog/{lang}/{topic}.md" if cat.exists() else f"plan/catalog/{lang}.md", check=True)
 run("python3", str(S / "stage_specs.py"), lang, *ids, check=True)
 learn = [f"{r['id']} {r['learner']['verifier_runs']}" for r in rows if r.get("learner")]

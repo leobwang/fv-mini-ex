@@ -11,7 +11,7 @@
 //                was filled only partly, then the untouched orders resting[k..] in order.
 //   sum(s) = s[0] + ... + s[s.len() - 1] (0 for no entries). The total filled is
 //   min(q, sum(resting)), and nothing is lost: sum(fills) + sum(rest) == sum(resting). Every
-//   order here has the same price, so "never fill at a better price than resting" holds trivially.
+//   order here has the same price, so no fill is worse for the aggressor than an order left resting.
 //
 // GUIDE
 //   Entries R1–R7 and worked combinations W1, W2: one per construct, each an experiment (toggle its

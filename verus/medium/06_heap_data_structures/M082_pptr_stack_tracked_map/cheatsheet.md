@@ -55,7 +55,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | note: recommendation not met (at `m[k]`, pointing into `map.rs`) | `m[k]` is used where `m.dom().contains(k)` is not known. Information beside a real error | the fact that the map holds `k` |
 | note: function body check: not all errors may have been reported | Verus stopped listing failures for that function | fix the ones shown and rerun |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
-| only `note:` lines (trigger notes) and `verification results:: N verified, M errors`, no `error:` line | plain `./check verus M082` prints only the last 25 lines of a failing run, so the `error:` line with its kind can be cut off | rerun as `./check -v verus M082`, which prints the whole output |
+| `(errors above the tail; ./check -v shows everything)`, then lines `error: … --> file:line:column` | plain `./check verus M082` prints the last 25 lines of a failing run; an error that starts above them is listed here by its message and location, so its source lines and ✔/✘ tree can be missing. It hides trigger notes and says how many | read the listed errors first, or rerun as `./check -v verus M082`, which prints the whole output |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall`, not an error; only the `verification results:: N verified, M errors` line counts | nothing |
 
 The trees print maps and permissions unfolded:

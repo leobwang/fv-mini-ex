@@ -71,7 +71,8 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 
 In the trees Verus writes `e as nat` as `clip(nat, e)`, `e as u32` as `clip(u32, e)`, `old(x)` for
 the parameter `x` (a proof fn's parameters never change), `tmp%` for an argument already computed,
-`x << 2u16` as `x << 2`, and it drops the `|` of a shift-or (it uses `|` to draw the tree).
+and `x << 2u16` as `x << 2`. A `|` inside an expression is the bitwise or of a shift-or; a `|` at
+the start of a line only draws the tree.
 
 ---
 

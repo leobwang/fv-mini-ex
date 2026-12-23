@@ -150,8 +150,8 @@ reads tick `u + 1` as well as tick `u`. Then make sure the loop really checks th
 - **"Never" needs the horizon step.** Without it, `return None;` gets "a postcondition could not
   be proved on this return path", although the code is right: the invariant knows the ticks
   `u < h`, and a `forall` is used only at ticks already mentioned (R2).
-- **A `nat` argument computed from an `int` local.** A local declared without a type
-  (`var h := …;`) is an `int`, so passing `h - 1` to `ConflictAt` (a `nat` parameter) adds the
+- **A `nat` argument computed from an `int` local.** Here `var h := …;`, built from the lengths
+  `|a|` and `|b|`, is an `int`, so passing `h - 1` to `ConflictAt` (a `nat` parameter) adds the
   goal `h - 1 >= 0`. Here the verifier proves it from `requires |a| >= 1 && |b| >= 1`, and
   writing `var h: nat := …` changes nothing. A horizon that may be 0 (for example
   `|a| + |b| - 2`) fails it: "value does not satisfy the subset constraints of 'nat'" at `h - 1`.

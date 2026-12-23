@@ -34,7 +34,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E099` checks that.
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | in the `case` the error points to, what the verifier knows does not give the `ensures`; in an induction this is usually a missing induction hypothesis | a call of the lemma on each part (R1) |
 | a precondition for this call could not be proved (+ related location: the `requires`) | the lemma's `requires`, at the call's arguments, is not known at the call | the fact that links the part to the whole (R2's step) |
 | cannot prove termination; try supplying a decreases clause | a recursive lemma call is on something not known to be smaller, e.g. on the argument itself | call the lemma on a part bound by the `case` (`a`, not `e`) |
-| missing case in match statement | a `match` must have a `case` for every constructor | add the case, with an empty body if nothing is needed there |
+| missing case in match statement | a `match` has no `case` for a constructor that the value may have there | add the case, with an empty body if nothing is needed there |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
 ---

@@ -167,8 +167,8 @@ sign, so W1's bounds meet R2's two cases. The loop combines R3 to R6, and no ent
 - **Widen before multiplying** (W1). In this range the differences also fit `i32`, but their product
   does not.
 - **Write the end of edge `i` with the spec's own `%`** (R5). `if i + 1 == n { 0 } else { i + 1 }`
-  computes the same index, but Verus does not know that. It needs `lemma_small_mod` in one branch and
-  `vstd::arithmetic::div_mod::lemma_mod_self_0` (`n % n == 0`) in the other.
+  computes the same index, but Verus does not know that. The `else` branch needs `lemma_small_mod`.
+  The other needs `assert(n % n == 0);`, which is known without a lemma, but only where it is named.
 - **PNPOLY's loop starts with the closing edge** (a previous index that starts at `n - 1`).
   `crossings` starts with edge 0, so with that loop the invariant about "the first `i` edges" is not
   kept: "invariant not satisfied at end of loop body".

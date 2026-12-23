@@ -25,8 +25,8 @@
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The three methods below have a SKELETON: the order in which those entries are used. alloc's
 //   SKELETON also plans the four milestones above it.
-//   `./check verus H083` prints only the last 25 lines of Verus's output, so with several errors
-//   the first ones are cut off; `./check -v verus H083` prints all of it.
+//   `./check verus H083` prints the last 25 lines of Verus's output and only the message and
+//   location of each earlier error; `./check -v verus H083` prints all of it.
 
 use vstd::prelude::*;
 

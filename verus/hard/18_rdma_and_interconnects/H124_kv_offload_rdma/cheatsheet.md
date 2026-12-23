@@ -92,8 +92,8 @@ Role (e) is a `forall` over two indices into the same sequence. Mark both reads 
 proof mentions. The shape, on a plain `s: Seq<u8>` and a spec fn `f`:
 `forall|i: int, j: int| 0 <= i < s.len() && 0 <= j < s.len() && i != j ==> f(#[trigger] s[i]) != f(#[trigger] s[j])`.
 Mark only the `s[i]` read and Verus stops before verifying: "trigger does not cover variable j".
-Mark neither, and it picks the same pair by itself, with a "low confidence" trigger note that
-`tools/check-file` hides (it says how many) and that is harmless.
+Mark neither, and it picks the same pair by itself, with a "low confidence" trigger note that is
+harmless (`tools/check-file` prints it; plain `./check` hides such notes and says how many).
 
 Role (e) also needs the "names a slot at all" guard (`gslot(…) >= 0`): every `Remote` entry has
 `gslot` -1, so without it "postcondition not satisfied" on `s.wf()` in `new` (blocks 2 and 3) and

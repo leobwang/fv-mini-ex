@@ -141,7 +141,7 @@ example {ι : Type} {F : ι → Type} (i : ι) (h : i = i) (x : F i) (P : F i �
   simp
   exact hp
 
-/-! ### R14. `simp at h` on `some ⟨i, x⟩ = some ⟨j, y⟩` (`Option.some.injEq`, `Sigma.mk.inj_iff`)
+/-! ### R14. `simp at h` on `some ⟨i, x⟩ = some ⟨j, y⟩` (`Option.some.injEq`, `Sigma.mk.injEq`)
 · context: `h : i = j ∧ x ≍ y` -/
 example {ι : Type} {F : ι → Type} (i j : ι) (x : F i) (y : F j) (G : Prop)
     (hk : i = j → HEq x y → G) (h : (some ⟨i, x⟩ : Option (Σ k, F k)) = some ⟨j, y⟩) : G := by

@@ -118,9 +118,10 @@ the result of the fold over `u`. Placeholders: `{α β : Type} (f : β → α �
 
 **R8 · `omega`** **closes** a goal of linear arithmetic over `ℕ` or `ℤ`: `+`, `-`, `*`, `/` and `%` by a numeral,
 `=`, `<`, `≤` and the connectives. It uses such hypotheses from the context, so there is no need to `rw` with them
-first, and it splits `if … then … else …` by itself. Any other term, such as `↑(M.eval w)`, counts as one unknown
-number. Here it proves that taking the remainder early does not change the final remainder. Placeholders:
-`(a r : ℕ) (b : Bool)`.
+first. Any other term, such as `↑(M.eval w)` or an `if … then … else …` over `ℕ`, counts as one unknown number.
+That is enough here, because the same `if` stands on both sides. When the value of an `if` matters, use `split_ifs`
+first: `omega` alone does not prove `(if b = true then 2 else 0) ≤ 2` over `ℕ`. Here it proves that taking the
+remainder early does not change the final remainder. Placeholders: `(a r : ℕ) (b : Bool)`.
 
 | Before | After |
 |---|---|
@@ -228,7 +229,7 @@ Either split off the last letter (R2), or prove a more general fact, for every s
 | replace a name by its body | `unfold f` | R5 |
 | `foldl` over `u ++ v` | `rw [List.foldl_append]` | R6 |
 | `foldl` over `[a]` | `rw [List.foldl_cons, List.foldl_nil]` | R7 |
-| linear goal with `%` and `if` | `omega` | R8 |
+| linear goal with `%` (an `if` is one unknown number) | `omega` | R8 |
 | language equation → one word | `ext w` | R9 |
 | `w ∈ M.accepts` → the state | `rw [DFA.mem_accepts]` | R10 |
 | restate the goal by definition | `change T` | R11 |

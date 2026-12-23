@@ -16,8 +16,9 @@ HOW TO USE THIS FILE
     stands; `tools/guide_sync.py -v verus H106` runs every experiment and prints what it says.
   - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
     `tools/check-file <copy>`.
-  - `./check verus H106` prints only the last 25 lines of Verus's output, which can cut off the top
-    of a long ✔/✘ tree. `./check -v verus H106` prints all of it.
+  - `./check verus H106` prints the last 25 lines of Verus's output, which can cut off the top
+    of a long ✔/✘ tree, and only the message and location of each earlier error.
+    `./check -v verus H106` prints all of it.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (registers split by a number
 lim, not by a label table; no pc).

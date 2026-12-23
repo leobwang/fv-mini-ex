@@ -202,8 +202,8 @@ the store sits inside the mask `x[i] > 0`, the same test as `keep(x[i])`: a lemm
 ## Traps
 
 - **`Seq::filter` is opaque.** `kept(s)` is an open spec fn, but its body is a filter, and that
-  unfolds only after `reveal(Seq::filter);` (R1). The reveal lasts to the end of its block: inside
-  an `if` branch it does not reach the code after the branch.
+  unfolds only after `reveal(Seq::filter);` (R1). A reveal in one branch of an `if` is missing on
+  the path through the other branch, so a goal after the `if` does not have it.
 - **The default filter facts are weak.** vstd knows `kept(s).len() <= s.len()` and that kept
   entries are kept, but not `kept(s).len() == cnt(s)` or where an entry sits. Those are your
   lemmas.

@@ -120,9 +120,9 @@ in W1, and both subtrees need their hypothesis.
 - **Induct on the argument the function matches on.** `Append` matches on `a`, so both lemmas
   match on `a`; `b`, `c` and `f` are passed along unchanged. A recursive call on the whole `a`
   instead of its tail gives "cannot prove termination; try supplying a decreases clause".
-- **Every `match` needs every constructor.** A lemma's `Nil` case may be empty, but it must be
-  there: leaving a case out gives "missing case in match statement: Cons(_, _)" (or "match
-  expression" in a function).
+- **Every `match` here needs both constructors.** A lemma's `Nil` case may be empty, but it must be
+  there, because nothing rules out an empty list: leaving a case out gives "missing case in match
+  statement: Cons(_, _)" (or "match expression" in a function).
 - **`Map`'s two `ensures` mention `Map` itself.** They are checked against your body, one case
   each; a body that drops the recursive call fails the second one.
 - **`T` and `U` are different types.** Putting the head `h` (type `T`) into the result list

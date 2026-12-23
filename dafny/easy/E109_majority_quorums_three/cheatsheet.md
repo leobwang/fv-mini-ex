@@ -72,7 +72,8 @@ The probe with the arguments swapped asks for `{0, 1, 2, 3, 4} <= b`, which is f
 **R2 · `|a + b|` and `|a * b|`** change nothing by themselves: the **context** already holds
 `|a + b| + |a * b| == |a| + |b|` for any two sets (a common element is counted once in the
 union and once in the intersection), with no step. Size facts that come from a subset are not
-known: `a * b <= a` is, `|a * b| <= |a|` is not, and needs a `CardMono` call. Placeholders:
+known: `a * b <= a` is, `|a * b| <= |a|` is not, and needs a step such as a `CardMono` call. (One
+assert that splits the bigger set also does it: `assert a == a * b + (a - b);`.) Placeholders:
 `a b: set<int>`.
 
 | Experiment | Verifier |
@@ -119,8 +120,9 @@ The exercise is W1 on three nodes, followed by R3: with two majorities the overl
 ## Traps
 
 - **The verifier does not count.** It knows that `q1 + q2 <= {0, 1, 2}` and that the literal has
-  3 members, but not `|q1 + q2| <= 3`. Only a `SubsetCard` call gives a size bound from a subset
-  (R1).
+  3 members, but not `|q1 + q2| <= 3`. A size bound from a subset needs a step: here the given
+  lemma, `SubsetCard` (R1). In general `assert b == a + (b - a);` gives `|a| <= |b|` from `a <= b`
+  too.
 - **Bound the union, not each quorum.** `SubsetCard(q1, {0, 1, 2})` and the same for `q2` give
   `|q1| <= 3` and `|q2| <= 3`, which say nothing about the overlap (W1's `W1_each` probe).
 - **Argument order.** `SubsetCard(a, b)` needs `a <= b`: the smaller set first. Swapped, the call

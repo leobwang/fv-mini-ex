@@ -266,7 +266,8 @@ three cases in its own body and the `ActTimes` assert above the `if`, it ran out
   `NextValid` still verified but cost nine times as much.
 - **The index form is safe as it is.** `forall i :: 0 <= i && i + 4 < |acts| ==> …` gives no trigger
   or matching-loop warning; there is no need for a second binder `j == i + 4`.
-- **Subset size is not automatic** (R3): prove `SubCard` by induction on `|A|`.
+- **Subset size is not automatic** (R3): prove `SubCard` by induction on `|A|`, or with the one
+  assert `B == A + (B - A)`.
 - **The window form needs the index form.** `Legal` gives `forall w :: |ActsIn(acts, w)| <= 4`,
   but `last4` can only check `acts[i + 4] >= acts[i] + tFAW`; keep that in `RankSummary`, and
   turn it into the window form with `Window`.

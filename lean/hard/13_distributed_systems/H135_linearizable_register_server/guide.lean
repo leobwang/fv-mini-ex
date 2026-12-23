@@ -185,7 +185,7 @@ example {α : Type} [DecidableEq α] (P : ℕ → Prop) (K L : List α) (a b : �
   exact g
 
 /-! ### R16. `omega` · closes a goal of linear arithmetic over ℕ, from the hypotheses
-It treats a count as an unknown number, and it splits an `if` whose branches are numbers. -/
+It treats a count as an unknown number, and an `if` over ℕ too. That is enough here: the `if` is at least 0. -/
 example {α : Type} [DecidableEq α] (K L : List α) (a b : α)
     (h : List.count a K = List.count a L + if (b == a) = true then 1 else 0) :
     List.count a L ≤ List.count a K := by

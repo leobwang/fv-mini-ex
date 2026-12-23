@@ -25,8 +25,8 @@
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   Each method below has a SKELETON: the order in which those entries are used. grow's SKELETON
 //   also plans the two milestones above it.
-//   `./check verus H025` prints only the last 25 lines of Verus's output, so with several errors
-//   the first ones are cut off; `./check -v verus H025` prints all of it.
+//   `./check verus H025` prints the last 25 lines of Verus's output and only the message and
+//   location of each earlier error; `./check -v verus H025` prints all of it.
 
 use vstd::prelude::*;
 
@@ -241,7 +241,7 @@ mod gap_buffer {
              never wrong.)                                                                       R8
           4. Write c into the gap's first cell, buf[gs] (R2), and move gs one cell right. The
              gap is not empty here, so either order of the two lines is valid.                   R2
-          Checkpoints (count the errors with `./check -v`: the plain ./check cuts off the first).
+          Checkpoints (`./check -v verus H025` prints each error in full).
           Without step 1, three errors: "precondition not satisfied" at the grow call, on
           capacity() + extra <= usize::MAX; at the write into buf[gs], "value may fail to meet
           its declared type invariant after mutation" (checked at the end of vec_index_mut) and

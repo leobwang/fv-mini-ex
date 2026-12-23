@@ -39,7 +39,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | precondition not satisfied, at `….set(i, e)` | `i` may be past the end of that inner Vec | test `i < len` first, or push before setting (R3) |
 | assertion failed | the asserted fact is not known there | the step that would supply it |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
-| only `note:` lines (trigger notes) and `verification results:: N verified, M errors`, no `error:` line | plain `./check verus M084` prints only the last 25 lines of a failing run, so the `error:` line with its kind can be cut off | rerun as `./check -v verus M084`, which prints the whole output |
+| `(errors above the tail; ./check -v shows everything)`, then lines `error: … --> file:line:column` | plain `./check verus M084` prints the last 25 lines of a failing run; an error that starts above them is listed here by its message and location, so its source lines and ✔/✘ tree can be missing. It hides trigger notes and says how many | read the listed errors first, or rerun as `./check -v verus M084`, which prints the whole output |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall`, not an error; only the `verification results:: N verified, M errors` line counts | nothing; or mark the entry as the trigger: `(#[trigger] self.buckets[b as int][j]).0` |
 | error: Could not automatically infer triggers for this quantifier | a `forall` whose only indexing goes through an arithmetic index, such as `t[k % n][j]` | name the index first (a variable `b`, or a parameter `h` as in R2) and index `t[b][j]` |
 

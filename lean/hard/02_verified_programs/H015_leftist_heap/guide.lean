@@ -120,7 +120,7 @@ example (lo x : Nat) (l r : Tree) (P : Prop) (o : AllGe lo (.bin x l r)) (h : Al
   exact h hr
 
 /-! ### R10. `omega` · closes linear arithmetic over `Nat`/`Int`, using `¬`, `≤`, `<`, `=` hypotheses
-Terms it does not understand (`t.size`, `2 ^ k`, `if … then 1 else 0`) are treated as unknowns. -/
+Terms it does not understand (`t.size`, `2 ^ k`, a `Nat`-valued `if … then 1 else 0`) are treated as unknowns. -/
 example (x y : Nat) (h : ¬x ≤ y) : y ≤ x := by
   omega
 

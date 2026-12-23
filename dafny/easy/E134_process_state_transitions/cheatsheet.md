@@ -138,9 +138,9 @@ instead of four and the process's names.
 - **The wildcard goes last.** `case _ => s` first answers `s` for every pair. The cases below it are
   never reached: "Warning: this branch is redundant" on four of the six rows (Dafny does not flag
   all of them), and the postcondition error at the wildcard's `s`. Warnings fail the checker.
-- **No wildcard is a resolution error.** Without `case _`, the 24 pairs with no row have no case:
-  "missing case in match expression: _#Make2(New, Exit)", five such errors (Dafny stops listing
-  there), before any verification.
+- **No wildcard leaves pairs without a case.** Without `case _`, the 24 pairs with no row have no
+  case: "missing case in match expression: _#Make2(New, Exit)", five such errors at the `match`
+  (Dafny lists at most five errors per function).
 - **A misspelled constructor is a variable.** `case (Running, Exited) =>` is a pattern that matches
   every event in state `Running` that the cases above it left, so `Dispatch` on a running process
   also becomes `Zombie`. Dafny gave no warning for it in the row's place, just above the wildcard;

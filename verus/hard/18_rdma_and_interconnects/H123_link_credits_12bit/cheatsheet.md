@@ -69,8 +69,9 @@ and run `tools/check-file <copy>`.
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only. `old(st2)` is the parameter `st2`; `tmp%` is an argument at a call; `tmp%% <= tmp%%` is one link of a chained comparison `a <= b <= c` |
 | note: function body check: not all errors may have been reported | Verus stopped listing failures in that function | harmless: fix the listed ones and save again |
 
-In this exercise the trees are long: `./check verus H123` prints only the last 25 lines of
-Verus's output. `./check -v verus H123` prints all of it.
+In this exercise the trees are long: `./check verus H123` prints the last 25 lines of Verus's
+output and only the message and location of each earlier error. `./check -v verus H123` prints
+all of it.
 
 ---
 
@@ -242,8 +243,8 @@ conjunct, so the `by` block makes a second call, `inv_safe(bh[k])`.
 - **`next_preserves` with no case split runs out of resources,** and then prints no ✔/✘ tree to
   learn from. A `match` on the step fixes that; calling one lemma per step from its arms also
   tells you which conjunct each step breaks.
-- **The trees are long.** `./check verus H123` cuts Verus's output at 25 lines; run
-  `./check -v verus H123` to see every `✘`.
+- **The trees are long.** `./check verus H123` can cut off the top of one, and lists an earlier
+  error without its tree; run `./check -v verus H123` to see every `✘`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

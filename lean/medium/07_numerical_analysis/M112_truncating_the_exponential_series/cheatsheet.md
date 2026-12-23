@@ -192,8 +192,9 @@ changes the **context**. Placeholders: `(A B : Prop) (h : A ∧ B) (G : Prop)`.
 | `h : A ∧ B ⊢ G` | `h2 : B ⊢ G` |
 
 **R13 · `linarith [t₁, t₂]`** **closes** the goal like R9, after adding the proof terms `tᵢ` as extra
-hypotheses. Use it for facts that are not in the context yet: `h.1`, an instance `f x` of a `∀`-lemma, or a
-lemma such as `exp_half_approx`. Example: with `f : ∀ y : ℝ, y ≤ y ^ 2 + 1` in context, `linarith [f x]`
+hypotheses. Use it for facts that are not in the context yet: an instance `f x` of a `∀`-lemma, or a
+lemma such as `exp_half_approx`. (For `h : A ∧ B` in the context, `h.1` and `h.2` are optional: `linarith` reads both
+halves by itself.) Example: with `f : ∀ y : ℝ, y ≤ y ^ 2 + 1` in context, `linarith [f x]`
 proves `x ≤ x ^ 2 + 2`.
 
 ### Worked combination W2

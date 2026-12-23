@@ -70,8 +70,8 @@ module H090Guide {
 
   // R2 · `CardMono(t.Keys, m.Keys);` changes the CONTEXT: |t.Keys| <= |m.Keys|, and the size of a
   // map is the size of its key set, so |t| <= |m|. The verifier never compares the sizes of two
-  // sets by itself, even when one is a subset of the other: that takes an induction, which the
-  // given lemma did once.
+  // sets by itself, even when one is a subset of the other: that takes a step, which the
+  // given lemma supplies.
   lemma R2_size(m: map<int, int>)
     ensures |(map x | x in m && Odd(x) :: m[x])| <= |m|
   {

@@ -204,7 +204,7 @@ lemma DoubleInv(st: St)
 {
 }
 
-// A subset is no larger. Dafny does not know this by itself (it needs an induction).
+// A subset is no larger. Dafny does not know this by itself.
 lemma CardMono<T>(A: set<T>, B: set<T>)
   requires A <= B
   ensures |A| <= |B|

@@ -87,9 +87,10 @@ triggers and write `implies` for the outer `==>`. Placeholders: `ms: Seq<(int, i
 ### Products of variables
 
 **R3 · `assert(A == B) by (nonlinear_arith);`** puts an identity between products in the **context**. The
-default solver neither multiplies out a product of variables nor reorders its factors. The nonlinear
-prover does both, but its search grows fast with the number of products: keep each assert to one
-multiplication step, and chain the steps. Placeholders: `a, s, m, n: int`.
+default solver neither multiplies out a product of variables nor regroups its factors (it knows
+`a * m == m * a`, but not `a * (s * m) == s * (a * m)`). The nonlinear prover does both, but its search
+grows fast with the number of products: keep each assert to one multiplication step, and chain the
+steps. Placeholders: `a, s, m, n: int`.
 
 | Experiment | Verifier |
 |---|---|
@@ -194,7 +195,7 @@ The second `ensures` is then R2 again, with the lemma of Part 1 in the block.
 | use a `forall` that sits in a hypothesis | mention its trigger term: `let g = margin(rules, i, salt, litres);` | R1 |
 | prove a `forall` | `assert forall\|x: int, y: int\| P implies Q by { … }` | R2 |
 | the same in an exec fn | put it inside `proof { … }` | R2 |
-| multiply out, or reorder factors | `assert(a * (s * m + n) == s * (a * m) + a * n) by (nonlinear_arith);` | R3 |
+| multiply out, or regroup factors | `assert(a * (s * m + n) == s * (a * m) + a * n) by (nonlinear_arith);` | R3 |
 | an identity with many products | one step per assert, or a helper `proof fn` per coordinate | R3, W1 |
 | the sign of a product | `assert(s * x - s * y >= 0) by (nonlinear_arith) requires s >= 0, x - y >= 0;` | R4 |
 | `r <==> forall …` from a scan | `return false` at the first failure, and `invariant forall\|i: int\| 0 <= i < k ==> …` | R5 |

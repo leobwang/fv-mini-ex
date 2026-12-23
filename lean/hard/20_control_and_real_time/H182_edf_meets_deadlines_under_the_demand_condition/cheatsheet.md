@@ -73,8 +73,8 @@ statement for `n` in its context. Placeholders: `(p : ℕ → Prop)`. Write the 
 | `⊢ G (tank v tap (n + 1))` | `⊢ G (tank v tap n + if tap n = true then 2 else 0)` |
 
 **R3 · `omega`** **closes** a goal that follows from the hypotheses by linear arithmetic in `ℕ` and `ℤ`. It knows
-truncated subtraction. A term it does not understand, such as `rem c sched t j`, a sum or a whole `if`, counts as one
-unknown, so the same term must be written the same way everywhere. In the row below that is enough: `x` minus any
+truncated subtraction. A term it does not understand, such as `rem c sched t j`, a sum or a whole `if` over `ℕ`,
+counts as one unknown, so the same term must be written the same way everywhere. In the row below that is enough: `x` minus any
 number is at most `x`. When the value of the `if` matters, use `split_ifs` (R14) first.
 
 | Before | After |
@@ -303,8 +303,8 @@ The induction itself is R1, R2, R14 and R3.
 - `work … + t ≤ D` is false for every `D < t`. An `Inv` that claims it for all `D` cannot be proved.
 - `rw [rem]` rewrites the first `rem` it can unfold, and then every copy of that same term. It fails on `rem c sched t j`
   when `t` is a variable.
-- `omega` does not split an `if`: it cannot even prove `(if b = true then 1 else 0) ≤ 1`. Use `split_ifs` first (R14);
-  then `omega` sees the condition of each branch.
+- `omega` does not split an `if` over `ℕ`: it cannot even prove `(if b = true then 1 else 0) ≤ 1` there. Use `split_ifs`
+  first (R14); then `omega` sees the condition of each branch.
 - After `unfold work`, `omega` counts each sum as one unknown. It cannot relate two different sums: do that first
   (R6, R7 or R12, R13).
 - `rcases sched t with _ | j` without `hs :` loses the equation, and `hrun` and `hidle` cannot be used any more.

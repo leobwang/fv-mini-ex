@@ -53,8 +53,8 @@ verus! {
   "invariant not satisfied at end of loop body" on the value invariant. The R5 step without its
   `requires`: "assertion failed" on that assert. Without the invariant c <= 1: "postcondition
   not satisfied" on r.1 <= 1. Without the restated a.len() == b.len(): "precondition not
-  satisfied" on b[i], and "assertion failed" on the R3 step for b (plain ./check prints only the
-  last 25 lines of output: run ./check -v verus M025 to see both). Without the R6 step after the
+  satisfied" on b[i], and "assertion failed" on the R3 step for b (to see both in full, run
+  ./check -v verus M025). Without the R6 step after the
   loop: "postcondition not satisfied" on the value clause. When a postcondition fails, fix the
   clause under `failed this postcondition`, not every clause the tree marks ✘.
 */

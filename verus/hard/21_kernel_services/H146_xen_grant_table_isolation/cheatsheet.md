@@ -135,9 +135,10 @@ arms need nothing. What it cannot do alone is find witnesses and fire tuple trig
 
 **R3 · a trigger written with a tuple**, `#[trigger] tt.contains_key((line, r))`, fires only on a
 term of that shape: `tt.contains_key((line, x))` for some `x`. A key `k` held in a variable is
-not such a term, even when `k.0 == line` is known. Writing the key as the tuple `(k.0, k.1)`
-changes the **context**: the forall fires, and Verus knows `(k.0, k.1) == k`, so the fact comes
-back about `tt[k]`. Placeholders: a timetable `tt: Map<(nat, nat), nat>`, (line, stop) → minute.
+not such a term, even when `k.0 == line` is known, unless both `k.0` and `k.1` already appear in
+other facts. Writing the key as the tuple `(k.0, k.1)` changes the **context**: the forall fires,
+and Verus knows `(k.0, k.1) == k`, so the fact comes back about `tt[k]`. Placeholders: a timetable
+`tt: Map<(nat, nat), nat>`, (line, stop) → minute.
 
 | Experiment | Verifier |
 |---|---|
@@ -252,7 +253,8 @@ and `r6_step`, and `inv_safe` inside the block. Verus proves `inv_safe`'s fact b
 - **An `exists` is never carried by itself** (R4). After every step, name the old witness with
   `choose` and mention it in the new state. The stub's `true` makes the `choose` fail, because
   there is no `exists` to choose from.
-- **A tuple trigger does not fire on a variable key** (R3). Write `(g.0, g.1)`, not `g`.
+- **A tuple trigger does not fire on a variable key** (R3), unless both `g.0` and `g.1` already
+  appear. Write `(g.0, g.1)`, not `g`.
 - **`init_inv` and `inv_safe` look like nothing to do.** With the right `inv` they verify with
   empty bodies; with too weak an `inv`, `inv_safe` fails. That is the sign `inv` is too weak, not
   that the lemma needs a proof.

@@ -34,7 +34,7 @@ example (v n : ℕ) (tap : ℕ → Bool) (G : ℕ → Prop)
   exact g
 
 /-! ### R3. `omega` · closes linear goals in `ℕ` and `ℤ`, with truncated `-`
-A whole `if` counts as one unknown number. That is enough here: `x` minus any number is at most `x`.
+A whole `if` over `ℕ` counts as one unknown number. That is enough here: `x` minus any number is at most `x`.
 When the value of the `if` matters, split it first (R14). -/
 example (x y : ℕ) (b : Bool) (h : x ≤ y) : (x - if b = true then 1 else 0) ≤ y := by
   omega

@@ -75,8 +75,9 @@ the copy, and run `tools/check-file <copy>`.
 | Resource limit (rlimit) exceeded | the solver searched too long, typically for a step of the behavior it was not pointed at | name the step: in the guide `assert(tank_fill(ts[k - 1], ts[k]));` (R6), in the exercise the call to `step_preserves` |
 | note: function body check: not all errors may have been reported | Verus stopped listing failures in that function | harmless: fix the listed ones and save again |
 
-In this exercise the trees are long: `./check verus H121` prints only the last 25 lines of
-Verus's output. `./check -v verus H121` prints all of it.
+In this exercise the trees are long: `./check verus H121` prints the last 25 lines of Verus's
+output and only the message and location of each earlier error. `./check -v verus H121` prints
+all of it.
 
 ---
 
@@ -247,8 +248,8 @@ that assert). For `k > 0`: the call at `k - 1`, then the step lemma for `moves[k
 - **`una` and the ACKs.** RecvAck can set `una` to any ACK that reaches the head of `back`, so
   whatever bound keeps `una` behind what was placed must hold for every ACK in `back` too. Recv's
   new ACK is its new `epsn` (`epsn + 1` after placing).
-- **The trees are long.** `./check verus H121` cuts Verus's output at 25 lines; run
-  `./check -v verus H121` to see every `✘`.
+- **The trees are long.** `./check verus H121` can cut off the top of one, and lists an earlier
+  error without its tree; run `./check -v verus H121` to see every `✘`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

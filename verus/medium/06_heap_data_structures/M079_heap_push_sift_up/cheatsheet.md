@@ -47,7 +47,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | loop must have a decreases clause | a `while` loop without a measure; reported before verification | `decreases k,` after the invariants (R3) |
 | postcondition not satisfied, at a loop with `break` | a `while` with a `break` and a plain `invariant` knows nothing after a `break` | put the stop test in the `while` condition (R3), or use `invariant_except_break` plus a loop `ensures` |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
-| only `note:` lines (trigger notes) and `verification results:: N verified, M errors`, no `error:` line | plain `./check verus M079` prints only the last 25 lines of a failing run, so the `error:` line with its kind can be cut off | rerun as `./check -v verus M079`, which prints the whole output |
+| `(errors above the tail; ./check -v shows everything)`, then lines `error: … --> file:line:column` | plain `./check verus M079` prints the last 25 lines of a failing run; an error that starts above them is listed here by its message and location, so its source lines and ✔/✘ tree can be missing. It hides trigger notes and says how many | read the listed errors first, or rerun as `./check -v verus M079`, which prints the whole output |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall`, not an error; only the `verification results:: N verified, M errors` line counts | nothing; or write `#[trigger]` on the terms, as `is_heap` does |
 
 In the trees Verus writes `*old(v)` as `mut_ref_current(old(v))` and `*final(v)` as

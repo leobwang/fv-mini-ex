@@ -40,8 +40,9 @@ verus! {
   8. Name the index: j = choose|j: int| … with the range 0 <= j < t.len() in its condition. R3
   9. Call lemma_remove_multiset(s, t, j), the induction hypothesis on (s.drop_last(),
      t.remove(j)), and lemma_sum_remove(t, j).                                              R7
-  Checkpoints. Several errors at once: the default `./check verus H004` prints only the
-  last 25 lines, which can cut off the `error:` lines; `./check -v verus H004` prints all.
+  Checkpoints. Several errors at once: the default `./check verus H004` prints the last
+  25 lines and only the message and location of each earlier error; `./check -v verus H004`
+  prints all.
   Without the `decreases` line: "recursive function must have a decreases clause" (nothing
   is verified). Without the `broadcast use`: "assertion failed" on both asserts,
   "precondition not satisfied" on the lemma_remove_multiset call. Without the base-case

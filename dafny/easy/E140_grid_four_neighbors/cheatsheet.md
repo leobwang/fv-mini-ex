@@ -139,7 +139,7 @@ cells one step along an axis instead.
   "nothing extra" direction.
 - **`x` need not be on the grid.** The ensures does not require `InGrid(x, h, w)`, so filter every
   candidate; do not assume `x`'s row or column is in range.
-- **The size of a comprehension is unknown.** Later problems that count neighbours need a lemma
+- **The size of a comprehension is unknown.** Later problems that count neighbours need a step
   for `|Neighbors(x, h, w)| <= 4`; here only membership matters.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 

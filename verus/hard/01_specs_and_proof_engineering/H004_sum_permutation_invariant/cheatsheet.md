@@ -40,7 +40,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | note: recommendation not met (with `seq.rs` or `seq_lib.rs`, or on a `choose`) | a `recommends` of `s[i]` or `s.remove(i)` is not known, or a `choose` condition is not known to have a solution; a note, not an error | nothing, once the real errors are gone |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only; `old(a)` there is the parameter `a` |
 | `verification results:: 5 verified, 1 errors` then `error: aborting due to 2 previous errors` | the first line counts functions (5 proved, 1 with at least one error); the second counts error messages (here two in that one function) | fix the `error:` lines one by one |
-| only `note:` lines and a ✔/✘ tree, no `error:` line | `./check verus H004` prints the last 25 lines only; with several errors the `error:` lines and their line numbers are above them | `./check -v verus H004` prints the whole output |
+| `(errors above the tail; ./check -v shows everything)`, then lines `error: … --> file:line:column` | plain `./check verus H004` prints the last 25 lines of a failing run; an error that starts above them is listed here by its message and location, so its source lines and ✔/✘ tree can be missing | read the listed errors first, or rerun as `./check -v verus H004`, which prints the whole output |
 
 ---
 

@@ -319,7 +319,7 @@ fn decode_msg(p: &[u8]) -> (r: Option<Msg>)
         r == spec_decode_msg(p@),
 {
     proof {
-        // WHY: at the top level: reveal_with_fuel inside an if branch ends with that branch.
+        // WHY: at the top level: fuel revealed in one if branch is missing on the other paths.
         reveal_with_fuel(be, 5);
     }
     if p.len() == 14 {

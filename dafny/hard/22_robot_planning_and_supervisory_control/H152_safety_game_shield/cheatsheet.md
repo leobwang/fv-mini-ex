@@ -59,7 +59,7 @@ exercise itself, work on a copy and run `tools/check-file <copy>`.
 | cannot prove termination; try supplying a decreases clause for the loop | a `while true` loop has no measure: there is no guard to guess one from | `decreases S` on a set that shrinks every pass (R2) |
 | cannot prove termination; try supplying a decreases clause | a recursive call does not shrink the default measure (the parameters in order); `k + 1` grows | `decreases <bound> - k`, with the bound that `k` counts up to (R4: `decreases \|v\| - k`) |
 | decreases expression might not decrease | the written measure is not shown smaller at the end of a pass | a measure the pass visibly shrinks, or a lemma that shows it |
-| this invariant could not be proved to be maintained by the loop | one pass does not give the invariant again | often a forall the verifier did not use (mention its trigger term, R5), or a size fact that needs a lemma (R6) |
+| this invariant could not be proved to be maintained by the loop | one pass does not give the invariant again | often a forall the verifier did not use (mention its trigger term, R5), or a size fact that needs a step (R6) |
 | index out of range | an index (`v[k]`, `mirrors[p]`) is not known to be in range | a `requires` that bounds it (R1, R4) |
 | function precondition could not be proved (+ related location: the `requires`) | a function is applied where its `requires` is not known | establish it first, or require it yourself (W2) |
 | assertion might not hold | the asserted fact is not known there (a probe that fails) | the step that would supply it |
@@ -121,7 +121,7 @@ also knows, at the loop head, that `S` is a subset of its value on entry, with n
 
 The first probe sits at the loop head and no invariant mentions `S0`: the set measure supplies
 it. The last probe is the gap R6 closes: a proper subset has fewer members, but the verifier
-needs a lemma for that. In the exercise that gap is what stands between the loop and
+needs a step for that. In the exercise that gap is what stands between the loop and
 `rounds <= |safe|`.
 
 ### Counting the rounds
@@ -142,8 +142,9 @@ Placeholders: `bad: seq<nat>` (elements to remove), `Strip(S, bad, k)` (`S` with
 
 The probe is the one size fact the verifier has by itself: removing a member makes the set one
 smaller. In the exercise a round removes a whole proper subset's worth of states at once, which
-is not that fact: the size invariant is kept only with `CardLt` (R6). `Iter(m, succ, safe, k + 1)`
-unfolds to `Pre` of `Iter(…, k)` as `Strip` does, and `Step`'s `ensures` says `Pre`.
+is not that fact: the size invariant needs a step, the `CardLt` call (R6; the one assert
+`W == W' + (W - W')` in its place verifies too). `Iter(m, succ, safe, k + 1)` unfolds to `Pre`
+of `Iter(…, k)` as `Strip` does, and `Step`'s `ensures` says `Pre`.
 
 ### The maximality invariant
 
@@ -165,10 +166,12 @@ that action by itself.
 
 **R6 · a lemma that calls itself on smaller sets, after `var x :| x in A;`,** changes the
 **context**: it is an induction on the size of a set. Dafny knows only a few size facts by itself
-(`|A - {x}| == |A| - 1` when `x` is in `A`); a size bound between two different sets needs such a
-lemma. `var x :| x in A;` names one member (`A` is not empty in that branch); the recursive call
-is the induction hypothesis on `A - {x}`, and its `requires` must hold there. Placeholders: `A`,
-`B` sets of numbers; the requires says doubling sends every member of `A` into `B`.
+(`|A - {x}| == |A| - 1` when `x` is in `A`); a size bound between two different sets needs a step.
+When one set contains the other, `assert B == A + (B - A);` is enough; for sets that are only
+related, as here, it needs such a lemma. `var x :| x in A;` names one member (`A` is not empty in
+that branch); the recursive call is the induction hypothesis on `A - {x}`, and its `requires` must
+hold there. Placeholders: `A`, `B` sets of numbers; the requires says doubling sends every member of
+`A` into `B`.
 
 | Experiment | Verifier |
 |---|---|
@@ -201,7 +204,7 @@ come from the measure (R2). At the fixpoint, `S == S'` says every member's depen
 The exercise's loop is W1's with three changes: each state has `m` successor sets (one per
 action), so a round keeps a state when SOME action stays (R1's `exists`, inside `Step`); the
 loop also counts its rounds, with R7's two invariants; and keeping the size invariant needs the
-proper-subset lemma at every pass that does not return (R6).
+proper-subset fact, `CardLt`, at every pass that does not return (R6).
 
 ## Part 2 · `Shield`
 
@@ -280,7 +283,8 @@ any length. `Shield`'s first `ensures` gives `succ[…][Shield(…)] <= W`, whic
 - **`|A| < |B|` from `A < B` is not automatic** (R2's last probe). Without the `CardLt` call,
   `Solve`'s size invariant fails: "this invariant could not be proved to be maintained by the
   loop". Neither size lemma verifies with an empty body, and Dafny's automatic induction does
-  not prove `SubLe`: the recursive call must be written.
+  not prove `SubLe`: write the recursive call, or the one assert `B == A + (B - A)`, which is
+  enough for both.
 - **`var x :| x in B - A;` fails.** In `CardLt`, it gives "cannot establish the existence of LHS
   values that satisfy the such-that predicate": the verifier does not see that `B - A` is
   non-empty. `var x :| x in B && x !in A;` works, from `A < B` directly.

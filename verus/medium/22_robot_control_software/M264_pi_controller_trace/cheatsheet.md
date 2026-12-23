@@ -100,9 +100,10 @@ The first probe is spec code: there `-3 / 2` is `-2`. The same division in exec 
 `f(…)` is only a name: two calls with equal arguments are equal, and nothing else is known. `reveal(f)`
 makes the body known from that line on, for the rest of the function. A `proof { … }` or plain `{ … }`
 block around it does not end it, so in exec code `proof { reveal(f); }` serves all the lines below.
-Inside an `if` branch or an `assert(…) by { … }` it is known only there, and the body of a later loop
-needs its own `reveal`. Opacity keeps a large definition out of the proofs that only pass its name
-around. Placeholders: `after(gain, level, x)`.
+Inside an `assert(…) by { … }` it is known only there. After an `if` it is known only when every branch
+revealed `f`. The body of a later loop needs its own `reveal`, except in a fn with
+`#[verifier::loop_isolation(false)]`. Opacity keeps a large definition out of the proofs that only pass
+its name around. Placeholders: `after(gain, level, x)`.
 
 | Experiment | Verifier |
 |---|---|

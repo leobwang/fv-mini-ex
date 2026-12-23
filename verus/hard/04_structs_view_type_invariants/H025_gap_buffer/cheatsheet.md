@@ -57,9 +57,10 @@ and `v[k]` as `v.view().index(k)`. `clip(nat, e)` is the cast `e as nat` of an `
 is any temporary value Verus made for an argument or a literal (for example the arguments of a
 milestone call, or the `buf` that an IndexMut write `self.buf[s] = c` borrows).
 
-`./check verus H025` prints only the last 25 lines of Verus's output, so when there are several
-errors the first ones are cut off (the closing "aborting due to N previous errors" still counts
-them all). `./check -v verus H025`, which `tools/check-file` runs on `problem.rs`, prints all of it.
+`./check verus H025` prints the last 25 lines of Verus's output; an error that starts above
+them is listed by its message and location, so its ✔/✘ tree can be missing (the closing "aborting
+due to N previous errors" counts them all). `./check -v verus H025`, which
+`tools/check-file` runs on `problem.rs`, prints all of it.
 
 ---
 

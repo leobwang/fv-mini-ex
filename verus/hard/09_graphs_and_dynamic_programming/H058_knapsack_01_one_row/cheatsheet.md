@@ -51,8 +51,9 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | assertion failed | the asserted fact is not known there | the step that would supply it |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
 
-Plain `./check verus H058` prints only the last lines of the output and can hide errors; when you
-try a checkpoint, run `./check -v verus H058` (or `tools/check-file` on the file) to see them all.
+Plain `./check verus H058` prints the last 25 lines of the output and only the message and location
+of each earlier error; when you try a checkpoint, run `./check -v verus H058` (or `tools/check-file`
+on the file) to see each error with its source lines and ✔/✘ tree.
 A "note: recommendation not met" under an index is a hint (the index is not known to be in range
 there), not an extra error.
 

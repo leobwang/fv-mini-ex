@@ -73,7 +73,8 @@ the left, so a lemma about a product `a * c` gives a fact about `p * q * r` when
 `a := p * q`, `c := r`. A lemma argument may be any expression. The verifier knows that `*` is
 **commutative** (swapping two factors is fine: `(p * q) * r` is `r * (p * q)`), but not that it is
 **associative**: it does not regroup `(p * q) * r` as `p * (q * r)`, so the call must follow the
-grouping.
+grouping. (Inside `%`, or with a quotient such as `x / d` as a factor, even a swap can need a lemma:
+M229.)
 Placeholders: `lemma_mul_le` as in R1; `p q r: int` with `p * q <= 10`, `0 <= r`.
 
 | Experiment | Verifier |

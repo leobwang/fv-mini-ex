@@ -15,8 +15,8 @@ HOW TO USE THIS FILE
   - From a terminal: `tools/check-file verus/medium/09_graphs_and_dynamic_programming/M112_bfs_frontier_expand/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus M112` runs every experiment and prints what it says.
   - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
-    `tools/check-file <copy>` (it prints the whole output; plain `./check` shows only the last 25
-    lines).
+    `tools/check-file <copy>` (it prints the whole output; plain `./check` prints the last 25
+    lines and only the message and location of each earlier error).
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (W1 scans every row of a table
 and marks only its even entries; W2 marks the values of a flat list).

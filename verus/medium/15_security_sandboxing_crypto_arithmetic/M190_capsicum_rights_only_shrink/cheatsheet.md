@@ -66,8 +66,8 @@ breaks the invariant, a mode error); their rows read `✗ unknown` followed by V
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
 
 In the trees Verus writes `final(self)` as `mut_ref_future(old(self))` and `old(self)` as
-`mut_ref_current(old(self))`; a parameter `x` appears as `old(x)`, and a `|` in a clause is
-dropped from the printed tree line.
+`mut_ref_current(old(self))`; a parameter `x` appears as `old(x)`. A `|` inside an expression is the
+bitwise or; a `|` at the start of a line only draws the tree.
 
 ---
 

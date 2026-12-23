@@ -64,9 +64,10 @@ held, down to "reached fuel limit for recursion"; the top `✘` is what matters.
 fails, both conjuncts can be marked: an `Assign` arm of `wt_e` that ignores `pc` gets
 `!old(pc) ✘` and, beside it, `!(high(old(hi).view(), e)) ✘` with `high` unfolded below.
 
-**Seeing the whole output.** `./check verus H106` prints only the last 25 lines of Verus's output,
-which can cut off the error line and the top of the ✔/✘ tree. `./check -v verus H106`, or
-`tools/check-file` on `problem.rs`, prints all of it: use one of them for the SKELETON checkpoints.
+**Seeing the whole output.** `./check verus H106` prints the last 25 lines of Verus's output,
+which can cut off the top of a ✔/✘ tree; an error that starts above them is listed by its message and
+location. `./check -v verus H106`, or `tools/check-file` on `problem.rs`, prints all of it: use one of
+them for the SKELETON checkpoints.
 
 ---
 

@@ -42,7 +42,7 @@ module E109Guide {
   // R1 · a lemma call `CardMono(s, t);` changes the CONTEXT: CardMono's requires at (s, t),
   // `s <= t`, becomes a goal at the call, and its ensures, `|s| <= |t|`, becomes known after it.
   // Here the verifier knows that a booking b is a subset of all five seats (every Seat is one of
-  // 0 .. 4), and it knows the literal's size, but it never counts: |b| <= 5 needs the call.
+  // 0 .. 4), and it knows the literal's size, but it never counts: |b| <= 5 needs a step, the call.
   // The arguments in the wrong order make the requires a goal it cannot prove.
   lemma R1_call(b: set<Seat>)
     ensures |b| <= 5
@@ -57,7 +57,7 @@ module E109Guide {
   // R2 · sizes of union and intersection. For any two sets the verifier knows, with no step,
   // |a + b| + |a * b| == |a| + |b| (each common element is counted once in the union, once in
   // the intersection). Some size facts that follow from subsets are not known: |a * b| <= |a|
-  // needs a CardMono call even though a * b <= a is known.
+  // needs a step, such as a CardMono call, even though a * b <= a is known.
   lemma R2_sizes(a: set<int>, b: set<int>)
   {
     // ? assert |a + b| + |a * b| == |a| + |b|;

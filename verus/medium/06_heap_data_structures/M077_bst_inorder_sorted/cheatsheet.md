@@ -40,7 +40,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | mismatched types (E0308) at a call or a push | in a proof fn the subtree is `*left` (the `Box` holds it); in the method, `key` is a `&u64` | `lemma(*left)`, `out.push(*key)` |
 | `s =~= t` followed by `datatype is opaque here` | a failed `==` between sequences, compared element by element | look at which piece of the sum is missing |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
-| only `note:` lines (trigger notes) and `verification results:: N verified, M errors`, no `error:` line | plain `./check verus M077` prints only the last 25 lines of a failing run, so the `error:` line with its kind can be cut off | rerun as `./check -v verus M077`, which prints the whole output |
+| `(errors above the tail; ./check -v shows everything)`, then lines `error: … --> file:line:column` | plain `./check verus M077` prints the last 25 lines of a failing run; an error that starts above them is listed here by its message and location, so its source lines and ✔/✘ tree can be missing. It hides trigger notes and says how many | read the listed errors first, or rerun as `./check -v verus M077`, which prints the whole output |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall` (your helper without `#[trigger]`), not an error; only the `verification results:: N verified, M errors` line counts | nothing, or mark the trigger yourself (see Traps) |
 
 In the trees Verus writes a parameter `b` as `old(b)`, `*old(out)` as `mut_ref_current(old(out))`

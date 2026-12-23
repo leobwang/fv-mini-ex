@@ -146,8 +146,9 @@ module H152Guide {
   // R6 · a lemma that calls itself on smaller sets, after `var x :| x in A;`, changes the
   // CONTEXT: it is an induction on the size of a set. Dafny knows only a few size facts by
   // itself (|A - {x}| == |A| - 1 when x is in A); a size bound between two different sets needs
-  // such a lemma. `var x :| x in A;` names one member (A is not empty in that branch); the
-  // recursive call is the induction hypothesis on A - {x}, and its requires must hold there.
+  // a step: `assert B == A + (B - A);` when A <= B, such a lemma for sets like these.
+  // `var x :| x in A;` names one member (A is not empty in that branch); the recursive call is
+  // the induction hypothesis on A - {x}, and its requires must hold there.
   // Here: if doubling sends every member of A into B, then A has at most as many members as B.
   lemma R6_doubles(A: set<nat>, B: set<nat>)
     requires forall x :: x in A ==> 2 * x in B

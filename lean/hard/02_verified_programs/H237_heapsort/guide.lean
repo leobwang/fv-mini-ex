@@ -150,7 +150,8 @@ example (A B Q : Prop) (ih : A → B → Q) (ha : A) (hb : B) : Q := by
   · exact hb
 
 /-! ### R15. `grind` · closes the goal; it uses the value of a `let` variable, case splits and linear arithmetic
-`omega` treats `c` as an unknown number: it cannot see the `if`. So state what you need about `c` once. -/
+`omega` reads the value of `c` too, but it does not split the `if` in it: over `Nat`, an `if` is one unknown number.
+So state what you need about `c` once. -/
 example (n : Nat) (x y : Int) (hn : 2 < n) :
     let c := if x < y then 2 else 1
     (c = 1 ∨ c = 2) ∧ c < n := by

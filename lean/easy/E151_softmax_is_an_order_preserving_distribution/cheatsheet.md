@@ -132,8 +132,9 @@ that last goal at once, so in the exercise `gcongr` finishes the proof. Placehol
 
 ## Traps
 
-- `rw [softmax]` fails on these goals ("Failed to rewrite using equation theorems for `softmax`").
-  Use `unfold softmax` (R1).
+- `rw [softmax]` fails on `∑ i, softmax x i = 1` ("Failed to rewrite using equation theorems for `softmax`"):
+  `rw` cannot rewrite `softmax x i` under the `∑ i`. On the other two goals it works, one entry at a time:
+  `softmax x i ≤ softmax x j` needs `rw [softmax, softmax]`. `unfold softmax` (R1) works on all three.
 - `rw [Finset.sum_div]` (without `←`) fails on `∑ i, f i / S`: left to right it looks for `(∑ …) / a`.
 - `div_self hS` with `hS : 0 < S` is a type error: `div_self` wants `S ≠ 0`. Pass `hS.ne'` (R4).
 - The index type must be nonempty. Over `Fin n` the sum can be empty and equal to `0`, `positivity`

@@ -46,7 +46,8 @@ must be proved at all). Then it lists its experiments:
 
 Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py verus M252` checks that.
 To try a step of the exercise, edit a copy of `problem.rs` and run `tools/check-file <copy>`
-(it prints every error; plain `./check` cuts a long output to its last lines).
+(it prints every error in full; plain `./check` prints the last 25 lines and only the message and
+location of each earlier error).
 
 ## Reading the verifier output
 
@@ -62,7 +63,8 @@ To try a step of the exercise, edit a copy of `problem.rs` and run `tools/check-
 | error[E0599]: no method named `spec_bitand` found for struct `vstd::prelude::int` | `&` applied to an `int`: in spec code `len + 4095` is an `int` | name the exec sum (`let up = len + 4095;`) and mask `up` (R3) |
 
 In the trees Verus writes a named constant as `TASK_SIZE()`, every parameter as `old(…)`, and
-`GIFT | EXPRESS | COLD` as `GIFT() EXPRESS() COLD()` (the `|` is dropped).
+`GIFT | EXPRESS | COLD` as `GIFT() | EXPRESS() | COLD()`. (A `|` at the start of a line only draws
+the tree.)
 
 ---
 

@@ -17,7 +17,8 @@ HOW TO USE THIS FILE
   - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
     `tools/check-file <copy>` (the learner's settings, no spec check).
   - `./check -v verus H110` checks problem.rs and prints its whole output. Plain `./check` keeps
-    only the last lines, and hides the trigger notes that Verus prints for the foralls.
+    the last 25 lines and only the message and location of each earlier error, and hides the
+    trigger notes that Verus prints for the foralls.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a library: books move between
 a returns cart and a shelf with a fixed amount of room, standing in for the two queues and the

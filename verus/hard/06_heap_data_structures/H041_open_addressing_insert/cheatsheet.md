@@ -46,7 +46,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | possible arithmetic underflow/overflow on `(h + d) % cap` | `h < cap`, `d < cap` and `cap < usize::MAX / 2` are not all known in the loop | restate `well_formed` and `h == k as int % cap as int` in the invariant |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
 | note: recommendation not met | a `choose` or a spec index whose condition is not known; information only, printed beside a real error | fix the real error |
-| only `note:` lines (trigger notes) and `verification results:: N verified, M errors`, no `error:` line | plain `./check verus H041` prints only the last 25 lines of a failing run, so the `error:` line with its kind can be cut off | rerun as `./check -v verus H041`, which prints the whole output |
+| `(errors above the tail; ./check -v shows everything)`, then lines `error: … --> file:line:column` | plain `./check verus H041` prints the last 25 lines of a failing run; an error that starts above them is listed here by its message and location, so its source lines and ✔/✘ tree can be missing. It hides trigger notes and says how many | read the listed errors first, or rerun as `./check -v verus H041`, which prints the whole output |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall`, not an error; only the `verification results:: N verified, M errors` line counts | nothing |
 
 In the trees Verus writes `m.dom().contains(k)` as `m.dom().to_iset().contains(k)`, `m[k]` as

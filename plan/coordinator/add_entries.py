@@ -1,4 +1,5 @@
-"""add_entries.py <entries.json> : insert drafted catalog entries (shared-row NEW problems) everywhere they belong.
+"""One-shot (used 2026-12-22): its SYLLABUS rows have the old five columns; adapt step 3 before using it again.
+add_entries.py <entries.json> : insert drafted catalog entries (shared-row NEW problems) everywhere they belong.
 entries.json: [{"set": "<lang>-x", "entries": [{row, id, topic (two digits), title, slug, tier, time, body}]}].
 Writes the topic file (table row + entry), shared.md (the NEW cell), <lang>/SYLLABUS.md and the change log."""
 import json, re, sys

@@ -153,7 +153,7 @@ Not started.
 
 ## IDs by status
 
-See the Status column of `<lang>/SYLLABUS.md` (`-` planned, `S`, `G`, `OK`).
+All 2,054 problems are built (the SYLLABUS.md files no longer have a Status column).
 
 ## Tooling notes
 

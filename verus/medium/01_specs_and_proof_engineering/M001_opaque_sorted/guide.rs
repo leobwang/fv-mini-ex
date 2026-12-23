@@ -41,7 +41,8 @@ pub open spec fn all_below(s: Seq<i64>, b: int) -> bool {
 // without a body: from all_below(s, b) the verifier learns nothing about s[k]. `reveal(f);` in
 // proof code makes the body known from that line on, along every path through it: it still holds
 // after an inner `{ }` or `proof { }` closes (R2), but a reveal inside one branch of an `if` does
-// not hold after the `if`. Only `assert(..) by { reveal(f); }` confines it to one assertion (R5).
+// not hold after the `if` (with one in every branch it does). Only `assert(..) by { reveal(f); }`
+// confines it to one assertion (R5).
 proof fn r1_reveal(s: Seq<i64>, b: int, k: int)
     requires
         all_below(s, b),
@@ -113,7 +114,8 @@ proof fn r5_scoped(s: Seq<i64>, b: int)
 // R6 · A loop body sees only the loop's invariants (and its condition): this changes the CONTEXT
 // inside the loop. A reveal above the loop does not reach into the body, and neither does a
 // `requires` the invariant leaves out. An opaque invariant is carried by name from pass to pass
-// with no reveal; revealing it is needed only where its body is used.
+// with no reveal; revealing it is needed only where its body is used. (With
+// #[verifier::loop_isolation(false)] on the fn, both the reveal and the `requires` do reach in.)
 fn r6_loop_context(v: &Vec<i64>) -> (n: usize)
     requires
         all_below(v@, 100),

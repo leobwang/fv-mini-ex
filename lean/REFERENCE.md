@@ -757,7 +757,7 @@ IMP: `AExp`/`BExp`/`Com` (`skip`, `assign`, `seq`, `ite`, `while`), `State := Na
 - `simp [Heap.rank]` unfolds `r.rank` into a `match` omega cannot read; use `show` with the folded form (H015). To drop a lower bound before reusing a spec, `cases h` once (H015).
 - `omega` handles `max`/`min` on Nat and Int (M001, M023, H018), but not products and powers: supply bounds with `have` (M028, M046, H005).
 - `simp` turns `a.set! i v` into `a.setIfInBounds i v`, and then a `rw` with a fact about `set!` finds nothing. Rewrite first, `simp` after (H239, H241).
-- `omega` does not split an `if`. For `let c := if p then a else b`, the fact `c = a ∨ c = b` closes by `grind`, not by `omega` (H237).
+- Over `ℕ`, `omega` does not split an `if` (over `ℤ` it does). For `let c := if p then a else b`, the fact `c = a ∨ c = b` closes by `grind`, not by `omega` (H237).
 - `grind` closes Int ring identities with Nat casts such as `(↑(a * b + c) : Int) - ↑c = ↑a * ↑b` without `push_cast` (H007).
 - `mvcgen invariants?` prints a skeleton that is usually too weak; `set_option mvcgen.warning false` silences the experimental warning (M036, H012).
 - H012/M036's `Id.of_wp_run_eq` takes `rfl` first, then the postcondition predicate (or `_`), then the triple.

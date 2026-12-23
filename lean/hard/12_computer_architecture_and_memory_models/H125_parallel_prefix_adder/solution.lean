@@ -1,8 +1,9 @@
 /- H125 | Parallel-prefix (Sklansky) carry network | 1-1.5 h | computer architecture, BitVec, BitVec.carry, prefix scan, associativity, well-founded recursion, functional induction, List.getLast?, List.getElem?, List.map_map, ofFnLE, milestones, batteries [R34]
 GOAL
   `sk op xs` finds all prefixes of a list (`op` over the elements `0..k`, for every `k`) by halving it, `iscan` from left
-  to right. Prove `sk op xs = iscan op xs` for associative `op`. With the carry cell `gpOp` as `op`, prove that `sk` gives
-  the carries `BitVec.carry i x y false` (`i ≤ w`) of `w`-bit words `x`, `y`, and that the adder `skSum x y` is `x + y`.
+  to right. Prove `sk op xs = iscan op xs` for associative `op`. Prove that the carry cell `gpOp` is associative, that
+  `sk` with `gpOp` as `op` gives the carries `BitVec.carry i x y false` (`i ≤ w`) of `w`-bit words `x`, `y`, and that the
+  adder `skSum x y` is `x + y`.
 BANNED: bv_decide, grind, try?, adc, adc_spec, add_eq_adc
   (`adc` is the library's own ripple-carry adder; `adc_spec` and `add_eq_adc` are its correctness lemmas. The first
   three are automation that would do the steps for you.)
@@ -143,19 +144,21 @@ theorem sk_eq_iscan {α : Type} (op : α → α → α)
       rw [sk, dif_neg h, ih1, ih2]
       rw [joinHalves_iscan op assoc, List.take_append_drop]
 
-/- SKELETON · gpOp_assoc   (milestone 2: used by milestone 5 and by `skCarry_eq`)
+/- SKELETON · gpOp_assoc   (used by milestone 4 and by `skCarry_eq`)
   Three pairs of Bools are six Bools. There are only 64 cases.
   1. Take the three pairs apart:                                                              R14 three times
   2. Check all cases:                                                                         R15
 -/
--- MILESTONE (optional: change or delete)
-theorem gpOp_assoc (a b c : Bool × Bool) : gpOp (gpOp a b) c = gpOp a (gpOp b c) := by
-  obtain ⟨a1, a2⟩ := a
-  obtain ⟨b1, b2⟩ := b
-  obtain ⟨c1, c2⟩ := c
-  decide +revert
+-- BEGIN SPEC
+theorem gpOp_assoc (a b c : Bool × Bool) : gpOp (gpOp a b) c = gpOp a (gpOp b c) :=
+-- END SPEC
+  by
+    obtain ⟨a1, a2⟩ := a
+    obtain ⟨b1, b2⟩ := b
+    obtain ⟨c1, c2⟩ := c
+    decide +revert
 
-/- SKELETON · iscan_succ   (milestone 3: used by milestone 5)
+/- SKELETON · iscan_succ   (milestone 2: used by milestone 4)
   `iscan` is defined from the front, but a carry grows at the end. This milestone reads the scan from left to
   right: the next prefix is the current prefix `a` combined with the next input `b`.
   `xs[i]?` is `some` element `i`, or `none` past the end.
@@ -200,7 +203,7 @@ theorem iscan_succ {α : Type} (op : α → α → α) (assoc : ∀ a b c, op (o
       obtain ⟨a', h1, h2⟩ := ha
       rw [ih i a' h1 hb, Option.map_some, ← h2, assoc]
 
-/- SKELETON · gpList_get   (milestone 4: used by milestone 5)
+/- SKELETON · gpList_get   (milestone 3: used by milestone 4)
   1. Unfold `gpList`, take the `map` out of the `[·]?`, read element `i` of the range:         R3, R19, R22
      Checkpoint: ⊢ Option.map (fun i => (g x y i, p x y i)) (some i) = some (g x y i, p x y i)
      Finish with `rfl`.
@@ -211,7 +214,7 @@ theorem gpList_get {w : Nat} (x y : BitVec w) (i : Nat) (h : i < w) :
   rw [gpList, List.getElem?_map, List.getElem?_range h]
   rfl
 
-/- SKELETON · iscan_gp_carry   (milestone 5: used by `skCarry_eq`)
+/- SKELETON · iscan_gp_carry   (milestone 4: used by `skCarry_eq`)
   Prefix `i` of the scan is the pair of the block `0..i`. Its generate bit is the carry into bit `i + 1`. Its
   propagate bit `q` does not matter, so the statement only says that there is one.
   1. BEFORE the induction, bring the library's carry into the form of the cell `gpOp`:
@@ -220,11 +223,11 @@ theorem gpList_get {w : Nat} (x y : BitVec w) (i : Nat) (h : i < w) :
   2. Induction on `i`. `h : i < w` moves into `ih` by itself:                                 induction i with
   3. Case zero. The first element of a scan is the first element of its input. Prove it first:  R25
        h0 : (iscan gpOp (gpList x y))[0]? = (gpList x y)[0]?
-     Then rw [h0], milestone 4, `hc`, and evaluate the carry into bit 0:                      R26
+     Then rw [h0], milestone 3, `hc`, and evaluate the carry into bit 0:                      R26
      Checkpoint: ⊢ ∃ q, some (g x y 0, p x y 0) = some (g x y 0, q)
      Give the `q`:                                                                            R27
   4. Case succ. Take `q` and its equation out of `ih`:                                        R28
-     Milestone 3 (with milestones 2 and 4) gives element `i + 1`; then use `hc` at `i + 1`.
+     Milestone 2 (with `gpOp_assoc` and milestone 3) gives element `i + 1`; then use `hc` at `i + 1`.
      Checkpoint: ⊢ ∃ q_1, some (gpOp (BitVec.carry (i + 1) x y false, q) (g x y (i + 1), p x y (i + 1))) =
                      some (g x y (i + 1) || p x y (i + 1) && BitVec.carry (i + 1) x y false, q_1)
      (Lean calls the bound variable `q_1` because `q` is taken.) Once `gpOp` is computed, both sides have
@@ -252,8 +255,8 @@ theorem iscan_gp_carry {w : Nat} (x y : BitVec w) (i : Nat) (h : i < w) :
   No induction: split on `i` (cases i with).
   1. zero: unfold `skCarry`; both sides are `false`:                                          R3, R26
   2. succ i: here `h : i + 1 ≤ w`, which Lean accepts as a proof of `i < w`.
-     Take `q` and its equation `hq` out of milestone 5:                                       R28
-     Unfold `skCarry`, replace the network by the scan (first theorem, with milestone 2), and
+     Take `q` and its equation `hq` out of milestone 4:                                       R28
+     Unfold `skCarry`, replace the network by the scan (first theorem, with `gpOp_assoc`), and
      write `getD` with `[·]?`:                                                                R3, R29
      Checkpoint: ⊢ ((iscan gpOp (gpList x y))[i]?.getD (false, false)).fst = BitVec.carry (i + 1) x y false
      Rewrite with `hq`. `rw` does not close what is left; write `rfl` on its own line:
@@ -278,7 +281,7 @@ theorem skCarry_eq {w : Nat} (x y : BitVec w) (i : Nat) (h : i ≤ w) :
   2. Left side: unfold `skSum`, read bit `i` of `ofFnLE`, drop the `if`:                      R3, R31, R11
      Checkpoint: ⊢ (p x y ↑⟨i, hi⟩ ^^ skCarry x y ↑⟨i, hi⟩) = (x + y).getLsbD i
      `↑⟨i, hi⟩` is `i`. `rw` sees through it, so leave it.
-  3. Replace `skCarry` by the library's carry (second theorem; it wants `i ≤ w`: `Nat.le_of_lt hi`).
+  3. Replace `skCarry` by the library's carry (`skCarry_eq`; it wants `i ≤ w`: `Nat.le_of_lt hi`).
      Right side: bit `i` of a sum. Then unfold `p`:                                           R32, R3
   4. Both sides are the same three-way xor, grouped differently:                              R33
 -/
@@ -301,16 +304,16 @@ H1. The network and the scan apply `op` to the same elements in the same order, 
     prefix `i + 1` comes from prefix `i` by one `gpOp`, as the carry into `i + 2` comes from the carry into `i + 1`.
 H2. Milestone 1: induction on `l`, then R4 on `(iscan op as).getLast?`; the last step is
     `op (op a t) = op a ∘ op t` (R9). `sk_eq_iscan`: `induction xs using sk.induct with` (R10); case2 is one
-    `rw` that ends with milestone 1 and R13. Milestone 3: `induction xs generalizing i a with` (R16); in the
-    succ case, R20 on `ha` gives the prefix `a'` of the shorter list that `ih` wants. Milestone 5: with `hc`
-    proved first, the succ case is `iscan_succ` applied to `hq` and to `gpList_get`. `skCarry_eq`: milestone 5
+    `rw` that ends with milestone 1 and R13. Milestone 2: `induction xs generalizing i a with` (R16); in the
+    succ case, R20 on `ha` gives the prefix `a'` of the shorter list that `ih` wants. Milestone 4: with `hc`
+    proved first, the succ case is `iscan_succ` applied to `hq` and to `gpList_get`. `skCarry_eq`: milestone 4
     speaks about the scan, so replace `sk` by `iscan` before you use it.
 H3. Milestone 1, case some, after `hl`: `rw [joinHalves, joinHalves, hl, h]`, `dsimp only`,
     `rw [List.cons_append, List.map_append, List.map_map]`, then `hf : op (op a t) = op a ∘ op t` by
     `funext x; exact assoc a t x`. `sk_eq_iscan`, case2:
     `rw [sk, dif_neg h, ih1, ih2, joinHalves_iscan op assoc, List.take_append_drop]`.
-    Milestone 3, end of succ: `rw [ih i a' h1 hb, Option.map_some, ← h2, assoc]`.
-    Milestone 5, succ: `rw [iscan_succ gpOp gpOp_assoc _ i _ _ hq (gpList_get x y (i + 1) h), hc (i + 1)]`,
+    Milestone 2, end of succ: `rw [ih i a' h1 hb, Option.map_some, ← h2, assoc]`.
+    Milestone 4, succ: `rw [iscan_succ gpOp gpOp_assoc _ i _ _ hq (gpList_get x y (i + 1) h), hc (i + 1)]`,
     then `exact ⟨_, rfl⟩`. `skCarry_eq`, succ:
     `rw [skCarry, sk_eq_iscan gpOp gpOp_assoc, List.getD_eq_getElem?_getD, hq]`, then `rfl`.
     `skSum_eq_add`: `rw [skSum, BitVec.getLsbD_ofFnLE, dif_pos hi, skCarry_eq x y i (Nat.le_of_lt hi),

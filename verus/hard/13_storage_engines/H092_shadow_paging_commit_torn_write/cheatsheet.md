@@ -69,8 +69,8 @@ the copy, and run `tools/check-file <copy>`.
 | struct literals are not allowed here | a struct literal written straight after `==` in a `requires` or `ensures` clause | parentheses: `d2 == (Doc { queue: …, ..d })` (inside a spec fn body it needs none) |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only. `old(t)` is the parameter `t`; `tmp%` is an argument at a call |
 
-`./check verus H092` prints only the last 25 lines of Verus's output; `./check -v verus H092`
-prints all of it.
+`./check verus H092` prints the last 25 lines of Verus's output and only the message and location
+of each earlier error; `./check -v verus H092` prints all of it.
 
 ---
 

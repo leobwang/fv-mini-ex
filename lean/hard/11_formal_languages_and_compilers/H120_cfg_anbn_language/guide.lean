@@ -1,4 +1,4 @@
-/- Guide for H120 (The grammar S → aSb | ε generates exactly aⁿbⁿ).
+/- Guide for H120 (The grammar S → aSb or ε generates exactly aⁿbⁿ).
 Part R: one reference entry per tactic or library lemma the exercise needs, stated with typed
 placeholders. Put the cursor before and after the step to see the proof state change in the infoview.
 `T` is the type of terminals, `N` the type of nonterminals, `G` any grammar, `r` any rule, and `p q u v w`

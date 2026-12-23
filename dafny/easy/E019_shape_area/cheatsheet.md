@@ -128,7 +128,9 @@ destructors (R2).
 - **One name per field, in declaration order.** `case Rect(w) => …` gives "constructor Rect of
   arity 2 is applied to 1 argument(s)". The names are yours: `case Rect(h, w) => w * h` also
   verifies, because the product does not care which is which.
-- **Every constructor needs a case.** Without one: "missing case in match expression: Rect(_, _)".
+- **Every shape needs a case.** Without one: "missing case in match expression: Rect(_, _)". (A case
+  may be left out only when what is known there rules the constructor out, e.g. under
+  `requires s.Square?`; `Area` takes any shape.)
 - **A destructor needs its discriminator.** `s.side * s.side` as the whole body fails with
   "destructor 'side' can only be applied to datatype values constructed by 'Square'": `s` may be a
   `Rect`.

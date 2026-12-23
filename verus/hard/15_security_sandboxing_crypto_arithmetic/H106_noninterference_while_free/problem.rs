@@ -154,7 +154,7 @@ proof fn ni_high(hi: Seq<bool>, c: Cmd, m1: spec_fn(nat) -> int, m2: spec_fn(nat
          need wt at pc = false, which the branches do not have. This is the case the
          milestones exist for: find the command here that is typed at pc = true.              R6
   Checkpoints, each a step deleted from the solution. Run them on a copy with
-  `tools/check-file <copy>`: plain `./check` prints only the last 25 lines of Verus's
+  `tools/check-file <copy>`: plain `./check` prints the last 25 lines of Verus's
   output, which can cut off the ✘ lines quoted here. The empty body: "postcondition not satisfied"
   on the ensures. Assign calling expr_ni without the high_var test: "precondition not satisfied" at
   that call (✘ `!(high(hi, e))`). Seq without the call on c1: "precondition not satisfied" at the

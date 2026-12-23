@@ -39,7 +39,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | assertion failed, on an `assert forall … implies link_ok(…) by {` | inside the block, the old fact was not fired at the right old position | `assert(link_ok(a, o, k));` with `k` the old position of `q` (R4) |
 | postcondition not satisfied on a `view() == …` clause | an entry of the view is not known; usually a node's value is not known to be untouched | an assert forall over positions that fires `link_ok` there (the push-front view) |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
-| only `note:` lines (trigger notes) and `verification results:: N verified, M errors`, no `error:` line | plain `./check verus H039` prints only the last 25 lines of a failing run, so the `error:` line with its kind can be cut off | rerun as `./check -v verus H039`, which prints the whole output |
+| `(errors above the tail; ./check -v shows everything)`, then lines `error: … --> file:line:column` | plain `./check verus H039` prints the last 25 lines of a failing run; an error that starts above them is listed here by its message and location, so its source lines and ✔/✘ tree can be missing. It hides trigger notes and says how many | read the listed errors first, or rerun as `./check -v verus H039`, which prints the whole output |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall`, not an error; only the `verification results:: N verified, M errors` line counts | nothing |
 
 In the trees Verus writes `final(self)` as `mut_ref_future(old(self))` and `old(self)` as

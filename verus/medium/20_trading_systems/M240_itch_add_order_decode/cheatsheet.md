@@ -177,10 +177,10 @@ field built from `dec` is `✘`.
 - **Widen before multiplying** (R3): `(buf[i] * 16) as u32` is a `u8` product.
 - **`be` unfolds one level by default** (R5). Without fuel the variant and `side` are proved and the
   three numeric fields are not. Fuel 4 is one short: `be` of 4 bytes needs 5.
-- **Fuel revealed inside an `if` branch ends with that branch**, also in the `Side::Buy` arm of
-  `let side = if …`: the three fields then fail as if there were no fuel. Put `reveal_with_fuel` at
-  the top level of the function body, anywhere before the final `Some(..)` (before the first check
-  works too).
+- **Fuel holds only on the paths that ran it.** Revealed only in the `Side::Buy` arm of `let side =
+  if …`, it is missing on the `Side::Sell` path, and the three fields fail as if there were no fuel.
+  (In both arms it works.) Put `reveal_with_fuel` at the top level of the function body, anywhere
+  before the final `Some(..)` (before the first check works too).
 - **`subrange` takes `int`**: write `buf@.subrange(off as int, buf.len() as int)` in spec code.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 

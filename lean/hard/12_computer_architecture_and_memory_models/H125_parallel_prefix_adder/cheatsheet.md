@@ -226,10 +226,11 @@ the two cases. The second one, after R11 and after `rw [Nat.pow_succ]`:
 
 ---
 
-## Part 3 · `gpOp_assoc` (milestone 2)
+## Part 3 · `gpOp_assoc`
 
 Statement: `gpOp (gpOp a b) c = gpOp a (gpOp b c)`. It does not matter in which order three neighbouring blocks of
-bits are joined.
+bits are joined. This is why the network may regroup the pairs, and it is the premise `assoc` of `sk_eq_iscan` for
+`op = gpOp`. The statement is part of the frozen spec, so keep it; only the proof is yours.
 
 **R14 · `obtain ⟨a1, a2⟩ := a`** changes the **context and the goal**: a pair is replaced by its two components.
 Placeholders: `(P : Bool × Bool → Prop) (a : Bool × Bool)`.
@@ -243,7 +244,7 @@ example `(a && b, a || b) = (b && a, b || a)`. `+revert` turns the variables of 
 
 ---
 
-## Part 4 · `iscan_succ` (milestone 3)
+## Part 4 · `iscan_succ` (milestone 2)
 
 Statement: if element `i` of the scan is `a` and element `i + 1` of the input is `b`, then element `i + 1` of the
 scan is `op a b`. This is the scan as a sequential circuit sees it: one more input, one more cell.
@@ -309,7 +310,7 @@ then `rw [h1]` with R21:
 
 ---
 
-## Part 5 · `gpList_get` (milestone 4)
+## Part 5 · `gpList_get` (milestone 3)
 
 Statement: for `i < w`, element `i` of the network's input is the pair (`g x y i`, `p x y i`). Uses R3 (for a
 definition without recursion), R19 and:
@@ -323,7 +324,7 @@ definition without recursion), R19 and:
 
 ---
 
-## Part 6 · `iscan_gp_carry` (milestone 5)
+## Part 6 · `iscan_gp_carry` (milestone 4)
 
 Statement: for `i < w`, element `i` of the scan of the pairs is `(BitVec.carry (i + 1) x y false, q)` for some `q`.
 The block of the bits `0..i` generates a carry exactly when the addition has a carry into bit `i + 1`.
@@ -447,9 +448,9 @@ not). The states after R30, R31 and R11:
 - **`decide` without `+revert`** says "Expected type must not contain free variables". With `+revert` but without R14
   it says "failed to synthesize `Decidable (∀ (a b c : Bool × Bool), …)`": the core library can try all Bools, not
   all pairs.
-- **No `generalizing` in milestone 3.** Then `ih` speaks about the same `i` and `a` as the goal. In the `succ` case
+- **No `generalizing` in milestone 2.** Then `ih` speaks about the same `i` and `a` as the goal. In the `succ` case
   you need it at a smaller index, and for the prefix `a'` of the shorter list.
-- **Milestone 5 speaks about the scan, not about the network.** In `skCarry_eq`, `rw [hq]` fails while the goal still
+- **Milestone 4 speaks about the scan, not about the network.** In `skCarry_eq`, `rw [hq]` fails while the goal still
   contains `(sk gpOp (gpList x y))[i]?`. Rewrite with `sk_eq_iscan` first.
 - **`rw [hq]` in `skCarry_eq` is not the end.** It leaves `((some (c, q)).getD (false, false)).fst = c`, with `c` the
   carry. `rw` tries `rfl`, but only a weak form that does not compute `getD` and `.fst`. Write `rfl` on the next line.

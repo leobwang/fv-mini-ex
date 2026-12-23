@@ -178,7 +178,7 @@ condition; for `a = a` that is `rfl`. `if_neg` takes a proof of its negation. Pl
 | `h : P (m + 0) ⊢ G` | `rw [add_zero] at h` | `h : P m ⊢ G` |
 
 **R10 · `omega`** **closes** a goal that follows from the context by linear arithmetic over `ℕ` or `ℤ`. It reads
-`max` and `min`. Anything else, such as `V e i` or an `if`, is an unknown number. It closes **any** goal when
+`max` and `min`. Anything else, such as `V e i` or an `if` over `ℕ`, is an unknown number. It closes **any** goal when
 the hypotheses about numbers contradict each other. Placeholders: `(a b m : ℕ) (G : Prop)`.
 
 | Before | After |

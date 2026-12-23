@@ -135,7 +135,8 @@ example (ρ : MState (Fin 2)) (P : ℝ → Prop) (h : P (ρ.m 1 1).re) : P (pop1
   exact h
 
 /-! ### R19. `nlinarith [t₁, h.1]` · closes a goal of real polynomial (in)equalities
-It multiplies pairs of hypotheses and of the extra terms `tᵢ`; `h.1` is the left half of `h : A ∧ B`. -/
+It multiplies pairs of hypotheses and of the extra terms `tᵢ`. `h.1` is the left half of `h : A ∧ B`; naming it is
+optional, because `nlinarith` splits `∧` hypotheses by itself. -/
 example (a b : ℝ) (h : 0 ≤ a * b ∧ 0 ≤ b) : (a - b) ^ 2 ≤ (a + b) ^ 2 := by
   nlinarith [h.1]
 

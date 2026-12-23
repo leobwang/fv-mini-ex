@@ -188,7 +188,7 @@ and the branches are `3 * (div3 n + 1) ≤ n + 1` (with `h : 3 * (div3 n + 1) �
 - After `simp only [isqrt]` there is no `r` in the goal: the `let` was substituted (R6). Work with `isqrt n`.
 - In the definition, the arm `| n + 1 =>` introduces a NEW `n` (the predecessor), shadowing the argument;
   call the function on that `n`. A call like `isqrt (n - 1)` is not structural and needs a termination proof.
-- `omega` does not case on an `if`: right after `simp only [isqrt]` it treats each
+- `omega` does not case on an `if` over `Nat`: right after `simp only [isqrt]` it treats each
   `if … then isqrt n + 1 else isqrt n` product as one more unknown and fails. `split` first (R7).
 - `t1 ; t2` runs `t2` on the first goal only. After `split`, handle the two branches with `·`.
 

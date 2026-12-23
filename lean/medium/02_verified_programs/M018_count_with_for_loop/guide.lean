@@ -91,7 +91,7 @@ example (F : List Nat → Nat → Nat) (G : List Nat → Nat) (xs : List Nat)
 
 /-! ### R7. `omega` · closes linear arithmetic over `Nat` and `Int`
 It proves goals built from `+`, `-`, numerals, `*` by a numeral, `=`, `<`, `≤`, `∧`, `∨`, `¬`. Any other
-subterm, such as `f x` or `if p then 1 else 0`, is treated as an unknown number (an *atom*), so
+subterm, such as `f x` or a `Nat`-valued `if p then 1 else 0`, is treated as an unknown number (an *atom*), so
 reassociating sums of atoms is fine. -/
 example (f : Nat → Nat) (x c n : Nat) : c + f x + n = c + (f x + n) := by
   omega

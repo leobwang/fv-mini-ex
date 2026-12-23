@@ -115,7 +115,7 @@ example {α : Type} [DecidableEq α] (a b : α) (m : ℕ) (P : ℕ → Prop) (G 
   exact g h
 
 /-! ### R10. `omega` · closes a goal that follows by linear arithmetic over `ℕ` or `ℤ`, `max` included
-Anything it cannot read, such as `u i` or an `if`, is an unknown number. It also closes any goal when the
+Anything it cannot read, such as `u i` or an `if` over `ℕ`, is an unknown number. It also closes any goal when the
 hypotheses contradict each other. -/
 example (a b m : ℕ) (h : m = max a b + 4) : b + 2 < m := by
   omega

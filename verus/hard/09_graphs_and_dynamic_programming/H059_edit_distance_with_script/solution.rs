@@ -60,7 +60,7 @@ verus! {
         move), and the same for b.                                                              R4
      3. The optimality `ensures`: assert forall over every script, the body calling
         lemma_lower_bound (R8).                                                                 R8
-  Checkpoints (several give two or more errors: ./check -v verus H059 shows them all). In
+  Checkpoints (several give two or more errors: ./check -v verus H059 prints each in full). In
   lemma_ed_le, without the call: "postcondition not satisfied" on its `ensures`.
   In lemma_lower_bound, without any one of the four calls: "postcondition not satisfied" on
   ed(x, y) <= cost(ops); without one of the =~= asserts: "precondition not satisfied" at the

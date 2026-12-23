@@ -330,8 +330,8 @@ for a swapped array. Placeholders: `(xs : Array Int) (i : Nat)`.
 
 ## Traps
 
-- `omega` does not see the value of the `let` variable `c`. `c = 2 * i + 1 ∨ c = 2 * i + 2` by `omega` fails, and by
-  `grind` it works (R15).
+- `omega` reads the value of the `let` variable `c`, but that value is an `if … then … else …` over `Nat`, which
+  counts as one unknown number. So `c = 2 * i + 1 ∨ c = 2 * i + 2` by `omega` fails, and by `grind` it works (R15).
 - In `sift_heap`, `grind` alone does not prove that a child of `i` is ≤ `a[c]!`: with `h1`, `h2` and `ih` in the context
   it splits too many cases and fails. State `j = 2 * i + 1 ∨ j = 2 * i + 2` with `omega` first (R16); then `grind` works.
 - In `sift_heap`, `rw [G, G, if_neg (by omega)]` fails at the goal `h1`: `(by omega)` must prove `¬j = i`, the condition

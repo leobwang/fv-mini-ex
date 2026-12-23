@@ -32,7 +32,7 @@
   the s of the wildcard case. A wrong target (Wake to Running): the same error, at that case's
   Running. The wildcard first: "Warning: this branch is redundant" on four of the six rows
   below it, plus the same error at the wildcard's s. No wildcard: five errors "missing case in
-  match expression: _#Make2(New, Exit)" and the like, before verification.
+  match expression: _#Make2(New, Exit)" and the like, at the match.
 */
 
 // BEGIN SPEC

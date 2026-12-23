@@ -66,7 +66,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H044` checks that.
 | decreases expression at index 0 must be bounded below by 0 | the guessed measure is an `int` that may be negative | a `decreases` that is a `nat` (R4, W2) |
 | index out of range / index 0 out of range / index 1 out of range | `s[k]`, or a table cell `T[i, j]` whose row (index 0) or column (index 1) is not known to be in range | the border cases first in the body; a table of `\|a\| + 1` by `\|b\| + 1` |
 | out-parameter 'T', which is subject to definite-assignment rules, might be uninitialized at this return point | the stub's empty body never assigns its result | write the body |
-| missing case in match statement: Keep | a `match` has no case for that constructor | every constructor needs a case, even with an empty body |
+| missing case in match statement: Keep | a `match` has no case for that constructor | here every constructor needs a case, even with an empty body: `cs[0]` can be any of them |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
 ---

@@ -85,8 +85,9 @@ step. Placeholders: `s: seq<nat>`, `k < |s|`, `v: nat`.
 Adding an element that is already a member changes nothing, so then the size stays. The verifier
 knows some size facts with no step: removing a member lowers the size by one, a literal of
 distinct numbers has its obvious size, and a set whose size is not 0 has a member (so an `exists`
-over a set of known size needs no witness). It does not know that a subset is no larger: that
-needs an induction lemma. Placeholders: `A B: set<nat>`, `x y: nat`.
+over a set of known size needs no witness). It does not know that a subset is no larger: for
+`A <= B` that needs a step, `assert B == A + (B - A);` (or an induction lemma). Placeholders:
+`A B: set<nat>`, `x y: nat`.
 
 | Experiment | Verifier |
 |---|---|
@@ -185,7 +186,7 @@ The exercise has four names, eight slots, and a set of spare slots instead of on
 | a set's size after adding `y` | `\|A + {y}\| == \|A\| + 1` when `y !in A` | R2 |
 | a set's size after removing a member | `\|A - {x}\| == \|A\| - 1` when `x in A` (known) | R2 |
 | a member of a set of known size | nothing: `\|A\| == n > 0` gives `exists z :: z in A` | R2 |
-| a subset is no larger | an induction lemma (not known by itself) | R2 |
+| a subset `A <= B` is no larger | `assert B == A + (B - A);`, or an induction lemma (not known by itself) | R2 |
 | a write that does not change a view | the written slot is named by no index of the view | R3 |
 | a lemma fails on `Inv(Step(…))` | read the related location: that conjunct breaks; add what rules out the bad state | R4 |
 | a lemma fails on a view `ensures` | find the state where the step changes what a reader sees; rule it out in `Inv` | R3, W1 |

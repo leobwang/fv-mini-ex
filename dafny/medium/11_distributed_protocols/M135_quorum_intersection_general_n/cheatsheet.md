@@ -154,7 +154,8 @@ than `n`. It is the case that Raft and majority Paxos use; its proof is one call
   induction by a recursive call, is never used. Keep the helper to the bound.
 - **No `set i | 0 <= i < n`.** That comprehension has no trigger; the warning fails the checker.
 - **The verifier does not count.** `q1 + q2 <= Range(n)` is known, `|q1 + q2| <= n` is not:
-  a subset fact becomes a size fact only through a lemma call.
+  a subset fact becomes a size fact only through a step, a disjoint split (R3) or a call of a lemma
+  that has it, `SubsetCard`.
 - **Bound the union, not each quorum.** `SubsetCard(q1, Range(n))` and the same for `q2` give
   `|q1| <= n` and `|q2| <= n`, which say nothing about the overlap.
 - **Argument order.** `SubsetCard(a, b)` needs `a <= b`: the smaller set first.

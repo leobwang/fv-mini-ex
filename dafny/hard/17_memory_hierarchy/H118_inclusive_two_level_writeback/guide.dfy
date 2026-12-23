@@ -136,7 +136,8 @@ module H118Guide {
   // R5 · map sizes change the CONTEXT with no step after `m - {k}` and `m[j := t]`: removing a
   // key shrinks the size by one, adding a new key grows it by one, and updating an old key or
   // removing a missing one keeps it. Key-set inclusions follow too. A size comparison between two
-  // maps from an inclusion of their keys is NOT known (it needs an induction).
+  // maps from an inclusion of their keys is NOT known (it needs a step:
+  // assert q.Keys == m.Keys + (q.Keys - m.Keys);).
   lemma R5_sizes(m: map<Slot, Tag>, q: map<Slot, Tag>, k: Slot, j: Slot, t: Tag)
     requires k in m && j !in m && m.Keys <= q.Keys
   {

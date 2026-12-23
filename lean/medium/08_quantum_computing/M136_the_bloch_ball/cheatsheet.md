@@ -208,9 +208,9 @@ defined by `def pop1 (ρ : MState (Fin 2)) : ℝ := (ρ.m 1 1).re`, `(P : ℝ �
 | `⊢ P (pop1 ρ)` | `⊢ P (ρ.m 1 1).re` |
 
 **R19 · `nlinarith [t₁, …]`** **closes** a goal of polynomial (in)equalities over `ℝ`. It is `linarith` that
-also multiplies pairs of hypotheses and of the extra facts `tᵢ` you pass in brackets. Pass the facts it would
-not find in the context by itself, such as `h.1` (the left half of `h : A ∧ B`) or `sq_nonneg t : 0 ≤ t ^ 2`.
-Placeholders: `(a b : ℝ)`.
+also multiplies pairs of hypotheses and of the extra facts `tᵢ` you pass in brackets. Pass the facts that are not
+in the context, such as `sq_nonneg t : 0 ≤ t ^ 2`. It reads both halves of a hypothesis `h : A ∧ B` by itself, so
+`h.1` (the left half) in the brackets is optional; it shows the reader which half matters. Placeholders: `(a b : ℝ)`.
 
 | Before | After |
 |---|---|
@@ -256,8 +256,8 @@ hint `sq_nonneg (a - b)` it can, since `(a - b)² = (a + b)² − 4ab`.
   first become a real inequality (R12, then `.1`).
 - `simp at h` can change more than you expect: `0 ≤ a - b` becomes `b ≤ a` (R16), and the hypothesis moves to the
   end of the context (R17). Look at the infoview before writing `hdet.1`.
-- `nlinarith` only sees the conjuncts you hand it: a hypothesis `h : A ∧ B` in the context is not split. Pass
-  `h.1`.
+- `nlinarith` takes a hypothesis `h : A ∧ B` in the context apart by itself, so here plain `nlinarith` works as well
+  as `nlinarith [hdet.1]`. It does not take a goal `A ∧ B` apart: use `constructor` first.
 
 ## Cheatsheet
 

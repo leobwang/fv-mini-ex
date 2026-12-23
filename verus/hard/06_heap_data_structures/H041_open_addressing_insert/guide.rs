@@ -15,8 +15,9 @@ HOW TO USE THIS FILE
   - From a terminal: `tools/check-file verus/hard/06_heap_data_structures/H041_open_addressing_insert/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H041` runs every experiment and prints what it says.
   - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
-    `tools/check-file <copy>`. Plain `./check verus H041` prints only the last 25 lines;
-    `./check -v verus H041` prints the whole output, error kinds included.
+    `tools/check-file <copy>`. Plain `./check verus H041` prints the last 25 lines and
+    only the message and location of each earlier error; `./check -v verus H041` prints the whole
+    output.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a coat-check carousel, no map).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants and loop isolation,

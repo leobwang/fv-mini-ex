@@ -184,8 +184,9 @@ proof fn r2_arms(s: Gate, t: Gate, m: Move)
 
 // R3 · a trigger written with a TUPLE, `#[trigger] tt.contains_key((line, r))`, fires only on a
 // term of that shape: `tt.contains_key((line, x))` for some x. A key k held in a variable is
-// not such a term, even when k.0 == line is known. Writing the key as the tuple (k.0, k.1)
-// changes the CONTEXT: the forall fires, and the fact comes back about tt[k].
+// not such a term, even when k.0 == line is known, unless both k.0 and k.1 already appear in
+// other facts. Writing the key as the tuple (k.0, k.1) changes the CONTEXT: the forall fires, and
+// the fact comes back about tt[k].
 proof fn r3_tuple(tt: Map<(nat, nat), nat>, line: nat, k: (nat, nat))
     requires
         forall|r: nat| #[trigger] tt.contains_key((line, r)) ==> tt[(line, r)] < 60,

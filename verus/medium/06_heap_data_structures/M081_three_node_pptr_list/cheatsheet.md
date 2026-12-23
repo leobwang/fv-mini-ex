@@ -54,7 +54,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | mismatched types, expected `Node`, found `&Node` (E0308), at the return | the node was borrowed, which only lends it; `*nb` is E0507 (cannot move out of a shared reference), since `Node` is neither `Copy` nor `Clone` | move it out of the cell with `into_inner`, or `take` (R4) |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
 | note: recommendation not met (at `value()`) | `value()` is used where `is_init()` is not known. Information beside a real error | the `put` or the `is_init()` fact |
-| only `note:` lines and `verification results:: N verified, M errors`, no `error:` line | plain `./check verus M081` prints only the last 25 lines of a failing run, so the `error:` line with its kind can be cut off | rerun as `./check -v verus M081`, which prints the whole output |
+| `(errors above the tail; ./check -v shows everything)`, then lines `error: … --> file:line:column` | plain `./check verus M081` prints the last 25 lines of a failing run; an error that starts above them is listed here by its message and location, so its source lines and ✔/✘ tree can be missing. It hides trigger notes and says how many | read the listed errors first, or rerun as `./check -v verus M081`, which prints the whole output |
 | note: automatically chose triggers for this expression … low confidence | information about a `forall`, not an error; only the `verification results:: N verified, M errors` line counts | nothing |
 
 The trees print the permission's spec functions unfolded (as in E094):

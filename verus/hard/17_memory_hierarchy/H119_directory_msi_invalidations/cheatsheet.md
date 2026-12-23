@@ -71,8 +71,9 @@ the copy, and run `tools/check-file <copy>`.
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only. `old(s2)` is the parameter `s2`; `tmp%` is an argument at a call; `s.to_iset().contains(x)` is `s.contains(x)` |
 | note: function body check: not all errors may have been reported | Verus stopped listing failures in that function | harmless: fix the listed ones and save again |
 
-In this exercise the trees are long: `./check verus H119` prints only the last 25 lines of
-Verus's output. `./check -v verus H119` prints all of it.
+In this exercise the trees are long: `./check verus H119` prints the last 25 lines of Verus's
+output and only the message and location of each earlier error. `./check -v verus H119` prints
+all of it.
 
 ---
 
@@ -239,8 +240,8 @@ block calls the induction at each `k`, then `r5_ok` at `rs[k]`: `r5_inv` is opaq
 - **`o->0` of a `None` is an unknown value.** State payload facts under `o is Some ==>` (R4).
 - **A lambda cannot be a trigger.** Write the trigger on `s.net.contains(Msg::Inv(k))`, never on
   a term containing `map(|k| …)`.
-- **The trees are long.** `./check verus H119` cuts Verus's output at 25 lines; run
-  `./check -v verus H119` to see every `✘`.
+- **The trees are long.** `./check verus H119` can cut off the top of one, and lists an earlier
+  error without its tree; run `./check -v verus H119` to see every `✘`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

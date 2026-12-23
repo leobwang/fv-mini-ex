@@ -38,8 +38,8 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | assertion failed | the asserted fact is not known there | the step that would supply it |
 | a ✔/✘ tree under `note: diagnostics via expansion` | the failed clause split into its parts; `✘` is the part not proved | look at the `✘` part only |
 
-In the trees `old(n)` is the parameter `n` (its value at the start of the function), and the `|j|`
-of an `exists` is printed without its bars.
+In the trees `old(n)` is the parameter `n` (its value at the start of the function), and an `exists`
+is printed without the type of its variable: `exists |j| …`.
 
 ---
 

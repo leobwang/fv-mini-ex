@@ -102,7 +102,7 @@ method Swap(a: array<int>, i: int, j: int, ghost lo: int, ghost hi: int)
   The milestones, after QuickSelect's body:
      KeepFence is W1 with BOTH cases: a forall statement over i, j; if lo <= j < hi (t[j]
      is in the window, possible only when m <= lo) assert t[j] is in the window's old
-     multiset, else if lo <= i < hi (possible only when hi <= m) the same for t[i].      R2, W1
+     multiset, else if lo <= i < hi (possible only when hi <= m) the same for t[i].       R2, W1
      WindowPerm is R3 with three pieces instead of two: split s and t at lo AND hi, then
      equate the two outer pieces (t[..lo] with s[..lo], t[hi..] with s[hi..]).                R3
   Checkpoints. Without decreases: "cannot prove termination; try supplying a decreases clause
