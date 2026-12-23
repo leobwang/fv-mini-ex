@@ -1,4 +1,4 @@
-// H054 | Expression compiler | 45-90 min | datatypes, compiler correctness, generalized lemma
+// H054 | Expression compiler | 45-90 min | datatypes, compiler correctness, generalized lemma [R29]
 // GOAL
 //   Write Compile from arithmetic expressions to a stack machine and prove that running the
 //   code on an empty stack leaves exactly the expression's value.

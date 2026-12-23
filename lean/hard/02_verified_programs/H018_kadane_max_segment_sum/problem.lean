@@ -1,4 +1,4 @@
-/- H018 | Kadane's maximum segment sum | 1-1.5 h | foldl invariant, List.IsInfix, List.IsSuffix, optimality spec, max
+/- H018 | Kadane's maximum segment sum | 1-1.5 h | foldl invariant, List.IsInfix, List.IsSuffix, optimality spec, max [R24]
 GOAL
   Kadane's one-pass algorithm returns the maximum sum over all contiguous segments of `xs` (the
   empty segment counts): it bounds the sum of every segment, and some segment attains it.

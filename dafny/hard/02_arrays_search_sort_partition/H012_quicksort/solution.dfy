@@ -1,4 +1,4 @@
-// H012 | Quicksort | 60-120 min | recursion on array ranges, partition, frames, milestones
+// H012 | Quicksort | 60-120 min | recursion on array ranges, partition, frames, milestones [R21]
 // GOAL
 //   Sort the array in place with quicksort (Lomuto partition, recursion on index ranges).
 //   Lomuto partition: pivot = the last cell; one left-to-right scan swaps each cell <= pivot into

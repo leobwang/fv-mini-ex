@@ -1,4 +1,4 @@
-/- H013 | Run-length encoding, both directions | 1-1.5 h | write the function, canonical forms, List.replicate, round trip, split
+/- H013 | Run-length encoding, both directions | 1-1.5 h | write the function, canonical forms, List.replicate, round trip, split [R23]
 GOAL
   Write `encode` (run-length encoding, e.g. `[a,a,b] ↦ [(a,2),(b,1)]`) and prove: decoding undoes it,
   it always produces a canonical run list, and it undoes decoding on canonical run lists. Together the

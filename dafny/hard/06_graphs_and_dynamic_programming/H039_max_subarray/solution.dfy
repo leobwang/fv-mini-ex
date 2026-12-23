@@ -1,4 +1,4 @@
-// H039 | Maximum subarray | 30-60 min | Kadane, optimality spec, witness indices
+// H039 | Maximum subarray | 30-60 min | Kadane, optimality spec, witness indices [R24]
 // GOAL
 //   Find a contiguous slice a[lo..hi) of maximum sum (the empty slice, sum 0, is allowed) in one
 //   pass. Return the sum AND the witness indices; prove no slice has a larger sum.

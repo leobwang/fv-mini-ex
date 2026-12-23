@@ -1,4 +1,4 @@
-/- H019 | Compiling expressions to a stack machine | 45-75 min | compiler correctness, induction generalizing, List
+/- H019 | Compiling expressions to a stack machine | 45-75 min | compiler correctness, induction generalizing, List [R29]
 GOAL
   Prove that compiling arithmetic expressions to stack-machine code is correct: running the code
   on an empty stack leaves exactly the expression's value. Then do the same for a compiler that

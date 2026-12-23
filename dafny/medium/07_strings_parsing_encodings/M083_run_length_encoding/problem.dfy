@@ -1,4 +1,4 @@
-// M083 | Run-length encoding | 15-20 min | tuples, decode spec, helper lemma
+// M083 | Run-length encoding | 15-20 min | tuples, decode spec, helper lemma [R23]
 // GOAL
 //   Encode s as maximal runs (value, count) so that decoding gives s back.
 //
