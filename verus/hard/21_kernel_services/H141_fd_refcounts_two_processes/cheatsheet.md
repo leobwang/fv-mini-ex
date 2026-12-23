@@ -59,8 +59,8 @@ must be proved at all). Then it lists its experiments:
 
 Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py verus H141` checks that.
 To try a step of the exercise, edit a copy of `problem.rs` and run `tools/check-file <copy>` (the
-same as `./check --scratch <copy>`). Add `-v`, as in `./check -v --scratch <copy>`, to see every
-error: without it a long output is cut to its last lines, and the first errors can be lost.
+same as `./check -v --scratch <copy>`). It prints every error; without `-v`, `./check` cuts a long
+output to its last lines and keeps only the message and location of each earlier error.
 
 ## Reading the verifier output
 

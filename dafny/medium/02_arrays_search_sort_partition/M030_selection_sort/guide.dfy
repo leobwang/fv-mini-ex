@@ -11,9 +11,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/medium/02_arrays_search_sort_partition/M030_selection_sort/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny M030` runs every experiment and prints what it says.
-    To try a variant without touching the exercise (a SKELETON checkpoint, say), copy problem.dfy
-    or guide.dfy anywhere and run `tools/guide_sync.py --verify <copy>.dfy`: it verifies that one
-    file as it stands. (tools/check-file accepts only the four files of a problem folder.)
+    To try a variant without touching the exercise (a SKELETON checkpoint, say), copy problem.dfy,
+    solution.dfy or guide.dfy anywhere, edit the copy and run `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects (descending order,
 a smallest element of a PREFIX, and a done part that grows from the RIGHT).
 Part W: the entries combined on a partial sort: only the k smallest elements are put in place, at

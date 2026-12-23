@@ -36,7 +36,7 @@ verus! {
   4. In the body: if fds[i] is None, install the file there with fds.set(i, Some(f)) and
      return Ok(i) at once.                                                                E025
   5. After the loop no slot in [minfd, NOFILE) is free: return Err(Errno::EMFILE).           R3
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). Without fds.len() == NOFILE:
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). Without fds.len() == NOFILE:
   "precondition not satisfied" at fds[i] (pointing into std_specs/vec.rs) and at fds.set
   (pointing into pervasive.rs). Without fds@ == old(fds)@: "invariant not satisfied at end of
   loop body" on the in-use invariant, and "postcondition not satisfied" on the `r is Ok` clause at

@@ -47,7 +47,7 @@ verus! {
      return Err(Errno::EINVAL).                                                                R5
      Otherwise push h and step idx with wrapping_add.                                          R2
   5. After the loop return Ok((heads, idx)): the ensures' Ok arm.                              R6
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). With `avail_idx - last_avail`
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). With `avail_idx - last_avail`
   in step 1: "possible arithmetic underflow/overflow" on it. With the non-wrapping test
   `avail_idx < last_avail || avail_idx - last_avail > QSZ`: "postcondition not satisfied" at
   that return (it rejects a legal batch after avail_idx wraps). Without the restated

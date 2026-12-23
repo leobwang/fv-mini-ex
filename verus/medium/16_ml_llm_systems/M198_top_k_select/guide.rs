@@ -16,7 +16,7 @@ HOW TO USE THIS FILE
     stands; `tools/guide_sync.py -v verus M198` runs every experiment and prints what it says.
   - To try a SKELETON checkpoint, copy solution.rs outside the repo (e.g. /tmp/try.rs), delete
     the step and run `tools/check-file /tmp/try.rs` (./check --scratch: the learner's settings,
-    no spec check), or edit problem.rs in place and restore it.
+    no spec check).
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a car park: bays, an occupied
 mask, the list of bays handed out, and a fee per bay; the cheapest free bay, not the largest).

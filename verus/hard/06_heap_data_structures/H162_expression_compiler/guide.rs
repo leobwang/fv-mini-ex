@@ -15,7 +15,7 @@ HOW TO USE THIS FILE
   - From a terminal: `tools/check-file verus/hard/06_heap_data_structures/H162_expression_compiler/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H162` runs every experiment and prints what it says.
   - To try a SKELETON checkpoint, copy your finished problem.rs to any path, delete the step
-    there, and run `tools/check-file <copy>` (same as `./check -v --scratch <copy>`).
+    there, and run `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a robot on a line, no stack).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, Vec and v@, enums and

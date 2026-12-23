@@ -12,9 +12,8 @@ HOW TO USE THIS FILE
   - From a terminal: `tools/check-file dafny/medium/05_number_theory_and_arithmetic/M066_trial_division/guide.dfy`
     verifies the file as it stands; `tools/guide_sync.py -v dafny M066` runs every experiment and
     prints what it says.
-  - `tools/check-file` accepts only files inside a problem folder. To verify a scratch copy
-    anywhere else with the checker's learner flags:
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <path>`.
+  - To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects: remainders of
 c * x over two windows of m numbers, the quotient of p by m, the remainder of y * m + r + 5,
 and a search for a number ending in the digit 7. No primes and no divisors. Part W is left out:

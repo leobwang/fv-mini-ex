@@ -12,7 +12,7 @@ HOW TO USE THIS FILE
   - When a postcondition or overflow check fails, the ✔/✘ tree under the error (--expand-errors)
     shows which part the verifier could not prove.
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
-  - From a terminal: `./check -v --scratch verus/medium/21_kernel_services/M256_o1_scheduler_bitmap/guide.rs`
+  - From a terminal: `tools/check-file verus/medium/21_kernel_services/M256_o1_scheduler_bitmap/guide.rs`
     verifies the file as it stands; `tools/guide_sync.py -v verus M256` runs every experiment and
     prints what it says.
 Part R: one entry per construct the exercise needs, on the guide's own objects.

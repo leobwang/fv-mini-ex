@@ -28,7 +28,7 @@ verus! {
      read needs a last element.                                                             R2 R3
   3. Otherwise push v and return true. wf of the longer stack needs no step: the test of step 2
      puts class(v) above the last class, and wf puts every earlier class below it.             R1
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). Without step 1:
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). Without step 1:
   "postcondition not satisfied" on the wf clause and on the `r <==> …` clause (once each, at the
   final `true`). Without `n > 0 &&`: "possible arithmetic underflow/overflow" on `n - 1`. With `<`
   in place of `<=` in step 2 (an equal class accepted): the same two postcondition failures as
@@ -65,7 +65,7 @@ pub fn try_deliver(isr: &mut Vec<u8>, v: u8) -> (r: bool)
 /* SKELETON · eoi
   1. Retire the innermost vector: pop it and return what the pop returns. Every clause, wf of
      the shorter stack included, follows with no step.                                         R4
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). With the stub `None`:
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). With the stub `None`:
   "postcondition not satisfied" on the clause for a non-empty ISR.
 */
 // BEGIN SPEC
@@ -93,7 +93,7 @@ pub fn eoi(isr: &mut Vec<u8>) -> (r: Option<u8>)
   3. depth_bound by contradiction: when s.len() > 14, call step 2 at the first position past the
      bound and step 1 at the vector there; their facts contradict.                         R8 W1
   Write the two lemmas after depth_bound's body (outside the spec regions).
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). Without step 1's call in the
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). Without step 1's call in the
   base case, or without the recursive call: "postcondition not satisfied" on the induction
   lemma's ensures. Without `by (bit_vector)` on step 1: "postcondition not satisfied" on both of
   its ensures. Without its `requires`: "bitvector assertion not satisfied". Without either call in

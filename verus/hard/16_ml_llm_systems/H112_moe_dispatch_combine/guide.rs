@@ -15,8 +15,8 @@ HOW TO USE THIS FILE
   - From a terminal: `tools/check-file verus/hard/16_ml_llm_systems/H112_moe_dispatch_combine/guide.rs`
     verifies the file as it stands; `tools/guide_sync.py -v verus H112` runs every experiment and
     prints what it says.
-  - To try a SKELETON checkpoint, edit problem.rs in place and restore it, or copy it outside the
-    problem folder (for example to /tmp/h112.rs), edit the copy and run tools/check-file on it.
+  - To try a SKELETON checkpoint, copy problem.rs outside the problem folder (for example to
+    /tmp/h112.rs), edit the copy and run tools/check-file on it.
 Part R: one entry per construct the exercise needs, on the guide's own objects (in R7 a row of
 item weights and light(row, cap) stand in for M202's prefix of e and count).
 Part W: entries combined, on objects that are not the exercise's (a warehouse of ns shelves with

@@ -188,4 +188,4 @@ The probe is the one-layer fact, which the verifier knows by itself.
 | a number in layers | `((h * B + a) * B + b) * B + c`, one call `Q(…)` per layer | R2 |
 | a quotient by a power of the base | `assert t / 1000 == t / 10 / 10 / 10;` | R3 |
 | "Verification out of resource" | hand the verifier the facts: helper calls (R2), nested-quotient asserts (R3) | R2, R3 |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; for a scratch copy outside a problem folder, `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

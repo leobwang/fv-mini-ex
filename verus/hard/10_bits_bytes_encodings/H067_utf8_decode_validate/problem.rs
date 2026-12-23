@@ -61,23 +61,22 @@ verus! {
      short or a continuation byte is outside 0x80..=0xBF; assemble c with masks and shifts; call
      lemma_dec_k in a proof block (R4); reject by value (3 bytes: c < 0x800, the overlong forms,
      or a surrogate; 4 bytes: c < 0x1_0000 or c > 0x10FFFF); return Some((c, k)).         R4 W1
-  Checkpoints. Run experiments with `./check -v verus H067` (or tools/check-file on problem.rs):
-  plain ./check prints only the last 25 lines, which trigger notes can fill. Without the
-  lemma_complete call: "postcondition not satisfied" on the forall (completeness) clause, at
-  `return Some((b0 as u32, 1))` and at a `return None`. Without the lemma_dec2 call:
-  "postcondition not satisfied" on both clauses, with ✘ `is_scalar(c)` and ✘
-  `n == utf8(c).len()`. Without the lemma_dec4 call the result depends on the decoder's shape:
-  with early returns and the 4-byte case last, "postcondition not satisfied" on the soundness
-  clause at `Some((c, 4))` and on the forall clause at the 4-byte value test's `return None`;
-  with the three multi-byte cases as one if / else if / else, "Resource limit (rlimit) exceeded"
-  on utf8_decode plus "postcondition not satisfied" on the forall clause. Without the 3-byte
-  value test: "postcondition not satisfied" on the `r matches Some` (soundness) clause: E0 80 80
-  would decode to 0, an overlong form. Without the 0x80..=0xC1 / 0xF5.. test: "precondition not
-  satisfied" on the lemma_dec2 and lemma_dec4 calls. Without the element facts in
-  lemma_complete: "assertion failed" on its `assert forall`. Without any one requires line of a
-  bit_vector assert: "bitvector assertion not satisfied". With `c == <the sum>` alone in
-  lemma_dec4: "Resource limit (rlimit) exceeded" on lemma_dec4. With an empty lemma_dec_k body:
-  "postcondition not satisfied" on `c == …` and the clauses after it.
+  Checkpoints. Try them on a copy with `tools/check-file <copy>`: plain ./check prints the last 25
+  lines and only the message and location of each earlier error. Without the lemma_complete call:
+  "postcondition not satisfied" on the forall (completeness) clause, at
+  `return Some((b0 as u32, 1))` and at a `return None`. Without the lemma_dec2 call: "postcondition
+  not satisfied" on both clauses, with ✘ `is_scalar(c)` and ✘ `n == utf8(c).len()`. Without the
+  lemma_dec4 call the result depends on the decoder's shape: with early returns and the 4-byte case
+  last, "postcondition not satisfied" on the soundness clause at `Some((c, 4))` and on the forall
+  clause at the 4-byte value test's `return None`; with the three multi-byte cases as one if / else
+  if / else, "Resource limit (rlimit) exceeded" on utf8_decode plus "postcondition not satisfied" on
+  the forall clause. Without the 3-byte value test: "postcondition not satisfied" on the
+  `r matches Some` (soundness) clause: E0 80 80 would decode to 0, an overlong form. Without the
+  0x80..=0xC1 / 0xF5.. test: "precondition not satisfied" on the lemma_dec2 and lemma_dec4 calls.
+  Without the element facts in lemma_complete: "assertion failed" on its `assert forall`. Without
+  any one requires line of a bit_vector assert: "bitvector assertion not satisfied". With
+  `c == <the sum>` alone in lemma_dec4: "Resource limit (rlimit) exceeded" on lemma_dec4. With an
+  empty lemma_dec_k body: "postcondition not satisfied" on `c == …` and the clauses after it.
 */
 // BEGIN SPEC
 spec fn is_scalar(c: u32) -> bool {

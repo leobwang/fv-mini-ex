@@ -273,4 +273,4 @@ no `decreases` and no lemma call. Read `tbl[c]` only after testing `c in tbl`.
 | keep a function of `j` well-formed in an invariant | `invariant 0 <= j <= n` | R2 |
 | a loop that computes a recursive function | `invariant F(i) == F(0)` | R5 |
 | termination of a jump by a ghost amount | a function `ensures` that bounds it (here `LastBefore`'s), known at every use | R5 |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; for a scratch copy outside a problem folder, `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

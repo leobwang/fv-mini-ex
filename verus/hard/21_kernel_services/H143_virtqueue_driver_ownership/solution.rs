@@ -142,7 +142,7 @@ pub open spec fn desc_frame(q: Virtq, q2: Virtq) -> bool {
       entry for y == x.                                                                       R3
     lemma_safety: lemma_distinct_len on q.free@ (the num_free conjunct), then an =~= assert for
       the union.                                                                              R4
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`), each with every other body
+  Checkpoints (try each on a copy: `tools/check-file <copy>`), each with every other body
   from a working solution. Verus stops listing errors in a function after the first few ("not
   all errors may have been reported"), so a run can show fewer than you expect.
     inv = true: in lemma_safety "postcondition not satisfied" on `q.safety()`, "precondition not

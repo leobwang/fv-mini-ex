@@ -241,4 +241,4 @@ input after the opening quote: the rest of the equation Dafny sees by itself.
 | apply a lemma where more input follows | call it with `rest := (what follows)`, regroup the input | W1 |
 | soundness: induction on the input | one `if` per recursive case of the parser, the call on the same smaller input | R6 |
 | a wrapper lemma for the opening token | the helper lemma on `t[1..]` (sound) or the regrouped input (complete) | W1, R6 |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; for a scratch copy outside a problem folder: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

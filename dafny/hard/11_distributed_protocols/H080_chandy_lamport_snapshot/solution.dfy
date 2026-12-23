@@ -201,7 +201,7 @@ ghost predicate IsBehavior(b: seq<State>, T: int)
      recChan.                                                                             R1, R2
   7. InvAt by induction on k, and BehaviorSafe as a forall statement (H074's W2).
   Checkpoints (measured on the solution, with step 1's conjuncts in that order; to try one,
-  edit problem.dfy temporarily, run ./check dafny H080, then revert).
+  edit a copy and run tools/check-file <copy>).
   - The stub as given (Inv still `true`, empty bodies): eight errors, all "a postcondition could
     not be proved on this return path": one each at BehaviorSafe, SumThree and InFlightAppend,
     five at InvSafe (three at WF's lengths, one at conservation, one at the snapshot theorem).

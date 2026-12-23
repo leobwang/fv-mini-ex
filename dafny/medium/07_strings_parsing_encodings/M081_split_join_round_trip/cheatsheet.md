@@ -194,4 +194,4 @@ non-empty list, and a trailing empty field is still a field.
 | closed pieces + the open piece | `invariant F(closed) + cur == s[..i]` | R4 |
 | the same when `F` needs a non-empty list | `invariant F(closed + [cur]) …`: the open piece is inside the list | W1 |
 | finish a cut-into-pieces loop | close the open piece once more after the loop; always, when an empty last piece counts | R4, W1 |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy outside the repo run `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` (`tools/check-file` only takes files inside a problem folder) | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

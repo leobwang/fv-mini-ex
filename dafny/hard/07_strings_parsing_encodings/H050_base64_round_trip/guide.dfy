@@ -11,8 +11,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/hard/07_strings_parsing_encodings/H050_base64_round_trip/guide.dfy`
     verifies the file as it stands; `tools/guide_sync.py -v dafny H050` runs every experiment and
-    prints what it says. A scratch file outside a problem folder: `.toolchain/dafny/dafny verify
-    --resource-limit 10000000 --cores 2 <file>`.
+    prints what it says. To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit
+    the copy and run `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no bytes, no symbols).
 Assumed: Dafny basics (functions, lemmas, `requires`/`ensures`, sequences and slices; a `string`

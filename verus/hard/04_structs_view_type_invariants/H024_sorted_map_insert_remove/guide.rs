@@ -14,9 +14,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/hard/04_structs_view_type_invariants/H024_sorted_map_insert_remove/guide.rs`
     verifies the file as it stands; `tools/guide_sync.py -v verus H024` runs every experiment and
-    prints what it says. tools/check-file accepts only problem.rs, solution.rs and guide.rs (a
-    scratch copy gives "not a problem file"): to try a SKELETON checkpoint in problem.rs, edit
-    problem.rs in place, save, and undo afterwards.
+    prints what it says. To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit
+    the copy and run `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on the same kind of sorted-Seq map but on other types (a row of
 lockers: door numbers u16 mapped to codes u32), and only at the front of the row (index 0): the

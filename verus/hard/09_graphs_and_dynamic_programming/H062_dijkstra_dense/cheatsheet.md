@@ -40,8 +40,8 @@ must be proved at all). Then it lists its experiments:
 | `probe` `code` | uncomment the guide line `// ? code`, save | `✓ known` (it verifies), `✗ unknown` (it fails), or the errors listed |
 
 Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py verus H062` checks that.
-To try a SKELETON checkpoint, edit `problem.rs` in place and restore it afterwards:
-`tools/check-file` accepts only the folder's own files.
+To try a SKELETON checkpoint, copy your `problem.rs` (or `solution.rs`), edit the copy and run
+`tools/check-file <copy>`.
 
 ## Reading the verifier output
 
@@ -285,8 +285,8 @@ exercise the end vertex comes from the edge's target `.0`, which needs the named
 - **The edge clause after the loop fires only at `done[u]`:** assert it (R9).
 - **Name the index:** `let i: int = ks.len() - 1;` before `p[i + 1]`. Literal arithmetic such as
   `p[0 + 1]` is a type error (`expected int, found nat`).
-- **`tools/check-file` accepts only the folder's files:** try a checkpoint by editing
-  `problem.rs` in place, then restore it.
+- **Try a checkpoint on a copy:** `tools/check-file <copy>` verifies any `.rs` file and leaves
+  `problem.rs` alone.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

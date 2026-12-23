@@ -11,7 +11,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/hard/08_languages_compilers_automata/H056_let_type_safety/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny H056` runs every experiment and prints what it says.
-    A scratch copy outside the repo: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
+    To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a value-environment frame
 lemma instead of a typing lemma, and a tree that shrinks instead of a term that keeps its type).

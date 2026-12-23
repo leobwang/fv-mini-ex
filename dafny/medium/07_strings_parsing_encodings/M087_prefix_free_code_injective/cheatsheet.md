@@ -189,4 +189,4 @@ cases where a message is empty need nothing: `Enc` unfolds one level, an empty m
 | induction on two sequences | `if \|p\| > 0 && \|s\| > 0 { L(p[1..], s[1..]); }` inside lemma `L` | R4 |
 | make the recursive call required | `lemma {:induction false} L(…)`, also on every helper you add | R4 |
 | `Enc` one level | `Enc(code, m) == code[m[0]] + Enc(code, m[1..])` when `\|m\| > 0` (known by itself) | |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy outside the repo, `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

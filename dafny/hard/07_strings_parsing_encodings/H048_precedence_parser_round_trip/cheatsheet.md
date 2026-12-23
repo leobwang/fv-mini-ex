@@ -236,4 +236,4 @@ character where `ParsePrintE` is called (R6), and lets the tail function do the 
 | a statement that survives such a hypothesis | `P(Print(e) + rest) == Tail(e, rest)` | R4 |
 | make the tail function stop | `requires !("*" <= rest)` | R5 |
 | meet `!("*" <= c + t)` at a call | `assert (c + t)[0] == …;` | R6 |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy outside a problem folder: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

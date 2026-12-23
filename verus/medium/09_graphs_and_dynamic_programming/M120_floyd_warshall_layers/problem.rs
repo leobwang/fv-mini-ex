@@ -13,7 +13,7 @@
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The function below has a SKELETON: the order in which those entries are used.
-//   To try a checkpoint, edit problem.rs in place and restore it.
+//   To try a checkpoint, copy this file, edit the copy and run `tools/check-file <copy>`.
 
 use vstd::prelude::*;
 

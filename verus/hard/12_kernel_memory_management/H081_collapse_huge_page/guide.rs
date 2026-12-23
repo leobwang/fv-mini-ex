@@ -13,8 +13,8 @@ HOW TO USE THIS FILE
     shows which part the verifier could not prove.
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - To try a SKELETON checkpoint, copy problem.rs (or your solution) to a scratch file outside
-    the problem folder, delete the step there and run `./check --scratch FILE`: it verifies
-    the copy with the learner settings and leaves problem.rs alone.
+    the problem folder, delete the step there and run `tools/check-file <copy>`: it verifies the
+    copy with the learner settings and leaves problem.rs alone.
   - From a terminal: `tools/check-file verus/hard/12_kernel_memory_management/H081_collapse_huge_page/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H081` runs every experiment and prints what it says.
 Part R: one entry per construct the exercise needs, on the guide's own objects.

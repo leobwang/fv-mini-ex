@@ -14,8 +14,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/hard/09_graphs_and_dynamic_programming/H061_union_find_path_compression/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H061` runs every experiment and prints what it says.
-    tools/check-file takes only the problem's own files: to try a checkpoint, edit problem.rs in
-    place and restore it.
+    To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a chain of bosses, not a forest
 of classes).

@@ -11,9 +11,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/medium/13_storage_engines_and_indexes/M150_slotted_page_compaction/guide.dfy`
     verifies the file as it stands; `tools/guide_sync.py -v dafny M150` runs every experiment and
-    prints what it says. `tools/check-file <file>` also verifies a scratch copy outside the repo
-    (verifier only, no spec check). To see every error, not a shortened tail, run
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
+    prints what it says. To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit
+    the copy and run `tools/check-file <copy>` (verifier only, no spec check).
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (books on a shelf, not records).
 Assumed: Dafny basics (methods, `requires`/`ensures`, `while` loops, sequences and slices,

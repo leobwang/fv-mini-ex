@@ -20,8 +20,8 @@
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The function below has a SKELETON: the order in which those entries are used (it also plans
-//   the milestones, where most of the work is). To try a checkpoint, edit problem.rs in place and
-//   restore it afterwards: tools/check-file accepts only the folder's own files.
+//   the milestones, where most of the work is). To try a checkpoint, copy this file, edit the copy
+//   and run `tools/check-file <copy>`.
 
 use vstd::prelude::*;
 use vstd::set_lib::{set_int_range, lemma_len_subset};

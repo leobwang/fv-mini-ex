@@ -12,8 +12,7 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/medium/09_refinement_modules_coinduction/M108_assoc_list_refines_map/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny M108` runs every experiment and prints what it says.
-    To try your own variant, copy the file outside the repository and run
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>` on the copy.
+    To try your own variant, copy the file, edit the copy and run `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (lists of ints and their element
 sets, no maps).

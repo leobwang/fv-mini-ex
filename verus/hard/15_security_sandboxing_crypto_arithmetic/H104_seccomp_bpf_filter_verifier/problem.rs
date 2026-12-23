@@ -26,7 +26,7 @@
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The two functions below have a SKELETON each: the order in which those entries are used (they
 //   also plan the three milestones).
-//   To try a checkpoint, edit problem.rs in place and restore it.
+//   To try a checkpoint, copy this file, edit the copy and run `tools/check-file <copy>`.
 
 use vstd::prelude::*;
 

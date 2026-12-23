@@ -96,7 +96,7 @@ The probes split the chain `Pow2(n) * Tri(n) <= Pow2(n) * Tri(n + 1) <= Pow2(n +
 raising the second factor is the costly link; raising the first is cheap.
 
 `FibAdd`'s signature is frozen, so the attribute goes on a lemma of your own (or on a copy of the
-file, checked with `tools/guide_sync.py --verify <copy>.dfy`).
+file, checked with `tools/check-file <copy>`).
 
 ### Worked combination
 

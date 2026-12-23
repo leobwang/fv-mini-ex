@@ -280,4 +280,4 @@ the loop. The last probe sits after the loop: the invariant at `i == |s|` is kno
 | unfold `Depth(s[..i + 1])` | `assert s[..i + 1][..i] == s[..i];` (M020), in `DepthStep` | |
 | prove a frozen loop | invariants only: one per conjunct of the spec, about the scanned part, plus any fixed fact the final return needs | R6 |
 | make the recursive calls required | `lemma {:induction false} L(…)` | R1, R5 |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy outside a problem folder: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

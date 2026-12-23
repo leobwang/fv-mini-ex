@@ -12,14 +12,14 @@ HOW TO USE THIS FILE
   - From a terminal: `tools/check-file dafny/hard/05_number_theory_and_arithmetic/H038_bignum_multiply/guide.dfy`
     verifies the file as it stands; `tools/guide_sync.py -v dafny H038` runs every experiment and
     prints what it says.
-  - `tools/check-file` accepts only files inside a problem folder. To verify a scratch copy
-    anywhere else with the checker's learner flags:
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <path>`.
+  - To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit the copy and run
+    `tools/check-file <copy>`.
   - "Verification out of resource (L)" names a method or lemma, not a line. To find the clause,
-    run the scratch-copy command above with `--isolate-assertions` added: every assertion,
-    invariant and ensures clause is then checked on its own and the error gets a line. The
-    flag can also report a clause that verifies without it, so use it only to locate an error
-    the plain run already gives.
+    verify the copy with
+    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 --isolate-assertions <copy>`:
+    every assertion, invariant and ensures clause is then checked on its own and the error gets a
+    line. The flag can also report a clause that verifies without it, so use it only to locate an
+    error the plain run already gives.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no digits, no base, no powers).
 Assumed: Dafny basics (methods, lemmas, `for` loops with invariants, sequences and slices, lemma

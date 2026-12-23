@@ -201,4 +201,4 @@ needs a single prefix-of-a-prefix assert; the suffix sides are equal with no ste
 | a trigger for a slice with arithmetic | `ghost var t := s[..i + 1];`, then quantify over `P(t, k)` | R4 |
 | a border of a border | `assert t[..j][..k] == t[..k];` (M090's R1) | |
 | grow a border by one character | `Extend(s, i, k)` (M090) | |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; for a scratch copy outside a problem folder, `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

@@ -11,9 +11,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/hard/01_specs_lemmas_proof_engineering/H007_opaque_bag/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny H007` runs every experiment and prints what it says.
-    To try a variant without touching the exercise (a SKELETON checkpoint, say), copy problem.dfy
-    or guide.dfy anywhere and run `tools/guide_sync.py --verify <copy>.dfy`: it verifies that one
-    file as it stands. (tools/check-file accepts only the four files of a problem folder.)
+    To try a variant without touching the exercise (a SKELETON checkpoint, say), copy problem.dfy,
+    solution.dfy or guide.dfy anywhere, edit the copy and run `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no count sequences, no Abs).
 Assumed: Dafny basics (methods, lemmas, `requires`/`ensures`, `for` loops with invariants,

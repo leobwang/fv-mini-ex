@@ -11,9 +11,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/hard/13_storage_engines_and_indexes/H092_log_structured_hash_recovery/guide.dfy`
     verifies the file as it stands; `tools/guide_sync.py -v dafny H092` runs every experiment and
-    prints what it says. `tools/check-file` only takes files inside a problem folder; for a
-    scratch copy elsewhere run `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1
-    <file>`.
+    prints what it says. To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit
+    the copy and run `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a shelf, a door, lockers; no
 log records, no keydir).

@@ -14,8 +14,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/hard/16_ml_llm_systems/H107_paged_kv_cache_manager/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H107` runs every experiment and prints what it says.
-  - To try a SKELETON checkpoint, edit problem.rs in place and restore it, or run
-    tools/check-file on a copy of it outside the problem folder.
+  - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a cloakroom: its hooks stand in
 for physical ids, its tickets for the entries that use them, the ghost map `whose` for an owner

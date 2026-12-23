@@ -17,9 +17,10 @@
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The function below has a SKELETON: the order in which those entries are used (it also plans
 //   the two milestones, where most of the work is).
-//   To try a checkpoint, edit problem.rs in place and restore it. Plain `./check verus H058`
-//   prints only the last lines of the output, which can hide errors; to see every error, run
-//   `./check -v verus H058` (or tools/check-file on this file's path).
+//   To try a checkpoint, copy this file, edit the copy and run `tools/check-file <copy>`. Plain
+//   `./check verus H058` prints the last lines of the output and only the message and location of
+//   each earlier error; to see everything, run `./check -v verus H058` (or tools/check-file on this
+//   file's path).
 
 use vstd::prelude::*;
 

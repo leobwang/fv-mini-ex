@@ -169,7 +169,7 @@ impl Iommu {
            device d (an exists over the page). dma_detach needs it: once every page of dev is
            unmapped, no frame can still be Dev(dev).                                    R2 R3
       That is all: a Free or Kernel frame is in no table already by a.
-      Checkpoints (try each on a copy: `./check -v --scratch <copy>`), each a conjunct deleted
+      Checkpoints (try each on a copy: `tools/check-file <copy>`), each a conjunct deleted
       from the solution's inv. Without b: "postcondition not satisfied" on `post.inv()` in
       lemma_unmap. Without c (and the assert forall that serves it in each lemma): "postcondition
       not satisfied" on dma_detach's owner clause (`forall|f: int| … final(self).owner@[f] == if
@@ -239,7 +239,7 @@ impl Iommu {
       2. owner: the same kind of loop over reserved, pushing Kernel or Free.
       3. table: a new Vec and two pushes of empty_table(). Return Iommu { table, owner }.
          Nothing is mapped and no frame is Dev(_), so inv needs no proof text.
-      Checkpoints (try each on a copy: `./check -v --scratch <copy>`), each a step deleted from
+      Checkpoints (try each on a copy: `tools/check-file <copy>`), each a step deleted from
       the solution. Without the "every entry pushed" invariant of the owner loop: "postcondition
       not satisfied" on `s.inv()` and on the owner clause. Without empty_table's: "postcondition
       not satisfied" on empty_table's `forall|p: int| … t@[p] is None`.
@@ -286,7 +286,7 @@ impl Iommu {
          f == frame: for the new frame, assert that entry (dev, pg) names it (the witness);
          for any other Dev frame, choose its page in pre and assert that post's entry there
          still names it.                                                              R2 R3 W1
-      Checkpoints (try each on a copy: `./check -v --scratch <copy>`), each a step deleted from
+      Checkpoints (try each on a copy: `tools/check-file <copy>`), each a step deleted from
       the solution. Without the lemma_map call: "postcondition not satisfied" on
       `final(self).inv()` and on `final(self).safety()`. In lemma_map, without the assert forall:
       "postcondition not satisfied" on `post.inv()`; without the witness assert of either branch:
@@ -344,7 +344,7 @@ impl Iommu {
          freeing it breaks no entry (R5). For c, the assert forall over the Dev frames, as in
          lemma_map without the new-frame case: choose the frame's page in pre and assert that
          post's entry there still names it.                                                 R3
-      Checkpoints (try each on a copy: `./check -v --scratch <copy>`), each a step deleted from
+      Checkpoints (try each on a copy: `tools/check-file <copy>`), each a step deleted from
       the solution. Without the lemma_unmap call: "postcondition not satisfied" on
       `final(self).inv()` and on `final(self).safety()`. In lemma_unmap, without the assert
       forall: "postcondition not satisfied" on `post.inv()`; without the assert inside it:
@@ -396,7 +396,7 @@ impl Iommu {
       3. Isolation needs no proof text: inv's safety part says the entry's frame is owned by
          Dev(dev), and (frame * PAGE + iova % PAGE) / PAGE == frame is division by a literal,
          which the solver does by itself.
-      Checkpoints (try each on a copy: `./check -v --scratch <copy>`), each a step changed in the
+      Checkpoints (try each on a copy: `tools/check-file <copy>`), each a step changed in the
       solution. Without the dev test: "precondition not satisfied" twice at the table read (one
       per index). Without the page test: the same once, and "postcondition not satisfied" on the
       match clause. With `perms & need != 0` as the permission test (need the bit): "postcondition
@@ -450,7 +450,7 @@ impl Iommu {
            a frame that old(self) had given to Dev(dev) is now Free or still Dev(dev).
       3. After the loop no proof text: every page of dev is unmapped, so by inv's no-leak
          conjunct (c) no frame is still Dev(dev), and the last invariant leaves Free.
-      Checkpoints (try each on a copy: `./check -v --scratch <copy>`), each an invariant deleted
+      Checkpoints (try each on a copy: `tools/check-file <copy>`), each an invariant deleted
       from the solution. inv(): "precondition not satisfied" at the dma_unmap call, "postcondition
       not satisfied" on `final(self).inv()` and on `final(self).safety()`, and "invariant not
       satisfied at end of loop body" on the "keeps its old owner" invariant. dev < NDEV:

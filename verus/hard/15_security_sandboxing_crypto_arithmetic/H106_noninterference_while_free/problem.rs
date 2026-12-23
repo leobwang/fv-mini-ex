@@ -153,18 +153,17 @@ proof fn ni_high(hi: Seq<bool>, c: Cmd, m1: spec_fn(nat) -> int, m2: spec_fn(nat
          High guard: the runs may take different branches, and the hypotheses on c1 and c2
          need wt at pc = false, which the branches do not have. This is the case the
          milestones exist for: find the command here that is typed at pc = true.              R6
-  Checkpoints, each a step deleted from the solution. Run them with `./check -v verus H106` or
-  `tools/check-file` on problem.rs: plain `./check` prints only the last 25 lines of Verus's
-  output, which can cut off the error line and the ✘ lines quoted here. The empty body:
-  "postcondition not satisfied" on the ensures. Assign calling expr_ni without the high_var
-  test: "precondition not satisfied" at that call (✘ `!(high(hi, e))`). Seq without the call
-  on c1: "precondition not satisfied" at the call on c2, on low_eq
-  (✘ `low_eq(hi, tmp%, tmp%)`). A High guard handled like a Low one (calls on c1 and c2):
-  "precondition not satisfied" at both calls, on wt (✘ `wt(hi, false, c1)`). A Low guard without expr_ni:
-  "postcondition not satisfied". In confinement, the call on c2 made from m instead of
-  run(*c1, m): "postcondition not satisfied". In ni_high, one confinement call only:
-  "postcondition not satisfied". Without `decreases c`: "recursive function must have a
-  decreases clause" (Verus stops before verifying).
+  Checkpoints, each a step deleted from the solution. Run them on a copy with
+  `tools/check-file <copy>`: plain `./check` prints only the last 25 lines of Verus's
+  output, which can cut off the ✘ lines quoted here. The empty body: "postcondition not satisfied"
+  on the ensures. Assign calling expr_ni without the high_var test: "precondition not satisfied" at
+  that call (✘ `!(high(hi, e))`). Seq without the call on c1: "precondition not satisfied" at the
+  call on c2, on low_eq (✘ `low_eq(hi, tmp%, tmp%)`). A High guard handled like a Low one (calls on
+  c1 and c2): "precondition not satisfied" at both calls, on wt (✘ `wt(hi, false, c1)`). A Low guard
+  without expr_ni: "postcondition not satisfied". In confinement, the call on c2 made from m instead
+  of run(*c1, m): "postcondition not satisfied". In ni_high, one confinement call only:
+  "postcondition not satisfied". Without `decreases c`: "recursive function must have a decreases
+  clause" (Verus stops before verifying).
 */
 // BEGIN SPEC
 proof fn noninterference(hi: Seq<bool>, c: Cmd, m1: spec_fn(nat) -> int, m2: spec_fn(nat) -> int)

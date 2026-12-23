@@ -52,7 +52,7 @@ verus! {
      also works: prev_end is a multiple of 4096). Otherwise set prev_end to the rounded end,
      (p_vaddr + p_memsz + 4095) / 4096 * 4096, which fits only after the TASK_SIZE test.  R5, R6
   5. After the loop return true: the invariants at i = ph.len() are valid.
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). Without the TASK_SIZE test,
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). Without the TASK_SIZE test,
   or with the round-up computed before it: two "possible arithmetic underflow/overflow" errors
   on the round-up line. With `p.p_offset + p.p_filesz > file_len` as the test: "possible
   arithmetic underflow/overflow" on it; without the p_filesz > file_len test before the

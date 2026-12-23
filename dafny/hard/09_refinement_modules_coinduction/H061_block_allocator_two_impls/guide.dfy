@@ -11,8 +11,7 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/hard/09_refinement_modules_coinduction/H061_block_allocator_two_impls/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny H061` runs every experiment and prints what it says.
-    To try your own variant, copy the file outside the repository and run
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>` on the copy.
+    To try your own variant, copy the file, edit the copy and run `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (two bytes, no allocator).
 Assumed: E101 (abstract module, refines, bodiless functions), M108 (an Inv the implementation

@@ -53,7 +53,7 @@ verus! {
      If d has no NEXT (written as has_next does), return Some(i + 1). Otherwise update
      seen_write and set idx = d.next.                                                         R1
   4. After the loop all QSZ descriptors had NEXT: the chain loops. Return None.               R7
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`).
+  Checkpoints (try each on a copy: `tools/check-file <copy>`).
   Without the step 3 assert: "postcondition not satisfied" on the None clause at the
     guest-memory return, and "invariant not satisfied at end of loop body" on the seen_write
     invariant.

@@ -187,7 +187,7 @@ spec fn run(tr: Seq<St>, steps: Seq<Step>) -> bool {
     grants       what GrantAccess checked about a grant stays true while the grant lives
     one mapping  a domain maps a frame it owns at one gfn only (which step needs this?)   R6
   Checkpoints (measured on the solution, each conjunct dropped alone; try them on a copy with
-  `./check -v --scratch <copy>`). Without backing: "postcondition not satisfied" on inv_safe's
+  `tools/check-file <copy>`). Without backing: "postcondition not satisfied" on inv_safe's
   `write_isolated(s, t, st)`, and "assertion failed" on step_inv's backing `assert forall` and
   on its `assert(t.grants.contains_key(g))` (the `choose` has no `exists` to choose from). The
   stub's `true` gives the same three. Without the grants conjunct, or without its ownership part
@@ -222,12 +222,12 @@ proof fn init_inv(s: St)
   2. DecreaseReservation's check is a forall over keys written `(d, r)`. For a grant key g it
      fires only on a term written as a tuple, `(g.0, g.1)`: restate the grants conjunct for t
      with an `assert forall` whose block mentions that term                                R3
-  Checkpoints (measured on the solution; `./check -v --scratch <copy>`). Without the `choose`
-  witness mentioned in t, or without MapGrant's mention: "assertion failed" on the backing
-  `assert forall`. Without the `(g.0, g.1)` mention: "assertion failed" on the
+  Checkpoints (measured on the solution; try them on a copy with `tools/check-file <copy>`). Without
+  the `choose` witness mentioned in t, or without MapGrant's mention: "assertion failed" on the
+  backing `assert forall`. Without the `(g.0, g.1)` mention: "assertion failed" on the
   DecreaseReservation `assert forall`, with ✘ on
-  `t.owner.dom().to_iset().contains(t.grants.index(g).frame)`. With an empty body:
-  "postcondition not satisfied" on `inv(t)`, with ✘ on the backing and the grants conjuncts.
+  `t.owner.dom().to_iset().contains(t.grants.index(g).frame)`. With an empty body: "postcondition
+  not satisfied" on `inv(t)`, with ✘ on the backing and the grants conjuncts.
 */
 // MILESTONE (optional: change or delete)
 // Obligation 2: every step keeps inv.

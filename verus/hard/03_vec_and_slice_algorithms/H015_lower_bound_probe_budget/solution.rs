@@ -17,8 +17,7 @@
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The function below has a SKELETON: the order in which those entries are used.
-//   Checkpoint experiments edit this file in place. To try one on a copy instead, run
-//   `tools/guide_sync.py --verify FILE` (tools/check-file rejects a copy as "not a problem file").
+//   To try a checkpoint, copy this file, edit the copy and run `tools/check-file <copy>`.
 
 use vstd::prelude::*;
 

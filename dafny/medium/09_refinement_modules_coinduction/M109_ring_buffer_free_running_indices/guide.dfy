@@ -11,8 +11,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/medium/09_refinement_modules_coinduction/M109_ring_buffer_free_running_indices/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny M109` runs every experiment and prints what it says.
-    To try a design of your own on a scratch copy of a file:
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
+    To try a design of your own, copy problem.dfy or this guide, edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a flight recorder, no queue).
 Assumed: E101 (abstract module, refines, bodiless functions, abstraction function) and Dafny

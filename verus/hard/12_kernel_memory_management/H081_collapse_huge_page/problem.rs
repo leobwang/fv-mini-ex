@@ -251,7 +251,7 @@ impl PageTable {
       restated with trigger ent(mem2, ..) (R4); isolation, where a 2 MiB frame g that no
       old leaf of the same entry mapped is old entry g - base of t, written as a
       leaf_maps(..) witness (R5).                                                   R3 R4 R5
-      Checkpoints (measured by deleting the step from the solution; `./check --scratch FILE`
+      Checkpoints (measured by deleting the step from the solution; `tools/check-file <copy>`
       verifies such a copy with the learner settings).
       In collapse: without the L4 bridge: "possible arithmetic underflow/overflow" on
       `let k4 = cr3 * 512 + i4;` and "Resource limit (rlimit) exceeded" on collapse. Without

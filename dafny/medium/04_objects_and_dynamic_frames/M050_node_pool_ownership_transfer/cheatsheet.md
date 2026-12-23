@@ -160,9 +160,9 @@ The `Client` makes two pools `p` and `q`, takes `a` and `b` from `p`, writes bot
 asks `Available()`, takes `c` (which must be `a`: the node comes back), moves `b` into `q` by
 `q.Release(b)` and takes it out again as `d`, then returns `d` to `q` and `c` to `p`. Every fact
 it asserts comes from the contracts. Measured in a scratch copy of the solution at the learner
-limit (`.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`, the limit the
-editor and `tools/check-file` use). At a lower limit the verifier can report fewer failed
-assertions (at `--resource-limit 5000000`: one and four instead of the three and five below):
+limit (`--resource-limit 10000000`, the limit the editor and `tools/check-file <copy>` use). At a
+lower limit the verifier can report fewer failed assertions (at `--resource-limit 5000000`: one and
+four instead of the three and five below):
 
 - Weakening `Alloc`'s last `ensures` to R2's `fresh(n) || n in old(Repr)`: three "assertion might
   not hold", on `c == a`, on `d == b` and on `d.val == 2` (the pool may now hand out a new node).

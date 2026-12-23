@@ -173,4 +173,4 @@ loop can stop at `k == 0` and the first postcondition still holds.
 | "nothing passed so far works" (upward) | `invariant forall j :: 0 <= j < i ==> !P(j)` | R3 |
 | a search in the other direction | the same invariant over the candidates already passed, which are now the ones above the counter | R3 |
 | an upper bound for a counter that only goes down | nothing: Dafny infers it (keep the bound test first in the guard) | |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`. To try things outside a problem folder, verify a scratch copy with `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` (`tools/check-file` accepts only problem files) | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`. To try things on a copy: `tools/check-file <copy>` | |

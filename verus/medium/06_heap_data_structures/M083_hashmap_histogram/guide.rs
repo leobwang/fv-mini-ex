@@ -14,10 +14,9 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/medium/06_heap_data_structures/M083_hashmap_histogram/guide.rs`
     verifies the file as it stands; `tools/guide_sync.py -v verus M083` runs every experiment and
-    prints what it says. tools/check-file accepts only problem.rs, solution.rs and guide.rs (a
-    scratch copy gives "not a problem file"): to try a SKELETON checkpoint in problem.rs, edit
-    problem.rs in place, save, and undo afterwards. Plain `./check verus M083` prints only the
-    last 25 lines of a failing run; `./check -v verus M083` prints all of it.
+    prints what it says. To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit
+    the copy and run `tools/check-file <copy>`. Plain `./check verus M083` prints only the last 25
+    lines of a failing run; `./check -v verus M083` prints all of it.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a café, not a histogram).
 Assumed: Verus basics (fn, requires/ensures, for loops with invariants, Vec and v@, spec fn,

@@ -14,11 +14,10 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/hard/15_security_sandboxing_crypto_arithmetic/H105_der_sequence_children/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H105` runs every experiment and prints what it says.
-  - To try a SKELETON checkpoint, edit problem.rs in place and restore it (tools/check-file runs
-    only the problem, solution, guide and cheatsheet paths, not a scratch copy).
-  - `./check -v verus H105` checks problem.rs and prints its whole output. Plain `./check` keeps
-    only the last 25 lines, and on a failing run those are often trigger notes, with the
-    `error:` line and its ✔/✘ tree cut off above them.
+  - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
+    `tools/check-file <copy>`.
+  - `./check -v verus H105` checks problem.rs and prints its whole output. Plain `./check` keeps the
+    last 25 lines and only the message and location of each earlier error, without its ✔/✘ tree.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (items with a one-byte length
 and no tag, not DER children).

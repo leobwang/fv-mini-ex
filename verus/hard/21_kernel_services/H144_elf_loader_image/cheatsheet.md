@@ -46,8 +46,8 @@ must be proved at all). Then it lists its experiments:
 | `probe` `code` | uncomment the guide line `// ? code`, save | `✓ known` (it verifies), `✗ unknown` (it fails), or the errors listed |
 
 Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py verus H144` checks that.
-To try a SKELETON checkpoint, edit a copy of your file and run `./check -v --scratch <copy>`: `-v`
-prints every error, where the short form can cut the first ones off.
+To try a SKELETON checkpoint, edit a copy of your file and run `tools/check-file <copy>`: it prints
+every error, where plain `./check` cuts a long output to its last lines.
 
 ## Reading the verifier output
 

@@ -13,10 +13,9 @@ HOW TO USE THIS FILE
     `tools/check-file dafny/hard/05_number_theory_and_arithmetic/H037_bignum_add_subtract/guide.dfy`
     verifies the file as it stands; `tools/guide_sync.py -v dafny H037` runs every experiment and
     prints what it says.
-  - `tools/check-file` accepts only files inside a problem folder. To verify a scratch copy
-    anywhere else with the checker's learner flags:
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <path>`.
-    To see WHICH goal ran out of resource (R5), add `--isolate-assertions` to that command.
+  - To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit the copy and run
+    `tools/check-file <copy>`. To see WHICH goal ran out of resource (R5), verify the copy with
+    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 --isolate-assertions <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects (no digit values,
 no carries into a digit sequence).
 Part W: entries combined, on objects that are not the exercise's.

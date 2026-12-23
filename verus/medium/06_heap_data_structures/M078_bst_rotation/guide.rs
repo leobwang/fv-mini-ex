@@ -14,11 +14,10 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/medium/06_heap_data_structures/M078_bst_rotation/guide.rs`
     verifies the file as it stands; `tools/guide_sync.py -v verus M078` runs every experiment and
-    prints what it says. check-file takes only problem.rs, solution.rs or guide.rs (it refuses a
-    renamed copy such as x1.rs): to try a SKELETON checkpoint in problem.rs, edit problem.rs in
-    place, save, and undo afterwards. On problem.rs, check-file runs `./check -v verus M078`,
-    which prints all of Verus's output; the plain `./check verus M078` prints only its last 25
-    lines, so with several errors the first ones are cut off.
+    prints what it says. To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit
+    the copy and run `tools/check-file <copy>`. On problem.rs, check-file runs
+    `./check -v verus M078`, which prints all of Verus's output; the plain `./check verus M078`
+    prints its last 25 lines and only the message and location of each earlier error.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a shelf unit, no rotation).
 Assumed: Verus basics (fn, proof fn, spec fn, requires/ensures, assert, Seq and Set, recursive

@@ -12,7 +12,8 @@ HOW TO USE THIS FILE
   - When a postcondition or overflow check fails, the ✔/✘ tree under the error (--expand-errors)
     shows which part the verifier could not prove.
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
-  - To try a SKELETON checkpoint, edit problem.rs in place and restore it afterwards.
+  - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
+    `tools/check-file <copy>`.
   - From a terminal: `tools/check-file verus/medium/12_kernel_memory_management/M148_split_huge_page/guide.rs`
     verifies the file as it stands; `tools/guide_sync.py -v verus M148` runs every experiment and prints what it says.
 Part R: one entry per construct the exercise needs, on the guide's own objects.

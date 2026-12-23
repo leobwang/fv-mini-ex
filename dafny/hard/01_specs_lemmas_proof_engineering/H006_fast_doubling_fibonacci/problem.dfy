@@ -74,8 +74,8 @@ function Fib(n: nat): nat { if n < 2 then n else Fib(n - 2) + Fib(n - 1) }
   3. (Optional, to see it yourself.) In a copy of the file, add {:isolate_assertions} to
      FibAdd and write the step as asserts after the two calls: one that distributes
      Fib(m + 1) over Fib(n + 1) = Fib(n) + Fib(n - 1), one that distributes Fib(m) over
-     Fib(n) = Fib(n - 1) + Fib(n - 2). Verified with tools/guide_sync.py --verify <copy>.dfy,
-     the out-of-resource errors point at those two asserts: they are the costly steps.        R2
+     Fib(n) = Fib(n - 1) + Fib(n - 2). tools/check-file <copy> then reports out of resource
+     at those two asserts: they are the costly steps.                                        R2
   4. The fix: a helper lemma over plain int variables (no Fib in it), whose requires are the
      facts of step 2 and whose ensures is the regrouped sum. Its body is empty: over plain
      variables the algebra is instant. Call it in FibAdd at the Fib values, after the two

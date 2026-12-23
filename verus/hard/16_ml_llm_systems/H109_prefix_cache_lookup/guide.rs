@@ -14,7 +14,7 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/hard/16_ml_llm_systems/H109_prefix_cache_lookup/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H109` runs every experiment and prints what it says.
-  - To try a SKELETON checkpoint, edit problem.rs in place and restore it, or edit a copy and run
+  - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
     `tools/check-file <copy>` (it verifies any .rs file with the learner settings).
   - `./check verus H109` prints only the last 25 lines of Verus's output. `./check -v verus H109`
     prints all of it.

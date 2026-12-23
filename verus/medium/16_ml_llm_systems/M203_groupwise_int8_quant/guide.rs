@@ -16,7 +16,7 @@ HOW TO USE THIS FILE
     stands; `tools/guide_sync.py -v verus M203` runs every experiment and prints what it says.
   - To try a SKELETON checkpoint, copy problem.rs outside the problem folder (for example to
     /tmp/m203.rs), edit the copy and run `tools/check-file /tmp/m203.rs`: it verifies any .rs file
-    with the learner settings. Editing problem.rs in place and restoring it also works.
+    with the learner settings.
   - `./check -v verus M203` checks problem.rs and prints its whole output. Plain `./check` keeps
     only the last lines, and hides the trigger notes that Verus prints for the foralls.
 Part R: one entry per construct the exercise needs, on the guide's own objects.

@@ -30,7 +30,7 @@
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The function below has a SKELETON: the order in which those entries are used, milestones
-//   included. Try a checkpoint on a copy, checked with `./check -v --scratch <copy>`.
+//   included. Try a checkpoint on a copy, checked with `tools/check-file <copy>`.
 
 use vstd::prelude::*;
 

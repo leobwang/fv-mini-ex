@@ -113,7 +113,7 @@ impl ProcTable {
       Trigger conjunct 3 on the parent field, not on the state: its body reads the state of the
       slot procs[q].parent, a term that a trigger on the state would match again (a matching
       loop).
-      Checkpoints (try each on a copy: `./check -v --scratch <copy>`), with every other body
+      Checkpoints (try each on a copy: `tools/check-file <copy>`), with every other body
       from the solution. inv = self.safety(): "postcondition not satisfied" on
       `final(self).inv()` and on `final(self).safety()`, both in exit only, with ✘ on
       `….parent < NPROC()` and `….parent).state == Running` (the tree prints final(self) as

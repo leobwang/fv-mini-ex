@@ -28,7 +28,7 @@ thing to prove), the **context** (what the verifier may assume at that point) or
 
 Error kinds are the messages under *Reading the verifier output*. Every row is a result the verifier
 really gives on `guide.dfy`; `tools/guide_sync.py dafny M109` checks that. To try a design of your
-own, verify a scratch copy: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
+own, work on a copy and run `tools/check-file <copy>`.
 
 ## Reading the verifier output
 

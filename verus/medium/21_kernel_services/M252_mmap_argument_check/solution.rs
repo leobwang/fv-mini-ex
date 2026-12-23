@@ -45,7 +45,7 @@ verus! {
      needs the assert, for the mask form.                                                   R3
   5. Under MAP_FIXED: the alignment test, then addr + alen <= TASK_SIZE tested without
      computing addr + alen (M250's range check). Return Ok((addr, alen)).                   W1
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`).
+  Checkpoints (try each on a copy: `tools/check-file <copy>`).
   Without the assert of step 4: "postcondition not satisfied" on the ensures' match at two
     exits, `Ok((addr, alen))` and the MAP_FIXED ENOMEM return.
   With only its `/` half: the same, on `alen & 4095 == 0`, at `Ok((addr, alen))`.

@@ -24,8 +24,7 @@
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The two methods below have a SKELETON: the order in which those entries are used, milestones
-//   included. Checkpoint experiments edit this file in place (save, then undo), or a copy checked
-//   with ./check --scratch.
+//   included. To try a checkpoint, copy this file, edit the copy and run `tools/check-file <copy>`.
 
 use vstd::prelude::*;
 use vstd::arithmetic::power2::{pow2, lemma2_to64, lemma_pow2_pos};

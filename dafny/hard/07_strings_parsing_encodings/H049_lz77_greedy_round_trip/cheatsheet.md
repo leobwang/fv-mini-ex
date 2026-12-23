@@ -205,4 +205,4 @@ the range of the one new `Copy`, and the hypothesis covers the rest of the list.
 | a quantified `requires` from one lemma per position | `forall p \| lo <= p < hi ensures Q(p) { L(…, p - lo); }` | R4 |
 | a quantifier Dafny can trigger | over positions: `forall p :: i <= p < i + l ==> s[p - d] == s[p]` | |
 | `Decode` / `Compress` one step | nothing: they unfold one level on `[t] + rest` by themselves | |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy outside the repo, `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

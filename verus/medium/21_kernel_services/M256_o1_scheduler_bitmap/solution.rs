@@ -56,7 +56,7 @@ impl RunQueue {
          when q is p or bit q of b0 is 1. Its `requires` says what b is.                      R2
       5. Store b in self.bitmap. well_formed() follows: at p the bit is set and the queue
          nonempty; at every other q both are unchanged.
-      Checkpoints (try each on a copy: `./check -v --scratch <copy>`). Without step 4:
+      Checkpoints (try each on a copy: `tools/check-file <copy>`). Without step 4:
       "postcondition not satisfied" on final(self).well_formed(). Step 4 without its
       `requires`: "bitvector assertion not satisfied", twice (Verus checks a 32-bit and a 64-bit
       usize). Step 4 with self.bitmap in place of b0: "unsupported for bit-vector", and nothing

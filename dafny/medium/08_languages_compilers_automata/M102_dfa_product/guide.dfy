@@ -11,7 +11,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/medium/08_languages_compilers_automata/M102_dfa_product/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny M102` runs every experiment and prints what it says.
-    A scratch copy anywhere: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
+    To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (walkers on the integer line, no
   automaton: W1 pairs a position with a counter, W2 shifts one walking rule built from a lambda;

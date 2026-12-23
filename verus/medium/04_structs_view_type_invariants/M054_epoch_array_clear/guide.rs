@@ -14,9 +14,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/medium/04_structs_view_type_invariants/M054_epoch_array_clear/guide.rs`
     verifies the file as it stands; `tools/guide_sync.py -v verus M054` runs every experiment and
-    prints what it says. check-file takes only problem.rs, solution.rs or guide.rs (it refuses a
-    renamed copy such as x1.rs): to try a SKELETON checkpoint in problem.rs, edit problem.rs in
-    place, save, and undo afterwards.
+    prints what it says. To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit
+    the copy and run `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no epochs, no stamps).
 Assumed: Verus basics (fn, requires/ensures, structs and impl blocks, u32/u64/usize and overflow

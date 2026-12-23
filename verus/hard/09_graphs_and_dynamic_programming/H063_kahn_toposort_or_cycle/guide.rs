@@ -14,7 +14,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/hard/09_graphs_and_dynamic_programming/H063_kahn_toposort_or_cycle/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H063` runs every experiment and prints what it says.
-  - To try a checkpoint of the exercise's SKELETON, edit problem.rs in place and restore it.
+  - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (switches and tickets, no graph).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants, u32/u64, Vec and v@,

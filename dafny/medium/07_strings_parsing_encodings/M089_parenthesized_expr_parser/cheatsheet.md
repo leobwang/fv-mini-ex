@@ -218,4 +218,4 @@ regrouping is on the slices `Parse` takes.
 | the hypothesis with another extra argument | `L(l, <what l is followed by>);` | R4 |
 | make a fact about `F(x + y)` apply to `F(("<" + x + y)[1..])` | `assert ("<" + x + y)[1..] == x + y;` | R5 |
 | parse-of-print with an arbitrary rest | regroup (R5), then the hypothesis on `l` with the tail as rest (R4) | W1 |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy outside a problem folder: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

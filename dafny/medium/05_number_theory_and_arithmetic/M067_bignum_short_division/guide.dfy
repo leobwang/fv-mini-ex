@@ -12,9 +12,8 @@ HOW TO USE THIS FILE
   - From a terminal: `tools/check-file dafny/medium/05_number_theory_and_arithmetic/M067_bignum_short_division/guide.dfy`
     verifies the file as it stands; `tools/guide_sync.py -v dafny M067` runs every experiment and
     prints what it says.
-  - `tools/check-file` accepts only files inside a problem folder. To verify a scratch copy
-    anywhere else with the checker's learner flags:
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <path>`.
+  - To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects (no digit values,
 no division of a digit sequence). There is no Part W: the exercise itself is the combination.
 Assumed: Dafny basics (methods, `for` loops with invariants, sequences and slices), M020's

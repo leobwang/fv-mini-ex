@@ -53,8 +53,7 @@ must be proved at all). Then it lists its experiments:
 
 Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py verus H142` checks that.
 To try a SKELETON checkpoint, copy `problem.rs` or `solution.rs` anywhere, change the copy, and
-run `tools/check-file <copy>` (the same as `./check --scratch <copy>`; add `-v` to `./check` to see
-every error and its whole tree).
+run `tools/check-file <copy>` (it prints every error and its whole tree).
 
 ## Reading the verifier output
 

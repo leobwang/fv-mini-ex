@@ -22,9 +22,9 @@
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The function below has a SKELETON: the order in which those entries are used (it also plans
 //   the five milestones).
-//   To try a checkpoint, edit problem.rs in place and restore it.
-//   The SKELETON's step 2 roles and the cheatsheet's "The main loop's invariant" usually give
-//   every formula; H3 spells them out if you get stuck.
+//   To try a checkpoint, copy this file, edit the copy and run `tools/check-file <copy>`. The
+//   SKELETON's step 2 roles and the cheatsheet's "The main loop's invariant" usually give every
+//   formula; H3 spells them out if you get stuck.
 
 use vstd::prelude::*;
 use vstd::set_lib::set_int_range;

@@ -11,7 +11,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/hard/08_languages_compilers_automata/H060_dfa_pumping_lemma/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny H060` runs every experiment and prints what it says.
-    A scratch copy anywhere: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
+    To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a walker on the integer line,
   no automaton, no pigeonhole: W1 repeats a word that brings the walker back, W2 cuts a word at

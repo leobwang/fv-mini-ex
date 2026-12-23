@@ -14,7 +14,7 @@
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The function below has a SKELETON: the order in which those entries are used.
-//   To try a checkpoint, edit problem.rs in place and restore it.
+//   To try a checkpoint, copy this file, edit the copy and run `tools/check-file <copy>`.
 
 use vstd::prelude::*;
 
@@ -42,8 +42,7 @@ verus! {
   outer prev1 invariant: "postcondition not satisfied" on r == lps_spec(…), and the inner prev1
   invariant is "not satisfied before loop". Without cur.len() == i: "invariant not satisfied at
   end of loop body" on cur's entries invariant, and a second one on the outer prev1.len()
-  invariant. Plain ./check prints only the last 25 lines, so it shows the first error and the
-  count "2 errors"; run ./check -v verus M119 to see both.
+  invariant. Run ./check -v verus M119 to see both in full.
 */
 // BEGIN SPEC
 spec fn larger(x: int, y: int) -> int {

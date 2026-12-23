@@ -36,7 +36,7 @@ verus! {
   3. One bit-vector assert whose fact is both postconditions. Its `requires` says what r is and
      restates the depth bound: at hardirq(p) == 15 the add would carry into the NMI field.      R2
   4. Return r.
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). Without step 1: "possible
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). Without step 1: "possible
   arithmetic underflow/overflow" on `p + HARDIRQ_OFFSET`. With step 1 but no `requires`:
   "bitvector assertion not satisfied". Without step 3: "postcondition not satisfied" on both
   clauses. With step 3 but without the depth bound in its `requires`: "bitvector assertion not

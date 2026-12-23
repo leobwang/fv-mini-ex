@@ -303,5 +303,5 @@ fails.
 | induction one group per step | `if \|bs\| >= 3 { …; L(bs[3..]); }` | R4 |
 | induction that follows a decoder | `L(s[4..], Decode(s[4..]).value);` (or `bs[3..]`) | R5 |
 | make the recursive call required | `lemma {:induction false} L(…)` | R4 |
-| find the line behind "out of resource" | verify a scratch copy with `--isolate-assertions` | |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; for a scratch copy outside a problem folder, `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| find the line behind "out of resource" | on a scratch copy: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 --isolate-assertions <copy>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

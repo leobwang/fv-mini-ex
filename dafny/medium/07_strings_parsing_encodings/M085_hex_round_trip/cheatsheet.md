@@ -254,4 +254,4 @@ for nibbles are arithmetic the verifier knows.
 | induction two characters per step | `if \|s\| >= 2 { L(s[2..]); }` | R5 |
 | induction that follows a decoder | `if \|s\| > 0 { L(s[2..], bs[1..]); }` (both arguments shrink) | W1 |
 | make the recursive call required | `lemma {:induction false} L(…)` | R5 |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; for a scratch copy outside a problem folder, `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

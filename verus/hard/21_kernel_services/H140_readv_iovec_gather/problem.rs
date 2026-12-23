@@ -70,7 +70,7 @@ verus! {
      lemma_flat_prefix, then asserts the address fact on the first i + 1 segments: that index
      term is what is_prefix_of carries over to the whole iovec (R4). check_iov is step 1; it calls lemma_flat_push on every
      pass and lemma_flat_prefix at its EINVAL return inside the loop (R5, R6, R7).            R1–R7
-  Checkpoints, each a change to the solution (try them on a copy: `./check -v --scratch <copy>`).
+  Checkpoints, each a change to the solution (try them on a copy: `tools/check-file <copy>`).
   In gather. Without step 1: "invariant not satisfied before loop" on the outer validation
   invariant. Without that invariant: "invariant not satisfied before loop" on the inner loop's
   copy of it. Without the inner copy: "possible arithmetic underflow/overflow" on `base + j`

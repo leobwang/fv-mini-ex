@@ -15,7 +15,7 @@ HOW TO USE THIS FILE
   - From a terminal: `tools/check-file verus/hard/16_ml_llm_systems/H111_bpe_encode_round_trip/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H111` runs every experiment and prints what it says.
   - To try a SKELETON checkpoint, edit a copy of solution.rs (delete the step) and run
-    `tools/check-file <copy>` on it, or edit problem.rs in place and restore it.
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a shelf row of item codes and a
 recode plan: swap_code stands in for one pass, recoded for the encoder after k rules; no ids, no

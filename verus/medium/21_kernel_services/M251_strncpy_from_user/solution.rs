@@ -40,7 +40,7 @@ verus! {
        None: return Err(Errno::EFAULT). The witness k = i is found by itself (the getter
          mentions um.byte(src + i)); every byte below i comes from the R3 invariant.          R4
   4. After the loop all count bytes were copied and none was a NUL: return Ok(out).
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). Without the bound of
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). Without the bound of
   step 2: "possible arithmetic underflow/overflow" on `src + i`. With `src + i <= USER_LEN` as
   the bound: "invariant not satisfied before loop" on it. With no #[trigger] mark (Verus's own
   trigger out[k]): "postcondition not satisfied" on the ensures' match, at the None exit

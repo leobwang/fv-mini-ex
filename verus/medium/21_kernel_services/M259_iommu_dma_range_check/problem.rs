@@ -40,7 +40,7 @@ verus! {
      perm_ok's own form, need = IOMMU_WRITE or IOMMU_READ and `perms & need == need`, then
      Some(frame * PAGE + iova % PAGE). The sum cannot overflow: well_formed bounds
      frame < NFRAMES, and the verifier uses that fact at the entry you just read.               R2
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). Without step 1: "postcondition
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). Without step 1: "postcondition
   not satisfied" on the counter clause, at both exits (the early `return None` and the end of
   the body). Without step 3: "precondition not satisfied" pointing into std_specs/vec.rs, on
   table[page as usize], with the note "value may be out of range of the target type" on
@@ -126,7 +126,7 @@ fn translate(table: &Vec<Option<(u64, u8)>>, iova: u64, write: bool, calls: &mut
      after exhibiting the first byte of the range on page p: the larger of iova and p * PAGE,
      as a `let ghost` int. Assert that it does not translate.                                  R4
   6. After the loop, every page up to last was checked: return true.                          R5
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). Without step 1: "possible
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). Without step 1: "possible
   arithmetic underflow/overflow" on `iova + len - 1`, and "postcondition not satisfied" at the
   final `true`. Without the step 2 assert: "postcondition not satisfied" at that `return false`.
   With `iova + len > end` as the test: "possible arithmetic underflow/overflow" on `iova + len`.

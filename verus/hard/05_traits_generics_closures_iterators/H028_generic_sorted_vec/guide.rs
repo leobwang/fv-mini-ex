@@ -14,9 +14,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/hard/05_traits_generics_closures_iterators/H028_generic_sorted_vec/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H028` runs every experiment and prints what it says.
-  - tools/check-file takes only problem.rs, solution.rs, guide.rs or cheatsheet.md in the problem
-    folder; on any other name it prints "not a problem file". To try a change on the exercise,
-    edit problem.rs in place and run `./check -v verus H028`.
+  - To try a change on the exercise, copy your problem.rs (or solution.rs), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no TotalOrder, no SortedVec).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants and decreases, Vec and

@@ -56,7 +56,7 @@ verus! {
      range".                                                                                   R3
   4. slots.push(new) and return Ok(()). wf(final(slots)@) needs no step: new passed slot_ok,
      and the two scans showed it overlaps no old slot in either sense.                        R4
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). With `new.uaddr + new.npages
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). With `new.uaddr + new.npages
   * 4096 > TASK_SIZE` in place of both host-range tests: "possible arithmetic underflow/overflow"
   on `new.npages * 4096` and on the `+` (keep the TASK_SIZE / 4096 test in front, and only the
   `+` fails). Without the TASK_SIZE / 4096 test: the same message on
@@ -225,7 +225,7 @@ fn set_memslot(slots: &mut Vec<Slot>, new: Slot) -> (r: Result<(), Errno>)
      sum stays below TASK_SIZE. The Some clause's `exists` needs no step: the read of slots[i]
      supplies its witness.                                                                     W1
   3. After the loop no slot contains gfn: return None.
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). Without the restated wf:
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). Without the restated wf:
   "possible arithmetic underflow/overflow" on `s.uaddr + (gfn - s.base_gfn) * 4096` and on
   `(gfn - s.base_gfn) * 4096`. Without the not-found invariant: "postcondition not satisfied" on
   the `r is None` clause at None. With the two tests of step 2 swapped: "possible arithmetic

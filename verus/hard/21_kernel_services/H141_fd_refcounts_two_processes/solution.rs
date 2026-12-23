@@ -171,7 +171,7 @@ pub proof fn lemma_count_bound(s: Seq<Option<u32>>, f: u32)
      mention the term count(s.update(i, None), f) in an assert. Clearing slot i lowers the count
      by one, so it was at least 1, and well_formed() says refc[f] is that count plus the other
      table's.                                                                              R2
-  Checkpoints (try each on a copy: `./check -v --scratch <copy>`). In lemma_count_update:
+  Checkpoints (try each on a copy: `tools/check-file <copy>`). In lemma_count_update:
   without the last-slot =~= assert, "postcondition not satisfied"; without the recursive call,
   or without the other =~= assert, the same. In lemma_count_bound, without the recursive call:
   "postcondition not satisfied". In lemma_no_dangling, without the assert: "postcondition not
@@ -263,7 +263,7 @@ impl Kernel {
       5. At refc[f] == 0: set slot fd of process pid to Some(f as u32) (R4), set refc[f] to 1,
          call lemma_wf_step(old(self), self, ...) (R5), and return Ok(fd).
       6. After the loop every file is in use: return Err(Errno::ENFILE).
-      Checkpoints (try each on a copy: `./check -v --scratch <copy>`). In lemma_wf_step,
+      Checkpoints (try each on a copy: `tools/check-file <copy>`). In lemma_wf_step,
       without the broadcast use: "postcondition not satisfied" on b.well_formed(). In the body,
       without the lemma_wf_step call: "postcondition not satisfied" on final(self).well_formed().
       Each invariant deleted in turn (the runs with a "precondition" error also print the note

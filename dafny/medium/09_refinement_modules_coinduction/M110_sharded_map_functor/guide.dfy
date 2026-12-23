@@ -14,8 +14,7 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/medium/09_refinement_modules_coinduction/M110_sharded_map_functor/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny M110` runs every experiment and prints what it says.
-    To try your own variant, copy the file to a scratch folder and run
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
+    To try your own variant, copy the file, edit the copy and run `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (sparse vectors, no shards).
 Assumed: E101 (abstract module, refines, bodiless functions with ensures), M105 (a hidden

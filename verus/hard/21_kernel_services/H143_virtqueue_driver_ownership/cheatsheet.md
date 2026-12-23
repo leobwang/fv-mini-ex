@@ -54,7 +54,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | assertion failed on an `assert forall` | the body was not proved for an arbitrary value | a witness `assert` inside the `by` block (R3) |
 | possible arithmetic underflow/overflow | an exec `+` or `-` may leave its type | `wrapping_add` for a free-running index (R6), a bound from a lemma for a count (W2) |
 | `datatype is opaque here` under a set `==` | a set equality the solver did not compare element by element | `assert(a =~= b);` first (R4) |
-| note: function body check: not all errors may have been reported | Verus stopped listing errors in that function | fix the listed ones and rerun, or `./check -v --scratch <copy>` |
+| note: function body check: not all errors may have been reported | Verus stopped listing errors in that function | fix the listed ones and rerun |
 
 In the trees `v.len()` is `spec_vec_len(v)`, `v[k]` is `v.view().index(k)`, `old(self)` and
 `final(self)` are `mut_ref_current(old(self))` and `mut_ref_future(old(self))`, `S + T` is
@@ -228,7 +228,7 @@ free list twice (a double free), and `lemma_push`'s `requires` is where that sho
   `wrapping_add` (R6). `num_free + 1` is a count, so it needs a bound instead (W2).
 - **Verus stops listing errors** in a function after a few ("not all errors may have been
   reported"). `./check verus H143` shows only the last 25 lines of the output: use
-  `./check -v verus H143`, or `./check -v --scratch <copy>` for an experiment.
+  `./check -v verus H143`, or `tools/check-file <copy>` for an experiment.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

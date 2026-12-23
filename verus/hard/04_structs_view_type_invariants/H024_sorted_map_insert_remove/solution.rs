@@ -25,8 +25,7 @@
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The two methods below have a SKELETON: the order in which those entries are used, milestones
-//   included. Checkpoint experiments edit this file in place (save, then undo): tools/check-file
-//   rejects a copy as "not a problem file".
+//   included. To try a checkpoint, copy this file, edit the copy and run `tools/check-file <copy>`.
 
 use vstd::prelude::*;
 

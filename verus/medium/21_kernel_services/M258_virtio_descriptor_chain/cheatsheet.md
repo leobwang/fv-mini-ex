@@ -59,8 +59,7 @@ must be proved at all). Then it lists its experiments:
 
 Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py verus M258` checks that.
 To try a step of the exercise, edit a copy of `problem.rs` and run `tools/check-file <copy>`
-(the same as `./check --scratch <copy>`). When it says "errors above the tail", run
-`./check -v --scratch <copy>` to see every error.
+(it prints every error; plain `./check` shows only the tail of the output).
 
 ## Reading the verifier output
 

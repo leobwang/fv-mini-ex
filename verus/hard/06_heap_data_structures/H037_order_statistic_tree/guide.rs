@@ -14,9 +14,9 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/hard/06_heap_data_structures/H037_order_statistic_tree/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H037` runs every experiment and prints what it says.
-  - To try a SKELETON checkpoint on the exercise itself: edit problem.rs in place, save, run
-    `./check -v verus H037` (the whole output; plain `./check` shows only the last 25 lines), then
-    undo.
+  - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
+    `tools/check-file <copy>` (it prints the whole output; plain `./check` shows only the last 25
+    lines).
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a hanging Mobile of weights,
 not a search tree of keys).

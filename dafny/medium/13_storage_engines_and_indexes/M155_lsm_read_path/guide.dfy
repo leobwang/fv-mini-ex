@@ -11,9 +11,9 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/medium/13_storage_engines_and_indexes/M155_lsm_read_path/guide.dfy`
     verifies the file as it stands; `tools/guide_sync.py -v dafny M155` runs every experiment and
-    prints what it says. `tools/check-file <file>.dfy` on any other .dfy file (a scratch copy of
-    problem.dfy for a checkpoint experiment) runs `./check --scratch`: the verifier with the
-    learner's settings, no spec check.
+    prints what it says. To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit
+    the copy and run `tools/check-file <copy>` (the verifier with the learner's settings, no spec
+    check).
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a list of numbers, not runs).
 Assumed: Dafny basics (methods, lemmas, `requires`/`ensures`, `while` loops, sequences and

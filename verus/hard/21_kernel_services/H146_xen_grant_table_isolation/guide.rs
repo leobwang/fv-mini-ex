@@ -12,8 +12,9 @@ HOW TO USE THIS FILE
   - When a postcondition or assertion fails, the ✔/✘ tree under the error (--expand-errors)
     shows which part the verifier could not prove.
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
-  - From a terminal: `./check -v --scratch <copy>` verifies a copy of this file as it stands;
-    `tools/guide_sync.py -v verus H146` runs every experiment and prints what it says.
+  - From a terminal: `tools/check-file verus/hard/21_kernel_services/H146_xen_grant_table_isolation/guide.rs`
+    verifies the file as it stands; `tools/guide_sync.py -v verus H146` runs every experiment and
+    prints what it says.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no domains, frames or grants:
 a turnstile, a timetable, storage bins, a concert hall and a garage stand in for them).

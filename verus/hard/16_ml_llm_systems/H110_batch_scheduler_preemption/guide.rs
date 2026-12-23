@@ -14,9 +14,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/hard/16_ml_llm_systems/H110_batch_scheduler_preemption/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H110` runs every experiment and prints what it says.
-  - To try a SKELETON checkpoint, edit problem.rs in place and restore it. (A copy saved outside
-    the problem folders also works: `./check --scratch <file>` verifies it with the learner's
-    settings and no spec check, and tools/check-file does that for any other .rs file.)
+  - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
+    `tools/check-file <copy>` (the learner's settings, no spec check).
   - `./check -v verus H110` checks problem.rs and prints its whole output. Plain `./check` keeps
     only the last lines, and hides the trigger notes that Verus prints for the foralls.
 Part R: one entry per construct the exercise needs, on the guide's own objects.

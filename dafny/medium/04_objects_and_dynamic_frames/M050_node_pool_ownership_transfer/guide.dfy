@@ -11,9 +11,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/medium/04_objects_and_dynamic_frames/M050_node_pool_ownership_transfer/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny M050` runs every experiment and prints what it says.
-    tools/check-file takes only the repo's own problem, solution and guide files. To verify a
-    scratch copy elsewhere, call Dafny directly from the repo root:
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
+    To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no pool, no node, no free list).
 Assumed: Dafny basics (classes, constructors, methods, `requires`/`ensures`, `modifies`, `old`,

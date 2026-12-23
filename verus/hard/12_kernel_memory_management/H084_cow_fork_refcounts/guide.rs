@@ -14,8 +14,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/hard/12_kernel_memory_management/H084_cow_fork_refcounts/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H084` runs every experiment and prints what it says.
-  - To try a SKELETON checkpoint, edit problem.rs in place and restore it, or edit a copy and run
-    `tools/check-file <copy>` on it (the learner's settings, without the frozen-spec check).
+  - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
+    `tools/check-file <copy>` (the learner's settings, without the frozen-spec check).
   - `./check verus H084` prints only the last 25 lines of Verus's output, which can cut off the
     top of a long ✔/✘ tree. `./check -v verus H084` prints all of it.
 Part R: one entry per construct the exercise needs, on the guide's own objects.

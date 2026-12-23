@@ -28,8 +28,8 @@
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   The two methods below have a SKELETON: the order in which those entries are used, milestones
-//   included. Checkpoint experiments edit this file in place (save, then undo): tools/check-file
-//   rejects a copy as "not a problem file". `./check -v verus H041` prints the whole output.
+//   included. To try a checkpoint, copy this file, edit the copy and run `tools/check-file <copy>`.
+//   `./check -v verus H041` prints the whole output.
 
 use vstd::prelude::*;
 use vstd::arithmetic::div_mod::{lemma_mod_add_multiples_vanish, lemma_small_mod};

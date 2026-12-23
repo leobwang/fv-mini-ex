@@ -205,4 +205,4 @@ range".
 | use `.value` of an `Option` result | under `if F(b).Some? { … F(b).value.1 … }` | *Reading the verifier output* |
 | a loop over a front-recursive spec | `invariant 0 <= i <= a.Length` and `invariant <done so far> ⊕ F(a[i..]) == F(a[..])` | R4 |
 | make the recursive call required | `lemma {:induction false} L(…)` | R2 |
-| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy outside a problem folder: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <file>` | |
+| see what the verifier knows | uncomment a `// ?` probe, or write `assert F;`; on a scratch copy: `tools/check-file <copy>` | |

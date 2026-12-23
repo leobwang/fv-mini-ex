@@ -14,9 +14,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/medium/04_structs_view_type_invariants/M055_sorted_map_lookup/guide.rs`
     verifies the file as it stands; `tools/guide_sync.py -v verus M055` runs every experiment and
-    prints what it says. tools/check-file accepts only problem.rs, solution.rs and guide.rs (a
-    scratch copy gives "not a problem file"): to try a SKELETON checkpoint in problem.rs, edit
-    problem.rs in place, save, and undo afterwards.
+    prints what it says. To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit
+    the copy and run `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a cloakroom, not a key/value map).
 Assumed: Verus basics (fn, requires/ensures, while loops with invariants and decreases, Vec and

@@ -14,9 +14,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/hard/03_vec_and_slice_algorithms/H019_quicksort/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus H019` runs every experiment and prints what it says.
-    `tools/guide_sync.py --verify FILE` (or `--folder PATH`) verifies a scratch copy: tools/check-file
-    accepts only the four files of a problem folder, so a SKELETON checkpoint experiment otherwise
-    edits problem.rs in place.
+    To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no pivot, no ordering between
 entries, no three-piece split, no recursion on the pieces).

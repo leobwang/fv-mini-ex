@@ -225,8 +225,8 @@ induction on `k`, with `InitInv` at `k == 0` and `InvAt` at `k - 1` then `InvSte
 - **`leaderLog[t]` is not "the leader's log now".** It froze when `t`'s leader moved on. A
   conjunct like "every `leaderOf[t]` has log `leaderLog[t]`" is false in reachable states; only a
   node that leads its current term holds its term's leader log.
-- **Checking a SKELETON checkpoint** means one change to a working proof: edit `problem.dfy`
-  temporarily, run `./check dafny H078`, and revert.
+- **Checking a SKELETON checkpoint** means one change to a working proof: copy the
+  file, make the change in the copy and run `tools/check-file <copy>`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a
   probe can pass only because an earlier probe was assumed.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with

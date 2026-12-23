@@ -43,8 +43,8 @@ must be proved at all). Then it lists its experiments:
 | `probe` `code` | uncomment the guide line `// ? code`, save | `✓ known` (it verifies), `✗ unknown` (it fails), or the errors listed |
 
 Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py verus M254` checks that.
-To try a step of the exercise, edit a copy of `problem.rs` and run `./check -v --scratch <copy>`
-(`-v` prints every error, not only the last lines).
+To try a step of the exercise, edit a copy of `problem.rs` and run `tools/check-file <copy>`
+(it prints every error, not only the last lines).
 
 ## Reading the verifier output
 

@@ -12,7 +12,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/medium/09_refinement_modules_coinduction/M113_stream_equality_from_observations/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny M113` runs every experiment and prints what it says.
-    On a scratch copy: `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
+    To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (no gates, no stream of any T).
 Assumed: E103 (a codatatype stream, corecursive functions, equality of two streams) and Dafny

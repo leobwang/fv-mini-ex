@@ -12,9 +12,8 @@ HOW TO USE THIS FILE
   - From a terminal: `tools/check-file dafny/hard/05_number_theory_and_arithmetic/H032_prime_factorization/guide.dfy`
     verifies the file as it stands; `tools/guide_sync.py -v dafny H032` runs every experiment and
     prints what it says.
-  - `tools/check-file` accepts only files inside a problem folder. To verify a scratch copy
-    anywhere else with the checker's learner flags:
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 2 <path>`.
+  - To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on facts that are not the exercise's (no primes, no factor lists).
 Assumed: Dafny basics (methods, lemmas, `while` loops with invariants, sequences, `if`, lemma

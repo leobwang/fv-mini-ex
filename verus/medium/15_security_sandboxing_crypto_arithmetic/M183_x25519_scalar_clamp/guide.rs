@@ -14,8 +14,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file verus/medium/15_security_sandboxing_crypto_arithmetic/M183_x25519_scalar_clamp/guide.rs` verifies the file as it
     stands; `tools/guide_sync.py -v verus M183` runs every experiment and prints what it says.
-  - To try a SKELETON checkpoint, edit problem.rs in place and restore it (tools/check-file runs
-    only the problem, solution, guide and cheatsheet paths, not a scratch copy).
+  - To try a SKELETON checkpoint, copy your problem.rs (or solution.rs), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a plain byte sum, not a
 weighted value), with a given split lemma like the exercise's le_last.

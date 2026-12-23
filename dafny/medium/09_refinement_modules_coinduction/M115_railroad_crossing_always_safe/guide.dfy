@@ -12,8 +12,8 @@ HOW TO USE THIS FILE
   - Run one experiment at a time: a passing `assert` becomes a known fact for the lines after it.
   - From a terminal: `tools/check-file dafny/medium/09_refinement_modules_coinduction/M115_railroad_crossing_always_safe/guide.dfy` verifies the file as
     it stands; `tools/guide_sync.py -v dafny M115` runs every experiment and prints what it says.
-    To try an idea on a scratch copy outside the repo:
-    `.toolchain/dafny/dafny verify --resource-limit 10000000 --cores 1 <file>`.
+    To try a SKELETON checkpoint, copy your problem.dfy (or solution.dfy), edit the copy and run
+    `tools/check-file <copy>`.
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a delay line, no crossing).
 Assumed: M112 (a greatest predicate on a stream, a greatest lemma that calls itself at the next

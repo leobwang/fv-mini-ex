@@ -16,7 +16,7 @@ HOW TO USE THIS FILE
     stands; `tools/guide_sync.py -v verus M200` runs every experiment and prints what it says.
   - To try a SKELETON checkpoint, copy solution.rs outside the problem folder (for example to
     /tmp/m200.rs), delete the step in the copy and run `tools/check-file /tmp/m200.rs` (the
-    verifier with the learner's settings, no spec check); or edit problem.rs in place and restore it.
+    verifier with the learner's settings, no spec check).
 Part R: one entry per construct the exercise needs, on the guide's own objects.
 Part W: entries combined, on objects that are not the exercise's (a room schedule: days of w
 hours stored day by day in one flat Vec, NONE for an hour with no booking; the latest booked hour

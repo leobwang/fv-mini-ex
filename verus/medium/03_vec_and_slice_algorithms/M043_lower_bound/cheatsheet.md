@@ -12,8 +12,8 @@ partition point (R3): a window loop with no early exit whose two regions pin the
 sides. Restating a `requires` fact in the invariant is M042's R3; only giving it a name (`sorted`)
 is new (R2). R4 (midpoint) and R5 (`decreases`) repeat M042's R4 and R1 on this window.
 
-`tools/guide_sync.py --verify FILE` (or `--folder PATH`) verifies a scratch copy; `tools/check-file`
-rejects copies. Otherwise the SKELETON's checkpoint experiments edit `problem.rs` in place.
+To try a SKELETON checkpoint, copy your `problem.rs` (or `solution.rs`), edit the copy and run
+`tools/check-file <copy>`.
 
 ## How to read an entry
 
