@@ -8,7 +8,7 @@
 | Dafny | 4.11.0 | GitHub release `v4.11.0`; sha256 per platform in `tools/setup.sh` |
 | Verus | 0.2026.09.27.3cf1832 (bundled Z3 4.16.0) | GitHub release `release/0.2026.09.27.3cf1832`; sha256 in `tools/setup.sh` |
 | Rust (for Verus) | 1.98.1 | rustup |
-| Python (checker) | ≥ 3.8, stdlib only | system |
+| Python (checker) | ≥ 3.9, stdlib only | system |
 
 | Platform | Status |
 |---|---|

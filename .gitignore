@@ -4,3 +4,6 @@ lean/.lake/
 __pycache__/
 .specs.lock
 *.json.tmp
+# leftovers of verifier runs
+.verus-solver-log/
+*.long-type-*.txt

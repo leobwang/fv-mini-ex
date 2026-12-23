@@ -362,6 +362,8 @@ def norm_code(s: str) -> str:
 def smt_cmd(lang_name: str, path: str) -> list[str]:
     if lang_name == "dafny":
         return [check.tool("dafny"), "verify", "--resource-limit", str(check.DAFNY_RLIMIT["learner"]),
+                # the resource limit decides; Dafny's default 30 s wall-clock limit fails on a busy machine
+                "--verification-time-limit", "300",
                 "--cores", "1", path]
     return [check.tool("verus"), "--crate-type=lib", "--no-cheating", "--rlimit",
             str(check.VERUS_RLIMIT["learner"]), "--num-threads", "1", "--expand-errors",

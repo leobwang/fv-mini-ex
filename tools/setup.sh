@@ -131,4 +131,4 @@ else
   fi
 fi
 
-[ $CHECK_ONLY = 1 ] || say "done. Try: ./check lean E01"
+[ $CHECK_ONLY = 1 ] || say "done. Try: ./check lean E001"
