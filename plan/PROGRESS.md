@@ -71,9 +71,11 @@ agents. Two or three full topics at a time.
   E080; plus any later drops).
 - Phase 5 is done: every R21–R69 problem exists in all three languages and is tagged; the specs of all 49 rows were compared
   (`plan/shared-spec-comparison.json`), and the eleven rows that missed a clause somewhere are fixed, reviewed and committed.
-- Phase 6 (docs): running, `plan/coordinator/docs.workflow.js` (pass finished labels in `args.done` to continue it; copies of its
-  input notes are in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/docs-inputs/`, to be put in `<scratch>/docs/`).
-  Then: regenerate the three INDEX.md files, the full Lean check, VERSIONS.md.
+- Phase 6 (docs): README, DESIGN, the three REFERENCE.md, ANNOTATION_EFFECTS/TACTIC_STATES and the check-file wording are done and
+  committed (2026-12-23). Running: `plan/coordinator/corrections.workflow.js` (`wf_59ea73da-7f6`): wrong statements the doc checks found in
+  problem files (list: `<scratch>/docs/open-points.txt`), the three SYLLABUS.md, shared.md row texts, Lean H125 (R34: freeze associativity).
+  Then: rerun §12 on the changed problems and commit; `./check --index`; the full Lean check (running, 60 IDs at a time); VERSIONS.md.
+  Heavy checks: queue them with `srun --mem=14G -c 8`; a plain command gets at most 8 GB and is refused when the machine is full.
 - Lean needs no densify pass: E001–E193, M001–M416, H001–H242 have no gaps (851 problems).
 
 ## Phase status
