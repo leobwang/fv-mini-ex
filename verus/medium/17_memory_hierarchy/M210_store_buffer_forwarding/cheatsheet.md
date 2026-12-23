@@ -119,10 +119,12 @@ the `=~=` (R2). The exercise's lemma has the same three lines, for `apply`.
 
 ## Part 2 · `load`
 
-Statement: `load(a)` (with `a < mem.len()`) returns `view()[a]`. The code scans the buffer from the
-youngest store to the oldest and returns the first value stored to `a`, else `mem[a]`. The proof
-ties the view to the part not yet scanned: the stores from `i` on are younger, and none of them is
-to `a`, so `view()[a] == apply(mem@, stores@.take(i))[a]`.
+Statement: `load(a)` (with `a < mem.len()`) returns `r` with two properties. **Forwarding**: either
+some `stores[i]` is `(a, r)` and no later store goes to `a`, or no store goes to `a` and `r` is
+`mem[a]`. **View**: `r == view()[a]`. The code scans the buffer from the youngest store to the
+oldest and returns the first value stored to `a`, else `mem[a]`. The proof has one invariant per
+property: no store from `i` on (the scanned, younger part) goes to `a`; and
+`view()[a] == apply(mem@, stores@.take(i))[a]`, which ties the view to the part not yet scanned.
 
 ### Prefixes
 
@@ -153,6 +155,11 @@ Placeholders: `v: &Vec<u8>`, the scan bound `n <= v.len()`, looking for the last
 | off R5 `n <= v.len(),` | ✗ precondition `if v[i - 1] == 0 {` |
 | off R5 `forall\|j: int\| i <= j < n ==> v[j] != 0,` | ✗ postcondition `return Some(i - 1);` · ✗ postcondition `r is None ==> forall\|j: int\| 0 <= j < n ==> v[j] != 0` · ✘ `!(old(v).view().index(j) == 0)` |
 
+In the exercise the scanned-part invariant says that no store from `i` on goes to `a`, with
+`self.stores[j]` as its trigger. Without it, both returns fail the forwarding clause. That clause has
+an `exists`, but it needs no step: its trigger is `self.stores[i]`, and the read `self.stores[i - 1]`
+gives the verifier the index.
+
 In the exercise the restated fact is `a < self.mem.len()`: without it the `update` facts at `a`
 inside the loop fail (R6), so `return e.1` fails its postcondition.
 
@@ -176,7 +183,7 @@ Only the first clause fails: the second one needs no length.
 Before the loop `take(len)` is `v@` (R4). Each pass splits `take(i)` into `take(i - 1)` plus
 `v[i - 1]` (R4) and applies W1 to it, and an odd `v[i - 1]` is returned at once (R5). After the
 loop, `take(0)` is empty and `last_odd(0, take(0))` is 0 by itself. The exercise's `load` is this
-loop with `apply`, `lemma_apply_push`, and R6's length call added.
+loop with `apply`, `lemma_apply_push`, R6's length call, and R5's invariant about the scanned part.
 
 | Experiment | Verifier |
 |---|---|
@@ -237,6 +244,9 @@ casts to `usize` exactly. Placeholders: `q: &mut Vec<u64>` (pixels to clear), `c
   the loop (restate it: loop isolation, R5).
 - **`take(i)` is not `take(i - 1).push(..)` until you say so** (R4), and the loop's start needs
   `take(len) =~= stores@` before the `while`.
+- **`load` has two invariants, one per ensures clause.** The view invariant alone leaves the
+  forwarding clause unproved at both returns; the scanned-part invariant alone leaves the view clause
+  unproved at both.
 - **In `store`, call the lemma on `old(self).stores@`**, the buffer before the push (R7).
   `self.stores@` after the push is the pushed sequence, which is the lemma's left side, not its
   argument.
@@ -255,6 +265,7 @@ casts to `usize` exactly. Placeholders: `q: &mut Vec<u64>` (pixels to clear), `c
 | base case `s` empty: unfold twice | `reveal_with_fuel(apply, 2);` | R3 |
 | the invariant holds before the scan | `assert(s.take(s.len() as int) =~= s);` | R4 |
 | a backward scan with an early return | `while i > 0 invariant i <= len, <restated requires>, J decreases i { … return …; … i = i - 1; }` | R5 |
+| no match in the scanned, younger part | `forall\|j: int\| i <= j < self.stores.len() ==> (#[trigger] self.stores[j]).0 != a` | R5 |
 | split the prefix by one entry | `assert(s.take(i as int) =~= s.take(i - 1).push(e));` | R4 |
 | apply a push lemma to that prefix | `lemma_apply_push(self.mem@, t, e);` with `t = s.take(i - 1)` | W1 |
 | `update` facts at an index of a spec fn's result | `lemma_apply_len(self.mem@, t);` | R6 |

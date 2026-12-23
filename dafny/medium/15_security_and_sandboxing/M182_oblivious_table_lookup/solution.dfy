@@ -13,15 +13,18 @@
 //   the first n cells are secret (say a MAC tag) and the attacker supplies at most the next n
 //   (its guess). Say whether the two halves are equal, with trace Pairs(n, n) whatever the
 //   cells hold, so it cannot stop at the first mismatch as memcmp does: the trace would then
-//   show how long a prefix of the secret the guess got right. The storage and trace fields are
-//   banned outside the frozen spec, and the spec functions are ghost.
+//   show how long a prefix of the secret the guess got right. Prove that leak in EarlyExitLeaks:
+//   EarlyExit(s, n, 0) is the answer (.0) and the trace (.1) of a compare that stops at the first
+//   mismatch, on a table with cells s. Return a length n and two tables of 2 * n cells with the
+//   same guess and different secrets, where the answers agree and the traces differ. The storage
+//   and trace fields are banned outside the frozen spec, and the spec functions are ghost.
 // BANNED: contents, trace
 //
 // GUIDE
-//   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
+//   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
 //     cheatsheet.md   read
 //     guide.dfy       run the experiments; Dafny re-verifies as you type
-//   Each method below has a SKELETON: the order in which those entries are used.
+//   Each method or lemma below has a SKELETON: the order in which those entries are used.
 
 /* SKELETON · Lookup
   1. Give v a start value (it must be assigned on every path), then one loop over every
@@ -141,16 +144,54 @@ method CtEqual(m: Memory, n: nat) returns (eq: bool)
   }
 }
 
+/* SKELETON · EarlyExitLeaks
+  One multiple assignment to n, s and t, then nothing: Dafny evaluates EarlyExit on concrete
+  sequences by itself. Both answers must be the same and the traces must not, so pick two
+  secrets that are both wrong for one guess, at different indices.                          R5
+  Checkpoints. An empty body: "out-parameter 's', which is subject to definite-assignment
+  rules, might be uninitialized at this return point", the same for t, and postcondition
+  errors on the first ensures. n = 1 with two wrong secrets, or n = 2 with both wrong at the
+  same index: "a postcondition could not be proved on this return path", related location the
+  .1 ensures. One right secret and one wrong: the same error on the .0 ensures. Two different
+  guesses: the same error on the first ensures.
+*/
+
+// BEGIN SPEC
+// The early-exit compare, from pair i on: its answer and the trace of its reads.
+ghost function EarlyExit(s: seq<int>, n: nat, i: nat): (bool, seq<Event>)
+  requires i <= n && 2 * n <= |s|
+  decreases n - i
+{
+  if i == n then (true, [])
+  else if s[i] != s[n + i] then (false, [Rd(i), Rd(n + i)])
+  else var (eq, rest) := EarlyExit(s, n, i + 1); (eq, [Rd(i), Rd(n + i)] + rest)
+}
+
+// Same length, same guess, same answer, but different traces.
+lemma EarlyExitLeaks() returns (n: nat, s: seq<int>, t: seq<int>)
+  ensures |s| == |t| == 2 * n && s[n..] == t[n..]
+  ensures EarlyExit(s, n, 0).0 == EarlyExit(t, n, 0).0
+  ensures EarlyExit(s, n, 0).1 != EarlyExit(t, n, 0).1
+// END SPEC
+{
+  n, s, t := 2, [1, 0, 0, 0], [0, 1, 0, 0];  // WHY: both secrets are wrong for the guess [0, 0], at index 0 and at index 1
+}
+
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Both traces have a fixed length, so both loops run to the end whatever the data: Lookup
     reads every address and keeps one value (W1), CtEqual reads every pair and keeps a flag
     (W2). Each loop needs one invariant for the trace and one for the result.
+    EarlyExitLeaks needs no proof steps, only good witnesses (R5).
 H2. The trace invariant extends old(m.Trace()) by the part done so far: Scan(i) in Lookup,
     Pairs(n, i) in CtEqual (R2). Lookup's value invariant holds only once secret is passed
     (R3). CtEqual's flag invariant is an <==> over the indices compared so far (R4).
+    EarlyExitLeaks: two pairs are enough. One secret differs from the guess in its first cell,
+    the other only in its last, so the compare stops after one pair or after two.
 H3. Lookup:  invariant m.Trace() == old(m.Trace()) + Scan(i)
              invariant i > secret ==> v == m.Cells()[secret]
     CtEqual: invariant m.Trace() == old(m.Trace()) + Pairs(n, i)
              invariant eq <==> forall j :: 0 <= j < i ==> m.Cells()[j] == m.Cells()[n + j]
     (body: x := m.Read(i); y := m.Read(n + i); eq := eq && x == y;)
+    EarlyExitLeaks: n := 2 and the guess [0, 0], so s and t both end in 0, 0; the secret in s is
+    [1, 0]. Choose the one in t.
 */

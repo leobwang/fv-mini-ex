@@ -24,9 +24,13 @@ propagates what `lo` generates. A carry-lookahead adder computes the carry into 
 the block of positions `0 .. i - 1`. The **Kogge-Stone network** computes all those blocks at once
 in about log2 n levels: `ks(x, k)` is the network after k levels, where level k combines each node
 i with node i - 2^(k-1), when there is one. `ks_carry(a, b, levels, i)` reads the carry into bit i
-off node i - 1, and `ks_sum` xors it into the sum bit. The theorem says that with enough levels
-(2^levels >= n) the network's sum is the ripple adder's sum, and that it adds:
-`val(sum) + b2n(carry out) * 2^n == val(a) + val(b)`.
+off node i - 1, and `ks_sum` xors it into the sum bit. The **sequential scan** `scan(x, acc)` computes
+the same prefixes one at a time: it keeps a running pair, `acc` at first, and puts `x[0]`, `x[1]`, …
+above it. The network may regroup the pairs because `comb` is **associative**; the spec states that as
+`comb_assoc`, a frozen check whose empty body verifies. You prove two theorems, each for enough levels
+(2^levels >= the number of nodes). `ks_is_scan`: the network computes the same prefixes as the scan
+started at the empty block's pair. `ks_adder_correct`: the network's sum is the ripple adder's sum, and
+it adds: `val(sum) + b2n(carry out) * 2^n == val(a) + val(b)`.
 
 ## How to read an entry
 
@@ -60,17 +64,16 @@ just `x`).
 
 ---
 
-## Part 1 · `ks_adder_correct`
+## Part 1 · `ks_is_scan`
 
-Statement: for bit sequences `a`, `b` of the same length n and a level count `levels` with
-`pow2(levels) >= n`, the Kogge-Stone sum `ks_sum(a, b, levels)` equals the ripple adder's sum
-`ripple(a, b, false).0`, and its value plus the carry out times 2^n is `val(a) + val(b)`. Five
-milestones carry the work: `ks_len` (levels keep the length), `fold_concat` (the carry-lookahead
-merge rule), `ks_span` (the span invariant), `ripple_lookahead` (ripple carries are lookahead
-carries) and `ripple_value` (M132's theorem). Two given helpers name blocks: `fold_comb(s)` is the
-pair of the block `s` (`s[0]` lowest; the empty block has `g = false`, `p = true`), so the window
-`[lo, hi)` of `x` is `fold_comb(x.subrange(lo, hi))`; `lookahead(s, cin)` is the carry out of the
-block `s` for carry-in `cin`.
+Statement: for a sequence `x` of pairs and a level count `levels` with `pow2(levels) >= x.len()`,
+`ks(x, levels) == scan(x, GP { g: false, p: true })`: node by node, the network's output is the
+sequential scan's. Three milestones carry the work: `fold_concat` (the carry-lookahead merge rule),
+`ks_span` (the span invariant) and `scan_window` (node `i` of the scan started at `acc` is the window
+`[0, i + 1)` with `acc` below it). `ks_len` (levels keep the length) is given with its proof, which is
+R1's; `ks_span` is an induction on `k` too. A given helper names blocks:
+`fold_comb(s)` is the pair of the block `s` (`s[0]` lowest; the empty block has `g = false`,
+`p = true`), so the window `[lo, hi)` of `x` is `fold_comb(x.subrange(lo, hi))`.
 
 ### Induction on the level number
 
@@ -104,8 +107,8 @@ something about `(s + t).drop_first()`. The verifier does not see by itself that
 | off R2 `assert((s + t).drop_first() =~= s.drop_first() + t);` | ✗ postcondition `any(s + t) == (any(s) \|\| any(t))` |
 
 In the exercise the same two lines prove `fold_concat`. `comb` is associative and the verifier
-regroups `comb(comb(u, v), w)` into `comb(u, comb(v, w))` by itself, so no lemma about `comb` is
-needed: only the shape of the induction.
+regroups `comb(comb(u, v), w)` into `comb(u, comb(v, w))` by itself, as in the
+frozen check `comb_assoc`, so no call is needed: only the shape of the induction.
 
 ### A window of one position
 
@@ -124,7 +127,8 @@ Placeholders: `x: Seq<bool>`, `0 <= i < x.len()`, and the one-position window
 
 Both probes hold, and the postcondition still fails without the step: the length 0 is known, but
 nothing has unfolded the call on the empty rest. `ks_span`'s base case (`k == 0`, a window of one
-node) is this situation with `fold_comb`, whose empty block is `GP { g: false, p: true }`.
+node) is this situation with `fold_comb`, whose empty block is `GP { g: false, p: true }`. So is node 0
+in `scan_window`.
 
 ### Reading a level built by `Seq::new`
 
@@ -177,6 +181,18 @@ Placeholders: the guide's `total(s)`, the sum of the entries, and
 Without the length, both the `assert forall` (R4: no index of `lift(x, k)` can be read) and the
 `=~=` (the lengths) fail.
 
+In `ks_is_scan` the lemma called at `i` is `ks_span`. There the `ensures` is the equality of the two
+sequences itself, so the lengths and the `forall` are enough: no `=~=` line.
+
+## Part 2 · `ks_adder_correct`
+
+Statement: for bit sequences `a`, `b` of the same length n and a level count `levels` with
+`pow2(levels) >= n`, the Kogge-Stone sum `ks_sum(a, b, levels)` equals the ripple adder's sum
+`ripple(a, b, false).0`, and its value plus the carry out times 2^n is `val(a) + val(b)`. It uses
+`ks_span` again and two more milestones: `ripple_lookahead` (ripple carries are lookahead carries) and
+`ripple_value` (M132's theorem). The given helper `lookahead(s, cin)` is the carry out of the block
+`s` for carry-in `cin`.
+
 ### `=~=` for sequences built by `Seq::new`
 
 **R7 · `assert(neg(s).drop_first() =~= neg(s.drop_first()));`** changes the **context**. A sequence
@@ -190,7 +206,7 @@ Placeholders: the guide's `neg(s)`, every bit negated, with `s.len() > 0`.
 | probe `assert(neg(s)[0] == !s[0]);` | ✓ known |
 | off R7 `assert(neg(s).drop_first() =~= neg(s.drop_first()));` | ✗ postcondition `any(neg(s)) == (!s[0] \|\| any(neg(s.drop_first())))` |
 
-### Worked combinations
+## Worked combinations for both parts
 
 **W1 · R1 + R4, with offsets that double:** after `k` levels, node `i` of `width(n, k)` has gathered
 `min(i + 1, 2^k)` nodes. An induction on `k`. `width`'s length comes first (R1's shape, `w1_len`),
@@ -222,11 +238,14 @@ window `[0, i - 1)` of the tail: say so with `=~=`.
 | off W2 `assert(s.subrange(0, i).drop_first() =~= s.drop_first().subrange(0, i - 1));` | ✗ assertion `assert forall\|i: int\| 0 <= i < s.len() implies` |
 
 Calling the hypothesis with the old flag `f` gives the same two errors as leaving the call out.
-`ripple_lookahead` is W2's shape: `ripple` passes bit 0's carry to the tails as `seen` passes its
+`scan_window` is W2's shape: `scan` passes the new running pair `comb(x[0], acc)` to the tail as `seen`
+passes its flag, and since its windows end at `i + 1`, node 0 needs R3.
+`ripple_lookahead` is W2's shape too: `ripple` passes bit 0's carry to the tails as `seen` passes its
 flag, and the window of the tails also needs R7, because `pg` is built by `Seq::new`.
 
-The exercise, bottom-up: `ks_len` is R1; `fold_concat` is R2; `ks_span` is W1 with R3 in the base
-and R5 in the step; `ripple_lookahead` is W2 with R7; `ripple_value` is M132's proof; and
+The exercise, bottom-up: the given `ks_len` is R1; `fold_concat` is R2; `ks_span` is W1 with R3 in the base
+and R5 in the step; `scan_window` is W2 with R3 at node 0; `ks_is_scan` is R6; `ripple_lookahead` is W2
+with R7; `ripple_value` is M132's proof; and
 `ks_adder_correct` is R6 twice over (per bit, then `=~=` for the value clause), plus one `=~=` that
 turns the window of node `a.len() - 1` into the whole word.
 
@@ -245,7 +264,8 @@ turns the window of node `a.len() - 1` into the whole word.
 - **The hypothesis call takes the new carry.** `ripple` passes bit 0's carry,
   `full_add(a[0], b[0], cin).1`, to the tails, so `ripple_lookahead` must be called on the tails
   with that carry. With `cin` there, the length clause fails and so does the `assert forall`
-  (measured; W2 shows the same with `seen`'s flag).
+  (measured; W2 shows the same with `seen`'s flag). `scan_window` is the same with the running pair
+  (measured): call it on the tail with `comb(x[0], acc)`, not `acc`.
 - **The ensures' `==` between sequences is checked entry by entry, but `val(s) == val(t)` is
   not.** In `ks_adder_correct`, the value clause fails until `ks_sum(a, b, levels) =~=
   ripple(a, b, false).0` is asserted, even though the first clause (the same equality) is proved

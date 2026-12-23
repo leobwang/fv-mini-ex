@@ -806,3 +806,10 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-22 | H164 | added | Shared row R49 (`NEW:` in shared.md): `18_rdma_and_interconnects/ring_allreduce`. Supersedes any earlier note that dropped this problem or put it out of scope. |
 | 2026-12-22 | H165 | added | Shared row R66 (`NEW:` in shared.md): `23_simulation_engine_kernels/abelian_sandpile_least_action`. Supersedes any earlier note that dropped this problem or put it out of scope. |
 | 2026-12-22 | E081–E152 | renumbered | Densify pass (BUILD_SPEC §3.2): E080 was dropped, so E081–E152 became E080–E151. Log rows above and the integration notes use the old numbers. |
+| 2026-12-23 | H061 | spec extended | Shared row R28, so that all three languages state it: ranked() is frozen and ensured by new, find, link and union; wf() stays the learner's hole. |
+| 2026-12-23 | H071 | spec extended | Shared row R34, so that all three languages state it: added a frozen sequential scan and ks_is_scan; associativity of comb is a frozen check. |
+| 2026-12-23 | M210 | spec extended | Shared row R35, so that all three languages state it: load's ensures now say that r is the youngest buffered store to a, else mem[a]. |
+| 2026-12-23 | H086 | spec extended | Shared row R40, so that all three languages state it: search's contract is now a full equivalence. |
+| 2026-12-23 | M163 | spec extended | Shared row R41, so that all three languages state it: wf now says every set bit is a hash of an inserted key. |
+| 2026-12-23 | M189 | spec extended | Shared row R52, so that all three languages state it: added the whole-stack form of 'adding a rule never revokes access'. |
+| 2026-12-23 | M180 | spec extended | Shared row R54, so that all three languages state it: added a frozen early-exit compare trace and the proof fn that it leaks. |

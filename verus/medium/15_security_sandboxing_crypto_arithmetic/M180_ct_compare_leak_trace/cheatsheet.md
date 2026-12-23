@@ -12,7 +12,7 @@ with `decreases`.
 **New here:** a ghost leakage trace that only a trusted module can extend, "constant time" as an
 `ensures` on that trace, a trace invariant built from a recursive trace spec fn, an
 `<==>` invariant for an OR accumulator, a bit_vector fact with `<==>`, turning "every entry
-agrees" into a sequence equality under a case.
+agrees" into a sequence equality under a case, a leak proved by returning two inputs.
 
 **Words.** *Constant time* means what an observer can measure (which instructions run, which
 memory addresses are touched, when the code branches) does not depend on secret data. A *MAC
@@ -33,6 +33,7 @@ secret. The second `ensures` fixes the trace to `ct_eq_trace(n)` then one `Decla
 `ct_eq_trace(n)` = `Load(0), Load(0), Load(1), Load(1), …, Load(n-1), Load(n-1)`: a function of
 `n = a@.len()` only. So an early exit (one `Declassify` per byte, and a trace that stops where the
 bytes differ) cannot verify, and neither can a body that skips or reorders loads.
+`early_exit(a, b, 0)` models that rejected compare as a spec fn, and Part 2 proves that it leaks.
 
 ## How to read an entry
 
@@ -57,6 +58,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | invariant not satisfied at end of loop body (on the `acc@ == 0 <==> …` invariant) | the new `acc` is not known to be zero exactly when the bytes agree so far; usually the bit fact is missing | call the bit lemma on the views before `acc` is overwritten (R4) |
 | postcondition not satisfied on `r == (a@ == b@)`, tree `old(a).view() == old(b).view() ✘` | after the loop every byte agrees when `acc@ == 0`, but the sequence equality is not written under that case | `assert(acc@ == 0 ==> a@ == b@);` (R5) |
 | assertion failed (on a bit fact such as `(x \| y) == 0 ==> x == 0`) | the default solver does not know what `\|`, `^`, `&` compute | `by (bit_vector)` (R3) |
+| postcondition not satisfied on an ensures about `early_exit(…)`, with good witnesses | the default unfolds a recursive spec fn one level; a compare that gets past byte 0 needs two | `reveal_with_fuel(early_exit, 2);` (R6) |
 | unsupported for bit-vector: expression conversion Call(… view …) | a secret's view `acc@` inside a bit_vector formula | state the fact in a lemma on plain `u64` words and pass the views to it (R4) |
 | precondition not satisfied on `ct::load(…)` (`i < a@.len()`) | inside the loop the verifier does not know `n == a@.len()` or `a@.len() == b@.len()` (loop isolation) | restate both in the invariant |
 | error[E0616]: field `v` of struct `ct::SecretBytes` is private (or field `log` of `ct::Leak`) | exec code read a secret, or touched the trace | work with the `ct` fns only |
@@ -169,6 +171,31 @@ The exercise follows the same plan with a different identity: `acc | (x ^ y)` is
 when `acc` is zero and `x == y` (`x ^ y` is zero exactly when `x == y`). Its trace invariant uses
 `ct_eq_trace`, and its loop body loads `a[i]` then `b[i]`.
 
+## Part 2 · `early_exit_leaks`
+
+Statement: `early_exit(a, b, i)` is the answer (`.0`) and the trace (`.1`) of a compare that loads
+and declassifies byte by byte from `i` on and returns at the first mismatch. Return two secrets
+`w.0`, `w.1` and one guess `w.2`, all of the same length, where the two answers are the same and the
+two traces differ. So the trace is not a function of the public length: it tells the attacker more
+than the answer does.
+
+**R6 · `reveal_with_fuel(find7, 2);` before a tuple of witnesses** changes the **context**. "There
+are inputs with the same answer and different traces" is a `proof fn` that *returns* such inputs:
+its `ensures` is then about concrete sequences, and the verifier only has to unfold the spec fn on
+them. By itself it unfolds a recursive spec fn one level; from this line on, two. Placeholders:
+`find7(s, i)` = a search for the byte 7 from `i` on that stops at the first hit, with its answer and
+trace; the witnesses `w.0`, `w.1`.
+
+| Experiment | Verifier |
+|---|---|
+| probe `assert(find7(seq![7u8, 0], 0).0);` | ✓ known |
+| probe `assert(find7(seq![0u8, 7], 0).0);` | ✗ unknown |
+| off R6 `reveal_with_fuel(find7, 2);` | ✗ postcondition `find7(w.0, 0).0 == find7(w.1, 0).0,` · ✗ postcondition `find7(w.0, 0).1 != find7(w.1, 0).1,` |
+| probe `return (seq![7u8, 0], seq![7u8, 1]);` | ✗ postcondition `find7(w.0, 0).1 != find7(w.1, 0).1,` |
+
+The last probe's two searches both stop at byte 0, so they leave the same trace. The exercise is R6
+with a compare in place of a search: it runs longest when the mismatch is last.
+
 ## Traps
 
 - **There is no way to branch on the bytes, and that is the point.** `let s = a@;` is "cannot call
@@ -192,6 +219,9 @@ when `acc` is zero and `x == y` (`x ^ y` is zero exactly when `x == y`). Its tra
   the `requires`, and `ct::load(b, i, leak)` needs `i < b@.len()`.
 - **`r == (a@ == b@)` needs one assert** (R5): the sequence equality is not proved entry by entry
   inside `r == (…)`.
+- **A leak needs the same answer.** One right secret and one wrong before its last byte also give
+  different traces, but the answer already tells those apart. Take two wrong secrets, wrong at
+  different indices.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet
@@ -206,4 +236,5 @@ when `acc` is zero and `x == y` (`x ^ y` is zero exactly when `x == y`). Its tra
 | a sequence equality under a case | `assert(c ==> s == t);` | R5 |
 | the one public answer | `ct::declassify_is_zero(&acc, leak)` as the last expression | W1 |
 | "x and y differ" as a word that is zero iff they are equal | `ct::xor(&x, &y)` | Part 1 |
+| show that inputs with a property exist | a `proof fn` that returns them: `reveal_with_fuel(f, 2);` then a tuple of `seq![…]` | R6 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

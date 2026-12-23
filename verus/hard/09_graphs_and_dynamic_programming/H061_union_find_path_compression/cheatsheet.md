@@ -35,7 +35,9 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | Verus says | It means | Usual fix |
 |---|---|---|
 | postcondition not satisfied on `final(self).wf()`, with the NOTE "Verus failed to prove an assertion even though all of its sub-assertions succeeded … flaky" | after a write to `parent`, the solver did not connect the new `wf()` to the old one at every entry | name the old entry before the write and every entry after it (R2) |
-| postcondition not satisfied on `final(self).wf()`, tree `….rank.index(x) < … ✘` or `… <= ….max_rank ✘` | a Ghost field was not given its new value, or the new value breaks a rank fact | update `rank` and `max_rank` together (R4) |
+| postcondition not satisfied on `final(self).wf()` and on `final(self).ranked()` in `link`, tree `….rank.index(x) < … ✘` or `… <= ….max_rank ✘` | a Ghost field was not given its new value, or the new value breaks a rank fact | update `rank` and `max_rank` together (R4) |
+| postcondition not satisfied on `final(self).ranked()` in `find` | your `wf()` does not imply `ranked()`: the part marked ✘ in the tree is missing from it | add that fact to `wf()`, or write `self.ranked()` as one of its parts |
+| postcondition not satisfied on `final(self).wf()` in both `compress` and `link`, tree only `tmp%% <= tmp%% ✘` and `tmp%% < tmp%% ✘` (rep's range) | rep's range stands before `parent[x] < n` in `wf()`'s forall, or `parent[x] < n` is only in `self.ranked()` | make `(#[trigger] self.parent[x]) < n` the first conjunct of `wf()`'s own forall (Part 1) |
 | assertion failed at compress's `assert forall … (#[trigger] self.parent[y]) < …` | the entry `y == x` now holds `r`, and `r < n` is not known: `wf()` was not fired at `x` before the write, or `wf()` lacks `rep[x] < n` | `assert(self.parent[x as int] < …);` before the `set` (R2); the range part of `wf()` |
 | postcondition not satisfied on `lemma_step_up`'s ensures (tree `tmp%% <= tmp%%` or `tmp%% < tmp%%`) | `wf()` was not fired at `parent[x]`, or it lacks a rank fact | name `self.parent[self.parent[x] as int]` (R1) |
 | could not prove termination (at the recursive call) | the `decreases` value is not known to shrink and stay `>= 0` there | call the lemma that compares the two ranks first (R3) |
@@ -61,8 +63,28 @@ The ✔/✘ trees print these names:
 ## Part 1 · `wf`
 
 Statement: the invariant that ties `parent`, `rank`, `max_rank` and `rep` together. It is in every
-`requires` and `ensures`, and it is all the other functions know about the fields. You choose the
-formulas; the SKELETON gives the roles of five parts.
+`requires` and `ensures`, and it is all the other functions know about the fields at entry. You
+choose the formulas; the SKELETON gives the roles of five parts. The frozen `ranked()` (rank has
+`n` entries, every parent is an element, a non-root's rank is below its parent's, `max_rank`
+bounds every rank) is ensured beside `wf()` by `new`, `find`, `link` and `union`. So `wf()` must
+imply it, and then `ranked()` needs no step of its own. Two ways, both verify:
+
+- write its four facts out in `wf()`;
+- write `self.ranked()` as a part of `wf()`, in place of rank's length, the parent-rank fact and
+  the `max_rank` bound. Keep `(#[trigger] self.parent[x]) < n` in `wf()`'s own forall, although
+  `ranked()` says it too.
+
+**Order matters here:** make `(#[trigger] self.parent[x]) < n` the first conjunct of the forall's
+block. Measured on the solution, with every fact present each time:
+
+| `wf()`'s forall | Verus |
+|---|---|
+| `parent[x] < n` first, the rest in any order tried, facts written out or `self.ranked()` used | verifies |
+| rep's range first, `parent[x] < n` second or last | ✗ `final(self).wf()` in `compress` and in `link` |
+| `self.ranked()` used, `parent[x] < n` left out, rep's range first | the same two errors |
+
+The tree marks only rep's range (`tmp%% <= tmp%% ✘`, `tmp%% < tmp%% ✘`). The formulas are
+logically equivalent; only the solver's search differs.
 
 ### One forall, and how to use it
 
@@ -82,7 +104,7 @@ The probe sits before the step: there nothing names `self.boss[self.boss[x]]` ye
 
 ## Part 2 · `new`
 
-Statement (the ensures): `wf()`, `parent.len() == n` and `rep[x] == x` for every `x`, so `n`
+Statement (the ensures): `wf()`, `ranked()`, `parent.len() == n` and `rep[x] == x` for every `x`, so `n`
 one-element classes. `parent[x] == x` is not in the ensures: it is what your own `wf()` (part 4)
 asks for once `rep[x] == x`. A `for` loop pushes `parent` (as in M037), and the struct literal
 builds `rank` and `rep` with `Ghost(Seq::new(n as nat, |x: int| …))` (R5 below), `max_rank` with
@@ -90,7 +112,7 @@ builds `rank` and `rep` with `Ghost(Seq::new(n as nat, |x: int| …))` (R5 below
 
 ## Part 3 · `find`, with `lemma_step_up` and `compress`
 
-Statement: return `rep[x]`, keep `rep`, and leave `parent[x]` pointing at that root (only `x`'s
+Statement: return `rep[x]`, keep `rep`, keep the ranks ordered (`ranked()`), and leave `parent[x]` pointing at that root (only `x`'s
 entry is checked; the recursion points the rest of the path at the root too). The two
 milestones split the work: `lemma_step_up` (one step up raises the rank) and `compress` (the
 write `parent[x] = r`).
@@ -137,8 +159,8 @@ Deleting the `decreases` line itself is no experiment: Verus then stops before v
 **R6 · a call `self.m(…)` on a `&mut self` method** changes the **context**: afterwards the caller
 knows about `self` only `m`'s `ensures` (its `final(self)` clauses). Anything the next line needs
 must be in them. In the guide the second `r4_raise(h)` needs `boss[h] == h` again, which only the
-first call's ensures can provide. In the exercise: after `self.find(p)` you know `wf()`, `rep`
-unchanged and `r == rep[p]`; after `find(b)` in `union` you no longer know `parent[ra] == ra`.
+first call's ensures can provide. In the exercise: after `self.find(p)` you know `wf()`, `ranked()`,
+`rep` unchanged and `r == rep[p]`; after `find(b)` in `union` you no longer know `parent[ra] == ra`.
 Placeholders: `Chain`, `h` a chief.
 
 | Experiment | Verifier |
@@ -166,7 +188,7 @@ exercise's `wf()` has Desk's shape, so `compress` does need it.
 
 Statement: join two different roots `ra`, `rb` by writing one `parent` entry, and change `rep`
 so that exactly the classes of `ra` and `rb` merge. The rest is ghost: new values for `rank`,
-`max_rank` and `rep` that keep `wf()`.
+`max_rank` and `rep` that keep `wf()` and `ranked()`.
 
 ### New values for Ghost fields
 
@@ -210,6 +232,8 @@ that is its own rep is its own parent. No new entry.
 - **Both R2 steps in `compress`, even if one seems unnecessary.** Whether the solver finds the
   instances by itself depends on the rest of the file. In the reference solution both are
   needed, the first because `r < n` follows only from `wf()` at `x`.
+- **`(#[trigger] self.parent[x]) < n` comes first in `wf()`'s forall**, also when `wf()` contains
+  `self.ranked()`. With rep's range before it, `compress` and `link` fail on `wf()` (Part 1).
 - **`wf()` must tie roots both ways** (own parent ⟺ own rep). "Own parent ⟹ own rep" alone
   verifies `find` and `link` but not `union` (R6).
 - **Rank on a tie:** if `rank[ra] == rank[rb]`, `rb`'s rank must go up by one, or the rank fact

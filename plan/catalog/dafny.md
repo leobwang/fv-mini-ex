@@ -796,3 +796,7 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-22 | H162 | added | Shared row R39 (`NEW:` in shared.md): `17_memory_hierarchy/lru_inclusion_property`. Supersedes any earlier note that dropped this problem or put it out of scope. |
 | 2026-12-22 | M293 | reshaped | RoundingUpGains no longer proves `exists p1, .., ed :: RoundUpGains(..)`. It is now `lemma {:isolate_assertions} RoundingUpGains() returns (p1, p2, m1, m2, en, ed, j)` with four ensures: Params, Closing > 0, RoundedUp(j, ..), and a strict Ke2 increase. Reason: |
 | 2026-12-22 | E057–E145 | renumbered | Densify pass (BUILD_SPEC §3.2): E056 was dropped, so E057–E145 became E056–E144. Log rows above and the integration notes use the old numbers. |
+| 2026-12-23 | H067 | spec extended | Shared row R34, so that all three languages state it: SkIsScan (network = sequential scan) is now a frozen lemma; associativity of the combine operator is a frozen check. |
+| 2026-12-23 | M182 | spec extended | Shared row R54, so that all three languages state it: added a frozen early-exit compare trace and the lemma that it leaks. |
+| 2026-12-23 | M191 | spec extended | Shared row R60, so that all three languages state it: added BuyKeepsLedger: a buy keeps the ledger identity. |
+| 2026-12-23 | H150 | spec extended | Shared row R69, so that all three languages state it: Extract's contract now says the path is the parent walk (ParentWalk, a ghost list of node ids). |

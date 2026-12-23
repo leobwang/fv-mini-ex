@@ -8,8 +8,8 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 **Assumed:** Dafny basics: methods and lemmas, `requires`/`ensures`, `while` loops with
 invariants, datatypes and field access `j.pages`, sequences and slices `s[1..]`. **New here:** a
 counter's type as a free invariant, head-first recursive sums, loop termination with a variable
-step, a conserved-quantity invariant, and an induction whose recursive call changes another
-argument.
+step, a conserved-quantity invariant, an induction whose recursive call changes another
+argument, and the sequence equality that appending at the end needs.
 
 **The ledger model** (the conventions of this topic). Prices are integers counted in
 **ticks** (`int`; a tick is the smallest price step the market allows), quantities are whole
@@ -195,6 +195,29 @@ a different function (the cost, not a count), with `cash` on the other side of a
 a second argument, `realized`, that the identity also mentions. Ask the same question as in W2:
 for `lots[1..]`, which `cash` makes the identity true? `realized` and `m` stay as they are.
 
+## Part 3 · `BuyKeepsLedger`
+
+Statement: a buy of `qty > 0` units at `px` appends `Lot(px, qty)` at the end of `lots` and pays
+`px·qty` out of cash. From `Live(lots)` and the ledger identity, prove that the longer sequence is
+live, that `Pos` grows by `qty`, and that the identity holds with cash `cash − px·qty` and
+`realized` unchanged. The lemma is `{:induction false}`. The recursive call is on `lots[1..]`, with
+the `cash` that makes its `requires` true (R5, W2); `realized`, `px` and `qty` stay as they are.
+The `Live` ensures needs no step.
+
+**R6 · a sequence equality assert** changes the **context**. The sums peel off the front, and the
+new element is at the end, so the induction leaves two names for one sequence: the call speaks of
+`s[1..] + [x]`, while `Fee(s + [x])` unfolds to `Fee((s + [x])[1..])`. The verifier does not try
+their equality by itself. Asserting it makes the verifier compare the two element by element, and
+then the call's fact applies. Each step is needed: the call gives the fact about the tail, the
+assert connects it. Placeholders: `s: seq<Job>`, `x: Job`.
+
+| Experiment | Verifier |
+|---|---|
+| probe `assert Fee(s + [x]) == s[0].rate * s[0].pages + Fee((s + [x])[1..]);` | ✓ known |
+| off R6 `R6_append(s[1..], x);` | ✗ postcondition `ensures Fee(s + [x]) == Fee(s) + x.rate * x.pages` |
+| probe `assert Fee(s + [x]) == s[0].rate * s[0].pages + Fee(s[1..] + [x]);` | ✗ unknown |
+| off R6 `assert (s + [x])[1..] == s[1..] + [x];` | ✗ postcondition `ensures Fee(s + [x]) == Fee(s) + x.rate * x.pages` |
+
 ## Traps
 
 - **`var rem := q;` is inferred `int` here.** After the loop only `rem <= 0` is known, and the
@@ -218,8 +241,11 @@ for `lots[1..]`, which `cash` makes the identity true? `realized` and `m` stay a
   ensures, and "cannot prove termination" on the `while` (R3).
 - **One missing invariant, four errors.** Without `FifoTail(lots, lots2)` as an invariant, the
   verifier reports the `FifoTail` ensures four times, once per clause of `FifoTail`'s body.
-- **`{:induction false}` on `MarkToMarket`.** Dafny does not try an induction there by itself, so
+- **`{:induction false}` on both lemmas.** Dafny does not try an induction there by itself, so
   an empty body fails. The recursive call is your induction hypothesis (R5).
+- **The call alone does not prove `BuyKeepsLedger`.** The `Pos` ensures and the identity still fail
+  until you assert that `(lots + [Lot(px, qty)])[1..]` and `lots[1..] + [Lot(px, qty)]` are equal
+  (R6).
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
   can pass only because an earlier probe was assumed.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with what
@@ -239,6 +265,7 @@ for `lots[1..]`, which `cash` makes the identity true? `realized` and `m` stay a
 | exactly `q`, splitting the last item | `if h.qty <= rem { …whole… } else { …split…; rem := 0; }` | W1 |
 | induction with an extra argument | `if \|s\| > 0 { L(s[1..], <the value that makes it true for s[1..]>); }` | R5 |
 | that argument pinned by a `requires` | pass the value that satisfies the `requires` for `s[1..]`; the same value gives "a precondition for this call could not be proved" | W2 |
+| a head-first sum of `s + [x]` | the call on `s[1..]`, then `assert (s + [x])[1..] == s[1..] + [x];` | R6 |
 | products of sums | usually nothing: the verifier multiplies out `(a + b) * m` here | W2 |
 | try a checkpoint | edit a copy, then `tools/check-file <copy>` | |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

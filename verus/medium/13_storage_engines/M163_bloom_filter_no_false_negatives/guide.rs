@@ -37,6 +37,11 @@ struct Volume {
     files: Ghost<Set<u32>>,
 }
 
+// Page p holds the header of some file in files: file f keeps its header on page f % 96.
+spec fn on_page(files: Set<u32>, p: u32) -> bool {
+    exists|f: u32| #[trigger] files.contains(f) && p == f % 96
+}
+
 // ==== Part R ==================================================================================
 
 // R1 · `assert(F) by (bit_vector) requires A;` changes the CONTEXT: the ordinary solver knows
@@ -140,6 +145,38 @@ proof fn r6_full(m: Seq<u32>)
         // ? assert(used(m, p));
         assert((0xFFFF_FFFFu32 >> c) & 1 == 1) by (bit_vector) requires c < 32;  // ◀ R6
     }
+}
+
+// R7 · writing a trigger term, `assert(on_page(files, h));`, changes the CONTEXT: a `forall` marked
+// `#[trigger] on_page(files, q)` is used only at terms of that form. Knowing used(m, h), the
+// forall's hypothesis, is not enough: the term must appear. The assert writes it, so the forall
+// fires at h and proves it. Then on_page unfolds to its `exists`.
+proof fn r7_header(m: Seq<u32>, files: Set<u32>, h: u32)
+    requires
+        h < 96,
+        used(m, h),
+        forall|q: u32| q < 96 && used(m, q) ==> #[trigger] on_page(files, q),
+    ensures
+        exists|f: u32| #[trigger] files.contains(f) && h == f % 96,
+{
+    // ? assert(used(m, h));
+    assert(on_page(files, h));  // ◀ R7
+}
+
+// R8 · `let g = choose|g| P(g);` and a witness change the CONTEXT: when `exists|g| P(g)` is known,
+// g is a named value with P(g). An `exists` about another set is proved by a witness: write its
+// trigger term for g, `files.insert(f).contains(g)`. The verifier does not try g by itself,
+// because so far only `files.contains(g)` was written.
+proof fn r8_still_on_page(files: Set<u32>, f: u32, p: u32)
+    requires
+        on_page(files, p),
+    ensures
+        on_page(files.insert(f), p),
+{
+    // ? assert(on_page(files.insert(f), p));
+    let g = choose|g: u32| #[trigger] files.contains(g) && p == g % 96;
+    // ? assert(p == g % 96);
+    assert(files.insert(f).contains(g));  // ◀ R8
 }
 
 // ==== Part W ==================================================================================

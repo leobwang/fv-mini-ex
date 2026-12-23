@@ -133,6 +133,22 @@ module M191Guide {
     }
   }
 
+  // R6 · a SEQUENCE EQUALITY assert changes the CONTEXT. Appending x at the END of a head-first
+  // sum needs an induction: the call speaks of s[1..] + [x], while Fee(s + [x]) unfolds to
+  // Fee((s + [x])[1..]). The two sequences have the same elements, but the verifier does not try
+  // that equality by itself. Asserting it makes the verifier compare them element by element, and
+  // then the two Fee terms are the same term.
+  lemma {:induction false} R6_append(s: seq<Job>, x: Job)
+    ensures Fee(s + [x]) == Fee(s) + x.rate * x.pages
+  {
+    if |s| > 0 {
+      // ? assert Fee(s + [x]) == s[0].rate * s[0].pages + Fee((s + [x])[1..]);
+      R6_append(s[1..], x);                   // ◀ R6
+      // ? assert Fee(s + [x]) == s[0].rate * s[0].pages + Fee(s[1..] + [x]);
+      assert (s + [x])[1..] == s[1..] + [x];  // ◀ R6
+    }
+  }
+
   // ==== Part W ===============================================================================
 
   // W1 · R1 + R2 + R4: print whole jobs from the front while the next one fits in a page budget.

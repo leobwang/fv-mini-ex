@@ -15,16 +15,20 @@
 //   Carry(pre, cin, k) is the carry into bit k: cin for k = 0, else what the prefix pre[k-1]
 //   makes of cin. SumLogic(gp, pre, cin) is the sum bits gp[k].p xor Carry(.., k), plus the
 //   carry out as one extra top bit. PrefixAdd(a, b, cin) is SumLogic on the Sklansky prefixes.
-//   Prove PrefixAddCorrect: for |a| == |b|, the output has |a| + 1 bits and denotes
-//   Val(a) + Val(b) + B(cin). The milestones carry {:induction false}, which turns off Dafny's
-//   automatic induction: every induction hypothesis is a recursive call you write.
+//   Prove two lemmas. SkIsScan: Sk(xs) == Scan(xs), the network computes the sequential
+//   prefixes. PrefixAddCorrect: for |a| == |b|, the output has |a| + 1 bits and denotes
+//   Val(a) + Val(b) + B(cin). The lemma OpAssoc (Op is associative, which is why the network may
+//   regroup the prefixes) is a frozen check, not an exercise: its empty body verifies.
+//   SkIsScan and the milestones carry {:induction false}, which turns off Dafny's automatic
+//   induction: every induction hypothesis is a recursive call you write.
 //
 // GUIDE
 //   Entries R1–R7 and W1–W2: one per construct, each an experiment (toggle its step, see the
 //   error it fixes).
 //     cheatsheet.md   read
 //     guide.dfy       run the experiments; Dafny re-verifies as you type
-//   The lemma below has a SKELETON: the order in which those entries and the milestones are used.
+//   SkIsScan and PrefixAddCorrect each have a SKELETON: the order in which those entries and the
+//   milestones are used.
 
 // BEGIN SPEC
 function B(x: bool): nat { if x then 1 else 0 }
@@ -34,6 +38,12 @@ ghost function Val(s: seq<bool>): nat { if |s| == 0 then 0 else B(s[0]) + 2 * Va
 datatype GP = GP(g: bool, p: bool)
 
 function Op(hi: GP, lo: GP): GP { GP(hi.g || (hi.p && lo.g), hi.p && lo.p) }
+
+// A check, not an exercise: the empty body verifies.
+lemma OpAssoc(x: GP, y: GP, z: GP)
+  ensures Op(x, Op(y, z)) == Op(Op(x, y), z)
+{
+}
 
 function Scan(xs: seq<GP>): seq<GP>
   ensures |Scan(xs)| == |xs|
@@ -87,22 +97,46 @@ function PrefixAdd(a: seq<bool>, b: seq<bool>, cin: bool): seq<bool>
 }
 // END SPEC
 
-/* SKELETON · PrefixAddCorrect
-  Sk is only a faster circuit for Scan, so the proof has two halves: Sk computes Scan (steps
-  1-2), and the adder built on Scan adds (steps 3-4). Prove the milestones below the spec in
-  this order; PrefixAddCorrect is the last step.
+/* SKELETON · SkIsScan
+  The network computes the sequential prefixes. The milestone ScanAppend (below the spec) comes
+  first; SkIsScan uses it.
   1. ScanAppend: the scan of xs + ys is the scan of xs, followed by the scan of ys with xs's
      last prefix put under every element. Induction on ys from the end, as in W1:
        |ys| == 0: xs + ys is xs, but the verifier needs that said.                            W1
        otherwise, with n := |ys| - 1: the hypothesis on ys[..n], and the step that lets
        Scan(xs + ys) unfold one element.                                                  R1, R2
      The new last element needs Op(y, Op(s, t)) == Op(Op(y, s), t), associativity. The
-     verifier checks it by itself, as R7's probe does for its own operator: no lemma.         R7
+     verifier decides it by itself, as in the frozen check OpAssoc: no call is needed.        R7
   2. SkIsScan, by halves with m := |xs| / 2 (W2's shape): one hypothesis per half, ScanAppend
      on the two halves, and the step that writes xs as that concatenation.            R4, R5, W2
-  3. ValSnoc: what a bit appended at the end weighs. M118's helper; its proof works
+  Checkpoints, each measured by deleting one step from a copy of the solution (try them with
+  `tools/check-file <copy>`). In ScanAppend, without the |ys| == 0 step, without the hypothesis
+  or without the unfolding step: "a postcondition could not be proved on this return path", at
+  ScanAppend's ensures. In SkIsScan, without any one of its four lines: the same message, at
+  its ensures.
+*/
+
+// BEGIN SPEC
+lemma {:induction false} SkIsScan(xs: seq<GP>)
+  ensures Sk(xs) == Scan(xs)
+// END SPEC
+{
+  if |xs| > 1 {
+    var m := |xs| / 2;
+    SkIsScan(xs[..m]);
+    SkIsScan(xs[m..]);
+    ScanAppend(xs[..m], xs[m..]);
+    assert xs == xs[..m] + xs[m..];
+  }
+}
+
+/* SKELETON · PrefixAddCorrect
+  Sk is only a faster circuit for Scan (SkIsScan), so what is left is that the adder built on
+  Scan adds. Prove the milestones ValSnoc and ScanAdderValue in this order; PrefixAddCorrect is
+  the last step.
+  1. ValSnoc: what a bit appended at the end weighs. M118's helper; its proof works
      unchanged (unfold an append from the front).                                         R1, R3
-  4. ScanAdderValue: the adder built on Scan adds. Induction from the end on the width, with
+  2. ScanAdderValue: the adder built on Scan adds. Induction from the end on the width, with
      n := |a| - 1 and a', b' the low n bits of a, b.
        the hypothesis on a', b'                                                               R1
        the low adder's pairs are the first n pairs, as a sequence equation. Then the low
@@ -114,15 +148,12 @@ function PrefixAdd(a: seq<bool>, b: seq<bool>, cin: bool): seq<bool>
        ValSnoc on each of those appends (the top bit's full-adder arithmetic is automatic)
      The milestone carries {:isolate_assertions}: this proof is the most expensive one, and
      the attribute gives each assert its own resource budget (cheatsheet, Traps).
-  5. PrefixAddCorrect: SkIsScan on the pairs, then ScanAdderValue.
-  Checkpoints, each measured by deleting one step from a copy of the solution (try them with
-  `tools/check-file <copy>`). Without the SkIsScan call in PrefixAddCorrect: "a postcondition
-  could not be proved on this return path", at its Val ensures. In ScanAppend, without the
-  |ys| == 0 step, without the hypothesis or without the unfolding step: the same message, at
-  ScanAppend's ensures. In SkIsScan, without any one of its four lines: the same, at its
-  ensures. In ScanAdderValue, without the pairs equation: "assertion might not hold" at the
-  low adder's append r' == s + [c]; without the hypothesis, one of the four appends or one
-  ValSnoc call: the postcondition message at its ensures.
+  3. PrefixAddCorrect: SkIsScan on the pairs, then ScanAdderValue.
+  Checkpoints, measured in the same way. Without the SkIsScan call in PrefixAddCorrect: "a
+  postcondition could not be proved on this return path", at its Val ensures. In
+  ScanAdderValue, without the pairs equation: "assertion might not hold" at the low adder's
+  append r' == s + [c]; without the hypothesis, one of the four appends or one ValSnoc call: the
+  postcondition message at its ensures.
 */
 
 // BEGIN SPEC
@@ -151,20 +182,6 @@ lemma {:induction false} ScanAppend(xs: seq<GP>, ys: seq<GP>)
     var n := |ys| - 1;
     ScanAppend(xs, ys[..n]);
     assert (xs + ys)[..|xs + ys| - 1] == xs + ys[..n];
-  }
-}
-
-// MILESTONE (optional: change or delete)
-// The Sklansky network computes the sequential prefixes.
-lemma {:induction false} SkIsScan(xs: seq<GP>)
-  ensures Sk(xs) == Scan(xs)
-{
-  if |xs| > 1 {
-    var m := |xs| / 2;
-    SkIsScan(xs[..m]);
-    SkIsScan(xs[m..]);
-    ScanAppend(xs[..m], xs[m..]);
-    assert xs == xs[..m] + xs[m..];
   }
 }
 
@@ -210,9 +227,10 @@ lemma {:induction false} {:isolate_assertions} ScanAdderValue(a: seq<bool>, b: s
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Sk is a faster circuit for Scan. Prove Sk(xs) == Scan(xs) (SkIsScan, which needs the scan of
-    a concatenation, ScanAppend), and that the adder on Scan adds (ScanAdderValue). Each is an
-    induction: from the end for ScanAppend and ScanAdderValue (R1), by halves for SkIsScan (R5).
+H1. Sk is a faster circuit for Scan: that is SkIsScan, which needs the scan of a concatenation,
+    ScanAppend. PrefixAddCorrect then needs that the adder on Scan adds, ScanAdderValue. Each is
+    an induction: from the end for ScanAppend and ScanAdderValue (R1), by halves for SkIsScan
+    (R5).
 H2. ScanAppend: W1's three steps, with ScanAppend for W1_stable. SkIsScan: W2's two
     hypotheses, ScanAppend for the count lemma, and R4's split of xs written out (W2 gets it
     from R4_split). ScanAdderValue: the hypothesis on a[..n], b[..n]; the R6 step

@@ -104,6 +104,20 @@ spec fn zeros(n: nat) -> Seq<u8> {
     Seq::new(n, |k: int| 0u8)
 }
 
+// find7(s, i) = a search for the byte 7 from index i on that stops at the first hit: whether it
+// found one (.0), and its trace (.1), a Touch and an Open per byte looked at.
+spec fn find7(s: Seq<u8>, i: nat) -> (bool, Seq<toy::Obs>)
+    decreases s.len() - i,
+{
+    if i >= s.len() {
+        (false, Seq::empty())
+    } else if s[i as int] == 7 {
+        (true, seq![toy::Obs::Touch(i), toy::Obs::Open])
+    } else {
+        (find7(s, i + 1).0, seq![toy::Obs::Touch(i), toy::Obs::Open] + find7(s, i + 1).1)
+    }
+}
+
 // ==== Part R ==================================================================================
 
 // R1 · a call `toy::fetch(b, i, t)` on the tape `t: &mut toy::Tape` changes the CONTEXT: its
@@ -193,6 +207,23 @@ proof fn r5_all_zeros(s: Seq<u8>, c: bool)
 {
     // ? assert(s == zeros(s.len()) ==> c);
     assert(c ==> s == zeros(s.len()));  // ◀ R5
+}
+
+// R6 · `reveal_with_fuel(find7, 2);` before a tuple of witnesses changes the CONTEXT. "There are
+// inputs with the same answer and different traces" is a proof fn that RETURNS such inputs: its
+// ensures is then about concrete sequences, and the verifier only has to unfold find7 on them. It
+// unfolds a recursive spec fn one level by itself; the search that gets past byte 0 needs two.
+proof fn r6_two_searches() -> (w: (Seq<u8>, Seq<u8>))
+    ensures
+        w.0.len() == w.1.len(),
+        find7(w.0, 0).0 == find7(w.1, 0).0,
+        find7(w.0, 0).1 != find7(w.1, 0).1,
+{
+    // ? assert(find7(seq![7u8, 0], 0).0);
+    // ? assert(find7(seq![0u8, 7], 0).0);
+    reveal_with_fuel(find7, 2);  // ◀ R6
+    // ? return (seq![7u8, 0], seq![7u8, 1]);
+    (seq![7u8, 0], seq![0u8, 7])
 }
 
 // ==== Part W ==================================================================================

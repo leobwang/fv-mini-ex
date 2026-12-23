@@ -9,7 +9,8 @@ step and watch the same errors appear. Generic annotations are in
 and slices, ghost functions (M020), classes with fields and `modifies`. **New here:** a ghost trace
 as the specification of what an attacker observes, calls to a method that `modifies` an object and
 what is known after them, `old(...)` in a loop invariant, an invariant that holds only from some
-pass on, and a boolean accumulator stated as an `<==>` with no early exit.
+pass on, a boolean accumulator stated as an `<==>` with no early exit, and a lemma that returns
+witnesses.
 
 ## How to read an entry
 
@@ -35,6 +36,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M182` checks that.
 | this invariant could not be proved to be maintained by the loop | invariant + guard at the start of the body, then the body, do not give the invariant for `i + 1` | reads in the order the trace function lists them; an `<==>` stated pointwise (R4) |
 | variable 'v', which is subject to definite-assignment rules, might be uninitialized here | an invariant mentions an out-parameter that is not assigned before the loop | give it a start value before the loop |
 | out-parameter 'v', which is subject to definite-assignment rules, might be uninitialized at this return point | at the method's end (the closing brace) some path has not assigned the out-parameter; it comes together with the row above when the start value is missing | the same: a start value before the loop |
+| out-parameter 's', which is subject to definite-assignment rules, … in a lemma with `returns` | the lemma has not chosen its witness | assign every out-parameter (R5) |
 | a call to a ghost function is allowed only in specification contexts | compiled code calls `Cells()` or `Trace()` | get values with `Read`; the ghost functions belong in the specs |
 
 ---
@@ -159,6 +161,33 @@ into `eq`. Here an early exit (the probe, with `return`) breaks the log.
 The exercise is W2 with the pattern replaced by the second half of the table: two reads per pass
 (address `i`, then `n + i`) and `Pairs` for the log.
 
+## Part 3 · `EarlyExitLeaks`
+
+Statement: the early-exit compare leaks. `EarlyExit(s, n, i)` models it on a table with cells `s`,
+from pair `i` on: a pair is its answer (`.0`) and the trace of its reads (`.1`), and it stops at the
+first mismatch. Return a length `n` and two tables `s` and `t` of `2 * n` cells with the same guess
+(`s[n..] == t[n..]`), the same answer and different traces. Everything the attacker knows or is
+told is the same, so only the secret can explain the difference. `CtEqual`'s trace, `Pairs(n, n)`,
+allows no such pair.
+
+### Giving witnesses
+
+**R5 · witnesses `t := [0, 7];` in a lemma with `returns`** change the **goal**. "There are inputs
+with …" is written as a lemma that returns the inputs, and its `ensures` say what they must satisfy.
+Once the out-parameters are concrete sequences, each `ensures` is about concrete values, and the
+verifier evaluates the recursive function on short ones by itself. Placeholders: `Find(s, k, i)`
+searches `s` for `k` from index `i` on, stops at the first hit, and returns whether it found `k` and
+the log of the indices it looked at. Before the step `s` and `t` are both `[7, 0]`.
+
+| Experiment | Verifier |
+|---|---|
+| off R5 `t := [0, 7];` | ✗ postcondition `ensures Find(s, 7, 0).1 != Find(t, 7, 0).1` |
+| probe `assert Find(s, 7, 0).1 == [0];` | ✓ known |
+| probe `assert Find(t, 7, 0).1 == [0, 1];` | ✓ known |
+| probe `t := [0, 0];` | ✗ postcondition `ensures Find(s, 7, 0).0 == Find(t, 7, 0).0` |
+
+The exercise is R5 with a compare in place of a search: it runs longest when the mismatch is last.
+
 ## Traps
 
 - **The ghost functions stay in the specs.** `v := m.Cells()[secret];` is rejected before
@@ -172,6 +201,9 @@ The exercise is W2 with the pattern replaced by the second half of the table: tw
 - **Early exit leaks.** In `CtEqual`, leaving the loop at the first mismatch gives a trace whose
   length tells the attacker where the mismatch is: "a postcondition could not be proved on this
   return path" at the `return`, on the trace postcondition. Fold every comparison into `eq`.
+- **Witnesses that do not separate the traces.** With one pair (`n = 1`) the early-exit compare always
+  reads both cells, so `EarlyExitLeaks` fails on the `.1` clause. A right secret and a wrong one
+  fail on the `.0` clause: the answers differ, and the answer is not the leak.
 - **The read order is part of the trace.** Reading `n + i` before `i` gives the same answer, but
   the trace invariant is "not maintained": the trace function lists `Rd(i)` first.
 - **The trace at the start need not be empty.** An invariant that describes the trace from `[]`
@@ -203,4 +235,5 @@ The exercise is W2 with the pattern replaced by the second half of the table: tw
 | a flag that says "every pair so far matched" | `eq := eq && x == y;` and `invariant eq <==> forall j :: 0 <= j < i ==> …` | R4 |
 | a slice-equality postcondition from a pointwise invariant | nothing: sequence equality is proved element by element | R4 |
 | no early exit | no `return` or `break` in the loop: the trace must not depend on the data | W2 |
+| show that inputs with a property exist | a lemma with `returns`, and one assignment of concrete values | R5 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

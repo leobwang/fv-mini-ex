@@ -173,6 +173,19 @@ did, so `landlock_restrict_self` can only take rights away. `allowed` peels off 
 this is R4 alone: one `=~=` on `layers.push(l).drop_last()`, and the unfolded `allowed` of the
 longer stack contains `allowed(layers, p, req)`. No induction is needed.
 
+## Part 4 · `add_rule_keeps_access`
+
+Statement: if the stack whose newest layer is `l` allows a request, the same stack with one more
+rule in `l` allows it too. `add_rule(l, i, r)` is `l` with `r` inserted at index `i` of its rules
+and the same `handled`. The rule goes into the newest layer because `landlock_add_rule` fills a
+ruleset before `landlock_restrict_self` enforces it; a layer already enforced does not change.
+
+No induction and no new construct. R4's `=~=` at both pushed stacks leaves the same older layers
+on both sides, so only the last layer is left to compare. Part 2's lemma, called at `l.rules`,
+says its old grant is a subset of its new one. The request's handled bits, `req & l.handled`,
+are a subset of the old grant, so they are a subset of the new one: a second R1 lemma on plain
+words, with both hypotheses on the left of `==>`.
+
 ## Traps
 
 - **bit_vector sees only its own formula** and an attached `requires`. Write the helper's
@@ -185,6 +198,9 @@ longer stack contains `allowed(layers, p, req)`. No induction is needed.
 - **`i == rules.len()` is its own case.** The recursive call needs `i <= rules.len() - 1`, and
   there the insert is a push, whose `drop_last()` is `rules` itself (R4). The same `a & !a == 0`
   then gives `g & !(g | r.access) == 0`.
+- **Part 2 is about one rule list, Part 4 about the stack.** Its lemma gives a subset of grants;
+  the step to `req & l.handled & !granted(…) == 0` is a bit fact of its own, so without the second
+  helper `add_rule_keeps_access` still fails.
 - **A recursive call on `rules`** instead of `rules.drop_last()` is "could not prove termination".
 - **Two prefixes must be compared** (R3): knowing `is_prefix(q, p)` and `is_prefix(r.path, q)`
   is not enough until an assert compares `p` and `q` on their first `r.path.len()` components.
@@ -202,4 +218,5 @@ longer stack contains `allowed(layers, p, req)`. No induction is needed.
 | unfold a last-element fold on a push | `assert(s.push(x).drop_last() =~= s);` | R4 |
 | unfold it on an insert, `i < s.len()` | `assert(s.insert(i, x).drop_last() =~= s.drop_last().insert(i, x));` | R4, W2 |
 | subset of masks | `x & !y == 0` | |
+| a subset of a subset is a subset | `assert(a & !b == 0 && b & !c == 0 ==> a & !c == 0) by (bit_vector);` | R1 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

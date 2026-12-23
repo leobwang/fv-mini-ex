@@ -1,11 +1,11 @@
-// M191 | FIFO lots and the PnL identity | 15-20 min | datatypes, ghost functions, head-first sums, loop with a partial head, conserved-quantity invariant, termination, induction lemma, FIFO accounting, trading systems [R60]
+// M191 | FIFO lots and the PnL identity | 15-20 min | datatypes, ghost functions, head-first sums, loop with a partial head, conserved-quantity invariant, termination, induction lemma, sequence extensionality, FIFO accounting, trading systems [R60]
 // GOAL
 //   A long position in one instrument, accounted FIFO (first in, first out). Prices are ints in
 //   ticks (the market's smallest price step), quantities nat, money = price * quantity. A lot
 //   Lot(px, qty) is one purchase of qty units at px; the position is a seq of lots, OLDEST FIRST,
 //   each with qty > 0 (Live). Pos(lots) is the units held, Cost(lots) the cost basis (sum of
-//   px * qty), realized the realized PnL (profit locked in by sales); from an empty start every
-//   buy keeps the ledger identity cash == realized - Cost(lots).
+//   px * qty), realized the realized PnL (profit locked in by sales). The ledger identity
+//   cash == realized - Cost(lots) holds at the empty start; Sell and BuyKeepsLedger keep it.
 //   Write Sell(lots, cash, realized, p, q): sell q <= Pos(lots) units at price p (long-only, no
 //   short sales). Cash grows by p * q; the units come out of the OLDEST lots, and the last lot
 //   touched may be split, its rest staying at the front at the same px. FifoTail(lots, r) says
@@ -18,12 +18,16 @@
 //   Then prove MarkToMarket: at a market price m, cash + Pos(lots) * m == realized +
 //   Unrealized(lots, m), the unrealized PnL being the sum of (m - px) * qty. It carries
 //   {:induction false}: Dafny does not try an induction by itself, so make the recursive call.
+//   Last, prove BuyKeepsLedger, the buy side: a buy of qty > 0 units at px appends the lot
+//   Lot(px, qty) at the END (the newest) and pays px * qty out of cash; realized does not change.
+//   The lots stay Live, Pos grows by qty and the ledger identity still holds. It is
+//   {:induction false} too.
 //
 // GUIDE
-//   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
+//   Entries R1–R6: one per construct, each an experiment (toggle its step, see the error it fixes).
 //     cheatsheet.md   read
 //     guide.dfy       run the experiments; Dafny re-verifies as you type
-//   The method below has a SKELETON: the order in which those entries are used.
+//   Sell and each lemma below have a SKELETON: the order in which those entries are used.
 
 /* SKELETON · Sell
   1. Locals: lots2 := lots and realized2 := realized (the loop updates both), and the units
@@ -147,16 +151,51 @@ lemma {:induction false} MarkToMarket(lots: seq<Lot>, cash: int, realized: int, 
   }
 }
 
+/* SKELETON · BuyKeepsLedger
+  1. Induction on lots again: when |lots| > 0, the recursive call on lots[1..], with the cash
+     that satisfies its precondition; realized, px and qty stay as they are.                R5, W2
+  2. The call speaks of lots[1..] + [the new lot], but the sums of lots + [the new lot] unfold to
+     its own tail, (lots + [the new lot])[1..]. Assert that the two sequences are equal.       R6
+  The Live ensures needs no step.
+  Checkpoints (try each on a copy with tools/check-file <copy>).
+  - An empty body, the call without the assert, or the assert without the call: two errors, "a
+    postcondition could not be proved on this return path", on the Pos ensures and on the last
+    ensures.
+  - The recursive call with the same cash: "a precondition for this call could not be proved",
+    with the related location at the requires on cash.
+*/
+
+// BEGIN SPEC
+lemma {:induction false} BuyKeepsLedger(lots: seq<Lot>, cash: int, realized: int, px: int, qty: nat)
+  requires Live(lots)
+  requires qty > 0
+  requires cash == realized - Cost(lots)
+  ensures Live(lots + [Lot(px, qty)])
+  ensures Pos(lots + [Lot(px, qty)]) == Pos(lots) + qty
+  ensures cash - px * qty == realized - Cost(lots + [Lot(px, qty)])
+// END SPEC
+{
+  if |lots| > 0 {
+    BuyKeepsLedger(lots[1..], cash + lots[0].px * lots[0].qty, realized, px, qty);
+    // WHY: the sums unfold to the left side's tail; the call above speaks of the right side
+    assert (lots + [Lot(px, qty)])[1..] == lots[1..] + [Lot(px, qty)];
+  }
+}
+
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Sell is one loop over the units still to sell, eating the oldest lot each pass and
     splitting it when it is bigger than what is left to sell (R2, W1). MarkToMarket is an
-    induction on lots (R5).
+    induction on lots (R5), and so is BuyKeepsLedger: the lot is appended at the end, but the
+    sums peel off the front (R6).
 H2. Declare rem: nat (R1). Four invariants: Live (R3), the units count, FifoTail, and the ledger
     identity with the cash of the units sold so far (R4, W1). In MarkToMarket the recursive call
     takes a different cash, the one that satisfies its precondition (R5, W2).
+    BuyKeepsLedger makes the same kind of call, plus one assert of a sequence equality (R6).
 H3. invariant Live(lots2)
     invariant Pos(lots2) + q == Pos(lots) + rem
     invariant FifoTail(lots, lots2)
     invariant realized2 - Cost(lots2) == cash + p * (q - rem)
     and, in MarkToMarket: MarkToMarket(lots[1..], cash + lots[0].px * lots[0].qty, realized, m);
+    in BuyKeepsLedger, after the call on lots[1..] with that same cash:
+    assert (lots + [Lot(px, qty)])[1..] == lots[1..] + [Lot(px, qty)];
 */
