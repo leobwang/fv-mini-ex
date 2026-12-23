@@ -813,3 +813,4 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-23 | M163 | spec extended | Shared row R41, so that all three languages state it: wf now says every set bit is a hash of an inserted key. |
 | 2026-12-23 | M189 | spec extended | Shared row R52, so that all three languages state it: added the whole-stack form of 'adding a rule never revokes access'. |
 | 2026-12-23 | M180 | spec extended | Shared row R54, so that all three languages state it: added a frozen early-exit compare trace and the proof fn that it leaks. |
+| 2026-12-23 | H160 | spec extended | Shared row R64, so that all three languages state it: run_until and schedule now ensure that the queue stays well formed, so sorted. |

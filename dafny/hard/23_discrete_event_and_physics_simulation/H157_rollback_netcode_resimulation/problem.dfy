@@ -19,18 +19,21 @@
 //   is, restore the snapshot of frame c, and let Resim redo the steps c .. f - 1 with ri and new
 //   predictions. It saves the frames c + 1 .. f again; frame c itself is not written.
 //   Safety: the snapshot of frame c equals the authoritative state, the one a simulation with the
-//   true inputs gives, and when nothing is unconfirmed (c == f) so does cur. In between, cur may be
-//   wrong: it rests on guesses. IsBehavior(step, s0, b): the run b starts in Init and each state
-//   follows from the one before by Next (an enabled Advance or Confirm, with any input). Prove
-//   RollbackSafe: every state of every run is safe. Safety alone is not inductive: you design the
-//   invariant Inv (outside the frozen spec; the stub's `true` is a placeholder).
+//   true inputs gives, and when nothing is unconfirmed (c == f) so does cur. In between, cur rests
+//   on guesses. IsBehavior(step, s0, b): the run b starts in Init and each state follows from the
+//   one before by Next (an enabled Advance or Confirm, with any input). Prove for every run:
+//   RollbackSafe: every state is safe.
+//   PredictedRight: when every prediction in P is right, cur equals the authoritative state, also
+//   while steps are unconfirmed. (While one is wrong, cur need not be the authoritative state.)
+//   Safety alone is not inductive: you design the invariant Inv (outside the frozen spec; the
+//   stub's `true` is a placeholder).
 //
 // GUIDE
 //   Entries R1–R7, W1–W3: one per construct, each an experiment (toggle its step, see the error
 //   it fixes).
 //     cheatsheet.md   read
 //     guide.dfy       run the experiments; Dafny re-verifies as you type
-//   The lemma below has a SKELETON: the order in which those entries are used.
+//   Each frozen lemma below has a SKELETON: the order in which those entries are used.
 
 // BEGIN SPEC
 type State = int
@@ -164,8 +167,9 @@ ghost predicate IsBehavior(step: (State, Input, Input) -> State, s0: State, b: s
      solution has four roles (H2 says them in words, H3 in full):                               W2
        the lengths (WF);
        the distance: how far f may be ahead of c. Which milestone needs it?                     R3
-       the current state: Safety says what cur is only when c == f. What is it at every other
-         moment? Which remote inputs went into it?
+       the current state: the frozen lemmas compare cur with the authoritative state only when
+         c == f or when every prediction in P is right. Your conjunct must hold in every state,
+         whatever inputs arrive later. Which remote inputs went into cur?
        the ring: Safety speaks only about the snapshot of frame c. But a right prediction moves c
          on without writing the ring: what must have been known before?
      InitInv: the empty body verifies. InvSafe: with nothing unconfirmed, P is empty; say what
@@ -183,6 +187,7 @@ ghost predicate IsBehavior(step: (State, Input, Input) -> State, s0: State, b: s
   6. InvAt: induction on k. k > 0: InvAt at k - 1; assert Next between the two states, which is
      the "exists" that :| takes the action from; name the action with :|; one case each.        W3
      RollbackSafe: a forall statement over k; in it InvAt, then InvSafe.                        W3
+  PredictedRight, the other frozen lemma, is at the end of the file, with its own SKELETON.
   Checkpoints (measured on the solution, which has step 3's conjuncts in that order; "the
   postcondition error" is "a postcondition could not be proved on this return path").
   - RollbackSafe empty: one error, the postcondition error at its opening brace. Without the InvAt
@@ -196,12 +201,13 @@ ghost predicate IsBehavior(step: (State, Input, Input) -> State, s0: State, b: s
     statement". The same with the last ensures deleted from its statement. Without the recursive
     call: three errors, that one and two postcondition errors (last state, untouched slots).
     Without the case distinction ls != []: "index out of range".
-  - Inv written as Safety(step, s0, p), the other proofs kept: four errors. The forall statement in
+  - Inv written as Safety(step, s0, p), the other proofs kept: five errors. The forall statement in
     AdvanceInv; in ConfirmInv the postcondition error for the right prediction (related location:
-    Safety's ring line) and for the wrong one (its c == f line); and the precondition error at the
-    ResimOK call.
+    Safety's ring line) and for the wrong one (its c == f line); the precondition error at the
+    ResimOK call; and the postcondition error in PredictedRight.
   - Inv without the distance conjunct: one error, the precondition error at the ResimOK call.
-    Without the current-state conjunct: two, in InvSafe and in AdvanceInv's forall statement.
+    Without the current-state conjunct: three, in InvSafe, in AdvanceInv's forall statement and in
+    PredictedRight.
     Without the ring conjunct: four, one in InvSafe, one in AdvanceInv, two in ConfirmInv.
   - AdvanceInv without the SimAppend call: two errors, the postcondition error (related location:
     the current-state conjunct) and the forall statement. Without one prefix assert: the latter.
@@ -293,6 +299,33 @@ lemma InvAt(step: (State, Input, Input) -> State, s0: State, b: seq<Peer>, k: na
 {
 }
 
+/* SKELETON · PredictedRight
+  Prove RollbackSafe first: the invariant and InvAt are the work, and this lemma uses them.
+  1. InvAt at k. One state, so no forall statement.                                             W3
+  2. Read the claim with the rem that the requires gives. If your Inv says what cur is in every
+     state, there is nothing left to do. If Inv says it through the ring instead, assert that the
+     prefixes of length f are the whole lists.                                                  R6
+  Checkpoints (measured on the solution).
+  - Empty body: one error, "a postcondition could not be proved on this return path", at the
+    opening brace.
+  - With an Inv that says something about cur only when c == f: the same error, although InvAt is
+    called. AdvanceInv and ConfirmInv then fail too.
+*/
+
+// BEGIN SPEC
+// When every prediction in P is right, the current state is the authoritative one, also while steps
+// are unconfirmed. rem: the true remote inputs of all f steps. The first c have arrived (R); the
+// others are what the peer predicted (P). WF(b[k]) holds in every run (it is part of Safety); it is
+// required here because Sim needs two lists of the same length.
+lemma PredictedRight(step: (State, Input, Input) -> State, s0: State, b: seq<Peer>, k: nat,
+    rem: seq<Input>)
+  requires IsBehavior(step, s0, b) && k < |b| && WF(b[k])
+  requires rem == b[k].R + b[k].P
+  ensures b[k].cur == Sim(step, s0, b[k].L, rem)
+// END SPEC
+{
+}
+
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Play a run by hand: Advance three times, then Confirm a right input, then a wrong one. After
     each action, write down for every slot of the ring which frame it holds and from which remote
@@ -321,4 +354,5 @@ H3. Inv:  WF(p)
               assert q.L[..k] == p.L[..p.c] + ls[..j];  assert (q.R + q.P)[..k] == p.R + rs[..j];
     InvAt, after the call at k - 1:
       assert Next(step, b[k - 1], b[k]);  var a :| NextStep(step, b[k - 1], b[k], a);
+    PredictedRight:  InvAt(step, s0, b, k);  (the third conjunct of Inv is the claim)
 */

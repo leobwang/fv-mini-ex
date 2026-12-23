@@ -190,7 +190,7 @@ and `Pay`.
 | probe `assert s.total == s.tab[0] + Owed(s.tab[1..]);` | ✓ known |
 
 In the exercise, `Safety` has two such special moments: `cur` when `c == f`, and the one snapshot
-of frame `c`.
+of frame `c`. `PredictedRight` adds a special case: `cur` when every prediction in `P` is right.
 
 **W3 · from one deed to a whole run.** Name the deed between two states with `:|`, call the lemma
 about one deed (W2), and carry `Books` along the run by induction on the index. A `forall`
@@ -206,15 +206,28 @@ a line of the proof, just before the `:|`.
 | off W3 `W2_deed(r[j - 1], r[j], d);` | ✗ postcondition `&& Settled(s)` · ✗ postcondition `&& s.total == Owed(s.tab)` |
 | off W3 `W3_at(r, j);` | ✗ forall postcondition `forall j \| 0 <= j < \|r\| ensures Settled(r[j]) {` |
 
+## Part 2 · `PredictedRight`
+
+Statement: take any state of a run, and let `rem` be the true remote inputs of all its `f` steps. If
+every prediction in `P` is right, that is, if `rem` is `R` followed by `P`, then `cur` is the
+authoritative state, even while steps are unconfirmed. `Safety` does not say this: it speaks about
+`cur` only when `c == f`. `WF` is a requirement only because `Sim` needs two lists of the same
+length; by `RollbackSafe`, every state of a run has it.
+
+There is no new construct. `InvAt` at `k` (W3) gives your `Inv` for that state, and what it says
+about `cur` must be strong enough for the claim. If it is not, change `Inv`, not this proof. The
+lemma does not test the rest of `Inv`: with the ring or the distance conjunct missing it still
+verifies, and the errors are in Part 1.
+
 ## Traps
 
 - **`Inv` := `Safety` is the natural first try, and it fails.** A right prediction moves `c` on
   and writes nothing, so the snapshot of frame `c + 1` must already have been known. And after
   the last misprediction is repaired, `cur` is right only if `Resim` started from a right state
   and redid few enough steps.
-- **`cur` is not the authoritative state while steps are unconfirmed.** An `Inv` that says so is
-  false after the first `Advance`: the true input is not even known yet. Say what `cur` is
-  computed from.
+- **`cur` need not be the authoritative state while steps are unconfirmed:** a prediction in `P` may
+  be wrong, and the true input is not even known yet. So `Inv` cannot say that `cur` is always
+  authoritative. Say what `cur` is computed from.
 - **The predictions in `P` are the ones that were used, not the ones you would make now.** After a
   right prediction the old ones stay. After a wrong one `DoConfirm` makes new ones for all the
   remaining steps.
@@ -260,4 +273,5 @@ a line of the proof, just before the `:|`.
 | find a missing conjunct | step back one action from the special moment the promise speaks about | W2 |
 | name the action between two states | `assert Next(step, b[k - 1], b[k]);`, `var a :\| NextStep(step, b[k - 1], b[k], a);`, then `match a` | W3 |
 | the invariant at every index, then the promise | induction on the index; `forall k \| … ensures … { InvAt(…); InvSafe(…); }` | W3 |
+| a claim about one given index | the invariant at that index: `InvAt(…)`, with no `forall` statement | W3 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

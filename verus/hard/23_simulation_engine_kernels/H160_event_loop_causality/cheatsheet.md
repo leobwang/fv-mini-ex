@@ -32,6 +32,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | Verus says | It means | Usual fix |
 |---|---|---|
 | postcondition not satisfied, on `final(self).wf()` | one part of your `wf()` is not known at the end. The tree marks it `✘` | in `schedule`: the index lies in the queue (R2, R3), or a part about the clock or the counter is missing (R1) |
+| postcondition not satisfied, on `final(self).q.wf()` | your `wf()` does not say that the queue is well formed, or the loop invariant does not say `self.wf()` | add the missing one (R1) |
 | postcondition not satisfied, on `in_order(final(self).log@)` | your `wf()` says nothing about the order of the log | add it to `wf()` (R1) |
 | postcondition not satisfied, on the clause for `final(self).q.now` | at an exit of `run_until`, the clock is not known | a clause for the clock in the loop invariant |
 | invariant not satisfied at end of loop body, on `self.wf()` | after the pop and the push, some part of `wf()` is lost | `wf()` must relate the log to the pending events (R2) |
@@ -109,8 +110,8 @@ itself. The lemma calls itself on the shorter sequence that the definition uses.
 ## Part 2 · `run_until`
 
 Statement: handle events in order until none is due by `t_end` (return `true`) or until `budget` events
-are handled (return `false`). The log stays in order, the clock shows the time of the last handled
-event, and no event is lost.
+are handled (return `false`). The log stays in order, the queue stays sorted, the clock shows the time of
+the last handled event, and no event is lost.
 
 | Name | Meaning |
 |---|---|

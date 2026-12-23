@@ -69,9 +69,8 @@ agents. Two or three full topics at a time.
   additions are done).
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
   E080; plus any later drops).
-- Phase 5: every R21–R69 problem outside Lean 28 exists and is tagged. Specs compared across languages for 44 rows
-  (`plan/shared-spec-comparison.json`); the nine rows that missed a clause somewhere are fixed, reviewed and committed (2026-12-23).
-  Left: rows R61, R63, R64, R66, R67 (being compared); the optional row-text edits in the JSON.
+- Phase 5 is done: every R21–R69 problem exists in all three languages and is tagged; the specs of all 49 rows were compared
+  (`plan/shared-spec-comparison.json`), and the eleven rows that missed a clause somewhere are fixed, reviewed and committed.
 - Phase 6 (docs): running, `plan/coordinator/docs.workflow.js` (pass finished labels in `args.done` to continue it; copies of its
   input notes are in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/docs-inputs/`, to be put in `<scratch>/docs/`).
   Then: regenerate the three INDEX.md files, the full Lean check, VERSIONS.md.

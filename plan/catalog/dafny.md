@@ -800,3 +800,4 @@ Cross-topic edits from the per-language integration pass, already applied above.
 | 2026-12-23 | M182 | spec extended | Shared row R54, so that all three languages state it: added a frozen early-exit compare trace and the lemma that it leaks. |
 | 2026-12-23 | M191 | spec extended | Shared row R60, so that all three languages state it: added BuyKeepsLedger: a buy keeps the ledger identity. |
 | 2026-12-23 | H150 | spec extended | Shared row R69, so that all three languages state it: Extract's contract now says the path is the parent walk (ParentWalk, a ghost list of node ids). |
+| 2026-12-23 | H157 | spec extended | Shared row R67, so that all three languages state it: added PredictedRight: when every prediction was right, cur is authoritative also before confirmation. |

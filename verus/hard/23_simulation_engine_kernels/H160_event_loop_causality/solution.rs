@@ -20,12 +20,13 @@
 //     wf()                      the invariant of a Sim, your choice. The given fn new, whose body is
 //                               frozen, must verify with it, so `false` is no way out.
 //     schedule(t, kind)         an event from outside, at a time t >= now. Every pending and logged
-//                               event stays as it is.
+//                               event stays as it is, and the queue stays well formed.
 //     run_until(t_end, budget)  handle events in order until no pending event has a time <= t_end
 //                               (return true), or until `budget` events are handled (return false).
 //   run_until ensures
 //     causality, FIFO  the whole log is in key_lt order, so no event is handled after a later one, and
 //                      events with the same t are handled in the order in which they were scheduled;
+//     a sorted queue   the queue is still well formed, so the pending events stay sorted;
 //     the clock        now is the time of the last event handled, and stays as it is if none was;
 //     nothing lost     the handled and the still pending events are, as a multiset, the events pending
 //                      before the call and the children of the handled ones;
@@ -246,9 +247,9 @@ impl Sim {
            sequences, with a #[trigger] in each.                                               R2
       Checkpoints (with the reference proofs of the two fns).
       - Without 1: "precondition not satisfied" at the calls of self.q.schedule and self.q.pop, and at
-        run_until's call of schedule; "postcondition not satisfied" on the clause `done ==> …` of
-        run_until: the queue is then not known to be sorted, so its last entry says nothing about the
-        others.
+        run_until's call of schedule; "postcondition not satisfied" on two clauses of run_until,
+        final(self).q.wf() and `done ==> …`: the queue is then not known to be sorted, so its last
+        entry says nothing about the others.
       - Without 2: "postcondition not satisfied" on in_order(final(self).log@) in run_until.
       - Without 3, or with only the clock or only the counter: "postcondition not satisfied" on
         final(self).wf() in schedule.
@@ -290,6 +291,7 @@ impl Sim {
             final(self).q.next_seq == old(self).q.next_seq + 1,
             final(self).q.now == old(self).q.now,
             final(self).log@ == old(self).log@,
+            final(self).q.wf(),
             final(self).wf(),
 // END SPEC
     {
@@ -363,6 +365,7 @@ impl Sim {
             old(self).q.next_seq + budget < SEQ_MAX,
         ensures
             final(self).wf(),
+            final(self).q.wf(),
             old(self).log@.is_prefix_of(final(self).log@),
             in_order(final(self).log@),
             forall|i: int| 0 <= i < handled(*old(self), *final(self)).len() ==>
