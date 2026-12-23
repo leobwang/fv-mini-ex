@@ -31,14 +31,13 @@ Lines that are not a pass: none.
   user-approved spec fixes to 24 of them; ANNOTATION_EFFECTS rows), Phase 2 (tours: Dafny
   E046–E075 without E056, Verus E046–E076).
 - Phase 3 new entries: Dafny topics 01–23 (all) plus the shared rows, renumbered (E056–E144) and complete at 599; Verus topics 01–23 (all) plus the shared rows; Verus is renumbered (E080–E151) and complete at 604.
-- Phase 4: Lean topics 11–26 (all), 27 and 28 in part.
+- Phase 4: Lean topics 11–27 (all), 28 in part.
 
 **Runs per topic** (all journals of a topic count; give every ID to `topic_state.py`):
 
 | Topic | Runs | Left at the pause (commit the rest with `--only`) |
 |---|---|---|
-| Lean 28 | `wf_753262d5-68a,wf_1d430984-a00` | 5 of 26 on `main`; H235 to write; the other 20 written, need review and fix (hards also a learner run) |
-| Lean 27 | `wf_0de20461-622,wf_ef98082d-556` | 14 of 23 on `main`; M389, M392, H223–H229 written, need review and fix (hards also a learner run) |
+| Lean 28 | `wf_753262d5-68a,wf_1d430984-a00` | 5 of 26 on `main`; the rest in review, fix and learner runs |
 
 `topic_state.py` gives the exact stage of each problem; it reads the journals under `~/.claude/projects/`.
 The uncommitted folders are in the working tree and, unchecked, on `wip/v3-pause-2026-12-22b`. If the journals are lost, treat those folders as written but not reviewed.
@@ -67,18 +66,17 @@ agents. Two or three full topics at a time.
   - Lean M410–M413 and H236–H241 are done. M414 is built with topic
     19; M415, M416, H242 with topic 28. For topics 11, 15 and 17 give `topic_state.py` the `--ids` to skip or add them.
   - Probe solutions of all 31 are kept in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/probes-shared/`.
-- Phase 4: finish 27 and 28 (topic 07 and its
+- Phase 4: finish 28 (topic 07 and its
   additions are done).
 - End of Phase 3 / Phase 4: one densify pass per language (§3.2; gaps so far: Dafny E056, Verus
   E080; plus any later drops).
-- Phase 5 (started 2026-12-22): every R21–R69 problem outside Lean 27/28 exists and is tagged. Specs compared across languages for 44 rows
-  (`plan/shared-spec-comparison.json`): 35 agree or differ as DESIGN §7 allows; R28, R34, R35, R40, R41, R52, R54, R60, R69 miss a clause
-  somewhere. `plan/coordinator/align-shared-specs.workflow.js` fixes and reviews 11 problems (all v3; uncommitted until the §12 checks are rerun).
-  At the pause ten had finished their fix pass (`plan/shared-spec-fixes.json`) but no review; Dafny H150 was cut off mid-fix. To continue, launch the
-  workflow with args {"fixed": [the ten keys of that JSON]}: those start at the review, H150 at the fix (running: `wf_490622eb-0df`). Then rerun §12 on all 11 and commit.
-  Left: Lean H229 (R69: consecutive path pairs satisfy `ok`; added to its fix pass in the Lean 27 run), rows R61, R63, R64, R66, R67 (compare after Lean 28),
-  the optional row-text edits in the JSON, and the DESIGN §7 table.
-- Phase 6 (docs).
+- Phase 5: every R21–R69 problem outside Lean 28 exists and is tagged. Specs compared across languages for 44 rows
+  (`plan/shared-spec-comparison.json`); the nine rows that missed a clause somewhere are fixed, reviewed and committed (2026-12-23).
+  Left: compare rows R61, R63, R64, R66, R67 after Lean 28; the optional row-text edits in the JSON.
+- Phase 6 (docs): running, `plan/coordinator/docs.workflow.js` (pass finished labels in `args.done` to continue it; copies of its
+  input notes are in `~/.claude/projects/-home-leobwang-code-learn-fv-mini-ex/docs-inputs/`, to be put in `<scratch>/docs/`).
+  Then: regenerate the three INDEX.md files, the full Lean check, VERSIONS.md.
+- Lean needs no densify pass: E001–E193, M001–M416, H001–H242 have no gaps (once topic 28 is in).
 
 ## Phase status
 
