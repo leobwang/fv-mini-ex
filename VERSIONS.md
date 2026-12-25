@@ -12,5 +12,5 @@
 
 | Platform | Status |
 |---|---|
-| Linux x86-64 | all 2,054 problems (Lean 851, Dafny 599, Verus 604) passed all four checks (`./check`, `--stubs`, `--solutions`, `tools/guide_sync.py`) on 2026-12-23 |
+| Linux x86-64 | all 2,054 problems (Lean 851, Dafny 599, Verus 604) passed all four checks (`./check`, `--stubs`, `--solutions`, `tools/guide_sync.py`) on 2026-12-24 |
 | macOS arm64 | not yet verified: run `tools/setup.sh && ./check --solutions` once and record the result here |

@@ -50,6 +50,10 @@ For the other tracks, start at `lean/easy/E001_rfl_and_decide/` or `verus/easy/E
 4. **Mediums, then hards**, in ID order. IDs follow the teaching order inside a topic, except for a few
    problems numbered at the end of their tier. Each topic folder holds all of its problems.
 
+Each track's `SYLLABUS.md` turns this into a plan ([Lean](lean/SYLLABUS.md), [Dafny](dafny/SYLLABUS.md),
+[Verus](verus/SYLLABUS.md)): a short route to the first medium, the tour in sessions of at most 25 minutes with a question for
+each, and for every topic what to review before you start and where to pause.
+
 To compare the languages, solve one of the [shared problems](#shared-problems) in all three.
 
 ## Setup
@@ -75,7 +79,7 @@ tools/setup.sh --check    # only report what is installed
   first run downloads the prebuilt Mathlib cache, then compiles the physlib modules the exercises import
   (10–20 minutes, once).
 - [`VERSIONS.md`](VERSIONS.md) lists sources and tested platforms. All 2,054 problems
-  passed the full checks (stub, solution and guide) on Linux x86-64 on 2026-12-23. macOS has not been tested yet.
+  passed the full checks (stub, solution and guide) on Linux x86-64 on 2026-12-24. macOS has not been tested yet.
 
 **Editors.** The repository has VS Code settings and tasks, and recommends the Lean and Dafny extensions.
 
@@ -114,7 +118,13 @@ for example `dafny/medium/02_arrays_search_sort_partition/M020_prefix_sums/`.
    Dafny and Verus. You may add helper lemmas, functions and ghost code (code only the verifier sees) outside
    the frozen spec.
 4. **Check** with `./check dafny M020`. If you are stuck, the `HINTS` have three levels: a nudge (H1), the
-   strategy (H2) and the key line (H3).
+   strategy (H2) and the key line (H3). They stand close together at the end of the file, so
+   `./check --hint 1 dafny M020` is the safe way to read just one.
+
+   Hard problems offer helper lemmas marked `MILESTONE (optional: change or delete)`. In Lean, one you do not use may
+   keep its `sorry`: only what the spec theorems depend on counts. In Dafny and Verus everything in the file is
+   verified, so finish the helpers you keep and delete the others, together with the declarations that the marker
+   names as using them.
 5. **Compare** with the solution. To start a problem over, run `git restore <path of the problem file>`.
 
 ```sh
@@ -125,14 +135,16 @@ for example `dafny/medium/02_arrays_search_sort_partition/M020_prefix_sums/`.
 ./check -v dafny M020          # with the full verifier output
 ./check --scratch try.dfy      # any .dfy or .rs file, such as a copy of a problem:
                                #   same verifier settings, but no check of the spec or the bans
+./check --hint 1 dafny M020    # print only the first hint (then 2, then 3)
 ./check --solutions dafny M020 # check the reference solution, at the stricter limit
 
-tools/check-file <path>       # check one file of a problem folder, given its path from the repo root
+tools/check-file <path>       # check exactly this file: a problem, solution, guide or cheatsheet, or a copy
 python3 tools/guide_sync.py -v dafny M020   # run every experiment of a guide and print the results
 ```
 
-With 1 to 3 problems, `./check` prints the end of the verifier output for each one that does not pass; `-v`
-prints all of it. It runs 4 problems at a time; `-j 1` uses less memory. A whole track is
+With 1 to 3 problems, `./check` prints the end of the verifier output for each one that does not pass, after
+the message and place of every earlier error; `-v` prints all of it. A copy of a problem is reported as `SCRATCH`:
+only the verifier ran, not the check of the spec. It runs 4 problems at a time; `-j 1` uses less memory. A whole track is
 slow: all of Dafny took about 50 minutes with `-j 1` on a busy machine. Before you start, every problem is TODO.
 
 | Status | Meaning |
@@ -149,7 +161,8 @@ statements) must stay as it is, apart from spaces at the end of a line. It must 
 - **Lean:** the checker compares the statement after Lean has elaborated it (resolved names, notation and
   implicit arguments). A `variable`, `open`, instance or notation elsewhere that changes the meaning fails.
 - **Dafny and Verus:** the spec must stay live code, not a comment or string, and must not move into another
-  module, trait or function.
+  module, trait or function. Nothing may be added to a frozen contract below `END SPEC` that weakens it, such as
+  `requires`, `|| true` or `decreases *`. Where the exercise is to write a clause there, the goal says so.
 - **Verus:** also, no new item may redefine a name the spec uses, and no import may change one. Only `use` lines
   and one `verus! { }` block may stand at the top level. Macros and attributes must be on the checker's list.
 
@@ -157,15 +170,18 @@ statements) must stay as it is, apart from spaces at the end of a line. It must 
 
 | Language | Forbidden |
 |---|---|
-| Lean | `axiom`, `native_decide`, `implemented_by`, `@[extern]`, `unsafe`, `debug.skipKernelTC`. Spec theorems may depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`, as `#print axioms` reports them. |
-| Dafny | `assume`, `expect`, `include`, `{:axiom}`, `{:extern}`, `{:verify false}`, `{:only}`, `{:focus}`. Warnings count as errors, so a lemma without a body does not pass. |
+| Lean | `axiom`, `native_decide`, `implemented_by`, `@[extern]`, `unsafe`, `skipKernelTC`, macros on `#` commands. Spec theorems may depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`, as `#print axioms` reports them. |
+| Dafny | `assume`, `expect`, `include`, `decreases *`, attributes that turn checks off (such as `{:axiom}`, `{:extern}`, `{:verify false}`, `{:only}`). Warnings count as errors, so a lemma without a body does not pass. |
 | Verus | `assume(…)`, `admit(…)`, `assume_specification`, `verifier::external*`, `exec_allows_no_decreases_clause`, `#[cfg…]`, `unsafe`. Verus also runs with `--no-cheating`. |
 
 **Some problems forbid more.** A `BANNED:` line in the header lists library lemmas, tactics or keywords that
-would make the problem too easy. Lean H003 also has an `AXIOMS:` line that allows only `propext` and `Quot.sound`.
+would make the problem too easy. A name also counts as the last part of a longer one: `BANNED: intro` refuses
+`True.intro`. Lean H003 also has an `AXIOMS:` line that allows only `propext` and `Quot.sound`.
 
 **The proof limits are counters, not clock time.** In Dafny and Verus you get twice the limit that the reference
-solutions pass at.
+solutions pass at. Two clocks exist as a backstop: Dafny gives up on one group of assertions after 30 seconds, and
+`./check` on one file after 30 minutes. Do not wait for that: a Lean search such as `exact?` or `try?` that has run for
+a few minutes will rarely help, so stop it (Ctrl+C) and try it on a smaller goal.
 
 | Language | Your limit | Solutions |
 |---|---|---|
@@ -313,7 +329,7 @@ Where a cell has two IDs, two problems share the idea between them.
 | R24 | Maximum segment sum (Kadane) | H018 | H039 | M117 |
 | R25 | Edit distance with an optimal script | H238 | H044 | H059 |
 | R26 | BFS shortest distances | H239 | H040 | H060 |
-| R27 | Dijkstra (dense O(n²)) | H240 | H045 | H062 |
+| R27 | Dijkstra with a linear minimum scan | H240 | H045 | H062 |
 | R28 | Union-find with ranks and path compression | H241 | H041 | H061 |
 | R29 | Expression compiler to a stack machine | H019 | H054 | H162 |
 | R30 | UTF-8 decoder accepts exactly shortest forms | M411 | M086 | H067 |
@@ -353,7 +369,7 @@ Where a cell has two IDs, two problems share the idea between them.
 | R64 | Discrete-event queue: causal handlers keep the simulation clock monotone | M416 | M275 | H160 |
 | R65 | Verlet integration is exactly time-reversible | M409 | M283 | M278 |
 | R66 | Abelian sandpile: stabilization is order independent | H242 | H160, M281 | H158, H165 |
-| R67 | Rollback netcode converges to the authoritative simulation | H235 | H157 | H159 |
+| R67 | Rollback netcode: replaying a late input gives the authoritative state | H235 | H157 | H159 |
 | R68 | Braking-distance shield | M390 | M269 | M266 |
 | R69 | RRT output safety: every returned path is collision-free | H229 | H150 | H149 |
 
@@ -363,7 +379,7 @@ Where a cell has two IDs, two problems share the idea between them.
 |---|---|
 | `<lang>/INDEX.md` | every problem with its time and tags |
 | `<lang>/REFERENCE.md` | a cheat sheet for the whole track, ending in a short `Cheatsheet` |
-| `<lang>/SYLLABUS.md` | the order in which constructs and topics are introduced |
+| `<lang>/SYLLABUS.md` | a study plan, and the order in which constructs and topics are introduced |
 | [`lean/TACTIC_STATES.md`](lean/TACTIC_STATES.md) | common Lean tactics with the proof state before and after |
 | [`dafny/ANNOTATION_EFFECTS.md`](dafny/ANNOTATION_EFFECTS.md), [`verus/ANNOTATION_EFFECTS.md`](verus/ANNOTATION_EFFECTS.md) | what each annotation changes for the verifier, and how to read its errors |
 | [`VERSIONS.md`](VERSIONS.md) | pinned versions and tested platforms |

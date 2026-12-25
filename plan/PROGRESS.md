@@ -44,6 +44,25 @@ Lines that are not a pass: none.
 **Adding problems later:** `plan/coordinator/README.md`. Continue a stopped run with `topic_state.py`, not `resumeFromRunId`.
 Queue heavy checks with `srun -n 1 -c 8 --mem=14G`; a plain command gets at most 8 GB on this machine.
 
+## Audit of revision `3abcee0` (applied 2026-12-24)
+
+An outside audit (`AUDIT.md`, `audit/`) reviewed all 2,054 problems. Each finding was checked first; the sound ones are applied:
+- **Frozen specs** of 44 problems changed, none weaker: Verus E067 E071 E078 E101 H089 M001 M207 M212;
+  Dafny E004 E005 E007 E010 E032 E039 E040 E044 E062 E063 E082 E084 E116 E123 E124 M005 M043 M052
+  M106 M139 H042 H064 H114 H149 H150 H154; Lean E001 E078 E139 M013 M148 M317 H021 H030 H049 H229.
+- **`BANNED` lists** changed in Lean M010 M057 M069 M070 H049, Dafny E022 M004 and Verus E048 E062 E063.
+- **Text** (headers, skeletons, hints, cheatsheets, titles, tags) corrected in several hundred problems. A
+  milestone a learner may drop is now marked `MILESTONE (optional: change or delete; X uses Y)` (DESIGN §9).
+- **Syllabuses** have a study plan for each track.
+- **Checker**: stricter rules on what may surround a frozen spec, attributes, and Lean macros (DESIGN §5);
+  `tools/test_check.py` tests them. Run it after every change of the checker.
+- **Solver stability**: 19 proofs that depended on the solver's random seed were reworked.
+
+Full checks after the repairs, 2026-12-24: all four checks pass for Lean 851, Dafny 599 and Verus 604, and
+`tools/test_check.py` ends with OK.
+
+Not applied: advice that needs new problems or a larger scope, and timing with real students.
+
 ## Phase status
 
 ### Phase 0: tooling and bookkeeping
@@ -183,6 +202,8 @@ they are now:
 | `verus/easy/E02_max_of_two.rs` | `verus/easy/E002_max_of_two/problem.rs` |
 
 Their headers on `main` also changed (the REFERENCE card became a GUIDE block, with a SKELETON
-and new HINTS), so copy only your method bodies into the new `problem.*` files; the spec regions
-are byte-identical. Lean paths are unchanged: E034, E035, M001, M051 and M126 keep their folders
+and new HINTS), so copy only your method bodies into the new `problem.*` files. The spec regions
+are byte-identical, except in three problems the audit of 2026-12-24 changed: E004 and E005 have more
+test lemmas, and `Fact` in E007 is a `ghost function`. Your three bodies verify in the new files
+(tried on copies; in E005 the `decreases` line goes below `// END SPEC`). Lean paths are unchanged: E034, E035, M001, M051 and M126 keep their folders
 (M126's `solution.lean` on `main` gained the GUIDE header; `problem.lean` is unchanged).

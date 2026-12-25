@@ -216,22 +216,43 @@ Conventions:
 
 | Language | Constructs |
 |---|---|
-| Lean | `axiom`, `native_decide`, `implemented_by`, `@[extern]`, `unsafe`, `debug.skipKernelTC` |
-| Dafny | `assume`, `expect`, `{:axiom}`, `{:extern}`, `{:verify false}`, `{:only}`, `{:focus}`, `include`. A warning is an error, which rejects lemmas without a body |
+| Lean | `axiom`, `native_decide`, `implemented_by`, `@[extern]`, `unsafe`, `skipKernelTC`, `addDeclWithoutChecking`, and macros on `#` commands (they could replace the checker's probes) |
+| Dafny | `assume`, `expect`, `include`, `decreases *`, and every attribute that is not on the list `DAFNY_ATTRS` in `tools/check.py`, also in the form `@Axiom` (so `{:axiom}`, `{:extern}`, `{:verify false}`, `{:only}`). A warning is an error, which rejects lemmas without a body |
 | Verus | `assume(`, `admit(`, `verifier::external*`, `assume_specification`, `#[cfg`, `unsafe`, `exec_allows_no_decreases_clause`. Verus also runs with `--no-cheating` |
 
-**Tampering (Dafny, Verus).** The frozen text must also still count. It may not sit in a comment, a string
+**Tampering (Dafny, Verus).** The frozen text must also still count. No part of it may sit in a comment, a string
 or a macro that discards it, nor be moved into another container (a trait's methods need no body). A
-learner's file must match the `env` recorded for the stub. In Verus:
+learner's file must match the `env` recorded for the stub. Two constructs assume something at every use, and are
+allowed outside the spec only where the stub or the solution has them (`env.special`): `witness *` in Dafny (a type
+that may be empty) and `type_invariant` in Verus. In Verus also:
 - code outside the spec may not redefine a name the spec uses, or change what an import means (leaving
   out an unused import is fine), and nothing may be named like a library (`vstd`, `std`, …);
 - only `use` lines and one `verus! { }` block stand at the top level;
 - macros and attributes must be on the lists `RUST_MACROS` and `RUST_ATTRS` in `tools/check.py`. Extend a
   list when a new problem needs one.
 
-Run `python3 tools/test_check.py` after changing the checker. It takes about 20 seconds and changes
-nothing in the repository: every known cheat must be refused, and every Dafny and Verus stub and solution
-must keep to the tamper rules.
+**Seams (Dafny, Verus).** The verifier does not know where the frozen region ends. `requires false`, or `|| true`
+as a new line under the last `ensures`, would still belong to the contract, and `ghost` on the line above
+`BEGIN SPEC` to the declaration. `--freeze` therefore records, for each region, the modifier before it, the first
+token after it and the header clauses up to the body, for the stub **and** the solution (`env.seams`). In a
+learner's file:
+- a header may continue only with its body, or with clauses;
+- `ensures`, `decreases` and `invariant` may be added (they only add to what must be proved);
+- `requires`, `reads`, `modifies` and the like may be added only where the solution has that clause: there,
+  writing it is the exercise (Dafny E010 `reads`, E067 `modifies`). Give such a problem a client in the spec that
+  fails when the clause is too weak or too strong;
+- `decreases *` is refused everywhere: a method that never ends proves any postcondition.
+
+So end a region after the last clause that the learner must not touch, and freeze again when the solution gets
+a new clause there.
+
+**Probes (Lean).** The checker appends its own commands to a copy of the file and reads the axioms and the elaborated
+statements only after a marker with a random number, so the file's own output cannot pass for the checker's.
+
+Run `python3 tools/test_check.py` after changing the checker. It takes a few minutes and changes nothing in the
+repository. Every known cheat must be refused, and a line that weakens a frozen contract must be noticed at every
+region. Every Dafny and Verus stub and solution must keep to the rules, also with an honest clause added, and a few
+Lean files with harmless changes around the spec must pass.
 
 ## 6. Toolchains and limits
 
@@ -243,6 +264,10 @@ Lean 4.32.0, Mathlib v4.32.0 and physlib `ba2a946` (`lean/`); Dafny 4.11.0; Veru
 | Dafny `--resource-limit` | 10M per check | **5M** |
 | Verus `--rlimit` | 10 | **5** |
 | Lean | default heartbeats | default heartbeats |
+
+These counters decide the result. Two clocks also run: Dafny stops an assertion batch after 30 seconds, and `./check`
+stops any tool after 30 minutes. On a busy machine a Dafny check can end with a time limit that a second run
+does not show.
 
 Solutions are checked at the strict limit so they keep headroom on other platforms. In Lean,
 `set_option maxHeartbeats` and `maxRecDepth` are not allowed in `problem`, `solution` or `guide`
@@ -283,7 +308,7 @@ Lean's E001 is the toolchain warm-up, so R01 is E012 there.
 | R15 | Merge two sorted sequences | sorted ∧ multiset(out) = multiset(a) + multiset(b) | M | M030 | M028 | M045 |
 | R16 | Dedup a sorted sequence | strictly increasing ∧ same element set | M | M031 | M027 | M046 |
 | R17 | Palindrome check | returns true ⇔ ∀i, s[i] = s[n−1−i] | M | M032 | M079 | M034 |
-| R18 | Prefix sums | out[i] = Σ_{j<i} a[j] | M | M033 | M020 | M037 |
+| R18 | Prefix sums | out[i] = Σ_{j<i} a[j], one entry per input position (Lean and Verus: also the total at the end) | M | M033 | M020 | M037 |
 | R19 | Dutch national flag (3-way partition) | permutation ∧ three contiguous regions | H | H011 | H008 | H016 |
 | R20 | Merge sort | sorted ∧ permutation | H | H010 | H010 | H018 |
 | R21 | Quicksort | sorted ∧ permutation | H | H236 | H012 | H019 |
@@ -292,7 +317,7 @@ Lean's E001 is the toolchain warm-up, so R01 is E012 there.
 | R24 | Maximum segment sum (Kadane) | result = sum of some contiguous segment ∧ ≥ the sum of every one; the empty segment is allowed | H (Verus M) | H018 | H039 | M117 |
 | R25 | Edit distance with an optimal script | returns (d, ops): the Keep/Sub/Ins/Del script turns a into b ∧ cost(ops) = d ∧ every script that turns a into b costs ≥ d | H | H238 | H044 | H059 |
 | R26 | BFS shortest distances | dist[s] = 0; dist[v] = none ⇔ v unreachable; a finite dist[v] is the length of some walk s→v and ≤ that of every walk (none is −1 in Dafny, `u64::MAX` in Verus) | H | H239 | H040 | H060 |
-| R27 | Dijkstra, dense O(n²) | weights ≥ 0; dist[s] = 0; a finite dist[v] is the weight of some path s→v and ≤ that of every path; ∞ ⇔ unreachable | H | H240 | H045 | H062 |
+| R27 | Dijkstra with a linear minimum scan | weights ≥ 0; dist[s] = 0; a finite dist[v] is the weight of some path s→v and ≤ that of every path; ∞ ⇔ unreachable | H | H240 | H045 | H062 |
 | R28 | Union-find with ranks and path compression | find(x) returns the representative of x, points x at it and changes no class; union(a, b) merges exactly the classes of a and b; ranks strictly increase toward the root | H | H241 | H041 | H061 |
 | R29 | Expression compiler to a stack machine | Expr = const, var, add, mul: exec(compile e, [], env) = [eval e env] | H | H019 | H054 | H162 |
 | R30 | UTF-8 decoder accepts exactly the shortest forms | decode(b) = some (cp, n) ⇒ cp is a scalar value ∧ b[..n] = encode(cp); decode(encode(cp) ++ rest) = some (cp, \|encode cp\|) | M (Verus H) | M411 | M086 | H067 |
@@ -328,13 +353,13 @@ Lean's E001 is the toolchain warm-up, so R01 is E012 there.
 | R60 | FIFO lot accounting balances | cash + Σ lot cost = realized PnL after every buy and sell; at a mark m, cash + pos·m = realized + Σ qty·(m − px) | H (Dafny M) | H205 | M191 | H139 |
 | R61 | Fixed-timestep accumulator | steps = ⌊(acc + ft)/DT⌋ and acc' = (acc + ft) mod DT for frame time ft: 0 ≤ acc' < DT, and steps·DT + acc' = acc + ft while no clamp is active | E (Lean M) | M406 | E142 | E149 |
 | R62 | Impulse collision | momentum is conserved; kinetic energy never grows (0 ≤ restitution ≤ 1); equal masses swap velocities in an elastic collision | M | M395 | M293 | M279 |
-| R63 | Sweep-and-prune | boxes sorted by left edge, scan stops at the first box that starts right of box i: the reported pairs are exactly the overlapping pairs, each once (touching counts) | M (Verus H) | M415 | M286 | H153 |
+| R63 | Sweep-and-prune | exact pairs: boxes sorted by left edge, scan stops at the first box that starts right of box i: the reported pairs are exactly the overlapping pairs, each once (touching counts) | M (Verus H) | M415 | M286 | H153 |
 | R64 | Discrete-event loop | sorted queue ∧ causal handlers (no follow-up earlier than its cause) ⇒ the recorded times never decrease and the queue stays sorted | M (Verus H) | M416 | M275 | H160 |
 | R65 | Verlet integration is time-reversible | n steps, swap the pair (flip the momentum), n steps again: back at the swapped start, for every force and n; a dissipative or explicit-Euler step is not reversible | M | M409 | M283 | M278 |
 | R66 | Abelian sandpile | any two legal toppling logs that end stable reach the same configuration and topple each site equally often | H | H242 | H160 (+ M281) | H165 (+ H158) |
-| R67 | Rollback netcode | after a late input is corrected by restoring a snapshot and re-simulating, the state equals the authoritative run over the true inputs | H | H235 | H157 | H159 |
+| R67 | Rollback netcode | conditional on the inputs having arrived or been predicted right: after a late input is corrected by restoring a snapshot and re-simulating, the state equals the authoritative run over the true inputs | H | H235 | H157 | H159 |
 | R68 | Braking-distance shield | the shield passes a proposal that keeps the vehicle able to brake before the obstacle, else brakes fully; it never passes the obstacle, whatever is proposed | M | M390 | M269 | M266 |
-| R69 | RRT output safety | the tree grows by any checked edge; every returned path runs from the root to node j over checked edges, hence is collision-free. No completeness or optimality claim | H | H229 | H150 | H149 |
+| R69 | RRT output safety | the start is free and the tree grows by any checked edge; every returned path runs from the root to node j over checked edges and every point on it is free, also when the path is the root alone. No completeness or optimality claim | H | H229 | H150 | H149 |
 
 **Reading the table.** The Tier column gives the usual tier, then the languages that differ. `(+ E120)`
 is a companion problem with the same tag: Dafny E120 proves rule widening for a single layer (R52), Dafny
@@ -349,16 +374,19 @@ what they state:
 
 | R | Difference |
 |---|---|
+| R03 | Lean freezes the accumulator, so the lesson is the induction over it. Dafny and Verus state only the result: the closed form also passes there |
+| R09 | No version bounds the number of comparisons, so a linear scan meets the Dafny and Verus contracts |
+| R18 | For `[2, 3]` Lean and Verus return `[0, 2, 5]`, Dafny `[0, 2]`; for an empty input they return `[0]` and Dafny an empty array. Drop the last element before comparing |
 | R19 | Lean and Dafny sort an array of three colours; Verus partitions around a pivot value |
 | R21 | Lean freezes the method, recursion on a partition, as a definition, and also proves that the sorted permutation is unique. The Dafny and Verus contracts accept any correct in-place sort |
-| R27 | Dafny's graph is complete (a full weight matrix), so nothing is unreachable; Lean and Verus allow missing edges |
+| R27 | Dafny's graph is complete (a full weight matrix), so nothing is unreachable; Lean and Verus allow missing edges. The proofs are about distances, not running time: with n vertices the scans cost O(n²), and Verus, which allows parallel edges, adds O(m) for its m stored edges |
 | R28 | Dafny states that every node on the path ends up at the root, Lean and Verus state it for x only. Ranks are ghost state in Verus, and its union may link either root under the other |
 | R31 | Lean's x is any natural number; Dafny and Verus decode to a `u64` and also reject values ≥ 2^64 |
 | R34 | Lean and Dafny use the Sklansky network, Verus Kogge–Stone. Only Dafny has a carry-in. Dafny and Verus prove the full sum with the carry-out, Lean x + y mod 2^w. Lean states network = scan for any associative operator, and the associativity of the carry operator is an exercise there. Dafny and Verus state network = scan for the carry operator only, and give its associativity as a check with an empty body |
 | R35 | Dafny: 16 addresses, at most 4 buffered stores. Lean proves the drain clause as part of a theorem about whole runs |
-| R36 | Lean: 4 one-word lines over unbounded addresses. Dafny: 4 one-word lines over 16 words. Verus: 16 lines of 8 words over 1024 words |
+| R36 | Lean: 4 one-word lines over unbounded addresses. Dafny: 4 one-word lines over 16 words. Verus: 16 lines of 8 words over 1024 words, and its contracts also say what each access does to backing memory (a write stays in the cache until its line is replaced) |
 | R37 | Lean and Dafny: 3 stages, ALU instructions only. Verus: 4 stages with a load and a load-use stall; stated for states reached from the empty pipeline, where n cycles equal as many ISA steps as instructions were fetched. Lean also proves that without forwarding some program gives a wrong result |
-| R38 | Dafny's decoder returns plain `Ok(d)` for a corrected word; Lean and Verus report the correction. In Verus the encoder is written by the learner too |
+| R38 | Dafny's decoder returns plain `Ok(d)` for a corrected word; Lean and Verus report the correction. In Verus the learner writes the encoder, and a given lemma fixes its bit layout |
 | R39 | Verus counts hits (hits(k) ≤ hits(k+1)) instead of misses |
 | R40 | Dafny fixes fan-out ≤ 3 and 1 or 2 pairs per leaf; Lean and Verus allow any fan-out and height |
 | R41 | Lean: any size and number of hashes. Dafny: 16 bits, up to 3 hashes, builds the filter of a whole key list. Verus: 256 bits, 2 hashes |
@@ -383,7 +411,7 @@ what they state:
 | R60 | Lean clips a sell to the position; Dafny and Verus require enough units. Lean states only the mark-to-market equation, after any list of trades (m = 0 gives the cost equation), and also compares FIFO with average cost |
 | R61 | Dafny caps the number of steps per frame, Verus the frame time. Lean has no clamp and proves the closed form of a whole run |
 | R62 | Lean: velocities over ℝ, and the impulse is not gated. Dafny and Verus: integer momenta, with the impulse rounded down and zero unless the bodies approach |
-| R63 | Lean and Dafny also show an unsorted list on which a pair is missed. Verus also bounds the number of box tests |
+| R63 | Lean and Dafny also show an unsorted list on which a pair is missed. Verus also bounds the number of box tests, by the pairs that overlap in x: it can be quadratic when no pair is returned |
 | R64 | Lean and Dafny take any handler and also show that a non-causal one breaks the clock. Verus freezes one causal handler, and also proves FIFO order among ties and that no event is lost |
 | R65 | Lean: leapfrog on (position, momentum) over ℝ; the irreversible step is explicit Euler. Dafny (exact integers) and Verus (wrapping `u32`): the last two positions; the irreversible step is integer drag |
 | R66 | Lean and Dafny: a path with threshold 2. Verus: an n×n grid with threshold 4 |
@@ -443,14 +471,14 @@ injective and surjective maps (M069) · image and preimage (M070) · Cantor (M07
 | Topic | Constructs its problems use |
 |---|---|
 | 06 | `PMF`, `cond`, `MemLp`, `HasLaw`, `condExp`, `ENNReal`, variance and integral algebra |
-| 07 | `HasDerivAt`, `Filter.Tendsto`, `Function.iterate`, `mulVec`, `intervalIntegral`, `gcongr` |
+| 07 | `HasDerivAt`, `Filter.Tendsto`, `Nat.iterate`, `mulVec`, `intervalIntegral`, `gcongr` |
 | 08 | `!![]` matrices, unitary group, Kronecker product, partial trace; `Ket`, `MState` (physlib) |
 | 09 | `probabilityBetaReal`, `meanEnergyBetaReal` (physlib), `negMulLog`, `tanh`/`cosh`, `Tendsto`, trace |
 | 10 | physlib: Lorentz boosts, `causalCharacter`, `Space.curl`/`Space.div`, `Time.deriv`, `scaleUnit`, `ACCSystem` |
 | 11 | `Language`, `DFA`/`NFA`/`εNFA` with `IsPath`, `RegularExpression`, `ContextFreeGrammar`, dataflow invariants |
 | 12 | `BitVec` (`carry`, `getLsbD`, `toNat`), runs as `Relation.ReflTransGen`, `Function.update`, refinement, TSO |
 | 13 | states as functions with `Function.update`, `ReflTransGen`/`TransGen`, finding an inductive invariant, `grind`, liveness over traces |
-| 14 | inductive step relations, `Function.iterate`, `List.IsPrefix`, `ENat` with `Finset.inf`, NetKAT equations |
+| 14 | inductive step relations, `Nat.iterate`, `List.IsPrefix`, `ENat` with `Finset.inf`, NetKAT equations |
 | 15 | relational algebra on sets and bags, `Option` for `NULL`, `OrderHom.lfp`, `Relation.TransGen` |
 | 16 | inductive typing rules, induction over two runs, `PMF.map`, `List.IsPrefix` on paths, bytecode |
 | 17 | `HasDerivAt` and the chain rule, `Matrix.mulVec`, softmax over `Finset` sums, `Finset.sup'`, inner product spaces |
@@ -463,8 +491,8 @@ injective and surjective maps (M069) · image and preimage (M070) · Cantor (M07
 | 24 | ledgers as `List.foldl`, `structure` states, `split_ifs`, `field_simp`, `le_div_iff₀` |
 | 25 | `Function.update` machine states, inductive invariants, counterexample traces, `TransGen` derivations |
 | 26 | `specialOrthogonalGroup`, quaternions, cross product, `HasDerivAt`, `Matrix.PosDef`, completing the square |
-| 27 | `ContractingWith` in the sup norm, `Finset.sup'`, `Function.iterate`, `Finite.exists_min` |
-| 28 | `EuclideanSpace`, `field_simp`, `match_scalars`, `Function.iterate`, `List.Pairwise`, `is_const_of_deriv_eq_zero` |
+| 27 | `ContractingWith` in the sup norm, `Finset.sup'`, `Nat.iterate`, `Finite.exists_min` |
+| 28 | `EuclideanSpace`, `field_simp`, `match_scalars`, `Nat.iterate`, `List.Pairwise`, `is_const_of_deriv_eq_zero` |
 
 ### Dafny
 
@@ -584,7 +612,9 @@ Tour (E001–E076):
   trigger that never fires, nat subtraction, overflow).
 - **Hard problems** give 2–5 **milestones** outside the spec regions, marked
   `MILESTONE (optional: change or delete)`, each a helper lemma or function with a hole. The learner can
-  prove them, change them, or ignore them. In the solution, milestones are proved. A medium problem may
+  prove them, change them, or ignore them. If other declarations use the helper, the marker says so, as in
+  `MILESTONE (optional: change or delete; InitInv and StepInv use Inv)`: whoever deletes it changes those
+  too. In the solution, milestones are proved. A medium problem may
   have them too.
 - **Tier honesty.** Automation or an empty body must not solve a medium or hard problem:
   - Lean: the automation list of §11 does not close the main spec.
