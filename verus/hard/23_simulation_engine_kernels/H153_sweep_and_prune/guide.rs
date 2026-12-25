@@ -1,4 +1,4 @@
-/* Guide for H153 (Sweep and prune: exactly the overlapping pairs, output-sensitive).
+/* Guide for H153 (Sweep and prune: exact pairs, with a probe bound from the x-overlaps).
 
 HOW TO USE THIS FILE
   The file verifies. Every entry is a small experiment. Verus checks saved files: keep the

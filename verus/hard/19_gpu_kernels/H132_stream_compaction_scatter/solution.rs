@@ -275,30 +275,15 @@ H1. pos[i] is the first free slot: after threads 0 .. i-1 the filled slots are e
     cnt(x@.subrange(0, i as int)) for W3's cursor. The milestones: lemma_step is W1,
     lemma_kept_len is W2's induction (R3), lemma_cnt_mono is R4's, and lemma_cnt_strict is
     two calls. The kernel's proof blocks call the milestones.
-H2. Invariant: i <= n, out.wf(), out.data().len() == cnt(x@), writes[k] == if k < cnt(x[0..i))
-    { 1nat } else { 0nat } for k < cnt(x@), and data[k] == kept(x[0..i))[k] for
-    k < cnt(x[0..i)). In the loop: lemma_step at i, lemma_kept_len at x[0..i), and, when
-    keep(x[i]), lemma_cnt_strict from i to n plus x@.subrange(0, n as int) =~= x@. After the
-    launch: the same =~= and lemma_kept_len(x@). lemma_cnt_strict: lemma_step(s, i) and
-    lemma_cnt_mono(s, i + 1, j).
-H3. lemma_step: reveal(Seq::filter); assert(s.subrange(0, i + 1).drop_last() =~= s.subrange(0, i));
-    lemma_kept_len: reveal(Seq::filter); if s.len() > 0 { lemma_kept_len(s.drop_last()); }
-    lemma_cnt_mono: if i < j { lemma_cnt_mono(s, i, j - 1); lemma_step(s, j - 1); }
-    lemma_cnt_strict: lemma_step(s, i); lemma_cnt_mono(s, i + 1, j);
-    invariant
-        i <= n,
-        out.wf(),
-        out.data().len() == cnt(x@),
+H2. Invariant: the range of i; out's shape (well formed, cnt(x@) slots); the counter, 1 below the
+    cursor cnt(x[0..i)) and 0 from there to the end of out; the values, where the slots below the
+    cursor hold kept(x[0..i)). In the loop: lemma_step at i, lemma_kept_len at x[0..i), and, when
+    keep(x[i]), lemma_cnt_strict from i to n plus the =~= for the whole prefix. After the launch:
+    the same =~= and lemma_kept_len on x@. lemma_cnt_strict: lemma_step at i, then lemma_cnt_mono
+    from the prefix that includes i.
+H3. The counter invariant:
         forall|k: int| 0 <= k < cnt(x@) ==> out.writes()[k] == if k < cnt(x@.subrange(0, i as int)) { 1nat } else { 0nat },
-        forall|k: int| 0 <= k < cnt(x@.subrange(0, i as int)) ==> out.data()[k] == kept(x@.subrange(0, i as int))[k],
-    proof block in the loop:
-        lemma_step(x@, i as int);
-        lemma_kept_len(x@.subrange(0, i as int));
-        if keep(x[i as int]) {
-            lemma_cnt_strict(x@, i as int, n as int);
-            assert(x@.subrange(0, n as int) =~= x@);
-        }
-    proof block after the launch:
-        assert(x@.subrange(0, n as int) =~= x@);
-        lemma_kept_len(x@);
+    The values invariant ranges only over the k below the same cursor. Why would it be false for the
+    slots after it? In lemma_step the opaque definition is made visible by reveal(Seq::filter); the
+    other line is a =~= about drop_last.
 */

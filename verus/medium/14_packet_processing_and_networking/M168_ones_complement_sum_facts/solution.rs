@@ -163,13 +163,10 @@ H2. lemma_ocsum_facts: decreases s.len(); if s is not empty, the recursive call 
     not; one `=~=` per case, and the recursive call in the second (R4, W2).
     lemma_header_verifies: lemma_ocsum_facts on t and on u, lemma_sum_update on t at 5 with c,
     the `=~=` between t.update(5, c) and u (R6), and an assert about u[5] (R7).
-H3. lemma_ocsum_facts: if s.len() > 0 { lemma_ocsum_facts(s.drop_last()); if ocsum(s) == 0 {
-        assert forall|i: int| 0 <= i < s.len() implies s[i] == 0 by {
-            if i < s.len() - 1 { assert(s.drop_last()[i] == s[i]); } } } }
-    lemma_sum_update: if k == s.len() - 1 { assert(s.update(k, v).drop_last() =~= s.drop_last()); }
-        else { assert(s.update(k, v).drop_last() =~= s.drop_last().update(k, v));
-               lemma_sum_update(s.drop_last(), k, v); }
-    lemma_header_verifies: lemma_ocsum_facts(s.update(5, 0)); lemma_ocsum_facts(s.update(5, c));
-        lemma_sum_update(s.update(5, 0), 5, c);
-        assert(s.update(5, 0).update(5, c) =~= s.update(5, c)); assert(s.update(5, c)[5] == c);
+H3. The link in lemma_sum_update when k is not the last index:
+        assert(s.update(k, v).drop_last() =~= s.drop_last().update(k, v));
+    It turns the shorter sequence into the one the induction hypothesis is about. When k is the last
+    index the left side is the same: which sequence is on the right, now that the changed word is
+    the one dropped? lemma_header_verifies needs one more =~= of this kind, between two spellings
+    of the header as sent.
 */

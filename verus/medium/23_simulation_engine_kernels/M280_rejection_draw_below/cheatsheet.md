@@ -192,7 +192,7 @@ argument is the factor, the second the divisor. Placeholders: `q: int`, `m: int`
 - **Unbiased is about the raw values.** The lemma counts all `2^32` of them. From a nonzero state xorshift32
   never returns 0, so over its full period the remainder 0 comes up once less when `threshold(n)` is 0 (`n`
   a power of two). For every other `n`, 0 is among the rejected values and nothing changes.
-- **State 0 is stuck.** `xs(0) == 0`, so every draw from it is 0: `Some(0)` at the first try when `n` is a
+- **State 0 is stuck.** `xs(0) == 0` (E148 is this step on its own), so every draw from it is 0: `Some(0)` at the first try when `n` is a
   power of two, `None` for every other `n` (and always `None` when `max_tries` is 0). The contract allows
   this start; a real generator is seeded with a nonzero state.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.

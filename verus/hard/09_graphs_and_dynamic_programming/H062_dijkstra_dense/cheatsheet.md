@@ -1,4 +1,4 @@
-# H062 · Dijkstra, dense O(n^2) version: cheatsheet
+# H062 · Dijkstra with a linear minimum scan, O(n^2 + m): cheatsheet
 
 Exercise: [`problem.rs`](problem.rs).
 Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is function **rn_…** there. Toggle its

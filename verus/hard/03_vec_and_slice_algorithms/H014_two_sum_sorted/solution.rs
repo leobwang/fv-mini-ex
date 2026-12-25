@@ -89,7 +89,7 @@ fn two_sum(v: &Vec<u64>, t: u64) -> (r: Option<(usize, usize)>)
     None
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; lemma_drop_lo and lemma_drop_hi use no_pair_outside)
 // Loop invariant: every pair that leaves the window [lo, hi] has been ruled out.
 spec fn no_pair_outside(s: Seq<u64>, t: u64, lo: int, hi: int) -> bool {
     forall|i: int, j: int| 0 <= i < j < s.len() && (i < lo || j > hi) ==>

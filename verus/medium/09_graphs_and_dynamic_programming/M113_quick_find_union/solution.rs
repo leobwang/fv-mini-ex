@@ -78,15 +78,8 @@ H1. Read a's and b's labels once, before the loop (R4): the loop overwrites id[b
 H2. Three invariants: the length (R2); the scanned part relabelled and the rest untouched, both
     against old(id) (R3). After the loop nothing more is needed: the pair clause follows from the
     per-entry facts at x and at y, in both directions of the <==>, as W1's pair clauses do.
-H3. let ra = id[a]; let rb = id[b]; let n = id.len();
-    for i in 0..n
-        invariant
-            id.len() == n,
-            forall|k: int| 0 <= k < i ==> #[trigger] id[k] == if old(id)[k] == rb { ra } else { old(id)[k] },
-            forall|k: int| i <= k < n ==> #[trigger] id[k] == old(id)[k],
-    {
-        if id[i] == rb {
-            id.set(i, ra);
-        }
-    }
+H3. One conditional expression describes a relabelled entry. The scanned-part invariant is
+        forall|k: int| 0 <= k < i ==> #[trigger] id[k] == if old(id)[k] == rb { ra } else { old(id)[k] },
+    When the body reaches i, this clause must grow by the entry at i. What does the other
+    per-element invariant say about id[i] at that moment, before id.set runs?
 */

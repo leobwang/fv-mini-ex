@@ -1,4 +1,4 @@
-/* Guide for H121 (Go-Back-N delivers each WRITE exactly once).
+/* Guide for H121 (Go-Back-N delivers an ordered prefix and never acknowledges a missing WRITE).
 
 HOW TO USE THIS FILE
   The file verifies. Every entry is a small experiment. Verus checks saved files: keep the

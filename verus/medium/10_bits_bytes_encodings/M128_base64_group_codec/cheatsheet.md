@@ -113,8 +113,8 @@ Placeholders: `w: u32`, `b = (w & 0xFF) as u8`, and the goal `b as u32 == w & 0x
 | off R3 `assert(w & 0xFF < 256) by (bit_vector);` | ✗ postcondition `b as u32 == w & 0xFF,` |
 
 E108 needed no such bound, because there both sides were casts of equal values. Here, and in the
-exercise, the goal does arithmetic on the cast byte: `enc_group` recomputes `b0 * 65536 + b1 * 256
-+ b2` from the decoded bytes, so each byte must be known to keep its value.
+exercise, the goal does arithmetic on the cast byte: `enc_group` recomputes
+`b0 * 65536 + b1 * 256 + b2` from the decoded bytes, so each byte must be known to keep its value.
 
 ### Worked combinations
 

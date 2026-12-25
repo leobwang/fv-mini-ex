@@ -27,7 +27,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 
 | Verus says | It means | Usual fix |
 |---|---|---|
-| postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | the returned value is not known to satisfy the lock's predicate | return a value read through one handle (R2, W1) |
+| postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | the returned value is not known to satisfy the lock's predicate, or (on the `exists`) not known to be a value that a read handle showed | return a value read through one handle, unchanged (R2, W1) |
 | error[E0382]: borrow of moved value: `h` | `h.release_read()` consumed the handle, and a later line uses it | read first, release last (R3) |
 | error[E0505]: cannot move out of `h` because it is borrowed | a reference from `h.borrow()` is still used after the release | copy the value with `*h.borrow()` (R2) |
 | possible arithmetic underflow/overflow | the operands are not known to be in order, for example because they come from two acquisitions | take both from one acquisition (W1) |
@@ -42,7 +42,10 @@ In the trees `old(l)` is the parameter `l` as it was passed in.
 Statement: `l: &RwLock<(u64, u64), Accounts>` is a lock around a pair of balances. Its predicate
 `l.pred()` is an `Accounts` value, and `l.pred().inv(v)` says `v.0 + v.1 == l.pred().total`. Return a
 pair `r` with `r.0 + r.1 == l.pred().total`. Since `total: int` is ghost, exec code cannot read it,
-so a right pair can come only from the lock.
+so a right pair can come only from the lock. The sum alone does not say which pair the lock held:
+`(7, 2)` has the sum of `(2, 7)`. The second `ensures` closes this gap: `exists|h: ReadHandle<…>|
+h.rwlock() == *l && h@ == r` says that some read handle of this lock showed exactly `r`. A handle's
+fields are private to vstd, so only `l.acquire_read()` gives a handle that is known to belong to `l`.
 
 Model: other threads use the same lock, and each lock operation takes effect at one moment (no weak
 memory). The problem is about safety only: nothing says how long `acquire_read` waits.
@@ -51,13 +54,15 @@ memory). The problem is about safety only: nothing says how long `acquire_read` 
 
 **R1 · `let h = l.acquire_read();`** changes the **context**. It waits until no writer holds the
 lock and returns a read handle `h`. `h@` (short for `h.view()`) is the value in the lock while `h`
-exists, and `l.pred().inv(h@)` is known. Nothing else is known about `h@`. Placeholders: a lock on a
-`u64` with predicate `Floor`, whose `inv(x)` is `x >= min` for a ghost `min: int`.
+exists, and `l.pred().inv(h@)` is known. Nothing else is known about `h@`. `h.rwlock()` is the lock
+the handle belongs to. Placeholders: a lock on a `u64` with predicate `Floor`, whose `inv(x)` is
+`x >= min` for a ghost `min: int`.
 
 | Experiment | Verifier |
 |---|---|
 | probe `assert(h@ >= l.pred().min);` | ✓ known |
 | probe `assert(h@ == l.pred().min);` | ✗ unknown |
+| probe `assert(h.rwlock() == *l);` | ✓ known |
 
 R1 has no step to toggle: without the handle, the lines after it do not compile.
 
@@ -106,15 +111,18 @@ The exercise is the first half of W1: one acquisition, one copy, one release.
 ## Traps
 
 - **Two short acquisitions are not one.** Reading `r.0` under one handle and `r.1` under another
-  compiles, but the postcondition fails: a transfer may run in between (W1).
+  compiles, but both postconditions fail: a transfer may run in between (W1).
+- **The sum is not the pair.** `(v.1, v.0)` adds up to `total` too, but no handle is known to have
+  shown it, so the `exists` fails.
 - **Verus does not check that a lock is released.** `snapshot` without `h.release_read()` verifies.
   At run time the reader count never goes back to zero, and the next writer waits forever. Dropping
   the handle does not release the lock either.
 - **Copy, then release.** `let v = h.borrow();` keeps a reference into the lock, so releasing `h`
   while `v` is still needed is error E0505. `let v = *h.borrow();` is a copy.
 - **`h@` is spec only.** Use it in `assert` and `ensures`; read the value with `borrow` in exec code.
-- **The write lock also verifies, but is the wrong tool.** `acquire_write` followed by
-  `release_write` of the same pair gives a right snapshot and keeps all other readers out meanwhile.
+- **The write lock is the wrong tool.** `acquire_write` followed by `release_write` of the same pair
+  gives a right sum, but keeps all other readers out meanwhile. It gives no read handle, so the
+  `exists` fails.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet
@@ -124,6 +132,7 @@ The exercise is the first half of W1: one acquisition, one copy, one release.
 | say which values a lock may hold | `impl RwLockPredicate<V> for P { open spec fn inv(self, v: V) -> bool { … } }` | |
 | take the lock for reading | `let h = l.acquire_read();` | R1 |
 | what is known about the value | `l.pred().inv(h@)` | R1 |
+| say that a value was in the lock | `exists\|h: ReadHandle<V, P>\| #[trigger] h.rwlock() == *l && h@ == r` | R1 |
 | copy the value out | `*h.borrow()` | R2 |
 | give the lock back | `h.release_read();` (consumes `h`) | R3 |
 | relate two parts of the value | read both under one acquisition | W1 |

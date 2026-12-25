@@ -139,18 +139,9 @@ H2. inv is a match on the state with one exists per handshake state; each exists
     no_rst(t, a, t.len()). The helper: decreases t.len(), the recursive call, then the R3 forall
     linking t.drop_last() to t. The lemma: the helper at t.take(k), then the same forall for
     t.take(k).
-H3. spec fn inv(s: St, t: Seq<Ev>) -> bool {
-        match s {
+H3. The first of inv's three cases:
             St::SynSent => exists|a: int| 0 <= a < t.len() && t[a] == syn() && no_rst(t, a, t.len() as int),
-            St::SynRecv => exists|a: int, b: int| 0 <= a < b < t.len() && t[a] == syn()
-                && t[b] == syn_ack() && no_rst(t, a, t.len() as int),
-            St::Established => exists|a: int, b: int, c: int| 0 <= a < b < c < t.len() && t[a] == syn()
-                && t[b] == syn_ack() && t[c] == ack() && no_rst(t, a, t.len() as int),
-            _ => true,
-        }
-    }
-    helper step:  lemma_run_inv(t.drop_last());
-                  assert(forall|j: int| 0 <= j < t.len() - 1 ==> #[trigger] t[j] == t.drop_last()[j]);
-    lemma:        lemma_run_inv(t.take(k));
-                  assert(forall|j: int| 0 <= j < k ==> #[trigger] t[j] == t.take(k)[j]);
+    Each later state adds one more position after the ones before it and keeps the same no_rst. The
+    goal of the lemma speaks of a, b, c and k: which case has the same three positions, and what
+    does "up to the end of t" become when t is t.take(k)?
 */

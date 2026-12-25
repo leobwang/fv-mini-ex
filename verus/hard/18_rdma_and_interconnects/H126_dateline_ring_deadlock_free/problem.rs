@@ -196,7 +196,7 @@ proof fn lemma_hop(n: int, s: int, d: int, k: int)
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; lemma_edge_increases and lemma_path_increases use rank)
 // A number for every channel that every CDG edge increases: you choose the body.
 spec fn rank(n: int, c: Chan) -> int {
     0 // TODO

@@ -120,10 +120,9 @@ H1. Both results are q = a / b or q + 1 (W1). Verus knows nothing linking q, a %
 H2. div_ceil: q when a % b == 0, else q + 1. Before q + 1, prove q < a (so it fits) and multiply out
     (q + 1) * b. div_round_half_even: m = a % b is the distance down to q * b and b - m the distance
     up to (q + 1) * b (W2); compare m with b - m (R4), and on a tie test q % 2.
-H3. In both functions, after `let q = a / b; let m = a % b;`:
-      proof { lemma_fundamental_div_mod(a as int, b as int); }
-    and before returning q + 1:
+H3. The fact that makes q + 1 fit in u64:
       assert(q < a) by (nonlinear_arith) requires a == b * q + m, m > 0, b > 0;
-      assert((q + 1) * b == q * b + b) by (nonlinear_arith);
-    div_round_half_even: if m < b - m { q } else if m > b - m || q % 2 == 1 { q + 1 } else { q }.
+    Its first requires comes from the R1 call, its second from the branch you are in. The R3 step
+    has the same form and needs no requires. Test your rounding on two ties by hand: 2 / 4 must
+    give 0, and 6 / 4 must give 2.
 */

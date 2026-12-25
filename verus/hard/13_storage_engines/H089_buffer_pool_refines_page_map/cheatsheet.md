@@ -21,6 +21,8 @@ M165's frame plus a pin count. A valid frame holds page `pid`'s contents in `dat
 `fetch` adds one, `unpin` takes one away, and a pinned frame (`pin > 0`) is never evicted, that is,
 never reused for another page. `resident(fs, p)` says some valid frame of `fs` holds page `p` (an
 `exists`). `same_residence(a, b)` says `a` and `b` agree on `valid`, `pid` and `pin`.
+`written_back(disk, fr)` is `disk` with frame `fr`'s page set to `fr.data` if `fr` is valid and dirty,
+and `disk` itself otherwise.
 
 The ghost field `logical: Ghost<Map<u32, u64>>` (spec-only, never compiled) is the page map a
 caller sees: page `p` has contents `logical[p]`. The pool **refines** this map: `new` starts it as
@@ -102,7 +104,8 @@ a witness to *re-prove* after a change (Part 3).
 ## Part 2 · `new`
 
 Statement: from a `disk` of 8 pages, build a pool with 4 invalid frames of pin 0 whose `logical`
-has domain exactly `p < 8` and `logical[p] == disk[p]`, and which satisfies `wf`.
+has domain exactly `p < 8` and `logical[p] == disk[p]`, and which satisfies `wf`. The disk is kept as
+it was given.
 
 ### A ghost map
 
@@ -128,8 +131,10 @@ frames in one line (`Frame` is `Copy`).
 Statement: pin page `pid`. On a hit (a valid frame holds `pid`) add one to that frame's pin. On a
 miss pick an unpinned frame, evict it (write it back if dirty) and load `disk[pid]` into it, clean,
 with pin 1. Return `None` only if every frame is pinned and `pid` is not resident. `logical` is
-unchanged, every pinned frame other than the one returned is unchanged, and every pinned frame,
-the returned one included, keeps its `valid` and `pid` (it is never evicted). The milestones `lookup`,
+unchanged, every frame other than the one returned is unchanged, and every pinned frame, the returned
+one included, keeps its `valid` and `pid` (it is never evicted). The disk changes only on a miss whose
+victim is valid and dirty, and then only at the victim's page (`written_back`). On a hit the frame
+keeps its `dirty`; on a miss the loaded frame is clean. The milestones `lookup`,
 `victim`, `evict` and `load` are these four pieces.
 
 ### After a store into the frames
@@ -240,8 +245,8 @@ Statement: return the data of a valid frame; it must be `logical[pid]`. One line
 ## Part 6 · `unpin`
 
 Statement: take one off a frame's pin (`pin > 0` is required, so `pin - 1` cannot underflow); the
-frame keeps its page, every other frame is unchanged, `logical` is unchanged. Store the frame with
-`pin: fr.pin - 1`, then the residence lemma call (R4): the store changed `self.frames`, so `wf`'s
+frame keeps its page and its `dirty`, and every other frame, `logical` and the disk are unchanged. Store
+the frame with `pin: fr.pin - 1`, then the residence lemma call (R4): the store changed `self.frames`, so `wf`'s
 last conjunct needs it even though no page moved.
 
 ## Traps
@@ -256,6 +261,10 @@ last conjunct needs it even though no page moved.
 - **A clean frame may be dropped, a dirty one must be written back.** Deleting `evict`'s write-back
   breaks `wf`'s last conjunct at `evict`, and so does a `wf` without "a valid clean frame matches
   the disk".
+- **Write back in `evict` only.** `wf` alone would also hold if a hit or an `unpin` wrote the page to
+  disk early: `read` cannot see it. The contracts exclude it (`final(self).disk@ == …`), because the
+  point of write-back is that the disk waits until the eviction. They speak about the disk at each
+  return; they do not count the writes.
 - **Casts.** `self.disk.set(fr.pid as usize, fr.data)` and `self.disk[pid as usize]` index with a
   `usize`; the lemma call takes `f as int`. In spec code `self.frames[f as int]` needs the cast, and
   `self.logical@[fr.pid]` takes the `u32` as it is.

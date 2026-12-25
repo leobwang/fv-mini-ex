@@ -1,4 +1,4 @@
-// H121 | Go-Back-N delivers each WRITE exactly once | 1-1.5 h | spec-level state machine with a Step enum, lossy FIFO channels as Seq, learner-found inductive invariant, counterexample to induction, forall over channel contents, take and push extensionality, PSN uniqueness under a lifetime bound, match on the step, induction over a behavior, milestones
+// H121 | Go-Back-N delivers an ordered prefix and never acknowledges a missing WRITE | 1-1.5 h | spec-level state machine with a Step enum, lossy FIFO channels as Seq, learner-found inductive invariant, counterexample to induction, forall over channel contents, take and push extensionality, PSN uniqueness under a lifetime bound, match on the step, induction over a behavior, milestones
 // GOAL
 //   Model: InfiniBand Architecture Vol 1, RC transport only (verbs RDMA WRITE, RDMA READ, SEND,
 //   8-byte atomics); this problem is Go-Back-N retransmission of single-packet RDMA WRITEs on one
@@ -30,7 +30,8 @@
 //   safety(st): delivered is posted's first delivered.len() payloads, in order (no WRITE placed
 //   twice, none skipped, none corrupted), and una <= delivered.len() (a WRITE the requester
 //   considers acknowledged has been placed). With both, each acknowledged WRITE is placed exactly
-//   once. behavior_safe: every state of every behavior is safe (is_behavior: bh[0] satisfies
+//   once. Nothing says that a WRITE is ever placed: Send, DropFwd and Timeout can repeat forever.
+//   behavior_safe: every state of every behavior is safe (is_behavior: bh[0] satisfies
 //   init, and steps[k] is a step from bh[k] to bh[k + 1]). safety is not inductive: you write
 //   the invariant inv (its body is the hole). The five MILESTONEs are its three obligations
 //   (init_inv; step_preserves, with its Recv case recv_preserves; inv_safe) and the induction

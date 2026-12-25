@@ -138,7 +138,7 @@ proof fn lemma_tile_in_range(pid: int, num_m: int, num_n: int, gm: int)
         requires q == gs * (q / gs) + q % gs, 0 <= q % gs, q < gs * num_n, gs >= 1;
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; 3 other declarations use tile_to_pid)
 // The inverse of the ordering: the program that computes tile (pm, pn).
 pub open spec fn tile_to_pid(pm: int, pn: int, num_m: int, num_n: int, gm: int) -> int {
     let g = pm / gm;

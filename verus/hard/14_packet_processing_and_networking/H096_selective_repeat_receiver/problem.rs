@@ -140,6 +140,10 @@ fn deliver(r: &mut Rx)
      (sent needs no invariant: the loop never assigns that field.)
      The loop's own `ensures`: the slot at nxt % 8 is empty, the fact at the break.         R8
      decreases: entry nxt + 8 - nxt.                                                       W2
+  The solution also states the arithmetic mod 8 and mod 2^32, and one round of deliver, as small
+  lemmas of its own, only for speed. If a function runs out of resources although no step is
+  missing, do the same: for example, two different positions less than 8 apart have different
+  slots. The checkpoints are for bodies with the steps above only.
   Checkpoints (try them on a copy with tools/check-file <copy>). With step 1 done and both
   milestones still empty: lemma_unwrap, lemma_store and on_segment verify, and only the
   milestones fail ("postcondition not satisfied" on lemma_deliver_one's rx_inv(r1) and on
@@ -194,33 +198,10 @@ H2. lemma_unwrap: empty body (R2). lemma_store: `let a = choose|a: int| …;` wi
     rx_inv, old nxt <= nxt <= old nxt + 8, the positions from nxt to the old window's end
     unchanged, the newly covered positions empty (W2); loop ensures: slot nxt % 8 is None (R8).
     on_segment: the set, a lemma_store call on a snapshot, and deliver.
-H3. lemma_unwrap requires rn == nxt % 0x1_0000_0000, a % 0x1_0000_0000 == seq,
-        nxt - 0x8000_0000 <= a < nxt + 0x8000_0000, win_off(seq, rn) < 8,
-      ensures a == nxt + win_off(seq, rn), seq as int % 8 == a % 8, { }
-    lemma_store requires rx_inv(r0), from_sender(r0, seq, byte), win_off(seq, r0.rcv_nxt) < 8,
-        r1.buf@ == r0.buf@.update(seq as int % 8, Some(byte)), r1.out@ == r0.out@,
-        r1.nxt@ == r0.nxt@, r1.rcv_nxt == r0.rcv_nxt, r1.sent@ == r0.sent@,
-      ensures rx_inv(r1), r1.buf@[(r0.nxt@ + win_off(seq, r0.rcv_nxt)) % 8] == Some(byte),
-        forall|j: int| 0 <= j < 8 && #[trigger] r0.buf@[(r0.nxt@ + j) % 8] is Some ==>
-            r1.buf@[(r0.nxt@ + j) % 8] == r0.buf@[(r0.nxt@ + j) % 8]
-      { let a = choose|a: int| 0 <= a < r0.sent@.len() && a % 0x1_0000_0000 == seq
-            && r0.nxt@ - 0x8000_0000 <= a < r0.nxt@ + 0x8000_0000 && #[trigger] r0.sent@[a] == byte;
-        lemma_unwrap(r0.nxt@, a, seq, r0.rcv_nxt); }
-    lemma_deliver_one: let n = r0.nxt@; assert(r0.buf@[(n + 0int) % 8] is Some);
-        assert(r1.out@ =~= r1.sent@.take(r1.nxt@ as int));
-        assert forall|j: int| 0 <= j < 8 && #[trigger] r1.buf@[(r1.nxt@ + j) % 8] is Some implies
-            r1.nxt@ + j < r1.sent@.len() && r1.sent@[r1.nxt@ + j] == r1.buf@[(r1.nxt@ + j) % 8]->0
-            by { assert(r0.buf@[(n + (j + 1)) % 8] is Some); }
-    deliver: loop invariant rx_inv(*r), old(r).nxt@ <= r.nxt@ <= old(r).nxt@ + 8,
-            forall|p: int| r.nxt@ <= p < old(r).nxt@ + 8 ==> #[trigger] r.buf@[p % 8] == old(r).buf@[p % 8],
-            forall|p: int| old(r).nxt@ + 8 <= p < r.nxt@ + 8 ==> #[trigger] r.buf@[p % 8] is None,
-        ensures r.buf@[r.nxt@ as int % 8] is None,
-        decreases old(r).nxt@ + 8 - r.nxt@,
-      { let s = (r.rcv_nxt % 8) as usize; match r.buf[s] { None => break, Some(b) => {
-          let ghost r0 = *r; r.out.push(b); r.buf.set(s, None);
-          r.rcv_nxt = r.rcv_nxt.wrapping_add(1); r.nxt = Ghost(r.nxt@ + 1);
-          proof { lemma_deliver_one(r0, *r); } } } }
-    on_segment: let ghost r_in = *r; let off = seq.wrapping_sub(r.rcv_nxt);
-        if off < 8 { r.buf.set((seq % 8) as usize, Some(byte)); proof { lemma_store(r_in, *r, seq, byte); } }
-        deliver(r);
+H3. lemma_deliver_one, the step inside its assert forall over j, with n = r0.nxt@:
+        assert(r0.buf@[(n + (j + 1)) % 8] is Some);
+    It names slot j + 1 of the old window, which is slot j of the new one. Which case of j does
+    this not cover, and why is that slot None after the delivery? For deliver's invariant, take a
+    full window and deliver two bytes: which positions still hold their old slot, and which are
+    newly covered?
 */

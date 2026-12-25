@@ -52,11 +52,12 @@ impl RwLockPredicate<(u64, u64)> for Ordered {
 
 // R1 · `let h = l.acquire_read();` changes the CONTEXT: it waits for the lock and returns a read
 // handle h. h@ is the value in the lock for as long as h exists, and the predicate holds for it:
-// l.pred().inv(h@). That is all that is known about h@.
+// l.pred().inv(h@). That is all that is known about h@. h.rwlock() is the lock that h belongs to.
 fn r1_acquire(l: &RwLock<u64, Floor>) {
     let h = l.acquire_read();
     // ? assert(h@ >= l.pred().min);
     // ? assert(h@ == l.pred().min);
+    // ? assert(h.rwlock() == *l);
     h.release_read();
 }
 

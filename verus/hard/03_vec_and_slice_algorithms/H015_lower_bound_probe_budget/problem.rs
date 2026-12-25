@@ -167,13 +167,9 @@ H2. Going left (hi = mid), the window is exactly (hi - lo) / 2 and nothing more 
     right, it is hi - mid - 1 <= (hi - lo) / 2: call lemma_halve on it first, as W3 calls
     w2_drop_two. lemma_halve unfolds probes_needed(w) once and calls lemma_probes_mono on w / 2.
     lemma_probes_mono is an induction (R5) that shrinks both arguments at once.
-H3. invariant n == a.view().len(), sorted(a.view()), lo <= hi <= n,
-        p.left() >= probes_needed((hi - lo) as nat),
-        forall|i: int| 0 <= i < lo ==> a.view()[i] < key,
-        forall|i: int| hi <= i < n ==> key <= a.view()[i],
-    body: let mid = lo + (hi - lo) / 2; let x = a.probe(mid, Tracked(p));
-        if x < key { proof { lemma_halve((hi - lo) as nat, (hi - mid - 1) as nat); } lo = mid + 1; }
-        else { hi = mid; }
-    lemma_probes_mono: if m > 0 { lemma_probes_mono(m / 2, w / 2); }
-    lemma_halve: lemma_probes_mono(m, w / 2);
+H3. The proof line for the right window, before lo moves:
+        proof { lemma_halve((hi - lo) as nat, (hi - mid - 1) as nat); }
+    lemma_halve needs one instance of lemma_probes_mono: probes_needed(w) unfolds to
+    1 + probes_needed(w / 2), so compare m with w / 2. In lemma_probes_mono the recursive call must
+    make w smaller: which m needs no call at all?
 */

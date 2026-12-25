@@ -24,6 +24,7 @@
 //   With a dent in the fence, "left of every edge" is stricter than "in the polygon": mission_ok would
 //   still be safe, but it would reject some good missions. A real point-in-polygon test accepts
 //   those, but then a leg between two accepted waypoints can leave the polygon.
+//   Two sittings: finish leg_inside, the geometry, first. Then take mission_ok, the checked code.
 // BANNED: i128
 //
 // GUIDE

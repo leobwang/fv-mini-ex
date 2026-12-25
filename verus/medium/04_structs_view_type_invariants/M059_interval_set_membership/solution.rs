@@ -10,6 +10,8 @@
 //   or None when the set is empty; and from_vec(v), which checks v at run time and returns Some(s)
 //   with s@ == cov(v@), or None, but None only when !valid(v@). The client below the module is
 //   given and frozen; it verifies from the contracts alone.
+//   The check does not reject every Some for an invalid v: Some(s) passes whenever s@ == cov(v@), for
+//   example the empty set for the list [(3, 3)]. The plain solution returns None there.
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes);

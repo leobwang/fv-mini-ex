@@ -117,6 +117,8 @@ impl Cq {
          forall fires there. Its owner is the other parity, which the verifier then sees.     R6
       4. Read self.slots[s].wr_id, then ci = ci.wrapping_add(1) and ci_g = Ghost(ci_g + 1),
          and return Some(wr_id).                                                     R4 R5 W2
+      The solution proves steps 2 and 3 in a lemma about *self, only for speed. The checkpoints are
+      for a body with the assert of step 3 in poll itself.
       Checkpoints. Without step 1: "precondition not satisfied" on both self.slots[s] reads
       (s < 8 is not known) and "postcondition not satisfied" on the <==> clause. Without the
       step-3 assert: "postcondition not satisfied" on final(self).wf() and on

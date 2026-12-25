@@ -162,8 +162,10 @@ pub open spec fn safe(tiles: int, s: St) -> bool {
        InFlight otherwise. Recent means the newest committed tile of its residue mod 3, a
        window just below committed: a forall in R3's shape, whose trigger is the slot
        read.                                                                         R3 W1
-  Checkpoints (measured on the solution with every other body filled in, each conjunct
-  dropped alone; try them on a copy with tools/check-file <copy>). Every error is
+  If lemma_next_inv runs out of resources with an inv you trust, split its proof by step:
+  `match st { … }` with `assert(inv(tiles, t));` in each branch.
+  Checkpoints (measured with an empty body in lemma_next_inv and every other body filled in
+  as in the solution, each conjunct dropped alone; try them on a copy with tools/check-file <copy>). Every error is
   "postcondition not satisfied". Without the shape, without either half of the counters
   (the pc fact or the completed/committed fact), or without either prologue conjunct: on
   lemma_next_inv's `inv(tiles, t)` only. Without the consumed formula: on lemma_inv_safe's
@@ -292,19 +294,10 @@ H2. For pc >= 2 write k = (pc - 2) / 3 and phase = (pc - 2) % 3: committed == k 
     pcs 0 and 1 have committed 0 and 1 and nothing consumed. The slots: for every real tile g
     among the last 3 committed, slots[g % 3] is Ready(g) or InFlight(g) by g < completed. The
     counterexample: Commit(0), Commit(1), then the Wait passes at once.
-H3. inv(tiles, s):
-      &&& s.slots.len() == 3
-      &&& 0 <= s.pc
-      &&& 0 <= s.completed <= s.committed
-      &&& s.pc == 0 ==> s.committed == 0 && s.consumed == 0
-      &&& s.pc == 1 ==> s.committed == 1 && s.consumed == 0
-      &&& s.pc >= 2 ==> {
-          &&& s.committed == (s.pc - 2) / 3 + 2
-          &&& s.consumed == (s.pc - 2) / 3 + if (s.pc - 2) % 3 == 2 { 1int } else { 0 }
-          &&& s.committed - s.completed <= if (s.pc - 2) % 3 == 0 { 2int } else { 1 } }
-      &&& forall|g: int| 0 <= g < s.committed && g < tiles && s.committed <= g + 3 ==>
-          #[trigger] s.slots[g % 3] == if g < s.completed { Slot::Ready(g) } else { Slot::InFlight(g) }
-    lemma_inv_upto: if k > 0 { lemma_inv_upto(tiles, tr, steps, k - 1);
-        lemma_next_inv(tiles, tr[k - 1], tr[k], steps[k - 1]); }
-    wait2_unsafe: s1 and s2 are the two Commits (slots 0 and 1 become InFlight), s3 the Wait.
+H3. The conjunct of inv for the slots:
+        forall|g: int| 0 <= g < s.committed && g < tiles && s.committed <= g + 3 ==>
+            #[trigger] s.slots[g % 3] == if g < s.completed { Slot::Ready(g) } else { Slot::InFlight(g) }
+    The counters come from H2, one case for pc == 0, one for pc == 1 and one for pc >= 2. Check
+    your version by hand on the program up to Commit(3), with tiles = 4: which slot does Commit(3)
+    overwrite, and why does this conjunct no longer speak about tile 0 then?
 */

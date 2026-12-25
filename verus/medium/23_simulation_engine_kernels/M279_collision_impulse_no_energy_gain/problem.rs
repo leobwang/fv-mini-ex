@@ -20,6 +20,8 @@
 //   Example: m1 = 2, m2 = 1, p1 = 6, p2 = 0, e = 1/2. d = 6 and J = (3 * 6) / (2 * 3) = 3, so the
 //   momenta become (3, 3), and ke2 drops from 36 to 27.
 //   Not modeled: rotation, friction, and more than one contact at a time.
+//   Two sittings: finish impulse_bounds and small_impulse_no_gain first. Then take equal_masses_swap
+//   and resolve.
 //
 // GUIDE
 //   Entries R1–R8 and worked combinations W1–W3, each an experiment (toggle its step, see the error it fixes).

@@ -80,23 +80,9 @@ H2. Invariants: 1 <= cnt; rle_decode(r@) followed by cnt copies of cur is v@ up 
     the two pair postconditions for r as it stands; and the boundary fact between r's last pair
     and cur (R6). At the top of the body, say that the scanned part grows by v[i] (W2). Before
     each push, unfold rle_decode on the longer sequence (R3, W1). Handle the empty v first (R4).
-H3. let mut r: Vec<(u8, u8)> = Vec::new();
-    if v.len() == 0 { return r; }
-    let mut cur: u8 = v[0];
-    let mut cnt: u8 = 1;
-    for i in 1..v.len()
-        invariant
-            1 <= cnt,
+H3. The invariant that ties r and the open run to the bytes read so far:
             rle_decode(r@) + Seq::new(cnt as nat, |_k: int| cur) == v@.subrange(0, i as int),
-            forall|k: int| 0 <= k < r.len() ==> r[k].0 >= 1,
-            forall|k: int| 0 <= k < r.len() - 1 ==> r[k].1 != r[k + 1].1 || r[k].0 == 255,
-            r.len() > 0 ==> r[r.len() - 1].1 != cur || r[r.len() - 1].0 == 255,
-    {
-        assert(v@.subrange(0, i + 1) =~= v@.subrange(0, i as int).push(v[i as int]));
-        if v[i] == cur && cnt < 255 { cnt = cnt + 1; }
-        else { assert(r@.push((cnt, cur)).drop_last() =~= r@); r.push((cnt, cur)); cur = v[i]; cnt = 1; }
-    }
-    assert(r@.push((cnt, cur)).drop_last() =~= r@);
-    r.push((cnt, cur));
-    r
+    For the boundary invariant, ask what must hold between r's last pair and the open run (cur,
+    cnt), also just after a full run was closed and the next byte is the same. Run your loop by
+    hand on 254, 255 and 256 equal bytes: how many pairs come out, and with which counts?
 */

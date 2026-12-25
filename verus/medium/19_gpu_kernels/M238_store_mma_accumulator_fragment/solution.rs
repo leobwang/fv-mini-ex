@@ -192,21 +192,13 @@ fn store_c_fragment(frag: &Vec<Vec<i32>>, out: &mut Buf)
 H1. The stored set is not a prefix, so describe element k by the pair that stores it (R1) and
     split by "that pair comes before (l, i)" (R2), as W1 does for a tile painted column by
     column. Tie the values to the counter, as W1 does.
-H2. Owner of k: row = k / 8, column = k % 8; lane = (row % 8) * 4 + column / 2, register =
-    (row / 8) * 2 + column % 2 (E137's inverse). before(k, l, i): lane < l, or lane == l and
-    register < i. Counter: writes()[k] == if before(k, l, i) { 1 } else { 0 }. Values:
-    writes()[k] == 1 implies data()[k] == frag[lane(k)][register(k)]. Restate frag's shape
-    (R4) and out's; the inner list adds l < 32.
-H3. spec fn olane(k: int) -> int { (k / 8) % 8 * 4 + (k % 8) / 2 }
-    spec fn oreg(k: int) -> int { (k / 8) / 8 * 2 + (k % 8) % 2 }
-    spec fn before(k: int, l: int, i: int) -> bool { olane(k) < l || (olane(k) == l && oreg(k) < i) }
-    outer: invariant
-            frag.len() == 32, forall|j: int| 0 <= j < 32 ==> (#[trigger] frag[j]).len() == 4,
-            out.wf(), out.data().len() == 128,
+H2. Owner of k: with row = k / 8 and column = k % 8, the lane's group is row % 8, its place in the
+    group is column / 2, and the register is found from row / 8 and column % 2 (E137's inverse).
+    Then "comes before (l, i)" is lane-major order on the owner pair. The counter is an `if` on
+    that; the values line is conditioned on the counter, and so is the same in both loops. Restate
+    frag's shape (R4) and out's; the inner list adds l < 32.
+H3. The outer counter, with before(k, l, i) for your spec fn of step 2:
             forall|k: int| 0 <= k < 128 ==> out.writes()[k] == if before(k, l as int, 0) { 1nat } else { 0nat },
-            forall|k: int| 0 <= k < 128 && out.writes()[k] == 1 ==> out.data()[k] == frag[olane(k)][oreg(k)],
-    inner: invariant
-            l < 32, then the same six lines, with i as int for 0 in the counter.
-    The values line needs no explicit trigger. Only if you condition it on before(k, l, i)
-    instead of the counter does it need #![trigger out.data()[k]] (R3).
+    The inner counter is the same line at another pair. Test your owner functions on lane 0, which
+    stores elements 0, 1, 64 and 65 from registers 0, 1, 2 and 3.
 */

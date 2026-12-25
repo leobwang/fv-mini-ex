@@ -209,28 +209,10 @@ H2. Order: erase facts, trunc facts, erase/trunc commute, one step keeps the rel
     run lemma. The distinct facts need a second recursive call at s[0] (R3); trunc recurses on
     s and c together with (c - 1) as nat (R4). In the run lemma the recursive call's requires
     come from lemma_step_inclusion (R6), and the hit count from lemma_trunc's mem fact (R7).
-H3. lemma_erase: if s.len() > 0 { let r = s.drop_first(); lemma_erase(r, x, y);
-        lemma_erase(r, x, s[0]);
-        if s[0] != x { assert((seq![s[0]] + erase(r, x)).drop_first() =~= erase(r, x)); } }
-    lemma_trunc: if s.len() > 0 && c > 0 { let r = s.drop_first();
-        lemma_trunc(r, (c - 1) as nat, (d - 1) as nat, y);
-        lemma_trunc(r, (c - 1) as nat, (d - 1) as nat, s[0]);
-        assert((seq![s[0]] + trunc(r, (c - 1) as nat)).drop_first() =~= trunc(r, (c - 1) as nat)); }
-    lemma_erase_trunc: if s.len() > 0 { let r = s.drop_first(); let tr = trunc(r, (c - 1) as nat);
-        assert((seq![s[0]] + tr).drop_first() =~= tr);
-        if s[0] == x { lemma_trunc(r, (c - 1) as nat, (c - 1) as nat, x);
-                       lemma_erase(tr, x, x); lemma_erase(r, x, x); }
-        else if c >= 2 { lemma_erase_trunc(r, x, (c - 1) as nat);
-            assert((seq![s[0]] + erase(tr, x)).drop_first() =~= erase(tr, x));
-            assert((seq![s[0]] + erase(r, x)).drop_first() =~= erase(r, x)); } }
-    lemma_step_inclusion: let big = seq![x] + erase(s, x); lemma_trunc(big, c + 1, c, x);
-        lemma_erase(s, x, x); assert(big.drop_first() =~= erase(s, x));
-        if c >= 1 { lemma_erase_trunc(s, x, c);
-            let small = seq![x] + erase(trunc(s, c), x);
-            assert(small.drop_first() =~= erase(trunc(s, c), x)); }
-    lemma_run_inclusion: if t.len() > 0 { lemma_step_inclusion(big, t[0], c);
-        lemma_trunc(big, c, c, t[0]);
-        lemma_run_inclusion(t.drop_first(), c, lru_step(small, t[0], c),
-                            lru_step(big, t[0], c + 1)); }
-    lru_inclusion and lru_no_belady_anomaly: lemma_run_inclusion(t, c, seq![], seq![]);
+H3. The body of the first milestone, lemma_erase:
+        if s.len() > 0 { let r = s.drop_first(); lemma_erase(r, x, y); lemma_erase(r, x, s[0]);
+            if s[0] != x { assert((seq![s[0]] + erase(r, x)).drop_first() =~= erase(r, x)); } }
+    lemma_trunc has the same three parts: a call at y, a call at s[0], an unfolding assert. For
+    lemma_erase_trunc in the case s[0] == x, with tr = trunc(r, (c - 1) as nat), aim at two facts:
+    trunc(tr, (c - 1) as nat) == tr, and x is in neither r nor tr. Which milestones give them?
 */

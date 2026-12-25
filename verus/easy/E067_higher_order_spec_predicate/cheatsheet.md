@@ -29,7 +29,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 
 | Verus says | It means | Usual fix |
 |---|---|---|
-| postcondition not satisfied (`failed this postcondition` under one lemma's `ensures`) | your `all` does not mean "p holds at every position of s": the stub `false` fails `all_above`, `true` fails `all_elim` | the body of the SKELETON (R1) |
+| postcondition not satisfied (`failed this postcondition` under one lemma's `ensures`) | your `all` does not mean "p holds at every position of s": the stub `false` fails `all_intro` and `all_above`, `true` fails `all_elim` | the body of the SKELETON (R1) |
 | postcondition not satisfied on `all_weaken` only | the right meaning, but `#[trigger]` was put on `p(s[i])`, so the forall never fires | delete the `#[trigger]` and let Verus choose `s[i]` |
 | precondition not satisfied, `failed precondition` under a `forall` over a predicate | the closures you passed do not make the lemma's hypothesis true | pass closures for which it holds (W1's probe) |
 | Could not automatically infer triggers for this quantifier | a `forall\|x: int\| p(x)` has no term Verus can use as a trigger | quantify over positions `i` of `s`, so `s[i]` is the trigger |
@@ -44,9 +44,9 @@ read the tree off the source line of the call instead.
 ## Part 1 · `all`
 
 Statement: `all(s, p)` holds when `p(s[i])` holds at every position `0 <= i < s.len()` of `s`. The
-frozen lemmas pin it down: `all_elim` gets `p(s[i])` back out of `all(s, p)`, `all_weaken` replaces
-`p` by any `q` with `p(x) ==> q(x)` for every `x`, and `all_above` says that when every element is
-`> k`, every element is `>= k`, with that predicate passed as the closure `|x: int| x >= k`.
+frozen lemmas pin it down: `all_intro` gives `all(s, p)` when `p(s[i])` holds at every position,
+and `all_elim` gets `p(s[i])` back out of `all(s, p)`. `all_weaken` replaces `p` by any `q` with
+`p(x) ==> q(x)` for every `x`, and `all_above` says that when every element is `> k`, every element is `>= k`, with that predicate passed as the closure `|x: int| x >= k`.
 
 ### Predicates as arguments
 
@@ -54,12 +54,12 @@ frozen lemmas pin it down: `all_elim` gets `p(s[i])` back out of `all(s, p)`, `a
 parameter `p: spec_fn(int) -> bool` is a mathematical function from `int` to `bool`; inside the
 body you apply it like a spec fn, `p(x)`. A closure `|x: int| x > k` is such a function, and it may
 use variables of the surrounding code (here `k`). Applied to a value it is its body with the value
-put in for `x`, and the verifier knows that by itself. A lemma stated for every `p`
+put in for `x`, and the verifier knows that by itself. A lemma stated for every `f`
 (`count_le_len`) gives its fact for a closure when called with that closure as the argument: nothing
 about the closure is known otherwise. Two closures that look different, `|x: int| x > k` and
 `|x: int| k < x`, are different terms: the verifier proves them equal when asked, but does not
-substitute one for the other inside `count(…)` on its own. Placeholders: `count(s, p)`, the number
-of elements of `s` that satisfy `p`, defined recursively; `k: int`.
+substitute one for the other inside `count(…)` on its own. Placeholders: `count(s, f)`, the number
+of elements of `s` that satisfy `f`, defined recursively; `k: int`.
 
 | Experiment | Verifier |
 |---|---|
@@ -85,7 +85,7 @@ Placeholders: `count`, `count_mono`.
 | probe `count_mono(s, \|x: int\| x > 0, \|x: int\| x > 5);` | ✗ precondition `count_mono(s, \|x: int\| x > 0, \|x: int\| x > 5);` |
 | off W1 `count_mono(s, \|x: int\| x > 5, \|x: int\| x > 0);` | ✗ postcondition `count(s, \|x: int\| x > 5) <= count(s, \|x: int\| x > 0),` |
 
-The exercise needs only R1: the body of `all` applies `p` inside a `forall`, and the three lemmas
+The exercise needs only R1: the body of `all` applies `p` inside a `forall`, and the four lemmas
 then verify with their empty bodies.
 
 ## Traps
@@ -93,11 +93,11 @@ then verify with their empty bodies.
 - **Do not write `#[trigger]` on the application `p(s[i])`.** The body means the same thing, but
   `all_weaken` then fails ("postcondition not satisfied"): its goal mentions `q(s[i])`, never
   `p(s[i])`, so the forall over `p` is never used. Without an annotation Verus picks `s[i]` (as
-  does `p(#[trigger] s[i])`), and all three lemmas verify.
+  does `p(#[trigger] s[i])`), and all four lemmas verify.
 - **Quantify over positions, not values.** `forall|x: int| p(x)` has no trigger (an error), and
-  with `#[trigger] p(x)` it means "p holds everywhere": `all_weaken` and `all_above` both fail.
+  with `#[trigger] p(x)` it means "p holds everywhere": `all_intro`, `all_weaken` and `all_above` fail.
 - **Keep the guard.** Without `0 <= i < s.len()` the forall also speaks about `s[i]` outside `s`,
-  whose value is unknown, and `all_above` fails.
+  whose value is unknown, and `all_intro` and `all_above` fail.
 - **Closure parameters need a type:** `|x| x >= k` is a type error (E0282); write `|x: int| x >= k`.
 - **The lemmas' empty bodies are frozen**, inside the spec region: if one fails, change `all`, not
   the lemma.
@@ -113,7 +113,7 @@ then verify with their empty bodies.
 | apply it | `p(x)` | R1 |
 | a predicate as an argument | `\|x: int\| x > k` (type the parameter; may use `k` from the context) | R1 |
 | the trigger of a forall over positions `i` of `s` | `s[i]` (Verus picks it; no `#[trigger]` on `p(…)`) | R1 |
-| a lemma for every `p`, at one closure | call it with the closure: `count_le_len(s, \|x: int\| x > k);` | R1 |
+| a lemma for every predicate, at one closure | call it with the closure: `count_le_len(s, \|x: int\| x > k);` | R1 |
 | the same closure, spelled differently | `assert((\|x: int\| k < x) == (\|x: int\| x > k));` | R1 |
 | a hypothesis "p implies q everywhere" | `forall\|x: int\| #[trigger] p(x) ==> q(x)`; closures make it plain arithmetic | W1 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert(F);` | |

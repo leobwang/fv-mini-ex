@@ -87,7 +87,7 @@ proof fn lemma_reaches_one_871_tight()
     assert(!reaches_one(871, 177)) by (compute_only);
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; lemma_check_true and lemma_check_sound use check)
 // check(lo, hi): every n with lo <= n < hi reaches 1 within 178 steps, split in halves.
 spec fn check(lo: nat, hi: nat) -> bool
     decreases hi - lo,
@@ -142,16 +142,8 @@ H2. check: empty range true; one element reaches_one(lo, 178); otherwise both ha
     mid = (lo + hi) / 2, decreases hi - lo. lemma_check_sound: decreases hi - lo; with more than
     one element, recurse into the half that contains n. Main lemma: lemma_check_true(), then
     the bridge calling lemma_check_sound(1, 1001, n). The 871 lemma is one compute_only assert.
-H3. spec fn check(lo: nat, hi: nat) -> bool
-        decreases hi - lo,
-    {
-        if hi <= lo { true }
-        else if hi - lo == 1 { reaches_one(lo, 178) }
+H3. The recursive case of check, after the two base cases:
         else { check(lo, (lo + hi) / 2) && check((lo + hi) / 2, hi) }
-    }
-    sound, body:  if hi - lo > 1 { let mid = (lo + hi) / 2;
-                      if n < mid { lemma_check_sound(lo, mid, n); } else { lemma_check_sound(mid, hi, n); } }
-    main, body:   lemma_check_true();
-                  assert forall|n: nat| 1 <= n <= 1000 implies #[trigger] reaches_one(n, 178) by {
-                      lemma_check_sound(1, 1001, n); }
+    lemma_check_sound splits the range at the same point and makes one call, not two: a test on n
+    picks the half. Which conjunct of check(lo, hi) then gives the call's requires?
 */

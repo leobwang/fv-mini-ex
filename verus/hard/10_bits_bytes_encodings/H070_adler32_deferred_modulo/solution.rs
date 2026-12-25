@@ -298,33 +298,10 @@ H2. Concatenation lemmas: induct on t, peeling its last byte with (s + t).drop_l
     lemma_sums_bound on data[lo..i+1) and lemma_nmax(i + 1 - lo, a, b), and regroups
     (i - lo) * a + a. adler32_fast: M130's reduced invariants; in the proof block before the call,
     lemma_chunk_combine(prefix, chunk) and glue prefix + chunk into data[0..hi) (R7).
-H3. lemma_sum_bytes_concat: if t.len() > 0 { assert((s + t).drop_last() =~= s + t.drop_last());
-        lemma_sum_bytes_concat(s, t.drop_last()); }
-    lemma_sum_b_concat: the same two lines (recursing on itself), then
-        lemma_sum_bytes_concat(s, t); let n = t.len() as int;
+H3. The product step of lemma_sum_b_concat, with n = t.len() as int:
         assert((n - 1) * sum_a(s) + sum_a(s) == n * sum_a(s)) by (nonlinear_arith);
-    lemma_chunk_combine: lemma_sum_bytes_concat(s, t); lemma_sum_b_concat(s, t);
-        lemma_mul_mod_noop_right(t.len() as int, sum_a(s), 65521);
-    lemma_sums_bound: if s.len() > 0 { lemma_sums_bound(s.drop_last()); let n = s.len() as int;
-        assert((n - 1) * n / 2 + n == n * (n + 1) / 2) by (nonlinear_arith); }
-    lemma_nmax: assert(n * a <= 5552 * 65520) by (nonlinear_arith) requires 0 <= n <= 5552,
-        0 <= a <= 65520; assert(n * (n + 1) <= 5552 * 5553) by (nonlinear_arith)
-        requires 0 <= n <= 5552;
-    adler_chunk: let mut x = a; let mut y = b; for i in lo..hi
-        invariant a < 65521, b < 65521, hi - lo <= 5552, hi <= data.len(),
-            x == a + sum_bytes(data@.subrange(lo as int, i as int)),
-            y == b + (i - lo) * a + wsum(data@.subrange(lo as int, i as int)),
-        { assert(data@.subrange(lo as int, i + 1).drop_last() =~= data@.subrange(lo as int, i as int));
-          proof { lemma_sums_bound(data@.subrange(lo as int, i + 1));
-                  lemma_nmax(i + 1 - lo, a as int, b as int);
-                  assert((i - lo) * a + a == (i + 1 - lo) * a) by (nonlinear_arith); }
-          x = x + data[i] as u32; y = y + x; }  (x, y)
-    adler32_fast, the three holes:
-        invariant j <= data.len(), a == sum_a(data@.subrange(0, j as int)) % 65521,
-            b == sum_b(data@.subrange(0, j as int)) % 65521,
-        first proof block:
-          lemma_chunk_combine(data@.subrange(0, j as int), data@.subrange(j as int, hi as int));
-          assert(data@.subrange(0, j as int) + data@.subrange(j as int, hi as int)
-              =~= data@.subrange(0, hi as int));
-        last proof block: assert(data@.subrange(0, data.len() as int) =~= data@);
+    The hypothesis counts sum_a(s) for the n - 1 bytes of t.drop_last(), and the last byte adds it
+    once more. The same regrouping comes back in adler_chunk, where (i - lo) * a grows by a. Both
+    concatenation lemmas recurse on t.drop_last() and keep s: why does that call decrease, and why
+    is no call needed when t is empty?
 */

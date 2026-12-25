@@ -128,17 +128,11 @@ H2. lemma_magic: with e = c * b - n, bound the error a * e below n first (a < 2^
     n == 2^32 * pow2(s)); then a * c - q * n lies in [0, n), since b times it is m * n + a * e.
     div_magic: bound a * c (R4), multiply in u64, shift by k = 32 + s, and in a proof block call
     lemma_u64_shr_is_div(p, k) (R5) and lemma_magic. magic_constants: split 35 and 33 at 32.
-H3. lemma_magic:
-      let n = pow2(32 + s) as int; let e = c * b - n;
-      lemma2_to64(); lemma_pow2_adds(32, s);
-      let q = a / b; let m = a % b; lemma_fundamental_div_mod(a, b);
-      assert(0 <= a * e < n) by (nonlinear_arith)
-          requires 0 <= e <= pow2(s), 0 <= a < 0x1_0000_0000, n == 0x1_0000_0000 * pow2(s), n > 0;
-      assert(0 <= a * c - q * n < n) by (nonlinear_arith)
-          requires a == b * q + m, e == c * b - n, 0 <= m < b, 0 <= a * e < n;
-      lemma_fundamental_div_mod_converse(a * c, n, q, a * c - q * n);
-    div_magic: after the R4 bound, let p = (a as u64) * c; let k = 32 + s;
-      proof { lemma_u64_shr_is_div(p, k); lemma_magic(a as int, b, c as int, s as nat); }
-      (p >> k) as u32
-    magic_constants: lemma2_to64(); lemma_pow2_adds(32, 3); lemma_pow2_adds(32, 1);
+H3. The algebra behind step 4 of lemma_magic, where e = c * b - n:
+      b * (a * c - q * n) == m * n + a * e
+    With m <= b - 1 and a * e < n the right side lies in [0, b * n), so a * c - q * n lies in
+    [0, n): it is a remainder, and the converse call (R3) names its quotient q.
+    div_magic needs one product bound of its own. For a u16 a it would be a * c <= 0xFFFF *
+    0xFFFF_FFFF. Which of the two factors has a bound that its type does not give, so that you must
+    list it in the block's requires?
 */

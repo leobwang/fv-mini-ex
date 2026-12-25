@@ -115,8 +115,8 @@ The exercise is W1's shape with two `?` lines in front of an `Ok(…)`.
 
 ## Traps
 
-- **The checker does not force `?`.** A `match` on each `digit` result (`Ok(x) => …,
-  Err(e) => return Err(e)`) also verifies. The point is the `?` form: write two
+- **The checker does not force `?`.** `match` is banned here, but `if let Ok(x) = digit(a) { … }`
+  with an `Err` in the `else` also verifies. The point is the `?` form: write two
   `let … = digit(…)?;` lines (R2).
 - **The subtraction goes after the test** (R1). `c - b'0'` in exec code underflows for bytes below
   48; return `Err` on that path first. In the spec, `c - b'0'` is an `int` and never underflows.

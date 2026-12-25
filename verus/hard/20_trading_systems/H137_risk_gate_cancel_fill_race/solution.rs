@@ -420,7 +420,7 @@ impl Gate {
     }
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; release_on_request_is_unsafe uses live_buys)
 // Why PendingCancel must count. live_buys counts only the Live buys: what a gate sees if it
 // releases a buy's leaves at cancel_request. Two slots, position 0, max_long = 100: a pending
 // buy of 60 and a Free slot. By live_buys a new buy of 60 fits (0 + 0 + 60 <= 100). But the

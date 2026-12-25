@@ -1,6 +1,7 @@
 // E071 | Tracked map of tokens | 2-3 min | tracked, let tracked, Map::tracked_remove, Map::tracked_insert
 // GOAL
-//   Tok is a tracked token: it exists only in proofs and cannot be copied. m is a tracked map from
+//   Tok is a tracked token: it exists only in proofs and cannot be copied. Its field is private to
+//   the module `token`, so your proof cannot make a new Tok either, only move one. m is a tracked map from
 //   int keys to tokens (behind &mut: old(m) is m on entry, final(m) is m on return). Move the
 //   token stored at key `from` to the unused key `to`: afterwards the keys are the old keys minus
 //   `from` plus `to`, the token at `to` is the one that was at `from`, and every other key keeps
@@ -26,9 +27,21 @@ verus! {
   borrow ... as mutable more than once at a time".
 */
 // BEGIN SPEC
-pub tracked struct Tok {
-    pub ghost id: int,
+pub mod token {
+    use vstd::prelude::*;
+
+    pub tracked struct Tok {
+        ghost id: int,
+    }
+
+    impl Tok {
+        pub closed spec fn id(self) -> int {
+            self.id
+        }
+    }
 }
+
+use token::Tok;
 
 proof fn move_token(tracked m: &mut Map<int, Tok>, from: int, to: int)
     requires

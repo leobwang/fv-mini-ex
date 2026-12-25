@@ -130,7 +130,7 @@ proof fn lemma_run_snoc(c: Seq<Instr>, i: Instr, st: Seq<int>, env: spec_fn(usiz
     }
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; emit uses emitted)
 // `after` is `before` with e's code appended: what does that do to a run? Write the formula.
 spec fn emitted(before: Seq<Instr>, after: Seq<Instr>, e: Expr) -> bool {
     forall|st: Seq<int>, env: spec_fn(usize) -> int|

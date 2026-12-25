@@ -130,11 +130,9 @@ H2. (1) lemma_mul_inequality at b + 1 <= g gives (b + 1) * bd <= g * bd (R1); th
     (2) lemma_fundamental_div_mod(i, bd) and lemma_mul_is_commutative make gid(i / bd, i % bd, bd)
     equal i (R4, R5); i / bd < cdiv(n, bd) is W3 with x = i, y = n + bd - 1 (R6, R7).
     (3) x = gid(b1, t1, bd); one converse call per pair.
-H3. (1) lemma_mul_inequality(b + 1, g, bd); lemma_mul_is_distributive_add_other_way(bd, b, 1);
-    (2) lemma_fundamental_div_mod(i, bd); lemma_mul_is_commutative(bd, i / bd);
-        lemma_div_plus_one(i, bd); lemma_div_is_ordered(bd + i, n + bd - 1, bd);
-        assert(gid(i / bd, i % bd, bd) == i);
-    (3) let x = gid(b1, t1, bd);
-        lemma_fundamental_div_mod_converse(x, bd, b1, t1);
-        lemma_fundamental_div_mod_converse(x, bd, b2, t2);
+H3. The step of lemma_covered that rounds up:
+        lemma_div_is_ordered(bd + i, n + bd - 1, bd);
+    It gives (bd + i) / bd <= cdiv(n, bd), since bd + i <= n + bd - 1 for i < n. Which lemma says
+    that (bd + i) / bd is i / bd + 1? After that, the witness assert names the pair: write gid at the
+    owner of i, and check that its two division facts are above it.
 */

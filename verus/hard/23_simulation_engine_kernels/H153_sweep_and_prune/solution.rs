@@ -1,4 +1,4 @@
-// H153 | Sweep and prune: exactly the overlapping pairs, output-sensitive | 45-90 min | early break justified by sortedness, invariant_except_break, private probe counter behind a mod, ghost ISet of charged pairs, finiteness by induction, lemma_len_subset, no_duplicates, AABB, collision detection [R63]
+// H153 | Sweep and prune: exact pairs, with a probe bound from the x-overlaps | 45-90 min | early break justified by sortedness, invariant_except_break, private probe counter behind a mod, ghost ISet of charged pairs, finiteness by induction, lemma_len_subset, no_duplicates, AABB, collision detection [R63]
 // GOAL
 //   Sweep and prune is the usual broad phase of a physics engine: list the pairs of objects whose
 //   bounding boxes overlap, without testing all n^2 / 2 pairs. The n boxes come sorted by their
@@ -20,7 +20,9 @@
 //   sap returns the overlapping pairs as index pairs p = (p.0, p.1):
 //     exact           p is in out  <==>  p.0 < p.1 < n and boxes p.0 and p.1 overlap;
 //     no duplicates   no pair is listed twice;
-//     output-sensitive   at most 2 * xcount + n probes, and the boxes are unchanged.
+//     few probes      at most 2 * xcount + n probes, and the boxes are unchanged. The bound counts
+//                     overlaps on x, not the pairs returned: boxes stacked in one column overlap on x
+//                     in every pair, so they can cost about n^2 probes and still return no pair.
 //   Example, with boxes written [min_x, max_x] x [min_y, max_y]: box 0 = [0, 4] x [0, 4],
 //   box 1 = [3, 6] x [3, 6], box 2 = [5, 8] x [0, 2], box 3 = [10, 12] x [0, 5]. On x, 0 overlaps 1
 //   and 1 overlaps 2, so xcount = 2. Only (0, 1) overlaps on y too: out is [(0, 1)]. The sweep makes

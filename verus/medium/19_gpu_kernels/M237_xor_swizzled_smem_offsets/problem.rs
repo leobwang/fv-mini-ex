@@ -167,13 +167,9 @@ H1. Each part is one or two bit-vector facts about the XOR, then linear arithmet
 H2. The bit-vector solver sees only its assert's requires (R1 probes): carry c < 8 into the
     bound, r1 == r2 into the cancellation, r1 % 8 != r2 % 8 into the distinctness. In swizzle,
     state the bound with r & 7, the expression the code computes.
-H3. (1), (3) assert(c ^ (r % 8) < 8) by (bit_vector) requires c < 8;
-    (2) assert(c1 ^ (r1 % 8) < 8) by (bit_vector) requires c1 < 8;
-        assert(c2 ^ (r2 % 8) < 8) by (bit_vector) requires c2 < 8;
+H3. (2), after both chunks are bounded:
         assert(c1 == c2) by (bit_vector) requires r1 == r2, c1 ^ (r1 % 8) == c2 ^ (r2 % 8);
-    (4) lemma_bank_group(r1, c, w1); lemma_bank_group(r2, c, w2);
-        assert(c ^ (r1 % 8) != c ^ (r2 % 8)) by (bit_vector) requires r1 % 8 != r2 % 8;
-    (5) assert(r & 7 == r % 8) by (bit_vector);
-        assert(c ^ (r & 7) < 8) by (bit_vector) requires c < 8;
-        r * 128 + (c ^ (r & 7)) * 16 + w
+    The other parts have the same form: one assert by (bit_vector) whose requires lists all the
+    solver may use. Which fact does each bound c ^ (r % 8) < 8 need there? In (4), what do the two
+    lemma_bank_group calls leave to prove about the two chunks?
 */

@@ -10,6 +10,8 @@
 //   and set and clear require it of old(self) and ensure it of final(self). Then implement new(n)
 //   (n zeros), get(i) (r == a@[i]), set(i, x) (a@ with cell i replaced by x) and clear() (n zeros
 //   again, with vals and stamp unchanged). The client at the bottom is given and frozen.
+//   The check does not see the running time: a clear that reads every cell and changes only epoch
+//   passes too.
 //
 // GUIDE
 //   Entries R1–R6 and worked combinations W1–W2, each an experiment (toggle its step, see the error it fixes).

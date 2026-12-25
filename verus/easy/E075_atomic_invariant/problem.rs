@@ -8,6 +8,8 @@
 //   promises value % 2 == k.1. k.1 is ghost, so exec code cannot read it. Implement `read` (return
 //   the value) and `bump` (add 2, wrapping at 2^64, and return the previous value); each result
 //   must have parity k.1.
+//   The check does not see the values, only their parity: a read that returns value % 2 passes too,
+//   and so does a bump that only loads. Do the two atomic operations named above.
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).

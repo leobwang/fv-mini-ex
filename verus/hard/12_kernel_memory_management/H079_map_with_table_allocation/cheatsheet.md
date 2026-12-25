@@ -159,7 +159,7 @@ inside `mem`, so `n < 2^40`). Without it: "precondition not satisfied" at the `l
 on `pte_present(e),` (its tree marks every bit clause ✘), and "postcondition not satisfied" on the
 `match r` clause.
 
-### A Ghost<Map> that grows
+### A `Ghost<Map>` that grows
 
 **R3 · `proof { self.marks@ = self.marks@.insert(k as nat, c as nat); }`** changes the
 **context**: a `Ghost<Map>` field gets a new value in a proof block of a `&mut self` method (E114

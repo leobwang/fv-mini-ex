@@ -6,6 +6,7 @@
 //   encode_le writes x (1 <= n <= 8, x < 256^n) as exactly n bytes; decode_le reads at most 8
 //   bytes back into a u64, with no overflow. lemma_le_val_push (given, proved) says what one more
 //   byte at the end adds. You prove lemma_le_val_bound: s.len() <= m gives le_val(s) < 256^m.
+//   Two sittings: finish encode_le first. Then take lemma_le_val_bound and decode_le, which needs it.
 // BANNED: u16_from_le_bytes, u32_from_le_bytes, u64_from_le_bytes, u16_to_le_bytes, u32_to_le_bytes, u64_to_le_bytes, from_le_bytes, to_le_bytes
 //
 // GUIDE

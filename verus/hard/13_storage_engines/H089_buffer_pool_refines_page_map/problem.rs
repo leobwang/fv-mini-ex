@@ -6,7 +6,8 @@
 //   data was changed in memory and not yet written back to disk, and pin counts the callers
 //   using the frame. A pinned frame (pin > 0) is never evicted (reused for another page).
 //   resident(fs, p): some valid frame of fs holds page p. same_residence(a, b): a and b agree on
-//   valid, pid and pin.
+//   valid, pid and pin. written_back(disk, fr): disk after frame fr's page is written to it if fr
+//   is valid and dirty, and disk itself otherwise.
 //   The pool refines a page map: the ghost field logical (spec-only state, never compiled) is the
 //   Map<u32, u64> from page to contents that a caller sees. Write the body of wf (the stub's
 //   false): the invariant every method requires and gives back, which ties frames and disk to
@@ -14,9 +15,11 @@
 //   unpinned frame, writing it back first if dirty, and load the page), write, read and unpin.
 //   read returns logical[pid] and write changes logical by insert(pid, v) while leaving disk
 //   alone (the new data reaches disk only when the frame is evicted); with new's
-//   logical[p] == disk[p], that makes the ghost map the real contents. old(x) / final(x) are x at
-//   the start / at the return. The client at the end is frozen and verifies from the contracts
-//   alone.
+//   logical[p] == disk[p], that makes the ghost map the real contents. The contracts also fix the
+//   disk after each method: only a fetch that evicts a dirty page changes it, and only that page. A
+//   loaded page is clean. The check sees the disk when a method returns, not each access to it: a
+//   store undone before the return is not seen. old(x) / final(x) are x at the start / at the
+//   return. The client at the end is frozen and verifies from the contracts alone.
 //
 // GUIDE
 //   Entries R1–R6 and the worked combinations W1–W2: one per construct, each an experiment
@@ -52,6 +55,10 @@ spec fn resident(fs: Seq<Frame>, p: u32) -> bool {
 
 spec fn same_residence(a: Frame, b: Frame) -> bool {
     a.valid == b.valid && a.pid == b.pid && a.pin == b.pin
+}
+
+spec fn written_back(disk: Seq<u64>, fr: Frame) -> Seq<u64> {
+    if fr.valid && fr.dirty { disk.update(fr.pid as int, fr.data) } else { disk }
 }
 // END SPEC
 
@@ -113,6 +120,7 @@ impl Pool {
             forall|k: int| 0 <= k < 4 ==> !s.frames[k].valid && s.frames[k].pin == 0,
             forall|p: u32| s.logical@.dom().contains(p) <==> p < 8,
             forall|p: u32| p < 8 ==> s.logical@[p] == disk[p as int],
+            s.disk@ == disk@,
     // END SPEC
     {
         Pool { frames: Vec::new(), disk, logical: Ghost(Map::empty()) } // TODO
@@ -154,6 +162,7 @@ impl Pool {
             !final(self).frames[f as int].valid,
             final(self).frames[f as int].pin == old(self).frames[f as int].pin,
             forall|k: int| 0 <= k < 4 && k != f ==> final(self).frames[k] == old(self).frames[k],
+            final(self).disk@ == written_back(old(self).disk@, old(self).frames[f as int]),
     {
     }
 
@@ -173,7 +182,9 @@ impl Pool {
             final(self).frames[f as int].valid,
             final(self).frames[f as int].pid == pid,
             final(self).frames[f as int].pin == 1,
+            !final(self).frames[f as int].dirty,
             forall|k: int| 0 <= k < 4 && k != f ==> final(self).frames[k] == old(self).frames[k],
+            final(self).disk@ == old(self).disk@,
     {
     }
 
@@ -184,7 +195,8 @@ impl Pool {
       3. Some(f): self.evict(f); self.load(f, pid); (both MILESTONEs), return Some(f).        R6, W1
          Between the calls you know only evict's ensures, so they must give load's requires:
          frame f invalid, its pin still 0, every other frame unchanged. The victim's pin 0 is
-         also why the ensures about pinned frames (they keep valid and pid) holds at f.
+         also why the ensures about pinned frames (they keep valid and pid) holds at f. The
+         disk clause needs no step: evict writes at most one page, load and a hit write none.
       Milestones.
         lookup, victim: a for loop over the 4 frames, early return, invariants:                   R5
             self.wf()                                    restated (loop isolation)
@@ -200,10 +212,12 @@ impl Pool {
         (2) if b[f] is valid, its page is resident in b.
       Checkpoints. Without the lemma call on the hit path: "postcondition not satisfied" at
       final(self).wf() (✘ on f). Without it in evict, or in load: the same, in that milestone.
-      With evict's write-back deleted: the same at evict. Without the evict(f) call:
-      "precondition not satisfied" at the load call. In lookup, without wf in the invariant:
-      "precondition not satisfied" at self.frames[i]; without the "no frame before i"
-      invariant: "postcondition not satisfied" at `r is None ==> !resident(self.frames@, pid)`.
+      With evict's write-back deleted: the same at evict, and "postcondition not satisfied" at its
+      disk clause. Without the evict(f) call: "precondition not satisfied" at the load call. With
+      dirty: true in load: "postcondition not satisfied" at `!final(self).frames[f as int].dirty`.
+      In lookup, without wf in the invariant: "precondition not satisfied" at self.frames[i];
+      without the "no frame before i" invariant: "postcondition not satisfied" at
+      `r is None ==> !resident(self.frames@, pid)`.
       (Try a checkpoint on a copy of this file: tools/check-file <copy>.)
     */
     // BEGIN SPEC
@@ -218,12 +232,17 @@ impl Pool {
             r matches Some(f) ==> f < 4 && final(self).frames[f as int].valid && final(self).frames[f as int].pid == pid
                 && final(self).frames[f as int].pin == old(self).frames[f as int].pin + 1,
             r is None ==> !resident(old(self).frames@, pid) && forall|k: int| 0 <= k < 4 ==> old(self).frames[k].pin > 0,
-            forall|k: int| 0 <= k < 4 && r != Some(k as usize) ==> final(self).frames[k].pin == old(self).frames[k].pin,
-            forall|k: int|
-                0 <= k < 4 && old(self).frames[k].pin > 0 && r != Some(k as usize) ==> final(self).frames[k] == old(self).frames[k],
+            forall|k: int| 0 <= k < 4 && r != Some(k as usize) ==> final(self).frames[k] == old(self).frames[k],
             forall|k: int|
                 0 <= k < 4 && old(self).frames[k].pin > 0
                     ==> final(self).frames[k].valid == old(self).frames[k].valid && final(self).frames[k].pid == old(self).frames[k].pid,
+            // A page is dirty only after a write, and only a miss that evicts a dirty page changes the disk.
+            r matches Some(f) ==> final(self).frames[f as int].dirty
+                == (resident(old(self).frames@, pid) && old(self).frames[f as int].dirty),
+            final(self).disk@ == match r {
+                Some(f) if !resident(old(self).frames@, pid) => written_back(old(self).disk@, old(self).frames[f as int]),
+                _ => old(self).disk@,
+            },
     // END SPEC
     {
         None // TODO
@@ -251,6 +270,9 @@ impl Pool {
             final(self).logical@ == old(self).logical@.insert(old(self).frames[f as int].pid, v),
             final(self).disk@ == old(self).disk@,
             forall|k: int| 0 <= k < 4 ==> same_residence(final(self).frames[k], old(self).frames[k]),
+            final(self).frames[f as int].data == v,
+            final(self).frames[f as int].dirty,
+            forall|k: int| 0 <= k < 4 && k != f ==> final(self).frames[k] == old(self).frames[k],
     // END SPEC
     {
     }
@@ -292,7 +314,9 @@ impl Pool {
             final(self).frames[f as int].pin == old(self).frames[f as int].pin - 1,
             final(self).frames[f as int].valid == old(self).frames[f as int].valid,
             final(self).frames[f as int].pid == old(self).frames[f as int].pid,
+            final(self).frames[f as int].dirty == old(self).frames[f as int].dirty,
             forall|k: int| 0 <= k < 4 && k != f ==> final(self).frames[k] == old(self).frames[k],
+            final(self).disk@ == old(self).disk@,
     // END SPEC
     {
     }

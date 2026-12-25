@@ -113,13 +113,9 @@ H2. lemma_count_filter: the induction hypothesis, then vstd's lemma_filter_push 
     s.drop_last() (R1), then the =~= assert (W1 has the same shape on total). lemma_count_multiset:
     `broadcast use vstd::seq_lib::group_to_multiset_ensures;` (R2), the hypothesis, the assert.
     lemma_count_reverse: lemma_count_multiset twice and s.lemma_reverse_to_multiset() (R4).
-H3. Both inductions: decreases s.len(), then
-      if s.len() > 0 {
-          lemma_count_filter(s.drop_last(), x);
+H3. The step of lemma_count_filter that nothing else supplies, under s.len() > 0:
           s.drop_last().lemma_filter_push(s.last(), |y: int| y == x);
-          assert(s.drop_last().push(s.last()) =~= s);
-      }
-    (the multiset one: the broadcast use line first, and no lemma_filter_push call).
-    Reverse: lemma_count_multiset(s, x); lemma_count_multiset(s.reverse(), x);
-             s.lemma_reverse_to_multiset();
+    It speaks about s.drop_last().push(s.last()). What is left is the hypothesis at s.drop_last()
+    and the assert that identifies that push with s (R3). In lemma_count_multiset, which of these
+    three lines does the `broadcast use` line replace?
 */

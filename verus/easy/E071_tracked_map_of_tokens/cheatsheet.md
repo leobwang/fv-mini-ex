@@ -94,6 +94,10 @@ The exercise needs R1 once: one remove and one insert.
   is rejected with the same mode error: a ghost map cannot become a tracked one.
 - **A dropped token is not an error by itself.** Removing the token and forgetting the insert
   compiles; the domain clause and `final(m)[to] == old(m)[from]` then fail.
+- **A look-alike token cannot be made.** `Tok`'s field is private to the module `token`, so
+  `let tracked z = Tok { … };` in your proof is rejected ("constructor for an opaque datatype"). With
+  a public field you could build a second token equal to the first and insert that one instead. A
+  token that stands for a unique right needs this protection.
 - **`tracked_insert` overwrites.** Inserting at a key that already holds a token silently drops the
   old one; the `requires` that `to` is unused rules this out here.
 - **The frame clause is free.** The third `ensures` (every other key unchanged) needs no step: the

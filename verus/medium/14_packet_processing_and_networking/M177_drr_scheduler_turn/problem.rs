@@ -87,11 +87,9 @@ H1. A credit d that starts at deficit + quantum (R1) and one loop whose conditio
 H2. Invariant: head <= i <= q.len() (R3), and conservation: the sum of q@ from head to i, plus d,
     is deficit + quantum (R4). In the body, unfold sum on q@.subrange(head, i + 1) with
     drop_last (R3). After the loop: if i == q.len() { d = 0; }.
-H3. let mut d: u32 = deficit + quantum; let mut i: usize = head;
-    while i < q.len() && q[i] <= d
-        invariant head <= i <= q.len(), sum(q@.subrange(head as int, i as int)) + d == deficit + quantum,
-        decreases q.len() - i,
-    body: assert(q@.subrange(head as int, i + 1).drop_last() =~= q@.subrange(head as int, i as int));
-        d = d - q[i]; i = i + 1;
-    after the loop: if i == q.len() { d = 0; } (i, d)
+H3. The conservation invariant:
+            sum(q@.subrange(head as int, i as int)) + d == deficit + quantum,
+    It gives the sum clauses at i == r.0. The clauses about r.1 also need why the loop stopped: the
+    negated condition says i == q.len() or q[i] > d. Which of the two cases needs one more line of
+    code after the loop?
 */

@@ -117,7 +117,7 @@ fn utf8_decode(s: &[u8]) -> (r: Option<(u32, usize)>)
     None // TODO
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; lemma_complete uses decodes_to)
 // What the bytes of s say about a scalar c whose encoding starts s.
 spec fn decodes_to(s: Seq<u8>, c: u32) -> bool {
     &&& s[0] < 0x80 || 0xC2 <= s[0] <= 0xF4

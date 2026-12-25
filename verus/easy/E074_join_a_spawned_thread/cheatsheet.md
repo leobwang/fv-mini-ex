@@ -32,7 +32,7 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | unable to prove post-condition of closure | the closure's body does not prove the closure's own `ensures` | fix the body, or weaken the closure's `ensures` |
 | postcondition not satisfied, after `match h.join()` | one arm of the match does not give the function's `ensures`: usually the `Err` arm, where nothing is known (R2) | compute the value another way in that arm |
 | assertion failed on `h.predicate(…)` | `predicate` is uninterpreted: only what it implies is known (R2) | use the implication on the `Ok` value instead |
-| error[E0597]: `a` does not live long enough | the closure borrows a local, but the thread may outlive the function | write `move ||` so the closure takes its own copy |
+| error[E0597]: `a` does not live long enough | the closure borrows a local, but the thread may outlive the function | write `move \|\|` so the closure takes its own copy |
 
 `old(a)` in a ✔/✘ tree is the parameter `a` as it was passed in.
 

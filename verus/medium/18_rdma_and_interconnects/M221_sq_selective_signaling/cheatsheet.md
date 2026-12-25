@@ -1,4 +1,4 @@
-# M221 · Selective signaling never stalls the send queue: cheatsheet
+# M221 · Selective signaling: a full send queue holds a signaled request: cheatsheet
 
 Exercise: [`problem.rs`](problem.rs).
 Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is function **rn_…** there. Toggle its
@@ -27,8 +27,9 @@ and posting stalls for good. The fields: `pi` (producer index) counts WQEs poste
 index) counts slots freed, the ghost `done` counts WQEs the NIC has executed, the ghost set `sig`
 holds the indices of signaled WQEs, and `run` counts the unsignaled WQEs posted since the last
 signaled one. WQE `k` sits in slot `k % 8`. The frozen `safe()` says `ci <= done <= pi <= ci + 8`
-and that a full SQ (`pi == ci + 8`) contains a signaled WQE `j` (`ci <= j < pi`): its CQE will free
-the SQ, so it never stalls. "Will" is not proved (no liveness here): `safe()` is a state invariant.
+and that a full SQ (`pi == ci + 8`) contains a signaled WQE `j` (`ci <= j < pi`): its CQE can free
+the SQ. That it ever arrives is not proved (no liveness here): `safe()` is a state invariant. From an
+empty SQ, 8 posts and no step of the NIC give a full SQ on which `post` keeps returning `None`.
 
 ## How to read an entry
 

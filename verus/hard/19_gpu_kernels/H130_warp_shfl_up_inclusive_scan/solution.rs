@@ -112,7 +112,7 @@ pub open spec fn first(l: int, d: int) -> int {
     if l - d + 1 > 0 { l - d + 1 } else { 0 }
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; 3 other declarations use has_width)
 /// w has 32 lanes, and every lane l holds v[first(l, d)] + ... + v[l].
 pub open spec fn has_width(v: Seq<int>, w: Seq<int>, d: int) -> bool {
     w.len() == 32 && forall|l: int| 0 <= l < 32 ==> #[trigger] w[l] == wsum(v, first(l, d), l + 1)
@@ -182,24 +182,15 @@ H1. Generalize as in W2: a lemma about scan_from(w, d) for every w that already 
     shape at offset d. The shape after the rounds below d: lane l holds the last d inputs
     ending at l, cut off at lane 0. Each round doubles d (R5), and the round's per-lane case
     split is W1's pattern on two adjacent windows.
-H2. has_width(v, w, d): w.len() == 32 and, for every lane l, w[l] == wsum(v, first(l, d), l + 1)
-    (put #[trigger] on w[l]). One round: for l >= d the lane adds w[l - d], whose window
-    [first(l, 2d), l - d + 1) ends where w[l]'s window [l - d + 1, l + 1) starts, so
-    lemma_wsum_concat at those three points glues them. lemma_wsum_concat: decreases hi - mid,
-    recursive call with hi - 1. lemma_width_one: assert wsum(v, l, l) == 0 inside an assert
-    forall. lemma_scan_from: decreases 64 - d.
-H3. has_width body:
-        w.len() == 32 && forall|l: int| 0 <= l < 32 ==> #[trigger] w[l] == wsum(v, first(l, d), l + 1)
-    lemma_wsum_concat: decreases hi - mid,  then  if mid < hi { lemma_wsum_concat(v, lo, mid, hi - 1); }
-    lemma_width_one:
-        assert forall|l: int| 0 <= l < 32 implies #[trigger] v[l] == wsum(v, first(l, 1), l + 1) by {
-            assert(wsum(v, l, l) == 0);
-        }
-    lemma_round_window:
-        assert forall|l: int| 0 <= l < 32 implies #[trigger] round(w, d)[l] == wsum(v, first(l, 2 * d), l + 1) by {
-            if l >= d { lemma_wsum_concat(v, first(l, 2 * d), l - d + 1, l + 1); }
-        }
-    lemma_scan_from: decreases 64 - d,
-        then  if d < 32 { lemma_round_window(v, w, d); lemma_scan_from(v, round(w, d), 2 * d); }
-    warp_scan: lemma_width_one(v); lemma_scan_from(v, v, 1);
+H2. has_width(v, w, d): the 32 lanes, and one forall over them that equates w[l] with the wsum of
+    its window; wsum's upper end is exclusive, so that window ends at l + 1 (put #[trigger] on
+    w[l]). One round: for l >= d the lane adds w[l - d], whose window ends where the window
+    [l - d + 1, l + 1) starts, so lemma_wsum_concat glues them. lemma_wsum_concat: decreases
+    hi - mid, recursive call with hi - 1. lemma_width_one: mention the sum over the empty range at
+    l inside an assert forall. lemma_scan_from: decreases 64 - d.
+H3. The step for one lane l >= d in lemma_round_window:
+            lemma_wsum_concat(v, first(l, 2 * d), l - d + 1, l + 1);
+    The right part is the width-d window that ends at l. The left part must be the window of lane
+    l - d: check that first(l - d, d) == first(l, 2 * d), also when the window is cut off at lane 0.
+    Then state the assert forall around it, with the claim of has_width for round(w, d) and 2 * d.
 */

@@ -4,6 +4,7 @@
 //   `for x in it: v.iter()`: x is a reference to the current element, it names the iterator, and
 //   it.index@ is the ghost position of x in v. State the invariant through it.index@, not an
 //   exec index. (An index loop also verifies; this exercise is about the iterator form.)
+//   E066 is the same loop over a Vec<u8>: if you have solved it, this one is optional practice.
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).

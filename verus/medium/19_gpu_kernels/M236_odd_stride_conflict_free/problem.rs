@@ -107,21 +107,13 @@ H1. lemma_odd: an assert forall over two lanes (R4); inside, reduce the stride m
     let the bit-vector solver check the five-bit fact (R2, R3), as W1 does on 8 channels.
     lemma_even: name a colliding pair of lanes by asserting their bank fact (R5).
 H2. lemma_odd: one lemma_mul_mod_noop_right call per lane turns bank(word(base, l, s)) into a
-    function of l and s % 32. Cast l1, l2 and s % 32 to u32 and assert, by (bit_vector), that
-    (x1 * r) % 32 == (x2 * r) % 32 implies x1 == x2, with requires r odd and both lanes below 32.
-    lemma_even: lanes 0 and 16, since 16 * s == 32 * (s / 2) for an even s.
-H3. lemma_odd:
-      assert forall|l1: int, l2: int|
-          #![trigger bank(word(base, l1, s)), bank(word(base, l2, s))]
-          0 <= l1 < 32 && 0 <= l2 < 32 && bank(word(base, l1, s)) == bank(word(base, l2, s))
-          implies word(base, l1, s) == word(base, l2, s) by {
-          lemma_mul_mod_noop_right(l1, s, 32);
-          lemma_mul_mod_noop_right(l2, s, 32);
-          let r = (s % 32) as u32;
-          let x1 = l1 as u32;
-          let x2 = l2 as u32;
+    function of l and s % 32. Cast l1, l2 and s % 32 to u32 and give the bit-vector solver the
+    five-bit fact, with the odd residue and both lanes' bounds in its requires.
+    lemma_even: take lane 0 as one of the two. Write s as 2 * t: the other lane l needs l * 2 * t to
+    be a multiple of 32 for every t.
+H3. The five-bit fact of lemma_odd, for u32 copies x1, x2 of the lanes and r of s % 32:
           assert((x1 * r) % 32 == (x2 * r) % 32 ==> x1 == x2) by (bit_vector)
               requires r % 2 == 1, x1 < 32, x2 < 32;
-      }
-    lemma_even: assert(bank(word(base, 0, s)) == bank(word(base, 16, s)));
+    See why r must be odd: with r == 2 it fails. Find a lane x2 > 0 whose product with 2 is 0
+    mod 32. Lane 0 and that lane are the pair for lemma_even.
 */

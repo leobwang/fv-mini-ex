@@ -113,6 +113,9 @@ precondition holds, and R3 turns the two pieces' views into the first postcondit
   overflow goal.
 - **The halves borrow from `s`.** There is nothing to copy and no loop: a result of type
   `(&[u64], &[u64])` borrows from the one input reference.
+- **A view forgets the place.** `r.0@` and `r.1@` list elements, not addresses. On `[1, 1]` the pair
+  `(&s[..1], &s[..1])` meets both clauses although the two pieces are the same one. The `ensures`
+  cannot tell; check that you cut at one point.
 - **`split_at_mut` is the `&mut` version** (`let (a, b) = s.split_at_mut(m);`), for writing into
   both pieces. After the pieces are last used, `s@` reflects the writes. The exercise only reads.
 - **Other routes verify too.** `vstd::slice::slice_subrange(s, a, b)` is `&s[a..b]` as a function.

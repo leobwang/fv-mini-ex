@@ -5,6 +5,8 @@
 //   otherwise. two_digits(a, b) reads the two-digit decimal number with digits a, b: it returns
 //   Ok(10 * value(a) + value(b)) when both are digits, and an Err otherwise. Write it with `?`
 //   on digit: an Err from either call is returned at once, without a match.
+//   The check does not see whether two_digits uses `?`, only its result: `if let` passes too.
+// BANNED: match
 //
 // GUIDE
 //   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).

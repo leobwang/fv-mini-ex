@@ -13,6 +13,8 @@
 //   it and every other ensures is frozen. read and clone_borrow do not look at writing: the
 //   token they are shown must prove that no writer is active. old(self)/final(self) are self at
 //   the start and at the return.
+//   The check does not see whether clone_borrow looks at writing: a body that also tests the flag, or
+//   calls try_borrow, passes too. It still needs the token to prove that the test cannot fail.
 //
 // GUIDE
 //   Entries R1–R6 and W1–W2: one per construct, each an experiment (toggle its step, see the error it fixes).

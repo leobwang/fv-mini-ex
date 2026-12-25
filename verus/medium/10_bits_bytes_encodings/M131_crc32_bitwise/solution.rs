@@ -129,15 +129,9 @@ H2. Outer invariant c == crc_raw(0xFFFF_FFFF, data@.subrange(0, i as int)), with
     the top of the body. Name the register before the xor, e.g. let ghost c0 = c (R4); the inner
     invariant then says that 8 - k more steps from c give crc_byte(c0, b). Mirror crc_step's
     `if` exactly (R1). After the outer loop, =~= the full prefix to data@ and apply the xorout.
-H3. let mut c: u32 = 0xFFFF_FFFF;
-    for i in 0..data.len()
-        invariant c == crc_raw(0xFFFF_FFFF, data@.subrange(0, i as int)),
-    {   assert(data@.subrange(0, i + 1).drop_last() =~= data@.subrange(0, i as int));
-        let ghost c0 = c;  let b = data[i];  c = c ^ (b as u32);
-        for k in 0..8u32
-            invariant crc_bits(c, (8 - k) as nat) == crc_byte(c0, b),
-        {   if c & 1 == 1 { c = (c >> 1) ^ 0xEDB8_8320; } else { c = c >> 1; }   }
-    }
-    assert(data@.subrange(0, data.len() as int) =~= data@);
-    c ^ 0xFFFF_FFFF
+H3. The inner invariant, as remaining work:
+            crc_bits(c, (8 - k) as nat) == crc_byte(c0, b),
+    Before the first pass c is c0 ^ (b as u32), so this is crc_byte's definition. One pass turns c
+    into crc_step(c) and k into k + 1: check that this is exactly one unfolding of crc_bits. What
+    does it say at k == 8, and which outer invariant is that?
 */

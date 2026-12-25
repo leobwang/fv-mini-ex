@@ -7,7 +7,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 
 **Assumed:** Verus basics: `fn` with `requires`/`ensures`, `u64`, `spec fn`, `proof fn`, `assert`.
 **New here:** the overflow goal of exec arithmetic versus unbounded spec arithmetic (`as int`), and
-which facts about `/` and `%` the verifier knows by itself.
+which facts about `/` and `%` the verifier knows by itself. The guide also uses `nat`, the spec type
+of the integers >= 0; E008 (*Powers of two*) is the first exercise that needs it.
 
 ## How to read an entry
 

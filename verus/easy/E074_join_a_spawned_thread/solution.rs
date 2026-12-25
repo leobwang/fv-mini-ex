@@ -4,6 +4,8 @@
 //   object that waits for the thread. h.predicate(v) is what is known about any value v the thread
 //   returns. par_square(a, b) computes a * a on that thread and b * b on the calling thread, then
 //   joins the thread (waits for its result), which may report failure (Err). square(x) is given.
+//   The check does not see whether par_square uses a thread, only the two numbers: it also passes
+//   with (square(a), square(b)).
 //
 // GUIDE
 //   Entries R1–R2 (spawn, then join) and W1, each an experiment (toggle its step, see the error it fixes).

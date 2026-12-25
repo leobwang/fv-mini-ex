@@ -198,7 +198,7 @@ proof fn newton3(x: Seq<i32>)
     lemma_net_is_block(x, x.len() as int);
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; lemma_cross and lemma_block_zero use block)
 // The sum of all forces ON the bodies 0 .. k-1 FROM the bodies 0 .. m-1.
 spec fn block(x: Seq<i32>, k: int, m: int) -> int
     decreases k,

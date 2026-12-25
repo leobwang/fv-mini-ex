@@ -1,4 +1,4 @@
-/* Guide for M221 (Selective signaling never stalls the send queue).
+/* Guide for M221 (Selective signaling: a full send queue holds a signaled request).
 
 HOW TO USE THIS FILE
   The file verifies. Every entry is a small experiment. Verus checks saved files: keep the

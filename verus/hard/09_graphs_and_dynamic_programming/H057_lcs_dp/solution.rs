@@ -1,8 +1,9 @@
 // H057 | LCS length by DP | 45-90 min | recursive spec on prefixes, decreases i + j, rolling rows, table invariant
 // GOAL
 //   lcs(a, b, i, j) is the length of a longest common subsequence of a[..i] and b[..j] (spec below).
-//   Compute lcs(a@, b@, a.len(), b.len()) bottom-up, keeping only one row of the DP table at a time
-//   (O(b.len()) memory): row i is computed from row i - 1.
+//   Compute lcs(a@, b@, a.len(), b.len()) bottom-up, keeping only two rows of the DP table at a time
+//   (O(b.len()) memory): row i is computed from row i - 1, which is then dropped.
+//   The check does not see the memory: a body that keeps all rows passes too.
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).

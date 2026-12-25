@@ -1,9 +1,10 @@
 // E063 | Exec equality on enums | 1-2 min | derive Structural, exec == and != on enums, Copy enum in a Vec
 // GOAL
 //   Light is a traffic light: Red, Yellow or Green. must_stop(v, i) returns true exactly when the
-//   light v[i] (entry i of the Vec v) is not Green. Write it with an exec `!=` on Light, not with a
-//   match. The derive line inside the spec is frozen; an attribute line you add directly above
-//   `// BEGIN SPEC` also applies to Light.
+//   light v[i] (entry i of the Vec v) is not Green. Write it with an exec `!=` on Light: match,
+//   matches! and if are banned, so the body is one comparison. The derive line inside the spec is
+//   frozen; an attribute line you add directly above `// BEGIN SPEC` also applies to Light.
+// BANNED: match, matches, if, else
 //
 // GUIDE
 //   Entry R1 and worked combination W1, each an experiment (toggle its step, see the error it fixes).

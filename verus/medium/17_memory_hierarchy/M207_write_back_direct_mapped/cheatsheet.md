@@ -60,7 +60,10 @@ error).
 Statement: for a cache line `s < 16`, make sure it is no longer valid and dirty at the same time: a
 valid dirty line is copied back to `mem` word by word and then marked clean. `valid`, `tags` and
 `data` must not change, `well_formed` must still hold, and the view must be the same as before:
-copying a line back must not change what the CPU reads.
+copying a line back must not change what the CPU reads. The view cannot see everything: a wrong
+word in `mem` behind a hit stays invisible until the line is replaced. So the last clause, `stores`,
+also says what `mem` is: the line's 8 words are copied if it was valid and dirty, and every other
+word is unchanged. A statement of what an operation leaves alone is called a **frame**.
 
 ### Index arithmetic
 
@@ -105,7 +108,9 @@ Placeholders: an open `Stage`, copying `buf` into `base` inside its block.
 **R4 · `self.ok()` as a loop invariant** changes the **goal list**: the struct predicate must hold
 after every pass, while the state is half updated. It holds only if the half-written part is
 excused by the predicate: in `write_back` the line stays dirty until the loop ends, so the
-clean-line clause says nothing about it; in `fill` the line is invalid while it loads. The
+clean-line clause says nothing about it; in `fill` the line is invalid while it loads. In
+`write_back` the call `lemma_copy_back(before, *self, i)` (GIVEN, complete) proves R3 and R4 for one
+copied word `i`, with `let ghost before = *self;` taken just before the write. The
 predicate also brings the lengths, which every `v[i]` and `v.set(i, x)` in the body needs.
 Placeholders: a closed `Stage`, loading `buf` from `base`.
 
@@ -119,8 +124,10 @@ Placeholders: a closed `Stage`, loading `buf` from `base`.
 entries copied so far are right. At `k` = the line length it is the whole copy, which the code after
 the loop needs (to mark the line clean, or valid again). Index with the bare `j` and put the range
 in the condition: then `v[j]` is the trigger, the same term as in the struct predicate's `forall`.
-Verus picks it without the `#[trigger]`, which only makes it explicit. Placeholders: `buf[j]`
-against `base[b * 4 + j]`.
+Verus picks it without the `#[trigger]`, which only makes it explicit. The same shape with the range
+negated is the frame of a copy: `forall|b: int| 0 <= b < n && !(lo <= b < lo + k) ==>
+#[trigger] v[b] == old(self).v[b]` says that the words not copied yet are the old ones. `stores` needs
+it in `write_back`. Placeholders: `buf[j]` against `base[b * 4 + j]`.
 
 | Experiment | Verifier |
 |---|---|
@@ -145,7 +152,9 @@ for `dirty`.
 
 Statement: for an address `a < 1024`, make `a` hit: afterwards line `set_of(a)` is valid with tag
 `tag_of(a)`. `well_formed` must still hold and the view must not change. On a miss the line in
-`a`'s set may hold another address's words, and if it is dirty they exist nowhere else.
+`a`'s set may hold another address's words, and if it is dirty they exist nowhere else. The last
+clauses fix the policy: `allocated` says that `mem` changes only on a miss, and then only by the
+write-back of that line; a newly loaded line is clean; a hit changes nothing at all.
 
 ### Calling the other methods
 
@@ -153,8 +162,8 @@ Statement: for an address `a < 1024`, make `a` hit: afterwards line `set_of(a)` 
 knows about `*self` only what `m`'s `ensures` say about `final(self)`. A field that `m` leaves alone
 is known unchanged only if an `ensures` says so (a frame clause), even when `m`'s body never touches
 it. After `self.write_back(s)`, `fill` knows that line `s` is clean or invalid, that `valid`, `tags`
-and `data` are unchanged, and that the view is unchanged; nothing about `dirty` at other lines, and
-nothing about `mem` except through the view and `well_formed`. Placeholders: `mark` sets
+and `data` are unchanged, that the view is unchanged, and what `mem` holds (`stores`); nothing about
+`dirty` at other lines. Placeholders: `mark` sets
 `changed`; `r6_call` calls it.
 
 | Experiment | Verifier |
@@ -184,9 +193,12 @@ invariant covers all 8 words.
 
 Statement: `read(a)` returns `view[a]` and leaves the view unchanged; `write(a, v)` makes the view
 `view.update(a, v)` and leaves line `set_of(a)` dirty. Both allocate: afterwards `a` hits. Each is
-`self.fill(a)` (R6: afterwards `a` hits and the view is the old one) followed by one access to
+`self.fill(a)` (R6: afterwards `a` hits, the view is the old one and `mem` is as `allocated` says)
+followed by one access to
 `data[s * 8 + off]`, with `s` and `off` cast as in R1. In `write`, marking the line dirty is what
 keeps `well_formed`: a dirty line is excused from the clean-line clause, as `changed` is in W1.
+`write` does not touch `mem`: that is the difference between write-back and write-through, and
+`allocated` checks it.
 
 ## Traps
 
@@ -208,8 +220,12 @@ keeps `well_formed`: a dirty line is excused from the clean-line clause, as `cha
   `s < 16`, `base == self.tags[s as int] * 128 + s * 8` and `self.valid[s as int] && self.dirty[s as int]`.
   Frame clauses such as `self.tags == old(self).tags` are not needed: fields the loop does not
   write keep their values either way.
-- **After `self.fill(a)` you know only its `ensures`** (R6). It does not say which words moved;
-  `read` and `write` need only "`a` hits" and "the view is the old one".
+- **After `self.fill(a)` you know only its `ensures`** (R6). `read` and `write` need only "`a` hits",
+  "the view is the old one" and `allocated`.
+- **The same view does not mean the same memory.** Writing 99 to `mem[a]` after a `write` leaves every
+  later read right as long as the line stays in the cache. `view()` cannot see it; `allocated` does.
+- **"Resource limit (rlimit) exceeded" on `write_back`** usually means that the `lemma_copy_back` call
+  or the view invariant is missing: the verifier then has to compare the two views word by word.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet
@@ -221,6 +237,8 @@ keeps `well_formed`: a dirty line is excused from the clean-line clause, as `cha
 | the view survives every pass of a copy | `invariant self.view() == old(self).view()` | R3 |
 | the struct invariant survives every pass | `invariant self.well_formed()`, with the line dirty or invalid during the loop | R4 |
 | the words copied so far are right | `forall\|j: int\| s * 8 <= j < s * 8 + k ==> #[trigger] self.data[j] == self.mem[… + j]` | R5 |
+| the words of `mem` not copied yet are the old ones | `forall\|b: int\| 0 <= b < 1024 && !(base <= b < base + k) ==> #[trigger] self.mem[b] == old(self).mem[b]` | R5 |
+| one copied word keeps the view and `well_formed` | `let ghost before = *self;`, the write, then `proof { lemma_copy_back(before, *self, i); }` | R3, R4 |
 | what is known after `self.m()` | only `m`'s `ensures` about `final(self)` | R6 |
 | invalidate a line without changing the view | make it clean first (`write_back`), then `self.valid.set(s, false)` | R7 |
 | copy a line back, then mark it clean | R2 + R3 + R4 + R5, then `self.dirty.set(s, false)` after the loop | W1 |

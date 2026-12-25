@@ -17,6 +17,46 @@ How to read the tables:
 [`INDEX.md`](INDEX.md) lists the same problems with links, times and tags. [`REFERENCE.md`](REFERENCE.md) explains the syntax by subject,
 including the rules for triggers, casts and fuel, and [`ANNOTATION_EFFECTS.md`](ANNOTATION_EFFECTS.md) shows what each annotation changes for the verifier.
 
+## How to work through this track
+
+### Short route
+
+A few easy problems lead to the first medium. Pick the row that you like better, and come back for the rest of the tour.
+
+| Route | First useful proof | Then | First medium |
+|---|---|---|---|
+| Loops (6 to 11 minutes of easy problems) | E001: a function that meets its contract without overflow | E011 (first loop) → E012 (`Vec`) → E013 (loop over a `Vec`) | M029, a linear search |
+| Lemmas (5 to 9 minutes) | E007: a proof that calls a lemma twice | E008 (a recursive definition) → E010 (first induction) | M004, the sum of a concatenation |
+
+### The tour in sessions
+
+Each row is one sitting of at most 25 minutes, by the problems' own estimates. The `/` marks a good place to stop halfway.
+Afterwards, answer the question with the files closed, and say what would go wrong with a tempting wrong answer. If you cannot,
+open the problem named in the question again. The [answers](#answers) are at the end of this file.
+
+| Session | Problems | What it teaches | Question |
+|---|---|---|---|
+| 1 | E001–E004 / E005–E008 | contracts, overflow, spec functions; lemmas, recursive definitions | E004: what does `average(u64::MAX, u64::MAX - 1)` return? |
+| 2 | E009–E012 / E013–E016 | unfolding, induction, first loop, `Vec`; `for` loops, `forall`, `exists`, nonlinear arithmetic | E011: does `rem_loop(8, 4)` return 0 or 4? |
+| 3 | E017–E020 / E021–E024 | proofs inside code, `Seq`, `Option`; `Set`, `Map`, structs and enums, `&mut` | E022: what does `lookup2(2, 3, 2, 5, 2)` return? |
+| 4 | E025–E027 / E028–E032 | changing a `Vec`, ghost variables, triggers; witnesses, bit vectors, library lemmas, slices | E030: `17 == 5 * 2 + 7`. Why can `divmod(17, 5)` not return `(2, 7)`? |
+| 5 | E033–E036 / E037–E040 | generics, proof by computation, methods; signed division, recursion, spec closures, ghost arguments | E036: do the intervals `[1, 3]` and `[3, 6]` have a number in common? |
+| 6 | E041–E044 / E045–E048 | `Vec` operations, bytes, wrapping, casts; sorted data, `u128`, checked arithmetic, `?` | E047: what does `area_plus(u64::MAX, 1, 1)` return, and which operation decides it? |
+| 7 | E049–E052 / E053–E056 | library facts about bits, truncation, shifts, `calc!`; multisets, sub-slices, mutable slices | E054: how long is the result of `interior` on the shortest slice that it accepts? |
+| 8 | E057–E060 / E061–E063 | swapping, fixed-size arrays, sizes of sets; `HashMap`, `Result`, equality of enums | E061: `k` is not in the map, and you call `bump(m, k)` twice. What is stored under `k`? |
+| 9 | E064–E066 / E067–E070 | type invariants, traits with laws, iterators; predicates as arguments, `broadcast`, termination proofs | E067: every entry of an integer sequence is greater than 0. What is the largest `c` for which "every entry is at least `c`" is certain? |
+| 10 | E071–E073 / E074–E076 | tracked permissions, heap cells, ghost resources; threads and atomics | E074: the thread for `3 * 3` ends before the other one. What does `par_square(2, 3)` return? |
+
+- **E025, E032 and E055** ask for more than the problems before them. For E025 and E032, look at the invariant of E013 again. E055
+  has the same two-part invariant as E025: a finished part and an untouched part.
+- **E011** has two separate worries: the loop must end, and the answer must not change. Match each error message to one of them.
+
+### Notes in the topic sections
+
+A topic section can start with a line of advice. "M037 → M041" means: do M037 before M041. Without a topic number, a problem
+belongs to the same topic or to the tour. "Pause" names a big step, or a good place to stop inside a long problem. The advice is
+optional, since every cheatsheet explains what its problem needs.
+
 ## Easy
 
 ### Tour (E001–E076)
@@ -101,6 +141,9 @@ including the rules for triggers, casts and fuel, and [`ANNOTATION_EFFECTS.md`](
 | E076 | Atomics with ghost state | atomic_with_ghost!, struct_with_invariants!, `vstd::atomic_ghost::AtomicU64`, GhostVar |  |
 
 ### Warm-ups (E077–E151)
+
+**Pause:** E108, E127, E141, E143 and E147 are longer than the warm-ups before them. In E108, get the one-byte and two-byte cases
+right first. In E147, bound the two products before you subtract them.
 
 #### 01_specs_and_proof_engineering
 
@@ -298,6 +341,9 @@ including the rules for triggers, casts and fuel, and [`ANNOTATION_EFFECTS.md`](
 
 Opaque and closed specs, induction over `Seq`, broadcast groups, triggers, fuel, `by (compute)`, proofs under the rlimit.
 
+**Before you start:** E009, E010 (unfolding, induction), E027, E028 (triggers, witnesses). Start with M004, which is one lemma;
+M001 has four parts and a loop. M006, M007 → M008 → M013; M004, M005 → M012; M004 → M285; E027, E028 → M011.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M001 | Opaque sortedness | #[verifier::opaque], reveal in proof blocks, assert(..) by { reveal(..) }, loop invariant over an opaque predicate |  |
@@ -318,6 +364,10 @@ Opaque and closed specs, induction over `Seq`, broadcast groups, triggers, fuel,
 ### 02_machine_arithmetic_and_overflow
 
 Checked and wrapping arithmetic, wide products, division by constants, integer roots, Barrett, Montgomery.
+
+**Before you start:** E016 (`nonlinear_arith`), E030 (division), E046, E047 and E080–E083. M014, M015, M018, M019, M021 → M025;
+M019 → M021 → M022, M024, M026. **Pause:** in M014, write down two facts for a fixed `i`: what `s` is equal to, and how large it
+can be. The second one makes the next addition safe.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -340,6 +390,9 @@ Checked and wrapping arithmetic, wide products, division by constants, integer r
 ### 03_vec_and_slice_algorithms
 
 Sorts, searches, merges and sieves on `Vec` and slices.
+
+**Before you start:** E011–E013, E019, E025, E034. Do M037 even if you skip others: problems in 19 other topics refer to it,
+mostly for what a loop forgets and for `=~=` on slices of a sequence. M030, M032, M037 → M040; M037 → M041, M046; M042 → M043.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -368,6 +421,10 @@ Sorts, searches, merges and sieves on `Vec` and slices.
 
 `View`, `type_invariant`, well-formed structs: stacks, ring buffer, sorted map, gap buffer, interval set.
 
+**Before you start:** E036, E064 and E087–E089. E087 → almost everything; M049 → M051, M053, M055, M060; M050 → M055; M051 → M053,
+M058; M037 (topic 03) → M058. **Pause:** in M052, leave `boost_all` for the end. Before M057, write down the rows of a 2×3 matrix
+that is stored as one list.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M049 | Stack with a Seq view | impl View, closed spec fn view, &mut self, final(self), Option in ensures |  |
@@ -386,6 +443,9 @@ Sorts, searches, merges and sieves on `Vec` and slices.
 ### 05_traits_generics_closures_iterators
 
 Trait specs and laws, closure contracts, custom equality and order, iterators.
+
+**Before you start:** E033, E065–E067 and E090–E092. M061 → M062 → M063, M064; M061 → M066, M074; E091 → M065, M070; E090 →
+M068–M071; E092 → M073 → M074; M066 → M072. M037 (topic 03) → M064–M068, M072; M042 (topic 03) → M070.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -408,6 +468,10 @@ Trait specs and laws, closure contracts, custom equality and order, iterators.
 
 `Box` lists and trees, `PPtr` lists, arenas, hash maps, binary heap.
 
+**Before you start:** E022, E023, E061 and E093–E095. M076 → M077, M084; E093 → M079; E094 → M081, M082; E095 → M083, M084. M033
+(topic 03) → M083; M029 (topic 03) → M085; M037 (topic 03) → M080, M083, M084, M085. **Pause:** M075 is a big step after the
+warm-ups. For a list of two nodes, write down after each round what the cursor still reaches and what the `Vec` holds.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M075 | Boxed linked list | enum with Box, recursive spec view, recursive exec fn with decreases self, unreached(), loop with a &List cursor + loop ensures + decreases cur.to_seq().len() |  |
@@ -425,6 +489,9 @@ Trait specs and laws, closure contracts, custom equality and order, iterators.
 ### 07_ghost_and_tracked_resources
 
 `Ghost`/`Tracked`, permissions, `PCell`, ghost maps, fractions, own resource algebras, epoch reclamation.
+
+**Before you start:** E071–E073 and E096–E098. M086 → M087 → almost everything; M095 → M097 → M098; E098 → M093, M094, M095. M002
+(topic 01) prepares M086.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -446,6 +513,10 @@ Trait specs and laws, closure contracts, custom equality and order, iterators.
 
 Locks and atomics with invariants, reference counts, and models of Peterson, ticket lock, SPSC ring, Treiber stack, 2PC, Paxos.
 
+**Before you start:** E073–E076 and E099–E102. E074 → M100; E100 → M103; M086 (topic 07) → M099, M101, M103; M097, M098 (topic 07)
+→ M103, M104. M105 needs no threads, so you can start there. **Pause:** in M106, prove alone what one update does to a count. The
+three theorems come after it.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M099 | Linearizable transfer under one big lock | RwLock acquire_write/release_write, tracked value inside the lock, GhostVar agree/update, overflow bound from the lock predicate |  |
@@ -466,6 +537,9 @@ Locks and atomics with invariants, reference counts, and models of Peterson, tic
 
 Adjacency lists, BFS, Dijkstra, union-find, topological order, knapsack, edit distance, interval DP.
 
+**Before you start:** E103–E105. M109 → M110, M111, M112, M114, M118; M116 → M118, M119. M037 (topic 03) → M113, M115–M120; M010
+(topic 01) → M111, M120. **Pause:** before M109, add a second edge from a vertex to the same target, and write down every row.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M109 | Adjacency lists from an edge list | nested mutation g[u].push(v), vec of empty rows built by push, drop_last =~= unfolding of a recursive spec, per-row forall invariant |  |
@@ -485,6 +559,9 @@ Adjacency lists, BFS, Dijkstra, union-find, topological order, knapsack, edit di
 
 Bitmaps, varints, base64, UTF-8, run-length encoding, checksums, bit writers.
 
+**Before you start:** E029 (`bit_vector`) and E106–E108. M121 → M122, M126, M128, M130, M131; M123 → M131. M037 (topic 03) → M126,
+M130, M131. **Pause:** M125 has three parts. Stop after `encode_le`.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M121 | Register bit fields | variable-width masks, bit_vector with several requires, add/sub inside bit_vector, underflow of (1 << w) - 1 |  |
@@ -502,6 +579,9 @@ Bitmaps, varints, base64, UTF-8, run-length encoding, checksums, bit writers.
 ### 11_hardware_arithmetic_and_isa_models
 
 Adders, multipliers, dividers, flags, RISC-V immediates and memory access, interpreter, pipeline.
+
+**Before you start:** E029, E106 (topic 10) and E109–E111. M132 → M133–M138; E110 → M134–M136, M138–M144; M134 → M136; M140 →
+M143. **Pause:** before M132, add two one-bit numbers with an incoming carry, and then think about width 0.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -523,6 +603,10 @@ Adders, multipliers, dividers, flags, RISC-V immediates and memory access, inter
 
 Page-table walk, mapping and splitting, W^X, frame, buddy and slab allocators, TLB shootdown, copy-on-write.
 
+**Before you start:** E029, E040, E106 (topic 10) and E112–E114. M145 → M146, M147, M149, M150; E113 → M147, M148; E114 → M153,
+M155, M156. **Pause:** before M145, walk by hand to a 4 KiB page and to a 2 MiB page. Which levels take part in the permissions?
+In M147, first show what changes in one entry, then that other addresses keep their translation.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M145 | Translate a virtual address | bit_vector index bridge, u64->usize indexing bounded by wf, Option, effective-permission AND across levels |  |
@@ -542,6 +626,9 @@ Page-table walk, mapping and splitting, W^X, frame, buddy and slab allocators, T
 
 Slotted pages, secondary indexes, B+-tree, LSM, Bloom filter, buffer pool, redo, torn writes.
 
+**Before you start:** E025, E044 and E115–E118. M157 → M158, M160, M161; E115 → M158, M163; E117 → M162; M037 (topic 03) → M159,
+M161, M165, M166; M042 (topic 03) → M162.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M157 | Read a record through the slot directory | le16 decode in usize, instantiating a wf forall with a trigger assert, a byte copy loop with a subrange invariant, index-bound reasoning from wf |  |
@@ -558,6 +645,9 @@ Slotted pages, secondary indexes, B+-tree, LSM, Bloom filter, buffer pool, redo,
 ### 14_packet_processing_and_networking
 
 Checksums, header parsing, packet filters, longest prefix, sliding windows, NAT, fragmentation, token bucket.
+
+**Before you start:** E032, E054 (slices) and E119–E121. M167 → M168, M170, M171; E119 → M168; E121 → M169, M170; M037 (topic 03)
+→ M168, M171, M176, M177. **Pause:** before M167, group three bytes into two words. Where does the padding byte go?
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -578,6 +668,9 @@ Checksums, header parsing, packet filters, longest prefix, sliding windows, NAT,
 
 Constant-time code, 2^255−19 limb arithmetic, DER parsing, path resolution, Landlock, seccomp, noninterference.
 
+**Before you start:** E029, E058, E106 (topic 10) and E122–E124. E124 → M182; M186 → M188; M037 (topic 03) → M187; E089 (topic 04)
+→ M190. **Pause:** before M179, write down the two possible outputs. Which operations does the secret type allow?
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M179 | Constant-time conditional swap | wrapping_sub mask from a bit, XOR-swap under a mask with bit_vector, &mut arrays with old/final and =~=, syntactic constant-time discipline |  |
@@ -596,6 +689,9 @@ Constant-time code, 2^255−19 limb arithmetic, DER parsing, path resolution, La
 ### 16_ml_llm_systems
 
 Paged KV cache and prefix cache, BPE, sampling, int8 quantization, batching, mixture-of-experts dispatch, speculative decoding.
+
+**Before you start:** E016, E030 and E125–E127. M191 → M198, M199, M200; E126 → M193; E125, E127 → M195; E127 → M199; M197 → M203;
+M037 (topic 03) → M192, M195, M198, M199; M124 (topic 10) → M202.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -617,6 +713,9 @@ Paged KV cache and prefix cache, BPE, sampling, int8 quantization, batching, mix
 
 Address maps, LRU, write-back caches, MSI, MSHRs, SECDED, DRAM timing and scheduling.
 
+**Before you start:** E044, E051 and E128–E131. E128 → M205; E129 → M207; E130 → M212; E134 (topic 18) → M208; M055 (topic 04) →
+M209. **Pause:** before M204, take an offset that is one too large for its field. Which direction of the round trip breaks?
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M204 | Tag, index, offset round trip | `vstd::bits` lemma_u64_shr_is_div / lemma_u64_low_bits_mask_is_mod / lemma_u64_shl_is_mul / lemma_u64_pow2_no_overflow, pow2 from `vstd::arithmetic::power2`, lemma_pow2_adds, lemma_breakdown / lemma_fundamental_div_mod |  |
@@ -637,13 +736,17 @@ Address maps, LRU, write-back caches, MSI, MSHRs, SECDED, DRAM timing and schedu
 
 Region checks, PSN arithmetic, completion queues, credits, one-sided reads, KV-cache offload, mesh routing, ring all-reduce.
 
+**Before you start:** E029, E043 and E132–E134. M217 → M218, M220, M221, M222; M222 → M224 → M227; M219 → M221; E133 → M218,
+M222–M225; E134 → M219, M220, M224; M223 → M228. **Pause:** before M217, compare a write that ends exactly at the end of the
+region with one that ends a byte later. Before M228, route one packet by hand.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M217 | One-sided WRITE stays in its region | `Vec::set` copy loop, frame invariants (bytes before/after unchanged), =~= on subrange concatenation, overflow-safe bounds, enum status |  |
 | M218 | R_Key decode and stale-key rejection | by (bit_vector) for >>/& vs / and %, u8 wrapping_add paired with a ghost nat generation, flag bits (ibverbs values), struct wf maintained by &mut self |  |
 | M219 | End-to-end credits from lossy ACKs | #[verifier::type_invariant], use_type_invariant, Ghost fields and Ghost params, closed spec accessors, max over stale messages |  |
 | M220 | QP states and flush on error | match on a pair of enums, Copy enum field of &mut self, bool result specified with ==, whole-struct frame *final(self) == *old(self), struct well-formedness, matches!, `Seq::map_values` with a struct closure, Vec built by push to an exact Seq equality |  |
-| M221 | Selective signaling never stalls the send queue | ghost Set of signaled indices, your own invariant (safe() alone is not inductive), exists witness in a struct invariant, iff-specified forced signaling |  |
+| M221 | Selective signaling: a full send queue holds a signaled request | ghost Set of signaled indices, your own invariant (safe() alone is not inductive), exists witness in a struct invariant, iff-specified forced signaling |  |
 | M222 | Poll a CQ by its owner bit | bit_vector index split (ci & 7, (ci >> 3) & 1), wrapping u32 consumer index vs a ghost nat, quantified ring-content invariant, Seq push in a ghost history |  |
 | M223 | Segment a WRITE into MTU packets | loop pushing Copy structs with a running offset, PSN increment by mask (bit_vector), shape invariants over `Seq<Pkt>` with exact opcode placement |  |
 | M224 | Cumulative ACK with 24-bit PSNs | ghost nat mirror of a 24-bit counter, wrapping_sub, & mask by (bit_vector) with requires, witness assert for a forall on the left of ==>, Ghost field update, &mut self |  |
@@ -655,6 +758,9 @@ Region checks, PSN arithmetic, completion queues, credits, one-sided reads, KV-c
 ### 19_gpu_kernels
 
 Index coverage, masked loads, accumulator overflow, bank conflicts and swizzles, scans, async-copy pipeline.
+
+**Before you start:** E014, E027, E030 and E135–E138. M229 → M230, M231, M234, M236; M230 → M238; E135 → M232; E136 → M237; E137 →
+M238; M037 (topic 03) → M230–M233, M235, M238, M239.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -674,6 +780,8 @@ Index coverage, masked loads, accumulator overflow, bank conflicts and swizzles,
 
 ITCH-style decoding, feed arbitration, seqlock top of book, risk gates, tick rounding, fees, position ledger.
 
+**Before you start:** E023, E034 and E139–E141. M240 → M241; E139 → M245; E141 → M242, M249; M037 (topic 03) → M247, M248.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M240 | Bounds-checked ITCH Add Order decode | slice bounds checks without usize overflow, u32 big-endian assembly (constant multiplication or bit_vector), Option of a struct, subrange indexing (buf@.subrange(off, ..)[k] == buf@[off + k]) |  |
@@ -690,6 +798,9 @@ ITCH-style decoding, feed arbitration, seqlock top of book, risk gates, tick rou
 ### 21_kernel_services
 
 User-pointer copies, fd tables, virtqueues, IOMMU, ELF loading, scheduler bitmaps, hypervisor isolation.
+
+**Before you start:** E020, E062 (`Option`, `Result`) and E142–E144. M250 → M251, M252, M253, M257, M259, M260, M261; M253 → M261;
+E142 → M255; M037 (topic 03) → M250.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -709,6 +820,9 @@ User-pointer copies, fd tables, virtqueues, IOMMU, ELF loading, scheduler bitmap
 ### 22_robot_control_software
 
 Fixed-point PI control, joint limits, emergency stop, wheel odometry, LiDAR parsing, ROS 2 queue, tf2 lookup, integer geometry, reservations, shields, RRT, OctoMap raytrace.
+
+**Before you start:** E016 and E145–E147. E145 → M271; E147 → M273. **Pause:** in M273, stop after `leg_inside`. The mission check
+is a second sitting.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -730,6 +844,10 @@ Fixed-point PI control, joint limits, emergency stop, wheel odometry, LiDAR pars
 
 Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diffusion, random draws, broad phase and spatial hashing, Life, sandpile, particle pools, rollback, event queues.
 
+**Before you start:** E016, E030 and E148–E151. E149 → M276; E151 → M277; E148 → M280; M019, M021, M022 (topic 02) → M277.
+**Pause:** before M277, take two particles exactly half a box apart: two images are equally near. M279 has four parts; stop after
+`small_impulse_no_gain`.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M275 | Bounded particle: no overflow over any number of steps | exec >> 4 bridged to spec /16 by bit_vector, overflow proof from a preserved invariant, reflection bound (VMAX/16 <= 2*ARENA), loop invariant state == run(p0, acc@.take(i)) |  |
@@ -747,6 +865,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 01_specs_and_proof_engineering
 
+**Before you start:** M007 → H001; M005, M006 → H002; M006, M007 → H003, H004, H006; M004 → H004; M002, E078 → H005; M008, E078 →
+H006; M005, E070 → H007.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H001 | Ackermann monotonicity | lexicographic decreases, nested induction using earlier lemmas inside later ones, lemma dependency ordering, unfolding nested calls with asserts |  |
@@ -759,6 +880,8 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 02_machine_arithmetic_and_overflow
 
+**Before you start:** M021 → all but H009; M014, M018, M025 → H008; M019 → H009, H010.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H008 | Multiply-accumulate a limb vector by a word (mpn_addmul_1) | u128 multiply-accumulate with the never-overflows bound, in-place &mut Vec update with old/final, prefix-value invariant over two sequences, nonlinear invariant step |  |
@@ -769,6 +892,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 | H013 | Montgomery reduction and multiplication (R = 2^64) | Montgomery REDC, reduce-then-narrow cast, wrapping_mul spec, chained mod lemmas, associativity, overflow budget, exact division by a literal, congruence transfer |  |
 
 ### 03_vec_and_slice_algorithms
+
+**Before you start:** M043 → H015; M039 → H019, H020; M037 → H020. M045 has the merge that H018 needs. **Pause:** before H014,
+take `[1, 2, 4, 7]` and the target 6, and move one end. Which pairs does that one move rule out, and why?
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -784,6 +910,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 04_structs_view_type_invariants
 
+**Before you start:** M049, M050, M055 → H024; M051, M052 → H025; M052 → H026; M059 and M037 (topic 03) → H027. **Pause:** before
+H023, make two different edits and undo them. What must the log store that the text no longer shows?
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H022 | Ring buffer queue | your own well_formed, `Seq::new` view, wrap-around indices without %, &mut self |  |
@@ -794,6 +923,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 | H027 | Interval set: insert with coalescing | functional rebuild under a type invariant, three-phase scan with region invariants, ISet extensional equality, merging touching intervals |  |
 
 ### 05_traits_generics_closures_iterators
+
+**Before you start:** M063 → H028; M070 → H029; M061, M062 → H030–H033; M061, M063 → H034. **Pause:** before H028, insert two
+different values that are equal in the order. What may a successful search claim?
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -806,6 +938,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 | H034 | Simplifier correct for every lawful algebra | generic spec fn parameterized by a trait with an associated type, proof by structural induction generic in the algebra, exec recursion over Box enum with decreases e, trait laws as rewrite justifications |  |
 
 ### 06_heap_data_structures
+
+**Before you start:** H036 → H037; M079 → H038; M080 → H039; E094, M082 → H040; M085, M076 and M050, H024 (topic 04) → H041; M076
+→ H162.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -820,6 +955,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 07_ghost_and_tracked_resources
 
+**Before you start:** M086, M087 → almost all; M090 → H042; M089 → H043, H044, H045; M093 → H046; M097, M098 → H047. **Pause:**
+before H042, fill, empty and refill one slot by hand. Track its permission, its generation and the old handle.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H042 | Generational arena with stale-handle safety | `Vec<PCell>` + tracked permission map, free-list invariant (distinct, exactly the reusable uninit slots), u32 generation counters, ghost issued set, Option results, Map views |  |
@@ -831,6 +969,8 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 | H048 | Epoch-based reclamation, sequential model | ghost-map guard tokens with epochs, tracked permission map with frees, exec min over a Vec, invariant linking freed nodes to all active guards, delete_points_to on unpin |  |
 
 ### 08_concurrency
+
+**Before you start:** M102 → H050–H053; M099, M101 → H052; E100, M104 → H053; M105 → H054.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -846,6 +986,8 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 09_graphs_and_dynamic_programming
 
+**Before you start:** H057 → H058, H059; H058, M112 → H060; M113 → H061; M110, M111 → H063; M037 (topic 03) → H057–H060, H063.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H057 | LCS length by DP | recursive spec on prefixes with decreases i + j, rolling rows replaced whole, table invariant over a row, bound lemma lcs <= i for the + 1 |  |
@@ -853,10 +995,13 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 | H059 | Edit distance with an edit script | full 2D table (rows pushed), traceback loop from (n, m) to (0, 0) prepending ops with `Vec::insert`(0, op), suffix invariant over apply, cost accounting against the table, Copy enum in Vec | R25 |
 | H060 | BFS shortest distances | layered or queue BFS, potential certificate dist[w] <= dist[u] + 1 on processed edges, walk induction, choose witnesses, ghost visited Set + set_lib for termination | R26 |
 | H061 | Union-find with path compression | your own struct invariant over a parent forest, recursive &mut self method with decreases on Ghost fields, ghost rank/rep updates with `Seq::new`, trigger management on parent[x], single-write link spec that rules out a quick-find representation | R28 |
-| H062 | Dijkstra, dense O(n^2) version | settled flags with min-scan selection, settled <= unsettled invariant, edge constraint for settled vertices, weighted walk witnesses via choose, ghost counter bound dist <= cnt * 1_000_000 (linear), weighted potential lemma, ghost settled Set for termination | R27 |
+| H062 | Dijkstra with a linear minimum scan, O(n^2 + m) | settled flags with min-scan selection, settled <= unsettled invariant, edge constraint for settled vertices, weighted walk witnesses via choose, ghost counter bound dist <= cnt * 1_000_000 (linear), weighted potential lemma, ghost settled Set for termination | R27 |
 | H063 | Kahn's algorithm with a cycle certificate | in-degree array tracking edges from not-yet-removed vertices (two-level count spec), queue of zero in-degree vertices, removed/queued flags giving distinctness and coverage, positive count ==> exists predecessor lemma, ghost Set termination |  |
 
 ### 10_bits_bytes_encodings
+
+**Before you start:** M121 → H065–H069; M127 → H066; E108 → H067; M128 → H068; M131 → H069; M130 → H070. **Pause:** in H068,
+finish `decode_last_group` before the whole decoder.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -870,6 +1015,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 11_hardware_arithmetic_and_isa_models
 
+**Before you start:** M132 → H071, H076; M138 → H072 → H073; M134, M136 → H074; M141, M143 → H075; M136 → H076; M134, M138, M143 →
+H077.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H071 | Kogge-Stone adder at any width | span invariant over prefix-network levels; induction on k with pow2 offsets; carry = generate of the prefix group; `Seq::new` extensionality (=~=); the CLA merge rule | R34 |
@@ -882,6 +1030,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 12_kernel_memory_management
 
+**Before you start:** M147, M151 and H048 (topic 07) → H078; M146, M148 → H079; M145 → H080; M148, M150 → H081; M153, M154 and
+H024 (topic 04) → H082; M153 → H083; M156 → H084.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H078 | TLB shootdown and deferred free | your own inductive invariant, Seq of Maps, per-CPU quantifiers with triggers, generation counters, Map/Set reasoning | R56 |
@@ -893,6 +1044,10 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 | H084 | Copy-on-write fork | count over two Vecs with update lemmas, writable ==> exclusive invariant, allocation from a free list, ghost abstract contents, loop invariant for fork | R57 |
 
 ### 13_storage_engines
+
+**Before you start:** M157, M158 → H085; M161 → H086, H087; M162 → H088; M165 and H023 (topic 04) → H089; M166 → H090, H091; H078
+(topic 12) → H092. **Pause:** before H085, delete the middle one of three records by hand and compact the page. Offsets change;
+what stays the same?
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -907,6 +1062,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 14_packet_processing_and_networking
 
+**Before you start:** M168 → H093; M170 → H094 → H097, H099; M121 (topic 10) → H095; E120 → H096; M173, M176 → H098; M051 (topic
+04) → H100.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H093 | NAT rewrite with incremental checksum | ghost-only data forcing an incremental algorithm, residues mod 0xFFFF over a Seq fold, `Seq::update` sum lemma, the +0/-0 corner, bit_vector for `!`, chaining two updates through an intermediate valid state |  |
@@ -920,6 +1078,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 15_security_sandboxing_crypto_arithmetic
 
+**Before you start:** E124, M182 → H101, H102; M021, M025 (topic 02) → H101; M037 (topic 03) → H104; M185 → H105. **Pause:**
+before H103, resolve a path without links and then a path with one link. What is left to walk after the link?
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H101 | Field multiplication in radix 2^51 | u128 wide products, nonlinear bounds, row-by-row polynomial expansion with nonlinear_arith, congruence folding 2^255 ≡ 19, u128 carry chain with bit_vector splits |  |
@@ -931,6 +1092,8 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 16_ml_llm_systems
 
+**Before you start:** M192 → H107, H108; M192, M195 → H110; M196 → H111; M191, M202 → H112.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H107 | Paged KV-cache block manager | your own struct invariant, ghost ownership Map, flat 2-D table with literal stride, conservation via a ghost sum over S, loop returning blocks to the pool, frame clauses |  |
@@ -941,6 +1104,8 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 | H112 | MoE dispatch and combine | trait with an abstract spec fn, generic X: Experts, capacity buffer with a variable stride, nonlinear bound by a literal, nonlinear disjointness and division, assert forall with a lemma per index, `Vec::set` frame, loop isolation of callee ensures |  |
 
 ### 17_memory_hierarchy
+
+**Before you start:** M204 → H113; E131 → H114; M206 → H115; M207 → H116; M212 → H117; M211 and H108 (topic 16) → H119.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -954,10 +1119,14 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 18_rdma_and_interconnects
 
+**Before you start:** M217 → H120, H126; M224 and M192, H108 (topic 16) → H121 → H125; E132 → H122; H108 (topic 16) → H123; M192,
+H107 (topic 16) → H124; M227 → H125. **Pause:** before H123, write the true credit count next to its 12-bit value, across one
+wrap.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H120 | MTT translation: DMA touches only registered pages | page-boundary splitting loop, / and % by literal 4096, recursive spec flattening segments to addresses, push/concat lemma, overflow-safe bounds |  |
-| H121 | Go-Back-N delivers each WRITE exactly once | plain spec-fn state machine (no state_machine! macro), your own inductive invariant, Seq quantifiers over channel contents, drop_first/remove/push lemmas, case split per action |  |
+| H121 | Go-Back-N delivers an ordered prefix and never acknowledges a missing WRITE | plain spec-fn state machine (no state_machine! macro), your own inductive invariant, Seq quantifiers over channel contents, drop_first/remove/push lemmas, case split per action |  |
 | H122 | Duplicate atomics answered from the responder cache | exec struct with ghost history, recursive spec exec_all over a prefix, ring cache indexed by psn % 4, FA via wrapping add, CAS compare, `Vec::set` |  |
 | H123 | Link-level credits with 12-bit FCTBS/FCCL | spec state machine with ghost unbounded mirrors, positional FIFO invariant (suffix sums behind each Fc packet), recursive Seq sum + push/drop/remove lemmas, 12-bit modular window lemma | R47 |
 | H124 | KV-cache offload never reads a block in flight | exec struct with enum-per-block state, your own wf with slot-ownership injectivity, free-slot search loop over `Vec<bool>`, ghost Seq content tags, `Vec::set` on enum entries |  |
@@ -966,6 +1135,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 | H164 | Ring all-reduce for every n | nested `Seq::new` step functions, your own window sum, induction on the step count with a quantified hypothesis, triggers at computed ring indices, window sum as a difference of prefix sums, two-phase composition, wraparound without `%` | R49 |
 
 ### 19_gpu_kernels
+
+**Before you start:** M229, M230 → H127 → H132; M229, M233 → H128; M230, M232, M233 → H129; M234 → H130; E136, M239 → H131; H078
+(topic 12) → H133.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -979,6 +1151,10 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 20_trading_systems
 
+**Before you start:** M240, M241 → H134; M242 → H135; H078 (topic 12) and H146 (topic 21) → H136; M245 → H137; M247 → H139; M037
+(topic 03) → H137, H138, H139. **Pause:** H134 is much longer than the mediums. Get `parse` right for one message and what follows
+it, then for two.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H134 | MoldUDP64 packet: parse, sequence numbers, round trip | recursive spec parser on `Seq<u8>` with decreases, a framing lemma over concatenation, induction on `Seq<Msg>`, an exec loop over an offset with a 'parsed prefix ++ parse(rest)' invariant, implicit sequence numbering, bit_vector or constant-multiply per field (u16, u32, u64) |  |
@@ -989,6 +1165,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 | H139 | FIFO position ledger: the books balance | a FIFO consumption loop with a partial front lot, recursive sums of nonlinear per-lot terms, an induction lemma over lots, i128 cash arithmetic, nonlinear_arith for qty*px splits | R60 |
 
 ### 21_kernel_services
+
+**Before you start:** M250 → H140; M253 → H141, H142; M259 and H107 (topic 16) → H145; M192 (topic 16) → H143; H078 (topic 12) →
+H146; M037 (topic 03) → H140, H142, H144, H145.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1002,6 +1181,9 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 22_robot_control_software
 
+**Before you start:** E147 → H148, H150; M270 → H151; M266 → H152. **Pause:** in H150, do segments that cross properly first.
+Segments on one line and segments that are single points are a second sitting.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H147 | tf2 lookup in a static transform tree | recursive transform spec over a parent array, leaf-to-root walk with invariant to_root(src) == compose(to_root(cur), acc), translation-bound invariant for i64 overflow, exec inverse and composition |  |
@@ -1013,9 +1195,11 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 
 ### 23_simulation_engine_kernels
 
+**Before you start:** M037 (topic 03) → H154, H158, H159, H165; M124 (topic 10) → H154; E147 (topic 22) → H158, H165.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
-| H153 | Sweep and prune: exactly the overlapping pairs, output-sensitive | sweep with an early break justified by sortedness, instrumented cost counter behind module privacy, per-row count of a contiguous x-run, a recursive spec count related to a loop counter, lexicographic no_duplicates | R63 |
+| H153 | Sweep and prune: exact pairs, with a probe bound from the x-overlaps | sweep with an early break justified by sortedness, instrumented cost counter behind module privacy, per-row count of a contiguous x-run, a recursive spec count related to a loop counter, lexicographic no_duplicates | R63 |
 | H154 | Spatial hash by counting sort: every particle in exactly one bucket | 2-D to flat cell index with a nonlinear bound, histogram + exclusive scan with a counting identity, scatter with a cursor array, per-bucket filled-prefix invariant, recursive members spec, permutation as no_duplicates + coverage |  |
 | H155 | Grid neighbour query is sound and complete | closed spec fns of a frozen module, private ghost cost counter, exact result set, no_duplicates, index_of, lemma that returns a witness, nonlinear_arith, uniform grid, spatial hash |  |
 | H156 | Particle pool: age and cull by swap-remove without skipping | swap_remove on parallel Vecs inside a loop over the same Vec, index-map (handle) fix-up, liveness via slot check instead of exists, a loop invariant split into processed and unprocessed regions, a loop whose index does not always advance (decreases len - i) |  |
@@ -1024,3 +1208,18 @@ Bounded fixed-point integration, bit-reversible Verlet, collision impulses, diff
 | H159 | Rollback netcode: a late input gives the state as if it had been known | your own window invariant over two rings (snapshots and inputs), prefix-agreement lemma for run under a Seq update, resimulation loop re-saving snapshots, ghost history update | R67 |
 | H160 | Discrete-event loop: causality, FIFO ties, nothing lost | loop invariant linking a log, a queue view and a ghost children sequence, key monotonicity (child key > parent key because delay >= 1), multiset accounting across pop and schedule, snoc lemma for a recursive spec, budgeted loop instead of a liveness claim | R64 |
 | H165 | Abelian sandpile: every stabilization topples the same cells equally often | induction over a trace, closed form of a replay in terms of counts, least-action argument by contradiction at the last toppling, 2-D neighbours in a flat index (div/mod facts from nonlinear_arith), pointwise-to-Seq equality, using one lemma in both directions | R66 |
+
+## Answers
+
+These answer the questions of [the tour in sessions](#the-tour-in-sessions).
+
+1. `u64::MAX - 1`. The exact average ends in one half, and the division rounds down.
+2. 0. For `r == 4` the condition `r >= d` still holds, so there is one more subtraction.
+3. `Some(5)`. The second pair has the same key and replaces the first.
+4. The contract also says that the remainder is below 5. That leaves only `(3, 2)`.
+5. Yes, 3. Both ends belong to an interval.
+6. `None`. The product is `u64::MAX`, which still fits. The addition of 1 does not.
+7. 0. The shortest slice has two elements, and `interior` drops both ends.
+8. 2. The first call stores 1, which is below the limit, so the second call is allowed.
+9. 1. An integer above 0 is at least 1. The sequence that holds only 1 rules out 2.
+10. `(4, 9)`. The contract ties each result to its argument, whichever thread ends first.

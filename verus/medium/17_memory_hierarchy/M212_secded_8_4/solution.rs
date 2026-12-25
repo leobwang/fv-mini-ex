@@ -11,7 +11,8 @@
 //   1. Write enc(d), the codeword, and dec(c), the decoder's verdict: Clean(data) when it sees no
 //      error, Corrected(data) after correcting one error, DoubleError when it cannot correct.
 //   2. secded: for d < 16 and positions i != j < 8, dec(enc(d)) == Clean(d), one error at i gives
-//      Corrected(d), and two errors at i and j give DoubleError (never wrong data).
+//      Corrected(d), and two errors at i and j give DoubleError (never wrong data). These three facts
+//      hold for other codes too, so the given lemma enc_layout checks the layout above.
 //   3. decode: exec code with the same result as dec.
 //
 // GUIDE
@@ -19,7 +20,8 @@
 //     cheatsheet.md   read
 //     guide.rs        run the experiments; save to re-verify ("Watch Verus" task)
 //   Each function below with a hole has a SKELETON: the order in which those entries are used.
-//   enc and dec are spec fns whose bodies you write; the frozen secded lemma pins down what they mean.
+//   enc and dec are spec fns whose bodies you write; the frozen lemmas enc_layout and secded pin down
+//   what they mean.
 
 use vstd::prelude::*;
 
@@ -47,8 +49,8 @@ pub open spec fn bit(c: u8, k: u8) -> u8 {
      assert(enc(1) == 0x0F && enc(2) == 0x33) by (bit_vector); a wrong enc gives "bitvector
      assertion not satisfied" there. Without `by (bit_vector)`: "assertion failed" even when
      enc is right.                                                                              R1
-  Checkpoint. With position 0 left out of enc: "bitvector assertion not satisfied" on all three
-  asserts of secded.
+  Checkpoint. With position 0 left out of enc: "bitvector assertion not satisfied" on the last assert
+  of enc_layout and on all three asserts of secded.
 */
 // BEGIN SPEC
 pub open spec fn enc(d: u8) -> u8
@@ -61,6 +63,31 @@ pub open spec fn enc(d: u8) -> u8
     (d0 ^ d1 ^ d2) | ((d0 ^ d1 ^ d3) << 1u8) | ((d0 ^ d2 ^ d3) << 2u8) | (d0 << 3u8)
         | ((d1 ^ d2 ^ d3) << 4u8) | (d1 << 5u8) | (d2 << 6u8) | (d3 << 7u8)
 }
+
+/* Given: a check, not an exercise. It fixes where enc puts each bit. If it fails, change enc. */
+// BEGIN SPEC
+proof fn enc_layout(d: u8)
+    requires
+        d < 16,
+    ensures
+        bit(enc(d), 3) == bit(d, 0) && bit(enc(d), 5) == bit(d, 1),
+        bit(enc(d), 6) == bit(d, 2) && bit(enc(d), 7) == bit(d, 3),
+        bit(enc(d), 1) ^ bit(enc(d), 3) ^ bit(enc(d), 5) ^ bit(enc(d), 7) == 0,
+        bit(enc(d), 2) ^ bit(enc(d), 3) ^ bit(enc(d), 6) ^ bit(enc(d), 7) == 0,
+        bit(enc(d), 4) ^ bit(enc(d), 5) ^ bit(enc(d), 6) ^ bit(enc(d), 7) == 0,
+        bit(enc(d), 0) ^ bit(enc(d), 1) ^ bit(enc(d), 2) ^ bit(enc(d), 3) ^ bit(enc(d), 4) ^ bit(enc(d), 5)
+            ^ bit(enc(d), 6) ^ bit(enc(d), 7) == 0,
+{
+    assert(bit(enc(d), 3) == bit(d, 0) && bit(enc(d), 5) == bit(d, 1) && bit(enc(d), 6) == bit(d, 2)
+        && bit(enc(d), 7) == bit(d, 3)) by (bit_vector)
+        requires d < 16;
+    assert(bit(enc(d), 1) ^ bit(enc(d), 3) ^ bit(enc(d), 5) ^ bit(enc(d), 7) == 0) by (bit_vector);
+    assert(bit(enc(d), 2) ^ bit(enc(d), 3) ^ bit(enc(d), 6) ^ bit(enc(d), 7) == 0) by (bit_vector);
+    assert(bit(enc(d), 4) ^ bit(enc(d), 5) ^ bit(enc(d), 6) ^ bit(enc(d), 7) == 0) by (bit_vector);
+    assert(bit(enc(d), 0) ^ bit(enc(d), 1) ^ bit(enc(d), 2) ^ bit(enc(d), 3) ^ bit(enc(d), 4) ^ bit(enc(d), 5)
+        ^ bit(enc(d), 6) ^ bit(enc(d), 7) == 0) by (bit_vector);
+}
+// END SPEC
 
 // Helpers for dec (not frozen: change, rename or delete them).
 // syn(c): the syndrome, a 3-bit number whose bit k re-checks the parity group of position 1 << k.

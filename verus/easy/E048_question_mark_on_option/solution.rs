@@ -3,6 +3,8 @@
 //   For a, b, c, d: u64, return Some(a * b + c * d) when the products a * b, c * d and their sum
 //   all fit in u64 (each at most u64::MAX = 2^64 - 1), and None otherwise. Write it with `?`:
 //   each checked step that fails returns None at once, without a match.
+//   The check does not see whether you use `?`, only the result: `if let` passes too.
+// BANNED: match
 //
 // GUIDE
 //   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).

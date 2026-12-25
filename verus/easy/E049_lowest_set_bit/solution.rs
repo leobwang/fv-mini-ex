@@ -42,8 +42,8 @@ fn lowest_bit(x: u64) -> (r: u32)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Do not write a loop. Look at what Verus already knows about the integer methods that count
     bits (R1).
-H2. x.trailing_zeros() counts the 0 bits below the lowest 1 bit. Its vstd spec (always on) says:
+H2. The method you want counts the 0 bits below the lowest 1 bit. Its vstd spec (always on) says:
     the result is at most 64, it is 64 only for x == 0, bit r is 1 when r < 64, and every bit
-    below r is 0 (R1).
+    below r is 0. Entry R1 uses the same method on another type.
 H3. The whole body: x.trailing_zeros()
 */

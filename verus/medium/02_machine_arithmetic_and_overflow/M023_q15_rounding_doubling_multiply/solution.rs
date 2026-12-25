@@ -87,12 +87,9 @@ H2. W2 is the first half at 8 bits (special case, tight bound, regroup) and W1 t
     (product, shift, bracket, cast). Here: special case a == b == -0x8000, then the tight bound
     0x3FFF_8000, then p, t = 2 * p + 0x8000 and r = t >> 16 in i32, the bracket, the regrouping
     2 * a * b == 2 * (a * b) (R4), and r as i16.
-H3. if a == -0x8000 && b == -0x8000 { return 0x7FFF; }
-    assert(-0x3FFF_8000 <= a * b <= 0x3FFF_8000) by (nonlinear_arith)
-        requires !(a == -0x8000 && b == -0x8000);
-    let p = (a as i32) * (b as i32);
-    let t = 2 * p + 0x8000;
-    let r = t >> 16;
-    assert(r * 0x1_0000 <= t < r * 0x1_0000 + 0x1_0000) by (bit_vector) requires r == t >> 16i32;
-    then the R4 regrouping assert, and return r as i16.
+H3. The bracket that tells Verus what the shift computes, for an i32 t:
+      let r = t >> 16;
+      assert(r * 0x1_0000 <= t < r * 0x1_0000 + 0x1_0000) by (bit_vector) requires r == t >> 16i32;
+    Read it as "r is the floor of t / 2^16". Which two bounds on t do you need for the cast r as i16
+    to keep the value, and which step gives them?
 */

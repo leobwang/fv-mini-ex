@@ -9,7 +9,8 @@ step, save, and watch the same errors appear. Generic annotations are in
 indexing `s[i]`, a `forall` in a `requires`; an exec `fn` with a named return `(r: u32)`, indexing
 a `&Vec<u32>` as `v[k]`, and the overflow check on `u32` arithmetic. E013 (*All below a bound*):
 `forall` over an `int` index. **New here:** triggers: `#[trigger]` on a `forall`, and writing a term that matches it so
-the verifier uses the `forall` at that term.
+the verifier uses the `forall` at that term. Here the trigger is given; in E032 (*All equal slice*)
+you write a `#[trigger]` yourself.
 
 ## How to read an entry
 

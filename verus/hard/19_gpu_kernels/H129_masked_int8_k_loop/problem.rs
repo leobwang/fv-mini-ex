@@ -218,33 +218,9 @@ H2. Bound: -16256 * j <= dotp(.., j) <= 16384 * j for 0 <= j <= k (16384 = (-128
     j < k. mac_tile split: element (ii, jj) is at kclamp(k0 + 32, k) if it comes before the
     current one in row-major order, else at k0; the K-steps loop keeps s at k0 + j. k_loop:
     every element at kclamp(k0, k).
-H3. lemma_dotp_bound: if j > 0 { lemma_dotp_bound(.., j - 1); let x = ma(..); let y = mb(..);
-        assert(-16256 <= x * y <= 16384) by (nonlinear_arith) requires -128 <= x <= 127, -128 <= y <= 127; }
-    lemma_dotp_pad: if j > k { lemma_dotp_pad(.., j - 1); }
-    mac_one:
-        let x: i32 = if r < m && j < k {
-            assert(r * k + j < m * k) by (nonlinear_arith) requires r < m, j < k;
-            a[r * k + j] as i32 } else { 0 };
-        let y: i32 = if j < k && c < n {
-            assert(j * n + c < k * n) by (nonlinear_arith) requires j < k, c < n;
-            b[j * n + c] as i32 } else { 0 };
-        assert(-16256 <= x * y <= 16384) by (nonlinear_arith) requires -128 <= x <= 127, -128 <= y <= 127;
-        let p = x * y;
-        proof { if j < k { lemma_dotp_bound(a@, b@, m as int, n as int, k as int, r as int, c as int, j + 1); } }
-        s + p
-    mac_tile: for i in 0..4usize, for jn in 0..4usize, for j in 0..32usize, each restating
-        a.len() == m * k, b.len() == k * n, k <= 131071, k0 < k, r0 + 4 <= usize::MAX,
-        c0 + 4 <= usize::MAX (columns: also i < 4; K-steps: also i < 4, jn < 4);
-      rows:    acc.len() == 16, forall|ii: int, jj: int| 0 <= ii < 4 && 0 <= jj < 4 ==>
-                   #[trigger] acc[ii * 4 + jj] == dotp(a@, b@, m as int, n as int, k as int, r0 + ii, c0 + jj,
-                       if ii < i { kclamp(k0 + 32, k as int) } else { k0 as int }),
-      columns: the same with `if ii < i || (ii == i && jj < jn)`,
-      K-steps: s == dotp(a@, b@, m as int, n as int, k as int, r0 + i, c0 + jn, k0 + j),
-      body:    let mut s = acc[i * 4 + jn]; (K-steps: s = mac_one(s, a, b, m, n, k, r0 + i, c0 + jn, k0 + j);)
-               proof { if k0 + 32 > k { lemma_dotp_pad(a@, b@, m as int, n as int, k as int, r0 + i, c0 + jn, k0 + 32); } }
-               acc.set(i * 4 + jn, s);
-    k_loop: invariant a.len() == m * k, b.len() == k * n, k <= 131071, r0 + 4 <= usize::MAX,
-        c0 + 4 <= usize::MAX, acc.len() == 16,
-        forall|i: int, jn: int| 0 <= i < 4 && 0 <= jn < 4 ==>
-            #[trigger] acc[i * 4 + jn] == dotp(a@, b@, m as int, n as int, k as int, r0 + i, c0 + jn, kclamp(k0 as int, k as int)),
+H3. The split in mac_tile's columns loop: element (ii, jj) is at position
+        if ii < i || (ii == i && jj < jn) { kclamp(k0 + 32, k as int) } else { k0 as int }
+    of its dot, for 0 <= ii < 4 and 0 <= jj < 4, with #[trigger] on acc[ii * 4 + jj]. The rows loop
+    has the same forall with a shorter test: which part goes away at the start of a row? In mac_one
+    the bound lemma at j + 1 may be called only where j < k: what is the product when j >= k?
 */

@@ -126,22 +126,11 @@ H2. Outer invariants: wf and the frontier bound restated, vis.len() == g.len(), 
     third disjunct "v is among the first k entries of row u". Body: the bridge assert (R2) and
     "next does not contain v" before the push (R3); file level: broadcast use the push lemma
     (R4). After the inner loop, turn "v is in row u" into the term edge(.., u, v) (R5).
-H3. invariant wf(g.deep_view()),
-        forall|j: int| 0 <= j < frontier.len() ==> #[trigger] frontier[j] < g.len(),
-        vis.len() == g.len(),
-        forall|v: int| 0 <= v < g.len() ==> #[trigger] vis[v] == (old(vis)[v]
-            || exists|j: int| 0 <= j < i && #[trigger] edge(g.deep_view(), frontier[j] as int, v)),
-        next@.no_duplicates(),
-        forall|v: usize| #[trigger] next@.contains(v) <==> (v < g.len() && vis[v as int] && !old(vis)[v as int]),
-    body: let u = frontier[i]; for k in 0..g[u].len() with the same invariants minus the
-        frontier bound, plus u < g.len(), and the vis invariant's right side extended by
+H3. The right side of the inner vis invariant for a vertex v, where u is frontier[i]:
+        old(vis)[v]
+            || (exists|j: int| 0 <= j < i && #[trigger] edge(g.deep_view(), frontier[j] as int, v))
             || (exists|x: int| 0 <= x < k && #[trigger] g.deep_view()[u as int][x] == v)
-        { let v = g[u][k]; assert(g.deep_view()[u as int][k as int] == v);
-          if !vis[v] { assert(!next@.contains(v)); vis.set(v, true); next.push(v); } }
-    after the inner loop:
-        assert forall|v: int| 0 <= v < g.len() implies #[trigger] vis[v] == (old(vis)[v]
-            || exists|j: int| 0 <= j < i + 1 && #[trigger] edge(g.deep_view(), frontier[j] as int, v)) by {
-            if g.deep_view()[u as int].contains(v as usize) { assert(edge(g.deep_view(), u as int, v)); }
-        }
-    file level: broadcast use vstd::seq_lib::lemma_seq_contains_after_push;
+    After the inner loop the last part says "v is in row u". The outer invariant at i + 1 wants the
+    same fact as an edge term at j == i. That is the gap step 5 closes: for which v must its block
+    mention the edge term?
 */

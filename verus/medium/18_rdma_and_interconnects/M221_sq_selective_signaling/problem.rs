@@ -1,4 +1,4 @@
-// M221 | Selective signaling never stalls the send queue | 10-15 min | Ghost Set field in a struct, strengthening a non-inductive invariant, exists witness, Option result with is and matches, &mut self with old/final
+// M221 | Selective signaling: a full send queue holds a signaled request | 10-15 min | Ghost Set field in a struct, strengthening a non-inductive invariant, exists witness, Option result with is and matches, &mut self with old/final
 // GOAL
 //   Model: InfiniBand Architecture Vol 1, RC transport only (reliable connected: each queue pair, a
 //   send queue plus a receive queue, talks to one remote queue pair, with hardware ACKs); this
@@ -10,7 +10,8 @@
 //   WQE j gives a completion (CQE): when the host takes it, every slot up to j is free
 //   (ci = j + 1). The ghost set sig holds the signaled indices; run counts the unsignaled WQEs
 //   posted since the last signaled one. The frozen safe() says ci <= done <= pi <= ci + 8 and that
-//   a full SQ (pi == ci + 8) holds a signaled WQE, whose CQE will free it: the SQ never stalls.
+//   a full SQ (pi == ci + 8) holds a signaled WQE, whose CQE can free it. Nothing says that the NIC
+//   ever executes that WQE: after 8 posts and no other step the SQ is full and stays full.
 //   safe() is not inductive. Write inv() so that wf() == safe() && inv() holds for new() and
 //   survives each step, and write the steps: post signals if asked or if run == 7 (forced) and
 //   returns None exactly when the SQ is full; nic_exec executes one WQE; on_cqe takes the CQE of

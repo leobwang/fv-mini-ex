@@ -2,7 +2,7 @@
 
 Exercise: [`problem.rs`](problem.rs).
 Verus companion: [`guide.rs`](guide.rs). The guide's trait **Glyph** stands for `Codec`, **bool**
-for `u8`/`u16`, and the blanket impl for **Twin<G>** for `Pair<A, B>`. Entry **Rn** is the free fn
+for `u8`/`u16`, and the blanket impl for **`Twin<G>`** for `Pair<A, B>`. Entry **Rn** is the free fn
 **rn_…**, except **R3**, which is **Twin's law_width**; **W1** is **Twin's law_first** and **W2** is
 **Twin's read**. Toggle a step, save, and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).

@@ -4,6 +4,8 @@
 //   no loop): the first half r.0 and the second half r.1. Together they are all of s, in order:
 //   r.0@ + r.1@ == s@, where a + b is the sequence a followed by b. The first half has
 //   s.len() / 2 elements (rounded down), so for an odd length the second half is the longer one.
+//   The check does not see where the pieces lie, only their elements: on [1, 1] the pair
+//   (&s[..1], &s[..1]) has the right views too.
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).

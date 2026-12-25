@@ -165,15 +165,9 @@ H2. The well_formed forall is used only at bin_after(<that state's ptr>, <some k
     every place shifts by one); in fresh it is the forall at the k with bin_after(ptr, k) == b,
     which is b - ptr, plus 8 when that is negative. Asserting an equation between two bin_after terms puts the term in
     place, and the verifier proves such an equation by itself (literal modulus 8).
-H3. new:     Refresher { ptr: 0, last_ref: now, last: Ghost(Seq::new(8, |b: int| now as int)) }
-    refresh: self.last = Ghost(self.last@.update(self.ptr as int, now as int));
-             self.ptr = (self.ptr + 1) % 8;  self.last_ref = now;
-             assert forall|k: int| 0 <= k < 8 implies
-                 self.last@[bin_after(self.ptr as int, k)] >= self.last_ref - (7 - k) * 64 by {
+H3. The equation inside refresh's assert forall:
                  assert(bin_after(self.ptr as int, k) == bin_after(old(self).ptr as int, k + 1));
-             }
-    fresh:   assert forall|b: int| 0 <= b < 8 implies now - self.last@[b] <= 512 by {
-                 let k = (b + 8 - self.ptr) % 8;
-                 assert(bin_after(self.ptr as int, k) == b);
-             }
+    The right side is a term of the old state, so the old forall now applies at k + 1. fresh needs
+    one equation of the same kind, with b on the right side. Its k must be in 0..7 also when
+    b < ptr: test your formula at ptr == 5, b == 2, where k must be 5.
 */

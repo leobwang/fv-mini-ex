@@ -38,9 +38,9 @@ Every row is a result Verus really gives on `guide.rs`; `tools/guide_sync.py ver
 | error[E0283]: type annotations needed (`spec_eq`) | `if y == x { 1 } else { 0 }`: the literals' type is not fixed | write `1nat` and `0nat` |
 
 When client's postcondition fails, `note: diagnostics via expansion` shows the clause as the verifier
-sees it: `count(old(s).push(1).push(2).push(1), 1) == clip(nat, count(old(s), 1) + 2)`. `old(s)` is
-the parameter `s` as passed in, and `clip(nat, e)` is `e` cast to `nat` (`count(s, 1) + 2` is computed
-as an `int`).
+sees it: `count(old(s).push(old(a)).push(old(b)).push(old(a)), old(a)) == clip(nat, count(old(s), old(a)) + 2)`.
+`old(s)` is the parameter `s` as passed in, and `clip(nat, e)` is `e` cast to `nat` (`count(s, a) + 2`
+is computed as an `int`).
 
 ---
 
@@ -48,8 +48,8 @@ as an `int`).
 
 Statement: `count(s, x)` is the number of indices `i` with `s[i] == x`, defined from the right:
 `count(s, x) == 0` when `s` is empty, otherwise `count(s.drop_last(), x)` plus 1 if `s.last() == x`
-and plus 0 if not. client's goal is `count(s.push(1).push(2).push(1), 1) == count(s, 1) + 2`, and its
-body is frozen as `broadcast use lemma_count_push;`. The lemma's signature
+and plus 0 if not. client's goal is `count(s.push(a).push(b).push(a), a) == count(s, a) + 2` for any
+integers `a != b`, and its body is frozen as `broadcast use lemma_count_push;`. The lemma's signature
 `broadcast proof fn lemma_count_push(s: Seq<int>, y: int, x: int)` is frozen; its `ensures` (a
 placeholder that is always true in the stub) and its body are the hole.
 
@@ -105,22 +105,23 @@ The second probe: both sides are terms of the trigger's shape, so both chains ru
 and the two sides are each `total(s) + 6`.
 
 The exercise is W1 with `count` in place of `total`. client's goal is a chain of three pushes, so its
-frozen `broadcast use` fires your lemma three times, once at `y := 1`, once at `y := 2`, once at
-`y := 1`, all with `x := 1`. Your statement adds an `if` that `total`'s does not need: pushing `y`
+frozen `broadcast use` fires your lemma three times, once at `y := a`, once at `y := b`, once at
+`y := a`, all with `x := a`. Your statement adds an `if` that `total`'s does not need: pushing `y`
 adds one occurrence of `x` only when `y == x`.
 
 ## Traps
 
 - **Both cases in one equation.** A lemma stated only for `y == x`
   (`y == x ==> #[trigger] count(s.push(y), x) == count(s, x) + 1`) verifies, but client fails: its
-  middle push is a 2, and nothing says what pushing 2 does to the count of 1s.
+  middle push is `b`, and nothing says what pushing `b` does to the count of `a`. A lemma for one fixed
+  number (`x == 1 ==> …`) fails too: `a` is arbitrary.
 - **The trigger must mention `s`, `y` and `x`.** With `#[trigger]` on `count(s, x)`, Verus stops with
   "trigger does not cover variable y"; on `s.push(y)` alone, "trigger does not cover variable x".
   `count(s.push(y), x)` mentions all three.
 - **A valid trigger can still never fire.** A two-term trigger
   `#![trigger count(s.push(y), x), count(s, x)]` is accepted, but it fires only when both terms are
-  already present. client's goal has `count(S.push(1), 1)` for the full chain but not
-  `count(S, 1)` for the same `S` (its other term is `count(s, 1)`, three pushes shorter), so the lemma
+  already present. client's goal has `count(S.push(a), a)` for the full chain but not
+  `count(S, a)` for the same `S` (its other term is `count(s, a)`, three pushes shorter), so the lemma
   never fires and client fails.
 - **No `#[trigger]` at all** verifies with a warning (Verus picks the trigger). The checker accepts
   it, but write the trigger: it says when the lemma is used.

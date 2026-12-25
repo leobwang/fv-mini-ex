@@ -1,9 +1,10 @@
 // M001 | Opaque sortedness | 10-15 min | #[verifier::opaque], reveal, assert-by, loop invariant
 // GOAL
 //   `sorted` is opaque: Verus sees it as a name whose body is hidden until you reveal it.
-//   Prove the three contracts, then implement check_sorted (a loop deciding sorted(v@)),
-//   revealing the definition exactly where it is needed. forall and exists are banned in your
-//   code, so the loop's invariant cannot restate sortedness by hand: it uses the opaque sorted.
+//   Prove the first three contracts, then implement check_sorted (a loop deciding sorted(v@)),
+//   revealing the definition exactly where it is needed. min_of_sorted returns the smallest
+//   element: r is in v (v@.contains(r)) and no element is below it. forall and exists are banned in
+//   your code, so the loop's invariant cannot restate sortedness by hand: it uses the opaque sorted.
 // BANNED: rlimit, forall, exists
 //
 // GUIDE
@@ -32,7 +33,9 @@ spec fn sorted(s: Seq<i64>) -> bool {
 
 fn min_of_sorted(v: &Vec<i64>) -> (r: i64)
     requires v.len() > 0, sorted(v@),
-    ensures forall|i: int| 0 <= i < v.len() ==> r <= v[i],
+    ensures
+        v@.contains(r),
+        forall|i: int| 0 <= i < v.len() ==> r <= v[i],
 // END SPEC
 {
     0 // TODO

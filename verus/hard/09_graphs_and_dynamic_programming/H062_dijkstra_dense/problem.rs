@@ -1,4 +1,4 @@
-// H062 | Dijkstra, dense O(n^2) version | 1.5-2 h | weighted walks, choose with two binders, witness extension, min-scan selection, loop ensures at break, ghost Set termination, potential lemma, milestones [R27]
+// H062 | Dijkstra with a linear minimum scan, O(n^2 + m) | 1.5-2 h | weighted walks, choose with two binders, witness extension, min-scan selection, loop ensures at break, ghost Set termination, potential lemma, milestones [R27]
 // GOAL
 //   g: Vec<Vec<(usize, u64)>> is a directed graph with weights: the vertices are 0..n-1 with
 //   n = g.len(), and g[u][k] = (v, w) is u's k-th out-edge, to v, of weight w (multi-edges and
@@ -13,7 +13,8 @@
 //   dist[v] <= dist[u] + w; and dist[v] != INF and dist[v] <= weight for every walk from s to v.
 //   So dist[v] is the least walk weight, INF iff v is unreachable. Use dense Dijkstra: settle the
 //   unsettled vertex of least finite dist (an O(n) scan), relax its out-edges, repeat until no
-//   unsettled vertex has a finite dist.
+//   unsettled vertex has a finite dist. With m edges in all this takes O(n^2 + m) time: parallel edges
+//   are allowed, so m can be larger than n^2. The check does not see the running time.
 //
 // GUIDE
 //   Entries R1–R9: one per construct, each an experiment (toggle its step, see the error it fixes).

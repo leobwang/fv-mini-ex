@@ -150,6 +150,8 @@ The exercise needs one block per function: R1 and R2 for `read`, R1 and R3 for `
   show invariant holds at end of block". Adding 2 keeps the parity even when the sum wraps, since
   `2^64` is even, and Verus sees this without help. Plain `fetch_add(…, 2)` gives "precondition not
   satisfied": nothing bounds the value below `u64::MAX - 1`.
+- **The checker sees only parities.** Each `ensures` fixes the result modulo 2, so `r % 2` in place of
+  the loaded value `r` also verifies in both functions.
 - **The checker cannot force `bump` to write.** Its `ensures` speak only of the returned value; the
   atomic's new value lives inside the invariant, which no `ensures` can mention. So a `bump` that
   only loads also verifies. Write the `fetch_add_wrapping` anyway: it is the operation the GOAL

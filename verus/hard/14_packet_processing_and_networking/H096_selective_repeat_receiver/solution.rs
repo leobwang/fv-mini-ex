@@ -60,6 +60,55 @@ spec fn win_off(seq: u32, rn: u32) -> int {
 // END SPEC
 
 // SKELETON step 1: lemma_unwrap and lemma_store go here, above the milestones.
+// 8 divides 2^32, so an absolute number and its 32-bit form have the same slot.
+proof fn lemma_same_slot(a: int, seq: u32)
+    requires
+        a % 0x1_0000_0000 == seq,
+    ensures
+        seq as int % 8 == a % 8,
+{
+    let q = (a / 0x1_0000_0000) * 0x2000_0000;
+    assert(a == seq + 8 * q);
+}
+
+// Two different positions less than 8 apart have different slots.
+proof fn lemma_other_slot(p: int, q: int)
+    requires
+        p != q,
+        -8 < p - q < 8,
+    ensures
+        p % 8 != q % 8,
+{
+}
+
+// Adding 1 mod 2^32 to the 32-bit form of n gives the 32-bit form of n + 1.
+proof fn lemma_next_seq(n: int)
+    ensures
+        (n % 0x1_0000_0000 + 1) % 0x1_0000_0000 == (n + 1) % 0x1_0000_0000,
+{
+    let q = n / 0x1_0000_0000;
+    let s = n % 0x1_0000_0000;
+    assert(n + 1 == q * 0x1_0000_0000 + (s + 1));
+    if s + 1 == 0x1_0000_0000 {
+        assert(n + 1 == (q + 1) * 0x1_0000_0000);
+    }
+}
+
+// The first half of lemma_unwrap: a and nxt less than 2^31 apart, so their difference is win_off.
+proof fn lemma_undo_mod(nxt: int, a: int, seq: u32, rn: u32)
+    requires
+        rn == nxt % 0x1_0000_0000,
+        a % 0x1_0000_0000 == seq,
+        nxt - 0x8000_0000 <= a < nxt + 0x8000_0000,
+        win_off(seq, rn) < 8,
+    ensures
+        a == nxt + win_off(seq, rn),
+{
+    let k = a / 0x1_0000_0000 - nxt / 0x1_0000_0000;
+    assert(a - nxt == k * 0x1_0000_0000 + (seq - rn));
+    assert(win_off(seq, rn) == if seq >= rn { seq - rn } else { seq - rn + 0x1_0000_0000 });
+}
+
 // Unwrapping (R2): arithmetic only, so the lemma's context holds no quantifier.
 proof fn lemma_unwrap(nxt: nat, a: int, seq: u32, rn: u32)
     requires
@@ -71,8 +120,10 @@ proof fn lemma_unwrap(nxt: nat, a: int, seq: u32, rn: u32)
         a == nxt + win_off(seq, rn),
         seq as int % 8 == a % 8,
 {
-    // WHY: empty on purpose: with the half-space bound and literal moduli this is linear
-    // arithmetic the verifier does by itself (8 divides 2^32, so seq and a share a slot).
+    // WHY: only for speed. With the half-space bound and literal moduli the verifier can do this
+    // arithmetic by itself, but these two steps make it cheap.
+    lemma_same_slot(a, seq);
+    lemma_undo_mod(nxt as int, a, seq, rn);
 }
 
 // The store step, as a lemma about the receiver before (r0) and after (r1) the set (R4).
@@ -98,6 +149,36 @@ proof fn lemma_store(r0: Rx, r1: Rx, seq: u32, byte: u8)
     let a = choose|a: int| 0 <= a < r0.sent@.len() && a % 0x1_0000_0000 == seq
         && r0.nxt@ - 0x8000_0000 <= a < r0.nxt@ + 0x8000_0000 && #[trigger] r0.sent@[a] == byte;
     lemma_unwrap(r0.nxt@, a, seq, r0.rcv_nxt);
+    let n = r0.nxt@ as int;
+    let off = win_off(seq, r0.rcv_nxt);
+    // WHY: only for speed: no other position of the window has the new byte's slot.
+    assert forall|j: int| 0 <= j < 8 && j != off implies #[trigger] ((n + j) % 8) != (n + off) % 8 by {
+        lemma_other_slot(n + j, n + off);
+    }
+}
+
+// The window part of rx_inv after one delivery.
+proof fn lemma_window_moves(n: int, b0: Seq<Option<u8>>, b1: Seq<Option<u8>>, sent: Seq<u8>)
+    requires
+        b0.len() == 8,
+        b1 == b0.update(n % 8, None),
+        0 <= n,
+        forall|j: int| 0 <= j < 8 && #[trigger] b0[(n + j) % 8] is Some ==>
+            n + j < sent.len() && sent[n + j] == b0[(n + j) % 8]->0,
+    ensures
+        forall|j: int| 0 <= j < 8 && #[trigger] b1[(n + 1 + j) % 8] is Some ==>
+            n + 1 + j < sent.len() && sent[n + 1 + j] == b1[(n + 1 + j) % 8]->0,
+{
+    assert forall|j: int| 0 <= j < 8 && #[trigger] b1[(n + 1 + j) % 8] is Some implies
+            n + 1 + j < sent.len() && sent[n + 1 + j] == b1[(n + 1 + j) % 8]->0 by {
+        if j < 7 {
+            lemma_other_slot(n + (j + 1), n);
+            // WHY: b1's position j is b0's position j + 1; this term makes b0's forall fire there.
+            assert(b0[(n + (j + 1)) % 8] is Some);
+        } else {
+            assert((n + 1 + j) % 8 == n % 8);
+        }
+    }
 }
 
 // MILESTONE (optional: change or delete)
@@ -115,14 +196,51 @@ proof fn lemma_deliver_one(r0: Rx, r1: Rx)
         forall|p: int| r0.nxt@ < p < r0.nxt@ + 8 ==> #[trigger] r1.buf@[p % 8] == r0.buf@[p % 8],
         r1.buf@[r0.nxt@ as int % 8] is None,
 {
-    let n = r0.nxt@;
+    let n = r0.nxt@ as int;
     // WHY: rx_inv(r0)'s forall fires only on its own term shape; `n % 8` alone is a different term.
     assert(r0.buf@[(n + 0int) % 8] is Some);
     assert(r1.out@ =~= r1.sent@.take(r1.nxt@ as int));
-    assert forall|j: int| 0 <= j < 8 && #[trigger] r1.buf@[(r1.nxt@ + j) % 8] is Some implies
-            r1.nxt@ + j < r1.sent@.len() && r1.sent@[r1.nxt@ + j] == r1.buf@[(r1.nxt@ + j) % 8]->0 by {
-        // WHY: r1's position j is r0's position j + 1; this term makes r0's forall fire there.
-        assert(r0.buf@[(n + (j + 1)) % 8] is Some);
+    // WHY: only for speed: the arithmetic mod 2^32 and mod 8, apart from the sequences.
+    lemma_next_seq(n);
+    assert forall|p: int| n < p < n + 8 implies #[trigger] r1.buf@[p % 8] == r0.buf@[p % 8] by {
+        lemma_other_slot(p, n);
+    }
+    lemma_window_moves(n, r0.buf@, r1.buf@, r0.sent@);
+}
+
+// deliver's invariants after one delivery: r is the receiver when deliver was called, r0 and r1 the
+// receiver before and after this delivery.
+proof fn lemma_deliver_keeps(r: Rx, r0: Rx, r1: Rx)
+    requires
+        rx_inv(r0),
+        r.nxt@ <= r0.nxt@ <= r.nxt@ + 8,
+        forall|p: int| r0.nxt@ <= p < r.nxt@ + 8 ==> #[trigger] r0.buf@[p % 8] == r.buf@[p % 8],
+        forall|p: int| r.nxt@ + 8 <= p < r0.nxt@ + 8 ==> #[trigger] r0.buf@[p % 8] is None,
+        r0.buf@[r0.nxt@ as int % 8] is Some,
+        r1.buf@ == r0.buf@.update(r0.nxt@ as int % 8, None),
+        r1.out@ == r0.out@.push(r0.buf@[r0.nxt@ as int % 8]->0),
+        r1.nxt@ == r0.nxt@ + 1,
+        r1.rcv_nxt == (r0.rcv_nxt + 1) % 0x1_0000_0000,
+        r1.sent@ == r0.sent@,
+    ensures
+        rx_inv(r1),
+        r0.nxt@ < r.nxt@ + 8,
+        forall|p: int| r1.nxt@ <= p < r.nxt@ + 8 ==> #[trigger] r1.buf@[p % 8] == r.buf@[p % 8],
+        forall|p: int| r.nxt@ + 8 <= p < r1.nxt@ + 8 ==> #[trigger] r1.buf@[p % 8] is None,
+{
+    hide(rx_inv);
+    let n = r0.nxt@ as int;
+    lemma_deliver_one(r0, r1);
+    // WHY: position n + 8 is the one that enters the window, and it uses the slot of position n.
+    assert((n + 8) % 8 == n % 8);
+    assert(n < r.nxt@ + 8) by {
+        if n == r.nxt@ + 8 { assert(r0.buf@[n % 8] is None); }
+    }
+    assert forall|p: int| r1.nxt@ <= p < r.nxt@ + 8 implies #[trigger] r1.buf@[p % 8] == r.buf@[p % 8] by {
+        assert(r1.buf@[p % 8] == r0.buf@[p % 8]);
+    }
+    assert forall|p: int| r.nxt@ + 8 <= p < r1.nxt@ + 8 implies #[trigger] r1.buf@[p % 8] is None by {
+        if p < n + 8 { assert(r1.buf@[p % 8] == r0.buf@[p % 8]); }
     }
 }
 
@@ -150,6 +268,7 @@ fn deliver(r: &mut Rx)
     {
         // WHY: rcv_nxt % 8 == nxt % 8 because 8 divides 2^32.
         let s = (r.rcv_nxt % 8) as usize;
+        proof { lemma_same_slot(r.nxt@ as int, r.rcv_nxt); }
         match r.buf[s] {
             None => break,
             Some(b) => {
@@ -158,7 +277,7 @@ fn deliver(r: &mut Rx)
                 r.buf.set(s, None);
                 r.rcv_nxt = r.rcv_nxt.wrapping_add(1);
                 r.nxt = Ghost(r.nxt@ + 1);
-                proof { lemma_deliver_one(r0, *r); }
+                proof { lemma_deliver_keeps(*old(r), r0, *r); }
             }
         }
     }
@@ -213,6 +332,10 @@ fn deliver(r: &mut Rx)
      (sent needs no invariant: the loop never assigns that field.)
      The loop's own `ensures`: the slot at nxt % 8 is empty, the fact at the break.         R8
      decreases: entry nxt + 8 - nxt.                                                       W2
+  The solution also states the arithmetic mod 8 and mod 2^32, and one round of deliver, as small
+  lemmas of its own, only for speed. If a function runs out of resources although no step is
+  missing, do the same: for example, two different positions less than 8 apart have different
+  slots. The checkpoints are for bodies with the steps above only.
   Checkpoints (try them on a copy with tools/check-file <copy>). With step 1 done and both
   milestones still empty: lemma_unwrap, lemma_store and on_segment verify, and only the
   milestones fail ("postcondition not satisfied" on lemma_deliver_one's rx_inv(r1) and on
@@ -274,33 +397,10 @@ H2. lemma_unwrap: empty body (R2). lemma_store: `let a = choose|a: int| …;` wi
     rx_inv, old nxt <= nxt <= old nxt + 8, the positions from nxt to the old window's end
     unchanged, the newly covered positions empty (W2); loop ensures: slot nxt % 8 is None (R8).
     on_segment: the set, a lemma_store call on a snapshot, and deliver.
-H3. lemma_unwrap requires rn == nxt % 0x1_0000_0000, a % 0x1_0000_0000 == seq,
-        nxt - 0x8000_0000 <= a < nxt + 0x8000_0000, win_off(seq, rn) < 8,
-      ensures a == nxt + win_off(seq, rn), seq as int % 8 == a % 8, { }
-    lemma_store requires rx_inv(r0), from_sender(r0, seq, byte), win_off(seq, r0.rcv_nxt) < 8,
-        r1.buf@ == r0.buf@.update(seq as int % 8, Some(byte)), r1.out@ == r0.out@,
-        r1.nxt@ == r0.nxt@, r1.rcv_nxt == r0.rcv_nxt, r1.sent@ == r0.sent@,
-      ensures rx_inv(r1), r1.buf@[(r0.nxt@ + win_off(seq, r0.rcv_nxt)) % 8] == Some(byte),
-        forall|j: int| 0 <= j < 8 && #[trigger] r0.buf@[(r0.nxt@ + j) % 8] is Some ==>
-            r1.buf@[(r0.nxt@ + j) % 8] == r0.buf@[(r0.nxt@ + j) % 8]
-      { let a = choose|a: int| 0 <= a < r0.sent@.len() && a % 0x1_0000_0000 == seq
-            && r0.nxt@ - 0x8000_0000 <= a < r0.nxt@ + 0x8000_0000 && #[trigger] r0.sent@[a] == byte;
-        lemma_unwrap(r0.nxt@, a, seq, r0.rcv_nxt); }
-    lemma_deliver_one: let n = r0.nxt@; assert(r0.buf@[(n + 0int) % 8] is Some);
-        assert(r1.out@ =~= r1.sent@.take(r1.nxt@ as int));
-        assert forall|j: int| 0 <= j < 8 && #[trigger] r1.buf@[(r1.nxt@ + j) % 8] is Some implies
-            r1.nxt@ + j < r1.sent@.len() && r1.sent@[r1.nxt@ + j] == r1.buf@[(r1.nxt@ + j) % 8]->0
-            by { assert(r0.buf@[(n + (j + 1)) % 8] is Some); }
-    deliver: loop invariant rx_inv(*r), old(r).nxt@ <= r.nxt@ <= old(r).nxt@ + 8,
-            forall|p: int| r.nxt@ <= p < old(r).nxt@ + 8 ==> #[trigger] r.buf@[p % 8] == old(r).buf@[p % 8],
-            forall|p: int| old(r).nxt@ + 8 <= p < r.nxt@ + 8 ==> #[trigger] r.buf@[p % 8] is None,
-        ensures r.buf@[r.nxt@ as int % 8] is None,
-        decreases old(r).nxt@ + 8 - r.nxt@,
-      { let s = (r.rcv_nxt % 8) as usize; match r.buf[s] { None => break, Some(b) => {
-          let ghost r0 = *r; r.out.push(b); r.buf.set(s, None);
-          r.rcv_nxt = r.rcv_nxt.wrapping_add(1); r.nxt = Ghost(r.nxt@ + 1);
-          proof { lemma_deliver_one(r0, *r); } } } }
-    on_segment: let ghost r_in = *r; let off = seq.wrapping_sub(r.rcv_nxt);
-        if off < 8 { r.buf.set((seq % 8) as usize, Some(byte)); proof { lemma_store(r_in, *r, seq, byte); } }
-        deliver(r);
+H3. lemma_deliver_one, the step inside its assert forall over j, with n = r0.nxt@:
+        assert(r0.buf@[(n + (j + 1)) % 8] is Some);
+    It names slot j + 1 of the old window, which is slot j of the new one. Which case of j does
+    this not cover, and why is that slot None after the delivery? For deliver's invariant, take a
+    full window and deliver two bytes: which positions still hold their old slot, and which are
+    newly covered?
 */

@@ -5,6 +5,8 @@
 //   holds a value, and perm.value() is that value. old(perm) / final(perm) are the permission at
 //   entry / exit. incr adds 1 to the cell. bump_twice_and_free adds 2 with two incr calls, then
 //   frees the cell and returns its last value.
+//   The check does not see the writes and the free in bump_twice_and_free, only the returned number:
+//   a body that reads the cell and adds 2 passes too.
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).

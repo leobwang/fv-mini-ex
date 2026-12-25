@@ -139,7 +139,7 @@ spec fn fwd(i: int, k: int, n: int) -> int {
     if i + k < n { i + k } else { i + k - n }
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; lemma_reduced and lemma_window_prefix use window)
 // The partial sum of phase 1: chunk c summed over the k + 1 nodes i, back(i, 1, n), ...,
 // back(i, k, n). You write the body.
 spec fn window(data: Seq<Seq<int>>, n: int, c: int, i: int, k: nat) -> int

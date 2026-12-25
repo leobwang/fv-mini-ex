@@ -87,10 +87,10 @@ H2. The bit-vector solver sees only the assert's own requires (R3): restate the 
     writing the exec mask (1u64 << w) - 1 as sub(1u64 << w, 1) (R4), plus what it needs from the
     function's requires: v < (1u64 << w) for insert, w < 64 and off + w <= 64 for extract.
     Extract also needs R2's assert before its `- 1`.
-H3. insert:  let m: u64 = ((1u64 << w) - 1) << off;  let r = (x & !m) | (v << off);
-             bit_vector requires: r == (x & !m) | (v << off), m == sub(1u64 << w, 1) << off,
-             v < (1u64 << w),
-    extract: assert(1u64 << w >= 1) by (bit_vector) requires w < 64;
-             let r = (x >> off) & ((1u64 << w) - 1);
-             bit_vector requires: r == (x >> off) & sub(1u64 << w, 1), w < 64, off + w <= 64,
+H3. The field mask of insert_field, as exec code and as the bit_vector assert's requires see it:
+             let m: u64 = ((1u64 << w) - 1) << off;
+             m == sub(1u64 << w, 1) << off,
+    The other two requires restate r and the bound on v. extract_field's assert restates its own r
+    in the same style, with sub in place of the `- 1`. Its mask has no `<< off`: what did you do to
+    x first?
 */

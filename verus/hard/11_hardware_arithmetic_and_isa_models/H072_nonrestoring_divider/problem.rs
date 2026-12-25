@@ -64,7 +64,7 @@ spec fn corrected(s: NrDiv) -> int {
 }
 // END SPEC
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; nr_step and nr_run use inv)
 // What holds after s.i cycles.
 spec fn inv(s: NrDiv) -> bool {
     true // TODO

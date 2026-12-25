@@ -1,4 +1,4 @@
-# H153 · Sweep and prune: exactly the overlapping pairs, output-sensitive: cheatsheet
+# H153 · Sweep and prune: exact pairs, with a probe bound from the x-overlaps: cheatsheet
 
 Exercise: [`problem.rs`](problem.rs).
 Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is function **rn_…** there. Toggle its
@@ -63,7 +63,9 @@ sorted by their left edge, and they can only be compared through paid tests (pro
 | `ISet<(int, int)>` | a possibly infinite set of pairs. `len()` is its number of elements only when it is finite |
 
 The last `ensures` is the point of the algorithm: at most `2 * xcount + n` probes. Testing all pairs
-gives the right list, but makes about `n^2 / 2` probes.
+gives the right list, but makes about `n^2 / 2` probes. The bound speaks of overlaps on x, not of the
+pairs returned: `n` boxes stacked in one column overlap on x in every pair, so the sweep may make about
+`n^2` probes and still return an empty list.
 
 ### The boxes behind a module
 

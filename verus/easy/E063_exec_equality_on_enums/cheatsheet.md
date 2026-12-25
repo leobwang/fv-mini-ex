@@ -88,9 +88,9 @@ The exercise is R1 on an enum read out of a Vec, as in W1.
   enough for Rust; the verifier needs `Structural` to know what `==` returned (R1).
 - **The frozen derive line cannot change, but a line above `// BEGIN SPEC` can.** Attributes stack:
   `#[derive(Structural)]` there applies to `Light` together with the frozen derive.
-- **The checker cannot force exec `!=`.** `match v[i] { Light::Green => false, _ => true }` and
-  `!matches!(v[i], Light::Green)` also verify, with no `Structural` at all. The exercise is about
-  exec equality, which topic problems use to compare states and tags: use `!=` with `Structural`.
+- **`match`, `matches!`, `if` and `else` are banned here.** `match v[i] { Light::Green => false, _ => true }`
+  and `!matches!(v[i], Light::Green)` also verify, with no `Structural` at all, so they would skip the
+  point: exec equality, which topic problems use to compare states and tags.
 - **`v[i] is Green` is not allowed in exec code** ("cannot test variant in exec mode"); `is` is
   spec only.
 - **`Structural` needs every field to be `Structural`.** A struct holding a `Vec` cannot derive it
@@ -103,7 +103,7 @@ The exercise is R1 on an enum read out of a Vec, as in W1.
 |---|---|---|
 | exec `==`/`!=` that means spec `==`/`!=` | `#[derive(PartialEq, Eq, Structural)]` on the type | R1 |
 | add Structural next to a fixed derive line | `#[derive(Structural)]` on its own line above it | R1 |
-| test one variant in exec code | `x == T::V` (with Structural), `match`, or `matches!(x, T::V)` | R1 |
+| test one variant in exec code | `x == T::V` (with Structural); elsewhere also `match` or `matches!(x, T::V)` | R1 |
 | test one variant in spec code | `x is V` or `x == T::V` | R1 |
 | read a Copy enum or struct out of a Vec | `v[i]` (a copy); in spec `v@[i as int]` | W1 |
 | exec equality of two structs | `a == b` with Structural: every field equal | W1 |

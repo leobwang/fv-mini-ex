@@ -17,10 +17,14 @@ generalizing the start vector of a recursion into an invariant (W2).
 *inclusive scan* (prefix sum) leaves `v[0] + ... + v[l]` in lane `l`. `__shfl_up_sync(mask, x, d)`
 returns, in lane `l`, the value of `x` in lane `l - d`; a lane with `l - d < 0` gets its own `x`
 back. *Lockstep*: all 32 lanes read before any lane writes, so a round is a function from the old
-lane vector to the new one. The loop `for (d = 1; d < 32; d <<= 1) { y = shfl_up(x, d); if (lane
->= d) x += y; }` (the Hillis-Steele scan) runs 5 rounds, d = 1, 2, 4, 8, 16. A *window* of width
-`d` ending at lane `l` is the lanes `l - d + 1` to `l`, cut off at lane 0 (`first(l, d)` in the
-problem).
+lane vector to the new one. This loop is the Hillis-Steele scan:
+
+```c
+for (d = 1; d < 32; d <<= 1) { y = shfl_up(x, d); if (lane >= d) x += y; }
+```
+
+It runs 5 rounds, d = 1, 2, 4, 8, 16. A *window* of width `d` ending at lane `l` is the lanes
+`l - d + 1` to `l`, cut off at lane 0 (`first(l, d)` in the problem).
 
 ## How to read an entry
 

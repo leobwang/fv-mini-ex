@@ -92,20 +92,10 @@ H2. Restate what each loop needs in ITS invariant: the `requires` in the outer l
     a counts invariant over every bucket x (outer: in_upto of the rows done; inner: plus the
     count of x in the scanned prefix of row u) and a bound (R6). Inner body: bridge (R3), then
     the drop_last =~= unfold (R4). After the inner loop: the full row prefix =~= row u (R5).
-H3. outer invariant g.len() <= 1_000_000, wf(g.deep_view()),
-        forall|j: int| 0 <= j < g.len() ==> #[trigger] g[j].len() <= 1_000_000,
-        d.len() == g.len(),
-        forall|x: int| 0 <= x < g.len() ==> #[trigger] d[x] == in_upto(g.deep_view(), u as int, x),
-        forall|x: int| 0 <= x < g.len() ==> #[trigger] d[x] <= u * 1_000_000,
-    inner invariant u < g.len() <= 1_000_000, g[u as int].len() <= 1_000_000, wf(g.deep_view()),
-        d.len() == g.len(),
+H3. The inner counts invariant, for the first k entries of row u:
         forall|x: int| 0 <= x < g.len() ==> #[trigger] d[x] == in_upto(g.deep_view(), u as int, x)
             + count(g.deep_view()[u as int].subrange(0, k as int), x),
-        forall|x: int| 0 <= x < g.len() ==> #[trigger] d[x] <= u * 1_000_000 + k,
-    inner body: let v = g[u][k]; assert(g.deep_view()[u as int][k as int] == v);
-        assert(g.deep_view()[u as int].subrange(0, k + 1).drop_last()
-            =~= g.deep_view()[u as int].subrange(0, k as int));
-        d.set(v, d[v] + 1);
-    after the inner loop:
-        assert(g.deep_view()[u as int].subrange(0, g[u as int].len() as int) =~= g.deep_view()[u as int]);
+    At k == 0 the second term is 0, so this is the outer invariant. After the inner loop k is the
+    row's length: which =~= turns the second term into the count that in_upto adds at u + 1? The
+    two overflow bounds have the same pattern: one for whole rows, one that also counts k.
 */

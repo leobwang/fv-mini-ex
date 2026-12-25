@@ -199,23 +199,13 @@ H2. Milestone 1: one assert by (bit_vector) whose requires carry lu < 32, the fi
     Milestone 5: recurse at r + 1, plus the drop_first =~= assert. Main: the period-32 start by
     an assert forall that mentions strided(v, k + 32, 32), then milestones 4 and 5, then
     v.subrange(0, 32) =~= v.
-H3. lemma_xor_lane:
+H3. The body of the first milestone, lemma_xor_lane:
         let lu = l as u32; let ou = o as u32; let tu = (2 * o) as u32;
         assert(lu ^ ou < 32
             && (lu % tu < ou ==> lu % tu == lu % ou && (lu ^ ou) % tu == lu % ou + ou)
             && (lu % tu >= ou ==> lu % tu == lu % ou + ou && (lu ^ ou) % tu == lu % ou)) by (bit_vector)
             requires lu < 32, ou == 1 || ou == 2 || ou == 4 || ou == 8 || ou == 16, tu == ou + ou;
-    lemma_strided_split: if r < 32 { lemma_strided_split(v, r + o, o); }
-    lemma_round_inv: assert forall|l: int| 0 <= l < 32 implies
-            #[trigger] round_xor(w, o)[l] == strided(v, l % o, o) by {
-        lemma_xor_lane(l, o); lemma_strided_split(v, l % o, o); }
-    lemma_rounds_from: lemma_round_inv(v, w, o);
-        if o > 1 { lemma_rounds_from(v, round_xor(w, o), o / 2); }
-        else { assert(rounds_from(round_xor(w, o), 0) == round_xor(w, o)); }
-    lemma_strided_total: if r < 32 { lemma_strided_total(v, r + 1);
-        assert(v.subrange(r, 32).drop_first() =~= v.subrange(r + 1, 32)); }
-    warp_allreduce:
-        assert forall|k: int| 0 <= k < 32 implies #[trigger] v[k] == strided(v, k % 32, 32) by {
-            assert(strided(v, k + 32, 32) == 0); }
-        lemma_rounds_from(v, v, 16); lemma_strided_total(v, 0); assert(v.subrange(0, 32) =~= v);
+    For lemma_round_inv, aim at this fact about lane l:
+        strided(v, l % o, o) == strided(v, l % o, 2 * o) + strided(v, l % o + o, 2 * o)
+    Which milestone says it, and which of l and its partner holds which of the two sums?
 */

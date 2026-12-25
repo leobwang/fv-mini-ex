@@ -51,6 +51,28 @@ impl Cq {
 }
 // END SPEC
 
+// Adding a multiple of 16 changes neither the slot nor the pass parity.
+proof fn lemma_add_sixteens(c: int, q: int)
+    ensures
+        (c + 16 * q) % 8 == c % 8,
+        ((c + 16 * q) / 8) % 2 == (c / 8) % 2,
+{
+    assert((c + 16 * q) / 8 == c / 8 + 2 * q);
+}
+
+// 2^32 is a multiple of 16, so g and its low 32 bits c have the same slot and pass parity.
+proof fn lemma_low_bits(c: int, g: int)
+    requires
+        c == g % 0x1_0000_0000,
+    ensures
+        c % 8 == g % 8,
+        (c / 8) % 2 == (g / 8) % 2,
+{
+    let q = 0x1000_0000 * (g / 0x1_0000_0000);
+    assert(g == c + 16 * q);
+    lemma_add_sixteens(c, q);
+}
+
 /* SKELETON · lemma_ring_index
   1. Prove each mask fact about c alone, with by (bit_vector): c & 7 is c % 8, and
      (c >> 3) & 1 is (c / 8) % 2. bit_vector sees neither g nor the requires.               R1 R2
@@ -71,8 +93,41 @@ proof fn lemma_ring_index(c: u32, g: nat)
         ((c >> 3) & 1) as int == (g / 8) % 2,
 // END SPEC
 {
+    // WHY: only for speed: the arithmetic apart from the masks.
+    lemma_low_bits(c as int, g as int);
     assert(c & 7 == c % 8) by (bit_vector);
     assert((c >> 3) & 1 == (c / 8) % 2) by (bit_vector);
+}
+
+// Entry n - 8 is in the same slot as entry n, written on the pass before.
+proof fn lemma_pass_before(n: int)
+    requires
+        n >= 8,
+    ensures
+        (n - 8) % 8 == n % 8,
+        ((n - 8) / 8) % 2 != (n / 8) % 2,
+{
+    assert((n - 8) / 8 == n / 8 - 1);
+}
+
+// The owner bit in the slot of entry ci_g tells whether that entry has been written.
+proof fn lemma_owner_test(q: Cq)
+    requires
+        q.wf(),
+    ensures
+        q.ci_g@ < q.hist@.len() ==>
+            q.slots@[q.ci_g@ as int % 8].owner == (q.ci_g@ as int / 8) % 2
+            && q.slots@[q.ci_g@ as int % 8].wr_id == q.hist@[q.ci_g@ as int],
+        q.ci_g@ == q.hist@.len() ==>
+            q.slots@[q.ci_g@ as int % 8].owner != (q.ci_g@ as int / 8) % 2,
+{
+    let n = q.hist@.len();
+    if q.ci_g@ == n && n >= 8 {
+        // WHY: the stale case. The slot then holds entry n - 8, and wf's forall describes it only
+        // at the index (n - 8) % 8, a term nothing else mentions.
+        lemma_pass_before(n as int);
+        assert(q.slots@[(n - 8) % 8].owner == (((n - 8) / 8) % 2) as u8);
+    }
 }
 
 impl Cq {
@@ -126,6 +181,8 @@ impl Cq {
          forall fires there. Its owner is the other parity, which the verifier then sees.     R6
       4. Read self.slots[s].wr_id, then ci = ci.wrapping_add(1) and ci_g = Ghost(ci_g + 1),
          and return Some(wr_id).                                                     R4 R5 W2
+      The solution proves steps 2 and 3 in a lemma about *self, only for speed. The checkpoints are
+      for a body with the assert of step 3 in poll itself.
       Checkpoints. Without step 1: "precondition not satisfied" on both self.slots[s] reads
       (s < 8 is not known) and "postcondition not satisfied" on the <==> clause. Without the
       step-3 assert: "postcondition not satisfied" on final(self).wf() and on
@@ -149,19 +206,13 @@ impl Cq {
     {
         proof {
             lemma_ring_index(self.ci, self.ci_g@);
+            // WHY: only for speed: step 3's stale case and the fresh entry, apart from the exec code.
+            lemma_owner_test(*self);
         }
         let s = (self.ci & 7) as usize;
         let ph = ((self.ci >> 3) & 1) as u8;
         if self.slots[s].owner != ph {
             return None;
-        }
-        proof {
-            let n = self.hist@.len();
-            if self.ci_g@ == n && n >= 8 {
-                // WHY: the stale case. Slot s then holds entry n - 8, and wf's forall describes
-                // it only at the index (n - 8) % 8, a term nothing else mentions.
-                assert(self.slots@[(n - 8) % 8].owner == (((n - 8) / 8) % 2) as u8);
-            }
         }
         let w = self.slots[s].wr_id;
         // WHY: ci is a 32-bit hardware index; it wraps, and ci == ci_g % 2^32 still holds.

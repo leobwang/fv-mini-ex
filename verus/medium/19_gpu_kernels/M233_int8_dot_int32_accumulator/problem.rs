@@ -106,28 +106,10 @@ H2. P = 127 * 127 = 16129. Invariant: the four `requires`, acc == dot(a@.subrang
     then `assert(-16129 <= x * y <= 16129) by (nonlinear_arith) requires …;` (R1) before
     `let p = x * y;`. Lemma: row(n) = Seq::new(n, |k: int| 127i8) and
     dot(row(n), row(n)) == n * 16129 by induction (R4); 133145 * 16129 > 2^31 - 1.
-H3. let mut acc: i32 = 0;
-    for i in 0..a.len()
-        invariant a.len() == b.len(), a.len() <= 133144, sym(a@), sym(b@),
-            acc == dot(a@.subrange(0, i as int), b@.subrange(0, i as int)),
-            -(i * 16129) <= acc <= i * 16129,
-    {
-        assert(a@.subrange(0, i + 1).drop_last() =~= a@.subrange(0, i as int));
-        assert(b@.subrange(0, i + 1).drop_last() =~= b@.subrange(0, i as int));
-        let x = a[i] as i32;
-        let y = b[i] as i32;
+H3. The product bound, stated on the widened values x = a[i] as i32 and y = b[i] as i32:
         assert(-16129 <= x * y <= 16129) by (nonlinear_arith)
             requires -127 <= x <= 127, -127 <= y <= 127;
-        let p = x * y;
-        acc = acc + p;
-    }
-    assert(a@.subrange(0, a.len() as int) =~= a@);
-    assert(b@.subrange(0, b.len() as int) =~= b@);
-    acc
-
-    spec fn row127(n: nat) -> Seq<i8> { Seq::new(n, |k: int| 127i8) }
-    proof fn lemma_dot_row127(n: nat) ensures dot(row127(n), row127(n)) == n * 16129 decreases n
-    { if n > 0 { lemma_dot_row127((n - 1) as nat);
-                 assert(row127(n).drop_last() =~= row127((n - 1) as nat)); } }
-    lemma_bound_is_tight body: lemma_dot_row127(133145);
+    The upper bounds come from the type i8. Which invariants give the two lower bounds? For part
+    (2), dot unfolds to the dot of the two shorter rows plus one product: which constant row is
+    row(n).drop_last() equal to, entry by entry?
 */

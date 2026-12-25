@@ -106,27 +106,10 @@ H2. cur's invariants are W2's (every slice ending at i is <= cur) plus "cur is t
     a[c..i)"; best's are W1's (a witness slice, and nothing seen beats it). Each pass unfolds
     sum at every start with one assert forall (R3). Bound cur on both sides (R2) and restate the
     `requires`. Use a while loop (W2).
-H3. let mut cur: i64 = 0; let mut best: i64 = 0;
-    let ghost mut c: int = 0; let ghost mut lo: int = 0; let ghost mut hi: int = 0;
-    let mut i: usize = 0;
-    while i < a.len()
-        invariant
-            0 <= i <= a.len() <= 0x7FFF_FFFF,
-            0 <= cur <= i * 0x7FFF_FFFF,
-            0 <= c <= i && cur == sum(a@.subrange(c, i as int)),
-            forall|x: int| 0 <= x <= i ==> sum(#[trigger] a@.subrange(x, i as int)) <= cur,
-            0 <= lo <= hi <= i && best == sum(a@.subrange(lo, hi)),
-            forall|x: int, k: int| 0 <= x <= k <= i ==> sum(#[trigger] a@.subrange(x, k)) <= best,
-        decreases a.len() - i,
-    {
-        assert forall|x: int| 0 <= x <= i implies
-            #[trigger] sum(a@.subrange(x, i + 1)) == sum(a@.subrange(x, i as int)) + a[i as int] by {
-            assert(a@.subrange(x, i + 1).drop_last() =~= a@.subrange(x, i as int));
-        }
-        let t = cur + a[i] as i64;
-        if t > 0 { cur = t; } else { cur = 0; proof { c = i + 1; } }
-        if cur > best { best = cur; proof { lo = c; hi = i + 1; } }
-        i = i + 1;
-    }
-    best
+H3. The invariant that makes cur the best sum of a slice ending at i, with its trigger:
+        forall|x: int| 0 <= x <= i ==> sum(#[trigger] a@.subrange(x, i as int)) <= cur,
+    After step 4's unfold, every slice a[x..i + 1) with x <= i sums to its old sum plus a[i]. The
+    slice at x == i + 1 is new and empty: that is why cur never goes below 0. best's forall
+    invariant is the same with a second variable k and the trigger a@.subrange(x, k): which of its
+    slices are new at i + 1, and which value already bounds them?
 */

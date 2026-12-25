@@ -2,6 +2,7 @@
 // GOAL
 //   Move a minimum element to index 0 by finding its index and swapping it with v[0].
 //   The result must be a permutation of the input (same multiset) with v[0] <= every element.
+//   The check does not see that you did one swap: a body that also moves other elements passes too.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).

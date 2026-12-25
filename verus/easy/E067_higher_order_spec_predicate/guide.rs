@@ -24,24 +24,24 @@ use vstd::prelude::*;
 verus! {
 
 // ---- the guide's own objects ---------------------------------------------------------------
-// count(s, p): how many elements of s satisfy the predicate p. p has type spec_fn(int) -> bool,
-// a mathematical function from int to bool, and the body applies it like a spec fn: p(s.last()).
+// count(s, f): how many elements of s satisfy the predicate f. f has type spec_fn(int) -> bool,
+// a mathematical function from int to bool, and the body applies it like a spec fn: f(s.last()).
 // count peels off the LAST element, so facts about it need induction.
-pub open spec fn count(s: Seq<int>, p: spec_fn(int) -> bool) -> nat
+pub open spec fn count(s: Seq<int>, f: spec_fn(int) -> bool) -> nat
     decreases s.len(),
 {
-    if s.len() == 0 { 0 } else { count(s.drop_last(), p) + if p(s.last()) { 1nat } else { 0nat } }
+    if s.len() == 0 { 0 } else { count(s.drop_last(), f) + if f(s.last()) { 1nat } else { 0nat } }
 }
 
-// Two lemmas for EVERY predicate p, proved once by induction (a call on s.drop_last()).
-// count_le_len: at most s.len() elements satisfy p.
-proof fn count_le_len(s: Seq<int>, p: spec_fn(int) -> bool)
+// Two lemmas for EVERY predicate f, proved once by induction (a call on s.drop_last()).
+// count_le_len: at most s.len() elements satisfy f.
+proof fn count_le_len(s: Seq<int>, f: spec_fn(int) -> bool)
     ensures
-        count(s, p) <= s.len(),
+        count(s, f) <= s.len(),
     decreases s.len(),
 {
     if s.len() > 0 {
-        count_le_len(s.drop_last(), p);
+        count_le_len(s.drop_last(), f);
     }
 }
 
@@ -63,7 +63,7 @@ proof fn count_mono(s: Seq<int>, f: spec_fn(int) -> bool, g: spec_fn(int) -> boo
 // R1 · a closure passed to a `spec_fn(int) -> bool` parameter changes the CONTEXT: `|x: int| x > k`
 // is the function "x goes to x > k", with k taken from the surrounding code. Applied to a value
 // it is that body with the value put in for x, which the verifier knows by itself (first probe).
-// A lemma stated for every p, such as count_le_len, gives its fact for this closure when called
+// A lemma stated for every f, such as count_le_len, gives its fact for this closure when called
 // with the closure as the argument. The parameter type `x: int` must be written.
 proof fn r1_closure(s: Seq<int>, k: int)
     ensures

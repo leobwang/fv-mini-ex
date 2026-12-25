@@ -84,11 +84,9 @@ H1. Two distances around the circle, one in each direction (R1). ok copies the s
 H2. d = seq - rcv_nxt mod 2^32. Starts inside (d < wnd): skip 0, keep the smaller of len and
     wnd - d. Otherwise behind = rcv_nxt - seq mod 2^32: if behind < len, skip behind and keep the
     smaller of len - behind and wnd; else skip 0, keep 0. No assert is needed (R4).
-H3. let d = seq.wrapping_sub(rcv_nxt);
-    let ok = if len == 0 { if wnd == 0 { seq == rcv_nxt } else { d < wnd } }
-             else if wnd == 0 { false } else { d < wnd || d.wrapping_add(len - 1) < wnd };
-    if d < wnd { let room = wnd - d; (ok, 0, if len < room { len } else { room }) }
-    else { let behind = rcv_nxt.wrapping_sub(seq);
-           if behind < len { let rest = len - behind; (ok, behind, if rest < wnd { rest } else { wnd }) }
-           else { (ok, 0, 0) } }
+H3. The first byte is d = seq.wrapping_sub(rcv_nxt) past rcv_nxt. The last byte is
+    d.wrapping_add(len - 1) past it, computed only where len > 0 is known.
+    Check your trim on an overlap by hand: rcv_nxt == 100, wnd == 50, seq == 90, len == 30. The
+    segment holds bytes 90 to 119, and 100 to 119 are in the window, so skip == 10 and keep == 20.
+    What changes when wnd is 15?
 */

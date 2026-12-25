@@ -4,6 +4,8 @@
 //   s without its first and last element, as a piece of s itself (no copy, no loop):
 //   r@ == s@.subrange(1, s@.len() - 1), where q.subrange(a, b) is the elements of q at indices
 //   a <= i < b.
+//   The check does not see where the piece lies, only its elements: on [1, 1, 3] the piece &s[0..1]
+//   has the right view too, although it is not the middle of s.
 //
 // GUIDE
 //   Entry R1: the one construct, as an experiment (toggle its step, see the error it fixes).

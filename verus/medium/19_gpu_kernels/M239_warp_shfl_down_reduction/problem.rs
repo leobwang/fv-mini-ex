@@ -146,23 +146,16 @@ H1. (1) The first o lanes after the round are two halves of v's 2 * o prefix add
     entry: lemma_sum_add turns that into a sum of sums (R2), lemma_sum_concat glues the halves
     (R1). (2) Induct on o over the powers of two with a helper of your own, about any length-32
     w and only the prefix that lane 0 still depends on (R4, W2).
-H2. (1) lemma_sum_add with c the round's first o lanes, a = v.subrange(0, o),
-    b = v.subrange(o, 2 * o); then lemma_sum_concat(a, b) and a + b =~= v.subrange(0, 2 * o).
-    (2) Helper: reduce(w, o)[0] == sum(w.subrange(0, 2 * o)) for o in {1, 2, 4, 8, 16}. Both
-    cases call lemma_round_halves(w, o). For o > 1, recurse on round(w, o) and o / 2. For
-    o == 1, assert reduce(round(w, 1), 0) == round(w, 1) and the sum of the empty rest (R3).
-    warp_reduce: the helper at 16, then v.subrange(0, 32) =~= v.
-H3. (1) lemma_sum_add(round(v, o).subrange(0, o), v.subrange(0, o), v.subrange(o, 2 * o));
-        lemma_sum_concat(v.subrange(0, o), v.subrange(o, 2 * o));
-        assert(v.subrange(0, o) + v.subrange(o, 2 * o) =~= v.subrange(0, 2 * o));
-    (2) proof fn lemma_reduce_prefix(w: Seq<int>, o: nat)
-            requires w.len() == 32, o == 1 || o == 2 || o == 4 || o == 8 || o == 16,
-            ensures reduce(w, o)[0] == sum(w.subrange(0, 2 * o as int)),
-            decreases o,
-        { if o == 1 { lemma_round_halves(w, 1);
-                      assert(reduce(round(w, 1), 0) == round(w, 1));
-                      assert(sum(round(w, 1).subrange(0, 1).drop_last()) == 0); }
-          else { lemma_round_halves(w, o as int);
-                 lemma_reduce_prefix(round(w, o as int), o / 2); } }
-        warp_reduce: lemma_reduce_prefix(v, 16); assert(v.subrange(0, 32) =~= v);
+H2. (1) Three sequences for lemma_sum_add: the round's first o lanes, and the two halves of v's
+    2 * o prefix. Then lemma_sum_concat on the halves, and =~= for the halves glued together.
+    (2) A helper about any length-32 w and o in {1, 2, 4, 8, 16}, by induction with `decreases o`.
+    Both cases call lemma_round_halves(w, o). For o > 1, recurse on round(w, o) and o / 2. For
+    o == 1, mention the two terms that unfold only one level (R3). warp_reduce: the helper at 16,
+    then the first 32 entries of v are v.
+H3. The helper's claim, with o: nat:
+            reduce(w, o)[0] == sum(w.subrange(0, 2 * o as int)),
+    For o > 1 the recursive call gives this claim for round(w, o) at o / 2. Its right side is then
+    the sum of the first o entries of round(w, o), which is the left side of lemma_round_halves. For
+    o == 1 there is no call: reduce(round(w, 1), 0) has to be mentioned so that it unfolds. What is
+    it equal to?
 */

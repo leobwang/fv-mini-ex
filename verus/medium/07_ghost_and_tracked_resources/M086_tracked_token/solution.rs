@@ -7,6 +7,8 @@
 //   (outside it); open_and_fund opens vault 42 and funds it with a, threading the key through.
 //   Your code may not write `pub` or `impl`, so a helper added inside bank cannot hand anything
 //   (a field write, a Vault, a Key) out of it.
+//   The check does not see which vault a key was made for, only its id: new_vault takes any id, so
+//   the key of a second vault 42 also opens the first one.
 // BANNED: pub, impl
 //
 // GUIDE

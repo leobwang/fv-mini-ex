@@ -93,6 +93,9 @@ safe in exec code and gives `1 <= s.len() - 1 <= s.len()`.
 - **Other routes verify too.** `use vstd::slice::slice_subrange;` then `slice_subrange(s, 1,
   s.len() - 1)` has the same spec, and so does splitting twice with `s.split_at(k)`. All of them
   are sub-slicing; `&s[a..b]` is the short one. The checker cannot force one over the others.
+- **A view forgets the place.** `r@` lists the elements of `r`, not their addresses. On `[1, 1, 3]` the
+  pieces `&s[0..1]` and `&s[1..2]` have the same view `[1]`, so an `ensures` about `r@` cannot tell
+  them apart. Check the two bounds yourself.
 - **`s.to_vec()` is not supported** at this Verus version ("is not supported"); to copy a slice
   into a `Vec`, use `vstd::slice::slice_to_vec(s)`. The exercise needs no copy: the result
   borrows from `s`.

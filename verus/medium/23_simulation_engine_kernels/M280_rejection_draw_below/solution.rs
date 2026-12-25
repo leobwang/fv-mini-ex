@@ -18,6 +18,8 @@
 //   (c) accept_zone_whole_cycles(n): the number of accepted raw values, 2^32 - threshold(n), is a
 //       multiple of n. They are consecutive, so each remainder 0..n-1 occurs equally often among them.
 //       That is the counting behind "unbiased"; probability itself is not modeled.
+//   The check does not see whether the generator is uniform: from state 0, xs gives only 0, so for
+//   n = 3 every draw is rejected and the result is None.
 //
 // BANNED: u64, u128, usize, i64, i128, isize
 //

@@ -148,11 +148,10 @@ H2. on_ack: use_type_invariant(&*self) first. Then set posted before limit: the 
     adv, which is only known to be <= now, so posted must already be now. Raise limit only when
     adv > limit (R5). try_consume: use_type_invariant(&*self), return false if sent >= limit,
     else add one (E134's shape). lemma_no_rnr: one use_type_invariant line (R6).
-H3. on_ack:      proof { use_type_invariant(&*self); }
+H3. on_ack starts with
+                 proof { use_type_invariant(&*self); }
                  self.posted = Ghost(now);
-                 if adv > self.limit { self.limit = adv; }
-    try_consume: proof { use_type_invariant(&*self); }
-                 if self.sent >= self.limit { return false; }
-                 self.sent = self.sent + 1; true
-    lemma_no_rnr: use_type_invariant(c);
+    After the second line inv asks for limit <= now. The old inv gives limit <= posted, and the
+    `requires` gives the old posted <= now. In the other order, inv would ask for adv <= the old
+    posted, which nothing gives. In try_consume, which test makes sent + 1 <= limit true?
 */

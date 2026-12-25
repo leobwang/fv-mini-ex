@@ -100,8 +100,8 @@ The exercise is W1's shape with two `?` lines in front of the checked sum.
 
 ## Traps
 
-- **The checker does not force `?`.** A nested `match` on the two `checked_mul` results (as in
-  E047) also verifies, and so does `a.checked_mul(b)?.checked_add(c.checked_mul(d)?)` on one line.
+- **The checker does not force `?`.** `match` is banned here, but nested `if let`s on the two
+  `checked_mul` results also verify, and so does `a.checked_mul(b)?.checked_add(c.checked_mul(d)?)` on one line.
   The point is the `?` form: write it with two `let … = …?;` lines (R1).
 - **`?` gives the value, not the Option.** After `let x = a.checked_mul(b)?;`, `x` is a `u64`.
   Ending with a plain `u64` is a type error ("expected `Option<u64>`, found `u64`"): wrap it in

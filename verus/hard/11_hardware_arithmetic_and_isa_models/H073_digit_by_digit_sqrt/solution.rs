@@ -62,7 +62,7 @@ spec fn top(n: u32, i: nat) -> u64 {
     (n as u64) >> (32 - 2 * i) as u64
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; sqrt_step and inv_run use inv)
 // What holds after s.i cycles.
 spec fn inv(s: Sqrt) -> bool {
     &&& s.i <= 16

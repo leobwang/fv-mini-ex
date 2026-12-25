@@ -39,7 +39,7 @@ To try a step of the exercise, copy `problem.rs`, edit the copy and run `tools/c
 | Verus says | It means | Usual fix |
 |---|---|---|
 | bitvector assertion not satisfied | the bit-vector solver found a counterexample to the assert from its own `requires`: a bound is missing there (R2, R3, R5), or the fact is false (a wrong parity group in `enc`) | restate the bound in the assert's `requires`; otherwise test the spec fn on literals (R1) |
-| assertion failed | a plain `assert` (no `by (bit_vector)`) about `>>`, `&`, `^`, `|`: the ordinary solver does not know what they compute | add `by (bit_vector)` (R1) |
+| assertion failed | a plain `assert` (no `by (bit_vector)`) about `>>`, `&`, `^`, `\|`: the ordinary solver does not know what they compute | add `by (bit_vector)` (R1) |
 | postcondition not satisfied (`failed this postcondition` under one `ensures` clause) | no fact gives that clause. In `secded`: the bit_vector assert for that clause is missing, or it does not state what `dec`'s if-chain tests (R4). In `decode`: the exec expressions differ from the spec fns' bodies (R7) | the missing assert; in `decode`, copy the spec body exactly |
 | possible bit shift underflow/overflow (tree `s < 8 ✘`) | an exec `1u8 << s` with `s` not known to be below 8 | a `proof { }` block with a bit_vector bound (R6) |
 | unsupported for bit-vector: expression conversion Ctor(…) | a `by (bit_vector)` assert mentions an enum value (`Decoded::Clean(..)`), directly or inside an unfolded spec fn. Verus stops before verifying anything | assert the `u8` facts instead and let the ordinary solver handle the enum (R4) |
@@ -53,9 +53,10 @@ and an enum equation `e == Check::Good(v)` as two parts: `!(e is Bad)` (the vari
 ## Part 1 · `enc`
 
 Statement: `enc(d)` is the codeword for `d < 16` in the GOAL's layout: data bits at positions 3, 5,
-6, 7, Hamming parity at 1, 2, 4, overall parity at 0. You write its body. No lemma about `enc` alone
-is frozen: the `secded` lemma (Part 3) fails for any `enc` that is not a correct code, so write
-`enc` carefully and test it on literals first.
+6, 7, Hamming parity at 1, 2, 4, overall parity at 0. You write its body. The given lemma
+`enc_layout` checks exactly this layout, with one bit_vector assert for the data bits and one per parity
+group. It is needed because `secded` (Part 3) holds for other codes too: flipping position 0 in every
+codeword, with a matching `dec`, still corrects one error and detects two. Test `enc` on literals first.
 
 ### Testing bit-level spec fns
 
@@ -194,8 +195,9 @@ The exercise's `decode` is easiest as a copy: the eight bits as `let`s with `bit
   (measured). Assert the helpers' `u8` values instead.
 - **`i != j` matters** (R5). Without it the DoubleError assert is false at `i == j`: "bitvector
   assertion not satisfied".
-- **`enc` is only tested through `secded`.** A wrong parity group fails all three asserts at once
-  (measured: leaving out position 0). Test `enc(1) == 0x0F` and `enc(2) == 0x33` first (R1).
+- **An error in `enc_layout` is an error in `enc`.** The lemma is given; the failing assert names the
+  group that is wrong. A wrong group also fails `secded`'s asserts (measured: leaving out position 0
+  fails all three). Test `enc(1) == 0x0F` and `enc(2) == 0x33` first (R1).
 - **Exec code must copy the spec bodies exactly** (R7). `c & 1` for bit 0 is equal to
   `(c >> 0) & 1`, but the verifier does not know that, and `decode`'s postcondition fails
   (measured). Write `(c >> 0u8) & 1`.

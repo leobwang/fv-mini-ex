@@ -54,7 +54,8 @@ by `x`; the exec call `v.set(i, x)` on a `&mut Vec` changes `v@` to `old(v)@.upd
 ## Part 1 · `min_of_sorted`
 
 Statement: given a nonempty `v` that is sorted (`sorted(v@)`: for all `i < j`, `v[i] <= v[j]`),
-return a value `r` with `r <= v[i]` for every index `i`. `sorted` is opaque.
+return its smallest element: an `r` in `v` (`v@.contains(r)`) with `r <= v[i]` for every index `i`.
+`sorted` is opaque.
 
 ### Opaque predicates and reveal
 

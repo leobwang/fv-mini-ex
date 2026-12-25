@@ -82,28 +82,14 @@ fn grid_stride_indices(g: u32, stride: u32, n: u32) -> (out: Vec<u32>)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Describe out exactly: out[k] == k * stride + g, with the counter i == out.len() * stride + g
     stepped in a u64 (R1). The loop is W1's counting loop with a Vec; (3) is W2 with an offset g.
-H2. Invariants: stride > 0 (R2); i == out.len() * stride + g; out[k] == k * stride + g;
-    out[k] < n && out[k] < i; strictly increasing. Before the loop assert the zero product (R3);
-    in the body split (out.len() - 1 + 1) * stride after the push (R4). After the loop:
-    (1) the converse lemma at (out[k], stride, k, g) per k (R5, R6); (3) the identity at
-    (j, stride), the turn, the cancel at (q, out.len(), stride), then out[q] == j (R7–R10).
-H3. let mut out: Vec<u32> = Vec::new(); let mut i: u64 = g as u64; assert(0 * stride == 0);
-    while i < n as u64
-        invariant 0 < stride, i == out.len() * stride + g,
-            forall|k: int| 0 <= k < out.len() ==> out[k] == k * stride + g,
-            forall|k: int| 0 <= k < out.len() ==> out[k] < n && out[k] < i,
-            forall|j: int, k: int| 0 <= j < k < out.len() ==> out[j] < out[k],
-        decreases n + stride - i,
-    { out.push(i as u32);
-      proof { lemma_mul_is_distributive_add_other_way(stride as int, out.len() - 1, 1); }
-      i = i + stride as u64; }
-    assert forall|k: int| 0 <= k < out.len() implies out[k] % stride == g by {
-        lemma_fundamental_div_mod_converse(out[k] as int, stride as int, k, g as int); }
-    assert forall|j: u32| j < n && j % stride == g implies out@.contains(j) by {
-        let q = j as int / stride as int;
-        lemma_fundamental_div_mod(j as int, stride as int);
-        lemma_mul_is_commutative(stride as int, q);
-        lemma_mul_strict_inequality_converse(q, out.len() as int, stride as int);
-        assert(out[q] == j); }
-    out
+H2. Invariants: stride > 0 (R2); the counter i as the next index; the exact value of every entry;
+    linear bounds on every entry; strictly increasing. Before the loop assert the zero product (R3);
+    in the body split (out.len() - 1 + 1) * stride after the push (R4). After the loop: (1) the
+    converse lemma, once per entry k, with quotient k and remainder g (R5, R6); (3) the identity at
+    (j, stride), the turn, the cancel at (q, out.len(), stride), then the witness (R7–R10).
+H3. The equation that carries the proof is the one for the next index:
+        i == out.len() * stride + g
+    When the loop ends, i >= n. Take a j < n with j % stride == g, and let q = j / stride. The
+    division identity gives j == q * stride + g, so q * stride < out.len() * stride. Once stride is
+    cancelled, q is a position of out: which invariant, read at k == q, says that out holds j there?
 */

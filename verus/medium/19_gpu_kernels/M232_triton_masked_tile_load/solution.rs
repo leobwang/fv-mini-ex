@@ -115,20 +115,10 @@ H2. Outer invariant: the three requires, t.len() == i * 4, and the full rows (R4
     invariant: the same, plus i < 4 (R3), t.len() == i * 4 + j and the partial row (R4). Body:
     if r < m && c < k { assert(r * k + c < m * k) by (nonlinear_arith) requires …; push } else
     { push 0 }.
-H3. outer invariant:
-        a.len() == m * k, row0 + 4 <= usize::MAX, col0 + 4 <= usize::MAX, t.len() == i * 4,
-        forall|ii: int, jj: int| 0 <= ii < i && 0 <= jj < 4 ==>
-            #[trigger] t[ii * 4 + jj] == masked_at(a@, m as int, k as int, row0 + ii, col0 + jj),
-    inner invariant: the same with t.len() == i * 4 + j, plus i < 4 and
+H3. The partial-row invariant of the inner loop:
         forall|jj: int| 0 <= jj < j ==>
             #[trigger] t[i * 4 + jj] == masked_at(a@, m as int, k as int, row0 + i, col0 + jj),
-    body:
-        let r = row0 + i;
-        let c = col0 + j;
-        if r < m && c < k {
-            assert(r * k + c < m * k) by (nonlinear_arith) requires r < m, c < k;
-            t.push(a[r * k + c]);
-        } else {
-            t.push(0);
-        }
+    The full-rows invariant has the same right side with a second variable ii < i for the row. At
+    j == 4 the two together are the full rows up to i + 1. For the index bound in the body: which
+    two facts from the mask test does its requires list?
 */

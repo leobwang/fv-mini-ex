@@ -3,6 +3,8 @@
 //   all_satisfy(v, f) calls f on the elements of v, stopping at the first false, and reports
 //   whether all returned true.
 //   Its spec talks about f only through f.requires / f.ensures. Then use it with a closure.
+//   The check does not see the calls of f, only the result: a body that calls f once more after the
+//   first false passes too.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).

@@ -287,22 +287,14 @@ H1. Start from inv = safety(s) and let crash_inv and step_inv tell you what is m
     the cached blocks (R4). So inv must say which blocks the cache may hold (R2), and what a
     pending root points to (R3). The theorem is an induction over the run (R6) inside an assert
     forall (W2), as W2 does for the editor.
-H2. Five roles, six conjuncts: blocks.len() == 6; good(blocks, root) and safety(s); every key b of
-    pending is not live under root; with pending_root == Some(r), every key b of pending is not
-    live under r; with pending_root == Some(r), good(blocks, r) and view_at(blocks, r) ==
-    intended (one conjunct). Then init_inv, crash_inv, step_inv and inv_safe need only
-    `reveal(inv);`, inv_at is R6's induction with init_inv at 0, and the theorem is W2's assert
-    forall.
-H3. inv(s):  &&& s.blocks.len() == 6
-             &&& good(s.blocks, s.root)
-             &&& safety(s)
+H2. Five roles, six conjuncts. The disk has its 6 blocks. The durable root is good, and safety
+    holds. No cached block is live under root. While a root write is pending, no cached block is
+    live under that root either; and it is good and names the intended pages (one conjunct). With the
+    right inv, init_inv, crash_inv, step_inv and inv_safe need only `reveal(inv);`. inv_at is R6's
+    induction with init_inv at 0, and the theorem is W2's assert forall.
+H3. The conjunct for role 3, the cache against the current root:
              &&& forall|b: nat| #[trigger] s.pending.contains_key(b) ==> !live(s.blocks, s.root, b)
-             &&& s.pending_root matches Some(r) ==> forall|b: nat|
-                     #[trigger] s.pending.contains_key(b) ==> !live(s.blocks, r, b)
-             &&& s.pending_root matches Some(r) ==> good(s.blocks, r) && view_at(s.blocks, r) == s.intended
-    init_inv, crash_inv, step_inv, inv_safe: { reveal(inv); }
-    inv_at: if k == 0 { init_inv(bh[0]); } else { inv_at(bh, steps, k - 1);
-        step_inv(bh[k - 1], bh[k], steps[k - 1]); }
-    recovers_committed: assert forall|k: int| 0 <= k < bh.len() implies #[trigger] safety(bh[k])
-        by { inv_at(bh, steps, k); inv_safe(bh[k]); }
+    A Barrier or a Crash changes only cached blocks, so the table and the two pages that root names
+    stay as they are. Role 4 says the same about another root and holds only while there is one:
+    write it under `s.pending_root matches Some(r) ==>`. Which step of the run makes role 5 true?
 */

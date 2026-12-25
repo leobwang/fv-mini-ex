@@ -1,4 +1,4 @@
-/* Guide for H062 (Dijkstra, dense O(n^2) version).
+/* Guide for H062 (Dijkstra with a linear minimum scan, O(n^2 + m)).
 
 HOW TO USE THIS FILE
   The file verifies. Every entry is a small experiment. Verus checks saved files: keep the

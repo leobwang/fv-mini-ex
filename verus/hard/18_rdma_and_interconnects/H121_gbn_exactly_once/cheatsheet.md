@@ -1,4 +1,4 @@
-# H121 · Go-Back-N delivers each WRITE exactly once: cheatsheet
+# H121 · Go-Back-N delivers an ordered prefix and never acknowledges a missing WRITE: cheatsheet
 
 Exercise: [`problem.rs`](problem.rs).
 Verus companion: [`guide.rs`](guide.rs). Entry **Rn** here is function **rn_…** there, and

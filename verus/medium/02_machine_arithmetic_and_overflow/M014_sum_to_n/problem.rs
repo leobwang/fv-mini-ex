@@ -2,6 +2,8 @@
 // GOAL
 //   Compute 0 + 1 + ... + n with a loop (no closed formula in the code) and prove the
 //   result equals n(n+1)/2. The precondition bounds n so every partial sum fits in u64.
+//   The check does not see the loop, only the result: the closed formula passes too, but it skips
+//   the invariant, which is what this exercise teaches.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).

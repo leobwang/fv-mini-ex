@@ -245,7 +245,7 @@ spec fn flush(p: Seq<Instr>, dmem: Seq<u32>, ps: Pipe) -> IsaState {
   with ✘ on d. With e stated against the wrong register-file state: inv_step, with ✘ on d
   and on e.
 */
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; inv_step, run_inv and flush_retire use inv)
 // What holds in every pipeline state reached from init(rf).
 spec fn inv(p: Seq<Instr>, dmem: Seq<u32>, ps: Pipe) -> bool {
     true // TODO
