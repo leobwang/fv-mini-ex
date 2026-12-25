@@ -9,7 +9,8 @@ A problem folder is <lang>/<tier>/[<topic>/]<ID>_<name>/ holding problem, soluti
     hole (Lean: each spec theorem with a hole, and each spec def/abbrev whose body is a hole);
   * the guide is named after the problem: Lean `namespace <ID>Guide`, Dafny `module <ID>Guide`,
     Verus a first line `/* Guide for <ID> (…`;
-  * every relative link in cheatsheet.md resolves to a file;
+  * every relative link in cheatsheet.md resolves to a file, and every table row in it has as many cells as
+    the table's header (a `|` inside a cell, also inside backticks, is written `\|`);
   * no `set_option maxHeartbeats`/`maxRecDepth` in problem, solution or guide (Lean);
   * the guide verifies (Lean: compiles with no errors, warnings or `sorry`);
   * the guide uses none of the problem's BANNED names (same matching as ./check) and none of its
@@ -268,6 +269,23 @@ DECL_HEAD = re.compile(r"(?:theorem|lemma|def|abbrev|method|function|predicate|"
 IMPORT_LINE = re.compile(r"^\s*(?:import|use|include)\s")
 
 
+def table_issues(name: str, text: str) -> list[str]:
+    """Rows that a Markdown renderer would cut or shift: it splits a row at every `|` without a backslash."""
+    cells = lambda l: len(re.split(r"(?<!\\)\|", re.sub(r"(?<!\\)\|\s*$", "", l.strip().removeprefix("|"))))
+    out, lines, fence, width = [], text.split("\n"), False, 0
+    for i, l in enumerate(lines):
+        if re.match(r"\s*(```|~~~)", l):
+            fence = not fence
+        if fence or not l.lstrip().startswith("|"):
+            width = 0
+            continue
+        if not width and i + 1 < len(lines) and re.match(r"\s*\|[\s:|-]*-[\s:|-]*$", lines[i + 1]):
+            width = cells(l)
+        elif width and cells(l) != width:
+            out.append(f"{name} line {i + 1}: {cells(l)} table cells, the header has {width} (write `\\|` for a bar in a cell)")
+    return out
+
+
 def spoiler_issues(problem: str, guide: str, lang=None) -> list[str]:
     lang = lang or check.LANGS["lean"]
     norm = lambda s: re.sub(r"\s+", " ", s).strip()
@@ -298,6 +316,7 @@ def check_lean_folder(folder: Path, frozen: dict) -> list[str]:
     pid = re.match(r"([EMH]\d{2,3})_", folder.name)[1]
     issues += guide_name_issues(pid, guide, "lean")
     issues += link_issues(folder)
+    issues += table_issues("cheatsheet.md", (folder / "cheatsheet.md").read_text())
     issues += [f"guide.lean uses a forbidden construct: {h}" for h in check.forbidden_hits(guide, check.LANGS["lean"])]
     issues += [f"guide.lean: {m[0]} is not allowed" for m in
                HEARTBEATS.finditer(check.strip_comments(guide, check.LANGS["lean"]))]
@@ -547,6 +566,7 @@ def check_smt_folder(folder: Path, frozen: dict, lang, verbose: bool) -> list[st
     pid = re.match(r"([EMH]\d{2,3})_", folder.name)[1]
     issues += guide_name_issues(pid, guide, lang.name)
     issues += link_issues(folder)
+    issues += table_issues("cheatsheet.md", (folder / "cheatsheet.md").read_text())
     banned = frozen.get(pid, {}).get("banned") or check.banned_names(problem)
     no_imports = "\n".join("" if IMPORT_LINE.match(l) else l for l in guide.split("\n"))
     issues += [f"guide {h}" for h in check.banned_hits(no_imports, lang, banned)]

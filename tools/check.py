@@ -6,6 +6,7 @@ Learner use:
   ./check dafny                 check every Dafny problem
   ./check lean E007 M012        check specific problems
   ./check -v verus E003         also print the verifier output
+  ./check --hint 1 verus E003   print only the first hint (2 and 3: the next ones)
   ./check --scratch FILE        verify any .dfy/.rs file (e.g. a copy of problem.<ext> for a
                                 checkpoint experiment) with the learner settings; no spec check
 
@@ -23,7 +24,8 @@ folders); single-file problems and a <lang>/solutions/ tree are rejected.
 A problem PASSES when the verifier accepts the file, nothing forbidden appears
 in the code, and every BEGIN SPEC ... END SPEC region is byte-identical
 (modulo trailing whitespace) to the frozen stub. Dafny and Verus also check that the
-frozen text still counts (see "tampering"); tools/test_check.py tests that part.
+frozen text still counts and that nothing is added to a frozen contract (see "tampering");
+tools/test_check.py tests that part.
 """
 from __future__ import annotations
 
@@ -35,6 +37,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -61,6 +64,15 @@ SPEC_BEGIN_RE = re.compile(r"^\s*(?:--|//)\s*BEGIN SPEC\s*$")
 SPEC_END_RE = re.compile(r"^\s*(?:--|//)\s*END SPEC\s*$")
 
 
+# Attributes that cannot make a false claim pass. All others are refused: axiom, extern, verify, only,
+# selective_checking, autoReq, ...
+DAFNY_ATTRS = ("autocontracts|compile|contradiction|error|fuel|induction|inductionTrigger|isolate|isolate_assertions|"
+               "nativeType|nowarn|opaque|print|resource_limit|rlimit|split_here|subsumption|tailrecursion|test|timeLimit|"
+               "timeLimitMultiplier|trigger|vcs_split_on_every_assert")
+DAFNY_AT_ATTRS = ("AutoContracts|Compile|Contradiction|Fuel|Induction|InductionTrigger|IsolateAssertions|Print|"
+                  "ResourceLimit|TailRecursion|Test|TimeLimit|TimeLimitMultiplier|Trigger")
+
+
 @dataclass
 class Lang:
     name: str
@@ -81,7 +93,8 @@ LANGS = {
             (r"\bimplemented_by\b", "implemented_by"),
             (r"@\[\s*extern\b", "extern"),
             (r"\bunsafe\b", "unsafe"),
-            (r"debug\.skipKernelTC", "skipKernelTC"),
+            (r"skipKernelTC|addDeclWithoutChecking", "a declaration that the kernel does not check"),
+            (r"`\(\s*(?:command\s*\|)?\s*#|printAxioms|\bcommand_elab\b|@\[[^\]]*\bmacro\b", "a macro on a # command (the checker's probes)"),
         ],
     ),
     "dafny": Lang(
@@ -89,10 +102,9 @@ LANGS = {
         [
             (r"\bassume\b", "assume"),
             (r"\bexpect\b", "expect (the verifier assumes it)"),
-            (r"\{:\s*axiom\b", "{:axiom}"),
-            (r"\{:\s*extern\b", "{:extern}"),
-            (r"\{:\s*verify\s+false", "{:verify false}"),
-            (r"\{:\s*(only|focus)\b", "{:only}/{:focus}"),
+            (rf"\{{:\s*(?!(?:{DAFNY_ATTRS})\b)[^}}\s]*", "attribute not on the checker's list"),
+            (rf"(?<![\w'?])@\s*(?!(?:{DAFNY_AT_ATTRS})\b)[A-Z]\w*", "attribute not on the checker's list"),
+            (r"\bdecreases\s*\*", "decreases * (a method that never ends proves any postcondition)"),
         ],
     ),
     "verus": Lang(
@@ -140,7 +152,10 @@ def run(cmd: list[str], cwd: Path | None = None, timeout: int = 1800) -> tuple[i
                            text=True, timeout=timeout)
         return p.returncode, p.stdout
     except subprocess.TimeoutExpired as e:
-        return 124, (e.stdout or "") + f"\n[timed out after {timeout}s]"
+        got = e.stdout or ""
+        if isinstance(got, bytes):  # subprocess hands back undecoded bytes on a timeout
+            got = got.decode(errors="replace")
+        return 124, got + f"\n[timed out after {timeout}s]"
 
 
 # ---------------------------------------------------------------- source scanning
@@ -221,7 +236,7 @@ def strip_comments(src: str, lang: Lang) -> str:
 def spec_regions(src: str) -> list[tuple[int, str]]:
     """[(start line, normalized text)] for each BEGIN SPEC ... END SPEC region."""
     regions, cur, start = [], None, 0
-    for ln, line in enumerate(src.splitlines(), 1):
+    for ln, line in enumerate(src.split("\n"), 1):  # splitlines() would also cut at U+2028
         if SPEC_BEGIN_RE.match(line):
             if cur is not None:
                 raise ValueError(f"line {ln}: nested BEGIN SPEC")
@@ -321,7 +336,7 @@ def forbidden_hits(src: str, lang: Lang) -> list[str]:
     for rx, why in lang.forbidden:
         for m in re.finditer(rx, code):
             ln = code.count("\n", 0, m.start()) + 1
-            hits.append(f"line {ln}: {why}")
+            hits.append(f"line {ln}: {why}" + (f": {m[0].strip()}" if "checker's list" in why else ""))
     return hits
 
 
@@ -415,8 +430,9 @@ LIBS = {"vstd", "std", "core", "alloc", "builtin", "builtin_macros", "verus_buil
 
 
 def code_only(src: str, lang: Lang) -> str:
-    """The live code: no comments, strings or char literals, lines kept."""
-    return CODE_CHAR_RE.sub("' '", strip_comments(src, lang))
+    """The live code: no comments, strings or char literals, lines kept. In Rust `r#name` is `name`."""
+    code = CODE_CHAR_RE.sub("' '", strip_comments(src, lang))
+    return re.sub(r"\br#(?=[A-Za-z_])", "", code) if lang.name == "verus" else code
 
 
 def enclosing(code: str) -> list[list[str]]:
@@ -474,12 +490,116 @@ def rust_uses(code: str) -> dict[str, str]:
     return out
 
 
-def spec_env(src: str, lang: Lang) -> dict:
-    """What a stub's frozen text depends on outside itself."""
+# A frozen contract ends at END SPEC, but the verifier reads on: `requires false` or `|| true` on the next
+# line would still belong to it, and `ghost` on the line before BEGIN SPEC to its first declaration. A seam
+# is what stands on the two sides of a region: the modifier before it, the first token after it, and the
+# header clauses between it and the body (or the next region).
+CLAUSE_WORDS = {"requires", "ensures", "reads", "modifies", "decreases", "invariant", "recommends", "returns",
+                "when", "via", "opens_invariants", "no_unwind", "invariant_except_break"}
+FREE_CLAUSES = {"ensures", "decreases", "invariant", "invariant_except_break"}  # more to prove, never less
+MODIFIERS = (r"ghost|static|abstract|opaque|twostate|least|greatest|transparent|replaceable|by|"
+             r"pub|open|closed|proof|spec|exec|broadcast|uninterp|axiom|tracked|const|async")
+SEAM_TOKEN_RE = re.compile(r"[A-Za-z_][\w'?]*|\d[\w.]*|<==>|==>|<==|===|=~=|&&&|\|\|\||&&|\|\||==|!=|<=|>=|::|:=|"
+                           r"=>|->|\.\.|\S")
+CONTINUES = {"||", "&&", "==>", "<==", "<==>", "===", "=~=", "&&&", "|||", "==", "!=", "<", "<=", ">", ">=", "+",
+             "-", "*", "/", "%", "&", "|", "^", ".", "..", "[", "(", "!", "in", "is", "as", "::", "implies", ","}
+OPERAND_AFTER = CONTINUES - {"!"} | {"!", "=>", "then", "else", "if", ":=", "->"}
+
+
+def seam_after(code: str, verus: bool = False) -> dict:
+    """{"next": first token after a region, "clauses": the header clauses before the body, "odd": tokens that
+    make the header unreadable}. `code` is comment-free and ends where the next region starts."""
+    toks = SEAM_TOKEN_RE.findall(code)
+    out: dict = {"next": toks[0] if toks else "", "clauses": [], "odd": []}
+    if out["next"] == "by" and toks[1:2] == ["method"]:
+        out["next"] = "by method"
+    if out["next"] not in CLAUSE_WORDS and not (out["next"] == "{" and toks[1:2] == [":"]):
+        return out
+    depth, prev, bars = 0, "", 0
+    for i, t in enumerate(toks):
+        # Can a `{` here still belong to the clause (a set)? After a closing bar, as in `decreases |s|`, after
+        # `decreases *` and, in Verus, after a comma it is the body.
+        operand = prev in CLAUSE_WORDS | {"multiset", "iset"} or prev in OPERAND_AFTER and not (
+            prev == "*" and toks[i - 2] in CLAUSE_WORDS or prev == "|" and bars % 2 == 0 or prev == "," and verus)
+        if t == "{" and depth == 0 and toks[i + 1:i + 2] != [":"] and not operand:
+            break  # the body; any other brace is a set, an attribute or inside parentheses
+        depth += (t in "([{") - (t in ")]}")
+        if depth < 0 or t in ("method", "lemma", "class", "module", "fn"):
+            break
+        if t in CLAUSE_WORDS:
+            out["clauses"].append(t); bars = 0
+        elif t == "match" and depth == 0:
+            out["odd"].append(t)  # its braces cannot be told from a body
+        bars += t == "|"
+        prev = t
+    out["clauses"] = sorted(set(out["clauses"]))
+    return out
+
+
+def seams(src: str, lang: Lang) -> list[dict]:
+    code = code_only(src, lang).split("\n")
+    raw = src.split("\n")
+    begins = [i for i, l in enumerate(raw) if SPEC_BEGIN_RE.match(l)]
+    ends = [i for i, l in enumerate(raw) if SPEC_END_RE.match(l)]
+    out = []
+    for k, (b, e) in enumerate(zip(begins, ends)):
+        before = "\n".join(code[ends[k - 1] + 1 if k else 0:b])
+        m = re.search(rf"\b({MODIFIERS})\s*(?:\([^)]*\)\s*)?$", before)
+        nxt = begins[k + 1] if k + 1 < len(begins) else len(raw)
+        frozen = "\n".join(code[b + 1:e]).rstrip()
+        out.append({"before": m[1] if m else "", "open": not re.search(r"[\w)\]}'\"?]$", frozen),
+                    **seam_after("\n".join(code[e + 1:nxt]), lang.name == "verus")})
+    return out
+
+
+def merge_seams(files: list[list[dict]]) -> list[dict]:
+    """What the stub and the solution have at each seam: a learner's file may have any of it."""
+    return [{"before": sorted({s["before"] for s in at}), "next": sorted({s["next"] for s in at}),
+             "clauses": sorted({c for s in at for c in s["clauses"]} - FREE_CLAUSES)}
+            for at in zip(*files)]
+
+
+def seam_hits(src: str, lang: Lang, want: list[dict]) -> list[str]:
+    hits = []
+    got = seams(src, lang)
+    ends = [i for i, l in enumerate(src.split("\n"), 1) if SPEC_END_RE.match(l)]
+    if len(got) != len(want):
+        return [f"expected {len(want)} BEGIN/END SPEC pairs, found {len(got)}"]
+    for ln, g, w in zip(ends, got, want):
+        header = bool({"{", "by method"} & set(w["next"]) or CLAUSE_WORDS & set(w["next"]))
+        if g["before"] not in w["before"]:
+            hits.append(f"line {ln}: `{g['before'] or 'nothing'}` before this frozen region changes what it declares")
+        if g["next"] in CONTINUES and g["next"] not in w["next"] and not g["open"] \
+                or "by method" in w["next"] and g["next"] != "by method" \
+                or header and g["next"] not in w["next"] and g["next"] not in CLAUSE_WORDS | {"{", ""}:
+            hits.append(f"line {ln}: `{g['next']}` after END SPEC continues or replaces the frozen header; "
+                        f"expected {' or '.join('`' + x + '`' for x in w['next'] if x) or 'nothing'}")
+        extra = [c for c in g["clauses"] if c not in w["clauses"] and c not in FREE_CLAUSES]
+        if extra:
+            hits.append(f"line {ln}: the contract is frozen: {', '.join(extra)} may not be added after END SPEC")
+        if g["odd"] and lang.name == "dafny":  # Verus fixes the order of the clauses: no `requires` can follow
+            hits.append(f"line {ln}: write the clause after END SPEC without {', '.join(g['odd'])}")
+    return hits
+
+
+# Sound in themselves, but they assume something at every use: an empty type, a type invariant.
+SPECIAL = {"dafny": {"witness *": r"\bwitness\s*\*"},
+           "verus": {"type_invariant": r"\btype_invariant\b"}}
+
+
+def special(src: str, lang: Lang) -> dict[str, int]:
+    """{construct: line} of those used outside the frozen regions."""
+    free = code_only(blank_spec_regions(src), lang)
+    return {k: free.count("\n", 0, m.start()) + 1 for k, rx in SPECIAL[lang.name].items() if (m := re.search(rx, free))}
+
+
+def spec_env(src: str, lang: Lang, others: list[str] = []) -> dict:
+    """What a stub's frozen text depends on outside itself. `others`: the solution, for the seams."""
     code = code_only(src, lang)
     around = enclosing(code)
     live = code.split("\n")
-    env: dict = {"in": []}
+    env: dict = {"in": [], "seams": merge_seams([seams(s, lang) for s in [src, *others]]),
+                 "special": sorted({k for s in [src, *others] for k in special(s, lang)})}
     for start, text in spec_regions(src):
         # The first line of the region that holds code; the marker is line `start` (1-based).
         n = len(text.split("\n"))
@@ -501,13 +621,12 @@ def tamper_hits(src: str, lang: Lang, entry: dict) -> list[str]:
     except ValueError:
         return []  # reported by spec_problems
     code = code_only(src, lang)
-    live = code.split("\n")
+    live, raw = code.split("\n"), src.split("\n")
     hits = []
     for start, text in regs:
-        want = code_only(text, lang).split("\n")
-        got = live[start:start + len(text.split("\n")) + 2]
-        if [w.split() for w in want if w.strip()] and not any(l.strip() for l in got):
-            hits.append(f"line {start}: the frozen spec is inside a comment or a string")
+        end = next(i for i in range(start, len(raw)) if SPEC_END_RE.match(raw[i]))
+        if code_only(text, lang).split() != "\n".join(live[start:end]).split():
+            hits.append(f"line {start}: the frozen spec is (partly) inside a comment or a string")
     if lang.name == "dafny":
         hits += [f"line {code.count(chr(10), 0, m.start()) + 1}: include (included files are not verified)"
                  for m in re.finditer(r"^\s*include\b", code, re.M)]
@@ -519,6 +638,9 @@ def tamper_hits(src: str, lang: Lang, entry: dict) -> list[str]:
             if a != b:
                 hits.append(f"line {start}: the frozen spec was moved: it sits in {a or 'the top level'}, "
                             f"not {b or 'the top level'}")
+    hits += seam_hits(src, lang, want["seams"]) if "seams" in want else ["no frozen seams (author: run ./check --freeze)"]
+    hits += [f"line {ln}: `{k}` is not allowed here: the stub and the solution do not use it"
+             for k, ln in special(src, lang).items() if k not in want.get("special", [])]
     if lang.name != "verus":
         return hits
     at = lambda m: f"line {code.count(chr(10), 0, m.start()) + 1}"
@@ -572,19 +694,19 @@ LEAN_VALUE_KINDS = ("def", "abbrev", "instance")  # value frozen when the stub g
 def lean_decls(src: str) -> list[tuple[str, str]]:
     """(fully qualified name, kind) of each named declaration inside spec regions."""
     decls, stack, in_spec = [], [], False
-    for line in src.splitlines():
+    for line, code in zip(src.split("\n"), strip_comments(src, LANGS["lean"]).split("\n")):
         if SPEC_BEGIN_RE.match(line):
             in_spec = True; continue
         if SPEC_END_RE.match(line):
             in_spec = False; continue
-        s = line.strip()
+        s = code.strip()
         if m := re.match(r"namespace\s+(\S+)", s):
             stack.append(m[1])
-        elif re.match(r"section\b", s):
+        elif re.match(r"(?:(?:@\[[^\]]*\]|public|noncomputable|meta)\s+)*section\b|mutual\b", s):
             stack.append(None)
-        elif re.match(r"end\b", s) and stack and not in_spec:
+        elif re.match(r"end\b", s) and stack:
             stack.pop()
-        elif in_spec and (m := LEAN_DECL_RE.match(line)):
+        elif in_spec and (m := LEAN_DECL_RE.match(code)):
             prefix = ".".join(x for x in stack if x)
             kind = "inductive" if m[1].startswith("class") and "inductive" in m[1] else m[1]
             decls.append((f"{prefix}.{m[2]}" if prefix else m[2], kind))
@@ -593,6 +715,9 @@ def lean_decls(src: str) -> list[tuple[str, str]]:
 
 def lean_ident(name: str) -> str:
     return ".".join(f"\u00ab{c}\u00bb" for c in name.split("."))
+
+
+LEAN_ERROR_RE = re.compile(r"^\S*:\d+:\d+: error", re.M)
 
 
 @dataclass
@@ -604,7 +729,26 @@ class LeanRun:
     values: dict[str, str]         # name -> hash of its pp.all value (requested names only)
 
 
-def lean_run(p: Problem, value_names: list[str] | None = None) -> LeanRun:
+# Prints the type (and value) of a declaration with the name of every unused lambda argument replaced by `_`.
+LEAN_PLAIN = """
+open Lean Meta in
+partial def FVPlain.go : Expr → Expr
+  | .lam n d b i => .lam (if b.hasLooseBVar 0 then n else `_x) (go d) (go b) i
+  | .forallE n d b i => .forallE n (go d) (go b) i
+  | .letE n t v b i => .letE n (go t) (go v) (go b) i
+  | .app f a => .app (go f) (go a)
+  | .mdata m e => .mdata m (go e)
+  | .proj n i e => .proj n i (go e)
+  | e => e
+open Lean Meta Elab Command in
+elab "#fvplain " v:(&"value")? n:ident : command => liftTermElabM do
+  let c ← getConstInfo (← realizeGlobalConstNoOverload n)
+  let e := if v.isSome then c.value?.getD c.type else c.type
+  withOptions (fun o => ((o.setBool `pp.all true).setBool `pp.deepTerms true).set `pp.maxSteps (100000000 : Nat)) do logInfo m!"{FVPlain.go e}"
+"""
+
+
+def lean_run(p: Problem, value_names: list[str] | None = None, plain: bool = False) -> LeanRun:
     """Compile the file with probes appended: #print axioms per spec declaration, and the
     fully explicit (pp.all) type of each, plus the value of the given definitions. Hashing the
     elaborated form catches context tricks (variable, open, instances, notation, macros) that
@@ -613,13 +757,19 @@ def lean_run(p: Problem, value_names: list[str] | None = None) -> LeanRun:
     decls = lean_decls(src)
     if value_names is None:
         value_names = [n for n, k in decls if k in LEAN_VALUE_KINDS]
-    probe = ["", ""]
+    sec = f"FVSEC{secrets.token_hex(8)}"  # the file cannot print it, so its own output cannot pass for a probe's
+    full = "set_option pp.maxSteps 100000000 in set_option pp.deepTerms true in set_option pp.all true in"
+    probe = ["", "", f'#eval "{sec} axioms"']
     probe += [f"#print axioms {lean_ident(n)}" for n, k in decls if k in LEAN_PROOF_KINDS]
     for n, _ in decls:
-        probe += [f'#eval "FVSEC type {n}"', "set_option pp.all true in", f"#check @{lean_ident(n)}"]
+        probe += [f'#eval "{sec} type {n}"'] + ([f"#fvplain {lean_ident(n)}"] if plain else
+                                                 [full, f"#check @{lean_ident(n)}"])
     for n in value_names:
-        probe += [f'#eval "FVSEC value {n}"', "set_option pp.all true in", f"#print {lean_ident(n)}"]
-    probe += ['#eval "FVSEC end"', ""]
+        probe += [f'#eval "{sec} value {n}"'] + ([f"#fvplain value {lean_ident(n)}"] if plain else
+                                                  [full, f"#print {lean_ident(n)}"])
+    probe += [f'#eval "{sec} end"', ""]
+    if plain:
+        probe.insert(2, LEAN_PLAIN)
     tmpdir = ROOT / "lean" / ".lake" / "fvcheck"
     tmpdir.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", suffix=".lean", dir=tmpdir, delete=False) as f:
@@ -632,22 +782,48 @@ def lean_run(p: Problem, value_names: list[str] | None = None) -> LeanRun:
     out = out.replace(tmp, p.rel)
     ok = code == 0 and not re.search(r"(^|\n)\S*:\d+:\d+: error", out)
     axioms: dict[str, set[str]] = {}
-    for m in re.finditer(r"'(\S+)' depends on axioms: \[(.*?)\]", out, re.S):
-        axioms[m[1]] = {a.strip() for a in m[2].split(",") if a.strip()}
-    for m in re.finditer(r"'(\S+)' does not depend on any axioms", out):
-        axioms[m[1]] = set()
     types: dict[str, str] = {}
     values: dict[str, str] = {}
-    parts = re.split(r'^"FVSEC (type|value|end) ?(.*)"$', out, flags=re.M)
+    parts = re.split(rf'^"{sec} (axioms|type|value|end) ?(.*)"$', out, flags=re.M)
     # parts = [prefix, kind, name, body, kind, name, body, ...]
     for i in range(1, len(parts) - 2, 3):
         kind, name, body = parts[i], parts[i + 1], parts[i + 2]
-        if kind == "end":
+        if kind == "axioms":
+            for m in re.finditer(r"'(\S+)' depends on axioms: \[(.*?)\]", body, re.S):
+                axioms[m[1]] = {a.strip() for a in m[2].split(",") if a.strip()}
+            for m in re.finditer(r"'(\S+)' does not depend on any axioms", body):
+                axioms[m[1]] = set()
+        if kind in ("axioms", "end"):
             continue
         text = "\n".join(l.rstrip() for l in body.strip().splitlines())
         (types if kind == "type" else values)[name] = sha(text)
-    printed = "\n".join(l for l in out.splitlines() if not l.startswith('"FVSEC'))
+    # What the learner sees: the messages about the file. The probes' own output starts at the first marker;
+    # an error there (a frozen declaration that did not compile) matters only if the file shows none.
+    printed = parts[0].rstrip()
+    if not ok and not LEAN_ERROR_RE.search(printed):
+        printed += "\n" + "\n".join(l for l in "\n".join(parts[3::3]).splitlines() if LEAN_ERROR_RE.match(l))
     return LeanRun(ok, printed, axioms, types, values)
+
+
+def only_unused_names_differ(p: Problem, entry: dict, changed: list[str]) -> bool:
+    """`fun x => c` and `fun i => c` mean the same, but print differently, and moving a helper into a proof can
+    change which of the two Lean writes into a type (H060). The solution has the frozen meaning, so compare
+    with it after replacing the names of unused lambda arguments. Any doubt counts as a real change."""
+    sol = p.path.with_name("solution.lean")
+    if not sol.exists():
+        folder = next((q.path for q in problems(p.lang, True) if q.pid == p.pid), None)
+        if folder is None:
+            return False
+        sol = folder
+    ref = Problem(p.lang, p.pid, p.tier, sol, p.topic)
+    vals = list(entry["elab"]["values"])
+    r = lean_run(ref, vals)
+    if not r.ok or r.types != entry["elab"]["types"] or any(r.values.get(n) != h for n, h in entry["elab"]["values"].items()):
+        return False  # not a trustworthy reference
+    a, b = lean_run(p, vals, plain=True), lean_run(ref, vals, plain=True)
+    if not (a.ok and b.ok):  # for example a file that does not import Lean
+        return False
+    return all(n in b.types and a.types.get(n) == b.types[n] and a.values.get(n) == b.values.get(n) for n in changed)
 
 
 def verify_lean(p: Problem, mode: str, entry: dict | None = None) -> tuple[str, str]:
@@ -663,9 +839,10 @@ def verify_lean(p: Problem, mode: str, entry: dict | None = None) -> tuple[str, 
     if elab:
         changed = [n for n, h in elab["types"].items() if r.types.get(n) != h]
         changed += [n for n, h in elab["values"].items() if r.values.get(n) != h]
-        if changed:
+        if changed and not only_unused_names_differ(p, entry, changed):
             return "FAIL", out + (f"\n[checker] the elaborated meaning of frozen declarations changed: {changed}"
-                                  " (did code outside the spec add a variable, open, instance or notation?)")
+                                  " (did code outside the spec add a variable, open, instance, notation or"
+                                  " `set_option`? Scope such an option to one declaration with `in`.)")
     allowed = set((entry or {}).get("axioms") or LEAN_ALLOWED_AXIOMS)
     holes = [n for n, ax in r.axioms.items() if "sorryAx" in ax]
     bad = {n: ax - allowed - {"sorryAx"} for n, ax in r.axioms.items()}
@@ -675,12 +852,16 @@ def verify_lean(p: Problem, mode: str, entry: dict | None = None) -> tuple[str, 
     if holes:
         done = len(names) - len(holes)
         return "TODO", out + f"\n[checker] {done}/{len(names)} spec declarations sorry-free; still open: {holes}"
-    return "PASS", out
+    used = sorted(set().union(*r.axioms.values()))
+    return "PASS", out + f"\n[checker] all {len(names)} spec declarations done; axioms used: {', '.join(used) or 'none'}"
 
 
 def verify_dafny(p: Problem, mode: str, entry: dict | None = None) -> tuple[str, str]:
-    cmd = [tool("dafny"), "verify", "--resource-limit", str(DAFNY_RLIMIT[mode]), "--cores", "2", p.rel]
-    code, out = run(cmd, cwd=ROOT)
+    return dafny_file(p.rel, mode)
+
+
+def dafny_file(path: str, mode: str) -> tuple[str, str]:
+    code, out = run([tool("dafny"), "verify", "--resource-limit", str(DAFNY_RLIMIT[mode]), "--cores", "2", path], cwd=ROOT)
     if code == 0:
         return "PASS", out
     if "verified" in out and "error" in out and "resolution/type errors" not in out:
@@ -689,8 +870,13 @@ def verify_dafny(p: Problem, mode: str, entry: dict | None = None) -> tuple[str,
 
 
 def verify_verus(p: Problem, mode: str, entry: dict | None = None) -> tuple[str, str]:
-    cmd = [tool("verus"), "--crate-type=lib", "--no-cheating", "--rlimit", str(VERUS_RLIMIT[mode]),
-           "--num-threads", "2", p.rel]
+    return verus_file(p.rel, mode)
+
+
+def verus_file(path: str, mode: str) -> tuple[str, str]:
+    name = re.sub(r"\W", "_", Path(path).stem)  # a copy may be called `problem copy.rs` or `problem.copy.rs`
+    cmd = [tool("verus"), "--crate-type=lib", "--crate-name", name if re.match(r"[A-Za-z_]", name) else f"f_{name}",
+           "--no-cheating", "--rlimit", str(VERUS_RLIMIT[mode]), "--num-threads", "2", path]
     if mode == "learner":
         cmd.insert(-1, "--expand-errors")  # a failed spec fn is shown as a ✔/✘ tree of its parts
     code, out = run(cmd, cwd=ROOT)
@@ -720,7 +906,17 @@ def wellformed(p: Problem) -> tuple[bool, str]:
 # ---------------------------------------------------------------- commands
 
 
+def not_text(p: Problem) -> str | None:
+    try:
+        p.path.read_text()
+    except UnicodeDecodeError as e:
+        return f"the file is not UTF-8 text: {e}"
+    return None
+
+
 def check_one(p: Problem, mode: str, frozen: dict) -> tuple[str, list[str], str]:
+    if why := not_text(p):
+        return "FAIL", [why], ""
     src = p.path.read_text()
     issues = [f"forbidden: {h}" for h in forbidden_hits(src, p.lang)]
     issues += spec_problems(src, p.pid, frozen)
@@ -733,6 +929,8 @@ def check_one(p: Problem, mode: str, frozen: dict) -> tuple[str, list[str], str]
 
 
 def check_stub(p: Problem, frozen: dict) -> tuple[str, list[str], str]:
+    if why := not_text(p):
+        return "FAIL", [why], ""
     src = p.path.read_text()
     issues = []
     h = parse_header(src)
@@ -783,7 +981,8 @@ def freeze_entry(p: Problem) -> dict:
         print(f"warning: {p.rel} has no spec regions")
     entry = {"spec": [sha(t) for _, t in regs], "banned": banned_names(src)}
     if p.lang.name != "lean":
-        entry["env"] = spec_env(src, p.lang)
+        sol = p.path.with_name("solution" + p.lang.ext)
+        entry["env"] = spec_env(src, p.lang, [sol.read_text()] if sol.exists() else [])
     if p.lang.name == "lean":
         decls = lean_decls(src)
         entry["axioms"] = allowed_axioms(src)
@@ -811,13 +1010,26 @@ def freeze_lang(lang: Lang, ids: set[tuple[str, int]], jobs: int) -> None:
     print(f"froze {len(todo)} specs ({len(specs)} total) -> {out.relative_to(ROOT)}")
 
 
+def md_cell(text: str) -> str:
+    """Header text as one Markdown table cell: `|`, `<` and a single backtick would otherwise end the cell,
+    start an HTML tag or open a code span."""
+    if text.count("`") % 2:
+        text = text.replace("`", "\\`")
+        spans = [text]
+    else:
+        spans = re.split(r"(`[^`]*`)", text)
+    out = "".join(x if i % 2 else x.replace("<", "&lt;") for i, x in enumerate(spans))
+    return re.sub(r"(?<!\\)\|", r"\\|", out)
+
+
 def index(langs: list[Lang]) -> None:
     for lang in langs:
         groups: dict[tuple[str, str], list[str]] = {}
         for p in problems(lang, solutions=False):
             h = parse_header(p.path.read_text()) or {"title": "?", "time": "?", "tags": "?"}
             link = p.path.relative_to(ROOT / lang.name)
-            groups.setdefault((p.tier, p.topic), []).append(f"| {p.pid} | [{h['title']}]({link}) | {h['time']} | {h['tags']} |")
+            groups.setdefault((p.tier, p.topic), []).append(
+                f"| {p.pid} | [{md_cell(h['title'])}]({link}) | {md_cell(h['time'])} | {md_cell(h['tags'])} |")
         md = [f"# {lang.name.capitalize()} problems", "",
               "Generated by `./check --index`. `[Rnn]` marks a problem that also appears in the other languages.", ""]
         for t in TIERS:
@@ -852,21 +1064,42 @@ def _drop_trigger_notes(lines: list[str]) -> tuple[list[str], int]:
     return kept, hidden
 
 
-def tail(out: str, n: int = 25) -> str:
+# `file:line:col: error: ...` (Lean), `file(line,col): Error: ...` (Dafny), `error: ...` then `--> file` (Verus)
+_ERROR_HEAD = re.compile(r"^(?:\S+:\d+:\d+: error\b|\S+\(\d+,\d+\): Error\b|error(?:\[\w+\])?:)")
+
+
+def own_location(out: str, path: str) -> str:
+    """Verus reports some failures at a line of its library; the place in the learner's file is then a `:::` line
+    further down. Put that one first, so that an editor can jump to it."""
+    lines, res = out.splitlines(), []
+    for i, l in enumerate(lines):
+        m = re.match(r"\s*--> (\S+?):\d+:\d+$", l)
+        if m and m[1] != path and not m[1].endswith("/" + path) and i and _ERROR_HEAD.match(lines[i - 1]):
+            for k in lines[i + 1:]:
+                if _DIAG_HEAD.match(k):
+                    break
+                if (o := re.match(r"\s*::: (\S+:\d+:\d+)$", k)) and o[1].startswith(path + ":"):
+                    res.append(f"  --> {o[1]}")
+                    break
+        res.append(l)
+    return "\n".join(res)
+
+
+def tail(out: str, n: int | None = 25) -> str:
+    """The last n lines, after the message and location of every error above them. None: everything."""
     lines = [l for l in out.strip().splitlines() if l.strip()]
-    hidden = 0
-    if n < 1000:  # the short tail only; -v shows everything
-        lines, hidden = _drop_trigger_notes(lines)
+    if n is None:
+        return "\n".join("    " + l for l in lines)
+    lines, hidden = _drop_trigger_notes(lines)
     shown = [("    " + l) for l in lines[-n:]]
-    if n < 1000 and len(lines) > n:
-        # error headers cut off by the window (long ✔/✘ trees): list each with its location first
-        cut = []
+    if len(lines) > n:
+        cut, seen = [], set(lines[-n:])
         for k, l in enumerate(lines[:-n]):
-            if l.startswith("error") and "aborting due to" not in l:
-                loc = lines[k + 1].strip() if k + 1 < len(lines) and lines[k + 1].strip().startswith("-->") else ""
+            if _ERROR_HEAD.match(l) and "aborting due to" not in l and (l.startswith("error") or l not in seen):
+                loc = lines[k + 1].strip() if l.startswith("error") and lines[k + 1].strip().startswith("-->") else ""
                 cut.append(f"    {l}  {loc}".rstrip())
         if cut:
-            shown = ["    (errors above the tail; ./check -v shows everything)", *cut, "    …", *shown]
+            shown = ["    (errors above the tail; ./check -v shows everything)", *dict.fromkeys(cut), "    …", *shown]
     if hidden:
         shown.append(f"    ({hidden} trigger-selection note(s) hidden; ./check -v shows them)")
     return "\n".join(shown)
@@ -878,18 +1111,50 @@ def scratch(f: Path, verbose: bool) -> None:
     if not f.is_file():
         sys.exit(f"error: {f} is not a file")
     f = f.resolve()
-    if f.suffix == ".dfy":
-        cmd = [tool("dafny"), "verify", "--resource-limit", str(DAFNY_RLIMIT["learner"]), "--cores", "2", str(f)]
-    elif f.suffix == ".rs":
-        cmd = [tool("verus"), "--crate-type=lib", "--no-cheating", "--rlimit", str(VERUS_RLIMIT["learner"]),
-               "--num-threads", "2", "--expand-errors", str(f)]
-    else:
+    if f.suffix not in (".dfy", ".rs"):
         sys.exit("error: --scratch takes a .dfy or .rs file (Lean experiments: use the infoview)")
-    code, out = run(cmd, cwd=ROOT)
-    status = "PASS" if code == 0 else ("TODO" if re.search(r"\berrors?\b", out) else "FAIL")
-    print(f"{ICON[status]}  {f}  (scratch: verifier only, no spec check)")
-    print(tail(out, 1000 if verbose else 25))
+    status, out = (dafny_file if f.suffix == ".dfy" else verus_file)(str(f), "learner")
+    print(f"SCRATCH {ICON[status]}  {f}  (verifier only: the spec and the bans were not checked)")
+    print(tail(out, None if verbose else 25))
     sys.exit(0 if status == "PASS" else 1)
+
+
+def hint(p: Problem, level: str) -> None:
+    """Print one hint of a problem, and nothing else of the HINTS block."""
+    lines = p.path.with_name("problem" + p.lang.ext).read_text().split("\n")
+    start = next((i for i, l in enumerate(lines) if re.match(rf"\s*H{level}\.", l)), None)
+    if start is None:
+        sys.exit(f"{p.rel} has no hint H{level}")
+    end = next((i for i in range(start + 1, len(lines))
+                if re.match(r"\s*H[1-9]\.|\s*(-/|\*/)\s*$", lines[i])), len(lines))
+    print(f"{p.lang.name} {p.pid}, hint {level} of 3")
+    print("\n".join(lines[start:end]).rstrip())
+
+
+def one_file(name: str) -> None:
+    """tools/check-file: check exactly the named file, however its path is written."""
+    f = Path(name)
+    if not f.is_file():
+        sys.exit(f"error: no such file: {name}")
+    f = f.resolve()
+    sync = [sys.executable, str(ROOT / "tools" / "guide_sync.py")]
+    for lang in LANGS.values():
+        for p in problems(lang, solutions=False) if f.is_relative_to(ROOT / lang.name) else []:
+            folder = p.path.resolve().parent
+            if f.parent != folder:
+                continue
+            me = [sys.executable, str(ROOT / "tools" / "check.py"), "-v"]
+            cmd = {f"problem{lang.ext}": me + [lang.name, p.pid],
+                   f"solution{lang.ext}": me + ["--solutions", lang.name, p.pid],
+                   "cheatsheet.md": sync + [lang.name, p.pid],
+                   f"guide{lang.ext}": sync + ([lang.name, p.pid] if lang.name == "lean" else
+                                               ["--verify", str(f.relative_to(ROOT))])}.get(f.name)
+            if cmd:
+                sys.exit(subprocess.run(cmd, cwd=ROOT).returncode)
+    if f.suffix in (".dfy", ".rs"):  # any other file, such as a copy of a problem
+        return scratch(f, True)
+    sys.exit(f"error: not a problem file: {name} (problem, solution, guide or cheatsheet of a problem folder, "
+             "or any .dfy or .rs file; for a Lean copy use the infoview)")
 
 
 def main() -> None:
@@ -901,11 +1166,17 @@ def main() -> None:
     g.add_argument("--freeze", action="store_true")
     g.add_argument("--index", action="store_true")
     g.add_argument("--scratch", metavar="FILE", help="verify one .dfy/.rs file as the learner would")
+    g.add_argument("--hint", choices="123", metavar="N", help="print only hint N (1, 2 or 3) of the given problem")
+    g.add_argument("--file", metavar="FILE", help="check exactly this file of a problem folder (tools/check-file)")
     ap.add_argument("-j", "--jobs", type=int, default=4)
     ap.add_argument("-v", "--verbose", action="store_true")
-    a = ap.parse_args()
-    if a.scratch:
+    a = ap.parse_intermixed_args()
+    if (a.scratch is not None or a.file is not None) and a.targets:
+        sys.exit(f"error: {' '.join(a.targets)}: --scratch and --file take one file and nothing else")
+    if a.scratch is not None:
         return scratch(Path(a.scratch), a.verbose)
+    if a.file is not None:
+        return one_file(a.file)
 
     targets = list(a.targets)
     langs = list(LANGS.values())
@@ -913,9 +1184,19 @@ def main() -> None:
         langs = [LANGS[targets.pop(0)]]
     try:
         ids = {id_key(t) for t in targets}
-    except ValueError:
+    except (ValueError, IndexError):
         sys.exit(f"error: bad problem id in {targets}")
+    known = {id_key(p.pid) for lang in langs for p in problems(lang, solutions=False)} if ids else set()
+    if ids - known:
+        sys.exit(f"error: no such problem: {', '.join(sorted(t for t in targets if id_key(t) not in known))}"
+                 + (f" in {langs[0].name}" if len(langs) == 1 else ""))
 
+    if a.hint:
+        if len(ids) != 1:
+            sys.exit("usage: ./check --hint N <lang> <ID>")
+        for p in [p for lang in langs for p in problems(lang, solutions=False) if id_key(p.pid) in ids]:
+            hint(p, a.hint)
+        return
     if a.freeze:
         return freeze(langs, ids, a.jobs)
     if a.index:
@@ -936,6 +1217,8 @@ def main() -> None:
             return p, check_stub(p, frozen)
         return p, check_one(p, "strict" if a.solutions else "learner", frozen)
 
+    if len(jobs) <= 3 and sys.stderr.isatty():
+        print(f"checking {', '.join(p.rel for p, _ in jobs)} (Ctrl+C stops it)", file=sys.stderr)
     tally: dict[tuple[str, str], dict[str, int]] = {}
     failed = 0
     with cf.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
@@ -947,7 +1230,7 @@ def main() -> None:
             for i in issues:
                 print(f"    ! {i}")
             if a.verbose or (status != "PASS" and len(jobs) <= 3):
-                print(tail(out, 1000 if a.verbose else 25))
+                print(tail(own_location(out, p.rel), None if a.verbose else 25))
     if len(jobs) > 1:
         print("\nsummary")
         for (lang, tier), t in tally.items():

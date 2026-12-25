@@ -2,8 +2,8 @@
 """Re-run tools/check-file on a Verus problem each time it is saved.
 
 Started by the "Watch Verus" task in VS Code. The [watch] lines bracket each run
-so the task's problem matcher knows which file's errors to replace. If several
-files change at once (a git checkout, say), only the newest is checked.
+so the task's problem matcher knows which file's errors to replace. Files saved together are
+checked one after another; if more than MOST change at once (a git checkout, say), only the newest.
 """
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 POLL_SECONDS = 0.5
+MOST = 5
 
 
 def snapshot() -> dict[Path, int]:
@@ -33,8 +34,9 @@ def main() -> None:
         now = snapshot()
         changed = [p for p, t in now.items() if seen.get(p) != t]
         seen = now
-        if changed:
-            rel = max(changed, key=now.__getitem__).relative_to(ROOT)
+        changed.sort(key=now.__getitem__)
+        for p in changed if len(changed) <= MOST else changed[-1:]:
+            rel = p.relative_to(ROOT)
             print(f"[watch] checking {rel}", flush=True)
             subprocess.run([str(ROOT / "tools" / "check-file"), str(rel)], cwd=ROOT)
             print("[watch] done", flush=True)
