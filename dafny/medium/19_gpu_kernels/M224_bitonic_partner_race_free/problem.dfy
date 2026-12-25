@@ -100,15 +100,16 @@ ghost predicate Written(ph: set<Access>, a: int) {
      the second at ToBv(t) ^ j, and no reveal. The xor facts about bv8 values (staying
      below 128, flipping twice) come by themselves, and with the conversions opaque the
      rest is rewriting.                                                                  R3, R4
-  3. In BitonicRaceFree: lift PartnerFacts to every thread with one forall statement whose
-     ensures is the range and the inverse, as in W1. Nothing else: from those the verifier
-     derives that Partner is one-to-one and that an active thread's own cell is no active
-     thread's partner cell (t == Partner(u, j) would give Partner(t, j) == u < t), and it
-     checks every pair of writes itself.                                                R5, W1
+  3. In BitonicRaceFree: one forall statement over two accesses a, b of BitonicStep(j), whose
+     ensures is that they do not conflict, as in W1. Its body: PartnerFacts for each of the two
+     threads, a.tid and b.tid. Nothing else: from those the verifier derives that equal partner
+     cells give equal threads, and that an active thread's own cell is no active thread's
+     partner cell (t == Partner(u, j) would give Partner(t, j) == u < t).               R5, W1
   Checkpoints (try each on a copy of this file with `tools/check-file <copy>`). The empty body
   (the stub), or a single call such as PartnerFacts(0, j) instead of the forall statement: one
   error, "a postcondition could not be proved on this return path" (related location: the
-  forall in RaceFree). Step 1 without the reveal: the same error on that helper's ensures;
+  forall in RaceFree). Step 3 without either of its two calls: "possible violation of
+  postcondition of forall statement". Step 1 without the reveal: the same error on that helper's ensures;
   without ToBv(t) < 128: "a precondition for this call could not be proved" at the
   bv8-to-int call in PartnerFacts (ToBv(t) ^ j stays below 128 only if ToBv(t) does). Step 2
   with only `reveal ToBv(), ToInt();` as its body instead of the helper calls: "Verification
@@ -149,14 +150,13 @@ lemma BitonicCovers(j: bv8)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Everything rests on "Partner is its own inverse". Prove it once, as a helper built from
     two small conversion lemmas (R1, R2), and compose them without revealing (R3, R4).
-H2. BitonicRaceFree: lift the helper to every thread with one forall statement (R5, W1); the
-    pair facts follow by themselves. BitonicCovers: a forall statement over the cells, a case
+H2. BitonicRaceFree: one forall statement over two accesses of the step, with the helper called
+    at both threads (R5, W1); the cases follow by themselves. BitonicCovers: a forall statement over the cells, a case
     split on Partner(a, j) > a, and one membership assert per case (R6).
-H3. The composition and the lift, if the crossing helpers are IntToBv(t) and BvToInt(x):
+H3. The composition and the pairs, if the crossing helpers are IntToBv(t) and BvToInt(x):
       IntToBv(t); BvToInt(ToBv(t) ^ j);              // the whole body of PartnerFacts
-      forall t | 0 <= t < BLOCK
-        ensures 0 <= Partner(t, j) < BLOCK && Partner(Partner(t, j), j) == t
-      { PartnerFacts(t, j); }                        // the whole body of BitonicRaceFree
+      forall a, b | a in BitonicStep(j) && b in BitonicStep(j) ensures !Conflict(a, b)
+      { PartnerFacts(a.tid, j); PartnerFacts(b.tid, j); }   // the whole body of BitonicRaceFree
     and the second case of BitonicCovers:
       var p := Partner(a, j); assert Access(p, Partner(p, j), true) in BitonicStep(j);
 */

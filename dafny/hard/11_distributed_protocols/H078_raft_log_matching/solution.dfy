@@ -148,7 +148,7 @@ ghost predicate MsgOk(s: State, m: Msg)
   && m.entries == s.leaderLog[m.t][m.prevIdx..m.prevIdx + |m.entries|]
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; InitInv, AcceptStep, InvStep and InvSafe use Inv)
 // The inductive invariant: what holds in every reachable state. Write its body. Its roles, one or
 // more conjuncts each: shape; the maps leaderOf and leaderLog have the same keys (terms); the log
 // of a node that leads its current term; what each entry of a node's log says about the entries

@@ -36,7 +36,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E056` checks that.
 | index 0 out of range / index 1 out of range | in `t[i, j]`, the first index (0) is not known to be below `t.Length0`, or the second (1) below `t.Length1` | check the order: rows first, columns second |
 | index out of range (inside a lambda) | the lambda's body indexes a sequence, and inside the lambda only its `requires` is known | add the bounds as the lambda's `requires` (W1) |
 | all array indices must be in the domain of the initialization function | the initializer's `requires` does not hold for every index `0 <= i < r`, `0 <= j < c` of the table | make the sizes and the `requires` agree |
-| element selection requires a sequence, array, multiset, or map (got array2<int>) | a resolution error: `t[i][j]` (or `t[i]`) on an `array2`, which takes both indices in one bracket | write `t[i, j]` |
+| element selection requires a sequence, array, multiset, or map (got `array2<int>`) | a resolution error: `t[i][j]` (or `t[i]`) on an `array2`, which takes both indices in one bracket | write `t[i, j]` |
 
 ---
 
@@ -98,7 +98,7 @@ no `requires`.
   are 0; only an initializer (or writing every entry) gives their values.
 - **`t[i][j]` is not Dafny.** An `array2` takes both indices in one bracket, `t[i, j]`; `t[i][j]` is a
   resolution error ("element selection requires a sequence, array, multiset, or map (got
-  array2<int>)"), so it cannot be a probe.
+  `array2<int>`)"), so it cannot be a probe.
 - **The checker cannot force the initializer.** Allocating with `new int[m, n]` and filling it in
   two nested `for` loops, with "every entry written so far is right" invariants on both loops,
   also verifies. The exercise is the one-statement form; H3 shows it.

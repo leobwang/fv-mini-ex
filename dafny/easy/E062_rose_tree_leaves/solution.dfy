@@ -4,7 +4,9 @@
 //   tree again (any number of them); a sequence of trees is a forest. Size(t) counts the nodes of
 //   t and SizeAll(ts) those of a forest ts. A leaf is a node with no kids. Implement the mutually
 //   recursive pair Leaves(t) (the leaves of t) and LeavesAll(ts) (the leaves of a forest) so that
-//   the bounds and the frozen test Example verify. No `decreases` clause is needed.
+//   the bounds, the frozen test Example and the frozen lemma Counts verify. Counts states what the
+//   two functions give on a leaf, on a node with kids, on the empty forest, and on the forest
+//   [t] + ts (the tree t followed by the forest ts). No `decreases` clause is needed.
 //
 // GUIDE
 //   Entry R1 (the one new construct) and W1, each an experiment (toggle its step, see the error it fixes).
@@ -19,8 +21,8 @@
      and LeavesAll's ensures at t.kids (a nonempty forest) give both bounds.                R1
   Checkpoints. Without the leaf case (only the call on t.kids): one error, "a postcondition
   could not be proved on this return path", on 1 <= Leaves(t). The leaf counted 0: the same
-  error. Counting the node itself too (1 + the call): Leaves verifies, but Example fails with
-  that error on its == 2.
+  error. Counting the node itself too (1 + the call): Leaves verifies, but that error
+  appears on the == 2 of Example and on the second ensures of Counts.
 */
 
 // BEGIN SPEC
@@ -44,9 +46,9 @@ function Leaves(t: Rose): nat
      tree (a call of Leaves on ts[0]) plus those of the rest (a call on ts[1..]).            R1
   2. Nothing else: both bounds follow from the ensures of the two calls.                     R1
   Checkpoints. Without the first tree's term: "a postcondition could not be proved on this
-  return path", on ts != [] ==> LeavesAll(ts) >= 1. A `decreases |ts|` added after END SPEC:
-  "cannot prove termination" at the call LeavesAll(t.kids) in Leaves, and "decreases clause
-  might not decrease" at the call Leaves(ts[0]).
+  return path", on ts != [] ==> LeavesAll(ts) >= 1 and on the last ensures of Counts. A `decreases
+  |ts|` added after END SPEC: "cannot prove termination" at the call LeavesAll(t.kids) in Leaves,
+  and "decreases clause might not decrease" at the call Leaves(ts[0]).
 */
 
 // BEGIN SPEC
@@ -62,6 +64,15 @@ function LeavesAll(ts: seq<Rose>): nat
 lemma Example()
   ensures Leaves(Node(1, [Node(2, []), Node(3, [Node(4, [])])])) == 2
 {
+}
+
+lemma Counts(v: int, t: Rose, ts: seq<Rose>)
+  ensures Leaves(Node(v, [])) == 1
+  ensures ts != [] ==> Leaves(Node(v, ts)) == LeavesAll(ts)
+  ensures LeavesAll([]) == 0
+  ensures LeavesAll([t] + ts) == Leaves(t) + LeavesAll(ts)
+{
+  assert ([t] + ts)[1..] == ts;
 }
 // END SPEC
 

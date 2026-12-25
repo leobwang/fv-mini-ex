@@ -200,7 +200,7 @@ lemma AbsLookup(st: St, q: int)
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; SplitInv, SplitAbs and SplitTarget use SplitBucket)
 // The split of bucket b (local depth < gd), and its Inv.
 opaque function SplitBucket(st: St, b: nat): St
   requires Inv(st) && b < |st.buckets| && |st.buckets[b].prefix| < st.gd
@@ -235,7 +235,7 @@ lemma SplitTarget(st: St, b: nat, k: int)
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; InsertRoom uses PutIn)
 // PutIn(st, b, k, v), given: bucket b with k := v. Into k's Target with room, it refines k := v.
 function PutIn(st: St, b: nat, k: int, v: int): St
   requires b < |st.buckets|

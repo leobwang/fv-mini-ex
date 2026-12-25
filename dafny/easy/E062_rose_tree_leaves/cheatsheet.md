@@ -45,7 +45,9 @@ and any number of child trees, kept in a sequence (a **forest**). `Size(t)` coun
 `SizeAll(ts)` those of a forest. A **leaf** is a node with no kids. `Leaves(t)` must count the leaves
 of `t`, `LeavesAll(ts)` those of a forest, with `1 <= Leaves(t) <= Size(t)`,
 `LeavesAll(ts) <= SizeAll(ts)`, a nonempty forest having a leaf, and the test `Example`: the tree
-1 → (2, 3 → (4)) has the 2 leaves 2 and 4.
+1 → (2, 3 → (4)) has the 2 leaves 2 and 4. The frozen lemma `Counts` says the same for every tree
+and forest: one equation each for a leaf, a node with kids, the empty forest, and a forest
+`[t] + ts` (first tree `t`, rest `ts`). Its proof is given.
 
 ### A tree and its forest
 
@@ -104,7 +106,7 @@ those calls.
 
 - **The leaf case is the base case.** `Leaves(t) = LeavesAll(t.kids)` alone gives a leaf 0 leaves,
   and `1 <= Leaves(t)` fails. `1 + LeavesAll(t.kids)` passes both bounds but counts the inner nodes
-  too: only `Example` catches it (its `== 2` fails, the value is 4).
+  too: `Example` catches it (its `== 2` fails, the value is 4), and so does `Counts`.
 - **No `decreases` clause.** The default (compare the parameters, a part is smaller than the whole)
   is exactly what the pair needs. `decreases |ts|` on `LeavesAll` makes the call in `Leaves`
   fail ("cannot prove termination") and the call `Leaves(ts[0])` fail ("decreases clause might not
@@ -113,8 +115,8 @@ those calls.
   itself (`if |ts[0].kids| == 0 then 1 else LeavesAll(ts[0].kids)`) and never call `Leaves`; that
   verifies too, since `ts[0].kids` is a part of `ts`. The exercise asks for the pair because topics
   03 and 08 use tree/forest pairs of functions and lemmas; R1 and W1 show the shape.
-- **The bounds alone do not define `Leaves`.** They allow other values; the frozen test `Example`
-  pins one tree. Write the function the GOAL describes, not one that only passes the test.
+- **The bounds alone do not define `Leaves`.** They allow other values. `Example` pins one tree, and
+  `Counts` pins every tree: it has one equation for each way a tree or a forest is built.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
   can pass only because an earlier probe was assumed.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with what

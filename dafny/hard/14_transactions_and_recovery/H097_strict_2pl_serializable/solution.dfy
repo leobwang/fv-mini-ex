@@ -275,7 +275,7 @@ lemma NoCycle(h: seq<Op>)
   RankedAcyclic(PrecEdges(h), t => Rank(h, t));
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; RankEdge uses Rank)
 // The position of t's Commit in h, or |h| when t never commits.
 ghost function Rank(h: seq<Op>, t: TxId): nat {
   // WHY: `var c :| P(c)` needs exists c :: P(c) known; the guard supplies it.

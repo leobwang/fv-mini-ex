@@ -41,7 +41,9 @@
   No assert and no lemma: the book shrinks at the front, where SumQ peels, and fills grows at
   the back, where SumF peels (R1, R2). The Min ensures is R7: two balances, and either left or
   the book ran out. The price ensures needs no step: AskSorted gives it one pair at a time.
-  Checkpoints (try each on a copy with tools/check-file <copy>).
+  Checkpoints (try each on a copy with tools/check-file <copy>). They are for a plain `return;`
+  in step 3. The solution writes `return {:isolate};`, only for speed: the verifier then checks
+  that exit apart from the rest, and some of these checkpoints list more errors.
     Without the bound invariant: 5 errors, "index out of range" three times in the
     fills[k] == … invariant, "lower bound out of range" in the book's balance and at step 5.
     Without the length invariant |fills| == i: 5 errors, the postcondition error twice each on

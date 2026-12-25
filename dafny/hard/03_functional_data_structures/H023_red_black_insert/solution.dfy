@@ -95,14 +95,14 @@ function Member(t: RBT, x: int): bool
   l, k, r)) && BlackBal(BalanceL(col, l, k, r))`, one with related location `BST(l) && BST(r) &&`
   in BST, one with `BlackBal(l) && BlackBal(r) && BH(l) == BH(r)` in BlackBal; asserting only BST
   leaves the BlackBal one. The other three rotation cases give two to five such errors, also
-  pointing into both predicates; ./check prints only the last 25 lines of output, which may
-  show only the BlackBal ones (the editor shows all). Ins with `ensures NoRedRed(Ins(t, x))` in
-  place of its last two ensures: the same error on that ensures, at both the BalanceL and the
-  BalanceR branch (under a red node, the child's result may have a red root). Ins without `&& BH(Ins(t, x)) == BH(t)`: "function
-  precondition could not be proved" at both calls, related location
-  `requires BlackBal(l) && BlackBal(r) && BH(l) == BH(r)`. Insert returning Ins(t, x) without
-  recoloring: the postcondition error on `ensures RB(Insert(t, x))`, related location
-  `BST(t) && BlackBal(t) && NoRedRed(t) && !IsRed(t)`.
+  pointing into both predicates; ./check shows the related locations of the last errors only,
+  perhaps just the BlackBal ones (./check -v and the editor show all). Ins with `ensures
+  NoRedRed(Ins(t, x))` in place of its last two ensures: the same error on that ensures, at both
+  the BalanceL and the BalanceR branch (under a red node, the child's result may have a red root).
+  Ins without `&& BH(Ins(t, x)) == BH(t)`: "function precondition could not be proved" at both
+  calls, related location `requires BlackBal(l) && BlackBal(r) && BH(l) == BH(r)`. Insert
+  returning Ins(t, x) without recoloring: the postcondition error on `ensures RB(Insert(t, x))`,
+  related location `BST(t) && BlackBal(t) && NoRedRed(t) && !IsRed(t)`.
 */
 
 // BEGIN SPEC
@@ -147,7 +147,7 @@ function Insert(t: RBT, x: int): RBT
   case T(_, a, y, b) => T(B, a, y, b)
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; BalanceL, BalanceR and Ins use Infra)
 // Infra(t): t may break the red rule at its root only (both of its subtrees satisfy NoRedRed).
 // BalanceL(col, l, k, r): the node T(col, l, k, r) after an insertion into l. When col is B,
 // a red l with a red child is rotated into a red node over two black ones.

@@ -91,6 +91,9 @@ The exercise needs one call, like R1: the lemma that talks about `SumTo`, at the
 
 ## Traps
 
+- **`SumTo` is ghost** (for the specification only). `s := SumTo(n);` is rejected before
+  verification: "a call to a ghost function is allowed only in specification contexts". The
+  `ensures` and the lemma may use it.
 - **The verifier never unfolds a recursive function "all the way" on a symbolic `n`.** It sees a
   bounded number of levels (here one or two: `SumTo(n) == n + (n - 1) + SumTo(n - 2)` verifies for
   `n > 1`, three levels do not) and stops. A fact about every `n` needs induction, and induction

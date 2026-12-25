@@ -142,7 +142,18 @@ lemma PhiToNonNeg(h: seq<int>, k: nat)
   requires NonNeg(h) && k <= |h|
   ensures PhiTo(h, k) >= 0
 {
-  if k > 0 { PhiToNonNeg(h, k - 1); }
+  if k > 0 {
+    PhiToNonNeg(h, k - 1);
+    // WHY: only for speed. Beside the induction, the product can use up the solver's resources.
+    TermNonNeg(|h|, k - 1, h[k - 1]);
+  }
+}
+
+lemma TermNonNeg(n: int, i: int, x: int)
+  requires 0 <= i < n && x >= 0
+  ensures W(n, i) * x >= 0
+{
+  assert W(n, i) > 0;
 }
 
 /* SKELETON · Stabilize
@@ -176,6 +187,10 @@ lemma PhiToNonNeg(h: seq<int>, k: nat)
   invariant: "a precondition for this call could not be proved" at both PhiNonNeg calls. No replay
   invariant: a postcondition error, and Legal is not maintained. Appending v at the front: the
   replay and the Legal invariant are not maintained.
+  The solution calls one more lemma of its own, LogStep, only for speed: it states the replay and
+  the legal log after one toppling. With that call in place, no legal-log invariant and no replay
+  invariant each also give the precondition error at the call; for the replay, that error comes
+  instead of "Legal is not maintained".
   Try a checkpoint on a copy: tools/check-file <copy>.
 */
 
@@ -199,9 +214,18 @@ method Stabilize(h0: seq<int>) returns (h: seq<int>, A: seq<int>)
     var v :| 0 <= v < |h| && h[v] >= 2;
     TopplePhi(h, v);
     PhiNonNeg(h);  // WHY: the measure must be >= 0 before the pass
+    LogStep(h0, A, h, v);  // WHY: only for speed: the two log invariants, apart from the loop
     h, A := Topple(h, v), A + [v];
   }
   PhiNonNeg(h);
+}
+
+lemma LogStep(h0: seq<int>, A: seq<int>, h: seq<int>, v: int)
+  requires NonNeg(h) && h == Run(h0, A) && Legal(h0, A) && 0 <= v < |h| && h[v] >= 2
+  ensures Run(h0, A + [v]) == Topple(h, v) && Legal(h0, A + [v])
+  ensures NonNeg(Topple(h, v))
+{
+  assert (A + [v])[..|A|] == A;
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────

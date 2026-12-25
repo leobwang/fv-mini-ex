@@ -1,6 +1,7 @@
 // E039 | Count digits | 2-3 min | invariant, done + remaining
 // GOAL
-//   Count decimal digits with a loop and prove it matches the recursive NumDigits.
+//   Count decimal digits with a loop and prove it matches the recursive NumDigits. NumDigits is a
+//   ghost function: the ensures and the invariant may use it, the code may not.
 //
 // GUIDE
 //   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -27,7 +28,7 @@
 */
 
 // BEGIN SPEC
-function NumDigits(n: nat): nat { if n < 10 then 1 else 1 + NumDigits(n / 10) }
+ghost function NumDigits(n: nat): nat { if n < 10 then 1 else 1 + NumDigits(n / 10) }
 
 method CountDigits(n: nat) returns (d: nat)
   ensures d == NumDigits(n)

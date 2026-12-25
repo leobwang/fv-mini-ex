@@ -164,7 +164,7 @@ lemma {:induction false} CounterIsGrammar(s: string)
 {
 }
 
-// MILESTONE (optional: change or delete; the frozen code calls it, so keep the name and arity)
+// MILESTONE (optional: change or delete; keep the name DepthStep: IsDyck uses it)
 // One character more: the depth of s[..i + 1] is the depth of s[..i] plus what s[i] adds.
 /* SKELETON · DepthStep (milestone)
   1. M020's unfolding step: Depth(s[..i + 1]) peels its last character and leaves

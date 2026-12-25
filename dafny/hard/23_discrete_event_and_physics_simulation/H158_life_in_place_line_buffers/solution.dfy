@@ -171,7 +171,7 @@ method StepInPlace(a: array2<bool>, up: array<bool>, mid: array<bool>)
   }
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; LoadRow, Neighbours and SweepRow use Holds)
 // buf holds row i of the grid value g; the rows outside g are all dead.
 ghost predicate Holds(buf: array<bool>, g: Cells, i: int)
   reads buf
@@ -179,7 +179,7 @@ ghost predicate Holds(buf: array<bool>, g: Cells, i: int)
   forall c :: 0 <= c < buf.Length ==> Bit(buf[c]) == At(g, i, c)
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; LoadRow, Neighbours and SweepRow use Swept)
 // The sweep over a, row by row and from left to right, stands at (i, j).
 ghost predicate Swept(a: array2<bool>, g: Cells, i: int, j: int)
   reads a

@@ -182,11 +182,7 @@ H2. RemoveRefs: n := |files| - 1; if i < n, call RemoveRefs(files[..n], i, b) an
     shortened list's prefix equals files[..n]'s shortened list; else assert the shortened list
     equals files[..n]. CloneInv and DeleteInv: forall b: nat | b < NB { RemoveRefs(...); }.
     FreeBlockUnused: RemoveRefs at j, then the helper at files[j] and k.
-H3. RemoveRefs, i < n:
-      RemoveRefs(files[..n], i, b);
+H3. RemoveRefs, case i < n, after the recursive call:
       assert (files[..i] + files[i + 1..])[..n - 1] == files[..n][..i] + files[..n][i + 1..];
-    i == n:  assert files[..i] + files[i + 1..] == files[..n];
-    CloneInv, DeleteInv:  forall b: nat | b < NB { RemoveRefs(s.files, i, b); }
-    Helper:  lemma Counted(l: seq<nat>, k: nat) requires k < |l| ensures CountIn(l, l[k]) > 0 { }
-    FreeBlockUnused:  RemoveRefs(s.files, j, b); Counted(s.files[j], k);
+    The case i == n has one equation too, a shorter one. CloneInv and DeleteInv have the same body.
 */

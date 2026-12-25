@@ -41,7 +41,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H001` checks that.
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | what the verifier knows at the end does not imply that `ensures` | the missing lemma call (the induction hypothesis, a milestone) or the `assert` that supplies the fact |
 | a precondition for this call could not be proved | at a lemma call, the caller does not know the callee's `requires`; in this exercise, usually the bag equation of the recursive call | the bag facts of R3 (in the difference form), or an R4 step |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
-| cannot establish the existence of LHS values that satisfy the such-that predicate | a `var k :| P(k);` whose `exists k :: P(k)` is not known | a membership in a bag (R1) before the `:|` |
+| cannot establish the existence of LHS values that satisfy the such-that predicate | a `var k :\| P(k);` whose `exists k :: P(k)` is not known | a membership in a bag (R1) before the `:\|` |
 | Verification out of resource (+ the lemma's name) | the verifier gave up within the resource limit; in this exercise, `SumRemove` with the left-associated split and two `SumConcat` calls | the right-associated split `t[..j] + ([t[j]] + t[j + 1..])` (see W1's last paragraph and Traps) |
 
 The such-that message has no kind of its own in the experiment tables: it appears only as a probe

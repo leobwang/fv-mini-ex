@@ -71,8 +71,8 @@ greatest predicate Always(s: S)
   3. Each round adds one conjunct about the states one cycle earlier than the last one: what
      the gate must already be at d = 1, then at d = 2. Stop when InvStep verifies. Leave d >= 3
      alone: InvStart allows every gate phase there.                                        R2, W1
-  Checkpoints (./check prints only the last 25 lines of Dafny's output, so with several errors
-  the first can be cut off: run ./check -v dafny M115, or read the editor's Problems panel).
+  Checkpoints (with several errors, ./check prints the first ones without their related
+  locations: run ./check -v dafny M115, or read the editor's Problems panel).
   The stub's true, with the other holes filled: two errors, "a postcondition could
   not be proved on this return path", in InvSafe (related location "this proposition could not
   be proved" at s.d == 0 ==> s.gate == Closed in Safe's body) and in InvAlways (at the Safe(s)
@@ -154,11 +154,10 @@ lemma CrossingSafe(d: nat, g: Gate)
 H1. Inv := Safe(s) fails InvStep: S(1, Open) is safe, but its successor S(0, Flashing) is not.
     Strengthen Inv backwards from the crossing, one cycle per round, as W1 does stage by stage
     (R2). InvAlways and CrossingSafe are R3: one call each.
-H2. At d = 1 the gate must be at most one phase from Closed; at d = 2 it must have left Open.
-    InvAlways calls itself at Next(s), as R3_forever calls itself at Step(p); CrossingSafe calls
-    InvAlways at the switch-on state, as R3_from_start does.
-H3. Inv:  && Safe(s)
-          && (s.d == 1 ==> s.gate == Lowering || s.gate == Closed)
-          && (s.d == 2 ==> s.gate != Open)
-    InvAlways:  InvAlways(Next(s));      CrossingSafe:  InvAlways(S(d, g));
+H2. Inv has three conjuncts: Safe(s), one about d == 1 and one about d == 2. For each distance ask
+    which gate phases can still reach Closed in the cycles that are left. InvAlways calls itself
+    at the next state, as R3_forever does; CrossingSafe calls InvAlways at the switch-on state, as
+    R3_from_start does.
+H3. The d == 1 conjunct: && (s.d == 1 ==> s.gate == Lowering || s.gate == Closed)
+    With it InvStep still fails, now at this line: which gate phase at d == 2 breaks it?
 */

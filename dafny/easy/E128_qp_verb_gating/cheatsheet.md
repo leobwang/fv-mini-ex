@@ -33,7 +33,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E128` checks that.
 | out-parameter 'qp'', which is subject to definite-assignment rules, might be uninitialized at this return point | some path ends without assigning `qp'` (or `ok`) | assign the refusal answer `qp' := qp;` before the `if` |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 | unresolved identifier: Rts | the states are spelled `RESET`, `INIT`, `RTR`, `RTS`, `ERR` | copy the constructor names from the datatype |
-| type of right argument to + (int) must agree with the result type (seq<int>) | `qp.sq + wr` adds an `int` to a sequence | wrap it: `qp.sq + [wr]` |
+| type of right argument to + (int) must agree with the result type (`seq<int>`) | `qp.sq + wr` adds an `int` to a sequence | wrap it: `qp.sq + [wr]` |
 
 ---
 

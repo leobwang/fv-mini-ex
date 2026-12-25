@@ -150,7 +150,7 @@ lemma LoadSeesLast(s: Sys, c: Cache)
      the one to watch: after a step that puts some cache c in that state, the verifier must see
      that the forall is now false, and it never looks at Next(s, op).st[c] unless that term
      appears. Assert the fact about cache c in the new state.                                  R4
-  Checkpoints. With the HINTS' Inv and an empty body: one error, "a postcondition could not be
+  Checkpoints. With the solution's Inv and an empty body: one error, "a postcondition could not be
   proved on this return path", at ensures Inv(Next(s, op)), with the related location on the
   conjunct about memory. Try your own body on a copy with tools/check-file <copy>.
 */
@@ -171,12 +171,11 @@ lemma InvStep(s: Sys, op: Op)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. SWMR is inductive but too weak (R2): add what a load needs. Two places hold data, the
     copies and memory; for each, when does it hold last? (R2, R3)
-H2. Every copy that is not I holds last (S copies too: they were filled when memory was
-    current). Memory holds last whenever no cache is M (one direction only: while an M copy
-    exists, memory may be stale, or may equal last by chance). In InvStep, only the store case
-    needs a line: the new M cache is the witness that the "no cache is M" side is false (R4).
-H3. Inv:  && SWMR(s)
-          && (forall c: Cache :: s.st[c] != I ==> s.data[c] == s.last)
-          && ((forall c: Cache :: s.st[c] != M) ==> s.mem == s.last)
-    InvStep:  if op.StoreOp? { assert Next(s, op).st[op.c] == M; }
+H2. Two conjuncts to add, one per place that a load reads. The copies: in which of the states M, S
+    and I does data[c] hold last? Memory: a store leaves it behind, so it holds last only under a
+    condition on all three caches, and in one direction only (while the condition fails, memory
+    may still equal last by chance). In InvStep, only the store case needs a line: the new M cache
+    is the witness that the condition is false (R4).
+H3. The memory conjunct: && ((forall c: Cache :: s.st[c] != M) ==> s.mem == s.last)
+    After a store by op.c its left side is false. Which term about Next(s, op) shows that?
 */

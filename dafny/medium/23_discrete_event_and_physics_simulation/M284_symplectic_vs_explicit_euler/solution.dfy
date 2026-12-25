@@ -113,7 +113,8 @@ lemma Bounded(s: PV, n: nat)
   1. The same induction as in ShadowConserved, along ExpN.                                       R1
   2. One step multiplies E by 1 + k, the rest of the run by Pow(1 + k, n - 1), and Pow unfolds
      once: nothing to write.                                                                     W2
-  Checkpoints. The empty body (the stub), and the recursive call at Sym(k, s) instead of the
+  Checkpoints (a body with these steps only, without the solution's extra lemmas for speed).
+  The empty body (the stub), and the recursive call at Sym(k, s) instead of the
   state after one Exp step: one error, "a postcondition could not be proved on this return path".
   The call at s itself: "Verification out of resource (ExplicitGrows)".
   Try a checkpoint on a copy: tools/check-file <copy>.
@@ -127,7 +128,21 @@ lemma {:induction false} ExplicitGrows(k: int, s: PV, n: nat)
 {
   if n > 0 {
     ExplicitGrows(k, Exp(k, s), n - 1);
+    // WHY: only for speed. The verifier can find both facts by itself, but products of several
+    // unknowns can use up its resources: each lemma below proves one such fact alone.
+    GrowsOnce(k, s);
+    Regroup(1 + k, Pow(1 + k, n - 1), E(k, s));
   }
+}
+
+lemma Regroup(a: int, b: int, c: int)
+  ensures b * (a * c) == (a * b) * c
+{
+}
+
+lemma GrowsOnce(k: int, s: PV)
+  ensures E(k, Exp(k, s)) == (1 + k) * E(k, s)
+{
 }
 
 /* SKELETON · ExplicitBlowsUp
@@ -139,10 +154,12 @@ lemma {:induction false} ExplicitGrows(k: int, s: PV, n: nat)
   3. Call ExplicitGrows for these n steps, and your lemma for the factor.                        W3
   4. The product is at least its first factor only if the second one, the start energy E(k, s),
      is at least 1. State that: s is not the rest state and k >= 1.                              R4
-  Checkpoints. The empty body (the stub), step 2 alone, and all steps but the ExplicitGrows call:
+  Checkpoints (a body with these steps only; the solution's extra lemmas for speed change some
+  of them). The empty body (the stub), step 2 alone, and all steps but the ExplicitGrows call:
   one error, "a postcondition could not be proved on this return path". All steps but the call of
-  your lemma, or all but step 4: "Verification out of resource (ExplicitBlowsUp)". All steps,
-  with step 2 written as var n: nat := B; "value does not satisfy the subset constraints of 'nat'".
+  your lemma, or all but step 4: "Verification out of resource (ExplicitBlowsUp)", or a time-out
+  after 30 seconds. All steps, with step 2 written as var n: nat := B; "value
+  does not satisfy the subset constraints of 'nat'".
   Try a checkpoint on a copy: tools/check-file <copy>.
 */
 
@@ -155,7 +172,21 @@ lemma ExplicitBlowsUp(k: int, s: PV, B: int)
   var n: nat := if B < 0 then 0 else B;
   ExplicitGrows(k, s, n);
   PowBig(1 + k, n);
-  assert E(k, s) >= 1;
+  StartEnergy(k, s);
+  // WHY: only for speed: the product, as a fact about three numbers.
+  AtLeastFirst(Pow(1 + k, n), E(k, s));
+}
+
+lemma StartEnergy(k: int, s: PV)
+  requires k >= 1 && s != PV(0, 0)
+  ensures E(k, s) >= 1
+{
+}
+
+lemma AtLeastFirst(p: int, e: int)
+  requires p >= 0 && e >= 1
+  ensures p * e >= p
+{
 }
 
 lemma PowBig(b: int, n: nat)

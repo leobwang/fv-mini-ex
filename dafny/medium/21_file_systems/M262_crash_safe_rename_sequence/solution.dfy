@@ -216,24 +216,15 @@ H1. ApplyConcat is an induction from the front, like Apply: two sequence identit
     decreases clause (R1). CrashSafe splits the crash point k against the first rename's 4
     writes (R3): inside it (W1) or after it (W2). The 4 writes of one rename go into a helper
     lemma with {:fuel} (R4); the op prefix needs R5.
-H2. ApplyConcat: assert p + q == q in the base case; otherwise assert
-    (p + q)[1..] == p[1..] + q and recurse on the disk after p[0]. Helper: a lemma with
-    {:fuel Apply, 5}, requires CanRename(d, o) && d[JRNL] == NoIntent && 1 <= k <= 4, the two
-    ensures of SKELETON step 1, and an empty body. CrashSafe: if k > 0, let p1 be the first
-    op's plan and rest the others' plan: k <= 4 cuts p1 + rest at k; k > 4 cuts it after p1,
-    then ApplyConcat, the helper at 4, CrashSafe at (Rename(d, o), ops[1..], k - 4) and the
-    op-prefix assert.
-H3. ApplyConcat: decreases p, then if |p| == 0 { assert p + q == q; } else {
-      assert (p + q)[1..] == p[1..] + q; ApplyConcat(d[p[0].addr := p[0].val], p[1..], q); }
-    lemma {:fuel Apply, 5} RenameSteps(d: Disk, o: RenameOp, k: nat)
-      requires CanRename(d, o) && d[JRNL] == NoIntent && 1 <= k <= 4
-      ensures Recover(Crash(d, RenamePlan(d, o), k)) == Rename(d, o)
-      ensures Apply(d, RenamePlan(d, o)) == Rename(d, o)
-    { }
-    CrashSafe: decreases |ops|, then if k > 0 { var o := ops[0]; var p1 := RenamePlan(d, o);
-      var rest := Plan(Rename(d, o), ops[1..]);
-      if k <= 4 { assert (p1 + rest)[..k] == p1[..k]; RenameSteps(d, o, k); }
-      else { assert (p1 + rest)[..k] == p1 + rest[..k - 4]; ApplyConcat(d, p1, rest[..k - 4]);
-        RenameSteps(d, o, 4); CrashSafe(Rename(d, o), ops[1..], k - 4);
-        assert ops[..(k + 3) / 4] == [o] + ops[1..][..(k - 1) / 4]; } }
+H2. ApplyConcat: one sequence equation per case, then the recursive call on the disk after p[0].
+    Helper: a lemma with {:fuel Apply, 5}, requires CanRename(d, o) && d[JRNL] == NoIntent &&
+    1 <= k <= 4, the two ensures of SKELETON step 1, and an empty body. CrashSafe: if k > 0, let p1
+    be the first op's plan and rest the others' plan: k <= 4 cuts p1 + rest inside p1; k > 4 cuts
+    it after p1. The second case then needs ApplyConcat, the helper at 4, the induction hypothesis
+    and the op-prefix equation.
+H3. CrashSafe, the case k > 4:
+      assert (p1 + rest)[..k] == p1 + rest[..k - 4];
+      ApplyConcat(d, p1, rest[..k - 4]);
+    From which disk do the other ops run, and how many of their writes reached it? These are the
+    arguments of the recursive call.
 */

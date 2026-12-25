@@ -129,8 +129,8 @@ module M224Guide {
   // R5 · `forall t | P(t) ensures Q(t) { L(t); }` changes the CONTEXT. A lemma call gives its
   // fact for ONE worker. The forall statement proves Q for an arbitrary t (the body runs once,
   // on a fresh t), and afterwards `forall t :: P(t) ==> Q(t)` is known, at every term
-  // Mate(_, m) that comes up later: also at the workers behind two arbitrary Ops of a set,
-  // which no single call could name.
+  // Mate(_, m) that comes up later. The statement can also range over several variables, such as
+  // two arbitrary Ops of a set (W1).
   lemma R5_lift(m: bv8)
     requires m != 0
     ensures forall t :: 0 <= t < N ==> 0 <= Mate(t, m) < 256 && Mate(Mate(t, m), m) == t
@@ -160,14 +160,19 @@ module M224Guide {
   // ==== Part W ===============================================================================
 
   // W1 · R4 + R5: MateStep(m) is Clean. Two different workers clash only if two mate cells are
-  // equal, or an own cell is another active worker's mate cell. With "Mate is its own inverse"
-  // (R4) lifted to every worker (R5), the verifier rules out both by itself: equal mate cells
-  // give equal workers (apply Mate to both), and t == Mate(u, m) gives Mate(t, m) == u < t, so
-  // t is not active. It also splits the set-comprehension cases by itself.
+  // equal, or an own cell is another active worker's mate cell. So take two arbitrary Ops (R5)
+  // and state "Mate is its own inverse" (R4) for the worker of each. The verifier rules out both
+  // cases by itself: equal mate cells give equal workers (apply Mate to both), and
+  // t == Mate(u, m) gives Mate(t, m) == u < t, so t is not active.
   lemma W1_mate_step_clean(m: bv8)
     requires m != 0
     ensures Clean(MateStep(m))
   {
-    forall t | 0 <= t < N ensures 0 <= Mate(t, m) < 256 && Mate(Mate(t, m), m) == t { R4_mate_twice(t, m); }   // ◀ W1
+    forall x, y | x in MateStep(m) && y in MateStep(m)
+      ensures !Clash(x, y)
+    {
+      R4_mate_twice(x.who, m);   // ◀ W1
+      R4_mate_twice(y.who, m);   // ◀ W1
+    }
   }
 }

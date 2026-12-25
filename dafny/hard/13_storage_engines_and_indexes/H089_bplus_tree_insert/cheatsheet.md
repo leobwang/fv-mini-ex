@@ -189,9 +189,9 @@ too the error is reported at Int2's `if k < s1 {`.
 - **InsShape proves the height bound too.** Without the InsShape call, InsertCorrect reports 5
   errors at `case Root(n) =>`, the first ones on the `Valid` ensures. Five is Dafny's default
   error limit: `--error-limit 0` shows 19, and the last is on the `TreeHeight` ensures.
-- **Count errors on the finished line.** The short `./check` output keeps only the end of a long
-  report, so it can list fewer `Error:` lines than "finished with … N errors" counts (without the
-  KeysInRange calls: 3 listed, 4 counted). `./check -v` lists them all.
+- **Count errors on the finished line.** The short `./check` output shows the end of a long
+  report in full and one line for each earlier place that has an error, so it can list fewer
+  `Error:` lines than "finished with … N errors" counts. `./check -v` lists them all.
 - **A split root replaced by one half** (`Root(l)`) fails twice in InsertCorrect, at
   `case Root(n) =>`: on the `Valid` ensures and on the `TInterp` ensures.
 - **One lemma for shape and map together is fragile.** With every update and regrouping call it

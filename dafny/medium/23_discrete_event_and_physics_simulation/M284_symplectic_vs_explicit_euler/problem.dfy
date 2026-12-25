@@ -105,7 +105,8 @@ lemma Bounded(s: PV, n: nat)
   1. The same induction as in ShadowConserved, along ExpN.                                       R1
   2. One step multiplies E by 1 + k, the rest of the run by Pow(1 + k, n - 1), and Pow unfolds
      once: nothing to write.                                                                     W2
-  Checkpoints. The empty body (the stub), and the recursive call at Sym(k, s) instead of the
+  Checkpoints (a body with these steps only, without the solution's extra lemmas for speed).
+  The empty body (the stub), and the recursive call at Sym(k, s) instead of the
   state after one Exp step: one error, "a postcondition could not be proved on this return path".
   The call at s itself: "Verification out of resource (ExplicitGrows)".
   Try a checkpoint on a copy: tools/check-file <copy>.
@@ -128,10 +129,12 @@ lemma {:induction false} ExplicitGrows(k: int, s: PV, n: nat)
   3. Call ExplicitGrows for these n steps, and your lemma for the factor.                        W3
   4. The product is at least its first factor only if the second one, the start energy E(k, s),
      is at least 1. State that: s is not the rest state and k >= 1.                              R4
-  Checkpoints. The empty body (the stub), step 2 alone, and all steps but the ExplicitGrows call:
+  Checkpoints (a body with these steps only; the solution's extra lemmas for speed change some
+  of them). The empty body (the stub), step 2 alone, and all steps but the ExplicitGrows call:
   one error, "a postcondition could not be proved on this return path". All steps but the call of
-  your lemma, or all but step 4: "Verification out of resource (ExplicitBlowsUp)". All steps,
-  with step 2 written as var n: nat := B; "value does not satisfy the subset constraints of 'nat'".
+  your lemma, or all but step 4: "Verification out of resource (ExplicitBlowsUp)", or a time-out
+  after 30 seconds. All steps, with step 2 written as var n: nat := B; "value
+  does not satisfy the subset constraints of 'nat'".
   Try a checkpoint on a copy: tools/check-file <copy>.
 */
 

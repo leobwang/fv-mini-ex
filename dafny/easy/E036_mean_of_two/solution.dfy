@@ -28,9 +28,9 @@ function Mean(a: real, b: real): real
 /* SKELETON · FloorMean
   1. Turn x and y into reals and pass them to Mean, exactly as the ensures does.              R2
   2. Round that real down to an int and assign it to f: convert first, round last.           R3, W1
-  Checkpoints. An empty body: "out-parameter 'f' … might be uninitialized at this return
-  point", plus "a postcondition could not be proved on this return path" twice on the ensures
-  (once per comparison). Mean(x, y) without step 1: the type error "incorrect argument type at
+  Checkpoints. An empty body: "a postcondition could not be proved on this return path" twice
+  on the ensures (once per comparison); also expect "out-parameter 'f' … might be uninitialized
+  at this return point". Mean(x, y) without step 1: the type error "incorrect argument type at
   index 0 for function parameter 'a' (expected real, found int)" (and the same for index 1).
   Step 1 without step 2: the type error "RHS (of type real) not assignable to LHS (of type
   int)". `as int` instead of step 2's rounding: "Verification out of resource" on FloorMean

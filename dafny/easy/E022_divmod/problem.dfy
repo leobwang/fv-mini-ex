@@ -1,6 +1,8 @@
 // E022 | Division with remainder | 2-3 min | multiple returns
 // GOAL
-//   Compute quotient and remainder by repeated subtraction (no / or %).
+//   Compute quotient and remainder by repeated subtraction. The BANNED line forbids / and %
+//   outside the spec.
+// BANNED: /, %
 //
 // GUIDE
 //   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).

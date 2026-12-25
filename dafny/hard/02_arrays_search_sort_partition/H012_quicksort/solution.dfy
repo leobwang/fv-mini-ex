@@ -3,6 +3,7 @@
 //   Sort the array in place with quicksort (Lomuto partition, recursion on index ranges).
 //   Lomuto partition: pivot = the last cell; one left-to-right scan swaps each cell <= pivot into
 //   a growing left region; finally swap the pivot to the region's end.
+//   The contract asks only for a sorted permutation, so any correct in-place sort passes the check.
 //   The milestones give one decomposition with contracts; change or delete them freely.
 //
 // GUIDE
@@ -35,15 +36,21 @@
      b. QS(a, lo, p); snapshot L1 := a[lo..p]; PermBound(L0, L1, pivot). The right part was
         not touched: a[p + 1..hi] == R0.                                                       R7, R8
      c. QS(a, p + 1, hi); snapshot R1 := a[p + 1..hi]; PermBound(R0, R1, pivot).              R7, W3
-     d. With S := L1 + [pivot] + R1: a[k] == S[k - lo] for the cells of each part, then
-        a[lo..hi] == S as a slice equality; then Combine(L1, pivot, R1).                      R9
+     d. With S := L1 + [pivot] + R1: the left part is still L1 and a[p] is still pivot; the
+        range is its left part, a[p] and its right part (R9); so a[lo..hi] == S. Then
+        Combine(L1, pivot, R1).                                                               R9
+     The slice equalities of a, b and d are expensive together. Write them as
+     `assert {:split_here} …;`: the attribute starts a new batch of proof work at that assert,
+     with a resource limit of its own (cheatsheet, Traps).
   6. QuickSort: QS(a, 0, a.Length), then equate a[0..a.Length] with a[..], now and in old.   R10
   Checkpoints. Without either R10 step: "a postcondition could not be proved on this return
   path", on QuickSort's multiset ensures. In QS without a[p + 1..hi] == R0 (R8): "a precondition
   for this call could not be proved" at PermBound(R0, R1, pivot) (its multiset requires).
   Without PermBound(L0, L1, pivot): the same error at Combine (its requires on L). Without
-  a[lo..hi] == S: the postcondition error on Sorted(a[lo..hi]). Without a[lo..hi] == L0 + [pivot] +
-  R0, or without the pointwise fact for the left part: "Verification out of resource (QS)".
+  Combine: the postcondition error on Sorted(a[lo..hi]). Without a[lo..hi] == L0 + [pivot] + R0:
+  the postcondition error on QS's multiset ensures. Without any {:split_here}: "Verification out
+  of resource (QS)". Any one of step d's facts can be missing without an error, but the verifier
+  then has to find that part by itself, and may give up.
   Without decreases: "cannot prove termination" at QS(a, p + 1, hi). In Partition without the
   multiset invariant: the postcondition error on the multiset ensures; without the pivot-cell
   invariant: the postcondition error on both region ensures. In PermBound without R4's step, and
@@ -150,22 +157,25 @@ method QS(a: array<int>, lo: int, hi: int)
   ghost var L0, R0 := a[lo..p], a[p + 1..hi];
   assert forall x :: x in L0 ==> x <= pivot;
   assert forall x :: x in R0 ==> x > pivot;
-  assert a[lo..hi] == L0 + [pivot] + R0;
+  // WHY {:split_here}: a slice equality is expensive here; each split starts a new batch of proof
+  // work with its own resource limit. In one batch, QS runs out of resource.
+  assert {:split_here} a[lo..hi] == L0 + [pivot] + R0;
 
   QS(a, lo, p);
   ghost var L1 := a[lo..p];
   PermBound(L0, L1, pivot);
-  assert a[p + 1..hi] == R0;
+  assert {:split_here} a[p + 1..hi] == R0;
 
   QS(a, p + 1, hi);
   ghost var R1 := a[p + 1..hi];
   PermBound(R0, R1, pivot);
 
-  // WHY: build the final slice pointwise; equating slices of different heaps directly is slow.
+  // WHY: the parts first, then the whole range (R9): one small slice equality at a time.
   ghost var S := L1 + [pivot] + R1;
-  assert forall k :: lo <= k < p ==> a[k] == S[k - lo];
-  assert forall k :: p < k < hi ==> a[k] == S[k - lo];
-  assert a[lo..hi] == S;
+  assert {:split_here} a[lo..p] == L1;
+  assert a[p] == pivot;
+  assert {:split_here} a[lo..hi] == a[lo..p] + [a[p]] + a[p + 1..hi];
+  assert {:split_here} a[lo..hi] == S;
   Combine(L1, pivot, R1);
 }
 
@@ -184,6 +194,7 @@ H3. Partition loop (j from lo to hi - 1, pivot = a[hi - 1]):
       invariant forall k :: lo <= k < i ==> a[k] <= pivot
       invariant forall k :: i <= k < j ==> a[k] > pivot
       invariant a[hi - 1] == pivot   (+ multiset and frame, as in R3)
-    End of QS: assert forall k :: lo <= k < p ==> a[k] == S[k - lo]; (the same for p < k < hi),
-    then assert a[lo..hi] == S;
+    End of QS, with S := L1 + [pivot] + R1: assert {:split_here} a[lo..p] == L1; a[p] == pivot;
+    assert {:split_here} a[lo..hi] == a[lo..p] + [a[p]] + a[p + 1..hi]; and
+    assert {:split_here} a[lo..hi] == S;
 */

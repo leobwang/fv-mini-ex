@@ -108,11 +108,7 @@ H2. A head step moves q[i] one place toward the head (while head steps remain it
     the head, so Block does not remove it); Arrive does not move it. So after h <= i head
     steps q[i] is at position i - h. State that with a requires bounding h (R1) and two
     ensures (R2); its body is empty (R3); BoundedWait's body calls it (R4).
-H3. lemma Position(q: seq<int>, ops: seq<Op>, i: int)
-      requires HeadSteps(ops) <= i < |q|
-      ensures i - HeadSteps(ops) < |Run(q, ops)|
+H3. The position after the run is i - HeadSteps(ops), so your lemma's second ensures is
       ensures Run(q, ops)[i - HeadSteps(ops)] == q[i]
-    {
-    }
-    and BoundedWait's body: Position(q, ops, i);
+    The first one makes this index legal, and the requires keeps it from being negative.
 */

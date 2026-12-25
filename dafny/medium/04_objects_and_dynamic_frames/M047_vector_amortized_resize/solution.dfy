@@ -4,13 +4,14 @@
 //   a quarter full (Pop), and prove what it costs. Two ghost counters instrument it: ops counts
 //   the calls to Push and Pop, copies counts the elements moved into a new array. The frozen
 //   accounting ensures tie copies to real work: if data names a different array after the call,
-//   copies grew by the number of elements moved; if not, copies is unchanged. Prove the amortized
-//   bound copies <= 2 * ops (at most 2 moves per call on average, though one call may move every
-//   element) and the space bound data.Length <= 4 * |Contents| + 3. You write CostInv(), the cost
-//   part of the frozen invariant Valid(). The space bound is kept by every call as it stands,
-//   but the cost bound is not: CostInv needs a potential, a ghost quantity that cheap calls
-//   build up and a resize spends.
-//   Contents (a seq<int>) is the abstract state and Repr (a set<object>) the footprint, as in M044.
+//   copies grew by the number of elements moved; if not, copies is unchanged. The check does not
+//   see any other move of elements: copying them to a scratch array and back inside a call costs
+//   nothing here. Prove the amortized bound copies <= 2 * ops (at most 2 moves per call on average,
+//   though one call may move every element) and the space bound data.Length <= 4 * |Contents| + 3.
+//   You write CostInv(), the cost part of the frozen invariant Valid(). The space bound is kept by
+//   every call as it stands, but the cost bound is not: CostInv needs a potential, a ghost quantity
+//   that cheap calls build up and a resize spends. Contents (a seq<int>) is the abstract state and
+//   Repr (a set<object>) the footprint, as in M044.
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).

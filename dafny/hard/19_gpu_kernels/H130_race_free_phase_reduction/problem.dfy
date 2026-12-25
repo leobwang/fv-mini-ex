@@ -124,20 +124,20 @@ ghost function RunSync(p: Phase, m: seq<int>): seq<int> {
        no thread writes a: Frame over the whole order.
      The equality of the two sequences then follows from the pointwise facts by itself.
   Checkpoints (try each on a copy of this file with `tools/check-file <copy>`). The stub (every
-  body empty): "a postcondition could not be proved on this return path" once per ensures
-  clause, each with that clause as related location (for this lemma: RunSeq(p, m, order) ==
-  RunSync(p, m)). Step 1 without any one of its three membership asserts: "possible violation
-  of postcondition of forall statement", at the ensures of RaceFacts' forall statement (twice
-  without t's write). Step 2 without the recursive call: the
+  body empty): seven errors in the file, "a postcondition could not be proved on this return
+  path" once per ensures clause (RaceFacts has two), each with that clause as related location
+  (for this lemma: RunSeq(p, m, order) == RunSync(p, m)). Step 1 without any one of its three
+  membership asserts: "possible violation of postcondition of forall statement", at the ensures of
+  RaceFacts' forall statement (twice without t's write). Step 2 without the recursive call: the
   postcondition error on Frame's ensures. Step 3 without the recursive call, the prefix step or
-  the Agree assert: the postcondition error on Written's ensures; without the RaceFacts call:
-  that error, plus "a precondition for this call could not be proved" at the Frame call
-  (related location: Frame's requires that no thread of o writes a); without the Frame call
-  inside the forall over R(t): "possible violation of postcondition of forall statement", at
-  that forall. Step 4 without the RaceFacts call: the postcondition error on SyncAt's ensures.
-  Step 5 without any one of its lines (Written, the order[..|order|] step, the `t in order`
-  assert, SyncAt, Frame): one error, "possible violation of postcondition of forall
-  statement", at the forall over a.
+  the Agree assert: the postcondition error on Written's ensures; without the RaceFacts call: that
+  error, plus "a precondition for this call could not be proved" at the Frame call (related
+  location: Frame's requires that no thread of o writes a); without the Frame call inside the
+  forall over R(t): "possible violation of postcondition of forall statement", at that forall.
+  Step 4 without the RaceFacts call: the postcondition error on SyncAt's ensures. Step 5 without
+  any one of its lines (Written, the order[..|order|] step, the `t in order` assert, SyncAt,
+  Frame): one error, "possible violation of postcondition of forall statement", at the forall over
+  a.
 */
 
 // BEGIN SPEC

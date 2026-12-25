@@ -1,4 +1,4 @@
-# M152 · Hash index refines map<K, set<RowId>>: cheatsheet
+# M152 · Hash index refines `map<K, set<RowId>>`: cheatsheet
 
 Exercise: [`problem.dfy`](problem.dfy).
 Dafny companion: [`guide.dfy`](guide.dfy). Entry **Rn** here is method **Rn** there. Toggle its

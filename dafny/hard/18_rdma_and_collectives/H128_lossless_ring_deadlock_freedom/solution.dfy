@@ -207,7 +207,7 @@ lemma NeverStuck(N: int, t: seq<State>)
   InvNotStuck(N, t[|t| - 1]);
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; InvInit, InvStep, InvNotStuck and InvAt use Inv)
 // Inv: the inductive invariant you design (SKELETON step 1), with its first obligation.
 ghost predicate Inv(N: int, s: State)
 {

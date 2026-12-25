@@ -163,6 +163,10 @@ lemma PhiNonNeg(h: seq<int>)
   invariant: "a precondition for this call could not be proved" at both PhiNonNeg calls. No replay
   invariant: a postcondition error, and Legal is not maintained. Appending v at the front: the
   replay and the Legal invariant are not maintained.
+  The solution calls one more lemma of its own, LogStep, only for speed: it states the replay and
+  the legal log after one toppling. With that call in place, no legal-log invariant and no replay
+  invariant each also give the precondition error at the call; for the replay, that error comes
+  instead of "Legal is not maintained".
   Try a checkpoint on a copy: tools/check-file <copy>.
 */
 

@@ -150,8 +150,7 @@ H2. lemma {:induction false} NotAbove(s: State, u: Node, k: nat) requires Inv(s)
     s.d[u] < INF ensures s.d[Hop(s, u, k)] <= s.d[u] decreases k, with a recursive call one hop
     on when k > 0. In InvSafe use it from nh[u] with k - 1 steps left (W1_ge and W1_never have
     the same shape).
-H3. In the helper:  if k > 0 { NotAbove(s, s.nh[u], k - 1); }
-    In InvSafe:     forall u: Node, k: nat | u != 0 && s.d[u] < INF && k >= 1
-                      ensures Hop(s, u, k) != u
-                    { NotAbove(s, s.nh[u], k - 1); }
+H3. In the helper, when k > 0: NotAbove(s, s.nh[u], k - 1);
+    InvSafe makes the same call inside its forall statement. The range of that statement and its
+    ensures are the no-loop line of Safety.
 */

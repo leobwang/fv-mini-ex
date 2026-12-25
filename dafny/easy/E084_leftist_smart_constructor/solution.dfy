@@ -5,7 +5,8 @@
 //   Leftist(h), the invariant, checks at every node that Rank(right) <= Rank(left) and that the
 //   cached rank is Rank(right) + 1. Elems(h) is the multiset of keys. Write Make(k, a, b): a node
 //   with key k and children a and b, in the order that keeps Leftist, with the right cached rank.
-//   (Keys are unordered here: heap order comes later, in the leftist heap's merge.)
+//   The ensures ask for a and b themselves as the two children, in one of the two orders. (Keys are
+//   unordered here: heap order comes later, in the leftist heap's merge.)
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -48,6 +49,7 @@ function Make(k: int, a: Heap, b: Heap): Heap
   requires Leftist(a) && Leftist(b)
   ensures Leftist(Make(k, a, b))
   ensures Make(k, a, b).T? && Make(k, a, b).key == k
+  ensures (Make(k, a, b).left, Make(k, a, b).right) in {(a, b), (b, a)}
   ensures Elems(Make(k, a, b)) == multiset{k} + Elems(a) + Elems(b)
 // END SPEC
 {

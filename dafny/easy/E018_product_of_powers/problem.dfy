@@ -4,6 +4,8 @@
 //   with a calc chain whose steps use Pow2Add (already proved: Pow2(a + b) == Pow2(a) * Pow2(b)).
 //   ThreePowers is marked {:induction false}: no automatic induction, so the lemma is sure to need
 //   a body that supplies the steps.
+//   To split this into two sittings: first finish only the step that splits off the last
+//   exponent, Pow2(a + b + c) == Pow2(a + b) * Pow2(c). Then split the Pow2(a + b) that is left.
 //
 // GUIDE
 //   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).

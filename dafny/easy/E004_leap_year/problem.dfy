@@ -1,7 +1,8 @@
 // E004 | Leap year | 1-3 min | predicate, %, test lemma
 // GOAL
 //   Define IsLeap for the Gregorian calendar: divisible by 4, except centuries,
-//   except centuries divisible by 400. The two lemmas check your definition.
+//   except centuries divisible by 400. The three lemmas check your definition: LeapTests on six
+//   years, LeapPeriodic and LeapRules on every integer y.
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -15,14 +16,15 @@
   3. Three rules: a base rule, an exception, and an exception to the exception. Combine
      them with && and ||. Dafny rejects && and || side by side without parentheses, so
      group them (which grouping is the point of H2).                                       W1
-  4. Nothing to write in the two lemmas: their empty bodies verify exactly when IsLeap
-     gives the right answers on the six listed years and repeats every 400 years. They are
-     your tests.                                                                           R1, W1
-  Checkpoints. Only the divisible-by-4 rule: one error, "a postcondition could not be
-  proved on this return path", on ensures !IsLeap(2023) && !IsLeap(1900) && !IsLeap(2100).
-  The century exception without its 400 exception: the same error on
-  ensures IsLeap(2024) && IsLeap(2000) && IsLeap(1600). && and || without parentheses:
-  a parse error, "Ambiguous use of && and ||. Use parentheses to disambiguate."
+  4. Nothing to write in the three lemmas: their empty bodies verify exactly when IsLeap
+     gives the right answers on the six listed years, repeats every 400 years, and follows
+     the rules on every year. They are your tests.                                        R1, W1
+  Checkpoints. Only the divisible-by-4 rule: "a postcondition could not be proved on this
+  return path" twice, on ensures !IsLeap(2023) && !IsLeap(1900) && !IsLeap(2100) and on the
+  second ensures of LeapRules. The century exception without its 400 exception: the same error
+  twice, on ensures IsLeap(2024) && IsLeap(2000) && IsLeap(1600) and on the last ensures of
+  LeapRules. && and || without parentheses: a parse error, "Ambiguous use of && and ||. Use
+  parentheses to disambiguate."
 */
 
 // BEGIN SPEC
@@ -40,6 +42,13 @@ lemma LeapTests()
 
 lemma LeapPeriodic(y: int)
   ensures IsLeap(y) == IsLeap(y + 400)
+{}
+
+lemma LeapRules(y: int)
+  ensures y % 4 != 0 ==> !IsLeap(y)
+  ensures y % 100 == 0 && y % 400 != 0 ==> !IsLeap(y)
+  ensures y % 4 == 0 && y % 100 != 0 ==> IsLeap(y)
+  ensures y % 400 == 0 ==> IsLeap(y)
 {}
 // END SPEC
 

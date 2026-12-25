@@ -139,10 +139,8 @@ H2. Insert: [] gives one new extent; a front extent that EndsAt L and P grows by
     the front extent gives a new extent in front; otherwise keep the front one and Insert into
     es[1..]. InsertOK: the hypothesis for es[1..] whenever es is not empty. MergeNoLonger: stop
     when es[0] EndsAt L and P, else the hypothesis for es[1..].
-H3. if |es| == 0 then [Extent(L, 1, P)]
-    else if EndsAt(es[0], L, P) then [Extent(es[0].lstart, es[0].len + 1, es[0].pstart)] + es[1..]
-    else if L < es[0].lstart then [Extent(L, 1, P)] + es
-    else [es[0]] + Insert(es[1..], L, P)
-    InsertOK:        if |es| > 0 { InsertOK(es[1..], L, P); }
-    MergeNoLonger:   if EndsAt(es[0], L, P) { return; }  MergeNoLonger(es[1..], L, P);
+H3. Insert's merge case, under the test EndsAt(es[0], L, P):
+      [Extent(es[0].lstart, es[0].len + 1, es[0].pstart)] + es[1..]
+    MergeNoLonger splits on the same test: where it holds, Insert merges and stops, and nothing
+    is left to prove.
 */

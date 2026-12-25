@@ -1,6 +1,7 @@
 // E007 | Factorial by for-loop | 2-3 min | for loop
 // GOAL
-//   Compute Fact(n) = 1 * 2 * ... * n (Fact(0) = 1) with a for-loop.
+//   Compute Fact(n) = 1 * 2 * ... * n (Fact(0) = 1) with a for-loop. Fact is a ghost function: the
+//   ensures and the invariant may use it, the code may not.
 //
 // GUIDE
 //   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -26,7 +27,7 @@
 */
 
 // BEGIN SPEC
-function Fact(n: nat): nat { if n == 0 then 1 else n * Fact(n - 1) }
+ghost function Fact(n: nat): nat { if n == 0 then 1 else n * Fact(n - 1) }
 
 method ComputeFact(n: nat) returns (f: nat)
   ensures f == Fact(n)

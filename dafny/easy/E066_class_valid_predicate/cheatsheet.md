@@ -104,7 +104,7 @@ The exercise is W1 with two fields: `requires Valid()` gives `lo <= hi` at the s
   `a == b`. The invariant must hold for every object the constructor can make.
 - **`reads *` is not a shortcut.** Width's frame is `reads this`, so a `Valid()` that reads
   everything cannot be called from Width's `requires`: "insufficient reads clause to invoke
-  function". A finer frame, `reads this`lo, this`hi`, also verifies; `reads this`lo` alone fails
+  function". A finer frame, ``reads this`lo, this`hi``, also verifies; ``reads this`lo`` alone fails
   on `hi`.
 - **Where the clause goes.** `reads this` goes on its own line between `// END SPEC` and the `{`:
   a declaration's clauses come before its body, and the frozen region ends after the signature.

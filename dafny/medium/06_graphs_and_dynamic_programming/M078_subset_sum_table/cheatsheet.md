@@ -39,7 +39,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M078` checks that.
 | possible violation of postcondition of forall statement | the body of a `forall … ensures Q(s)` does not prove `Q(s)` | the lemma call in the body, or the invariant it relies on |
 | index out of range | `row[s]` with `s` not known to be below `\|row\|` | a length invariant; a `requires` on the comprehension's lambda (R5) |
 | function precondition could not be proved | `Picked(items, m)` (or `Makes(items, i, s)`) where `\|m\| <= \|items\|` (or `i <= \|items\|`) is not known | a `requires` on your predicate or lemma |
-| cannot establish the existence of LHS values that satisfy the such-that predicate | a `var m :\| P(m);` where `exists m :: P(m)` is not known | put the `:|` inside `if Makes(…) { … }` (R2) |
+| cannot establish the existence of LHS values that satisfy the such-that predicate | a `var m :\| P(m);` where `exists m :: P(m)` is not known | put the `:\|` inside `if Makes(…) { … }` (R2) |
 | Verification of 'Step' timed out after 30 seconds | the solver gave up on that lemma | the extensionality form of the extension step (Traps) |
 | a call to a ghost function is allowed only in specification contexts | code calls `Picked`; rejected before verification | compute with booleans in a row; `Picked` belongs in specs and lemmas |
 

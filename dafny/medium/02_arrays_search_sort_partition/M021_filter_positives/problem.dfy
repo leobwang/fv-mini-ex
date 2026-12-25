@@ -23,7 +23,8 @@
        |Pos(s[..i])| <= |Pos(s)|   for 0 <= i <= |s|,
      by induction on |s|, dropping the LAST element of s while i stays fixed. Case i < |s|: an
      extensionality step shows that s[..|s| - 1][..i] is s[..i], then call the lemma on
-     s[..|s| - 1]. Case i == |s|: one more extensionality step, s[..i] is s. W1 is the same
+     s[..|s| - 1]. A `decreases |s|` is optional: Dafny finds that s gets shorter by itself. Case
+     i == |s|: one more extensionality step, s[..i] is s. W1 is the same
      plan for another statement (there the induction is on i).                            R4, R2
   4. Pass 2, filling: j := 0 and a second loop for i := 0 to a.Length. Two invariants:
        a bound, so that the slice b[..j] makes sense:   j <= n

@@ -138,7 +138,7 @@ ghost function GInterp(g: Grow): map<int, int> {
   case Split(l, _, r) => Interp(l) + Interp(r)
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; InsShape and InsMap use Ins)
 // Insert (k, v) into the subtree n: Fit(the new subtree) or Split(left, separator, right).
 function Ins(n: Node, k: int, v: int): Grow {
   match n
@@ -204,23 +204,23 @@ function Ins(n: Node, k: int, v: int): Grow {
   5. InsertCorrect: `match t`. Empty needs no step. Root(n): call InsShape and InsMap at the
      root's range [0, KeyMax).
   Checkpoints. Error counts are the "finished with … N errors" line: the short ./check output
-  lists only the last errors of a long report, ./check -v lists all of them. In InsMap without
-  the KeysInRange calls: 4 errors, "a precondition for this call could not be proved" at each
-  left update call, related location `requires k !in b`. Without every update call and every
-  regrouping call, the KeysInRange calls kept: 1 error, "a postcondition could not be proved
-  on this return path" at the first `case Split(l, _, r) =>` (Int2, inserting into c2),
-  related location InsMap's ensures; with the KeysInRange calls deleted as well, the same
-  error is reported at Int2's `if k < s1 {`. Without only the update calls, or only the
-  regrouping calls: InsMap still verifies, at 6 to 8 times the cost. In InsertCorrect without
-  the InsShape call: "a postcondition could not be proved on this return path" at `case
-  Root(n) =>`, 5 errors, the most Dafny reports by default (`--error-limit 0` shows 19), the
-  first ones on `ensures Valid(Insert(t, k, v))` and the last on the TreeHeight ensures:
-  InsShape proves the height bound as well. Without the InsMap call: 1 error, on the TInterp
-  ensures. A GrowOk whose Split case leaves out r's height: 4 errors in InsShape (related
-  locations: the height equalities of Balanced) and 1 in InsertCorrect, on the Valid ensures.
+  shows only the last errors of a long report in full, ./check -v shows all of them. In InsMap
+  without the KeysInRange calls: 4 errors, "a precondition for this call could not be proved" at
+  each left update call, related location `requires k !in b`. Without every update call and every
+  regrouping call, the KeysInRange calls kept: 1 error, "a postcondition could not be proved on
+  this return path" at the first `case Split(l, _, r) =>` (Int2, inserting into c2), related
+  location InsMap's ensures; with the KeysInRange calls deleted as well, the same error is
+  reported at Int2's `if k < s1 {`. Without only the update calls, or only the regrouping calls:
+  InsMap still verifies, at 6 to 8 times the cost. In InsertCorrect without the InsShape call: "a
+  postcondition could not be proved on this return path" at `case Root(n) =>`, 5 errors, the most
+  Dafny reports by default (`--error-limit 0` shows 19), the first ones on `ensures
+  Valid(Insert(t, k, v))` and the last on the TreeHeight ensures: InsShape proves the height bound
+  as well. Without the InsMap call: 1 error, on the TInterp ensures. A GrowOk whose Split case
+  leaves out r's height: 4 errors in InsShape (related locations: the height equalities of
+  Balanced) and 1 in InsertCorrect, on the Valid ensures.
 */
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; InsShape uses GrowOk)
 // A good result of Ins on a subtree with keys in [lo, hi) and height h; Ins keeps it.
 ghost predicate GrowOk(g: Grow, lo: int, hi: int, h: nat) {
   match g

@@ -151,13 +151,7 @@ H2. SetValue's loop needs three invariants: the done part (cache == v, notified 
     the untouched part (notified == old) and the back pointers (subject == this). Valid's
     no-duplicates conjunct is what keeps the untouched part untouched (R6); the loop's
     `modifies Obs` keeps list, value and Obs (R4).
-H3. Register:  o.cache := value; o.subject := this; list := list + [o]; Obs := Obs + {o};
-    SetValue, after value := v;:
-      for i := 0 to |list|
-        modifies Obs
-        invariant forall k :: 0 <= k < i ==>
-                    list[k].cache == v && list[k].notified == old(list[k].notified) + 1
-        invariant forall k :: i <= k < |list| ==> list[k].notified == old(list[k].notified)
-        invariant forall o :: o in Obs ==> o.subject == this
-      { list[i].cache := v; list[i].notified := list[i].notified + 1; }
+H3. The untouched part of SetValue's loop:
+      invariant forall k :: i <= k < |list| ==> list[k].notified == old(list[k].notified)
+    The done part has the same form for 0 <= k < i, with a clause for each of the two fields.
 */

@@ -328,7 +328,7 @@ ghost function Snap(s: State, i: Node): nat
   if s.recorded[i] then s.rec[i] else s.bal[i]
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; 8 other declarations use Inv)
 // Inv: the inductive invariant you design (SKELETON step 1), with its first obligation.
 ghost predicate Inv(s: State, T: int)
 {

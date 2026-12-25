@@ -21,23 +21,22 @@
 //   (Sum(recv) + bal == Sum(init)); the books balance (bal is exactly what is still owed or in
 //   flight); nobody receives more than their deposit; and a bidder refunded in full is owed
 //   nothing and has nothing in flight. Exactly once is two facts. At most once: every schedule
-//   ends Safe (Main), however the steps interleave, so nobody is ever paid past the deposit.
-//   The refund completes: whatever schedule the adversary ran before k's refund began, k's own
-//   Begin(k) then Finish(k) leaves k paid in full (Refund), so what ran before can neither
-//   block k's refund nor shrink it. Refund is a fact about one concrete two-step extension of
-//   the run, not an "eventually" property.
-//   Prove Main and Refund. Then ExecBad and RunBad: the same contract with the interaction
-//   before the effect. Its Begin(k) pays owed[k] at once, and only its Finish(k), after the call
-//   returns, sets owed[k] to 0 (Finish(k) never pays; it only zeroes owed[k], so a Finish(k)
-//   with no Begin(k) before it pays nobody). Prove Exploit: for two bidders who deposited 5
-//   each, some schedule pays bidder 0 more than its deposit, which no Safe state allows.
-//   Safe is not inductive. You write the inductive invariant Inv (its body is the hole) and
-//   prove it with the milestones. SumUpdate is given: M192's lemma, already proved. The
+//   ends Safe (EscrowCorrect), however the steps interleave, so nobody is ever paid past the
+//   deposit. The refund completes: whatever schedule the adversary ran before k's refund began, k's
+//   own Begin(k) then Finish(k) leaves k paid in full (Refund), so what ran before can neither
+//   block k's refund nor shrink it. Refund is a fact about one concrete two-step extension of the
+//   run, not an "eventually" property. Prove EscrowCorrect and Refund. Then ExecBad and RunBad: the
+//   same contract with the interaction before the effect. Its Begin(k) pays owed[k] at once, and
+//   only its Finish(k), after the call returns, sets owed[k] to 0 (Finish(k) never pays; it only
+//   zeroes owed[k], so a Finish(k) with no Begin(k) before it pays nobody). Prove Exploit: for two
+//   bidders who deposited 5 each, some schedule pays bidder 0 more than its deposit, which no Safe
+//   state allows. Safe is not inductive. You write the inductive invariant Inv (its body is the
+//   hole) and prove it with the milestones. SumUpdate is given: M192's lemma, already proved. The
 //   milestones Sum3, SumZeros, RunInv and RunAppend carry {:induction false}: Dafny's automatic
 //   induction would prove RunInv and RunAppend without their recursive calls (and run out of
-//   resource on an empty Sum3), and the point is to write each induction yourself. On SumZeros
-//   it changes nothing (automatic induction does not see that the tail of n zeros is n - 1
-//   zeros) and is kept for uniformity.
+//   resource on an empty Sum3), and the point is to write each induction yourself. On SumZeros it
+//   changes nothing (automatic induction does not see that the tail of n zeros is n - 1 zeros) and
+//   is kept for uniformity.
 //
 // GUIDE
 //   Entries R1–R9, W1: one per construct, each an experiment (toggle its step, see the error it
@@ -112,7 +111,7 @@ predicate Safe(init: seq<nat>, s: Vault) {
   Inv is yours. Write one conjunct per line, with a comment naming its role, so that an error's
   related location points at the one that fails. Find the conjuncts by counterexamples to
   induction (R1). Start from two of Safe's own facts, the lengths and the books balance: the
-  lengths alone pass StepInv (no step can break them), and Main's error then asks for a sum
+  lengths alone pass StepInv (no step can break them), and EscrowCorrect's error then asks for a sum
   fact. Then run StepInv and read each error's related location. It names a conjunct that some
   step breaks from a state your Inv allows but no schedule reaches. Ask which step, and what
   fact about the old state rules that state out; add that fact as a new conjunct, and repeat.
@@ -125,24 +124,24 @@ predicate Safe(init: seq<nat>, s: Vault) {
   design step: it rules out a state that roles 1, 2 and 4 allow but no schedule reaches. Ask
   which steps make owed[k] and flight[k] nonzero, and whether one run can have both at once.
   Checkpoints, with every other body from the solution (try each on a copy with
-  tools/check-file <copy>). Inv = true: seven errors. Five in Main: "a postcondition could not
-  be proved on this return path" at Main's `{` (related location Safe's
-  Sum(s.recv) + s.bal == Sum(init)) and four times "a precondition for this call could not be
-  proved" at the Sum3 call (its three length requires and its pointwise requires). Two in
-  Refund: the postcondition error at its `{`, and the precondition error at its SumUpdate call
-  (related location `requires i < |s|`). The lengths alone: three errors, none in StepInv:
-  Main's postcondition error (related location the same clause of Safe), the Sum3 call at its
-  pointwise requires, and Refund's postcondition error. The first guess, the lengths and the
-  books: three errors. StepInv fails at the Begin branch's if line, related location the
-  books; Main's Sum3 call at its pointwise requires; Refund at its `{`. The state behind the
-  first: owed[k] = 3 and flight[k] = 2; Begin(k) leaves owed[k] = 0 and flight[k] = 3, so the
-  owed and in-flight sums drop by 2 while bal does not. With roles 1, 2 and 4 (no role 3): one
-  error, the same StepInv error with related location role 2. Without role 2: two errors,
-  Main's Sum3 call at its pointwise requires and Refund at its `{`. Without role 4: StepInv
-  verifies; Main fails at its `{`, related location Safe's Sum(s.recv) + s.bal == Sum(init),
-  and Refund at its `{`. Safe's books clause is not reported: Dafny checks each clause assuming
-  the ones before it, and the books follow from the failed conservation clause and Sum3's
-  ensures. (The unchanged stub's Main reports five clauses of Safe at once.)
+  tools/check-file <copy>). Inv = true: seven errors. Five in EscrowCorrect: "a postcondition could
+  not be proved on this return path" at EscrowCorrect's `{` (related location Safe's Sum(s.recv) +
+  s.bal == Sum(init)) and four times "a precondition for this call could not be proved" at the Sum3
+  call (its three length requires and its pointwise requires). Two in Refund: the postcondition
+  error at its `{`, and the precondition error at its SumUpdate call (related location `requires i <
+  |s|`). The lengths alone: three errors, none in StepInv: EscrowCorrect's postcondition error
+  (related location the same clause of Safe), the Sum3 call at its pointwise requires, and Refund's
+  postcondition error. The first guess, the lengths and the books: three errors. StepInv fails at
+  the Begin branch's if line, related location the books; EscrowCorrect's Sum3 call at its pointwise
+  requires; Refund at its `{`. The state behind the first: owed[k] = 3 and flight[k] = 2; Begin(k)
+  leaves owed[k] = 0 and flight[k] = 3, so the owed and in-flight sums drop by 2 while bal does not.
+  With roles 1, 2 and 4 (no role 3): one error, the same StepInv error with related location role 2.
+  Without role 2: two errors, EscrowCorrect's Sum3 call at its pointwise requires and Refund at its
+  `{`. Without role 4: StepInv verifies; EscrowCorrect fails at its `{`, related location Safe's
+  Sum(s.recv) + s.bal == Sum(init), and Refund at its `{`. Safe's books clause is not reported:
+  Dafny checks each clause assuming the ones before it, and the books follow from the failed
+  conservation clause and Sum3's ensures. (The unchanged stub's EscrowCorrect reports five clauses
+  of Safe at once.)
 */
 
 ghost predicate Inv(init: seq<nat>, s: Vault)
@@ -215,10 +214,10 @@ lemma {:induction false} SumZeros(n: nat)
 }
 
 /* SKELETON · RunInv
-  1. Induction on the schedule, generalized over the start state s: Main starts at Init(init),
-     but after one step the rest of the schedule runs from Exec(s, sched[0]), so the lemma must
-     hold for every s with Inv(init, s). For a nonempty schedule, Run unfolds by itself to
-     Run(Exec(s, sched[0]), sched[1..]).                                                       R5
+  1. Induction on the schedule, generalized over the start state s: EscrowCorrect starts at
+     Init(init), but after one step the rest of the schedule runs from Exec(s, sched[0]), so the
+     lemma must hold for every s with Inv(init, s). For a nonempty schedule, Run unfolds by itself
+     to Run(Exec(s, sched[0]), sched[1..]).                                                   R5
   2. Two calls: StepInv at s and sched[0] (Inv holds at the next state), then the recursive
      call at that NEXT state on sched[1..].                                                    R5
   Checkpoints (try each on a copy with tools/check-file <copy>). Without the StepInv call: "a
@@ -236,7 +235,7 @@ lemma {:induction false} RunInv(init: seq<nat>, s: Vault, sched: seq<Op>)
 {
 }
 
-/* SKELETON · Main
+/* SKELETON · EscrowCorrect
   1. Inv at the start state. Init's flight is a comprehension of zeros, and its Sum is in the
      books (role 4): one milestone gives that Sum. The rest of Inv at Init needs no step (roles
      1-3 read Init's entries one by one; Init's recv is in no Sum of Inv).                     W1
@@ -249,12 +248,12 @@ lemma {:induction false} RunInv(init: seq<nat>, s: Vault, sched: seq<Op>)
   precondition for this call could not be proved" at the RunInv call, related location role 4.
   Without step 2: five errors, the postcondition error below and four times that precondition
   error at the Sum3 call (its three length requires and its pointwise requires). Without step
-  3: "a postcondition could not be proved on this return path" at Main's `{`, related location
-  Safe's Sum(s.recv) + s.bal == Sum(init).
+  3: "a postcondition could not be proved on this return path" at EscrowCorrect's `{`, related
+  location Safe's Sum(s.recv) + s.bal == Sum(init).
 */
 
 // BEGIN SPEC
-lemma Main(init: seq<nat>, sched: seq<Op>)
+lemma EscrowCorrect(init: seq<nat>, sched: seq<Op>)
   ensures Safe(init, Run(Init(init), sched))
 // END SPEC
 {
@@ -282,7 +281,7 @@ lemma {:induction false} RunAppend(s: Vault, a: seq<Op>, b: seq<Op>)
 }
 
 /* SKELETON · Refund
-  1. Inv after the adversary's schedule: Main's steps 1 and 2.                                W1
+  1. Inv after the adversary's schedule: EscrowCorrect's steps 1 and 2.                       W1
   2. Split the run into the adversary's part and k's own two steps (the concatenation
      milestone). `var`s for the state after sched and the state after k's Begin keep the rest
      short.                                                                                    R6
@@ -360,9 +359,9 @@ H1. The work is Inv (R1): Safe's sums alone are not inductive. Start with Safe's
     its books clause, run StepInv, and add a conjunct wherever a related location names one a
     step breaks. The rest is the shape of the milestones: StepInv is a match with SumUpdate
     calls (R2), Sum3 and SumZeros are tail inductions (R3, R4), RunInv is the fold induction
-    (R5), Main chains them (W1), RunAppend is a fold induction over a concatenation (R6),
-    Refund is Main's opening plus a split, one StepInv call, a bound and a stepping stone (R6,
-    R7, R8), and Exploit is one asserted witness (R9).
+    (R5), EscrowCorrect chains them (W1), RunAppend is a fold induction over a concatenation (R6),
+    Refund is EscrowCorrect's opening plus a split, one StepInv call, a bound and a stepping stone
+    (R6, R7, R8), and Exploit is one asserted witness (R9).
 H2. Inv's per-bidder conjunct is a conservation law: every unit of k's deposit is owed,
     in flight or received. Begin(k) writes flight[k] := owed[k], so Inv must also say a bidder
     with a payment in flight is owed nothing. In StepInv the Begin case changes two summed

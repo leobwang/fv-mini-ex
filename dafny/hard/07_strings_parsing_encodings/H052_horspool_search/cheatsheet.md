@@ -49,8 +49,8 @@ thing to prove), the **context** (what the verifier may assume at that point) or
 Error kinds are the messages under *Reading the verifier output*. Every row is a result the verifier
 really gives on `guide.dfy`; `tools/guide_sync.py dafny H052` checks that.
 
-`./check dafny H052` prints only the last 25 lines of Dafny's output, so with many errors the
-first ones are cut off while the summary still counts them. `./check -v dafny H052` prints all.
+`./check dafny H052` prints the last 25 lines of Dafny's output and, above them, one line for each
+earlier error, without its related locations. `./check -v dafny H052` prints everything.
 
 ## Reading the verifier output
 

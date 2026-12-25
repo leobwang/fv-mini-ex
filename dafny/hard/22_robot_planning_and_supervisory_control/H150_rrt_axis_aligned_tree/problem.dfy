@@ -8,24 +8,27 @@
 //   axis-aligned. Hits(p, q, b): some point of pq lies in b (false for every b when pq is not
 //   axis-aligned: no z is OnSeg). EdgeFree(p, q, obs): pq is axis-aligned AND hits no box of
 //   obs (a seq<Box>); the first conjunct is what rules out a diagonal hop through an obstacle,
-//   which no box "hits". Hits is ghost (it quantifies over all points); SweptHits is its
+//   which no box "hits". PtFree(z, obs): z lies in no box of obs; both end points of an EdgeFree
+//   edge are PtFree. Hits is ghost (it quantifies over all points); SweptHits is its
 //   loop-free compiled test, and the given lemma SweptHitsIff (proved) says the two agree on
 //   axis-aligned segments. Dist is the Manhattan distance |dx| + |dy|. Steer(f, x, step) moves
 //   from f toward the sample x by at most step (a nat): along x while f.x != x.x, else along y,
 //   so f and Steer(f, x, step) are axis-aligned. A Tree holds nodes and parent indices;
-//   TreeOk(t, obs): node 0 is the root, and every node k >= 1 hangs from an earlier node
-//   parent[k] < k by an EdgeFree edge. Nearest(nodes, x): the least index of a node at minimal
-//   Dist from x. AttachT(t, obs, x, step, n) appends q = Steer(nodes[n], x, step) under parent n
-//   if that edge is EdgeFree, else returns t; ExtendT uses n = Nearest(nodes, x); Grow folds
-//   ExtendT over the samples. AttachSafe (given; its proof is empty) says AttachT keeps TreeOk
-//   for ANY parent choice n. Write Extend (compiled ExtendT), Extract (the parent walk of node
-//   k: a path from the root to node k whose consecutive pairs are all EdgeFree, and the ghost
-//   result ids, the indices of its nodes; ParentWalk(t, ids, path) says that path[i] is the point
-//   of node ids[i] and that node ids[i - 1] is the parent of node ids[i]), and Plan: grow the tree
-//   from Tree([start], [0]) one sample at a time, return Some(path) from start into goal as soon
-//   as a node lands in goal, and None only if no node of Grow over ALL samples lies in goal
-//   (NoNodeIn). Safety only: no completeness or optimality claim. Nearest, ExtendT, Grow, Hits
-//   and EdgeFree are ghost, so the code computes them itself.
+//   TreeOk(t, obs): node 0 is the root and is PtFree, and every node k >= 1 hangs from an earlier
+//   node parent[k] < k by an EdgeFree edge. Nearest(nodes, x): the least index of a node at minimal
+//   Dist from x. AttachT(t, obs, x, step, n) appends q = Steer(nodes[n], x, step) under parent n if
+//   that edge is EdgeFree, else returns t; ExtendT uses n = Nearest(nodes, x); Grow folds ExtendT
+//   over the samples. AttachSafe (given; its proof is empty) says AttachT keeps TreeOk for ANY
+//   parent choice n. Write Extend (compiled ExtendT), Extract (the parent walk of node k: a path
+//   from the root to node k whose points are all PtFree and whose consecutive pairs are all
+//   EdgeFree, and the ghost result ids, the indices of its nodes; ParentWalk(t, ids, path) says
+//   that path[i] is the point of node ids[i] and that node ids[i - 1] is the parent of node
+//   ids[i]), and Plan: from a PtFree start, grow the tree from Tree([start], [0]) one sample at a
+//   time, return Some(path) from start into goal as soon as a node lands in goal, and None only if
+//   no node of Grow over ALL samples lies in goal (NoNodeIn). A path of one point has no edge, so
+//   PtFree is what keeps a blocked start from counting as a safe path. Safety only: no completeness
+//   or optimality claim. Nearest, ExtendT, Grow, Hits, PtFree and EdgeFree are ghost, so the code
+//   computes them itself.
 //
 // GUIDE
 //   Entries R1–R6, W1–W3: one per construct, each an experiment (toggle its step, see the error
@@ -79,9 +82,17 @@ lemma SweptHitsIff(p: Pt, q: Pt, b: Box)
   }
 }
 
-// The edge pq is axis-aligned and misses every obstacle.
-ghost predicate EdgeFree(p: Pt, q: Pt, obs: seq<Box>)
+// The point z lies in no obstacle.
+ghost predicate PtFree(z: Pt, obs: seq<Box>)
 {
+  forall i :: 0 <= i < |obs| ==> !InBox(z, obs[i])
+}
+
+// The edge pq is axis-aligned and misses every obstacle. Its two end points are then free too.
+ghost predicate EdgeFree(p: Pt, q: Pt, obs: seq<Box>)
+  ensures EdgeFree(p, q, obs) ==> PtFree(p, obs) && PtFree(q, obs)
+{
+  assert AxisAligned(p, q) ==> OnSeg(p, p, q) && OnSeg(q, p, q);
   AxisAligned(p, q) && forall i :: 0 <= i < |obs| ==> !Hits(p, q, obs[i])
 }
 
@@ -117,7 +128,7 @@ datatype Tree = Tree(nodes: seq<Pt>, parent: seq<nat>)
 
 ghost predicate TreeOk(t: Tree, obs: seq<Box>)
 {
-  |t.nodes| >= 1 && |t.parent| == |t.nodes|
+  |t.nodes| >= 1 && |t.parent| == |t.nodes| && PtFree(t.nodes[0], obs)
   && forall k :: 1 <= k < |t.nodes| ==>
        t.parent[k] < k && EdgeFree(t.nodes[t.parent[k]], t.nodes[k], obs)
 }
@@ -220,19 +231,19 @@ method Extend(t: Tree, obs: seq<Box>, x: Pt, step: nat) returns (t': Tree)
      invariant gives it back.                                                             R4
   3. One invariant is enough, the last ensures for a walk that has only reached cur:
        ids and path are a parent walk, ids is not empty, starts at cur and ends at k   R5, R6
-     After the loop cur == 0, so the walk starts at the root. The other two ensures (the end
-     points, EdgeFree pairs) follow from it and TreeOk with no step.
-  Checkpoints. Without that invariant: "a postcondition could not be proved on this return
-  path" five times at Extract's opening `{`, for conjuncts of all three ensures. Without
-  `ids := [k]`: "this loop invariant could not be proved on entry" and "variable 'ids', which
-  is subject to definite-assignment rules, might be uninitialized here" at the invariant, and
-  "out-parameter 'ids' ... might be uninitialized at this return point" at Extract's closing `}`.
-  Without the prepend to ids: "this invariant could not be proved to be maintained by the loop"
-  (related location: |ids| == |path| in ParentWalk). Without the conjunct that ids ends at k:
-  the postcondition error twice, at path[|path| - 1] == t.nodes[k] and at
-  ids[|ids| - 1] == k. With `var cur := k` (no `: nat`), the invariant cur < |t.nodes| and then
-  an invariant that reads t.nodes[cur], placed before the walk invariant: "index out of range"
-  at t.nodes[cur]. With `: nat` and no bound invariant: it verifies.
+     After the loop cur == 0, so the walk starts at the root. The other three ensures (the end
+     points, PtFree points, EdgeFree pairs) follow from it and TreeOk with no step.
+  Checkpoints. Without that invariant: "a postcondition could not be proved on this return path"
+  five times at Extract's opening `{`, for the first three ensures. Without `ids := [k]`: "this loop
+  invariant could not be proved on entry" and "variable 'ids', which is subject to
+  definite-assignment rules, might be uninitialized here" at the invariant, and "out-parameter 'ids'
+  ... might be uninitialized at this return point" at Extract's closing `}`. Without the prepend to
+  ids: "this invariant could not be proved to be maintained by the loop" (related location: |ids| ==
+  |path| in ParentWalk). Without the conjunct that ids ends at k: the postcondition error three
+  times, at path[|path| - 1] == t.nodes[k], at the PtFree ensures and at ids[|ids| - 1] == k. With
+  `var cur := k` (no `: nat`), the invariant cur < |t.nodes| and then an invariant that reads
+  t.nodes[cur], placed before the walk invariant: "index out of range" at t.nodes[cur]. With `: nat`
+  and no bound invariant: it verifies.
   Try a checkpoint on a copy of this file: tools/check-file <copy>.
 */
 
@@ -240,6 +251,7 @@ method Extend(t: Tree, obs: seq<Box>, x: Pt, step: nat) returns (t': Tree)
 method Extract(t: Tree, obs: seq<Box>, k: nat) returns (path: seq<Pt>, ghost ids: seq<nat>)
   requires TreeOk(t, obs) && k < |t.nodes|
   ensures |path| >= 1 && path[0] == t.nodes[0] && path[|path| - 1] == t.nodes[k]
+  ensures forall i :: 0 <= i < |path| ==> PtFree(path[i], obs)
   ensures forall i :: 0 <= i < |path| - 1 ==> EdgeFree(path[i], path[i + 1], obs)
   ensures ParentWalk(t, ids, path) && |ids| >= 1 && ids[0] == 0 && ids[|ids| - 1] == k
 // END SPEC
@@ -251,7 +263,7 @@ method Extract(t: Tree, obs: seq<Box>, k: nat) returns (path: seq<Pt>, ghost ids
      that makes "no node in goal yet" true before the loop.                              W3
   2. for i := 0 to |samples|, with four invariants:
        the root: |t.nodes| >= 1 and t.nodes[0] == start                                  W3
-       the tree is safe: TreeOk(t, obs)                                                  W3
+       the tree is safe: TreeOk(t, obs); it holds at the start because start is PtFree   W3
        t is the fold over the samples so far: t == Grow(Tree([start], [0]), obs, samples[..i], step)   R1, W3
        no node of t is in goal: NoNodeIn(t, goal)                                        W3
   3. In the body: the R1 step for samples first, then t2 := Extend(t, obs, samples[i], step).
@@ -270,16 +282,18 @@ method Extract(t: Tree, obs: seq<Box>, k: nat) returns (path: seq<Pt>, ghost ids
   with res.val[0] == start). Without TreeOk: "a precondition for this call could not be
   proved" twice at the Extract call, once per conjunct of TreeOk (related locations:
   TreeOk(t, obs) in Extract's requires, then the line of TreeOk that could not be proved:
-  the size line |t.nodes| >= 1 && ..., and the forall over the edges). With one variable for
-  Extract's two results: "the method returns 2 values but is assigned to 1 variable".
+  the size line |t.nodes| >= 1 && ... && PtFree(...), and the forall over the edges). With one
+  variable for Extract's two results: "the method returns 2 values but is assigned to 1 variable".
   Try a checkpoint on a copy of this file: tools/check-file <copy>.
 */
 
 // BEGIN SPEC
 method Plan(start: Pt, goal: Box, obs: seq<Box>, samples: seq<Pt>, step: nat)
   returns (res: Option<seq<Pt>>)
+  requires PtFree(start, obs)
   ensures res.Some? ==>
             |res.val| >= 1 && res.val[0] == start && InBox(res.val[|res.val| - 1], goal)
+  ensures res.Some? ==> forall i :: 0 <= i < |res.val| ==> PtFree(res.val[i], obs)
   ensures res.Some? ==>
             forall i :: 0 <= i < |res.val| - 1 ==> EdgeFree(res.val[i], res.val[i + 1], obs)
   ensures res.None? ==> NoNodeIn(Grow(Tree([start], [0]), obs, samples, step), goal)

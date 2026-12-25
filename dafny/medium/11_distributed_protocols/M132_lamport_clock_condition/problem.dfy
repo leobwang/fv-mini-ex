@@ -197,22 +197,11 @@ lemma InvStep(s: State, s': State)
 H1. HBPast: HB(log', a, b) came from one of two rules; the chain rule used a shorter HB fact
     (R1, R2, as in W1). InvStep: a forall statement with ensures over the pairs of s'.log
     (R3, as in W2); every pair ends at an old event or at the new one.
-H2. HBPast: split on Edge(log', a, b), name the middle event c with :|, call
-    HBPast(log, log', a, c). InvStep: in the forall body, if b < |s.log| call
-    HBPast(s.log, s'.log, a, b); else, unless Edge(s'.log, a, b), name c with
-    HB(s'.log, a, c) && Edge(s'.log, c, b) and call HBPast(s.log, s'.log, a, c).
-H3. HBPast:   if !Edge(log', a, b) {
-                var c :| HB(log', a, c) && Edge(log', c, b);
-                HBPast(log, log', a, c);
-              }
-    InvStep:  forall a, b | HB(s'.log, a, b)
-                ensures 0 <= a < b < |s'.log| && s'.log[a].ts < s'.log[b].ts
-              {
-                if b < |s.log| {
-                  HBPast(s.log, s'.log, a, b);
-                } else if !Edge(s'.log, a, b) {
-                  var c :| HB(s'.log, a, c) && Edge(s'.log, c, b);
-                  HBPast(s.log, s'.log, a, c);
-                }
-              }
+H2. HBPast: rule out the edge rule with an if, name the middle event c with :|, and call the lemma
+    on the shorter derivation. InvStep: one forall statement over the pairs of s'.log. When b is
+    an old event, HBPast moves the pair back to s.log; when b is the new event and the edge rule
+    did not fire, name the source c of its last edge and use HBPast at the pair (a, c).
+H3. HBPast:  if !Edge(log', a, b) { var c :| HB(log', a, c) && Edge(log', c, b); … }
+    One call is missing: which pair of events has the shorter derivation? The second case of
+    InvStep has the same shape, with s'.log for log'.
 */

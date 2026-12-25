@@ -31,7 +31,7 @@ predicate body (R4) is an extra rule, not an `assert`: its row lists the test it
 
 | Dafny says | It means | Usual fix |
 |---|---|---|
-| a postcondition could not be proved on this return path (+ related location: the `ensures`) | for a test lemma, the predicate gives the wrong answer on the order in that `ensures`; for `PartialFillSafe`, the limit rule does not check the full fill | find the rule that decides that order and fix its bound or its sign |
+| a postcondition could not be proved on this return path (+ related location: the `ensures`) | for a test lemma, the predicate gives the wrong answer on the order in that `ensures`; for `PartialFillSafe`, the limit rule does not check the full fill; for `RejectedIff`, some rule is wrong on some order | find the rule that decides that order and fix its bound or its sign |
 | related location: this proposition could not be proved (pointing into a predicate body) | the rule that made the predicate false on an order the test accepts; a predicate that is wrongly true shows up only as the failing `ensures`, with no location in the body | that rule is the one to fix |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 | the two branches of an if-then-else expression must have the same type (got int and bool) | rejected before verification: an `if` inside a chain swallowed the rest of the line, so its `else` branch became `e2 <= hi` | put the `if … then … else …` in parentheses, or name it first with a let (R3) |
@@ -58,8 +58,9 @@ Statement: an order `Order(side, px, qty)` asks to `Buy` or `Sell` `qty` lots at
 Prices are `int` on an integer scale (no reals; a price may be negative), sizes are `nat` lots.
 `SizeRule`, `GridRule`, `CollarRule` and `LimitRule` test one rule each, at and just past its
 boundaries. `PartialFillSafe` says that an accepted order, filled only partly (`f <= qty` lots), also
-keeps the position in range: checking the worst case, the full fill, is enough. All five have frozen
-empty bodies.
+keeps the position in range: checking the worst case, the full fill, is enough. `RejectedIff` covers
+every order: it is rejected exactly when it breaks a rule, each rule written as the ways to break
+it. All six have frozen empty bodies.
 
 ### Datatype values
 

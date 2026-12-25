@@ -136,14 +136,12 @@ H1. Safe alone is not inductive (R1): a Pop exposes an entry whose relation to t
     entries was never recorded. Generalize each Safe line from "the top" to "every entry in
     the top's position" (R1 for "every entry below", R2 for "the entry just below", W1 for a
     line about the top alone).
-H2. Five lines: the stack is nonempty; the bottom mask is launch; every mask lies in launch
-    (W1); every pair i < j is disjoint or the upper mask lies in the lower one (R1); every
-    adjacent pair is disjoint or the lower entry's pc is the upper entry's rpc (R2). The resume
-    relation is NOT true for every pair: after two nested branches, a deep entry's pc is an
+H2. Five lines. Two are about the stack as a whole: it is nonempty, and its bottom mask is launch.
+    The other three are Safe's last three lines, each generalized: one says something about every
+    single entry (W1), one about every pair i < j (R1), one about adjacent entries only (R2). The
+    resume relation is NOT true for every pair: after two nested branches, a deep entry's pc is an
     outer rpc.
-H3. && |st| >= 1
-    && st[0].mask == launch
-    && (forall i :: 0 <= i < |st| ==> st[i].mask <= launch)
+H3. The line for every pair:
     && (forall i, j :: 0 <= i < j < |st| ==> st[i].mask * st[j].mask == {} || st[j].mask <= st[i].mask)
-    && (forall j :: 0 < j < |st| ==> st[j - 1].mask * st[j].mask == {} || st[j - 1].pc == st[j].rpc)
+    The adjacent line has the same form: "disjoint, or …", with the resume relation after the ||.
 */

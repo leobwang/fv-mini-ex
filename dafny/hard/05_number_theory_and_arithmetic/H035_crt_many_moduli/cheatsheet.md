@@ -51,12 +51,12 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H035` checks that.
 | a postcondition could not be proved on this return path (+ related location: the `ensures`, and a line inside `Coprime` or `Divides`) | what is known at the end does not imply that `ensures`; for an `exists` predicate, usually the witness terms are not in the proof | a witness `assert` (R1), the recursive call (R2), or the step after the loop (R4) |
 | a precondition for this call could not be proved | the callee's `requires` is not known at these arguments | the call that supplies it first (R2, R5); for `Crt2`, a certificate in the right order |
 | assertion might not hold | the asserted fact is not known there; a witness `assert` about `Prod(s[..i])` usually lacks the unfolding step | the unfolding step (R4); recheck the algebra |
-| cannot establish the existence of LHS values that satisfy the such-that predicate | the `exists` behind a `:|` is not known | the lemma call that proves it, before the `:|` |
+| cannot establish the existence of LHS values that satisfy the such-that predicate | the `exists` behind a `:\|` is not known | the lemma call that proves it, before the `:\|` |
 | this invariant could not be proved to be maintained by the loop | invariant + one pass of the body do not give the invariant again | the unfolding step for `Prod(ms[..i + 1])` (R4) |
 | possible violation of postcondition of forall statement | the body of a `forall` statement does not prove its `ensures` at the arbitrary `j` | the missing call in the body (R5, W1) |
 | result of operation might violate subset type constraint for 'nat' | `M as nat` where `M >= 0` is not known | the invariant `0 <= x < M` |
 | out-parameter 'x', which is subject to definite-assignment rules, might be uninitialized at this return point | the method never assigns `x` (the stub's first error) | assign `x` |
-| ghost variables such as u are allowed only in specification contexts (a **resolution** error: nothing is verified until it is gone) | a ghost value, such as one named by `ghost var u, v :| …`, is passed to the compiled method `Crt2` | compiled coefficients from `ExtGcd` |
+| ghost variables such as u are allowed only in specification contexts (a **resolution** error: nothing is verified until it is gone) | a ghost value, such as one named by `ghost var u, v :\| …`, is passed to the compiled method `Crt2` | compiled coefficients from `ExtGcd` |
 
 ---
 
@@ -266,7 +266,7 @@ residues, and R4 again after the loop.
 
 | Need | Write | Entry |
 |---|---|---|
-| name both witnesses of a two-variable `exists` | `var u, v :| a * u + b * v == 1;` | R1 |
+| name both witnesses of a two-variable `exists` | `var u, v :\| a * u + b * v == 1;` | R1 |
 | prove `Coprime(p, q)` | `assert p * U + q * V == 1;` with your terms `U`, `V` | R1 |
 | induction on a sequence prefix | `{:induction false}` and `L(s[..\|s\| - 1]);` in the nonempty case | R2 |
 | unfold `Prod(ms[..i])` one element | `assert ms[..i][..i - 1] == ms[..i - 1];` | R4 |

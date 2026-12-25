@@ -247,7 +247,9 @@ lemma InvSafe(s: Pipe)
   Checkpoints (try each on a copy of this file with `tools/check-file <copy>`; each is one
   change to a working proof). Every error below is "a postcondition could not be proved on this
   return path" unless it says otherwise; "the Issue step" means your lemma for that action, and
-  the related location named is the part of Inv, Safe or ParityExact it reports.
+  the related location named is the part of Inv, Safe or ParityExact it reports. They are for
+  bodies with the steps above only. The solution also proves its arithmetic on Stage, Round and
+  Count in four small lemmas about the counters, only for speed.
   - The stub as given (Inv still `true`, Count 0, empty bodies): 13 errors. ParityExact: five
     "function precondition could not be proved" at its first ensures (related location: WF, in
     the requires of ProducerMayIssue) and both ensures; InvSafe five times (three at WF, two at

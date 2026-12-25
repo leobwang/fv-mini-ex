@@ -275,6 +275,6 @@ the related location "refining module": `HTrace` and `MapAbs` are inherited from
 | the head part of `HTrace(MapAbs(t))` | the step obligation at `(t.head, t.tail.head)` | W1 |
 | the tail part | the recursive call at `t.tail`, after the obligation gave `Inv(t.tail.head)` | W1 |
 | `F(x) == v` for `x` equal to a literal | `assert F(literal) == v;` | R3 |
-| name the CPU of `exists i: nat :: Step(s, s', i)` | `var i: nat :| Step(s, s', i);` | M041 |
+| name the CPU of `exists i: nat :: Step(s, s', i)` | `var i: nat :\| Step(s, s', i);` | M041 |
 | a fact at every cycle from a greatest predicate | induction on `n`, call at `(t.tail, n - 1)`, then `forall n: nat ensures … { … }` | W2 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

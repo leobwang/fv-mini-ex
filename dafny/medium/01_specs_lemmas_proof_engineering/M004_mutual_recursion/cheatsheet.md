@@ -130,6 +130,9 @@ The exercise is the count-down case: the same two calls, on `n - 1`, with no `de
 
 ## Traps
 
+- **`%` and `/` are banned outside the spec.** The body `n % 2 == 0` makes both lemmas verify with
+  nothing to prove. `./check` reports `%` as "banned for this problem", also in an assert of yours;
+  the frozen `ensures` may use it.
 - **`{:induction false}` on the spec lemmas** (why it is there): it turns off Dafny's automatic
   induction, so each proof writes its own recursive call (R2). Dropping it would not help here: with
   empty bodies the two lemmas fail without the attribute too. Automatic induction offers a lemma

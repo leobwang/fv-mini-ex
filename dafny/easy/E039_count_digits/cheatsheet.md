@@ -95,6 +95,9 @@ start value of `d` and the constant in the invariant to match.
 
 ## Traps
 
+- **`NumDigits` is ghost** (for the specification only). `d := NumDigits(n);` is rejected before
+  verification: "a call to a ghost function is allowed only in specification contexts". The
+  `ensures` and the invariants may use it.
 - **The base case is 1, not 0.** `NumDigits(m)` is `1` for every `m < 10`, including `0`. With the
   guard `m >= 10` the loop stops while one digit is left. An invariant with the wrong constant, or a
   wrong start value of `d`, gives "this loop invariant could not be proved on entry".

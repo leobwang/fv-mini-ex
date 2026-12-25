@@ -37,8 +37,8 @@
   Star(s) => IsEmpty(s) gives one error, "missing case in match statement: Star(_)", at
   EmptySound's match (Star(Empty) matches [], so EmptySound would be false for it). Alt with
   || instead of && gives five errors, "a precondition for this call could not be proved", at
-  the calls of EmptySound's Alt case, related location requires IsEmpty(r) (./check prints the
-  first two and counts all five on its last line; ./check -v prints all five).
+  the calls of EmptySound's Alt case, related location requires IsEmpty(r) (./check prints fewer
+  and counts all five on its last line; ./check -v prints all five).
 */
 
 // BEGIN SPEC

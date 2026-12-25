@@ -19,15 +19,15 @@ speed, decelerate at the limit, and arrive at rest. Plotted as speed over time i
 model of that: time is ticks, the speed `vs[k]` is in units per tick, the position after tick `k`
 is `vs[0] + … + vs[k]`, the acceleration limit is 1 unit per tick per tick (units chosen so) and
 the speed limit is `vmax`. Speeds are `nat`, so the robot never moves backwards and cannot
-overshoot; it reaches the goal exactly when `Sum(vs) == D`. It never waits at rest on the way
-(`Shape` allows no plateau at speed 0), so the only profile for `D == 0` is `[0]`. In continuous
-time the cruise phase absorbs any leftover distance; on integer ticks it absorbs only multiples of
-the peak `p`, so the profile repeats one speed `r < p` on the way down to absorb the remainder. A
-ramp up to `p` and back down covers `0 + 1 + … + p + (p - 1) + … + 0 = p * p` units, which is why
-the peak is "as high as allowed" when `(p + 1) * (p + 1) > D` or `p == vmax`. Not modelled: jerk
-limits, a nonzero start or end speed, and time-optimality (the spec does not claim the profile is
-the fastest one). This problem uses no grid, so none of the topic's grid definitions (`Cell`,
-`Adj4`, `Free`) appear; `Sum`, `Shape` and `Trapezoid` are fixed here.
+overshoot; it reaches the goal exactly when `Sum(vs) == D`. `Shape` allows no plateau at speed 0,
+so the robot does not wait at the start; it may stay one extra tick at rest at the end. The only
+profile for `D == 0` is `[0]`. In continuous time the cruise phase absorbs any leftover distance; on
+integer ticks it absorbs only multiples of the peak `p`, so the profile repeats one speed `r < p` on
+the way down to absorb the remainder. A ramp up to `p` and back down covers `0 + 1 + … + p + (p - 1) +
+… + 0 = p * p` units, which is why the peak is "as high as allowed" when `(p + 1) * (p + 1) > D` or
+`p == vmax`. Not modelled: jerk limits, a nonzero start or end speed, and time-optimality (the spec
+does not claim the profile is the fastest one). This problem uses no grid, so none of the topic's
+grid definitions (`Cell`, `Adj4`, `Free`) appear; `Sum`, `Shape` and `Trapezoid` are fixed here.
 
 ## How to read an entry
 

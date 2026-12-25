@@ -214,15 +214,8 @@ H2. ApplyAt: if |ws| > 0, call LastWriteFront(ws, a, d[a]) and ApplyAt on the di
     first write with ws[1..]. LastWriteAbsorb: if the last write is not to a, recurse on
     ws[..|ws| - 1] with k, or with |ws| - 1 when k == |ws|. ReplayAfterCrash: a forall over
     a: nat | a < |d| with four lemma calls.
-H3. ApplyAt: decreases ws, then if |ws| > 0 { LastWriteFront(ws, a, d[a]);
-      ApplyAt(d[ws[0].addr := ws[0].val], ws[1..], a); }
-    LastWriteAbsorb: if |ws| > 0 && ws[|ws| - 1].addr != a { var n := |ws| - 1;
-      if k <= n { assert ws[..n][..k] == ws[..k]; LastWriteAbsorb(ws[..n], k, a, x); }
-      else { assert ws[..k] == ws; assert ws[..n][..n] == ws[..n];
-             LastWriteAbsorb(ws[..n], n, a, x); } }
-    ReplayAfterCrash: forall a: nat | a < |d|
-      ensures Apply(Crash(d, ws, k), ws)[a] == Apply(d, ws)[a]
-      { ApplyAt(Crash(d, ws, k), ws, a); ApplyAt(d, ws[..k], a); ApplyAt(d, ws, a);
-        LastWriteAbsorb(ws, k, a, d[a]); }
-    LogicalNotIdempotent: assert DoubleReplayDiffers([0], [Incr(0)]);
+H3. LastWriteAbsorb, with n := |ws| - 1, in the case k <= n:
+      assert ws[..n][..k] == ws[..k];
+      LastWriteAbsorb(ws[..n], k, a, x);
+    The case k == |ws| needs two equations of this kind before its call.
 */

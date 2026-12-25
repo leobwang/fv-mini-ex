@@ -250,17 +250,7 @@ H2. Solve's invariants: W is the iterate of safe after `rounds` rounds; |W| plus
     member of B outside A, then SubLe on A and B without it. Step is one comprehension with an
     exists inside (R1). Search recurses on k with decreases m - k (R4). RunInW: invariant
     "states up to i are in W", and an assert that mentions states[i] in W (R5).
-H3. W, rounds := safe, 0;
-    while true
-      invariant W == Iter(m, succ, safe, rounds)
-      invariant |W| + rounds <= |safe|
+H3. Solve's maximality invariant:
       invariant forall C :: C <= safe && CtrlInv(n, m, succ, C) ==> C <= W
-      decreases W
-    { var W' := Step(m, succ, W); if W' == W { return; } CardLt(W', W); W, rounds := W', rounds + 1; }
-    Step: set s | s in W && exists a :: 0 <= a < m && succ[s][a] <= W
-    SubLe: if A != {} { var x :| x in A; SubLe(A - {x}, B - {x}); }
-    CardLt: var x :| x in B && x !in A; SubLe(A, B - {x});
-    Shield: if succ[s][a] <= W then a else Search(m, succ, W, s, 0)
-    RunInW: for i := 0 to |props| invariant forall j :: 0 <= j <= i ==> states[j] in W
-              { assert states[i] in W; }
+    The other two invariants are one line each: an equation with Iter, and an inequality.
 */

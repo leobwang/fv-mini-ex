@@ -314,7 +314,7 @@ lemma RunSafe(es: seq<Event>)
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; FillInv, TickInv and RunInv use Inv)
 // Inv: the inductive invariant you design (SKELETON · RunSafe step 1).
 predicate Inv(s: St) {
   true // TODO

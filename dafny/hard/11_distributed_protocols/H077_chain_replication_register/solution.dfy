@@ -269,9 +269,9 @@ lemma {:induction false} BehaviorInv(c: Constants, b: seq<State>, ls: seq<Label>
      facts known before the line, so step 1 supplies Abs's requires.                         R5, W3
   3. SpecInit(a[0]) needs no step. Each spec step a[i] to a[i + 1]: a second forall statement,
      whose body calls RefinesStep at i.                                                    R4, W3
-  Checkpoints. An empty body: 4 errors, "out-parameter 'a' … might be uninitialized" and 3
-  "a postcondition could not be proved on this return path", with related locations
-  |a| == |ls| + 1, SpecInit(a[0]) and the forall of IsSpecBehavior. Without step 1: 5
+  Checkpoints. An empty body: 4 errors, 3 "a postcondition could not be proved on this return
+  path", with related locations |a| == |ls| + 1, SpecInit(a[0]) and the forall of
+  IsSpecBehavior, then "out-parameter 'a' … might be uninitialized". Without step 1: 5
   errors, 3 "function precondition could not be proved" at the seq line (related location
   requires Inv(c, s) of Abs, and one conjunct of Inv each) and 2 "a precondition for this call
   could not be proved" at RefinesStep. Step 1 with an empty body: 3 "possible violation of

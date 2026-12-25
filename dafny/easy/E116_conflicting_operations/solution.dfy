@@ -6,10 +6,11 @@
 //   undoing its writes). Read and Write are the data operations: every Op has a transaction t,
 //   only a data operation has a key k. Write the body of Conflict(a, b): a and b are data
 //   operations of different transactions on the same key, and at least one of them is a Write
-//   (so swapping the two could change what is read or what is left in the key). Two frozen
-//   lemmas with empty bodies pin it down, and your Conflict alone must make them verify:
-//   ConflictTable (rows for any two transactions t != u and keys k != j) and ConflictSym (the
-//   order of a and b does not matter).
+//   (so swapping the two could change what is read or what is left in the key). Three
+//   frozen lemmas with empty bodies pin it down, and your Conflict alone must make them verify:
+//   ConflictTable (rows for any two transactions t != u and keys k != j), ConflictSym (the
+//   order of a and b does not matter) and NoConflict (the pairs that do not conflict, for any
+//   operations a and b).
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -30,10 +31,12 @@
   return path" in ConflictTable, related location the R/W row
   ensures Conflict(Read(t, k), Write(u, k, w)). Without step 1: two errors "destructor 'k' can
   only be applied to datatype values constructed by 'Read' or 'Write'" at a.k and b.k, and the
-  postcondition error for the Commit row; testing !a.Commit? && !b.Commit? instead gives the
-  same two destructor errors (an Abort has no k either). Without step 2: the postcondition
-  error for the same-transaction row; without step 3, for the different-keys row. Step 4 as
-  a.Write? only: two postcondition errors, the R/W row and ConflictSym's ensures.
+  postcondition error for the Commit row and for the first ensures of NoConflict; testing
+  !a.Commit? && !b.Commit? instead gives the same two destructor errors (an Abort has no k
+  either) and the NoConflict one. Without step 2: the postcondition error for the
+  same-transaction row and for a.t == b.t in NoConflict; without step 3, for the
+  different-keys row and for a.k != b.k in NoConflict. Step 4 as a.Write? only: two postcondition
+  errors, the R/W row and ConflictSym's ensures.
 */
 
 // BEGIN SPEC
@@ -69,6 +72,14 @@ lemma ConflictTable(t: TxId, u: TxId, k: Key, j: Key, v: int, w: int)
 
 lemma ConflictSym(a: Op, b: Op)
   ensures Conflict(a, b) == Conflict(b, a)
+{
+}
+
+lemma NoConflict(a: Op, b: Op)
+  ensures a.Commit? || a.Abort? ==> !Conflict(a, b)
+  ensures a.t == b.t ==> !Conflict(a, b)
+  ensures a.Read? && b.Read? ==> !Conflict(a, b)
+  ensures (a.Read? || a.Write?) && (b.Read? || b.Write?) && a.k != b.k ==> !Conflict(a, b)
 {
 }
 // END SPEC

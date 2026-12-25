@@ -24,7 +24,7 @@ k, `g = a[k] && b[k]` and `p = a[k] xor b[k]`; `Gp(a, b)` lists these pairs.
 | `Below(ys, t)` | `Op(ys[k], t)` at every k: the pair `t` put under every element |
 | `Sk(xs)` | the Sklansky network: prefixes of both halves, then the low half's last prefix put under every prefix of the high half |
 | `Carry(pre, cin, k)` | the carry into bit k: `cin` at k = 0, else `pre[k-1].g \|\| (pre[k-1].p && cin)` |
-| `SumLogic(gp, pre, cin)` | `|gp| + 1` bits: sum bit k is `gp[k].p xor Carry(pre, cin, k)`, the last bit is the carry out |
+| `SumLogic(gp, pre, cin)` | `\|gp\| + 1` bits: sum bit k is `gp[k].p xor Carry(pre, cin, k)`, the last bit is the carry out |
 | `PrefixAdd(a, b, cin)` | `SumLogic(Gp(a, b), Sk(Gp(a, b)), cin)` |
 
 A ripple-carry adder (M118) needs w full-adder delays for w bits, because each carry waits for

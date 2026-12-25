@@ -33,7 +33,7 @@ verifier really gives on `guide.dfy`; `tools/guide_sync.py dafny M127` checks th
 |---|---|---|
 | a postcondition could not be proved on this return path (+ related location "this proposition could not be proved" at an `exists` line) | the `ensures` is an `exists` and no witness term is in the proof | `assert P(t);` at a concrete witness `t` (R1) |
 | assertion might not hold (+ related location at one conjunct of a predicate) | the asserted predicate fails at that conjunct for the arguments you gave; one error per failing conjunct | change the witness so that conjunct holds (the wrong epoch, or the wrong place) |
-| value does not satisfy the subset constraints of 'nat' | an `int` is passed where a `nat` is expected, often a `:|` variable written without a type | write the type: `var e: nat :\| …` |
+| value does not satisfy the subset constraints of 'nat' | an `int` is passed where a `nat` is expected, often a `:\|` variable written without a type | write the type: `var e: nat :\| …` |
 | cannot establish the existence of LHS values that satisfy the such-that predicate | a `:\|` asks for a value the context does not say exists, such as a step's parameter before the split on `Next` | split first: `if exists a :: StepA(…) { var a :\| StepA(…); … }` (R3) |
 | a postcondition could not be proved, reported at an `if` or `} else {` line | that branch's path ends without the `ensures` | the missing witness assert in that branch |
 

@@ -3,7 +3,8 @@
 //   Soft updates (McKusick and Ganger) order a file system's metadata writes so that after a
 //   crash at ANY point the disk can be mounted without fsck: it may LEAK (a link count that is
 //   too high, a block marked used that no file owns) but it never DANGLES (an entry naming a
-//   freed inode, a file owning a block marked free). Prove it for rename(2).
+//   freed inode, a file owning a block marked free), and it changes nothing the rename does not
+//   concern (the other names, and which blocks a file owns). Prove it for rename(2).
 //   A disk d: Disk is a sequence of 4 blocks (Blk). SRC = 0 and DST = 1 are two different
 //   directories DirB(entries), whose entries map names (Name, a string) to inode numbers (Ino,
 //   a nat). ITAB = 2 is the inode table ITab(inodes): each allocated inode maps to its
@@ -16,14 +17,18 @@
 //   PosixRename(d, a, b) is rename("src/a", "dst/b") done at once: b in dst names f, the inode
 //   that a named, and a leaves src. If b named a file g before, g loses one link, and when it
 //   had only that one it is freed: it leaves the inode table and its blocks leave the bitmap.
+//   Preserved(d, c, a, b) compares a crash state c with the disk d before the rename: every file
+//   still in the inode table is an old one and owns exactly its old blocks; src is the old src,
+//   with or without a; dst is the old dst, before or after b names f; and a is gone only once b
+//   names f.
 //   Crash model: Write(addr, val) overwrites block addr with val; Apply(d, ws) performs the
 //   writes ws front to back; InBounds(d, ws) says each one addresses a block of d. Each write
 //   is atomic and writes reach the disk in program order, so a crash after k writes leaves
 //   Crash(d, ws, k) = Apply(d, ws[..k]).
 //   (1) Write RenamePlan(d, a, b): the single-block writes of the rename, in an order you pick.
 //   (2) Prove RenameDone: after the whole plan, the disk is PosixRename(d, a, b).
-//   (3) Prove RenameCrashSafe: after a crash at any k, the disk is LeakOnly, f is still named
-//   by some entry, and if b existed it still does.
+//   (3) Prove RenameCrashSafe: after a crash at any k, the disk is LeakOnly and Preserved, f is
+//   still named by some entry, and if b existed it still does.
 //   Both lemmas start from a Consistent disk where a is in src and b does not already name f.
 //   Names is opaque: outside a `reveal Names();` the verifier knows nothing about its body,
 //   which keeps the proofs inside the resource limit. The milestone ApplySnoc carries
@@ -100,6 +105,19 @@ ghost predicate Consistent(d: Disk) {
         d[ITAB].inodes[i].blocks !! d[ITAB].inodes[j].blocks)
 }
 
+// What a rename may change at a crash point besides link counts and freed files: only the names
+// a and b, with b new before a is gone. Every file still there owns exactly its old blocks.
+ghost predicate Preserved(d: Disk, c: Disk, a: Name, b: Name)
+  requires Shape(d) && a in d[SRC].entries
+{
+  && Shape(c)
+  && (forall i: Ino :: i in c[ITAB].inodes ==>
+        i in d[ITAB].inodes && c[ITAB].inodes[i].blocks == d[ITAB].inodes[i].blocks)
+  && (c[SRC].entries == d[SRC].entries || c[SRC].entries == d[SRC].entries - {a})
+  && (c[DST].entries == d[DST].entries || c[DST].entries == d[DST].entries[b := d[SRC].entries[a]])
+  && (a in c[SRC].entries || c[DST].entries == d[DST].entries[b := d[SRC].entries[a]])
+}
+
 function PosixRename(d: Disk, a: Name, b: Name): Disk
   requires LeakOnly(d) && a in d[SRC].entries
 {
@@ -118,7 +136,7 @@ function PosixRename(d: Disk, a: Name, b: Name): Disk
 /* SKELETON · RenamePlan
   The plan is the list of single-block writes the rename issues: a sequence literal of
   Write(addr, val) values. Every prefix of it is a possible crash state, and each one must be
-  LeakOnly. Two soft-updates rules decide the order:
+  LeakOnly and Preserved. Two soft-updates rules decide the order:
     (a) a new entry needs a spare link: raise f's nlink in the inode table BEFORE a directory
         gains a second entry naming f;
     (b) never free before the last pointer is gone: drop the old name only after the new one is
@@ -137,9 +155,12 @@ function PosixRename(d: Disk, a: Name, b: Name): Disk
     statement" at Early's forall statement (after that write two entries name f, and its nlink
     counts one of them).
   - src written before dst: "a postcondition could not be proved on this return path" in Early,
-    related location ensures Count(…) >= 1 (after that write, no entry may name f).
+    related location ensures Preserved(…) and its last clause (a is gone and b does not name
+    f yet).
   - the bitmap written before the final inode table: that error in Late, related location
     ensures LeakOnly(…) and LeakOnly's last clause (g still owns blocks marked free).
+  - f's blocks changed in the first write (to {}, or to the whole bitmap): that error in Early,
+    related location ensures Preserved(…) and its clause on blocks.
   - the stub's []: "a precondition for this call could not be proved" at each CrashStep(d, p, 0)
     call, and "function precondition could not be proved" at Early's and Late's ensures: an
     empty plan has no write 0, and no crash point after it.
@@ -208,7 +229,7 @@ lemma RenameDone(d: Disk, a: Name, b: Name)
      f already says src named f at least once.
   4. LeakOnly's link clause is a forall over the inode table: prove it with a forall statement
      over i: Ino | i in c[ITAB].inodes whose body makes the two calls at i. The other clauses
-     need no step.                                                                         R7
+     need no step, and neither does Preserved.                                                R7
   5. Late: the same, with CrashStep for j = 0 to 4. One more case: g freed (b was in dst, and
      g's nlink in d was at most 1). g has left the inode table, so the entry clauses need "no
      entry names g". The two calls at g say Count(c, g) is 0; then one forall statement per
@@ -223,7 +244,8 @@ lemma RenameDone(d: Disk, a: Name, b: Name)
   without one of its CrashStep calls: five errors on the forall statement's line, the first
   "destructor 'inodes' can only be applied to datatype values constructed by 'ITab'": the
   verifier no longer knows what c is. Without the NamesPut or the NamesDel call at f: the
-  postcondition error, related location ensures Count(…) >= 1. Without the forall statement:
+  postcondition error, related location ensures Count(…) >= 1 (Late verifies without its
+  NamesDel call at f). Without the forall statement:
   the postcondition error, related location ensures LeakOnly(…) and LeakOnly's link clause;
   without either call in its body: "possible violation of postcondition of forall statement".
   Late without the two calls at g, or without only the NamesPut call at g: that forall error
@@ -238,6 +260,7 @@ lemma RenameCrashSafe(d: Disk, a: Name, b: Name, k: nat)
   requires b in d[DST].entries ==> d[DST].entries[b] != d[SRC].entries[a]
   requires k <= |RenamePlan(d, a, b)|
   ensures LeakOnly(Crash(d, RenamePlan(d, a, b), k))
+  ensures Preserved(d, Crash(d, RenamePlan(d, a, b), k), a, b)
   ensures Count(Crash(d, RenamePlan(d, a, b), k), d[SRC].entries[a]) >= 1
   ensures b in d[DST].entries ==> b in Crash(d, RenamePlan(d, a, b), k)[DST].entries
 // END SPEC
@@ -276,6 +299,7 @@ lemma Early(d: Disk, a: Name, b: Name, k: nat)
   requires b in d[DST].entries ==> d[DST].entries[b] != d[SRC].entries[a]
   requires k <= 3
   ensures LeakOnly(Crash(d, RenamePlan(d, a, b), k))
+  ensures Preserved(d, Crash(d, RenamePlan(d, a, b), k), a, b)
   ensures Count(Crash(d, RenamePlan(d, a, b), k), d[SRC].entries[a]) >= 1
   ensures b in d[DST].entries ==> b in Crash(d, RenamePlan(d, a, b), k)[DST].entries
 {
@@ -288,6 +312,7 @@ lemma Late(d: Disk, a: Name, b: Name, k: nat)
   requires b in d[DST].entries ==> d[DST].entries[b] != d[SRC].entries[a]
   requires 4 <= k <= 5
   ensures LeakOnly(Crash(d, RenamePlan(d, a, b), k))
+  ensures Preserved(d, Crash(d, RenamePlan(d, a, b), k), a, b)
   ensures Count(Crash(d, RenamePlan(d, a, b), k), d[SRC].entries[a]) >= 1
   ensures b in d[DST].entries ==> b in Crash(d, RenamePlan(d, a, b), k)[DST].entries
 {

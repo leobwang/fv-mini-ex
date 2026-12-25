@@ -175,7 +175,7 @@ length and the bound kept in both loops), and W2's two loops with the row-`u` pr
 - **The inner invariant's count uses the prefix `g[u][..i]`, not `g[u]`.** With `g[u]` it is false
   at `i = 0` ("could not be proved on entry").
 - **`h[v] := h[v] + [u];` is rejected** before verification ("LHS of array assignment must
-  denote an array element (found seq<seq<nat>>)"): `h` is a sequence, a value, not an array.
+  denote an array element (found `seq<seq<nat>>`)"): `h` is a sequence, a value, not an array.
   Write `h := h[v := h[v] + [u]];` (R2).
 - **The spec says what `h` is, not how it is built.** Any `h` with the right length, valid entries
   and counts meets it, for example one that fills each row `h[v]` by scanning all of `g` once per

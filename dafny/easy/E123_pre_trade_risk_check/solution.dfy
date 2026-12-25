@@ -10,9 +10,10 @@
 //     collar  px is at most COLLAR away from ref, either way, the bounds included
 //     limit   the position after a FULL fill, pos + qty for Buy and pos - qty for Sell, lies
 //             in -LIMIT .. LIMIT
-//   One test lemma per rule, with cases at and just past each boundary, and PartialFillSafe
-//   (checking the full fill also covers every partial fill) check your definition. Their bodies
-//   are empty and frozen: nothing to write there.
+//   One test lemma per rule, with cases at and just past each boundary, PartialFillSafe
+//   (checking the full fill also covers every partial fill) and RejectedIff (any order is
+//   rejected exactly when it breaks a rule) check your definition. Their bodies are empty and
+//   frozen: nothing to write there.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -31,15 +32,15 @@
      rule is then a range on post.                                                     R1, R3
   5. Nothing to write in the lemmas. Each test lemma verifies exactly when its rule is
      right at and just past its boundaries; PartialFillSafe verifies by itself once the
-     limit rule checks the full fill.                                                  R4, W1
+     limit rule checks the full fill, and RejectedIff once all four rules are right.      R4, W1
   Checkpoints. The stub true: "a postcondition could not be proved on this return path" in
-  SizeRule, GridRule, CollarRule and LimitRule (each at its first rejected case) and twice
-  in PartialFillSafe. Without the grid line: the same error in GridRule, at px 1003. pos + qty
-  for both sides: in LimitRule, at the Sell that reduces a long position, and in
-  PartialFillSafe. < MAXQTY for <= MAXQTY: in SizeRule and in LimitRule, at their accepted
-  100-lot orders. A range on pos instead of post: in LimitRule (a Buy of 51 at position 150)
-  and twice in PartialFillSafe. The if-then-else written inside the chain without
-  parentheses: rejected before verification, "the two branches of an if-then-else
+  SizeRule, GridRule, CollarRule and LimitRule (each at its first rejected case), twice
+  in PartialFillSafe and once in RejectedIff, which fails for each wrong rule below too. Without
+  the grid line: the same error in GridRule, at px 1003. pos + qty for both sides: in LimitRule, at
+  the Sell that reduces a long position, and in PartialFillSafe. < MAXQTY for <= MAXQTY: in SizeRule
+  and in LimitRule, at their accepted 100-lot orders. A range on pos instead of post: in LimitRule
+  (a Buy of 51 at position 150) and twice in PartialFillSafe. The if-then-else written inside the
+  chain without parentheses: rejected before verification, "the two branches of an if-then-else
   expression must have the same type (got int and bool)".
 */
 
@@ -91,6 +92,15 @@ lemma LimitRule()
 lemma PartialFillSafe(o: Order, ref: int, pos: int, f: nat)
   requires -LIMIT <= pos <= LIMIT && Accept(o, ref, pos) && f <= o.qty
   ensures -LIMIT <= (if o.side == Buy then pos + f else pos - f) <= LIMIT
+{}
+
+lemma RejectedIff(o: Order, ref: int, pos: int)
+  ensures !Accept(o, ref, pos) <==>
+    || o.qty == 0 || o.qty > MAXQTY
+    || o.px % TICK != 0
+    || o.px - ref > COLLAR || ref - o.px > COLLAR
+    || (o.side == Buy && (pos + o.qty > LIMIT || pos + o.qty < -LIMIT))
+    || (o.side == Sell && (pos - o.qty > LIMIT || pos - o.qty < -LIMIT))
 {}
 // END SPEC
 

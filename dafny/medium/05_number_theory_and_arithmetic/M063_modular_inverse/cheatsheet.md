@@ -43,7 +43,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M063` checks that.
 | possible violation of postcondition of forall statement | the body of a forall statement does not prove its `ensures` for an arbitrary value of the bound variable. In this exercise and its guide an empty or wrong body gives "out of resource" on the enclosing lemma or method instead (R3, W1) | call the one-value helper lemma in the body (R3, W1) |
 | a precondition for this call could not be proved (+ related location: the `requires`) | at the arguments you passed, the called method's or lemma's `requires` is not known | other arguments (R1) |
 | assertion might not hold | the asserted fact is not known there. For a decomposition `assert`, usually the multiple is wrong | recheck the algebra |
-| value of expression (of type 'Option<int>') is not known to be an instance of type 'Option<nat>' | the value inside `Some(…)` might be negative, and the result type is `Option<nat>` | normalize it with `% m` first: `0 <= e % m` is known |
+| value of expression (of type '`Option<int>`') is not known to be an instance of type '`Option<nat>`' | the value inside `Some(…)` might be negative, and the result type is `Option<nat>` | normalize it with `% m` first: `0 <= e % m` is known |
 | out-parameter 'r', which is subject to definite-assignment rules, might be uninitialized at this return point | some path never assigns `r` | assign `r` on every branch |
 | in a lemma, calls are allowed only to lemmas | a lemma called a method (here `ExtGcd`) | call the method in `ModInverse`, and pass its results to your lemmas |
 

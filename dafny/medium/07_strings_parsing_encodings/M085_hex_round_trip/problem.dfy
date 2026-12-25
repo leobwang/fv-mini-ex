@@ -150,12 +150,7 @@ H2. HexVal: one if on the digit range, subtracting the first code of each range.
     match on the decoded rest. Complete: one if, one recursive call, one assert that bs is its
     first byte in front of its rest. Sound: one if, one recursive call on the rest of s after
     two characters and the rest of bs after one byte.
-H3. HexVal:     if c <= '9' then c as int - '0' as int else c as int - 'a' as int + 10
-    HexDecode:  if |s| == 0 then Some([])
-                else if |s| < 2 || !IsHex(s[0]) || !IsHex(s[1]) then None
-                else match HexDecode(s[2..])
-                  case None => None
-                  case Some(rest) => Some([(16 * HexVal(s[0]) + HexVal(s[1])) as byte] + rest)
-    Complete:   if |bs| > 0 { Complete(bs[1..]); assert [bs[0]] + bs[1..] == bs; }
-    Sound:      if |s| > 0 { Sound(s[2..], bs[1..]); }
+H3. HexDecode's last case, after match HexDecode(s[2..]):
+      case Some(rest) => Some([(16 * HexVal(s[0]) + HexVal(s[1])) as byte] + rest)
+    The tests for None come before this match, so that s[0], s[1] and s[2..] are allowed.
 */

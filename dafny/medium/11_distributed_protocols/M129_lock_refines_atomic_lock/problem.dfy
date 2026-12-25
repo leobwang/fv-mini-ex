@@ -220,15 +220,10 @@ H1. Abs names Inv's witnesses with :| inside the function body (R1). Both lemmas
     given lemma that proves Inv of each state Abs is applied to (R2). RefinesStep then has W1's
     shape: split Next, give the spec step's parameter, and call a pinning lemma where the
     verifier cannot evaluate Abs by itself (R3).
-H2. Abs: Some(n) when loc is HeldBy(n), None when the lock is in flight. RefinesInit: InitInv.
-    RefinesStep: InvStep first; Release(i, j) is SpecRelease at node i; Accept(m) is
-    SpecAcquire at node m.dst, after AbsHolder(s', m.dst).
-H3. Abs:          var e: nat, loc: Loc :| LockAt(s, e, loc);
-                  if loc.HeldBy? then Some(loc.node) else None
-    RefinesInit:  InitInv(s);
-    RefinesStep:  InvStep(s, s');
-                  if exists i: Node, j: Node :: Release(s, s', i, j) {
-                    var i: Node, j: Node :| Release(s, s', i, j);
-                    assert SpecRelease(Abs(s), Abs(s'), i);
-                  } else { var m: Msg :| Accept(s, s', m); AbsHolder(s', m.dst); … }
+H2. Abs: a node when loc is HeldBy, None when the lock is in flight. RefinesInit: InitInv.
+    RefinesStep: InvStep first. Release(i, j) is a spec release by the node that lets go; Accept(m)
+    is a spec acquire by the node that receives, after AbsHolder has fixed Abs of the next state.
+H3. RefinesStep's Release branch, after naming i and j:
+      assert SpecRelease(Abs(s), Abs(s'), i);
+    The Accept branch ends with an assert of the same form.
 */

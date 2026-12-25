@@ -38,9 +38,9 @@
   4. The last state's Safety must be refuted. When out is no longer than input, Dafny does not
      find where the prefix breaks by itself: name the index where they differ.                 R1
   5. Return the states as a sequence literal.                                                  W1
-  Checkpoints. Empty body (the stub): five errors, "out-parameter 't', which is subject to
-  definite-assignment rules, might be uninitialized at this return point" and four times "a
-  postcondition could not be proved on this return path". Steps 1–3 and 5 without step 4: one
+  Checkpoints. Empty body (the stub): five errors, four times "a postcondition could not be
+  proved on this return path", then "out-parameter 't', which is subject to definite-assignment
+  rules, might be uninitialized at this return point". Steps 1–3 and 5 without step 4: one
   error, "a postcondition could not be proved on this return path", related location the
   `!Safety(t[|t| - 1])` part of the ensures (nothing inside Safety). Without any one step-3
   assert: one error with the same message, related locations the `IsTrace(t)` part of the ensures

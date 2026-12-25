@@ -31,7 +31,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M052` checks that.
 |---|---|---|
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | at the end of the body, what the verifier knows does not imply that `ensures` | the assignment that makes it true (a field the constructor never set, a field Grow should change) |
 | the method must provide an equal or more detailed postcondition than in its parent trait | the override check (R3): the class method's `ensures` do not imply the trait's | restate the trait's `ensures` in the override |
-| assertion might not hold | the asserted fact is not known there | in the Client: a `Perimeter` body or a `Grow` body that does not give the right numbers |
+| assertion might not hold | the asserted fact is not known there | in the Client: a `Perimeter` body or a `Grow` body that does not give the right numbers; in `AnySize`: a `Perimeter` body that is wrong for some size |
 | class 'C' does not implement trait function 'T.F' (a resolution error) | a bodyless member of the trait has no body in the class | write the member in the class, with the trait's signature |
 | member 'x' does not exist in trait 'T' (a resolution error) | the receiver's static type is the trait, which has no `x` | give the variable the class type: `var o: C := new C(…);` |
 
@@ -96,8 +96,8 @@ As Part 2 (R2): Rect's body for the trait's function, from `w` and `h`.
 
 ## Part 6 · `Grow (Rect)`
 
-Statement: as Part 3, for two fields. Then the frozen Client must verify; R4 and R5 say what it
-uses.
+Statement: as Part 3, for two fields. Then the frozen `AnySize` (both perimeters, for every size)
+and the frozen Client must verify; R4 and R5 say what it uses.
 
 **R4 · a call through the trait** (`m.Tick(1)` with `m: Meter`, or `shapes[1].Grow(1)` with
 `shapes: seq<Shape>`) changes the **context** by the **trait's** `ensures` only: which class's body
@@ -166,6 +166,8 @@ The last probe is R2 at work after a dispatched call: the trait's `ensures` says
 - **A local from `new` can get the trait's type.** `var o := new C(…);` used both in
   `[o as T]` and as `o.F()` can be inferred as `T`; then `o.x` for a field of `C` is "member 'x'
   does not exist in trait 'T'". Write `var o: C := new C(…);`.
+- **`Rect.Grow` is checked through the perimeter only.** `w, h := h + d, w + d;` also verifies: the
+  trait does not say how the sides change.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

@@ -2,6 +2,7 @@
 // GOAL
 //   Sort the array in place by insertion sort: the result is sorted AND a permutation of the
 //   input. The milestones below suggest one decomposition; change or delete them freely.
+//   The check does not see which sort you use: any correct in-place sort passes.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -59,7 +60,7 @@ method InsertionSort(a: array<int>)
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; ExceptToSorted uses SortedExcept)
 // "Sorted on positions 0 to hi inclusive, except that position j may be out of place, and s[j]
 // is <= everything to its right up to hi."
 ghost predicate SortedExcept(s: seq<int>, hi: int, j: int)

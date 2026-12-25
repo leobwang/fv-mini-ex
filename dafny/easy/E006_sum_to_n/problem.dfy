@@ -1,6 +1,7 @@
 // E006 | Sum 0..n by loop | 2-3 min | while, invariant, decreases [R03]
 // GOAL
 //   Compute 0 + 1 + ... + n with a while loop and prove it equals n(n+1)/2.
+//   The check does not see the loop: assigning the closed form n * (n + 1) / 2 to s passes too.
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).

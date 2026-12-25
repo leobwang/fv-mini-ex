@@ -84,6 +84,9 @@ The exercise combines the two: R1's loop with `lo = 1` (so "done" is shifted by 
 
 ## Traps
 
+- **`Fact` is ghost** (for the specification only). `f := Fact(n);` is rejected before verification:
+  "a call to a ghost function is allowed only in specification contexts". The `ensures` and the
+  invariants may use it.
 - **`hi` is excluded.** `for i := 1 to n` stops at `n - 1`. It also fails with "lower bound must not
   exceed upper bound" when `n` may be `0`.
 - **Start value.** The product of no numbers is `1`: `f := 0` gives "this loop invariant could not be

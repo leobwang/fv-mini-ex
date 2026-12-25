@@ -6,8 +6,8 @@ Toggle its step and watch the same errors appear. Generic annotations are in
 [`ANNOTATION_EFFECTS.md`](../../../ANNOTATION_EFFECTS.md).
 
 **Assumed:** Dafny basics: classes, methods, lemmas, `requires`/`ensures`, `modifies`, `while`
-loops with invariants, sets, sequences and slices `s[..k]`; and E087's field frames (`reads s`f`,
-`modifies s`f`). **New here:** an opaque predicate with a field frame that survives writes, proving
+loops with invariants, sets, sequences and slices `s[..k]`; and E087's field frames (``reads s`f``,
+``modifies s`f``). **New here:** an opaque predicate with a field frame that survives writes, proving
 an `exists` by `reveal` and a witness, using a known `exists` with `:|`, induction along a path, a
 termination measure whose first part is a ghost set, and a worklist loop over objects.
 
@@ -205,7 +205,7 @@ the solution's `Mark` calls `RootsReach`, `ReachAll` and `ClosedMarked`.
   successors something else.
 - **`older` is required on a path predicate.** Without `older` on `IsPath`'s `p`, Dafny rejects
   `Reachable`: "a exists expression involved in a predicate definition is not allowed to depend on
-  the set of allocated references, but values of 'p' (of type 'seq<Node>') may contain references
+  the set of allocated references, but values of 'p' (of type '`seq<Node>`') may contain references
   (see documentation for 'older' parameters)". Your own predicates over paths need it too, and
   Dafny checks it: the body must force every element of `p` into a set argument (here `p[i] in
   heap`). `` ghost predicate Bad(older p: seq<Node>, heap: set<Node>) reads heap`next { |p| > 0 } ``

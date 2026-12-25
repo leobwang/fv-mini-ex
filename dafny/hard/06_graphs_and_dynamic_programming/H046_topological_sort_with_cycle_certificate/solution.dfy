@@ -127,7 +127,7 @@ method TopoSort(M: seq<seq<bool>>) returns (ok: bool, order: seq<nat>)
   ok := true;
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; FindSource and BackwardWalk use HasPred)
 // HasPred(M, S, x): some vertex of S has an edge into x. Keep it a named predicate: the same
 // `exists` written inline in a `forall` is a matching loop (guide.dfy, R4).
 // FindSource: a vertex of S with no edge into it from S, or the fact that there is none.

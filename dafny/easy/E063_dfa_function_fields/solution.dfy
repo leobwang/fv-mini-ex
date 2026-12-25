@@ -6,7 +6,9 @@
 //   from s, one character at a time; Accepts(d, w) says that reading w from start ends in an
 //   accepting state. Define EvenAs, a DFA with bool states that accepts exactly the strings with
 //   an even number of 'a's, with lambdas for step and accept. The frozen Test checks it on five
-//   strings. (DFA's type parameter is written `!S` because S appears left of an arrow.)
+//   strings, and the frozen Toggles on one step from any state: the start state is accepting, and
+//   reading c switches between accepting and not accepting exactly when c is 'a'. (DFA's type
+//   parameter is written `!S` because S appears left of an arrow.)
 //
 // GUIDE
 //   Entry R1 (the one new construct) and W1, each an experiment (toggle its step, see the error it fixes).
@@ -22,12 +24,13 @@
   3. accept: a lambda with one parameter, s => …, true exactly when the count is even.       R1
   4. Write the value after END SPEC: `:= DFA(start, step, accept)`. Test then needs no proof:
      on literal strings the verifier runs Run by itself, as in W1.                            W1
-  Checkpoints. The stub's value, or the right step and accept with the wrong start: one error,
-  "a postcondition could not be proved on this return path", on the first ensures, pointing at
-  Accepts(EvenAs, ""). Flipping on 'b' instead of 'a': the same error, pointing at
-  Accepts(EvenAs, "aba"). No `:= …` at all: five such errors, one per string, because EvenAs is
-  then an arbitrary DFA. c == "a": the resolution error "arguments must have comparable types
-  (got char and string)". A one-parameter step s => …: "incorrect argument type at index 1 for
+  Checkpoints. The stub's value, or the right step and accept with the wrong start: two errors
+  "a postcondition could not be proved on this return path", on the first ensures of Test,
+  pointing at Accepts(EvenAs, ""), and on the first ensures of Toggles. Flipping on 'b' instead
+  of 'a': the same error in Test, pointing at Accepts(EvenAs, "aba"), and on the second ensures
+  of Toggles. No `:= …` at all: seven such errors, one per string and two in Toggles, because
+  EvenAs is then an arbitrary DFA. c == "a": the resolution error "arguments must have comparable
+  types (got char and string)". A one-parameter step s => …: "incorrect argument type at index 1 for
   datatype constructor parameter 'step' (expected (bool, char) -> bool, …)".
 */
 
@@ -50,6 +53,12 @@ const EvenAs: DFA<bool>
 lemma Test()
   ensures Accepts(EvenAs, "") && Accepts(EvenAs, "aba") && Accepts(EvenAs, "aab")
   ensures !Accepts(EvenAs, "ab") && !Accepts(EvenAs, "bab")
+{
+}
+
+lemma Toggles(s: bool, c: char)
+  ensures EvenAs.accept(EvenAs.start)
+  ensures EvenAs.accept(EvenAs.step(s, c)) == (EvenAs.accept(s) != (c == 'a'))
 {
 }
 // END SPEC

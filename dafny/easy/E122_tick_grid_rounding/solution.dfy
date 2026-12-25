@@ -24,12 +24,12 @@ predicate OnGrid(p: int) { p % TICK == 0 }
      also for a negative p (Dafny's % is Euclidean).                                       R1
   2. One assignment: r is p minus that distance. No case split on the sign of p and no
      assert: the verifier proves both ensures from R1's facts and OnGrid's body.       R1, R2
-  Checkpoints. The empty body: three errors "a postcondition could not be proved on this
-  return path", related locations OnGrid(r), r <= p and p < r + TICK, plus "out-parameter 'r'
-  … might be uninitialized". Rounding toward zero, as C's % does (if p < 0 { r := -((-p) -
-  (-p) % TICK); } else { … }): one error "a postcondition could not be proved on this return
-  path", related location the r <= p half of r <= p < r + TICK (p = -7 gives -5, a bid above
-  the client's limit).
+  Checkpoints. The empty body: four errors. Three are "a postcondition could not be proved on
+  this return path", related locations OnGrid(r), r <= p and p < r + TICK; the fourth is
+  "out-parameter 'r' … might be uninitialized". Rounding toward zero, as C's % does
+  (if p < 0 { r := -((-p) - (-p) % TICK); } else { … }): one error "a postcondition could not
+  be proved on this return path", related location the r <= p half of r <= p < r + TICK
+  (p = -7 gives -5, a bid above the client's limit).
 */
 
 // BEGIN SPEC

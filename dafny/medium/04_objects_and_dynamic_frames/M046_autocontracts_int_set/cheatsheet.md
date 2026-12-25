@@ -51,7 +51,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M046` checks that.
 | assertion might not hold | the asserted fact is not known there | in `Add`'s bridge: the forall copy is missing |
 | out-parameter 'b', which is subject to definite-assignment rules, might be uninitialized at this return point | `Contains` returns without assigning `b` | assign it on every path |
 | in the first division of the constructor body (before 'new;'), 'this' can only be used to assign to its fields | the constructor reads a field (`size`, `data`); autocontracts puts `new;` at the END of the body, so your whole body is the first division | write the value directly (`Contents := {};`) |
-| first argument to && must be of type bool (instead got int) / arguments must have comparable types (got set<int> and set<bool>) | a set comprehension without parentheses swallowed the rest of the `&&` chain into its body | wrap it in parentheses (R3) |
+| first argument to && must be of type bool (instead got int) / arguments must have comparable types (got `set<int>` and `set<bool>`) | a set comprehension without parentheses swallowed the rest of the `&&` chain into its body | wrap it in parentheses (R3) |
 
 ---
 

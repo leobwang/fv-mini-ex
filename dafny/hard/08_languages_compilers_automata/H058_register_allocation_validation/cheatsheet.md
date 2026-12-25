@@ -51,10 +51,10 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H058` checks that.
 | a precondition for this call could not be proved (+ related locations: the callee's `requires`, and for `NoClash` the half that fails) | at the recursive call of `AllocSound`, the new states (or `code[1..]`) are not known to meet the `requires` | call the milestone that gives it (`StepSim`, `NoClashTail`) before the call |
 | possible violation of postcondition of forall statement | the body of a `forall` statement does not prove its `ensures` for an arbitrary `i, v` | mention the hypothesis at the right (shifted) index (R3), or call `EvalRename` |
 | assertion might not hold | the asserted fact is not known there (`alloc(v) != alloc(x)` before the `Clobbers` mention), or is false | supply the fact first (a mention), or guard the assert with the case it holds in |
-| cannot establish the existence of LHS values that satisfy the such-that predicate | `var v :| P(v);` but `exists v :: P(v)` is not known there | the fact that promises the witness: the `if exists` test, or the recursive call's `ensures` |
+| cannot establish the existence of LHS values that satisfy the such-that predicate | `var v :\| P(v);` but `exists v :: P(v)` is not known there | the fact that promises the witness: the `if exists` test, or the recursive call's `ensures` |
 | a call to a ghost predicate is allowed only in specification contexts | compiled code (`Check`) calls `Shares`, `Clobbers` or `NoClash` | write the test with a bounded quantifier over a live set (R1) |
 | quantifiers in non-ghost contexts must be compilable … for 'y' | a quantifier in compiled code ranges over all `int`s | bound it by a set, a sequence or an integer range (R1) |
-| to be compilable, the value of a let-such-that expression must be uniquely determined | `var i :| P(i); …` inside a compiled function, with several possible `i` | search with recursion instead (Check's step 4) |
+| to be compilable, the value of a let-such-that expression must be uniquely determined | `var i :\| P(i); …` inside a compiled function, with several possible `i` | search with recursion instead (Check's step 4) |
 
 ---
 

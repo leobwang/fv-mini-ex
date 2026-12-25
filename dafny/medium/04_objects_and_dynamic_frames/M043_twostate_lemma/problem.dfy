@@ -1,7 +1,8 @@
 // M043 | Two-state lemma | 15-20 min | twostate lemma, old, seq update
 // GOAL
-//   Bump increments one array element. Prove the array's Sum grows by exactly 1, via a seq lemma
-//   and a twostate lemma that relates the method's pre-state (old) and the current state.
+//   Bump increments one array element, a[i], and changes no other. Prove the array's Sum grows by
+//   exactly 1, via a seq lemma and a twostate lemma that relates the method's pre-state (old) and
+//   the current state.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -42,16 +43,18 @@ twostate lemma SumBumped(a: array<int>, i: int)
   1. Write the new value: a[i] := a[i] + 1.
   2. Then call SumBumped(a, i). In the call, old(...) is Bump's entry state and the current heap
      is the heap after the write, so SumBumped's requires are what step 1 made true, and its
-     ensures is Bump's ensures.                                                           R4, W2
+     ensures is Bump's ensures about Sum.                                                 R4, W2
   Checkpoints. Without the call: one error, "a postcondition could not be proved on this return
-  path", on Bump's ensures. The call before the write (or no write): one error, "a precondition
-  for this call could not be proved", related location requires a[i] == old(a[i]) + 1.
+  path", on Bump's ensures about Sum. The ensures about a[..] needs step 1 only. The call before the
+  write (or no write): one error, "a precondition for this call could not be proved", related
+  location requires a[i] == old(a[i]) + 1.
 */
 
 // BEGIN SPEC
 method Bump(a: array<int>, i: int)
   requires 0 <= i < a.Length
   modifies a
+  ensures a[..] == old(a[..])[i := old(a[i]) + 1]
   ensures Sum(a[..]) == Sum(old(a[..])) + 1
 // END SPEC
 {

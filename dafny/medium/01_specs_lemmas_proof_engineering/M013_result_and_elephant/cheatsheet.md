@@ -32,11 +32,11 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M013` checks that.
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | at that return (a `return`, the end, or the early return of a `:-`), what the verifier knows does not imply that `ensures` | a guard with an early `return` (R3), or a callee `ensures` that supplies the fact (R4) |
 | function precondition could not be proved (+ related location: the callee's `requires`) | a call of `Extract()` or `PropagateFailure()` where the value is not known to be a success / a failure | call it only where the case is known (R1, R2); `:-` does this for you |
 | destructor 'f' can only be applied to datatype values constructed by 'C' | a field read `f` (or `x.f`) where `x` is not known to be built by `C` | a `requires` (members R1, R2) or a guard `x.C? ==> …` |
-| member IsFailure does not exist in Result<int>, in :- statement | `:-` on a type without the member block | add the block (R1, R2) |
+| member IsFailure does not exist in `Result<int>`, in :- statement | `:-` on a type without the member block | add the block (R1, R2) |
 | possible division by zero | `a / b` where `b != 0` is not known | check `b` first and return early (R3) |
 | index out of range | `s[i]` with `i` not known to be in `0 .. \|s\| - 1` | check `i` first and return early (W1) |
 | out-parameter 'r', which is subject to definite-assignment rules, might be uninitialized at this return point | a path reaches the end without giving `r` a value | `return e;` on every path (R3) |
-| incorrect argument type for datatype constructor parameter 'value' (expected int, found Result<int>) | a whole `Result` where its value was meant | `:-` instead of `:=` (R4) |
+| incorrect argument type for datatype constructor parameter 'value' (expected int, found `Result<int>`) | a whole `Result` where its value was meant | `:-` instead of `:=` (R4) |
 
 ---
 
@@ -152,6 +152,9 @@ says "fails if `b == 0` **or** `c == 0`": both early returns are allowed.
 
 ## Traps
 
+- **The check does not ask for the members.** `DivTwice` with `if b == 0 || c == 0 { return
+  Failure(…); }` and no member block also verifies. The exercise is the member block and the two
+  `:-` calls.
 - **The member block goes after the constructors**, in braces, outside the spec region (the TODO
   line). Inside it, write fields and discriminators bare: `Failure?`, `error`, `value`.
 - **`PropagateFailure` and `Extract` need their `requires`.** Without them the bodies `Failure(error)`

@@ -108,8 +108,8 @@ of a plain updated sequence.
 
 ## Part 2 · `Bump`
 
-Statement: increment `a[i]`, and prove `Sum` of the contents grew by exactly 1 since the method
-started.
+Statement: increment `a[i]` and no other element (the first `ensures`), and prove `Sum` of the
+contents grew by exactly 1 since the method started.
 
 **R4 · calling a twostate lemma in a method** changes the **goal list**: `L(a);` makes `L`'s
 `requires` goals at the call and puts `L`'s `ensures` into the context. In the call, `old` means the

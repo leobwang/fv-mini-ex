@@ -11,6 +11,7 @@
 //   b -> a. RunThread is frozen (in a spec region: given, not to be changed); it has no body, so
 //   it may leave any values in regs and writes nothing else. The verifier checks only RoundTrip's
 //   net effect, so a loop that saves row a directly passes too: the exercise is the three calls.
+//   Nor does it see the loops of Switch: eight assignments written out per array pass too.
 //   Subset: x86-64's callee-saved rbx, rbp, r12-r15 plus rsp and rip, saved to a per-thread area
 //   as in xv6's swtch; no FPU/SSE state, flags, segment registers, CR3 or kernel stacks.
 // BANNED: |, <-
@@ -103,13 +104,8 @@ H2. Save loop: two invariants, row `from` right up to k and every other row unto
     plus a `modifies saved` line, so regs is kept (R3). Load loop: one invariant, regs right up
     to k, plus a `modifies regs` line, so saved is kept (R3). Bodies: saved[from, k] := regs[k];
     and regs[k] := saved[to, k];
-H3. Save loop:
+H3. The save loop's row invariant:
       invariant forall j :: 0 <= j < k ==> saved[from, j] == old(regs[j])
-      invariant forall t, j :: 0 <= t < saved.Length0 && t != from && 0 <= j < NREGS ==>
-        saved[t, j] == old(saved[t, j])
-      modifies saved
-    Load loop:
-      invariant forall j :: 0 <= j < k ==> regs[j] == old(saved[to, j])
-      modifies regs
-    RoundTrip: Switch(regs, saved, a, b); RunThread(regs); Switch(regs, saved, b, a);
+    The load loop's invariant has the same form: regs[j] on the left, the old row `to` on the right.
+    "Every other row" is a forall over a row t != from and a column j.
 */

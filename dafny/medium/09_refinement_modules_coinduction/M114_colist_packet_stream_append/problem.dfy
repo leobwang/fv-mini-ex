@@ -152,12 +152,11 @@ H1. Finite side (FromSeq): an ordinary induction on xs with a case test, like R2
     also needs the two sequence facts of R3, as W2 does. Infinite side: in a greatest lemma, one
     recursive call at the arguments the tails start at (R4). In AppInf the requires gives the
     call's requires (R5); in AppInfR, split on whether a has closed (R6).
-H2. FinNotInf and AppFin recurse on xs[1..] when xs is nonempty. AppFin's empty case needs
-    xs + ys == ys, its other case (xs + ys)[1..] == xs[1..] + ys. RepInf: the tail of Repeat(x)
-    is Repeat(x) again. AppInf: the tail of a is a.tail, and Infinite(a.tail) is known.
-    AppInfR: only when a.Cons?, the call at a.tail.
-H3. FinNotInf: if |xs| > 0 { FinNotInf(xs[1..]); }
-    AppFin:    if |xs| == 0 { assert xs + ys == ys; }
-               else { AppFin(xs[1..], ys); assert (xs + ys)[1..] == xs[1..] + ys; }
-    RepInf: RepInf(x);   AppInf: AppInf(a.tail, b);   AppInfR: if a.Cons? { AppInfR(a.tail, b); }
+H2. FinNotInf and AppFin recurse on xs[1..] when xs is nonempty. AppFin also needs one sequence
+    equation in each of its two cases (R3, W2). In RepInf, AppInf and AppInfR, ask at which
+    arguments the tail of the left-hand colist starts, and call the lemma there; only in AppInfR
+    must you first know that a has a tail.
+H3. AppFin's nonempty case, next to the recursive call: assert (xs + ys)[1..] == xs[1..] + ys;
+    The empty case has its own equation. The simplest co-call: the tail of Repeat(x) is Repeat(x)
+    again, so RepInf calls itself at x.
 */

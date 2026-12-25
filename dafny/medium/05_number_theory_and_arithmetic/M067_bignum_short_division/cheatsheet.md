@@ -111,8 +111,10 @@ Placeholders: `a b k c: nat` with `a < k` and `b < c`.
 The first probe asks for the call's fact inline, before the call: out of resource. The second adds
 a true but useless call before the step, and the lemma fails although the step is still there. In
 the exercise the bound is about `t = r * B + a[i]` with `r < d` and `a[i] < B`: find the product
-bound against `d` that gives `t / d < B`. Put the bound in a helper lemma whose `ensures` is the
-quotient bound itself, and call it in the loop (Traps).
+bound against `d` that gives `t / d < B`. Put the whole division in a helper **method** that returns
+the quotient `y` and the remainder `z`, and let its `ensures` say `y < B`, `z < d` and
+`y * d + z == r * B + x`. A caller knows only the `ensures`, so the loop then contains no `/` and
+no `%` (Traps).
 
 ### The value step
 
@@ -136,11 +138,11 @@ resource. Placeholders: `a: seq<nat>` with every element `< c`, a weight `u`, th
 The first probe swaps the quotient and the remainder: the call's `requires` is then not the known
 decomposition, and the call itself fails. The last probe, after the call, shows the next value of
 the invariant is known there. Here `Carry`'s own identity, asserted inline at the same terms,
-also verifies; in the exercise's loop the identity inline runs out of resource (Traps), so the
-lemma is the form that works in both. A ghost value is an ordinary lemma argument: a lemma call
-is ghost code, so in the exercise you pass `Val(q, B)` for `v`. The exercise's step identity is
+also verifies; in the exercise, with `/` and `%` in the loop, the identity inline runs out of
+resource (Traps), so the lemma is the form that works in both. A ghost value is an ordinary lemma
+argument: a lemma call is ghost code, so in the exercise you pass `Val(q, B)` for `v`. The exercise's step identity is
 about `v * B + y`, the value of `q` with the new digit `y` appended (R1), and the decomposition is
-that of `t = r * B + a[i]` by `d`.
+the one that your division helper (R3) ensures for its two results.
 
 The exercise combines the four: R1 for `q` and its invariants, R2 for the prefix of `a`, R3 for the
 new digit, R4 for the value invariant.
@@ -149,16 +151,18 @@ new digit, R4 for the value invariant.
 
 - **"Out of resource" is the expected first error in this topic.** It does not mean the statement
   is false: it means the verifier gave up. In `ShortDiv` it appears once the loop and its
-  invariants are in (the empty stub gives postcondition errors), and most missing steps give it,
-  on the whole method. The message names no line, so check each invariant and each helper's
+  invariants are in (the empty stub gives postcondition errors): with `/` and `%` in the loop most
+  missing steps give it, on the whole method. With the division in a helper method most of them
+  give an error at a line instead. The message names no line, so check each invariant and each helper's
   `requires` and `ensures` against the SKELETON one at a time. The fix is one nonlinear fact per helper lemma, a case split, or a regrouping assert.
-- **Keep the product bound inside the digit-bound helper.** A helper that ensures only
-  `r * B + x < d * B` makes `ShortDiv` run out of resource, even with `assert t / d < B;` after its
-  call, and so does an extra helper call that turns the product bound into the quotient bound in the
-  loop. Let the helper ensure `(r * B + x) / d < B` and do the `MulLe` work inside it.
-- **The value identity inline runs out of resource.** Asserting the update identity in the loop
-  body instead of calling a step lemma makes `ShortDiv` run out of resource. As a lemma on bare
-  variables it needs an empty body (R4).
+- **Keep `/` and `%` out of the loop.** A loop that computes `t / d` and `t % d` itself, with a
+  lemma for `(r * B + x) / d < B` beside R4's step lemma, can verify, but only just: another random
+  seed of the solver is enough to make it run out of resource. If that lemma ensures only the
+  product bound `r * B + x < d * B`, `ShortDiv` always does, even with `assert t / d < B;` after the
+  call. A helper method that returns the quotient and the remainder hides both operators.
+- **The value identity belongs in a lemma.** With `/` and `%` in the loop, asserting the update
+  identity in the body instead of calling a step lemma makes `ShortDiv` run out of resource. As a
+  lemma on bare variables it needs an empty body (R4).
 - **`Val` is ghost.** `r := Val(a, B) % d;` is rejected before verification ("a call to a ghost
   function is allowed only in specification contexts"). `var v := Val(a, B);` is accepted, but `v`
   is inferred to be ghost, so `r := v % d;` is rejected too ("ghost variables such as v are
@@ -187,7 +191,8 @@ new digit, R4 for the value invariant.
 | turn `a[..\|a\|]` into `a` after the loop | `assert a[..\|a\|] == a;` | R2 |
 | `t / k < c` | a product bound `t < k * c` (or `t <= k * b`, `b < c`); the quotient bound follows by itself | R3 |
 | a product bound from a factor bound | one `MulLe(x, y, z);` that compares a factor with the divisor | R3 |
-| a nonlinear identity in a loop | a step lemma on bare variables, decomposition as `requires`, called at `t / d`, `t % d` | R4 |
+| a loop without `/` and `%` | a helper method that returns both; its `ensures`: `y < B`, `z < d`, `y * d + z == r * B + x` | R3 |
+| a nonlinear identity in a loop | a step lemma on bare variables, decomposition as `requires`, called at the quotient and the remainder | R4 |
 | a ghost value in a lemma call | pass it as an argument: `L(Val(q, B), …);` | R4 |
 | the decomposition of `t` by `d >= 1` | nothing: `t == (t / d) * d + t % d`, `0 <= t % d < d` are known | M060 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

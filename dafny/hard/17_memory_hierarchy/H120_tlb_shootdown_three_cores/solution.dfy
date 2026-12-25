@@ -230,7 +230,7 @@ lemma RunsAreSafe(free: set<int>, ops: seq<Op>)
   InvSafe(After(Boot(free), ops));
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; InitInv, InvStep, InvSafe and InvRun use Inv)
 // Inv: the inductive invariant you design (SKELETON step 1), and Inv at boot.
 ghost predicate Inv(s: Sys)
   requires WF(s)

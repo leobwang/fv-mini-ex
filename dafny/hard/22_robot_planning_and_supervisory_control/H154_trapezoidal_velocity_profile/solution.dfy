@@ -5,15 +5,15 @@
 //   covers Sum(vs) units in all. Its speed limit is vmax >= 1, and its acceleration limit is
 //   a_max = 1 (units chosen so): the speed changes by at most 1 per tick. Write Profile(D, vmax),
 //   which returns a TRAPEZOIDAL profile vs: Shape(vs, kp, kq) says it starts at rest, ramps up
-//   0, 1, ..., kp, holds the peak kp up to index kq (a plateau only if kp > 0: it never waits at
-//   rest), then ramps down by 1 per tick, with at most ONE repeated speed on the way down (to
-//   absorb a remainder). Trapezoid(vs, D, vmax) adds: it ends at rest (last speed 0),
-//   Sum(vs) == D, every speed is at most vmax, and the peak is as high as allowed: kp == vmax,
-//   or (kp + 1) * (kp + 1) > D (a ramp up to kp + 1 and back down alone covers (kp + 1) * (kp + 1)
-//   units). So for D == 0 the only profile is [0]. Speeds are nats, so the position never moves
-//   back and the robot cannot overshoot. Not claimed: that the profile is the fastest of all.
-//   Shape and Trapezoid are ghost predicates (specs, invariants and asserts may use them, code
-//   may not).
+//   0, 1, ..., kp, holds the peak kp up to index kq (a plateau only if kp > 0), then
+//   ramps down by 1 per tick, with at most ONE repeated speed on the way down (to absorb a
+//   remainder). The repeated speed may be 0: one extra tick at rest at the end is allowed.
+//   Trapezoid(vs, D, vmax) adds: it ends at rest (last speed 0), Sum(vs) == D, every speed is at
+//   most vmax, and the peak is as high as allowed: kp == vmax, or (kp + 1) * (kp + 1) > D (a ramp
+//   up to kp + 1 and back down alone covers (kp + 1) * (kp + 1) units). So for D == 0 the only
+//   profile is [0]. Speeds are nats, so the position never moves back and the robot cannot
+//   overshoot. Not claimed: that the profile is the fastest of all. Shape and Trapezoid are ghost
+//   predicates (specs, invariants and asserts may use them, code may not).
 //
 // GUIDE
 //   Entries R1–R5, W1–W2: one per construct, each an experiment (toggle its step, see the error
@@ -31,9 +31,9 @@ function Sum(vs: seq<nat>): nat
 }
 
 // vs has the trapezoid shape with ramp end kp and plateau end kq: it ramps up 0, 1, ..., kp (one
-// unit per tick), holds kp up to index kq (a plateau only at a positive speed: it never waits at
-// rest), then descends one unit per tick to the end, except that at most ONE speed after the
-// plateau may repeat.
+// unit per tick), holds kp up to index kq (a plateau only at a positive speed), then descends
+// one unit per tick to the end, except that at most ONE speed after the plateau may repeat (0 too:
+// one extra tick at rest at the end).
 ghost predicate Shape(vs: seq<nat>, kp: nat, kq: nat)
 {
   kp <= kq < |vs| && (kp == 0 ==> kq == 0) &&

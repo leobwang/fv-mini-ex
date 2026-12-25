@@ -7,13 +7,15 @@
 //   multiset of keys, and HeapOrd(h), the heap order, says every key is <= every key below it.
 //   Make(k, a, b) is E084's smart constructor, frozen here with its body. Write Merge, Insert,
 //   FindMin and DeleteMin; each keeps both invariants and changes Elems as stated. Merge's
-//   frozen `decreases Rank(a) + Rank(b)` accepts only recursive calls that walk down a right
-//   spine. Then prove why the shape matters. RankBound: Pow2(Rank(h)) <= Size(h) + 1, where
-//   Size(h) counts the nodes and Pow2(n) = 2^n. MergeSteps: Steps(a, b), the number of
-//   recursive calls of that right-spine merge, is at most Log2(Size(a) + 1) + Log2(Size(b) + 1),
-//   where Log2(n) is log base 2 of n rounded down (0 for n <= 1). RankBound carries
-//   {:induction false}, which stops Dafny from supplying its hypotheses for the two children by
-//   an induction of its own: you write those calls. The three milestones carry it too.
+//   frozen `decreases Rank(a) + Rank(b)` accepts only recursive calls whose two ranks have a
+//   smaller sum. Going down a right spine always does that; a left child does it only where its
+//   rank is known to be small enough (when both children have the same rank). Then prove why the
+//   shape matters. RankBound: Pow2(Rank(h)) <= Size(h) + 1, where Size(h) counts the nodes and
+//   Pow2(n) = 2^n. MergeSteps: Steps(a, b), the number of recursive calls of the merge that goes
+//   down the right spines (whatever your Merge does), is at most Log2(Size(a) + 1) + Log2(Size(b) +
+//   1), where Log2(n) is log base 2 of n rounded down (0 for n <= 1). RankBound carries {:induction
+//   false}, which stops Dafny from supplying its hypotheses for the two children by an induction of
+//   its own: you write those calls. The three milestones carry it too.
 //
 // GUIDE
 //   Entries R1–R9 (one per construct) and W1 (R8 + R9 chained), each an experiment (toggle its
@@ -30,7 +32,7 @@
      the verifier knows only Merge's own ensures at that call.                                R1
   3. What goes into the recursive call is not a free choice: the frozen decreases clause
      Rank(a) + Rank(b) accepts a call only where Leftist makes the sum smaller. Work out from
-     Leftist which child that is; the other child of the kept root stays as it is.            R2
+     Leftist which child always does that; the other child of the kept root stays as it is.   R2
   4. HeapOrd of the new node needs, in each branch, one fact that the verifier does not chain
      by itself. Find it by comparing the new root with the keys that reach the node from the
      other heap, and assert it before the Make. Each branch needs its own assert.             R3
@@ -246,10 +248,10 @@ lemma {:induction false} Log2Bound(k: nat, n: nat)
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Merge follows the two right spines (its frozen decreases accepts nothing else) and rebuilds
-    each node with Make; HeapOrd of each new node needs one fact you assert (R1, R2, R3).
-    Insert, FindMin and DeleteMin are one line each, built on Merge, Make and the root (R4, R5).
-    RankBound and MergeSteps are facts about ranks: a node's rank is its right child's plus 1,
+H1. Merge follows the two right spines (at an arbitrary node, its frozen decreases accepts only
+    that) and rebuilds each node with Make; HeapOrd of each new node needs one fact you assert (R1,
+    R2, R3). Insert, FindMin and DeleteMin are one line each, built on Merge, Make and the root (R4,
+    R5). RankBound and MergeSteps are facts about ranks: a node's rank is its right child's plus 1,
     and its left child's rank is at least its right child's.
 H2. Merge: in the branch that keeps a's root x, assert x is below every key of b; in the other,
     b's root below every key of a (R3). RankBound: induction on h with both hypotheses written,

@@ -265,8 +265,9 @@ RunAll is W2 with the handler for the album: `invariant h.Valid()`, the coverage
 - **Drain's ensures are all its callers know** (R5). Delete its no-loss ensures (on a copy) and
   both Receive and Snapshot fail on their own no-loss ensures. Delete `old(next) <= next` and
   Receive fails on `old(next) <= next` and `m.seqNo < next || m.seqNo in buf`, Snapshot on
-  `old(next) <= next` and `s < next`: 4 errors. The short `./check` output lists only the last
-  errors of a long report; count them on the "finished with … N errors" line, or use `./check -v`.
+  `old(next) <= next` and `s < next`: 4 errors. The short `./check` output shows only the
+  last errors of a long report in full, and one line for each earlier place; count them on the
+  "finished with … N errors" line, or use `./check -v`.
 - **Call ReplaySnoc before the apply, at `next - 1`.** Without it Receive fails at `Drain()`, "a
   precondition for this call could not be proved", related location Loose's book conjunct; in
   Drain the loop invariant `Loose()` is "not maintained".

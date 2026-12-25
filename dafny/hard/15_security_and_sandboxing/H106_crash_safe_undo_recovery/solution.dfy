@@ -161,7 +161,7 @@ lemma Recovery(fs0: FS, ops: seq<Op>, S: FS, L: seq<Undo>, js: seq<nat>)
   }
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; Key, RunAgrees and PartialAgrees use Touched)
 // Touched(log): the paths log has a record for. AgreeOutside(a, b, T): a and b have the same
 // files, with the same contents, at every path outside T. Overlay(s, fs0, T): fs0 at the paths
 // of T and s at every other path (a path that is no file there is no file in the result).

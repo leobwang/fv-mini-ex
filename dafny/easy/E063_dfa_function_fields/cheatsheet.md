@@ -44,7 +44,8 @@ Statement: `DFA<S>` is a deterministic finite automaton with states of type `S`:
 `step(s, c)` the next state after reading character `c` in state `s`, and `accept(s)` whether `s` is
 accepting. `Run(d, s, w)` reads `w` from `s` one character at a time; `Accepts(d, w)` runs from
 `start` and tests the final state. `EvenAs: DFA<bool>` must accept exactly the strings with an even
-number of `'a'`s; `Test` checks five strings.
+number of `'a'`s. `Test` checks five strings. `Toggles` checks one step from any state `s`: the
+start state is accepting, and reading `c` changes `accept` exactly when `c == 'a'`.
 
 ### A record of functions in a constant
 
@@ -84,13 +85,13 @@ On an arbitrary list `ks` it cannot unfold `Later`: a true fact about `Later(Egg
 
 The exercise is R1 with `bool` states: a constructor call `DFA(…, …, …)` with a start value and two
 lambdas, written after `END SPEC` as `:= …`. `Test` runs on literal strings, so as in W1 it needs no
-proof once the value is right.
+proof once the value is right, and `Toggles` needs none either (it is one step, not a run).
 
 ## Traps
 
 - **The value goes after `END SPEC`.** The frozen line is `const EvenAs: DFA<bool>` with no value;
   the stub's `:= DFA(…) // TODO` follows it. Deleting the `:= …` line still resolves, but `EvenAs`
-  becomes an arbitrary DFA and `Test` fails once per string (five errors).
+  becomes an arbitrary DFA: `Test` fails once per string and `Toggles` twice (seven errors).
 - **`!S` is frozen and cannot be an experiment.** Without it (or with `-S`) the file does not
   resolve at all, so neither the exercise nor the guide can show it by toggling a line. The message
   is in *Reading the verifier output*.
@@ -99,9 +100,9 @@ proof once the value is right.
   `function Flip(s: bool, c: char): bool { … }` and then `DFA(true, Flip, …)` verifies too, since a
   function's name is a value of its arrow type. The exercise asks for lambdas because topics 08, 14
   and 19 store them in datatypes; R1 shows the shape.
-- **`Test` checks five strings only.** The spec cannot tell "even number of `'a'`s" from another
-  machine that happens to agree on those strings; the GOAL is the real requirement. Either meaning
-  of the bool state works, as long as start, step and accept agree on it.
+- **`Test` checks five strings only.** A machine that agrees on those strings but treats another
+  character wrongly fails in `Toggles`. `Toggles` speaks about `accept` only, so either meaning of
+  the bool state works, as long as start, step and accept agree on it.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
   can pass only because an earlier probe was assumed.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with what

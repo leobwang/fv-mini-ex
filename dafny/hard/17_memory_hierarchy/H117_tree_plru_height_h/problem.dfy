@@ -162,7 +162,7 @@ lemma {:induction false} ProtectsLastH(t: Tree, h: nat, ws: seq<seq<bool>>)
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; Project and SideFacts use Side)
 // The tails of the ways in ws that start with d, in order.
 function Side(ws: seq<seq<bool>>, d: bool): seq<seq<bool>>
   decreases |ws|

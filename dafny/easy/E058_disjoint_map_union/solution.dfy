@@ -35,7 +35,7 @@ function Merge(m1: map<int, int>, m2: map<int, int>): map<int, int>
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Dafny has a union operator for maps, as it has for sets (R1).
-H2. m1 + m2 holds every key of both maps; on a shared key the right map's value wins (R1). Here
-    no key is shared (`!!`), so no entry is overridden (W1).
-H3. m1 + …
+H2. The union holds every key of both maps; on a shared key one side's value wins (R1). Here no key
+    is shared (`!!`), so no entry is overridden, whichever map comes first (W1).
+H3. m1 + m2
 */

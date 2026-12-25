@@ -129,7 +129,7 @@ class TNode {
   on left.Repr <= Repr. Without step 4: 1, on Valid's Contents part.
 */
 
-  // MILESTONE (optional: change or delete)
+  // MILESTONE (optional: change or delete; keep the name Insert: Client uses it)
   // Insert k into this node's subtree, by recursion on the side where k belongs.
   method Insert(k: int)
     requires Valid()

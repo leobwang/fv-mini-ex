@@ -45,7 +45,9 @@ whose nodes cache their **rank**, the number of nodes on the right spine (go rig
 `Rank(right) <= Rank(left)` and that the cached rank is `Rank(right) + 1`. `Elems(h)` is the
 multiset of keys. `Make(k, a, b)` must return a node with key `k` and children `a` and `b`, in the
 order that keeps `Leftist`, with the right rank cached, given that `a` and `b` are `Leftist`.
-Keys are not ordered in this problem.
+The `ensures` on
+`(left, right)` says that the children are `a` and `b` themselves, in one of the two orders; which
+order is your choice. Keys are not ordered in this problem.
 
 ### Reading the cache
 

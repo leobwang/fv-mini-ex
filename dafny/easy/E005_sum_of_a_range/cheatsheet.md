@@ -32,7 +32,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E005` checks that.
 | decreases clause might not decrease | the `decreases` you wrote does not go down at this call | measure the distance that the call shrinks (R1) |
 | decreases expression must be bounded below by 0 (+ related location: the measure) | at this call the measure may be negative | make the guard send every such case to the base case (R2) |
 | decreases expression at index 0 must be bounded below by 0 | the same, for the first component of a tuple measure. The default measure is the tuple of parameters, e.g. `(lo, hi)`, compared left to right: it decreases if `lo` decreases (and `lo` was at least 0 before the call), or if `lo` is unchanged and `hi` decreases. Index 0 is `lo`, an `int` that may be negative | as above, or a different measure (R1) |
-| a postcondition could not be proved on this return path (+ related location: the `ensures`) | in the exercise: a test value in `SumRangeTests` does not follow from the body | fix the body: compute the test by hand from your definition |
+| a postcondition could not be proved on this return path (+ related location: the `ensures`) | in the exercise: a test value in `SumRangeTests`, or the law `AddTop` or `EmptyRange`, does not follow from the body | fix the body: compute the test by hand from your definition |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
 ---
@@ -40,7 +40,9 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E005` checks that.
 ## Part 1 · `SumRange`
 
 Statement: `SumRange(lo, hi)` is `lo + (lo + 1) + … + (hi - 1)`, and `0` when the range is empty
-(`lo >= hi`). It must be recursive, and Dafny must see that the recursion stops.
+(`lo >= hi`). It must be recursive, and Dafny must see that the recursion stops. `SumRangeTests`
+checks four ranges. `AddTop` (`SumRange(lo, hi + 1) == SumRange(lo, hi) + hi` when `lo <= hi`) and
+`EmptyRange` check every range. Their proofs are given.
 
 ### The termination measure
 
@@ -103,7 +105,7 @@ between them (R1), and the guard must catch every empty range, `lo > hi` include
   termination" and "decreases expression at index 0 must be bounded below by 0" (`lo` is an `int`).
 - **`lo == hi` is not enough as the base case.** With `if lo == hi then 0 else …`, a call with
   `lo > hi` never stops: "decreases expression must be bounded below by 0" at the call, and the test
-  `SumRange(5, 2) == 0` fails.
+  `SumRange(5, 2) == 0` and `EmptyRange` fail.
 - **`decreases hi` does not work:** `hi` does not change at the call. The measure must change.
 - **The clause goes outside the spec region,** after `// END SPEC` and before the `{` of the body.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with what

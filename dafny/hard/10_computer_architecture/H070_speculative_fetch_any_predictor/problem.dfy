@@ -314,26 +314,14 @@ H1. Flush: W1's Abs with two latches, oldest first: d always completes, f only i
     path d's step reached; the five Flush tests give each case. Inv: read PStep's Fetch and its
     squash test; R5's errors name the conjunct a cycle does not keep. RunInv: W2 with the runs
     turned round: R3 on the hypothesis, R4 on Commute's disjunction, R2 for the witnesses.
-H2. Flush: for d == Some(s), s1 := IStep(prog, ISA(s.pc, p.x)); f commits when f's pc is s1.pc.
-    For d == None, f (if full) commits. Inv: fpc is f's pred when f is full; fpc is d's pred when
-    only d is full; f's pc is d's pred when both are full. RunInv: for n > 0, RunInv at n - 1
-    (same p), pick k with :|, Commute at q := PRun(prog, pred, p, n - 1), then witness k or
-    k + 1. RunRefines: RunInv at p.
-H3. Flush:  match p.d
-            case None => (match p.f case None => ISA(p.fpc, p.x)
-                                    case Some(t) => IStep(prog, ISA(t.pc, p.x)))
-            case Some(s) =>
-              var s1 := IStep(prog, ISA(s.pc, p.x));
-              match p.f case None => s1
-                        case Some(t) => if t.pc == s1.pc then IStep(prog, s1) else s1
-    Inv:    && (p.f.Some? ==> p.fpc == p.f.v.pred)
-            && (p.f.None? && p.d.Some? ==> p.fpc == p.d.v.pred)
-            && (p.f.Some? && p.d.Some? ==> p.f.v.pc == p.d.v.pred)
-    RunInv: if n == 0 { assert Flush(prog, PRun(prog, pred, p, 0)) == IRun(prog, Flush(prog, p), 0); }
-            else { RunInv(prog, pred, p, n - 1); var q := PRun(prog, pred, p, n - 1);
-                   var k: nat :| k <= n - 1 && Flush(prog, q) == IRun(prog, Flush(prog, p), k);
-                   InvStep(prog, pred, q); Commute(prog, pred, q);
-                   if Flush(prog, PStep(prog, pred, q)) != Flush(prog, q) {
-                     assert Flush(prog, PRun(prog, pred, p, n)) == IRun(prog, Flush(prog, p), k + 1); } }
-    RunRefines:  RunInv(prog, pred, p, n);
+H2. Flush: with d full, s1 := IStep(prog, ISA(s.pc, p.x)) for d == Some(s) is the state after d; f
+    commits only when f's pc is s1.pc. With d empty, an instruction in f commits. Inv: three
+    equations, each between a pc that IF fetched from (or fetches next) and the pred field of the
+    slot before it. RunInv: induction on n with the same p; name the witness of n - 1 cycles, then
+    split on Commute's disjunction at the state q := PRun(prog, pred, p, n - 1). RunRefines:
+    RunInv at p.
+H3. Inv, the conjunct for a full f: && (p.f.Some? ==> p.fpc == p.f.v.pred)
+    The other two have the same form: one for only d full, one for both full. RunInv: the witness
+    of the hypothesis is
+      var k: nat :| k <= n - 1 && Flush(prog, q) == IRun(prog, Flush(prog, p), k);
 */

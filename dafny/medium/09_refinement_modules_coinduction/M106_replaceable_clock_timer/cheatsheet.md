@@ -231,16 +231,17 @@ and R5's fact gives the new count; at 255 the new `lo` is 0, and `(wraps + 1) * 
 
 ## Traps
 
-- **`Clock` and `Bench` are frozen, and `Bench.Registers` (with its `{}` body) is the test of
-  your representation.** `Clock`'s contracts alone would accept a `Read` that ignores `lo` and a
-  `Tick` that only bumps `wraps`; `Bench` rules that out. If an error points into `Bench`, change
-  the `Tcnt8` body it is about, not the lemma.
+- **`Clock` and `Bench` are frozen, and `Bench`'s two lemmas (with `{}` bodies) are the test of
+  your representation.** `Registers` checks a few states, `FullCount` the equation
+  `Read(d) == d.wraps * 256 + d.lo as int` in every state that is `Ok`. `Clock`'s contracts alone
+  would accept a `Read` that ignores `lo` and a `Tick` that only bumps `wraps`; `Bench` rules that
+  out. If an error points into `Bench`, change the `Tcnt8` body it is about, not the lemma.
 - **While a `Clock` contract fails, `Bench` can pass without meaning anything.** A function's
   `ensures` is assumed wherever the function is used. A false one (with `Boot` returning
   `Dev(1, 0)`, `Read(Boot()) == 0` says `0 * 256 + 1 == 0`) lets the verifier prove anything, so
   `Bench` is not reported. Fix the errors in `Tcnt8` first.
 - **The error is reported where the body is checked, not where it is wrong.** With `Read` still
-  `0`, the error is at `Tick`'s body: `Read` has no contract of its own.
+  `0`, the errors are at `Tick`'s body and at `Bench.FullCount`: `Read` has no contract of its own.
 - **No new `requires`.** `Read`'s body may not add `requires d.wraps >= 0`: "a refining function
   is not allowed to add preconditions". The requirement belongs in `Ok`, which `Clock` already
   makes `Read` require.

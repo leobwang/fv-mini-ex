@@ -307,7 +307,9 @@ lemma ReadsAreCurrent(v: int, ops: seq<Op>, c: Client)
      before at ops[0] … ops[6].                                                     (M202 W2)
   3. Stepping stones from the end of the run back to its start: RunsNF at each suffix (s6
      with ops[6..], …, s0 with ops), then AfterNF at each suffix, equal to s7. Some turn out
-     redundant; together they verify.                                               (M202 W2)
+     redundant; together they verify. If they run out of resource, write the first one as
+     `assert {:split_here} …;`: it starts a new batch of proof work, with a resource limit of
+     its own.                                                                       (M202 W2)
   4. The witness for Stale's own exists: assert what client 0 caches in s7.               R6
   Checkpoints. The empty body (the stub): one error, "a postcondition could not be proved on
   this return path" at the ensures. Steps 1–3 without step 4: the same error. Step 4 with

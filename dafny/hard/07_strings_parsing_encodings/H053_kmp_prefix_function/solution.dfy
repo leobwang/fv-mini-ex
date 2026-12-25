@@ -66,8 +66,9 @@ predicate LongestProperBorder(t: string, v: nat)
      written with j2). Its ensures: what Search needs after j := j2. The proof is the KMP
      insight: the jump skips no border of s[..i], because a border of s[..i] longer than j2
      and shorter than j would be a border of s[..j] (BorderOfBorder), longer than its longest
-     proper one. One forall statement over the skipped lengths, one BorderOfBorder call per
-     length, and one prefix-of-a-prefix assert (M090's R1) before it.                    R1, R4
+     proper one. One prefix-of-a-prefix assert (M090's R1); one BorderOfBorder call at j2
+     itself, which is a border of s[..j] and so of s[..i]; then one forall statement over the
+     skipped lengths (they start above j2), with one BorderOfBorder call per length.     R1, R4
   4. The hook Final(s, i, j, r) runs after the inner loop, with r the new entry. Its requires:
      "where j is" and "what failed", the negated guard, and r's definition. Its ensures: the
      entry is right. The proof, with Extend (a border of s[..i + 1] of length k > 0 is a border
@@ -90,8 +91,9 @@ predicate LongestProperBorder(t: string, v: nat)
   Fallback call three times. That is five errors, and Dafny reports at most five per method,
   so the postcondition error on the second ensures is not shown. In Fallback without the
   assert: "possible violation of postcondition of forall statement", and the postcondition
-  error on the ensures that j2 is a border of s[..i]. Without the BorderOfBorder call: only
-  the forall error. In Final without the Extend call in the forall: the forall error; without
+  error on the ensures that j2 is a border of s[..i]. Without the BorderOfBorder call per
+  length: only the forall error. Without the call at j2: often no error, because the verifier
+  can find that border by itself, but not reliably. In Final without the Extend call in the forall: the forall error; without
   the Extend call at r: the postcondition error on ensures LongestProperBorder(s[..i + 1], r).
   The forall over s[..i + 1] instead of a named slice: "Warning: Could not find a trigger for
   this quantifier", and the file fails. BorderOfBorder without its assert: the postcondition
@@ -154,6 +156,7 @@ lemma Fallback(s: string, i: nat, j: nat, j2: nat)
   ensures forall k :: j2 < k < i && IsBorder(s[..i], k) ==> s[k] != s[i]
 {
   assert s[..i][..j] == s[..j];
+  BorderOfBorder(s[..i], j, j2);
   forall k | j2 < k < j
     ensures !IsBorder(s[..i], k)
   {
@@ -213,31 +216,17 @@ H2. Filled: |pi| == |s| and i <= |s|, then every q < i has LongestProperBorder(s
     pi[q]). Search: j < i < |s| and IsBorder(s[..i], j); every k with j < k < i and
     IsBorder(s[..i], k) has s[k] != s[i]; Filled(s, pi, i). Fallback requires the middle two at
     j, plus LongestProperBorder(s[..j], j2) and s[j] != s[i]; it ensures them at j2 (j2 < j
-    itself comes from the restated Filled). Its proof: a border k of s[..i] with j2 < k < j is
-    a border of s[..j] (BorderOfBorder at j, k), which LongestProperBorder(s[..j], j2) rules
-    out. Final requires the middle two at j, j == 0 || s[j] == s[i], and r's definition, and
-    ensures LongestProperBorder(s[..i + 1], r): Extend(s, i, k) for each r < k <= i, and
-    Extend(s, i, r).
-H3. Filled:  |pi| == |s| && i <= |s|
-             && forall q :: 0 <= q < i ==> LongestProperBorder(s[..q + 1], pi[q])
-    Search:  j < i < |s| && IsBorder(s[..i], j)
-             && (forall k :: j < k < i && IsBorder(s[..i], k) ==> s[k] != s[i])
-             && Filled(s, pi, i)
-    Fallback:  requires 0 < j < i < |s|
-               requires IsBorder(s[..i], j) && LongestProperBorder(s[..j], j2)
-               requires forall k :: j < k < i && IsBorder(s[..i], k) ==> s[k] != s[i]
-               requires s[j] != s[i]
-               ensures IsBorder(s[..i], j2)
-               ensures forall k :: j2 < k < i && IsBorder(s[..i], k) ==> s[k] != s[i]
-      body:    assert s[..i][..j] == s[..j];
-               forall k | j2 < k < j ensures !IsBorder(s[..i], k) { BorderOfBorder(s[..i], j, k); }
-    Final:     requires 0 <= j < i < |s|   requires IsBorder(s[..i], j)
-               requires forall k :: j < k < i && IsBorder(s[..i], k) ==> s[k] != s[i]
-               requires j == 0 || s[j] == s[i]
-               requires r == (if s[j] == s[i] then j + 1 else 0)
-               ensures LongestProperBorder(s[..i + 1], r)
-      body:    ghost var t := s[..i + 1];
-               forall k | r < k < |t| ensures !IsBorder(t, k) { Extend(s, i, k); }
-               if r > 0 { Extend(s, i, r); }
-    BorderOfBorder:  assert t[..j][..k] == t[..k];
+    itself comes from the restated Filled). Its proof: j2 is a border of s[..j], so of s[..i]
+    (BorderOfBorder at j, j2); a border k of s[..i] with j2 < k < j is a border of s[..j]
+    (BorderOfBorder at j, k), which LongestProperBorder(s[..j], j2) rules out. Final requires
+    the middle two at j, j == 0 || s[j] == s[i], and r's definition, and ensures
+    LongestProperBorder(s[..i + 1], r): Extend(s, i, k) for each r < k <= i, and Extend(s, i, r).
+H3. Extend, the three slice facts (M090's):
+      assert s[..i + 1][..k] == s[..k];
+      assert s[..i][..k - 1] == s[..k - 1];
+      assert s[..k][..k - 1] == s[..k - 1];
+    BorderOfBorder is one assert of the first kind, t[..j][..k] == t[..k]. Fallback and Final are
+    the calls in H2, inside a forall statement over the lengths that are ruled out. In Fallback,
+    why does that statement start above j2 and stop below j? In Final, which length is left,
+    and why does it need the Extend call only when r > 0?
 */

@@ -130,7 +130,8 @@ abstract module LTS {
 
 // AnyLTS fills in nothing: St, Act and Step stay unknown, so it is "every LTS". A lemma or
 // function of LTS that has no body in LTS itself is reported here, even if Vending gives one.
-module AnyLTS refines LTS {
+// {:compile false} leaves this module out of a compiled program: it has no types to run on.
+module {:compile false} AnyLTS refines LTS {
 }
 
 module Vending refines LTS {
@@ -151,7 +152,7 @@ module Vending refines LTS {
   }
 // END SPEC
 
-  // MILESTONE (optional: change or delete)
+  // MILESTONE (optional: change or delete; RBisim uses Rel)
   // Rel: the pairs (P-state, R-state) that should be bisimilar. RBisim: every pair in Rel is.
   ghost predicate Rel(p: St, r: St)
   {
@@ -173,14 +174,14 @@ module Vending refines LTS {
      unfolded goal mentions. The verifier enumerates the steps of these concrete states by
      itself and finds the witnesses among the co-calls' pairs.                                 R6
   3. PR: RBisim at (P0, R0).                                                                    R6
-  Checkpoints. The stub (Rel false, both bodies empty): two errors in PR, "a postcondition could
-  not be proved on this return path", one per conjunct of Bisim's body (related location "this
-  proposition could not be proved" at each forall line). With Rel written and RBisim still
-  empty: the same two errors in RBisim. Without the co-call at (P1, R1x): one error, at the
-  second conjunct (R0's coin step to R1x has no partner). Without the co-call at (P1, R1), or
-  without the one back at (P0, R0): two errors, one per conjunct. A Rel without the pair
-  (P1, R1x): "a precondition for this call could not be proved" at that co-call, related
-  location in Rel's body.
+  Checkpoints. The stub (Rel false, both bodies empty): two errors in PR (any others belong to
+  the other holes), "a postcondition could not be proved on this return path", one per conjunct of
+  Bisim's body (related location "this proposition could not be proved" at each forall line). With
+  Rel written and RBisim still empty: the same two errors in RBisim. Without the co-call at (P1,
+  R1x): one error, at the second conjunct (R0's coin step to R1x has no partner). Without the
+  co-call at (P1, R1), or without the one back at (P0, R0): two errors, one per conjunct. A Rel
+  without the pair (P1, R1x): "a precondition for this call could not be proved" at that co-call,
+  related location in Rel's body.
 */
 
 // BEGIN SPEC

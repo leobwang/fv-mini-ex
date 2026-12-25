@@ -3,7 +3,8 @@
 //   Tree is a binary tree with an int key at every Node. Inorder(t) is its keys in order: the left
 //   subtree's, then the node's key, then the right subtree's. Write RotR(t), the right rotation
 //   that rebalances search trees: t's left child becomes the root and t becomes its right child,
-//   and the in-order sequence does not change. The requires says t and its left child are nodes.
+//   and the in-order sequence does not change. The three subtrees below these two nodes are reused
+//   as they are, in the same left-to-right order. The requires says t and its left child are nodes.
 //   Inorder is a ghost function: the ensures may use it, the body may not.
 //
 // GUIDE
@@ -22,9 +23,9 @@
      at the root's right child. Each subtree keeps its place in that order.                 R3, W1
   4. No proof: the verifier unfolds Inorder on both sides and regroups the `+`.             R3
   Checkpoints. The stub (t itself): "a postcondition could not be proved on this return path"
-  three times, on the first ensures and twice on the second. The two keys exchanged (t's key
-  at the root): that error once, on the first ensures. The middle subtree and t's right
-  subtree exchanged: that error once, on the Inorder ensures.
+  four times: on the first ensures, twice on the second, and on the last (the subtrees). The two
+  keys exchanged (t's key at the root): that error once, on the first ensures. The middle subtree
+  and t's right subtree exchanged: that error twice, on the Inorder ensures and on the last one.
 */
 
 // BEGIN SPEC
@@ -42,6 +43,8 @@ function RotR(t: Tree): Tree
   ensures RotR(t).Node? && RotR(t).key == t.left.key
   ensures RotR(t).right.Node? && RotR(t).right.key == t.key
   ensures Inorder(RotR(t)) == Inorder(t)
+  // the three other subtrees, left to right, are the old ones
+  ensures [RotR(t).left, RotR(t).right.left, RotR(t).right.right] == [t.left.left, t.left.right, t.right]
 // END SPEC
 {
   match t

@@ -22,8 +22,8 @@ the second call still sees the old books and pays again: the 2016 DAO hack. The 
 is checks-effects-interactions (CEI): check the request, update your own books, and only then call
 out. The exercise models one refund as two steps, `Begin(k)` and `Finish(k)`, with the re-entry
 point between them, and lets an adversary interleave any steps of any bidders. "Exactly once" is
-two facts: at most once (`Main`: every schedule ends `Safe`, however the steps interleave, so
-nobody is paid past the deposit) and the refund completes (`Refund`: whatever schedule the
+two facts: at most once (`EscrowCorrect`: every schedule ends `Safe`, however the steps interleave,
+so nobody is paid past the deposit) and the refund completes (`Refund`: whatever schedule the
 adversary ran before `k`'s refund began, `k`'s own `Begin(k)` then `Finish(k)` leaves `k` paid in
 full, so what ran before can neither block nor shrink it). `Refund` is a fact about one concrete
 two-step extension of the run, not an "eventually" property.
@@ -49,7 +49,7 @@ verifier really gives on `guide.dfy`; `tools/guide_sync.py dafny H114` checks th
 | Dafny says | It means | Usual fix |
 |---|---|---|
 | a postcondition could not be proved on this return path, in `StepInv` (+ related location "this proposition could not be proved" at one conjunct of `Inv`) | some step, from a state your `Inv` allows, breaks that conjunct. The state may be one no schedule reaches: a counterexample to induction | find the step and the bad old state; add a conjunct that rules it out (R1). If the conjunct is the books, a `SumUpdate` call may be missing instead (R2) |
-| the same error in `Main` (+ related location at a clause of `Safe`) | `Inv` at the final state does not give that clause, or `Sum3` was not called | the conjunct or the call that gives it (W1) |
+| the same error in `EscrowCorrect` (+ related location at a clause of `Safe`) | `Inv` at the final state does not give that clause, or `Sum3` was not called | the conjunct or the call that gives it (W1) |
 | a precondition for this call could not be proved (+ related location at a conjunct of `Inv`) | a lemma that requires `Inv` is called where `Inv` is not known, such as the recursive call of `RunInv` before `StepInv`, or `StepInv` in `Refund` before `RunInv` | call the lemma that gives it first (R5) |
 | a precondition for this call could not be proved, at a `SumUpdate` call (related location `requires i < \|s\|`) | the call is outside the branch where the index is known in range, or (in `Refund`) `Inv` has no lengths | move it inside the `if Has(s, p) && …` branch (R2); keep the lengths in `Inv` (R1) |
 | index out of range, inside `Inv` | an index `s.owed[k]` with `k < \|init\|` but no length conjunct | keep the lengths as the first conjunct |
@@ -89,15 +89,15 @@ and `Back`; the wanted property is `docked <= total`.
 The first probe is the counterexample to induction: from `Bikes(3, 1, 3)` (3 docked of 3, so
 "docked ≤ total" holds) `Back` docks a fourth bike. The second shows that the strengthened
 invariant excludes that state. In the exercise the same loop finds the roles listed in the `Inv`
-SKELETON. The lengths alone pass `StepInv` (no step changes a length; only `Main` and `Refund`
-fail), so start the loop with a sum fact as well: a first guess with the lengths and the books
-balance fails `StepInv` in the `Begin` branch, related location the books. The bad old state has `owed[k] = 3` and `flight[k] = 2`:
-`Begin(k)` *overwrites* `flight[k]` with 3, and 2 units vanish from the sums while `bal` keeps
-them. No schedule reaches that state: ask which steps make `owed[k]` and `flight[k]` nonzero, and
-whether one run can have both at once. The fact that rules the state out is role 3, the one role
-the SKELETON leaves to you; adding role 2 alone does not remove this error (its related location
-moves to role 2). Role 2, the per-bidder conservation law, is what `Main`'s `Sum3` call and
-`Safe`'s per-bidder clauses need.
+SKELETON. The lengths alone pass `StepInv` (no step changes a length; only `EscrowCorrect` and
+`Refund` fail), so start the loop with a sum fact as well: a first guess with the lengths and the
+books balance fails `StepInv` in the `Begin` branch, related location the books. The bad old state
+has `owed[k] = 3` and `flight[k] = 2`: `Begin(k)` *overwrites* `flight[k]` with 3, and 2 units
+vanish from the sums while `bal` keeps them. No schedule reaches that state: ask which steps make
+`owed[k]` and `flight[k]` nonzero, and whether one run can have both at once. The fact that rules
+the state out is role 3, the one role the SKELETON leaves to you; adding role 2 alone does not
+remove this error (its related location moves to role 2). Role 2, the per-bidder conservation law,
+is what `EscrowCorrect`'s `Sum3` call and `Safe`'s per-bidder clauses need.
 
 ## Part 2 · `StepInv`
 
@@ -127,8 +127,8 @@ made on the OLD sequence (`s.owed`, `s.flight`), with the new value: its `ensure
 ## Part 3 · `Sum3`
 
 Statement: four sequences of equal length with `a[k] + b[k] + c[k] == d[k]` at every index have
-`Sum(a) + Sum(b) + Sum(c) == Sum(d)`. `Main` uses it to turn role 2 into `Safe`'s conservation
-clause.
+`Sum(a) + Sum(b) + Sum(c) == Sum(d)`. `EscrowCorrect` uses it to turn role 2 into `Safe`'s
+conservation clause.
 
 **R3 · a recursive call on the tails** changes the **context**: a fact about sequences entry by
 entry becomes a fact about their sums. `Tally(a)` unfolds to `a[0] + Tally(a[1..])` by itself (the
@@ -171,9 +171,9 @@ Statement: `Inv` at any start state `s` gives `Inv` after any schedule from `s`.
 **context**. `Coats(c, cs)` (the exercise's `Run(s, sched)`) is `Coats(CoatStep(c, cs[0]),
 cs[1..])`: the rest of the list runs from the *next* state. So the lemma is stated for every
 start state with the invariant, the step lemma gives the invariant at the next state, and the
-recursive call there is the induction hypothesis. A lemma fixed at one start state (like `Main`,
-at `Init(init)`) cannot be proved this way: its hypothesis would be about the wrong state.
-Placeholders: `CloakOK(total, c)` and the step lemma `R2_step`.
+recursive call there is the induction hypothesis. A lemma fixed at one start state (like
+`EscrowCorrect`, at `Init(init)`) cannot be proved this way: its hypothesis would be about the wrong
+state. Placeholders: `CloakOK(total, c)` and the step lemma `R2_step`.
 
 | Experiment | Verifier |
 |---|---|
@@ -185,7 +185,7 @@ the call, nothing is known after the step at all. The milestone carries `{:induc
 without it, Dafny's automatic induction supplies the hypothesis by itself and the recursive call
 in `RunInv` is not needed.
 
-## Part 6 · `Main`
+## Part 6 · `EscrowCorrect`
 
 Statement: every schedule from `Init(init)` ends `Safe`.
 
@@ -201,8 +201,8 @@ follows with no step.
 | off W1 `R4_ones(n);` | ✗ precondition `requires CloakOK(total, c)` |
 | off W1 `R5_run(n + 2, Opening(n), cs);` | ✗ postcondition `ensures Coats(Opening(n), cs).desk <= n + 2` |
 
-`Main` follows W1, with one more step at the end: `Safe`'s conservation clause is a fact about
-sums, and the final state's `Inv` states it entry by entry (role 2), so the pointwise-sum
+`EscrowCorrect` follows W1, with one more step at the end: `Safe`'s conservation clause is a fact
+about sums, and the final state's `Inv` states it entry by entry (role 2), so the pointwise-sum
 milestone of Part 3 is the bridge.
 
 ## Part 7 · `RunAppend`
@@ -235,17 +235,17 @@ call is at the next state, not at `s`.
 
 Statement: for a bidder `k` and ANY schedule `sched`, running `sched` and then `k`'s own
 `[Begin(k), Finish(k)]` from `Init(init)` leaves `k` paid exactly the deposit:
-`Got(…, k) == init[k]`. This is the "at least once" half; `Main` is "at most once". After `sched`,
-`k` may be owed its deposit, have it in flight, or already have it (in part or in full): `Inv`
-covers every case, and `Begin(k)` followed by `Finish(k)` completes whatever is left.
-`Refund` opens like `Main`, splits the run (R6), and gets `Inv` after `Begin(k)` from the step
+`Got(…, k) == init[k]`. This is the "at least once" half; `EscrowCorrect` is "at most once". After
+`sched`, `k` may be owed its deposit, have it in flight, or already have it (in part or in full):
+`Inv` covers every case, and `Begin(k)` followed by `Finish(k)` completes whatever is left. `Refund`
+opens like `EscrowCorrect`, splits the run (R6), and gets `Inv` after `Begin(k)` from the step
 milestone.
 
 `Refund` puts nothing between `k`'s two steps: re-entrant steps inside `k`'s own refund window
-are `Main`'s business (safety). The stronger form, with any adversary steps between `Begin(k)`
-and `Finish(k)`, also holds for this `Exec`: after `Begin(k)`, `owed[k]` stays 0, so the steps in
-between can only move `flight[k]` into `recv[k]`. Proving it needs one more fold lemma (that
-`owed[k]` stays 0 over a schedule) and is not asked here.
+are `EscrowCorrect`'s business (safety). The stronger form, with any adversary steps between
+`Begin(k)` and `Finish(k)`, also holds for this `Exec`: after `Begin(k)`, `owed[k]` stays 0, so the
+steps in between can only move `flight[k]` into `recv[k]`. Proving it needs one more fold lemma
+(that `owed[k]` stays 0 over a schedule) and is not asked here.
 
 **R7 · a lemma call whose `ensures` has a `nat` on one side** changes the **context**: a bound.
 The verifier does not know by itself that one entry is at most the sum. `TallyAt(t, j, 0)` says
@@ -330,10 +330,10 @@ from a call that never began pays nobody) and `[Begin(0), Finish(0), Begin(0)]`.
   `ensures` mentions. Inside the guarded branch only: outside it the index is not known in range.
 - **A failed clause is assumed for the clauses after it.** Dafny checks the clauses of a
   postcondition (and the `requires` of a call) one at a time, each assuming the ones before it, and
-  reports every clause it cannot prove that way. The unchanged stub's `Main` reports five clauses
-  of `Safe`. A clause that follows from an earlier failed one is not reported: with `Inv` missing
-  role 4, `Main` names only `Sum(s.recv) + s.bal == Sum(init)`, because the books follow from it
-  and `Sum3`'s `ensures`. Fix the reported clauses and re-run.
+  reports every clause it cannot prove that way. The unchanged stub's `EscrowCorrect` reports five
+  clauses of `Safe`. A clause that follows from an earlier failed one is not reported: with `Inv`
+  missing role 4, `EscrowCorrect` names only `Sum(s.recv) + s.bal == Sum(init)`, because the books
+  follow from it and `Sum3`'s `ensures`. Fix the reported clauses and re-run.
 - **A literal start state unfolds; a symbolic one does not** (R8, R9). `RunBad(Init([5, 5]), w)`
   for a literal `w` is computed through, but `Run(s, [Begin(k), Finish(k)])` from the state `s`
   after `sched` stops short: `Refund` needs the stepping stone at the state after `Begin(k)`.

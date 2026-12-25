@@ -124,14 +124,11 @@ method Exit(procs: array<Slot>, p: int, code: int) returns (adopted: nat)
 H1. One pass over the table rewrites the children of p in place (R1, R2) and counts them (R5),
     and the zombie write comes after the loop (R3). NoDangling in the requires already says p is
     not its own child (R4). W1 is the reparenting part on wiki pages; R5 is the counter.
-H2. The loop needs three invariants (R2, R5): visited slots are as the reparenting
-    postcondition says, unvisited slots are untouched (both about old(procs[k])), and adopted
-    counts the children of p among old slots 0..i-1. The body is
-    if IsChild(procs[i], p) { procs[i] := procs[i].(parent := INIT); adopted := adopted + 1; }
-    and after the loop: procs[p] := procs[p].(status := Zombie(code));
-H3. invariant forall k :: 0 <= k < i ==>
-      if IsChild(old(procs[k]), p) then procs[k] == Used(INIT, old(procs[k]).status)
-      else procs[k] == old(procs[k])
-    invariant forall k :: i <= k < procs.Length ==> procs[k] == old(procs[k])
-    invariant adopted == CountChildren(old(procs[..]), p, i)
+H2. The loop needs three invariants (R2, R5): visited slots are as the reparenting postcondition
+    says, unvisited slots are untouched (both about old(procs[k])), and adopted counts the
+    children of p among old slots 0..i-1. The body rewrites and counts slot i when it is a child
+    of p; the write to slot p comes after the loop.
+H3. The counter: invariant adopted == CountChildren(old(procs[..]), p, i)
+    The visited part is the reparenting postcondition for k < i: an if on IsChild(old(procs[k]), p)
+    with one equation for procs[k] in each branch.
 */

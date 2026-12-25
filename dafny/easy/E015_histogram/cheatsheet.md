@@ -42,8 +42,8 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E015` checks that.
 ## Part 1 · `Inc`
 
 Statement: `Inc(m, k)` is the histogram `m` (a map from keys to counts) with the count of `k`
-increased by one. A key that is absent from `m` counts as 0, so afterwards it is present with count
-1. Every other key keeps its presence and its count.
+increased by one. A key that is absent from `m` counts as 0, so afterwards it is present with
+count 1. Every other key keeps its presence and its count.
 
 ### Updating a map
 

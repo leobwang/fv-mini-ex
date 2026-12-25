@@ -60,11 +60,7 @@ H2. Helper: Rev(Append(a, b)) == Append(Rev(b), Rev(a)), by induction on a (R1).
     needs Append(x, Nil) == x, its Cons case associativity of Append: one more helper each, called
     at the arguments that appear (R2, as in W1). RevRev's Cons case: that helper, then the
     hypothesis on t (R1).
-H3. lemma RevAppend<T>(a: List<T>, b: List<T>) ensures Rev(Append(a, b)) == Append(Rev(b), Rev(a))
-    lemma AppendNil<T>(a: List<T>) ensures Append(a, Nil) == a
-    lemma AppendAssoc<T>(a: List<T>, b: List<T>, c: List<T>)
-      ensures Append(Append(a, b), c) == Append(a, Append(b, c))
-    RevAppend's cases: case Nil: AppendNil(Rev(b));
-                       case Cons(h, t): RevAppend(t, b); AppendAssoc(Rev(b), Rev(t), Cons(h, Nil));
-    RevRev's Cons case: RevAppend(Rev(t), Cons(h, Nil)); RevRev(t);
+H3. The Cons case of the Rev-of-Append helper, for a == Cons(h, t): after its recursive call on t
+    and b, call the associativity helper at Rev(b), Rev(t) and Cons(h, Nil). Find the argument of
+    the Nil case the same way: which Append(…, Nil) is left?
 */

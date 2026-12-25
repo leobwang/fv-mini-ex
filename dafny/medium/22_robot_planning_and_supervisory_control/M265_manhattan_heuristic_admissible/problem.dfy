@@ -136,6 +136,6 @@ H1. Admissible is an induction on the walk, as W1 is on a route: the walk from p
 H2. In the branch |p| > 1, two calls, as in W1: Admissible on p[1..] (R1), and Consistent at
     the first move (R2); the second supplies the multiplication step. For NotAdmissible8, one
     diagonal move has Manhattan length 2 and costs 1.
-H3. if |p| > 1 { Admissible(cost, cmin, p[1..], g); Consistent(cost, cmin, p[0], p[1], g); }
-    and, for NotAdmissible8: assert Walk8([Cell(0, 0), Cell(1, 1)]);
+H3. In Admissible, after the recursive call: Consistent(cost, cmin, p[0], p[1], g);
+    The witness for NotAdmissible8 is a sequence literal of two cells, inside assert Walk8(…);
 */

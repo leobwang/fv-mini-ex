@@ -77,9 +77,9 @@ alone: `x` may still be a `Lit` when `y` is a `Name`. Placeholders: the guide la
 
 **R2 · a smart constructor's `ensures`** changes the **goal list**: the body is proved against
 each `ensures` once, case by case, and every use of the constructor then knows them. Two are
-useful: the value, for every environment (`forall env :: Val(R2_MkSub(x, y), env) == Val(x, env)
-- Val(y, env)`), and the shape (`Tidy(x) && Tidy(y) ==> Tidy(R2_MkSub(x, y))`, with `Tidy` the
-guide's normal form). Neither is required for the proof: without them Dafny unfolds the
+useful: the value, for every environment
+(`forall env :: Val(R2_MkSub(x, y), env) == Val(x, env) - Val(y, env)`), and the shape
+(`Tidy(x) && Tidy(y) ==> Tidy(R2_MkSub(x, y))`, with `Tidy` the guide's normal form). Neither is required for the proof: without them Dafny unfolds the
 constructor at every use by itself (it is not recursive), and `W1_SimpOk` still verifies. What
 they change is where a mistake shows. With them, a case that is missing leaves a pattern
 unsimplified and the error is reported **at the constructor**, at the case that builds the bad

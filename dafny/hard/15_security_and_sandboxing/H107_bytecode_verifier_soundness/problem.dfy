@@ -159,7 +159,7 @@ ghost predicate RefsValid(s: State)
 }
 // END SPEC
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; InitInv, Preserve, InvSafe and RunInv use Inv)
 // The inductive invariant: what holds in every state a checked program reaches. Write its body.
 // Its roles: state shape, sizes, stack typing, locals typing, ref validity, heap shape. Order
 // them so the body is well-formed (R1).
@@ -258,21 +258,13 @@ H1. Do not induct on VerifiedSafe: prove an invariant, as W1 does for its height
     the object's own length |heap[a]|, and only Step checks that a reference points into the
     heap: those two facts must be in Inv too (R1). Preserve needs LocalOk at s.pc, which sits
     inside WellTyped's forall (R2); RunInv is W1's GRun (R4).
-H2. Inv: Halted (Halt leads there), or Running with |m| == |prog| and pc in range; the stack and
-    the locals exactly as long as m[pc]'s; each stack value and each local of the kind the frame
-    says (I for Int, R for Ref); RefsValid(s); every heap object NumFields long.
-    Preserve: inside `if s.Running?`, assert LocalOk at s.pc.
-    RunInv: decreases n; for n > 0, Preserve, then RunInv at Step(prog, s) and n - 1.
+H2. Inv: one case is Halted (Halt leads there). In the other, Running, walk Step's checks and write
+    one conjunct per role: m has one frame per instruction and the pc is in range; the stack and
+    the locals are as long as m[pc]'s; each value is of the kind the frame says; then H1's two
+    facts about the heap. Preserve: inside `if s.Running?`, assert LocalOk at s.pc. RunInv:
+    induction on n with a measure; when n > 0, Preserve, then the call from the next state.
     VerifiedSafe: RunInv at Init (InitInv before it and InvSafe after it are optional).
-H3. Inv:  s.Halted? ||
-          (s.Running? && |m| == |prog| && 0 <= s.pc < |prog|
-           && |s.stack| == |m[s.pc].stack| && |s.locals| == |m[s.pc].locals|
-           && (forall k :: 0 <= k < |s.stack| ==> (s.stack[k].I? <==> m[s.pc].stack[k] == Int))
-           && (forall k :: 0 <= k < |s.locals| ==> (s.locals[k].I? <==> m[s.pc].locals[k] == Int))
-           && RefsValid(s)
-           && (forall a :: 0 <= a < |s.heap| ==> |s.heap[a]| == NumFields))
-    Preserve:  if s.Running? { assert LocalOk(prog, m, s.pc); }
-    RunInv:  decreases n
-             { if n > 0 { Preserve(prog, m, s); RunInv(prog, m, Step(prog, s), n - 1); } }
-    VerifiedSafe:  InitInv(prog, m); RunInv(prog, m, Init, n); InvSafe(prog, m, Run(prog, Init, n));
+H3. The kind conjunct for the stack, after the one that makes the two lengths equal:
+      && (forall k :: 0 <= k < |s.stack| ==> (s.stack[k].I? <==> m[s.pc].stack[k] == Int))
+    The locals have the same conjunct. RefsValid(s) is already defined for one of the heap facts.
 */

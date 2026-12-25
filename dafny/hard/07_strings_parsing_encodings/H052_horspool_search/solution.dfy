@@ -47,19 +47,18 @@
      recursion up: its measure, the guard of the branch that recurses, and in that branch the
      jump lemma before the recursive call.                                            R1, R4, W1
   4. HorspoolCorrect itself: milestone 3 at the start, where "nothing before 0" is trivial.   R4
-  Checkpoints. ./check prints only the last 25 lines of Dafny's output; `./check -v dafny H052`
-  prints all of it. In LastBeforeOk, without the recursive call: two "a postcondition could
-  not be proved on this return path", one per ensures. The call without its guard: "a
-  precondition for this call could not be proved", related location requires 0 <= k <= |p|.
-  In Skip, without the call: that postcondition error once, on its ensures. In FromOk: without
-  the measure, "cannot prove termination; try supplying a decreases clause" at the recursive
-  call; without the Skip call, "a precondition for this call could not be proved" at the
-  recursive call, related location the "nothing before i" requires; without the recursive
-  call, five postcondition errors: one on the -1 ensures, three on the MatchAt half of the
-  other (one per conjunct of MatchAt, shown as related locations) and one on its forall half;
-  without the "nothing before i" requires, two: on the -1 ensures and on the forall half.
-  HorspoolCorrect with an empty body: the same five errors as FromOk without its recursive
-  call.
+  Checkpoints. ./check prints the last errors in full and one line for each earlier error;
+  `./check -v dafny H052` prints everything. In LastBeforeOk, without the recursive call: two "a
+  postcondition could not be proved on this return path", one per ensures. The call without its
+  guard: "a precondition for this call could not be proved", related location requires 0 <= k <=
+  |p|. In Skip, without the call: that postcondition error once, on its ensures. In FromOk:
+  without the measure, "cannot prove termination; try supplying a decreases clause" at the
+  recursive call; without the Skip call, "a precondition for this call could not be proved" at the
+  recursive call, related location the "nothing before i" requires; without the recursive call,
+  five postcondition errors: one on the -1 ensures, three on the MatchAt half of the other (one
+  per conjunct of MatchAt, shown as related locations) and one on its forall half; without the
+  "nothing before i" requires, two: on the -1 ensures and on the forall half. HorspoolCorrect with
+  an empty body: the same five errors as FromOk without its recursive call.
 */
 
 // BEGIN SPEC

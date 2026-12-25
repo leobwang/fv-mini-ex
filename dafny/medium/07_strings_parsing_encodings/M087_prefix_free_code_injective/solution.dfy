@@ -109,17 +109,12 @@ lemma {:induction false} Unique(code: seq<string>, m1: seq<nat>, m2: seq<nat>)
 H1. PrefixesComparable: what does the verifier need to see about a and a + x (R1)? Unique: an
     induction on both messages (R4); in the step, the first codewords must be the same symbol's
     (R2) before the rests can be compared (R3).
-H2. PrefixesComparable is one assert. Unique: if both messages are non-empty, call
-    PrefixesComparable on the first codewords and the encoded rests, then a Cancel helper on
-    the first codeword and the two rests, then Unique on m1[1..] and m2[1..], in that order.
-H3. PrefixesComparable:  assert a <= a + x;
-    Unique:  if |m1| > 0 && |m2| > 0 {
-               var a, x := code[m1[0]], Enc(code, m1[1..]);
-               var b, y := code[m2[0]], Enc(code, m2[1..]);
-               PrefixesComparable(a, x, b, y);
-               Cancel(a, x, y);
-               Unique(code, m1[1..], m2[1..]);
-             }
-    Cancel:  lemma {:induction false} Cancel(a: string, x: string, y: string)
-               requires a + x == a + y ensures x == y { assert x == (a + x)[|a|..]; }
+H2. PrefixesComparable is one assert. Unique: if both messages are non-empty, three calls whose
+    order matters: PrefixesComparable on the first codewords and the encoded rests, then a Cancel
+    helper (E097's lemma) on the first codeword and the two rests, then the induction hypothesis.
+H3. In Unique, name the four strings before the first call:
+      var a, x := code[m1[0]], Enc(code, m1[1..]);
+      var b, y := code[m2[0]], Enc(code, m2[1..]);
+    PrefixesComparable(a, x, b, y) then gives a == b, and that is what the requires of Cancel
+    (a + x == a + y) needs.
 */

@@ -196,15 +196,11 @@ method Client(n: nat)
 H1. Valid's body has two conjuncts: a bound, then the model as a comprehension (R3). The
     constructor sets the three fields. Contains is a scan with one real invariant (R5). Add is
     M044's grow branch, a write, the R4 bridge, and two updates; never touch Repr (R1, R2).
-H2. Valid: size <= data.Length && Contents == (set i | 0 <= i < size :: data[i]).
+H2. Valid: the bound size <= data.Length, then Contents == a comprehension over the used slots.
     Contains: while i < size with invariants i <= size and "no scanned slot holds x"; return
-    true on a hit, false after the loop. Add: grow if full, data[size] := x, the R4 assert,
-    size := size + 1, Contents := Contents + {x}.
-H3. Constructor: data := new int[4]; size := 0; Contents := {};
-    Contains: the second invariant is  invariant forall k :: 0 <= k < i ==> data[k] != x
-    Add:  if size == data.Length { var nd := new int[2 * data.Length + 1];
-            forall k | 0 <= k < size { nd[k] := data[k]; }  data := nd; }
-          data[size] := x;
-          assert forall i :: 0 <= i < size ==> data[i] == old(data[i]);
-          size := size + 1;  Contents := Contents + {x};
+    true on a hit, false after the loop. Add: grow if full, write x, the R4 assert, then the two
+    updates.
+H3. Add's R4 assert, between data[size] := x and the size update:
+      assert forall i :: 0 <= i < size ==> data[i] == old(data[i]);
+    "No scanned slot holds x" in Contains is a forall of the same form, over the slots below i.
 */

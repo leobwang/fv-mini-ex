@@ -267,8 +267,8 @@ called in `StepAssn` and in `SumLoop`, and a loop head in the assertion.
 - **The milestone signatures carry `|s.x| == 32` on their own.** `Step` and `Run` require it, so
   it must be known before `Assn` is (your `Assn` may be anything, even `true`). Keep the conjunct in
   `Assn` as well: its cases index `s.x[10]` and `s.x[11]`.
-- **The short `./check` output shows only the last errors.** Count them on the "finished with … N
-  errors" line, or run `./check -v`.
+- **The short `./check` output shows only the last errors in full.** Count them on the "finished
+  with … N errors" line, or run `./check -v`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
   can pass only because an earlier probe was assumed.
 - **"Could not be proved" does not mean false.** It means the verifier found no proof with what it

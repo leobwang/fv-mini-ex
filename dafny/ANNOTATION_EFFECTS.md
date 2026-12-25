@@ -658,7 +658,7 @@ A **trigger** is the term pattern that makes the verifier use a `forall` fact: t
 | value does not satisfy the subset constraints of 'nat' | an `int` value is stored or passed where a `nat` (or another subset type) is expected and is not known to be `>= 0` |
 | result of operation might violate subset type constraint for 'nat' | an operation on a `nat` variable may go negative; the variable may be `nat` only by inference (`var i := n;`) |
 | result of operation might violate newtype constraint for 'T' | an operation or conversion on newtype `T` may leave its range |
-| value of expression (of type 'Option<int>') is not known to be an instance of type 'Option<nat>' (also `map<int, int>` / `map<nat, int>`) | an inferred type argument is wider than the one needed, or the value inside is not known to be `>= 0`. Write the type at the `var`, or prove the bound |
+| value of expression (of type '`Option<int>`') is not known to be an instance of type '`Option<nat>`' (also `map<int, int>` / `map<nat, int>`) | an inferred type argument is wider than the one needed, or the value inside is not known to be `>= 0`. Write the type at the `var`, or prove the bound |
 | cannot find witness that shows type is inhabited (only tried 0); the given witness expression might not satisfy constraint | a subset type whose constraint excludes 0 needs `witness w`; the second message says `w` itself fails the constraint |
 | value to be converted might not fit in char (or: in bv8) | a narrowing `e as char` / `e as bvN` where the value is not known to fit |
 | shift amount must not exceed the width of the result | a `<<` or `>>` amount is not known to be at most the bit width |
@@ -710,7 +710,7 @@ A **trigger** is the term pattern that makes the verifier use a `forall` fact: t
 | type of the receiver is not fully determined at this program point | `x.f` is used before Dafny knows the type of the bound variable or lambda parameter `x`; write `forall x: T :: …`, `(p: (int, int), c) => p.0` |
 | wrong number of arguments (got 0, but datatype constructor 'C' expects 1: …) | a comparison such as `x == C` with a constructor that has fields; write `x.C?` |
 | LHS of array assignment must denote an array element (found seq<…>) | a sequence cannot be written in place; write `s := s[i := v];` |
-| sequence update requires the value to have the element type of the sequence (got seq<int>) | in `ss[i := ss[i][j := x]]` on `seq<seq<nat>>` the inner update is typed `seq<int>`; bind it first, `var l: seq<nat> := ss[i][j := x];` |
+| sequence update requires the value to have the element type of the sequence (got `seq<int>`) | in `ss[i := ss[i][j := x]]` on `seq<seq<nat>>` the inner update is typed `seq<int>`; bind it first, `var l: seq<nat> := ss[i][j := x];` |
 | in the first division of the constructor body (before 'new;'), 'this' can only be used to assign to its fields | a field is used too early; use the parameter, compute the value in a local first, or move the line after `new;` |
 | there is a difference in name of in-parameter 0 ('y' versus 'x') of method L | a refining module repeats a lemma or method with a renamed parameter; use the name of the abstract module |
 | This export set is not consistent: E (with unresolved identifier: H) | a revealed body uses a name the export set does not export; add `H` to `provides` or `reveals` |

@@ -67,7 +67,7 @@ method HeapInsert(a: array<int>, n: int, x: int)
   HeapExceptDone(a[..n + 1], k);
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; HeapExceptDone and SwapStep use HeapExcept)
 // Heap order holds on every edge except (parent(k), k); and the grandparent edge is safe:
 // the parent of k is >= every child of k.
 ghost predicate HeapExcept(s: seq<int>, k: int)

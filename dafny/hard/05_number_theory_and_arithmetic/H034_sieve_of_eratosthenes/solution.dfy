@@ -118,7 +118,7 @@ lemma {:induction false} CrossSpec(marks: seq<bool>, p: nat, j: nat, k: nat)
   }
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; StepInv and FromInv use Inv)
 // The invariant: what the marks say when SieveFrom reaches p, i.e. after every p' < p is done.
 // Plan: marks[k] is true exactly when k >= 2 and no d that is already sieved divides k, where
 // the d counted are those with 2 <= d < p and one more condition that comes from Cross
@@ -259,23 +259,8 @@ H2. Inv(marks, p) speaks of every position k: marks[k] exactly when k >= 2 and n
     over d with d * d <= k, where the case d >= p is ruled out by MulLe, then SqrtCutoff(k).
 H3. Inv:  forall k :: 0 <= k < |marks| ==>
               (marks[k] <==> k >= 2 && forall d :: 2 <= d < p && d * d <= k ==> k % d != 0)
-    CrossSpec:  if j < |marks| { CrossSpec(marks[j := false], p, j + p, k);
-                                 if k >= j + p { ModAddMul(k - j - p, 1, p); } }
-    ZeroRemTrans:  DivModUnique(a, c, (a / b) * (b / c), 0);
-    StepInv:  if marks[p] { forall k | 0 <= k < |marks| ensures (Inv's body at p + 1, for k)
-                { CrossSpec(marks, p, p * p, k); if k >= p * p { ModAddMul(k - p * p, p, p); } } }
-      else { var d :| 2 <= d < p && d * d <= p && p % d == 0;  MulLe(1, p, p);
-             forall k | 0 <= k < |marks| && p * p <= k && k % p == 0 ensures k % d == 0
-               { ZeroRemTrans(k, p, d); } }
-    FromInv:  if p * p >= |marks| { forall k | 0 <= k < |marks| ensures marks[k] <==> IsPrime(k)
-        { if marks[k] { forall d | 2 <= d && d * d <= k ensures k % d != 0
-                          { if d >= p { MulLe(p, d, p); } }
-                        SqrtCutoff(k); } } }
-      else { StepInv(marks, p);
-             FromInv(if marks[p] then Cross(marks, p, p * p) else marks, p + 1); }
-    SieveCorrect:  FromInv(seq(n + 1, k => k >= 2), 2);
-    These are one choice of calls. Others work too: in CrossSpec, ModAddMul(k - j, -1, p)
-    followed by the regrouping assert (k - j) + (-1) * p == k - j - p; (without the assert it
-    runs out of resource). In FromInv, MulLe(p, d, d) alone runs out of resource; together
-    with MulLe(p, d, p) it verifies.
+    Two nonlinear calls depend on how you write them. In CrossSpec, ModAddMul(k - j - p, 1, p)
+    works; ModAddMul(k - j, -1, p) runs out of resource unless you add the regrouping assert
+    (k - j) + (-1) * p == k - j - p. In FromInv, use MulLe(p, d, p): MulLe(p, d, d) alone runs out
+    of resource.
 */

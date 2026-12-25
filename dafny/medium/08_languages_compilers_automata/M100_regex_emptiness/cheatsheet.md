@@ -201,7 +201,7 @@ Here the equation itself is needed, not only the mention: `u + [k] + v` is `(u +
 - **`Alt` is `&&`, `Cat` is `||`.** Emptiness flips the connective: `Alt` reads "r1 or r2",
   yet it is empty only when both sides are; `Cat` reads "r1 and then r2", and it is empty when
   either side is. `||` for `Alt` gives five "a precondition for this call
-  could not be proved" errors at `EmptySound`'s Alt calls (`./check` prints the first two and
+  could not be proved" errors at `EmptySound`'s Alt calls (`./check` prints fewer and
   counts five on its last line; `./check -v` prints all five).
 - **The same choice in `Witness` and `WitnessOk`.** In the Alt case, `WitnessOk` must call itself
   on the part `Witness` picked. With `if !IsEmpty(r1)` in `Witness` and `if !IsEmpty(r2)` in

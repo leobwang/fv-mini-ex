@@ -59,7 +59,7 @@ it.
 
 ---
 
-## Part 1 · `Main`
+## Part 1 · `HistorySafe`
 
 Statement: after any sequence of events from `Start`, `Safety` holds. `Safety` constrains three
 states only. It is true of every reachable state, but one `Step` from an arbitrary state does not

@@ -172,8 +172,9 @@ The exercise has four names, eight slots, and a set of spare slots instead of on
   because a squashed instruction must be able to restore the old mapping. A model with
   speculation would need the old register in a reorder-buffer entry and a rollback step; this one
   is in order.
-- **Several errors: fix the first.** A failing `ensures` is assumed afterwards. `./check` prints
-  only the last 25 lines; run `./check -v dafny M122` or read the editor's Problems panel.
+- **Several errors: fix the first.** A failing `ensures` is assumed afterwards. `./check` shows the
+  first errors of a long report as one line each; run `./check -v dafny M122` or read the editor's
+  Problems panel for the rest.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

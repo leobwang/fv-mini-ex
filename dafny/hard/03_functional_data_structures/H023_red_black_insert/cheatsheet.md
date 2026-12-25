@@ -175,8 +175,9 @@ and one on `r`.
   !IsRed(t)`: a subtree's root may be red. Prove the strong form first (R3).
 - **One level by itself.** Without the `assert` on the inner red node, a rotation case fails on
   `ensures BST(…) && BlackBal(…)`, related locations in `BST` and in `BlackBal` (two errors in
-  `BalanceL`'s first case, up to five in the others). `./check` prints only the last 25 lines of
-  output, so it may show only the `BlackBal` ones; the `BST` conjunct is still needed. Asserting
+  `BalanceL`'s first case, up to five in the others). `./check` shows the related
+  locations of the last errors only, perhaps just the `BlackBal` ones; the `BST` conjunct is still
+  needed (`./check -v` shows all). Asserting
   only `BST` leaves the `BlackBal` error. `assert BST(l.l) && BlackBal(l.l);` works too: it names the
   same node with destructors.
 - **The full invariant is false for `Ins`.** `ensures NoRedRed(Ins(t, x))` fails at both rebalance

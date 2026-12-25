@@ -158,14 +158,11 @@ lemma NotLRU()
 H1. Access is a datatype update in each of two branches (R1); the frozen lemmas then check it
     by unfolding (R2). The two witness lemmas need one assert each at the right witnesses: from
     the parameter w (R4, W1), and from literals (R3, W2).
-H2. Accessing a way in {0,1} sets b0 := true (victim in {2,3}); accessing a way in {2,3} sets
-    b0 := false. Accessing 0 makes b1 pick 1, accessing 1 makes b1 pick 0; the same for b2 and
-    ways 2, 3. EveryWayEvictable: access w's sibling, then a way of the other half. NotLRU:
-    a = 0, b = 1, c = 2 from any state.
-H3. Access: if w < 2 then p.(b0 := true, b1 := w == 0) else p.(b0 := false, b2 := w == 2)
-    EveryWayEvictable:
-      var a: Way := if w % 2 == 0 then w + 1 else w - 1;
-      var b: Way := if w < 2 then 2 else 0;
-      assert Victim(Access(Access(p, a), b)) == w;
-    NotLRU: assert Victim(Access(Access(Access(P(false, false, false), 0), 1), 2)) == 0;
+H2. Access: the root points away from the half just accessed, and the bit of that half points at
+    w's sibling, so it is a comparison on w (after an access to way 0, b1 picks way 1).
+    EveryWayEvictable: access w's sibling, then a way of the other half. NotLRU: a and b in one
+    half, c in the other, from any state.
+H3. Access's first branch: if w < 2 then p.(b0 := true, b1 := w == 0) else …
+    The other branch has the same form with b2. In both witness lemmas the assert is about Victim
+    of nested Access calls, the oldest access innermost.
 */

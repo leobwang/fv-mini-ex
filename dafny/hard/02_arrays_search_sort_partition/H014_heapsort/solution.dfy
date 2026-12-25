@@ -7,10 +7,11 @@
 //   a[0], …, a[e - 1], to position e - 1 and leaves a[0], …, a[e - 2] a heap. HeapSort calls
 //   BuildHeap once, then PopMax for e = a.Length down to 2. Sorted(s) says s[p] <= s[q] for every
 //   pair of positions p < q; multiset(x) == multiset(y) says x and y hold the same elements (a
-//   permutation). Values are unbounded int. Heap's quantifier has the two-term trigger
-//   {:trigger s[Parent(j)], s[j]}: the verifier uses the edge (Parent(j), j) only where both
-//   cells are mentioned. The milestones give one decomposition; HeapExcept, HeapFrom and the
-//   lemma SiftDone are given.
+//   permutation). Values are unbounded int. The check does not see that
+//   HeapSort calls the other two: any correct in-place sort passes there. Heap's quantifier has the
+//   two-term trigger {:trigger s[Parent(j)], s[j]}: the verifier uses the edge (Parent(j), j) only
+//   where both cells are mentioned. The milestones give one decomposition; HeapExcept, HeapFrom and
+//   the lemma SiftDone are given.
 //
 // GUIDE
 //   Entries R1–R7, W1 and W2: one per construct, each an experiment (toggle its step, see the

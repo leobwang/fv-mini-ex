@@ -189,7 +189,7 @@ lemma {:induction false} TraceSafe(c: Constants, t: seq<State>)
   }
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; InvInit, InvNext, Deliver, InvSafe and InvAt use Inv)
 // Inv: the inductive invariant you design (SKELETON step 1), with its first obligation.
 ghost predicate Inv(c: Constants, s: State)
 {

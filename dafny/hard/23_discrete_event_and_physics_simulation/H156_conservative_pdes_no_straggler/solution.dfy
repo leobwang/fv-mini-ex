@@ -218,7 +218,7 @@ lemma NoStraggler(b: seq<St>)
   }
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; 8 other declarations use Inv)
 // The inductive invariant you design (SKELETON step 4), with its first obligation.
 ghost predicate Inv(s: St)
 {

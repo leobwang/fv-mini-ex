@@ -17,6 +17,45 @@ How to read the tables:
 [`INDEX.md`](INDEX.md) lists the same problems with links, times and tags. [`REFERENCE.md`](REFERENCE.md) explains the syntax by subject,
 and [`ANNOTATION_EFFECTS.md`](ANNOTATION_EFFECTS.md) shows what each annotation changes for the verifier.
 
+## How to work through this track
+
+### Short route
+
+A few easy problems lead to the first medium. Pick the row that you like better, and come back for the rest of the tour.
+
+| Route | First useful proof | Then | First medium |
+|---|---|---|---|
+| Loops (5 to 9 minutes of easy problems) | E001: a method that meets its contract | E006 (first loop) → E008 (loop over an array) | M014, a linear search |
+| Lemmas (4 to 8 minutes) | E004: a definition that passes its test lemmas | E016 (a lemma with a hint) → E017 (first induction) | M001, the sum of a concatenation |
+
+### The tour in sessions
+
+Each row is one sitting of at most 25 minutes, by the problems' own estimates. The `/` marks a good place to stop halfway.
+Afterwards, answer the question with the files closed, and say what would go wrong with a tempting wrong answer. If you cannot,
+open the problem named in the question again. The [answers](#answers) are at the end of this file.
+
+| Session | Problems | What it teaches | Question |
+|---|---|---|---|
+| 1 | E001–E004 / E005–E007 | contracts, functions, predicates; recursion; first loops and invariants | E006: by how much does `SumTo(7)` exceed `SumTo(6)`? |
+| 2 | E008–E010 / E011–E015 | loops over arrays, `reads`, `modifies`, `old`; sequences, sets, multisets, maps | E011: you call `IncrementAll(a)` twice. How does `a[i]` compare with its value before the first call? |
+| 3 | E016–E018 / E019–E022 | lemmas, hints, induction, `calc`; datatypes, subset types, several results | E018: write `Pow2(n + n)` using only `Pow2(n)`. |
+| 4 | E023–E026 / E027–E030 | generics, `forall` statements, ghost variables, `:\|`; strings, `Option`, lists | E030: what is the length of `Append(Append(a, Cons(0, Nil)), b)`? |
+| 5 | E031–E035 / E036–E038 | datatype update, calling lemmas, new arrays, `forall` assignment, comprehensions; `real`, array slices, lambdas | E037: `Blit` copies an array of length 2 into one of length 4, at position 1. Which cells keep their value for certain? |
+| 6 | E039–E041 / E042–E045 | richer invariants, equality of sequences, comprehensions; witnesses, loops downwards, `decreases` | E045: can `StripTwos(12)` return the exponent 0? Use only the contract. |
+| 7 | E046–E048 / E049–E053 | ghost code, lemmas that return a witness; `opaque`, `reveal`, triggers | E051: change the goal to `Good(9)`. Which term must the proof mention? |
+| 8 | E054–E057 / E058–E061 | tuples, two-dimensional arrays, set comprehensions; maps, `break`, `:-`, ghost fields | E059: why can `FirstNeg([0, -2, -3])` not return 2? |
+| 9 | E062–E064 / E065–E068 | nested datatypes, function fields, classes; `null`, class invariants, frames, modules | E065: two nodes with values 4 and 9 point to each other. What does `NextVal` return for the node with value 4? |
+| 10 | E069–E071 / E072–E074 | refinement, bit vectors, inductive predicates; infinite streams and coinduction | E073: for which `k` does `Inc(From(n)) ==#[k] From(n + 2)` hold? |
+
+- **E018** needs two hints. First prove `Pow2(a + b + c) == Pow2(a + b) * Pow2(c)` as one `calc` step, then split `a + b`.
+- **E025** has two goals: `m` is an upper bound, and `m` occurs in the array. Do them one after the other.
+
+### Notes in the topic sections
+
+A topic section can start with a line of advice. "M001 → M011" means: do M001 before M011. Without a topic number, a problem
+belongs to the same topic or to the tour. "Pause" names a big step, or a good place to stop inside a long problem. The advice is
+optional, since every cheatsheet explains what its problem needs.
+
 ## Easy
 
 ### Tour (E001–E074)
@@ -99,6 +138,8 @@ and [`ANNOTATION_EFFECTS.md`](ANNOTATION_EFFECTS.md) shows what each annotation 
 | E074 | Every element at least m | `greatest predicate` (coinductive definition), `greatest lemma` (coinduction; recursive calls need no decreases) |  |
 
 ### Warm-ups (E075–E144)
+
+**Pause:** in E110, write the first two states and check the step between them. Then add the other three.
 
 #### 01_specs_lemmas_proof_engineering
 
@@ -291,6 +332,10 @@ and [`ANNOTATION_EFFECTS.md`](ANNOTATION_EFFECTS.md) shows what each annotation 
 
 Termination measures, triggers, opaque definitions, calc chains, induction strategy.
 
+**Before you start:** E016, E017, E030 (lemmas and induction). M001 → M006, M011; M005 → M006 → M007; M010 → M011. **Pause:**
+before M011, follow one element of a small heap up through its parents. The check compares an element with its parent, not with
+its neighbour.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M001 | Sum of a concatenation | seq induction, extensionality assert (a + b)[1..] == a[1..] + b, splitting s == s[..k] + s[k..] |  |
@@ -310,6 +355,10 @@ Termination measures, triggers, opaque definitions, calc chains, induction strat
 ### 02_arrays_search_sort_partition
 
 Sorts, searches, partitions, array heaps.
+
+**Before you start:** E006, E008, E011 (loops and arrays), E040 (slices), E014 (multisets, for sorting). Do M020 even if you skip
+others: problems in twelve other topics refer to it. M020 → M021; E080 → M024, M025; M023 → M024; M029 → M030. **Pause:** in M021,
+count and allocate first. Filling the array is a second sitting.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -335,6 +384,8 @@ Sorts, searches, partitions, array heaps.
 
 Functional heaps, balanced trees, tries, persistent vectors.
 
+**Before you start:** E019, E029, E030 (datatypes, lists, induction) and E081–E084. M035 → M040.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M031 | Generic list append | generic datatype, two type parameters, higher-order function parameter, structural induction with match |  |
@@ -352,6 +403,9 @@ Functional heaps, balanced trees, tries, persistent vectors.
 ### 04_objects_and_dynamic_frames
 
 Classes, `Valid()`/`Repr`, linked structures, iterators, a mark phase.
+
+**Before you start:** E011 (`modifies`, `old`), E064–E067 (classes and frames). M044 → M045 → most of the topic: the pair
+`Valid()` and `Repr` comes back everywhere. M048 → M049; M052 → M053.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -371,6 +425,10 @@ Classes, `Valid()`/`Repr`, linked structures, iterators, a mark phase.
 ### 05_number_theory_and_arithmetic
 
 Euclid, CRT, primes, Montgomery reduction, bignums, bit tricks.
+
+**Before you start:** E006, E022 (division with remainder), E088–E090. M060 → M063–M067: its three facts about division are given
+there. **Pause:** in M056, trace base 3 and exponent 5 by hand, and look for a product that never changes. In M060, stop after
+`DivModUnique`; the other two lemmas follow from it.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -393,6 +451,10 @@ Euclid, CRT, primes, Montgomery reduction, bignums, bit tricks.
 
 Reachability, BFS, Dijkstra, union-find, topological order, DP tables.
 
+**Before you start:** E024, E026, E035 and E091–E094. E092 → M070–M074; M068 → M070, M073. **Pause:** before M068, reverse a small
+graph by hand that has a loop and a repeated edge. In M072, prove the facts about the set of values first and use the walk last.
+In M078, prove the lemma that adds one item before the loop.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M068 | Transpose a graph | seq-of-seq construction `seq(n, _ => [])`, nested update `h[v := h[v] + [u]]`, nested for loops with membership invariants over a prefix `g[u][..i]` |  |
@@ -410,6 +472,10 @@ Reachability, BFS, Dijkstra, union-find, topological order, DP tables.
 ### 07_strings_parsing_encodings
 
 Text and byte codecs, parsers and printers, string search, UTF-8, base64, LEB128, LZ77, BPE.
+
+**Before you start:** E012, E027, E040 (sequences, strings, slices), E028 (`Option`). E095, E097 → M087; E096 → M086, M088, M089;
+M080 → M085 → M086. **Pause:** before M079, pair up the positions of a five-letter word. What is left to compare when the two ends
+meet?
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -432,6 +498,10 @@ Text and byte codecs, parsers and printers, string search, UTF-8, base64, LEB128
 
 Type checkers, interpreters, static analyses, compilers, automata, CYK.
 
+**Before you start:** E019 (datatypes) and E098–E100. M091 → M092–M096, M099, M100; E099 → M097 → M098; E100 → M102, M103.
+**Pause:** M091 is a big step after the warm-ups. Find an expression in which folding the children creates a new operation on two
+constants.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M091 | Constant folding | smart constructors (MkAdd/MkMul) with their own ensures; structural induction; a syntactic normal-form postcondition alongside a semantic one |  |
@@ -451,6 +521,9 @@ Type checkers, interpreters, static analyses, compilers, automata, CYK.
 ### 09_refinement_modules_coinduction
 
 Abstract modules and `refines`, export sets, codatatypes, co-lemmas, bisimulation.
+
+**Before you start:** for modules, E068, E069, E101; for streams, E072–E074, E103. M104 → M105 → M106, M110; E101 → M106,
+M108–M111; E103 → M112 → M114, M115, M116.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -472,6 +545,10 @@ Abstract modules and `refines`, export sets, codatatypes, co-lemmas, bisimulatio
 
 Adders, ISA interpreter, pipelines, register renaming, MSI/MESI, TSO store buffers, SIMT stack.
 
+**Before you start:** E070 (bit vectors) and E104–E106. M117 → M119, M125; M123 → M125, M126; M124 → M125. **Pause:** before M117,
+subtract 1 from the signed byte −128 by hand. Which flags show that the sign of the result is wrong? In M119, do one instruction
+format in both directions first.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M117 | ALU subtract flags and signed branches | bv8 xor/and/shift, ghost spec functions vs compiled code, unsigned vs signed order on bitvectors |  |
@@ -489,6 +566,10 @@ Adders, ISA interpreter, pipelines, register renaming, MSI/MESI, TSO store buffe
 ### 11_distributed_protocols
 
 State machines: lock server, leader election, 2PC, Paxos, Raft-lite, chain replication, CRDTs, snapshots.
+
+**Before you start:** E042 (`:|`), E031 (datatype update) and E107–E109. M127 → everything except M135: it shows how an invariant
+is stated and proved. E071 → M132; E109 → M135; E109 → M136 → M137. **Pause:** in M128, leave the counterexample
+`SetChannelUnsafe` for a second sitting. Before M131, send one identifier once around the ring by hand.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -508,6 +589,8 @@ State machines: lock server, leader election, 2PC, Paxos, Raft-lite, chain repli
 
 Alternating bit, Go-Back-N, selective repeat, TCP handshake and close, routing, NAT, DHCP.
 
+**Before you start:** E107 (topic 11: safety on every run), E110, E111. Do M138 first. E110 → M140, M146.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M138 | AS-path loop detection keeps BGP routes simple | inductive invariant triple, strengthening Safety with a quantified in-flight message conjunct |  |
@@ -525,6 +608,9 @@ Alternating bit, Go-Back-N, selective repeat, TCP handshake and close, routing, 
 ### 13_storage_engines_and_indexes
 
 Slotted pages, hash index, Bloom filter, B+-tree, LSM, buffer pool, joins, aggregation.
+
+**Before you start:** E015 (maps), E112–E114. M149 → M150; E113 → M153; E114 → M154; E112 → M155, M156. **Pause:** before M149,
+draw a slot directory with a dead entry between two live ones. Before M158, join by hand two rows with the same key.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -545,6 +631,10 @@ Slotted pages, hash index, Bloom filter, B+-tree, LSM, buffer pool, joins, aggre
 
 Precedence graphs, strict 2PL, timestamp ordering, optimistic control, MVCC, WAL, ARIES-lite.
 
+**Before you start:** E015 (maps), E041 (comprehensions), E115–E118. M161 → M162, M163, M170; E117 → M164; M127 (topic 11) → M169.
+**Pause:** before M161, take a history with two conflicts between the same two transactions. What does the second one add? In
+M164, first treat the keys that do not change.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M161 | Build the precedence graph | nested while loops, set-accumulation invariant over a pair comprehension, set extensionality assert between loop levels |  |
@@ -562,6 +652,10 @@ Precedence graphs, strict 2PL, timestamp ordering, optimistic control, MVCC, WAL
 ### 15_security_and_sandboxing
 
 Path resolution, Landlock rules, rollback log, bytecode verifier, taint and noninterference, oblivious access.
+
+**Before you start:** E012, E027 and E119–E121. M172 → M173, M174, M178–M181; E120 → M175, M176; E121 → M181; M180 → M183; M032
+(topic 03) → M177. The slices come from M020 (topic 02). **Pause:** before M172, normalize a path that starts with two `..` by
+hand, and write down the result after each part.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -581,6 +675,9 @@ Path resolution, Landlock rules, rollback log, bytecode verifier, taint and noni
 ### 16_trading_systems_and_ledgers
 
 Matching engine and order types, auctions, order lifecycle, feed recovery, risk gates, ERC-20, escrow, a market maker.
+
+**Before you start:** E022, E024 and E122–E124. M184 → M186, M188; E124 → M185; E064, E066 and M043 (topic 04) → M192; E078 (topic
+02) → M190; M001 (topic 01) → M188.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -603,6 +700,9 @@ Matching engine and order types, auctions, order lifecycle, feed recovery, risk 
 
 LRU, CLOCK, PLRU, write-back refinement, invalidation, TLB, DRAM timing and refresh, SECDED.
 
+**Before you start:** E046 (ghost code), E017 and E125–E127. M197 → M202; E126 → M201; E127 → M205 → M206. **Pause:** before M197,
+write to a cached word and read it back before it reaches memory. The two memories differ. What agrees?
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M197 | Write-back simulates write-through | simulation relation, map Keys, quantifier over a subset type, induction over a run, generalizing a lemma, memory hierarchy |  |
@@ -622,6 +722,9 @@ LRU, CLOCK, PLRU, write-back refinement, invalidation, TLB, DRAM timing and refr
 ### 18_rdma_and_collectives
 
 Queue-pair state machine, reliable transport, completions, one-sided locks and reads, credits, ring all-reduce, 1F1B.
+
+**Before you start:** E016, E035 and E128–E130. M209 → M214; M217 → M222. **Pause:** before M209, trace one refused and one
+accepted change of state. In M218, `OneShardSuffices` and `HierIsFlat` are two sittings.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -644,6 +747,10 @@ Queue-pair state machine, reliable transport, completions, one-sided locks and r
 
 Thread grids: race and barrier freedom, reductions, scans, transpose, histogram, async-copy pipeline.
 
+**Before you start:** E024, E035, E057 and E131–E133. M223 → M225, M228, M231; E131 → M226, M227, M232; M226 → M235, which uses
+the same two lemmas about sums. **Pause:** M235 is much longer than its neighbours. Prove what one shuffle does to one lane, and
+only then chain the five shuffles.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M223 | Interleaved-addressing reduction step is race-free | forall statement over pairs of set elements, case split on comprehension parts, nonlinear helper lemmas (2st == 2su ==> t == u; 2st != 2su + s) |  |
@@ -664,6 +771,10 @@ Thread grids: race and barrier freedom, reductions, scans, transpose, histogram,
 
 Process table, schedulers, wait queues, IPC, pipes, capabilities, context switch, futex, work stealing.
 
+**Before you start:** E011 (`modifies`, `old`), E054, E055 (tuples) and E134–E136. M236 → M237, M242. **Pause:** before M236,
+split a small process table into the children of the process, the process itself and the rest. Before M242, take two equal minima
+and check which one the contract wants.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M236 | Exit reparents orphans to init | array of datatypes, modifies and old, in-place loop, frame invariant, counter invariant, whole-table predicate, processes |  |
@@ -683,6 +794,9 @@ Process table, schedulers, wait queues, IPC, pipes, capabilities, context switch
 ### 21_file_systems
 
 Path walk, directory trees, link counts, bitmaps and fsck, extents, journaling, crash-safe rename.
+
+**Before you start:** E015 (maps), E017 and E137–E139. M248 → M251; E139 → M249, M261, M262; M260 → M261. **Pause:** in M251,
+prove the two lemmas about `Mkdir` first, then the two about `Rmdir`.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -706,6 +820,9 @@ Path walk, directory trees, link counts, bitmaps and fsck, extents, journaling, 
 
 Grid path checking, configuration space, multi-agent plans, STRIPS, shields and safety games, reachability, log-odds, ROS 2 queue, RRT, velocity profile.
 
+**Before you start:** E056 (two-dimensional arrays), E140, E141. M263 → M264, M267; M270 → M271; M268 → M274. **Pause:** before
+M267, write a plan that fails at its second action and a plan that runs but misses the goal.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M263 | Occupancy-grid path checker | array2 indexing with bounds guards, a loop with two prefix invariants (free cells, adjacent pairs), early return, reads clause on a ghost predicate |  |
@@ -724,6 +841,9 @@ Grid path checking, configuration space, multi-agent plans, STRIPS, shields and 
 ### 23_discrete_event_and_physics_simulation
 
 Event queues and causal handlers, timing wheel, snapshot replay and rollback, conservative parallel simulation, Life, sandpile, lattice gas, integer integrators, broad phase.
+
+**Before you start:** E024, E035 and E142–E144. E056 and M022 (topic 02) → M278. **Pause:** before M275, follow two events where
+the first one schedules an earlier event. What goes wrong with the clock?
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -745,6 +865,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 01_specs_lemmas_proof_engineering
 
+**Before you start:** M001, M006 → H001, H002, H004; M005, M006 → H003; H003, H004, M008 → H006; M003, M009, H004 → H007.
+**Pause:** H007 has five parts. `Insert` alone makes a good first sitting.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H001 | Sum is invariant under permutation | lemma library for sequences, induction driven by a multiset hypothesis, :\| to name the index of s[0] in t, multiset of a seq with one element removed, extensionality splits |  |
@@ -756,6 +879,8 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 | H007 | A bag behind an opaque abstraction | opaque at scale (one characterization lemma as the whole interface, reveal confined to one lemma), multiset extensionality via pointwise multiplicities (forall y ensures A[y] == B[y]), multiset multiplicity update, loop invariant over an opaque abstraction |  |
 
 ### 02_arrays_search_sort_partition
+
+**Before you start:** M028 → H010 → H011, H016; H012 → H013, H014; M011 (topic 01) → H014; M029, H009 → H015.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -772,6 +897,8 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 03_functional_data_structures
 
+**Before you start:** E084 → H018; E082, E083 → H021; E084, H019 → H022; M035 → H024.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H018 | Leftist heap: merge and the logarithmic right spine | merge along right spines, transitivity of heap order across a multiset union (forall assert in a function body), induction using the leftist inequality, Pow2 monotonicity helper lemma |  |
@@ -783,6 +910,8 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 | H024 | Binomial heap | nested datatype through seq with a rank-indexed shape invariant, linking equal-rank trees, carry propagation (binary increment) as insertion, merge with a carry, mutual lemmas over `seq<BTree>`, geometric sum over the kids |  |
 
 ### 04_objects_and_dynamic_frames
+
+**Before you start:** M044, M045 → H026 → H027, H028; M048 → H029; M047 → H030; E087 → H031.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -796,6 +925,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 05_number_theory_and_arithmetic
 
+**Before you start:** M060 → H033, H034, H036, H037; M065 → H036; M020 (topic 02) → H037. **Pause:** in H037, finish `Add` before
+`Sub`.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H032 | Prime factorization by trial division | loop with lexicographic `decreases m, m - d`, invariants Product(fs) * m == n and 'm has no divisor in [2, d)', 'the smallest divisor is prime' lemma, divisor transfer through a quotient, a seq-append product lemma |  |
@@ -807,6 +939,10 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 | H038 | Bignum schoolbook multiplication | unnormalized digit vector (entries may exceed B), a seq-update value lemma, nested loop invariant over (i, j), carry normalization with an unbounded carry, Pow(B, x + y) == Pow(B, x) * Pow(B, y), showing the final carry is 0 from a value bound |  |
 
 ### 06_graphs_and_dynamic_programming
+
+**Before you start:** M068, M070, M072 → H040; M075 → H041; M020 (topic 02) → H041, H042; H042 → H043, H044; H005 (topic 01) and
+H013 (topic 02) → H045; M072 → H046. **Pause:** in H040, first show that every label belongs to a real walk. That no walk is
+shorter is the second half.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -821,6 +957,8 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 07_strings_parsing_encodings
 
+**Before you start:** M089 → H048; M080, M087 → H049; M085 → H050; M086 → H051; M090 → H053. M020 (topic 02) → H047, H049, H053.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H047 | Balanced parentheses: counter = grammar | string, ghost grammar predicate, depth additivity, strong induction, ghost loop, forall statement, frozen code with an invariant slot, lemma hook |  |
@@ -832,6 +970,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 | H053 | KMP prefix function | border algebra (a border of a border), an inner fallback loop with decreases j, a maximality invariant over skipped candidates, array writes with a 'prefix of pi correct' invariant that the inner loop must restate, frozen code with lemma hooks |  |
 
 ### 08_languages_compilers_automata
+
+**Before you start:** H054 → H055; M093 → H056; M096 → H057; M097, M098 → H058; H042, H043 (topic 06) → H059; E100 → H060.
+**Pause:** in H055, first check your compiler on one conditional with three constants.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -845,6 +986,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 09_refinement_modules_coinduction
 
+**Before you start:** M108 → H061; M112, M113 → H062; M112 → H063; M112, M115 → H064, H065; M111, M113, M115 → H066. **Pause:** in
+H061, say how one allocation changes the set of free blocks. The same sentence serves both implementations.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H061 | Block allocator: one spec, two implementations | abstract module, two refinements, method refinement, generic method, bv16 bitmap, forall statement, set cardinality, induction on a count, ghost invariant |  |
@@ -856,6 +1000,8 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 10_computer_architecture
 
+**Before you start:** M118 → H067; M121 → H069, H070; M123 and E107 (topic 11) → H071; M125 → H072.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H067 | Parallel-prefix (Sklansky) adder | associativity of a monoid on circuit signals, divide-and-conquer recursion on seq, scan concatenation lemma, `{:isolate_assertions}` | R34 |
@@ -866,6 +1012,10 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 | H072 | TSO store buffers and message passing | FIFO buffer as seq with snoc lemmas, view preservation under internal steps, invariant on buffer contents vs program order |  |
 
 ### 11_distributed_protocols
+
+**Before you start:** M127 → almost all; M131 → H074 → H080; M130 → H075, H081; M129 → H077, H079; H073 → H081. **Pause:** before
+H073, pick two majorities of three acceptors. What does the shared acceptor tell the proposer? In H076, check your invariant on a
+short run before you prove a step.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -881,6 +1031,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 12_network_protocols
 
+**Before you start:** M138 → H082, H083; M127 and E107 (topic 11) → H083; E110 → H085; M139 → H086; M145 → H087. **Pause:** before
+H083, write the true packet number next to its 3-bit number, across one wrap.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H082 | Alternating-bit protocol over a lossy FIFO | designing a phase-disjunction invariant, block-shaped channel predicates over seq indices (all old-bit then all new-bit), LossyFifo, trace induction from the three obligations |  |
@@ -892,6 +1045,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 | H088 | DHCP leases never double-assign an address | state machine, SetNetwork, integer clock, timed invariant, fresh transaction ids, in-flight message invariant, inductive invariant design, trace induction, forall statement, network protocols |  |
 
 ### 13_storage_engines_and_indexes
+
+**Before you start:** M154 → H089; M155 → H091; M149, M157 → H093; M158 → H094, H095. **Pause:** before H089, draw a full leaf
+under a full parent. Overwriting an old key changes one leaf; a new key can push a separator upwards.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -905,6 +1061,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 14_transactions_and_recovery
 
+**Before you start:** M161, M162 → H096; M165, M166 → H097; M161 → H098; E118 → H099; M171 → H102. **Pause:** in H096, first
+justify the swap of two neighbouring operations that do not conflict.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H096 | Acyclic precedence graph implies serializable | equivalence relation on schedules closed under context, repeated adjacent swaps, recursive 'conflicts go forward' characterization, induction on ord |  |
@@ -917,6 +1076,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 15_security_and_sandboxing
 
+**Before you start:** M173 → H103, H104, H108; M174 → H103; M175 → H105; M177 → H106; M178 → H107; M179 → H108. **Pause:** before
+H104, resolve a path without links and then a path with one link. What is left to walk after the link?
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H103 | RESOLVE_BENEATH paths cannot escape | induction generalized over cur with a depth slack (\|cur\| - \|root\|), prefix-of-prefix extensionality `p[..k+1][1..] == p[1..][..k]`, forall statement to transfer the prefix hypothesis to p[1..], an existential counterexample |  |
@@ -927,6 +1089,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 | H108 | Noninterference for a security type system | expression lemma by induction, confinement lemma (a High-context command leaves low variables unchanged), relational induction with lexicographic `decreases fuel, c` and a generalized pc, Option destructuring of intermediate states | R53 |
 
 ### 16_trading_systems_and_ledgers
+
+**Before you start:** M184 → H109; M192 → H110, H113, H114; M187 → H111; M185 → H112, H114, H115; M194 → H113; E108 (topic 11) →
+H114.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -939,6 +1104,10 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 | H115 | Market maker against an adversarial market | strategy design under a frozen exchange model, exposure-based risk invariant, per-case step lemmas, ledger-from-fills identity, induction over adversarial event sequences |  |
 
 ### 17_memory_hierarchy
+
+**Before you start:** M201 → H116; M199 → H117; E126, M197 → H118; M202 → H119, H120; M205, M206 → H121; M197 → H122, H123.
+**Pause:** before H116, read one key several times. The most recent keys are not the last few operations. In H121, find the
+earliest legal cycle for one bank before you add the rules that all banks share.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -954,6 +1123,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 18_rdma_and_collectives
 
+**Before you start:** E129, M211 and H083 (topic 12) → H124; M213 and H075 (topic 11) → H125; M209, M214 → H126; M220 → H127;
+M211, M221 → H128; M221 → H129. **Pause:** before H124, number three packets across the wrap of the counter.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H124 | RC transport with 24-bit PSNs over a lossy fabric | ghost true counters refined by 24-bit fields, two multiset channels, wraparound lemma, your own inductive invariant |  |
@@ -965,6 +1137,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 19_gpu_kernels
 
+**Before you start:** M223 → H130; E131, M227 and M020 (topic 02) → H131; M233 → H134, H135; H075 (topic 11) → H135. **Pause:**
+before H134, follow one buffer through two rounds. What tells you who owns it?
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H130 | Race-free phases are order-independent (GPUVerify reduction) | datatypes with function-typed fields, ghost predicates quantifying over `seq<int>`, let-such-that (:\|) reasoning, induction on order prefixes with a closed-form invariant, frame reasoning |  |
@@ -975,6 +1150,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 | H135 | Decoupled look-back single-pass scan | state machine, inductive invariant design, datatype match, discriminators, assign-such-that, sequence extensionality, behavior induction, forall statement, CUB decoupled look-back, GPU scan |  |
 
 ### 20_processes_and_scheduling
+
+**Before you start:** M236, M243 → H136; M243, M244 → H137; M239, M244 → H138; M247 → H139; M243, M245 → H140; M244 and H125
+(topic 18) → H141 → H142.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -988,6 +1166,10 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 21_file_systems
 
+**Before you start:** M248, M249 → H143; M248, M251 → H144; M256 → H145; M258 → H146; M259, M260 → H148; M262 → H149. **Pause:**
+in H148, first show what recovery reads from a journal that a crash cut short. The state of the disk after the replay is a second
+sitting.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H143 | realpath: resolve and canonicalize through inodes | loop with lexicographic `decreases fuel, \|rest\|`, a name stack popped on "..", a refinement invariant against a non-tail-recursive spec, WF-dependent lemmas |  |
@@ -1000,6 +1182,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 22_robot_planning_and_supervisory_control
 
+**Before you start:** M263 → H150; M266 → H151; E141 → H152. **Pause:** in H151, first show that the table says exactly where one
+robot is, also while it waits at its goal.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H150 | RRT whose every edge is collision-free | growing parallel seqs as a tree with an ordering invariant, a nearest-neighbour scan proved equal to a recursive argmin, a collision loop over obstacles using a given lemma, parent-pointer extraction with decreases, a driver loop over an input sample stream related to a ghost fold | R69 |
@@ -1010,6 +1195,9 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 
 ### 23_discrete_event_and_physics_simulation
 
+**Before you start:** M276 → H155; M275 → H156; M277 and E107 (topic 11) → H157; M278 → H158; M280 → H159; M281 → H160; M286 →
+H161. **Pause:** in H159, check momentum for one collision in one cell first.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H155 | An event-driven single-server queue simulator agrees with Lindley's recursion | discrete-event state machine with an earliest-event-first guard, inductive invariant discovery, relating a simulator to a recursive analytic model |  |
@@ -1019,3 +1207,18 @@ Event queues and causal handlers, timing wheel, snapshot replay and rollback, co
 | H159 | The HPP lattice gas conserves mass and momentum exactly | double sums over a 2-D torus, cyclic-shift invariance of a sum, congruence of sums under a per-cell invariant, linearity of Total, function-typed quantity parameter |  |
 | H160 | The Abelian sandpile: every stabilization topples the same sites equally often | closed form of a fold (configuration depends only on toppling counts), least-action induction over a legal log, contradiction with stability, prefix legality | R66 |
 | H161 | Sweep-line broad phase over endpoint events is sound and complete | inductive invariant design, sweep line, sorted events, positions in a sequence, multiset of pairs, induction over a fold, tie-breaking, exists witness, collision detection, broad phase |  |
+
+## Answers
+
+These answer the questions of [the tour in sessions](#the-tour-in-sessions).
+
+1. By 7. The sum includes its upper end, so the new term is 7 and not 6.
+2. It is larger by 2. `old` in the contract refers to the start of each call, so each call adds one.
+3. `Pow2(n) * Pow2(n)`. Doubling is wrong: for `n = 0` it gives 2, but `Pow2(0)` is 1.
+4. `Length(a) + 1 + Length(b)`. The element 0 is still a list node.
+5. Cells 0 and 3. Cells 1 and 2 receive the copy.
+6. No. `Pow2(0)` is 1, so 12 would have to be odd.
+7. `Idx(9)`. The trigger is `Idx(i)`, so mentioning `Idx(8)` gives only `Good(8)`.
+8. The contract says that no earlier entry is negative, and entry 1 is `-2`.
+9. 9. It follows one pointer. Following two would lead back to 4.
+10. Only for `k = 0`, which compares nothing. For `k = 1` the first elements `n + 1` and `n + 2` already differ.

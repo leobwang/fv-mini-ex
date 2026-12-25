@@ -147,8 +147,7 @@ H2. LoopIsELOOP: if fuel >= 2, a recursive call on fuel - 2 (R1) and one assert 
     of /b followed by the empty rest of the path /b is ["a"] (R2). ChainBudget: if
     |ns| > 1 && fuel > 0, a recursive call on ns[1..] and fuel - 1 (R3). ChainNeedsBudget: two
     calls of ChainBudget (R4).
-H3. LoopIsELOOP: if fuel >= 2 { assert ["a"] + ["b"][1..] == ["a"]; LoopIsELOOP(fuel - 2); }
-    ChainBudget: if |ns| > 1 && fuel > 0 { ChainBudget(fs, ns[1..], f, fuel - 1); }
-    ChainNeedsBudget: ChainBudget(Chain, ["a", "b", "c", "f"], 4, fuel); and the same at
-    MAXSYMLINKS.
+H3. LoopIsELOOP, next to the recursive call: assert ["a"] + ["b"][1..] == ["a"];
+    ChainNeedsBudget: the first argument is Chain, the names are those from "a" to "f" in order,
+    and the file is 4.
 */

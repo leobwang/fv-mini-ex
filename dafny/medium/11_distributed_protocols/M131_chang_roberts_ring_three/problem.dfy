@@ -204,13 +204,7 @@ H1. StartStep and ForwardStep each add one message and need its owner as a witne
 H2. Start(i): the owner is i (nothing lies between i and Succ(i)). Forward(m): the owner of m
     also owns the forwarded message. InvStep: StartStep and ForwardStep in their branches, an
     empty Elect branch. InvSafe: two leaders have the same id.
-H3. StartStep:   assert Carried(s.ids, Msg(s.ids[i], Succ(i)), i);
-    ForwardStep: var o: Node :| Carried(s.ids, m, o);
+H3. ForwardStep: var o: Node :| Carried(s.ids, m, o);
                  assert Carried(s.ids, Msg(m.id, Succ(m.dst)), o);
-    InvStep:     if exists i: Node :: Start(s, s', i) {
-                   var i: Node :| Start(s, s', i); StartStep(s, s', i);
-                 } else if exists m: Msg :: Forward(s, s', m) { … } else { }
-    InvSafe:     forall i: Node, j: Node | s.leader[i] && s.leader[j] ensures i == j {
-                   assert s.ids[i] == s.ids[j];
-                 }
+    StartStep is one assert of this form, at an owner you know at once.
 */

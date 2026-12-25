@@ -40,15 +40,15 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E004` checks that.
 
 Statement: `IsLeap(y)` holds when `y` is divisible by 4, except century years (divisible by 100),
 except centuries divisible by 400. `LeapTests` checks it on six years; `LeapPeriodic` checks that
-it repeats every 400 years, for every integer `y`.
+it repeats every 400 years, for every integer `y`; `LeapRules` checks each rule on every `y`.
 
 ### Lemmas
 
 **R1 · `lemma L(x: int) requires P ensures Q { }`** changes the **goal list**. A lemma is a proof,
 not code: its `ensures` must hold for every `x` that satisfies its `requires`, and the `requires`
 adds `P` to the **context**. With an empty body `{ }` the verifier must prove `Q` from `P` alone.
-When it can, there is nothing to write. Both lemmas of the exercise are of this kind, with frozen
-empty bodies. Placeholders: `x: int`, `requires x > 3`, `ensures 2 * x > 6`.
+When it can, there is nothing to write. All three lemmas of the exercise are of this kind, with
+frozen empty bodies. Placeholders: `x: int`, `requires x > 3`, `ensures 2 * x > 6`.
 
 | Experiment | Verifier |
 |---|---|
@@ -118,16 +118,18 @@ often); the test lemma does. The period must be a multiple of every divisor the 
 alone is not a period, because day 10 is closed and day 17 is open.
 
 The exercise combines them: a predicate built from `%` rules (R2, R3), with an exception that has
-an exception of its own, checked by a test lemma and a period lemma whose bodies are empty (R1, W1).
+an exception of its own, checked by a test lemma, a period lemma and a lemma with one `ensures` per
+rule, whose bodies are empty (R1, W1).
 
 ## Traps
 
 - **`&&` and `||` side by side need parentheses.** `a && b || c` is a parse error in Dafny
   ("Ambiguous use of && and ||"), not a precedence question. Which grouping you write decides
   which years are leap years.
-- **The test lemmas are the only check.** A predicate that is wrong on one test year fails with "a
+- **The lemmas are the only check.** A predicate that is wrong on one test year fails with "a
   postcondition could not be proved" on the `ensures` line holding that year; the other `ensures`
-  line may still pass.
+  line may still pass. One that is wrong on other years only fails in `LeapRules`, on the rule it
+  breaks (or with "Verification out of resource" there, when no counterexample is found in time).
 - **`%` on a negative number is never negative** for a positive divisor: `-1 % 4 == 3`. Dafny's `%`
   is not C's.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe

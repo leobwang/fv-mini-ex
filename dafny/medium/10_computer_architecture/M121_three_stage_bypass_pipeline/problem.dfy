@@ -208,12 +208,11 @@ lemma {:induction false} RunRefines(prog: seq<Instr>, p: Pipe, n: nat)
 H1. Fwd: which value does register r hold after this cycle's write-back (W1's Src)? Flush:
     W1's Abs with two latches, finished oldest first. RunRefines: R3's shape, one recursive
     call.
-H2. Fwd(p, r) must equal Rd(Commit(p.x, p.w), r): w's value when w writes r (and r is not x0),
-    else what Rd reads from p.x. Flush: Commit w, then Exec prog[k] for d == Some(k); the pc
-    is fpc. RunRefines: for n > 0, call RunRefines for n - 1 (same p), then Commute at
-    PRun(prog, p, n - 1).
-H3. Fwd:    if r != 0 && p.w.Some? && p.w.v.rd == r then p.w.v.val else Rd(p.x, r)
-    Flush:  var x1 := Commit(p.x, p.w);
-            match p.d case None => ISA(p.fpc, x1) case Some(k) => ISA(p.fpc, Exec(prog[k], x1))
-    RunRefines:  if n > 0 { RunRefines(prog, p, n - 1); Commute(prog, PRun(prog, p, n - 1)); }
+H2. Fwd(p, r) must equal Rd(Commit(p.x, p.w), r): list the reads r for which this differs from
+    Rd(p.x, r). Flush: Commit w, then the ISA's Exec for the instruction at d, if there is one;
+    the pc is the one the pipeline fetches next. RunRefines: for n > 0, the call for n - 1 cycles
+    of the same p, then (optional) Commute at the state after them.
+H3. Fwd's one test: r != 0 && p.w.Some? && p.w.v.rd == r
+    When it holds, r gets its value from the latch; otherwise the register file is up to date.
+    Flush uses the committed registers in both of its cases: var x1 := Commit(p.x, p.w);
 */

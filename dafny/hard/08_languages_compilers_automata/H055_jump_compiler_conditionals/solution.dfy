@@ -9,6 +9,8 @@
 //   the stack halts Exec, which returns the stack as it is. env: string -> int gives each
 //   variable its value; values are unbounded ints. No instruction picks between two values, so
 //   IfZero needs jumps.
+//   To split this into two sittings: first finish Compile and test it with step 3 of its SKELETON,
+//   on conditionals of three constants. Then prove CompileCorrect, for every program.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -29,7 +31,12 @@
        assert Compile(IfZero(Const(0), Const(5), Const(7))) == [Push(0), JmpIfNZ(2), Push(5), Jmp(1), Push(7)];
        assert Exec(Compile(IfZero(Const(1), Const(5), Const(7))), 0, [], env) == [7];
      Both verify for a correct Compile. The first checks the layout; the second runs it on a
-     non-zero condition, so the JmpIfNZ really jumps.
+     non-zero condition, so the JmpIfNZ really jumps. For all constants at once, a lemma with an
+     empty body is enough ({:fuel F, n} lets the verifier unfold F up to n levels):
+       lemma {:fuel Compile, 4} {:fuel Exec, 8} Three(c: int, l: int, r: int, env: string -> int)
+         ensures Exec(Compile(IfZero(Const(c), Const(l), Const(r))), 0, [], env)
+           == [if c == 0 then l else r]
+       {}
   Checkpoints. JmpIfNZ one short (|Compile(t)| instead of the right offset), or t and f swapped:
   each assert of step 3 fails, "assertion might not hold" (two errors). With the solution's
   proof left as it is, the first AtSplit call of the IfZero case fails too, "a precondition for

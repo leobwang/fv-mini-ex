@@ -101,9 +101,8 @@ H2. EuclidLemma: `var j :| n * k == m * j;` then one witness assert (R1). Two he
         ensures x == y
     CrtUnique: SameResidue for m and for n, name l, EuclidLemma at l, name t, SmallMultiple.
     Other splits work too; the facts each helper needs are what matter.
-H3. EuclidLemma:   assert k == m * (k * u + j * v);
-    SameResidue:   assert x - y == m * (x / m - y / m);
-    SmallMultiple: assert n * (m * t) == (m * n) * t;   (DivModUnique(x, m * n, t, y); also works)
-    CrtUnique:     SameResidue(x, y, m); SameResidue(x, y, n); var l :| x - y == n * l;
-                   EuclidLemma(m, n, u, v, l); var t :| l == m * t; SmallMultiple(m, n, t, x, y);
+H3. EuclidLemma: assert k == m * (k * u + j * v);
+    Each of the two helpers is one assert as well: in SameResidue a witness made of the quotients
+    x / m and y / m, in SmallMultiple the regrouping of n * (m * t).
+    (DivModUnique(x, m * n, t, y) also works there.)
 */

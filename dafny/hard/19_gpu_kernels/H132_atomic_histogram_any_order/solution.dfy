@@ -62,7 +62,7 @@ function Apply(h: seq<int>, x: seq<int>, order: seq<int>): seq<int>
 }
 // END SPEC
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; ApplyCount uses Distinct)
 // The atomics of any list of distinct threads, from any starting histogram h, add to bin the
 // number of listed threads whose element is bin.
 /* SKELETON · ApplyCount (milestone)

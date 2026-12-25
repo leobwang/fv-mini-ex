@@ -72,8 +72,9 @@ ghost predicate InRange(n: nat, A: seq<int>) { forall i :: 0 <= i < |A| ==> 0 <=
   1. Induction on A: if A is not empty, call the lemma on A without its last entry.             R1
      Nothing else to write. Legal's body speaks about the last entry only, and says that the rest
      is legal; the call covers the rest, and the length.
-  Checkpoints. The empty body (the stub): two errors, both "a postcondition could not be proved on
-  this return path", one for InRange and one for the length.
+  Checkpoints. The empty body (the stub): two errors in this lemma, both "a postcondition could
+  not be proved on this return path", one for InRange and one for the length. (The whole file
+  has seven as given: five more in the lemmas below.)
   Try a checkpoint on a copy: tools/check-file <copy>.
 */
 

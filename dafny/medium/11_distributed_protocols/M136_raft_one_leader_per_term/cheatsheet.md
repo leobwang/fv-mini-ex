@@ -40,7 +40,7 @@ verifier really gives on `guide.dfy`; `tools/guide_sync.py dafny M136` checks th
 | Warning: the conclusion of the body of this forall statement will not be known outside the forall statement | a `forall` statement without `ensures` whose body is not one lemma call; warnings fail the check | add `ensures` |
 | assertion might not hold (+ related location at one conjunct of `Elected`) | the asserted `Elected` fails at that conjunct for the arguments you gave | another witness, or a `:\|` that actually names one |
 | cannot establish the existence of LHS values that satisfy the such-that predicate | a `:\|` asks for a value the context does not say exists, such as a step's parameters before the split on `Next` | split first: `if exists … :: BecomeLeader(…) { var … :\| …; }` |
-| value of expression (of type 'set<int>') is not known to be an instance of type 'set<Node>' | an untyped `var q1 :\| …` whose later uses (`SubsetCard(q1, {0, 1, 2})`) make it a `set<int>` | write the type: `var q1: set<Node> :\| …` |
+| value of expression (of type '`set<int>`') is not known to be an instance of type '`set<Node>`' | an untyped `var q1 :\| …` whose later uses (`SubsetCard(q1, {0, 1, 2})`) make it a `set<int>` | write the type: `var q1: set<Node> :\| …` |
 
 ---
 
@@ -151,7 +151,7 @@ reads the shared voter's one ballot entry in the exercise.
 - **Bound the union, and type the quorums.** `SubsetCard(q1, {0, 1, 2}); SubsetCard(q2, {0, 1,
   2});` leaves "possible violation of postcondition of forall statement". With untyped
   `var q1 :| …` those two calls also make `q1` a `set<int>`: two "value of expression (of type
-  'set<int>') is not known to be an instance of type 'set<Node>'" errors and two failed
+  '`set<int>`') is not known to be an instance of type '`set<Node>`'" errors and two failed
   preconditions. With the one union call an untyped `:|` happens to verify, but write
   `var q1: set<Node> :| …` so a wrong first try does not bury its real error under type errors.
 - **Do not change `InitInv`, `SubsetCard` or `Inv`.** They are frozen; the work is `InvStep` and

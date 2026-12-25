@@ -128,7 +128,7 @@ result keeps the length of `s`.
   elements in the wrong order (the sequence rotated by one): a postcondition error on the
   `forall i` ensures.
 - **`[e]` is a sequence, `e` is an element.** `+` joins two sequences, so prepend `[h]`, not `h`.
-  Writing `h + Replace(…)` is a type error ("type of right argument to + (seq<T>) must agree with
+  Writing `h + Replace(…)` is a type error ("type of right argument to + (`seq<T>`) must agree with
   the result type (T)"), reported before verification.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 

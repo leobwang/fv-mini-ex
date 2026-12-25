@@ -57,7 +57,7 @@ function Combine(g: Grammar, T: array2<set<nat>>, i: nat, len: nat): set<nat>
 }
 // END SPEC
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; CellN uses Cell)
 // The spec of one table cell: the nonterminals below g.n that derive the piece w[i..i + len].
 /* SKELETON · Cell (milestone)
   1. A set comprehension over A: nat with the condition A < g.n && Derives(g, A, w[i..i + len]).
@@ -73,7 +73,7 @@ ghost function Cell(g: Grammar, w: seq<char>, i: nat, len: nat): set<nat>
   {} // TODO
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; CellN uses Filled)
 // The table invariant: T has |w| rows and |w| + 1 columns, every piece shorter than len holds
 // its Cell, and so does every piece of length exactly len that starts before i.
 /* SKELETON · Filled (milestone)

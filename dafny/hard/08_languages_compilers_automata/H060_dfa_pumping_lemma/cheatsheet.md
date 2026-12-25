@@ -48,7 +48,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H060` checks that.
 | a precondition for this call could not be proved (+ related location: the `requires`) | a lemma's `requires` is not known at the call | the fact first: a `forall` statement (R3), an append call, or the `else` of a case split (R6) |
 | cannot prove termination; try supplying a decreases clause | the default measure (the parameters in order) does not go down at a recursive call | `decreases` with the quantity that does (R2) |
 | decreases expression at index 0 must be bounded below by 0 | comes with the one above when the first parameter is an `int` | the same `decreases` |
-| cannot establish the existence of LHS values that satisfy the such-that predicate | `var i :| P(i);` where `exists i :: P(i)` is not known | the lemma call or case split that gives the `exists` first (R4, R6) |
+| cannot establish the existence of LHS values that satisfy the such-that predicate | `var i :\| P(i);` where `exists i :: P(i)` is not known | the lemma call or case split that gives the `exists` first (R4, R6) |
 | assertion might not hold (+ related location: one clause of a predicate's body) | the asserted fact, or that clause of it, is not known | the step that supplies it; for `PumpSplit`, check the clause the related location points to |
 | index out of range / upper bound below lower bound or above length of sequence | `s[i]` or `s[..i]` with `i` not known to be in range, often inside a lambda | a `requires` on the lambda (R1), or a bound first |
 

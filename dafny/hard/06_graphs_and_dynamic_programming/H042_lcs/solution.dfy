@@ -2,8 +2,11 @@
 // GOAL
 //   Compute the LCS length of a and b bottom-up in a 2-D table T, where T[p, q] is the cell in
 //   row p, column q, in O(|a| * |b|) time; prove it equals the (exponential) recursive
-//   specification LCS(a, b, |a|, |b|). Give the table invariants explicit triggers
-//   {:trigger T[p, q]}: without them the proof can run out of resource (guide.dfy, entry R4).
+//   specification LCS(a, b, |a|, |b|). LCS is a ghost function: the ensures and the invariants may
+//   use it, the code may not. The check does not see the running time: a compiled copy of LCS
+//   (exponential) also verifies, and that is not a solution. Give the table invariants explicit
+//   triggers {:trigger T[p, q]}: without them the proof can run out of resource (guide.dfy, entry
+//   R4).
 //
 // GUIDE
 //   Entries R1–R6: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -36,7 +39,7 @@
 // BEGIN SPEC
 function Max(x: nat, y: nat): nat { if x >= y then x else y }
 
-function LCS(a: seq<int>, b: seq<int>, i: nat, j: nat): nat
+ghost function LCS(a: seq<int>, b: seq<int>, i: nat, j: nat): nat
   requires i <= |a| && j <= |b|
 {
   if i == 0 || j == 0 then 0

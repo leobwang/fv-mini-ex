@@ -222,7 +222,7 @@ lemma AddStep(st: map<nat, seq<Version>>, c: Txn, D0: map<nat, int>, k: nat, s: 
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; ChainsSorted and NewestVisible use Sorted)
 // Under Increasing every chain is sorted by cts (Sorted is given).
 ghost predicate Sorted(ch: seq<Version>) {
   forall i, j :: 0 <= i < j < |ch| ==> ch[i].cts < ch[j].cts

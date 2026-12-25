@@ -222,23 +222,8 @@ H2. MatchLenOk (decreases k) and BestOk: one recursive call each (R1). CopyOutOk
     RoundTrip: decreases |s| - i; name Best's pair and call BestOk; Copy case: a forall
     statement over i <= p < i + bl calling MatchLenOk (R4), then CopyOutOk, then RoundTrip at
     i + bl; Lit case: the R3 step, then RoundTrip at i + 1; end case: R3's second step.
-H3. RoundTrip:
-      if i < |s| {
-        var (bd, bl) := Best(s, i, Min(i, Window));
-        BestOk(s, i, Min(i, Window));
-        if bl >= MinMatch {
-          forall p | i <= p < i + bl ensures s[p - bd] == s[p] { MatchLenOk(s, i - bd, i, p - i); }
-          CopyOutOk(s, i, bd, bl);
-          RoundTrip(s, i + bl);
-        } else { assert s[..i] + [s[i]] == s[..i + 1]; RoundTrip(s, i + 1); }
-      } else { assert s[..i] == s; }
-    CopyOutOk:  if l > 0 { assert s[..i] + [s[i - d]] == s[..i + 1]; CopyOutOk(s, i + 1, d, l - 1); }
-    CopiesFrom, your CopiesOk lemma:
-      lemma {:induction false} CopiesFrom(s: string, i: nat)
-        requires i <= |s|
-        ensures CopiesOk(Compress(s, i))
-        decreases |s| - i
-      body: RoundTrip's first two lines (the pair, BestOk), then CopiesFrom(s, i + bl) in the
-      Copy case and CopiesFrom(s, i + 1) in the Lit case; nothing at the end.
-    Lz77Correct:  RoundTrip(s, 0); CopiesFrom(s, 0);
+H3. RoundTrip, Copy case, with var (bd, bl) := Best(s, i, Min(i, Window)); named and BestOk called:
+      forall p | i <= p < i + bl ensures s[p - bd] == s[p] { … }
+    Its body is one MatchLenOk call: which two starting points, and which k, give position p? Your
+    lemma for CopiesOk needs neither this statement nor CopyOutOk.
 */

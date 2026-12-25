@@ -179,8 +179,8 @@ Placeholders: `Rot3(a, 0)` changes only `a[0..3]`.
 **R9 · `assert s[lo..hi] == s[lo..m] + [s[m]] + s[m + 1..hi];`** changes the **context**: a fact
 about the parts becomes a fact about the whole range (and back), because the verifier knows how
 membership, indexing and multisets distribute over `+`. In QS the target of the equality is a
-concatenation of snapshots; prove the cells first (`assert forall k :: … ==> a[k] == S[k - lo];`),
-then the slice equality. Placeholders: `s: seq<int>`, `lo <= m < hi`.
+concatenation of snapshots: say what each part is (`a[lo..p] == L1`, `a[p] == pivot`), then this
+equality, then `a[lo..hi] == L1 + [pivot] + R1`. Placeholders: `s: seq<int>`, `lo <= m < hi`.
 
 | Experiment | Verifier |
 |---|---|
@@ -233,10 +233,11 @@ heap at the method's start. Placeholders: `R3_reverse(a, 1, a.Length)` permutes 
   both region postconditions fail.
 - **Cell facts are not slice facts.** `a[k] == old(a[k])` for every `k` in a range does not give
   `multiset(a[lo..hi]) == …` until `assert a[lo..hi] == …;` (R8, R9).
-- **Equating slices of different heaps in one step is slow.** Build the final `a[lo..hi]` in QS cell
-  by cell (`forall k` asserts against `S := L1 + [pivot] + R1`), then as a slice. Without
-  `a[lo..hi] == L0 + [pivot] + R0` after Partition, or without the left part's cell facts, QS runs
-  out of resource rather than failing with a clear message.
+- **Many slice equalities in one proof are slow.** The verifier proves a method in one batch with one
+  resource limit, and QS's slice equalities exceed it together. `assert {:split_here} E;` starts a
+  new batch at that assert; the batches before it are proved separately, and their facts are assumed
+  after it. With no split QS runs out of resource; with the splits a missing step gives a clear error
+  instead. A split changes only the search, never what is proved.
 - **A failed `assert` is still assumed afterwards.** Toggling one step can move the error to an
   assert below it (R1), not to the postcondition.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
@@ -256,6 +257,7 @@ heap at the method's start. Placeholders: `R3_reverse(a, 1, a.Length)` permutes 
 | name the array's contents before a call | `ghost var s0 := a[lo..hi];`, then a lemma on `s0` and `a[lo..hi]` | R7 |
 | a part the last call did not touch equals its snapshot | `assert a[m..hi] == s0;` | R8 |
 | a range as parts | `assert a[lo..hi] == a[lo..p] + [a[p]] + a[p + 1..hi];` | R9 |
-| rebuild a range from snapshots | `assert forall k :: … ==> a[k] == S[k - lo];` per part, then `assert a[lo..hi] == S;` | R9 |
+| rebuild a range from snapshots | each part equals its snapshot (`a[lo..p] == L1`), then R9's equality, then `assert a[lo..hi] == S;` | R9 |
+| a proof that runs out of resource on several asserts | `assert {:split_here} E;` starts a new batch with its own limit | Traps |
 | `a[0..a.Length]` versus `a[..]` | `assert a[0..a.Length] == a[..];` and `assert old(a[0..a.Length]) == old(a[..]);` | R10 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

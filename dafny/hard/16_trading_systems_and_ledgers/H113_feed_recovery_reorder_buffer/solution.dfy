@@ -137,7 +137,7 @@ class Handler {
     stays buffered below the new next).
   */
 
-  // MILESTONE (optional: change or delete)
+  // MILESTONE (optional: change or delete; Drain uses Loose)
   // Valid(), except that next itself may be buffered (the state just after an apply).
   ghost predicate Loose()
     reads this
@@ -187,7 +187,7 @@ class Handler {
     dropped). Drain's no-loss ensures deleted: the postcondition error on the no-loss ensures,
     here and in Snapshot. Drain's old(next) <= next deleted: 4 postcondition errors, on
     Receive's old(next) <= next and its last ensures, and on Snapshot's old(next) <= next and
-    s < next (the short ./check output lists only the last errors; ./check -v lists all).
+    s < next (the short ./check output shows only the last errors in full; ./check -v shows all).
   */
 
 // BEGIN SPEC

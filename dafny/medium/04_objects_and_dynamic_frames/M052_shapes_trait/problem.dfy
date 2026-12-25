@@ -1,7 +1,9 @@
 // M052 | Shapes trait | 10-15 min | trait, extends, override specs, dynamic dispatch
 // GOAL
 //   Implement Square and Rect so they meet the Shape trait's contract. Client (frozen) must
-//   then verify using only the trait's specification for the dispatched call.
+//   then verify using only the trait's specification for the dispatched call. AnySize (frozen)
+//   checks both Perimeter bodies for every size. The check does not see how Rect.Grow shares the
+//   growth between w and h: it asks only that the perimeter grows by 4 * d.
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -40,7 +42,7 @@ class Square extends Shape {
     1. Return the perimeter as an expression over the field side (reads this allows it).    R2
     Checkpoint, with the other bodies filled in: returning 0 (the stub) gives "a postcondition
     could not be proved on this return path" on Grow's ensures, and "assertion might not hold"
-    on the Client's assert sq.Perimeter() == 12.
+    on the Client's assert sq.Perimeter() == 12 and on AnySize's first assert.
   */
 
 // BEGIN SPEC
@@ -90,7 +92,8 @@ class Rect extends Shape {
     1. Return the perimeter as an expression over w and h.                                  R2
     Checkpoint, with the other bodies filled in: returning w + h (half the perimeter) gives
     "a postcondition could not be proved on this return path" on Grow's ensures, and
-    "assertion might not hold" on the Client's assert r.Perimeter() == 18.
+    "assertion might not hold" on the Client's assert r.Perimeter() == 18 and on AnySize's
+    second assert.
   */
 
 // BEGIN SPEC
@@ -128,6 +131,15 @@ method Client()
   shapes[1].Grow(1);
   assert r.Perimeter() == 18;
   assert sq.Perimeter() == 12;
+}
+
+// The perimeters of a square and a rectangle of any size: the sum of the four sides.
+method AnySize(s: nat, w: nat, h: nat)
+{
+  var sq := new Square(s);
+  var r := new Rect(w, h);
+  assert sq.Perimeter() == s + s + s + s;
+  assert r.Perimeter() == w + h + w + h;
 }
 // END SPEC
 

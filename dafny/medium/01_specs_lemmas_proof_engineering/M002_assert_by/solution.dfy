@@ -70,7 +70,7 @@ H2. Pow2Grows: case split n == 0 / n > 0, and call the lemma at n - 1 in the sec
     Log2Above: the invariant is the second postcondition (the previous k was too small). Inside
     the loop Pow2(k) <= x and k < Pow2(k), so k < x: that makes "decreases x - k" valid (R2).
     Bring in k < Pow2(k) with assert ... by (R3), as in W1.
-H3. Pow2Grows: if n > 0 { Pow2Grows(n - 1); }
-    Log2Above: invariant k == 0 || Pow2(k - 1) <= x   decreases x - k
-    in the body: assert k < Pow2(k) by { Pow2Grows(k); }
+H3. Log2Above: invariant k == 0 || Pow2(k - 1) <= x
+    The k == 0 part covers the first pass. The measure x - k needs no invariant of its own: the
+    assert ... by at the top of the body is enough.
 */

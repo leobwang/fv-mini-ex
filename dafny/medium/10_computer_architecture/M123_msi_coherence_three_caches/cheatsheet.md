@@ -172,7 +172,7 @@ reach a single case.
   `lemma TryStore(s: Sys, c: Cache, v: int) requires WF(s) && Inv(s) ensures Inv(Store(s, c, v)) {}`,
   and check the file with `tools/check-file <copy>`; delete it afterwards. It reports the same
   related location as `InvStep` when the store case is the one that fails.
-- **A `forall` on the left of `==>` needs a witness** (R4). With the HINTS' `Inv`, an empty
+- **A `forall` on the left of `==>` needs a witness** (R4). With the solution's `Inv`, an empty
   `InvStep` fails with the related location on the memory conjunct. Writing that conjunct with
   `exists` instead of `forall` needs the same kind of line.
 - **Other phrasings verify too.** The same facts can be split or stated differently (for example

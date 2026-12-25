@@ -48,7 +48,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M092` checks that.
 | Related location: this proposition could not be proved (pointing into `Steps`) | the part of `Steps`' body that fails: `Step(e).Some?` (no step there) or the recursive `Steps(…)` (the rest of the run) | a congruence or transitivity lemma that supplies the run |
 | a precondition for this call could not be proved | a lemma is called on a run the verifier does not know, e.g. `StepsTrans` before the congruence call that gives its first run | call the lemma that gives that run first |
 | cannot prove termination; try supplying a decreases clause | the recursive call is on `Step(x).value`, which is not a part of `x`, so the default measure (the parameters in order) does not go down | `decreases n` on the lemma |
-| cannot establish the existence of LHS values that satisfy the such-that predicate | `var n :| P(n);` where `exists n :: P(n)` is not known | the call that gives the `exists` (`Normalizes(a);`) before the `:|` |
+| cannot establish the existence of LHS values that satisfy the such-that predicate | `var n :\| P(n);` where `exists n :: P(n)` is not known | the call that gives the `exists` (`Normalizes(a);`) before the `:\|` |
 | Warning: Could not find a trigger for this quantifier | an `exists` whose only term mentions arithmetic, e.g. `Reds(…, Lit(m - k), n)`. Warnings fail the checker | pass the value as a parameter (`Lit(d)` with `requires d == m - k`) |
 
 ---
@@ -191,6 +191,6 @@ calls instead of a `requires`, and a base case (`Const`) whose witness is `0` (R
 | steps of the right operand | only behind a value: `Add(Const(m), b)` | R1 |
 | glue two runs | `requires Steps(e1, e2, n) && Steps(e2, e3, k) ensures Steps(e1, e3, n + k)` | R2 |
 | prove `exists n :: P(n)` | `assert P(c);` for a concrete `c`, or a call whose `ensures` mentions `P(c)` | R3, W2 |
-| use a known `exists n :: P(n)` | `var n: nat :| P(n);` | R4 |
+| use a known `exists n :: P(n)` | `var n: nat :\| P(n);` | R4 |
 | one step of a fully evaluated node | nothing: `Steps(Add(Const(x), Const(y)), Const(x + y), 1)` unfolds by itself | W1 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

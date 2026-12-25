@@ -5,7 +5,8 @@
 //   i. Sorted(s) says s[p] <= s[q] for every pair of positions p < q; multiset(a[..]) ==
 //   multiset(old(a[..])) says a holds the same elements as before (a permutation). MinIndex(a, lo)
 //   returns a position m of a smallest element of a[lo], …, a[a.Length - 1] (E079's contract,
-//   unchanged); its body is yours too. Values are unbounded int.
+//   unchanged); its body is yours too. Values are unbounded int. The check does not see
+//   which sort you use: any correct in-place sort passes SelectionSort.
 //
 // GUIDE
 //   Entries R1–R3 and W1, each an experiment (toggle its step, see the error it fixes).

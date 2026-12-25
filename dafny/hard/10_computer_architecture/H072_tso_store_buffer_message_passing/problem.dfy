@@ -162,7 +162,7 @@ ghost predicate Bad(s: MP)
 }
 // END SPEC
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; InitInv, NextInv and InvSafe use Inv)
 // The inductive invariant: what holds in every state a run reaches. Its roles are in the
 // SKELETON of MPForbidden below.
 ghost predicate Inv(s: MP)
@@ -258,19 +258,8 @@ H2. Inv: T1's buffer is empty; pc0 <= 2 and |sb0| <= pc0; at pc0 == 1 the buffer
     once T1 has read r0 == 1, memory x is 1; not Bad. RunInv: the recursive call on
     MPStep(s, es[0]).val and es[1..]. ApplyCons: the recursive call on r[..|r| - 1] and one
     sequence equation for ([w] + r)[..|r|].
-H3. Forward:    if |sb| > 0 { Forward(sb[..|sb| - 1], m, a); }
-    ApplyCons:  if |r| > 0 { ApplyCons(m, w, r[..|r| - 1]);
-                             assert ([w] + r)[..|r|] == [w] + r[..|r| - 1]; }
-    DrainView:  ApplyCons(m, sb[0], sb[1..]); assert [sb[0]] + sb[1..] == sb;
-    Inv:  && s.sb1 == []
-          && s.pc0 <= 2 && |s.sb0| <= s.pc0
-          && (s.pc0 == 1 ==> s.sb0 == [] || s.sb0 == [W(X, 1)])
-          && (s.pc0 == 2 ==> s.sb0 == [] || s.sb0 == [W(Y, 1)] || s.sb0 == [W(X, 1), W(Y, 1)])
-          && Mem(s.m, X) == (if s.pc0 - |s.sb0| >= 1 then 1 else 0)
-          && Mem(s.m, Y) == (if s.pc0 - |s.sb0| >= 2 then 1 else 0)
-          && (s.pc1 >= 1 && s.r0 == 1 ==> Mem(s.m, X) == 1)
-          && !Bad(s)
-    RunInv:  if |es| > 0 { NextInv(s, es[0]); RunInv(MPStep(s, es[0]).val, es[1..]); }
-    MPForbidden:  if MPRun(MPInit, es).Some? {
-                    InitInv(); RunInv(MPInit, es); InvSafe(MPRun(MPInit, es).val); }
+H3. T0's buffer at pc0 == 2:
+      && (s.pc0 == 2 ==> s.sb0 == [] || s.sb0 == [W(Y, 1)] || s.sb0 == [W(X, 1), W(Y, 1)])
+    The pc0 == 1 case has the same form. Each memory conjunct compares Mem(s.m, …) with an if on the
+    drained count s.pc0 - |s.sb0|.
 */

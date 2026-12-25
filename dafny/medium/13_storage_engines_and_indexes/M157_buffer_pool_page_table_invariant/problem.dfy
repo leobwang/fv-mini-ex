@@ -120,12 +120,12 @@ function Evict(p: Pool, i: nat): Pool
      verify with the empty bodies, including View(Write(p, q, v)) == View(p)[q := v]. PinOk
      verifies at every checkpoint below, even with Inv := true.
   Checkpoints (an error is "a postcondition could not be proved on this return path" unless
-  quoted otherwise; ./check shows only the last 25 lines, ./check -v all of them). WF(p) alone:
-  one error, on EvictOk's ensures View(Evict(p, i)) == View(p). Steps 1 and 3 without step 2:
-  that error, plus one on ensures Inv(Evict(p, i)) with the related location "this proposition
-  could not be proved" at the step-3 conjunct (two frames can hold the same page, and writing
-  back the dirty one changes the disk under the clean one). Steps 1 and 2 without step 3: the
-  View error on EvictOk only. Steps 2 and 3 without step 1: five errors, two in InvWF (related
+  quoted otherwise; ./check shows only the last errors in full, ./check -v all of them). WF(p)
+  alone: one error, on EvictOk's ensures View(Evict(p, i)) == View(p). Steps 1 and 3 without step
+  2: that error, plus one on ensures Inv(Evict(p, i)) with the related location "this proposition
+  could not be proved" at the step-3 conjunct (two frames can hold the same page, and writing back
+  the dirty one changes the disk under the clean one). Steps 1 and 2 without step 3: the View
+  error on EvictOk only. Steps 2 and 3 without step 1: five errors, two in InvWF (related
   locations |p.frames| == F and the forall of WF) and the View ensures of LoadOk, WriteOk and
   EvictOk. The pt lookup in step 2 without its guard: "element might not be in domain" at that
   lookup in Inv, plus three postcondition errors in LoadOk and EvictOk; fix the first one first.
@@ -182,10 +182,10 @@ lemma EvictOk(p: Pool, i: nat)
 // END SPEC
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Run the stub with ./check -v dafny M157 (plain ./check shows only the last 25 lines, which
-    hide InvWF) and read which lemmas fail: InvWF wants WF(p) as a conjunct. Then only EvictOk
-    is left, so think about what Evict does: it removes pt[pid] for the pid stored in the frame,
-    and writes nothing back when the frame is clean (R2, R3).
+H1. Run the stub with ./check -v dafny M157 (plain ./check shows only the last errors in full)
+    and read which lemmas fail: InvWF wants WF(p) as a conjunct. Then only EvictOk is left, so
+    think about what Evict does: it removes pt[pid] for the pid stored in the frame, and writes
+    nothing back when the frame is clean (R2, R3).
 H2. Two conjuncts beyond WF. The page table must point back: a frame holding pid is the frame
     pt names for pid (R1's guarded shape, W1). A clean frame is a faithful copy of its disk page
     (R3's "dropping an entry that equals the backing value leaves the view unchanged").

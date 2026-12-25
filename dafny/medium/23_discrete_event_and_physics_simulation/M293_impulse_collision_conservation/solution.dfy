@@ -198,12 +198,13 @@ method Resolve(p1: int, p2: int, m1: int, m2: int, en: int, ed: int) returns (q1
   1. Find a collision on paper. Start from the energy change j * (s * j - 2 * d) with s = m1 + m2:
      for a gain, the rounded-up j must exceed 2 * d / s. Small numbers are enough, with p2 = 0.
   2. Assign the seven numbers to the out-parameters. The verifier evaluates the four ensures.      R5
-  Checkpoints. The empty body (the stub): "out-parameter 'p2', which is subject to
-  definite-assignment rules, might be uninitialized at this return point", the same for the other
-  six, and errors on the four ensures, which then speak about unknown numbers: "a postcondition
-  could not be proved on this return path" for the first three, and for the last one (Ke2 grows)
-  usually "Verification out of resource (RoundingUpGains)". No lemma is missing here: that message
-  goes away once the numbers are assigned. (./check -v dafny M293 prints all of these errors.)
+  Checkpoints. The empty body (the stub): first the errors on the four ensures, which speak about
+  unknown numbers: usually "Verification out of resource (RoundingUpGains)" for the last one (Ke2
+  grows), and "a postcondition could not be proved on this return path" several times for the
+  first three. Also expect "out-parameter 'p2', which is subject to definite-assignment rules,
+  might be uninitialized at this return point", and the same for the other six. No lemma is
+  missing here: the resource message goes away once the numbers are assigned. (./check -v dafny
+  M293 prints all of these errors.)
   Numbers that are not a gain, such as 1, 0, 1, 1, 0, 1, 1: "a postcondition could not be proved on
   this return path", with the ensures they violate as the related location.
   Try a checkpoint on a copy: tools/check-file <copy>.

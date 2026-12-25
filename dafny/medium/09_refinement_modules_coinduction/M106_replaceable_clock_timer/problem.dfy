@@ -13,7 +13,8 @@
 //   (a bv8, so lo + 1 wraps from 255 to 0) and wraps counts how often lo has wrapped, kept by the
 //   driver in a signed int. The count is Read(d) = wraps * 256 + lo. Write Tcnt8's Ok, Boot, Read
 //   and Tick so that Clock's contracts hold of them. Bench reads the registers through Tcnt8 and
-//   pins the representation with its frozen {} lemma.
+//   pins the representation with two frozen {} lemmas: Registers (a few states) and FullCount
+//   (the count equation in every state that is Ok).
 //
 // GUIDE
 //   Entries R1–R6: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -124,11 +125,11 @@ module Tcnt8 replaces Clock {
 /* SKELETON · Read
   1. The full count wraps * 256 + lo. lo is a bv8 and the count an int: convert lo first. The
      requires Ok(d) from Clock is known here, and it is what makes the result a nat.        R5, R2
-  Checkpoints. The stub 0 (the other bodies written): one error, at Tick's body, not at Read:
-  "a postcondition could not be proved on this return path" (related location:
-  Read(Tick(d)) == Read(d) + 1). Read has no ensures of its own, so it is checked only through
-  Boot and Tick. Without the conversion: rejected before verification, "type of right argument
-  to + (bv8) must agree with the result type (int)".
+  Checkpoints. The stub 0 (the other bodies written): two errors, none at Read:
+  "a postcondition could not be proved on this return path" at Tick's body (related location:
+  Read(Tick(d)) == Read(d) + 1) and at FullCount in Bench. Read has no ensures of its own, so it
+  is checked only through Boot, Tick and Bench. Without the conversion: rejected before
+  verification, "type of right argument to + (bv8) must agree with the result type (int)".
 */
 
 // BEGIN SPEC
@@ -163,6 +164,11 @@ module Bench {
     ensures T.Tick(T.Dev(7, 3)) == T.Dev(8, 3)
     ensures T.Tick(T.Dev(255, 3)) == T.Dev(0, 4)
     ensures T.Ok(T.Dev(5, 2)) && T.Read(T.Dev(5, 2)) == 517
+  {}
+
+  lemma FullCount(d: T.Dev)
+    requires T.Ok(d)
+    ensures T.Read(d) == d.wraps * 256 + d.lo as int
   {}
 }
 // END SPEC

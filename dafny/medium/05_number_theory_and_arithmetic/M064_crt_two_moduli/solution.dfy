@@ -117,9 +117,7 @@ H2. t := a * n * v + b * m * u; x := t % (m * n). Two helpers:
       lemma RemOfCombination(a: int, b: int, m: int, n: int, u: int, v: int)
         requires m > 0 && m * u + n * v == 1 ensures (a * n * v + b * m * u) % m == a % m
     Each is one ModAddMul call; put the regrouping assert t == a + k * m before the second one.
-H3. RemByProduct:     ModAddMul(t % (m * n), (t / (m * n)) * n, m);
-    RemOfCombination: assert a * n * v + b * m * u == a + (b * u - a * u) * m;
-                      ModAddMul(a, b * u - a * u, m);       ((b - a) * u works as k too)
-    Crt2: RemByProduct(t, m, n); RemByProduct(t, n, m);
-          RemOfCombination(a, b, m, n, u, v); RemOfCombination(b, a, n, m, v, u);
+H3. RemOfCombination: assert a * n * v + b * m * u == a + (b * u - a * u) * m;
+    then ModAddMul at the same k ((b - a) * u works as k too). In RemByProduct, t is t % (m * n)
+    plus a multiple of m * n: write that multiple as k * m to read off k.
 */

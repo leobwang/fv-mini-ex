@@ -238,7 +238,7 @@ Statement: every state of every behavior is safe. A `forall` statement over `k` 
 | no cycles in a pointer structure | a ghost stamp that drops along every pointer, like the guide's `c.sponsor[x] != -1 ==> c.stamp[c.sponsor[x]] < c.stamp[x]` | R1 |
 | a newcomer's stamp stays above its sponsor's | a bound on the members' stamps by the next stamp, like `ClubInv`'s last conjunct | W1 |
 | keep each proof small | one helper lemma per kind of step, `requires Inv(s) && Step(s, s', …) ensures Inv(s')` | W1 |
-| one goal per kind of step | `if exists i: Node, j: Node :: StepA(s, s', i, j) { var i: Node, j: Node :| …; StepALemma(…); } else if …` | M127 |
+| one goal per kind of step | `if exists i: Node, j: Node :: StepA(s, s', i, j) { var i: Node, j: Node :\| …; StepALemma(…); } else if …` | M127 |
 | use a known `forall` at index `i` | mention its term: `assert s.deficit[i] == 0;` (inside a `forall` statement over `i`) | R2 |
 | a proof that passes on one solver seed only | an assert that mentions the terms it needs; test with `--boogie -randomSeed:n --boogie -randomizeVcIterations:1` | R2 |
 | read a failing step lemma | its related location is the conjunct the step could not keep | W1 |

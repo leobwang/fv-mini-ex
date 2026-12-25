@@ -119,18 +119,10 @@ H1. Decode reads one byte, then matches on its own answer for the rest (R1). It 
     and tests before it converts (R2). If Sound fails, Decode accepts something Encode never
     writes (R3). Complete is an induction on x (R5) with one sequence step (R4); Sound is an
     induction that follows Decode (W2).
-H2. Decode: the value is 128 * y plus the first byte minus 128. Reject it when it is 2^64 or
-    more, and when y == 0: then the first byte should have been the last one. Complete: one if,
-    one recursive call at x / 128 with the same rest, one assert about (Encode(x as nat) +
-    rest)[1..]. Sound: one if, one recursive call on s[1..].
-H3. Decode:    if |s| == 0 then None
-               else if s[0] < 128 then Some((s[0] as u64, 1))
-               else match Decode(s[1..])
-                 case None => None
-                 case Some((y, k)) =>
-                   var x := y as int * 128 + (s[0] as int - 128);
-                   if y == 0 || x >= 0x1_0000_0000_0000_0000 then None else …
-    Complete:  if x >= 128 { Complete(x / 128, rest);
-                 assert (Encode(x as nat) + rest)[1..] == Encode(x as nat / 128) + rest; }
-    Sound:     if s[0] >= 128 { Sound(s[1..], x / 128, …); }
+H2. Decode: compute the value from y and the first byte. Reject it when it is 2^64 or more, and
+    when y == 0: then the first byte should have been the last one. Complete: one if, one recursive
+    call with the same rest, one assert about (Encode(x as nat) + rest)[1..]. Sound: one if, one
+    recursive call on s[1..].
+H3. Decode, in the case Some((y, k)): var x := y as int * 128 + (s[0] as int - 128);
+    Both lemmas undo this step: the number without its lowest group is x / 128.
 */

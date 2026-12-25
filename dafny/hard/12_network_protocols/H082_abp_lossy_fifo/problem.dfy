@@ -122,7 +122,7 @@ ghost predicate Safety(s: State)
   Work from the failures: Inv := Safety, then add what InvNext asks for. The related
   location names the conjunct a step BROKE, not the one that is missing.                     R4
   Checkpoints (the solution with one part deleted; run tools/check-file on a copy, which prints
-  every error: plain ./check shows only the last 25 lines and can hide one of 3). The stub:
+  every error in full: plain ./check shortens the first ones of a long report). The stub:
   2 errors, "a postcondition could not be proved on this return path", in InvSafe (related
   location Safety's body) and in TraceSafe. Inv := Safety: 1 such error, in InvNext (related
   locations Inv's body and Safety's body). The solution without the role-1 conjunct: 1 error,

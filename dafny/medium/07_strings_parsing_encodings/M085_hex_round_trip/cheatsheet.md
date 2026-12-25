@@ -56,7 +56,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M085` checks that.
 | destructor 'value' can only be applied to datatype values constructed by 'Some' | `r.value` where `r.Some?` is not known (in `HexDecode`, `Sound`'s recursive call then fails its `requires` too) | `match r` (R3) |
 | value to be converted might not fit in char | an `n as char` where `n` is not known to be a valid character code | convert only where a test or `requires` bounds `n` (R1) |
 | result of operation might violate newtype constraint for 'hour' (or 'byte') | an `e as hour` (or arithmetic on `hour` values) where the range is not known | compute in int, convert once, where the range is known (R2) |
-| type of right argument to + (seq<byte>) must agree with the result type (seq<int>) (covariant type parameter would require byte <: int), and incorrect argument type for datatype constructor parameter 'value' (expected seq<byte>, found seq<int>) | two type errors, before verification: an int put where a byte belongs, so `[n] + rest` is a `seq<int>`, and `Some` of it is not an `Option<seq<byte>>` | convert: `e as byte` (R2) |
+| type of right argument to + (`seq<byte>`) must agree with the result type (`seq<int>`) (covariant type parameter would require byte <: int), and incorrect argument type for datatype constructor parameter 'value' (expected `seq<byte>`, found `seq<int>`) | two type errors, before verification: an int put where a byte belongs, so `[n] + rest` is a `seq<int>`, and `Some` of it is not an `Option<seq<byte>>` | convert: `e as byte` (R2) |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
 ---

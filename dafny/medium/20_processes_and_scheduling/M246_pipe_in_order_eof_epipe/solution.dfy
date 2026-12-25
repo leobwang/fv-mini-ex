@@ -189,9 +189,10 @@ H1. Safety is not inductive (R1): Read moves bytes from buf to delivered, and Sa
     that buf holds the right ones. A byte a write accepted is either delivered already or still
     in buf, and delivered <= written leaves a rest (R2). Safe is then a trace induction (R3)
     plus a forall statement (R4).
-H2. Inv: Safety, plus one equation: written is delivered followed by buf. TraceInv:
-    `if k > 0 { TraceInv(tr, k - 1); }`. Safe: `forall i | 0 <= i < |tr| { TraceInv(tr, i); }`.
-H3. ghost predicate Inv(s: Pipe) { && Safety(s) && s.delivered + s.buf == s.written }
+H2. Inv: Safety, plus one equation between the three sequences written, delivered and buf. TraceInv:
+    induction on the index k, one recursive call. Safe: a forall statement over the indices of tr
+    that calls TraceInv.
+H3. Inv's second conjunct: s.delivered + s.buf == s.written
     (s.buf == s.written[|s.delivered|..] in place of the equation works too: Safety's prefix
     supplies the rest.)
 */

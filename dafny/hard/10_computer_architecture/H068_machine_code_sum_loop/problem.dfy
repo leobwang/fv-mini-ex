@@ -155,7 +155,7 @@ lemma {:induction false} TriBound(n: nat)
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; StepAssn and RunAssn use Assn)
 // The assertion attached to each pc of Prog, for the input N.
 ghost predicate Assn(N: nat, s: State)
 {

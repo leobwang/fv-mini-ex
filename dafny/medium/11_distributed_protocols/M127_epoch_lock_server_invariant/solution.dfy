@@ -156,12 +156,10 @@ lemma InvStep(s: State, s': State)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Both lemmas only need witnesses for Inv's exists (R1). InvStep has the shape of W1: name
     the old witnesses (R2), split on the step (R3), give a new witness in each branch.
-H2. Init: epoch 1, lock held by node 0. Release(i, j): epoch e, lock in flight in
-    Grant(j, e + 1) (i holds, so epoch[i] == e). Accept(m): epoch e + 1, held by m.dst.
-H3. InitInv:  assert LockAt(s, 1, HeldBy(0));
-    InvStep:  var e: nat, loc: Loc :| LockAt(s, e, loc);
-              if exists i: Node, j: Node :: Release(s, s', i, j) {
-                var i: Node, j: Node :| Release(s, s', i, j);
-                assert LockAt(s', e, InFlight(Grant(j, e + 1)));
-              } else { var m: Msg :| Accept(s, s', m); … }
+H2. In each case ask two questions: where is the lock now, and at which epoch? At the start node 0
+    holds it. Release(i, j) leaves the epoch alone (i holds, so epoch[i] == e) and puts the lock in
+    flight, in a grant for the next epoch. Accept(m) moves the epoch and ends the flight.
+H3. InvStep's Release branch, after naming e, loc, i and j:
+      assert LockAt(s', e, InFlight(Grant(j, e + 1)));
+    The Accept branch and InitInv have the same form with HeldBy(…).
 */

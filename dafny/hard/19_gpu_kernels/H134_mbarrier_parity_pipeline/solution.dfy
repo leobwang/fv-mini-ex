@@ -199,6 +199,43 @@ lemma ParityExact(s: Pipe)
   ensures ProducerMayIssue(s) <==> s.kp < s.kc + STAGES
   ensures ConsumerMayRead(s) <==> s.kc < s.kp && !s.inFlight[Stage(s.kc)]
 {
+  // WHY: only for speed, here and in the lemmas below. The verifier can do this arithmetic by itself,
+  // but beside the sequences and quantifiers of Inv it can run out of resource. Each fact is a
+  // small lemma about the two counters, and here `hide` keeps the divisions out of the proof.
+  hide Stage, Round, Count;
+  EmptyCount(s.kc, s.kp);
+  FullCount(s.kc, s.kp);
+}
+
+// Four facts about stages and counts, as arithmetic on the counters alone.
+// Two tiles less than STAGES apart use different stages.
+lemma OtherStage(j: int, k: int)
+  requires j < k < j + STAGES
+  ensures Stage(j) != Stage(k)
+{
+}
+
+// The empty barrier the producer waits on: its phase count against the producer's round.
+lemma EmptyCount(kc: int, kp: int)
+  requires kc <= kp <= kc + STAGES
+  ensures 0 <= Stage(kp) < STAGES
+  ensures Count(kc, Stage(kp)) == Round(kp) - (if kp == kc + STAGES then 1 else 0)
+{
+}
+
+// The tiles issued for the stage the consumer waits on, against the consumer's round.
+lemma FullCount(kc: int, kp: int)
+  requires kc <= kp <= kc + STAGES
+  ensures 0 <= Stage(kc) < STAGES
+  ensures Count(kp, Stage(kc)) == Round(kc) + (if kc < kp then 1 else 0)
+{
+}
+
+// One more tile adds one to the count of its own stage only.
+lemma CountStep(n: int, b: int)
+  requires 0 <= b < STAGES
+  ensures Count(n + 1, b) == Count(n, b) + (if b == Stage(n) then 1 else 0)
+{
 }
 
 // One lemma per action, called from InvNext.
@@ -207,8 +244,17 @@ lemma IssueStep(s: Pipe, s': Pipe)
   ensures Inv(s')
 {
   ParityExact(s);
-  assert forall b :: 0 <= b < STAGES ==>
-    Count(s.kp + 1, b) == Count(s.kp, b) + (if b == Stage(s.kp) then 1 else 0);
+  EmptyCount(s.kc, s.kp);
+  forall b | 0 <= b < STAGES
+    ensures Count(s.kp + 1, b) == Count(s.kp, b) + (if b == Stage(s.kp) then 1 else 0)
+  {
+    CountStep(s.kp, b);
+  }
+  forall k | s.kc <= k < s.kp
+    ensures Stage(k) != Stage(s.kp)
+  {
+    OtherStage(k, s.kp);
+  }
   assert !s.inFlight[Stage(s.kp)];
 }
 
@@ -216,7 +262,16 @@ lemma LandStep(s: Pipe, s': Pipe, b: int)
   requires Inv(s) && Land(s, s', b)
   ensures Inv(s')
 {
-  assert forall k :: s.kc <= k < s.kp && Stage(k) == b ==> k == s.src[b];
+  // WHY: only src[b] can be the tile of kc .. kp - 1 with stage b. The `hide` and the two calls are
+  // only for speed.
+  hide Count, Round;
+  forall k | s.kc <= k < s.kp && Stage(k) == b
+    ensures k == s.src[b]
+  {
+    var j := s.src[b];
+    if k < j { OtherStage(k, j); }
+    if j < k { OtherStage(j, k); }
+  }
 }
 
 lemma ConsumeStep(s: Pipe, s': Pipe)
@@ -230,6 +285,11 @@ lemma ReleaseStep(s: Pipe, s': Pipe)
   requires Inv(s) && Release(s, s')
   ensures Inv(s')
 {
+  forall b | 0 <= b < STAGES
+    ensures Count(s.kc + 1, b) == Count(s.kc, b) + (if b == Stage(s.kc) then 1 else 0)
+  {
+    CountStep(s.kc, b);
+  }
 }
 
 // MILESTONE (optional: change or delete)
@@ -258,6 +318,10 @@ lemma InvSafe(s: Pipe)
   ensures Safe(s)
 {
   ParityExact(s);
+  FullCount(s.kc, s.kp);
+  if s.kc < s.kp < s.kc + STAGES {
+    OtherStage(s.kc, s.kp);
+  }
 }
 
 // Inv at every index of a trace, by induction on k (R6).
@@ -311,7 +375,9 @@ lemma {:induction false} InvAt(t: seq<Pipe>, k: int)
   Checkpoints (try each on a copy of this file with `tools/check-file <copy>`; each is one
   change to a working proof). Every error below is "a postcondition could not be proved on this
   return path" unless it says otherwise; "the Issue step" means your lemma for that action, and
-  the related location named is the part of Inv, Safe or ParityExact it reports.
+  the related location named is the part of Inv, Safe or ParityExact it reports. They are for
+  bodies with the steps above only. The solution also proves its arithmetic on Stage, Round and
+  Count in four small lemmas about the counters, only for speed.
   - The stub as given (Inv still `true`, Count 0, empty bodies): 13 errors. ParityExact: five
     "function precondition could not be proved" at its first ensures (related location: WF, in
     the requires of ProducerMayIssue) and both ensures; InvSafe five times (three at WF, two at

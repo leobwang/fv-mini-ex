@@ -151,8 +151,9 @@ agreement is what `Evict` needs, since it deletes `pt[pid]` for the `pid` stored
   `PinOk`, `pins > 0` fails `UnpinOk`, `pins <= 1` fails `PinOk`.
   Every `Inv` that passes holds of every pool the steps reach.
 - **Several errors: fix the first.** A failing `ensures` is assumed afterwards, and an unguarded
-  lookup also shows up as postcondition errors in other lemmas. `./check` prints only the last 25
-  lines; run `./check -v dafny M157` or read the editor's Problems panel to see them all.
+  lookup also shows up as postcondition errors in other lemmas. `./check` shows only the
+  last errors in full; run `./check -v dafny M157` or read the editor's Problems panel to see them
+  all.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
   can pass only because an earlier probe was assumed.
 

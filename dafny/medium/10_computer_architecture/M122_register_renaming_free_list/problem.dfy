@@ -137,11 +137,11 @@ lemma FreeCount(s: R)
 H1. Read the stub's two errors: FreeCount wants the size of free (R2), and ExecOk's Arch ensures
     wants the write to prf[p] to be invisible to every architectural register (R3). After that,
     each failing ensures Inv(Exec(…)) has a related location: the conjunct Exec breaks (R4).
-H2. Three conjuncts. The free list has NP - NA members. No physical register that rat maps is in
-    free: then prf[p] is read by nobody, and adding rd's old register grows free - {p} by one.
-    And rat maps no two architectural registers to the same physical register, which keeps the
-    second conjunct when rd's old register is freed (R1's Distinct, in R4's supporting role).
-H3. && |s.free| == NP - NA
-    && (forall r :: 0 <= r < |s.rat| ==> s.rat[r] !in s.free)
-    && (forall i, j :: 0 <= i < j < |s.rat| ==> s.rat[i] != s.rat[j])
+H2. Three conjuncts. One is the size of free, as FreeCount states it. One says which physical
+    registers can never be in free: it makes the write to prf[p] invisible, and it makes adding
+    rd's old register grow free - {p} by one. The third only supports the second (R4): ask what
+    rat must satisfy so that rd's old register may be freed (R1).
+H3. The second conjunct: && (forall r :: 0 <= r < |s.rat| ==> s.rat[r] !in s.free)
+    With it, ExecOk still fails at this line: Exec frees rd's old register while another
+    architectural register may map to the same one. Rule that out with a conjunct over pairs.
 */

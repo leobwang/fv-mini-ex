@@ -40,10 +40,9 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M115` checks that.
 | a precondition for this call could not be proved (+ related locations: `requires Inv(s)` and a conjunct of `Inv`) | the state passed to `InvAlways` is not known to be in `Inv` | at the recursive call: `Inv` is not kept (fix `Inv`, as for `InvStep`); at the start: `Inv` misses a start state |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
-`./check dafny M115` prints only the last 25 lines of Dafny's output. With two or more errors the
-first one can be cut off (with `Inv := true` the output starts at a related location of the
-`InvSafe` error). `./check -v dafny M115` prints everything; the editor's Problems panel lists every
-error too.
+`./check dafny M115` prints the last 25 lines of Dafny's output and, above them, one line for each
+earlier error, without its related locations (with `Inv := true` that is the `InvSafe` error).
+`./check -v dafny M115` prints everything; the editor's Problems panel lists every error too.
 
 ---
 

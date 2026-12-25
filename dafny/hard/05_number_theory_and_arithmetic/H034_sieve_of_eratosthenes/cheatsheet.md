@@ -48,9 +48,9 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H034` checks that.
 | possible violation of postcondition of forall statement | the body of a forall statement does not prove its `ensures` for an arbitrary value of the bound variable | call the one-position lemma in the body (W1); add the missing fact |
 | a precondition for this call could not be proved (+ related location: the `requires`) | at the arguments you passed, the called lemma's `requires` is not known | prove it first: for a recursive call, the step lemma that keeps the invariant |
 | cannot prove termination; try supplying a decreases clause | Dafny's guessed measure does not shrink at the recursive call | the function's own measure: `decreases \|s\| - j` (R1) |
-| cannot establish the existence of LHS values that satisfy the such-that predicate | a `var x :| P(x);` where the verifier does not know that some `x` has `P(x)` | the fact that gives the exists (R5): a negated forall, or a witness |
+| cannot establish the existence of LHS values that satisfy the such-that predicate | a `var x :\| P(x);` where the verifier does not know that some `x` has `P(x)` | the fact that gives the exists (R5): a negated forall, or a witness |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
-| unresolved identifier: d | a name used where it was never declared: here, a witness used after its `:|` line was removed | the `var d :| …;` line (R5) |
+| unresolved identifier: d | a name used where it was never declared: here, a witness used after its `:\|` line was removed | the `var d :\| …;` line (R5) |
 | result of operation might violate subset type constraint for 'nat' | a negated `nat` such as `-p` passed where the value must stay a `nat`, or computed as one | write `-(p as int)`, or another call that needs no negation (Traps) |
 
 ---
@@ -272,7 +272,7 @@ Statement: for every `k <= n`, `Sieve(n)[k]` is true exactly when `IsPrime(k)`. 
 | relate `(a + k * m) % m` and `a % m` | `ModAddMul(a, k, m);`, the multiple `k` chosen by hand | R2 |
 | a lemma about a recursion that changes two values | state it for every state, with the invariant as `requires`; call it once at the start | R3 |
 | `x % m == 0` from `x == q * m` | `DivModUnique(x, m, q, 0);` with your `q` | R4 |
-| name a value that some fact says exists | `var d :| P(d);` (a negated `forall` counts as an exists) | R5 |
+| name a value that some fact says exists | `var d :\| P(d);` (a negated `forall` counts as an exists) | R5 |
 | a `forall` over positions from a one-position lemma | `forall k \| 0 <= k < \|s\| ensures P(k) { L(…, k); }` | W1 |
 | close an impossible case with a product | `if e >= a { MulLe(a, e, b); }` in the forall statement's body | R6 |
 | `p <= p * p` | `MulLe(1, p, p);` | R6 |

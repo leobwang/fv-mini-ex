@@ -74,7 +74,7 @@ method MakeSets(n: nat) returns (parent: array<nat>, rank: array<nat>, ghost roo
   root := seq(n, i => i);
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; MaxRankBound uses MaxRank)
 // The largest entry of s (0 for the empty sequence). Ghost: it is only used in decreases
 // clauses. Peel off the last element, like M020's Sum.
 ghost function MaxRank(s: seq<nat>): nat

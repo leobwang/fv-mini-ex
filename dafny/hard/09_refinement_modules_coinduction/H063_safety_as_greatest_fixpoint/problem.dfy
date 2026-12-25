@@ -277,16 +277,7 @@ H2. InvSafeFrom: the co-call at every s' keeps the same Inv. RunsSafeFrom: RunsH
     = Safe plus "lock is set exactly when some thread is in Crit"; SpinStep names the thread with
     `var i: nat :| Step(s, s', i);` and gives the exists its witness (R8); SpinSafe calls
     InvSafeFrom with x => Inv(x) after a forall statement over SpinStep (R3, R7, W1).
-H3. InvSafeFrom:  forall s' | Next(s, s') ensures SafeFrom(s') { InvSafeFrom(s', Inv); }
-    SafeFromRuns: if |r| > 1 { SafeFromRuns(r[1..]); }
-    RunsHere:     assert IsRun([s]);
-    RunsNext:     forall r | IsRun(r) && r[0] == s' ensures forall i :: 0 <= i < |r| ==> Safe(r[i])
-                  { assert IsRun([s] + r); assert forall i :: 0 <= i < |r| ==> ([s] + r)[i + 1] == r[i]; }
-    Inv:          Safe(s) && (s.lock <==> exists i :: 0 <= i < |s.pc| && s.pc[i] == Crit)
-    SpinStep:     var i: nat :| Step(s, s', i);
-                  if s.pc[i] == Spin { assert s'.pc[i] == Crit; }
-                  else if s.pc[i] == Idle && s.lock { var j :| 0 <= j < |s.pc| && s.pc[j] == Crit; assert s'.pc[j] == Crit; }
-    SpinSafe:     forall x, y | Inv(x) && Next(x, y) ensures Inv(y) { SpinStep(x, y); }
-                  InvSafeFrom(s, x => Inv(x));
-    SpinRuns:     SpinSafe(r[0]); SafeFromRuns(r);
+H3. InvSafeFrom: forall s' | Next(s, s') ensures SafeFrom(s') { … }
+    RunsSafeFrom has the same statement with one more call in its body. In RunsNext, the run to
+    show AllRunsSafe(s) is [s] + r: assert that it is a run, then relate its index i + 1 to r[i].
 */

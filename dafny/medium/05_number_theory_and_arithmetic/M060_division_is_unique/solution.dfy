@@ -96,7 +96,7 @@ H1. The verifier knows x == (x / m) * m + x % m (R1) but not uniqueness. A q oth
 H2. Helper: lemma MulLe(a: int, b: int, c: int) requires a <= b && c >= 0 ensures a * c <= b * c,
     called once per branch of DivModUnique. ModAddMul: DivModUnique with the candidate quotient
     a / m + k. ModMul: a * b == ra * rb + k * m, then ModAddMul.
-H3. if q > x / m { MulLe(x / m + 1, q, m); } else if q < x / m { MulLe(q + 1, x / m, m); }
-    DivModUnique(a + k * m, m, a / m + k, a % m);
-    k := qa * b + ra * qb  (assert a * b == ra * rb + k * m; then ModAddMul(ra * rb, k, m);)
+H3. DivModUnique, first branch: if q > x / m { MulLe(x / m + 1, q, m); }
+    The other branch has the same call with the two quotients exchanged. ModAddMul's call uses the
+    candidate quotient of H2 and the remainder a % m.
 */

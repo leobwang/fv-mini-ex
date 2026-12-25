@@ -154,8 +154,9 @@ method StepInto(src: array2<bool>, dst: array2<bool>)
      of cur".                                                                                   R4
   5. Swap the two references in one assignment. No cell moves.                              R5, W2
   6. Nothing to write after the loop: the invariants at t = T are the two ensures.              R6
-  Checkpoints. The empty body (the stub): three errors, both ensures and "out-parameter 'cur' …
-  might be uninitialized at this return point".
+  Checkpoints. The empty body (the stub): three errors, "a postcondition could not be proved on
+  this return path" for each ensures, then "out-parameter 'cur' … might be uninitialized at this
+  return point".
   Without step 4, or without the swap: one error, "this invariant could not be proved
   to be maintained by the loop", on the content invariant. Without the references invariant: five
   errors, all at the StepInto call, the first "call might violate context's modifies clause", the

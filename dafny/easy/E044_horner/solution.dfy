@@ -1,6 +1,7 @@
 // E044 | Horner's rule | 2-3 min | for downto
 // GOAL
-//   Evaluate a polynomial (coefficients c[0] + c[1] x + c[2] x^2 + ...) right to left.
+//   Evaluate a polynomial (coefficients c[0] + c[1] x + c[2] x^2 + ...) right to left. Eval is a
+//   ghost function: the ensures and the invariant may use it, the code may not.
 //
 // GUIDE
 //   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -27,7 +28,7 @@
 */
 
 // BEGIN SPEC
-function Eval(c: seq<int>, x: int): int
+ghost function Eval(c: seq<int>, x: int): int
 {
   if |c| == 0 then 0 else c[0] + x * Eval(c[1..], x)
 }

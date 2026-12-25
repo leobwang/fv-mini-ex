@@ -2,7 +2,8 @@
 // GOAL
 //   Prove SumSnoc (Sum of the prefix s[..i + 1] is Sum(s[..i]) plus s[i]: "snoc" = add one
 //   element at the END), then implement SumArray with a loop that sums a, using SumSnoc to
-//   verify it.
+//   verify it. Sum is a ghost function: contracts, invariants and lemmas may use it, the code may
+//   not.
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -21,7 +22,7 @@
 */
 
 // BEGIN SPEC
-function Sum(s: seq<int>): int { if |s| == 0 then 0 else Sum(s[..|s| - 1]) + s[|s| - 1] }
+ghost function Sum(s: seq<int>): int { if |s| == 0 then 0 else Sum(s[..|s| - 1]) + s[|s| - 1] }
 
 lemma SumSnoc(s: seq<int>, i: int)
   requires 0 <= i < |s|

@@ -1,7 +1,8 @@
 // E010 | Array sum | 2-3 min | reads, function over array
 // GOAL
 //   SumUpTo reads the array but has no reads clause yet: add it (one line between the two
-//   spec regions). Then implement ArraySum with a loop.
+//   spec regions). Then implement ArraySum with a loop. SumUpTo is a ghost function:
+//   the ensures and the invariants may use it, the code may not.
 //
 // GUIDE
 //   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -19,7 +20,7 @@
 */
 
 // BEGIN SPEC
-function SumUpTo(a: array<int>, n: int): int
+ghost function SumUpTo(a: array<int>, n: int): int
   requires 0 <= n <= a.Length
 // END SPEC
   reads a

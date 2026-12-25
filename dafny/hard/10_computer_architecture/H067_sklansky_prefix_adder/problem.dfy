@@ -107,8 +107,9 @@ function PrefixAdd(a: seq<bool>, b: seq<bool>, cin: bool): seq<bool>
        Scan(xs + ys) unfold one element.                                                  R1, R2
      The new last element needs Op(y, Op(s, t)) == Op(Op(y, s), t), associativity. The
      verifier decides it by itself, as in the frozen check OpAssoc: no call is needed.        R7
-  2. SkIsScan, by halves with m := |xs| / 2 (W2's shape): one hypothesis per half, ScanAppend
-     on the two halves, and the step that writes xs as that concatenation.            R4, R5, W2
+  2. SkIsScan, by halves with m := |xs| / 2 (W2's shape): first the step that writes xs as the
+     concatenation of its halves, then one hypothesis per half, and ScanAppend on the two
+     halves.                                                                          R4, R5, W2
   Checkpoints, each measured by deleting one step from a copy of the solution (try them with
   `tools/check-file <copy>`). In ScanAppend, without the |ys| == 0 step, without the hypothesis
   or without the unfolding step: "a postcondition could not be proved on this return path", at

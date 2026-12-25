@@ -143,7 +143,8 @@ with a block of k characters written twice"; the lemma `SqCut`; `NoSq(t, lo)`, "
 | probe `forall k \| lo < k < n + 1 ensures !Sq(s[..n + 1], k) { if 2 * k <= n + 1 { SqCut(s, n + 1, k); } }` | ✗ unknown: no verification error, but the warning "Could not find a trigger for this quantifier" fails the file |
 
 In the exercise: `Fallback` rules out the lengths strictly between `pi[j - 1]` and `j` with one
-`BorderOfBorder` call per length, and `Final` rules out the lengths above `r` with one `Extend` call
+`BorderOfBorder` call per length (and one call for `pi[j - 1]` itself, which the `forall` does not
+cover: that length is a border), and `Final` rules out the lengths above `r` with one `Extend` call
 per length, over `ghost var t := s[..i + 1];`. `{:trigger IsBorder(s[..i + 1], k)}` on the `forall`
 also works (measured).
 

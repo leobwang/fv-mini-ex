@@ -100,14 +100,9 @@ H1. Scan backward from the newest version (R2) and stop at the first visible one
     return (R4). The invariant says what the skipped versions were (R3); ChainOK turns "last
     visible position" into "largest visible timestamp" by itself (R5).
 H2. Two invariants: the bound on i (R2), and "no version in the scanned suffix c[i..] is
-    visible" (R3). In the body: decrease i, then test c[i].cts.Some? && c[i].cts.v < start (R1)
-    and return (W1). Visible(c, start, i) is not a term of that test, so assert it before the
-    return: it is the witness the exists needs (R4).
-H3. invariant 0 <= i <= |c|
-    invariant forall j :: i <= j < |c| ==> !Visible(c, start, j)
-    body: i := i - 1;
-          if c[i].cts.Some? && c[i].cts.v < start {
-            assert Visible(c, start, i);
-            return true, c[i].val;
-          }
+    visible" (R3). In the body: decrease i, then test Visible's two conditions on c[i], written
+    out (R1), and return (W1). Visible(c, start, i) is not a term of that test, so assert it
+    before the return: it is the witness the exists needs (R4).
+H3. invariant forall j :: i <= j < |c| ==> !Visible(c, start, j)
+    It holds at the start, where i == |c| and the suffix is empty.
 */

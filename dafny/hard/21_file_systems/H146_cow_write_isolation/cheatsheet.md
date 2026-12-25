@@ -70,7 +70,7 @@ exercise, copy `solution.dfy` or your own file and run `tools/check-file <copy>`
 | related location: this proposition could not be proved (inside `Inv`) | the failing `ensures` is a predicate; this is the conjunct of its body that is missing | work on that conjunct alone: which fact about it is not known? |
 | a precondition for this call could not be proved (+ related location: the `requires`) | a lemma call whose `requires` does not hold at its arguments | call it on the branch where the `requires` holds (R4), or on other arguments (W2) |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
-| sequence update requires the value to have the element type of the sequence (got seq<int>) | a nested update `files[f := files[f][k := x]]` that Dafny typed as `seq<int>` | use `Redirect`, or a typed `var l: seq<nat> := …;` (see Traps) |
+| sequence update requires the value to have the element type of the sequence (got `seq<int>`) | a nested update `files[f := files[f][k := x]]` that Dafny typed as `seq<int>` | use `Redirect`, or a typed `var l: seq<nat> := …;` (see Traps) |
 
 ---
 
@@ -232,7 +232,7 @@ every block, by one forall statement (R3), closes the set equation for `free`.
 
 - **The nested update does not resolve.** In your own code, `files[f := files[f][k := x]]` with
   `files: seq<seq<nat>>` and `x: nat` is rejected before verification: "sequence update requires
-  the value to have the element type of the sequence (got seq<int>)". Dafny types the inner update
+  the value to have the element type of the sequence (got `seq<int>`)". Dafny types the inner update
   as `seq<int>`. Use the spec's `Redirect(files, f, k, x)`, or a typed `var l: seq<nat> := …;`
   first, as `Redirect`'s body does.
 - **`{:induction false}` on the counting milestones.** It turns off Dafny's automatic induction, so

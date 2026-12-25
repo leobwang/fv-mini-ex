@@ -291,7 +291,7 @@ for every node `u` of the set and every successor `w` of `u`.
   frozen measure.
 - **The type of a `:|` variable.** `var s :| P(s);` infers the type from later uses: in `R6_Twice`,
   `s + [2 * b]` makes it `seq<int>`, and the call `R6_Chain(s, a, b)` then fails with "value of
-  expression (of type 'seq<int>') is not known to be an instance of type 'seq<nat>'". Write
+  expression (of type '`seq<int>`') is not known to be an instance of type '`seq<nat>`'". Write
   `var s: seq<nat> :| P(s);`.
 - **A hypothesis over all sets fires only on a matching term.** Building `S0` is not enough: the
   verifier instantiates `forall S :: P(S) ==> R <= S` only at a set that occurs in a term `P(S0)`

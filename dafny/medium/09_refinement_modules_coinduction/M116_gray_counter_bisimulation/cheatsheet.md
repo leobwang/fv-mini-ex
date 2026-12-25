@@ -181,12 +181,12 @@ one call at the next states of both machines. What changes is what the flag trac
 register's `p` plays `c`'s role (it is the flag `Step` reads to pick the bit), but it is **not** a
 copy of the register's bit 0: a Gray code's bit 0 is not the count's bit 0 (trace the reset run
 and compare). Finding the right conjunct is the exercise; SKELETON · Equiv step 2 says what it
-must say, and HINTS H3 writes it. Once it is right, no `assert` is needed in the helper. At the
-call, the precondition at `(Step(h), b + 1)` is a bit-level goal: `Step` and `FromGray` unfold
-(neither is recursive), and the coupling and the phase in the context decide it bit by bit (R1).
-The tail equation then matches the call's postcondition as it stands: `GrayOut(h)` unfolds to
-`Cons(h.g, GrayOut(Step(h)))`, so the left side's tail is `Map(FromGray, GrayOut(Step(h)))`, and
-`BinCount(b)`'s tail is `BinCount(b + 1)`.
+must say, and HINTS H3 says how to write it. Once it is right, no `assert` is needed in the
+helper. At the call, the precondition at `(Step(h), b + 1)` is a bit-level goal: `Step` and
+`FromGray` unfold (neither is recursive), and the coupling and the phase in the context decide it
+bit by bit (R1). The tail equation then matches the call's postcondition as it stands:
+`GrayOut(h)` unfolds to `Cons(h.g, GrayOut(Step(h)))`, so the left side's tail is
+`Map(FromGray, GrayOut(Step(h)))`, and `BinCount(b)`'s tail is `BinCount(b + 1)`.
 
 ## Traps
 

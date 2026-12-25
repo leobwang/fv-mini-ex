@@ -129,8 +129,6 @@ H2. RA: a lexicographic measure (R1) of two function calls (R2): Size first, the
     the left child (0 for a literal). Rot's ensures is Size unfolded at Add(b, c), or that the
     rotation keeps Size (R3, as in W1). RAok: the same decreases (R4), the match of RA, one
     recursive call per recursive case, and Rot before the rotated one, as in W2.
-H3. function LeftSize(e: Expr): nat { match e case Lit(_) => 0 case Add(l, _) => Size(l) }
-    Rot:  ensures Size(Add(a, Add(b, c))) == Size(Add(Add(a, b), c))
-    RA and RAok:  decreases Size(e), LeftSize(e)
-    RAok's rotation case:  Rot(a, b, c); RAok(Add(a, Add(b, c)));
+H3. Rot:  ensures Size(Add(a, Add(b, c))) == Size(Add(Add(a, b), c))
+    RA and RAok carry the same decreases line: Size(e) first, then your function of the left child.
 */

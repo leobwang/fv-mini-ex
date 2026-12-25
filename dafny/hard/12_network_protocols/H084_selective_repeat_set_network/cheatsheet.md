@@ -284,8 +284,8 @@ Placeholders: `t: seq<G>`, `R(k)` = `0 <= k < |t|`, `L` = `R6_trace(t, ·)`.
 | map keys after an update or a removal | known: `m[k := v].Keys == m.Keys + {k}`, `(m - {k}).Keys == m.Keys - {k}` | R1 |
 | a fact about a recursive function's result | `lemma {:induction false}` whose body calls itself where the function does: `if lo in a { R2_climb(lo + 1, a - {lo}); }` | R2 |
 | termination when the arguments do not shrink | the function's own measure: `decreases \|a\|` | R3 |
-| use the witness of an `exists` inside `Next` | `if x: nat :| Put(g, g', x) { R2_climb(g.lo, g.a + {x}); }` | R4 |
-| a size bound between two sets | `var x :| x in a; R5_cover(a - {x}, b - {x}, c - {x});` | R5 |
+| use the witness of an `exists` inside `Next` | `if x: nat :\| Put(g, g', x) { R2_climb(g.lo, g.a + {x}); }` | R4 |
+| a size bound between two sets | `var x :\| x in a; R5_cover(a - {x}, b - {x}, c - {x});` | R5 |
 | the size of a set inside a fixed window | the window as a literal `{lo, lo + 1, lo + 2}`, then a subset lemma | W1 |
 | an invariant at every index of a run | `if k > 0 { R6_trace(t, k - 1); R4_next(t[k - 1], t[k]); }` | R6 |
 | a lemma at every index | `forall k \| 0 <= k < \|t\| { R6_trace(t, k); }`; two calls: add `ensures Q(k)` | R7 |

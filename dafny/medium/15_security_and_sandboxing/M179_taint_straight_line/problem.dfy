@@ -115,13 +115,8 @@ H2. The relation has three conjuncts: both well formed, outputs equal while run 
     registers untainted in run 1 equal (R3, R4, W1). The helper needs decreases |p|; its body
     is one recursive call on p[1..] from the two stepped states (R1), which automatic induction
     supplies unless the helper is {:induction false}. TaintSound is one call at (s, s) (R2).
-H3. ghost predicate Agree(s1: St, s2: St) {
-      Wf(s1) && Wf(s2) && (s1.ok ==> s1.out == s2.out)
-      && forall r :: 0 <= r < NRegs && !s1.taint[r] ==> s1.val[r] == s2.val[r] }
-    lemma {:induction false} AgreeRun(s1: St, s2: St, p: seq<Instr>, i1: seq<int>, i2: seq<int>)
-      requires Agree(s1, s2) && |i1| == |p| && |i2| == |p|
-      ensures Agree(Run(s1, p, i1), Run(s2, p, i2))  decreases |p|
-    { if |p| > 0 {
-        AgreeRun(Exec(s1, p[0], i1[0]), Exec(s2, p[0], i2[0]), p[1..], i1[1..], i2[1..]); } }
-    TaintSound's body: AgreeRun(s, s, p, i1, i2);
+H3. Agree(s1, s2)'s register conjunct:
+      forall r :: 0 <= r < NRegs && !s1.taint[r] ==> s1.val[r] == s2.val[r]
+    The helper lemma's ensures is Agree(Run(s1, p, i1), Run(s2, p, i2)); its requires say that
+    Agree(s1, s2) holds and that both inputs are as long as p.
 */

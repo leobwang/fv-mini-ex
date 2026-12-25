@@ -51,7 +51,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H148` checks that.
 | assertion might not hold | the asserted fact is not known there | the call that supplies it |
 | upper bound below lower bound or above length of sequence | a slice `s[..m]` where `m <= \|s\|` is not known, e.g. `txs[..m]` before the commit count is known | establish the bound first (the Commits calls) |
 | this proposition could not be proved (related location) | points into a predicate's body (`JournalIs`, `InBounds`) at the part that fails | the step that gives that part |
-| Verification out of resource | the verifier ran into its limit, typically hunting for a fact that needs induction | call the lemma that has the induction (here ReplayAbsorbs), or add the slice identity on `txs[..m]` in CrashInLast |
+| Verification out of resource | the verifier ran into its limit, typically hunting for a fact that needs induction | call the lemma that has the induction (here ReplayAbsorbs), or add the slice identity on `txs[..m]` in CrashInLast; if no step is missing, `hide Apply, Recover;` in that lemma (SKELETON, after step 8) |
 
 ---
 

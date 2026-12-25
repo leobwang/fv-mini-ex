@@ -1,8 +1,10 @@
 // M004 | Mutual recursion | 10-15 min | mutually recursive predicates and lemmas
 // GOAL
-//   Define IsEven and IsOdd in terms of each other (no %), then prove they agree with n % 2.
-//   The lemmas are {:induction false}: Dafny's automatic induction is off, so each proof makes its
-//   own recursive call.
+//   Define IsEven and IsOdd in terms of each other, then prove they agree with n % 2. The BANNED
+//   line forbids % and / outside the spec. The check does not see the mutual call: a predicate
+//   that calls only itself passes too. The lemmas are {:induction false}: Dafny's automatic
+//   induction is off, so each proof makes its own recursive call.
+// BANNED: %, /
 //
 // GUIDE
 //   Entries R1–R3: one per construct, each an experiment (toggle its step, see the error it fixes).

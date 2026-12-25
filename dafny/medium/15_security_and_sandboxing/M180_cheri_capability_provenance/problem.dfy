@@ -145,11 +145,11 @@ lemma Provenance(root: Cap, prog: seq<Instr>)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Provenance on prog[1..] talks about a run from Init(root) again, but the rest of prog runs
     from Exec(Init(root), prog[0]). Prove a lemma about runs from any Safe machine (R1, W1).
-H2. The lemma: requires Safe(m, root), ensures Safe(Run(m, prog), root), decreases |prog|; when
-    |prog| > 0, one recursive call from the next state (R2, R3). Provenance calls it at
-    Init(root) (R4, W2). Safe is already inductive: no step lemma for Exec is needed.
+H2. The lemma: from any machine m that is Safe, the machine after the run is Safe. Its measure is
+    on the program; when the program is not empty, one recursive call from the next state (R2, R3).
+    Provenance calls it at the boot state (R4, W2). Safe is already inductive: no step lemma for
+    Exec is needed.
 H3. lemma {:induction false} RunSafe(m: Machine, prog: seq<Instr>, root: Cap)
       requires Safe(m, root)  ensures Safe(Run(m, prog), root)  decreases |prog|
-    { if |prog| > 0 { RunSafe(Exec(m, prog[0]), prog[1..], root); } }
-    Provenance: RunSafe(Init(root), prog, root);
+    For its body, read Run: from which machine does it run prog[1..]?
 */

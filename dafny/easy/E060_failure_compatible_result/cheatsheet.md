@@ -32,8 +32,8 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E060` checks that.
 |---|---|---|
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | for some inputs the function's value breaks that `ensures`; with `:-`, usually two `:-` lines in the wrong order (the wrong error comes out) or a wrong success value | swap the `:-` lines, or fix the final `Ok(…)` |
 | assertion might not hold | the asserted fact is not known there; before a `:-` line, nothing is known about whether `e` succeeds | ask after the `:-` line, where `e`'s success is known |
-| The right-hand side of ':-', which is of type 'Opt<int>', must have functions 'IsFailure()', 'PropagateFailure()', and 'Extract()' (resolution error: nothing verifies) | the type after `:-` is not failure-compatible | add the three members after the constructors (as `Result` and the guide's `Res` have them) |
-| type of left argument to * (int) must agree with the result type (Result<int>) (resolution error) | `var x := Digit(a);` with `:=`: `x` is the whole `Result<int>`, not the digit | `:-` instead of `:=` |
+| The right-hand side of ':-', which is of type '`Opt<int>`', must have functions 'IsFailure()', 'PropagateFailure()', and 'Extract()' (resolution error: nothing verifies) | the type after `:-` is not failure-compatible | add the three members after the constructors (as `Result` and the guide's `Res` have them) |
+| type of left argument to * (int) must agree with the result type (`Result<int>`) (resolution error) | `var x := Digit(a);` with `:=`: `x` is the whole `Result<int>`, not the digit | `:-` instead of `:=` |
 | Function body type mismatch (expected int, got Res<?>) (resolution error) | `:-` inside a function whose result type is not failure-compatible: on a failure, the value would be a `Res`, not an `int` | `:-` only in a function (or method) that returns the failure-compatible type |
 | destructor 'value' can only be applied to datatype values constructed by 'Ok' | `Digit(a).value` read without knowing `Digit(a)` is an `Ok` | read the value through `:-`, or after a test `Digit(a).Ok?` |
 

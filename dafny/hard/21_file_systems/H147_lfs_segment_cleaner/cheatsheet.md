@@ -54,7 +54,7 @@ checkpoints on a copy of `problem.dfy` with `tools/check-file <copy>`.
 | this loop invariant could not be proved on entry | the invariant is false before the first pass, e.g. a count stated against the final set instead of the part scanned so far | state it for the slots scanned so far (`Done(files, s, j)`) |
 | index out of range | an index not known to be in range: the write cursor (R4), a row of `files2` (shape invariant), the disk length, or an owner read from the summary without bound checks | the bound invariant, or a bound check in the code |
 | assertion might not hold | the asserted fact is not known there, or is false on some path (a witness assert outside its `if`) | put the assert where it holds |
-| sequence update requires the value to have the element type of the sequence (got seq<int>) | a one-line nested update `g[r := g[r][c := v]]` with `v` a parameter or a call; rejected before verification | update the row first in a typed local (R6) |
+| sequence update requires the value to have the element type of the sequence (got `seq<int>`) | a one-line nested update `g[r := g[r][c := v]]` with `v` a parameter or a call; rejected before verification | update the row first in a typed local (R6) |
 | assignment to non-ghost variable is not allowed in this context, because the statement is in a ghost context | an `if` on a ghost predicate (`LiveAt`) guards compiled assignments | test liveness with compiled code |
 | out-parameter … might be uninitialized at this return point | the method returns without assigning every result (the empty body) | assign `files2`, `disk2`, `sum2`, `live` first |
 
@@ -248,7 +248,7 @@ described, not fixed.
   moved, `NoneIn` gives the same guarantee.
 - **A one-line nested update is a type error.** `files2 := files2[ino := files2[ino][off :=
   Addr(t, live)]];` is rejected before verification with "sequence update requires the value to
-  have the element type of the sequence (got seq<int>) (covariant type parameter would require
+  have the element type of the sequence (got `seq<int>`) (covariant type parameter would require
   int <: nat)". With a call (or a parameter) as the new value, Dafny types the inner update as
   `seq<int>`. Update the row in a typed local first
   (`var row: seq<nat> := files2[ino][off := Addr(t, live)];`). The one-liner is accepted only

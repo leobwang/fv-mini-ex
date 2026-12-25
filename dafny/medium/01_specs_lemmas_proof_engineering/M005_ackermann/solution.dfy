@@ -1,8 +1,8 @@
 // M005 | Ackermann | 10-15 min | lexicographic decreases, induction
 // GOAL
-//   Prove closed forms of Ack(1, n) and Ack(2, n), and make the Drain loop provably terminate.
-//   Both lemmas are {:induction false}: Dafny's automatic induction is off, so the induction
-//   hypothesis is a recursive call you write yourself.
+//   Prove closed forms of Ack(1, n) and Ack(2, n), and make the Drain loop provably terminate
+//   (its code is frozen; you add the measure). Both lemmas are {:induction false}: Dafny's
+//   automatic induction is off, so the induction hypothesis is a recursive call you write yourself.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -72,11 +72,12 @@ lemma {:induction false} Ack2(n: nat)
 
 // BEGIN SPEC
 method Drain(m0: nat, n0: nat)
-// END SPEC
 {
   var m, n := m0, n0;
   while m > 0 || n > 0
+// END SPEC
     decreases m, n
+// BEGIN SPEC
   {
     if n > 0 {
       n := n - 1;
@@ -85,6 +86,7 @@ method Drain(m0: nat, n0: nat)
     }
   }
 }
+// END SPEC
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Unfold Ack(1, n) and Ack(2, n) once by hand: which smaller instances appear? In Drain: which

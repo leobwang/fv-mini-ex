@@ -2,7 +2,7 @@
 // GOAL
 //   Find key in a sorted array in O(log n) steps: an index holding key, or -1 if absent.
 //   The such-that operator `:|` is banned: `if key in a[..] { idx :| … }` would pick an index
-//   with no search at all.
+//   with no search at all. The check does not see the number of steps: a linear scan passes too.
 // BANNED: :|
 //
 // GUIDE

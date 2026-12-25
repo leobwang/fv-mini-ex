@@ -67,7 +67,6 @@ H1. Pow2Mono is an induction on the distance n - m (R1, R2): if m < n, compare P
 H2. Pow2Mono: one recursive call under `if m < n` that shrinks n, so the default termination
     measure accepts it (R1, R2). SortedMap: a forall statement over all pairs (i, j) whose body
     calls Pow2Mono at the pair's elements (R4; W1 does the same with one index).
-H3. Pow2Mono:  if m < n { Pow2Mono(m, n - 1); }
-    SortedMap: forall i, j | 0 <= i < j < |s| ensures MapPow2(s)[i] <= MapPow2(s)[j] { … }
-               with the R4 call Pow2Mono(s[i], s[j]); as its body.
+H3. SortedMap: forall i, j | 0 <= i < j < |s| ensures MapPow2(s)[i] <= MapPow2(s)[j] { … }
+    Its body is the R4 call: Pow2Mono at the two elements this range is about.
 */

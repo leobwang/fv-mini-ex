@@ -53,12 +53,10 @@ lemma {:induction false} Pow2BeatsSquare(n: nat)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Base 4, so the recursive call is guarded by n > 4 (R1). In the step, what must hold for
     2 * (n - 1)^2 >= n^2? Expand n^2 = (n - 1)^2 + 2(n - 1) + 1.
-H2. Pow2BeatsSquare(n - 1); then calc { Pow2(n); == 2 * Pow2(n - 1); >= 2 * ((n - 1) * (n - 1));
-    == …; >= n * n; } (R1, R2). Split 2 * (n - 1)^2 into (n - 1)^2 + (n - 1)^2 and bound the
-    second copy below by a multiple of n - 1: that step is the nonlinear one, and its hint is a
-    helper lemma over k (R3, as in W1).
+H2. The induction hypothesis Pow2BeatsSquare(n - 1), then a calc: Pow2(n), unfold it once, use the
+    hypothesis in a >= step, go on to n * n (R1, R2). Split 2 * (n - 1)^2 into (n - 1)^2 +
+    (n - 1)^2 and bound the second copy below by a multiple of n - 1: that step is the nonlinear
+    one, and its hint is a helper lemma over k (R3, as in W1).
 H3. lemma SquareAbove(k: nat) requires k >= 4 ensures k * k >= 4 * k {}
-    … == (n - 1) * (n - 1) + (n - 1) * (n - 1);
-      >= { SquareAbove(n - 1); } (n - 1) * (n - 1) + 4 * (n - 1);
-      >= n * n;
+    Called at n - 1, it turns one of the two copies of (n - 1) * (n - 1) into 4 * (n - 1).
 */

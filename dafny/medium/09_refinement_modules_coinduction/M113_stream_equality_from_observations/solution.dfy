@@ -130,12 +130,8 @@ H1. NthMap and PrefixEq are inductions on a nat (the cycle n, the depth k): call
 H2. PrefixEq for k > 0: the heads by an assert at cycle 0 (R3), the tails' hypothesis by a
     forall statement shifting n to n + 1 (R4), then the call (W1). MapFusion: a forall over n
     with three NthMap calls, then EqFromNth (W3).
-H3. NthMap:    if n > 0 { NthMap(f, s.tail, n - 1); }
-    PrefixEq:  if k > 0 { assert Nth(s, 0) == Nth(t, 0);
-                 forall n: nat ensures Nth(s.tail, n) == Nth(t.tail, n) { assert Nth(s, n + 1) == Nth(t, n + 1); }
-                 PrefixEq(s.tail, t.tail, k - 1); }
-    EqFromNth: forall k: nat ensures s ==#[k] t { PrefixEq(s, t, k); }
-    MapFusion: forall n: nat ensures Nth(Map(f, Map(g, s)), n) == Nth(Map(x => f(g(x)), s), n)
-                 { NthMap(f, Map(g, s), n); NthMap(g, s, n); NthMap(x => f(g(x)), s, n); }
-               EqFromNth(Map(f, Map(g, s)), Map(x => f(g(x)), s));
+H3. PrefixEq, the tails' hypothesis:
+      forall n: nat ensures Nth(s.tail, n) == Nth(t.tail, n) { … }
+    Its body is one assert, the hypothesis on s and t: at which cycle is Nth of s Nth(s.tail, n)?
+    EqFromNth and MapFusion each start with a forall statement of the same form.
 */

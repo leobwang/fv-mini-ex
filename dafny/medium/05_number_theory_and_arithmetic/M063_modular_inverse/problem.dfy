@@ -34,9 +34,9 @@
      With g >= 2, the verifier then rules out the value 1 by itself.                         R5
   5. Give each of steps 3 and 4 its own helper lemma above ModInverse (outside the spec), for
      ONE x in step 4, and call it. Inline, the method has too much to search at once.         W1
-  Checkpoints. Empty body: three errors "a postcondition could not be proved on this return
-  path", one per ensures clause (on `r.value < m`, on `(a * r.value) % m == 1` and on
-  `forall x: int :: (a * x) % m != 1`), and "out-parameter 'r', which is subject to
+  Checkpoints. Empty body: four errors. Three are "a postcondition could not be proved on this
+  return path", one per ensures clause (on `r.value < m`, on `(a * r.value) % m == 1` and on
+  `forall x: int :: (a * x) % m != 1`); the fourth is "out-parameter 'r', which is subject to
   definite-assignment rules, might be uninitialized at this return point". Steps 1–4 written
   inline, with no helper lemma: "Verification out of resource (ModInverse)". Without the call
   of step 3, or without the forall statement of step 4: the same. The step-3 helper with an
@@ -143,8 +143,6 @@ H2. One helper lemma per case, above ModInverse (W1):
     m times the quotient (a * x) / m; DividesLinear with those coefficients.
 H3. InverseCase: ModAddMul(1, -v - a * (u / m), m);  (one call that works. Another:
       assert a * (u % m) + (a * (u / m) + v) * m == 1;  ModAddMul(a * (u % m), a * (u / m) + v, m);)
-    NoInverseAt: DividesLinear(g, a, m, x, -((a * x) / m));
-    ModInverse: var g, u, v := ExtGcd(a, m);
-      if g == 1 { InverseCase(a, m, u, v); r := Some(u % m); }
-      else { forall x: int ensures (a * x) % m != 1 { NoInverseAt(a, m, g, x); } r := None; }
+    NoInverseAt is one DividesLinear call: read its two coefficients off H2's last sentence.
+    In ModInverse, NoInverseAt is called inside the forall statement over x.
 */

@@ -31,7 +31,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E124` checks that.
 | Dafny says | It means | Usual fix |
 |---|---|---|
 | a postcondition could not be proved on this return path (at a lemma's `{}`; related location: one `ensures`) | the function the lemma talks about gives a different answer for that case | read the `ensures` line: it names the order and event; fix that case of the function |
-| the same error on a lemma over every order (`Absorbing`, `NoOverfill`) | some status or event, not shown, breaks it | probe concrete cases with `assert` in a lemma of your own (R4) |
+| the same error on a lemma over every order (`Absorbing`, `NoOverfill`, `EveryOrder`, `Ignored`) | some status or event, not shown, breaks it | probe concrete cases with `assert` in a lemma of your own (R4) |
 | assertion might not hold | the asserted fact is not known there; on constructor values, it is false | read it as "false" and try another value |
 | unresolved identifier: q | `q` used in a case that does not bind it (`case Fill =>`, or outside the `match`) | write `case Fill(q) =>` (R1) |
 | value does not satisfy the subset constraints of 'nat' | an `int` that may be negative stored in a `nat` (e.g. `var left: nat := o.qty - o.cum;`) | compare `o.qty - o.cum` directly, or store it in an `int` |
@@ -57,9 +57,9 @@ are the only transitions:
 Every other pair is a no-op: `Step(o, e) == o`. That covers an event the exchange would not
 send in that status, a fill of 0 lots or of more than the `qty - cum` lots left, and a cancel that
 arrives after the last fill ("too late to cancel"). The frozen lemmas are the specification: tests
-at a 10-lot order for each event, `Absorbing` (a terminal order ignores every event) and
-`NoOverfill` (`cum` never passes `qty`). Their proofs are frozen as `{}`; you write only `Step`'s
-body.
+at a 10-lot order for each event, `Absorbing` (a terminal order ignores every event),
+`NoOverfill` (`cum` never passes `qty`), `EveryOrder` (each row of the table, for every `qty` and
+`cum`) and `Ignored` (the no-ops). Their proofs are frozen as `{}`; you write only `Step`'s body.
 
 ### One case per event
 
@@ -155,13 +155,13 @@ overfill it. `Step` is W1 with two more events and the order's names: `Fill(q)` 
 
 - **Filled is decided by the new `cum`.** `if o.cum == o.qty then Filled` tests the old value;
   the fill that completes the order (`Fill(6)` at `cum = 4`) then stays `PartiallyFilled`, and
-  `Fills` fails on that line. Use `o.cum + q`.
+  `Fills` and `EveryOrder` fail. Use `o.cum + q`.
 - **Too late to cancel.** `case Cancel => o.(st := Canceled)` cancels a `Filled` order, and also a
-  `PendingNew` one: `Absorbing` and the `PendingNew` line of `Cancels` fail. A filled order's lots
-  are executed; a cancel cannot undo them.
+  `PendingNew` one: `Absorbing`, `Ignored` and the `PendingNew` line of `Cancels` fail. A filled
+  order's lots are executed; a cancel cannot undo them.
 - **The fill bound is part of the guard.** Without `q > o.qty - o.cum`, `Fill(7)` at `cum = 4`
-  overfills to 11 lots: `Fills` and `NoOverfill` fail. Without `q == 0`, `Fill(0)` turns a `New`
-  order into `PartiallyFilled` with nothing filled.
+  overfills to 11 lots: `Fills`, `NoOverfill` and `Ignored` fail. Without `q == 0`, `Fill(0)` turns
+  a `New` order into `PartiallyFilled` with nothing filled.
 - **`o.qty - o.cum` is an `int`.** Comparing it is fine. Storing it in a `nat`
   (`var left: nat := o.qty - o.cum;`) gives "value does not satisfy the subset constraints of
   'nat'", because the verifier does not know `cum <= qty` for every order.

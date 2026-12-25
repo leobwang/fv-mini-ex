@@ -41,15 +41,16 @@ lemma DividesLinear(d: int, a: int, b: int, x: int, y: int)
   5. Every common divisor divides g: a forall statement over d whose body calls the GIVEN lemma
      at d. g is a combination of a and b (step 3), so nothing else about d is needed. It may go
      after the if (both paths) or in the recursive branch only; the base case needs nothing.  R4, W1
-  Checkpoints. Empty body: eight errors, of which ./check shows the first five (Dafny's default
-  --error-limit 5). "a postcondition could not be proved on this return path" on each conjunct of
-  ensures g > 0 && Divides(g, a) && Divides(g, b), on ensures a * x + b * y == g and on the
-  ensures forall; and "out-parameter 'x', which is subject to definite-assignment rules, might be
-  uninitialized at this return point" (and 'g', 'y'). No ensures holds for free.
-  Without either witness of step 1, or without step 4: one error, "a postcondition could not be
-  proved on this return path" on ensures g > 0 && Divides(g, a) && Divides(g, b). Without step 5:
-  "Verification out of resource (ExtGcd)". A wrong formula in step 3: "assertion might not hold"
-  on the assert; with the assert deleted, "Verification out of resource (ExtGcd)" instead.
+  Checkpoints. Empty body: eight errors, of which Dafny reports the first five (its default
+  --error-limit 5); ./check -v prints those five in full. "a postcondition could not be proved on
+  this return path" on each conjunct of ensures g > 0 && Divides(g, a) && Divides(g, b), on
+  ensures a * x + b * y == g and on the ensures forall; and "out-parameter 'x', which is subject
+  to definite-assignment rules, might be uninitialized at this return point" (and 'g', 'y'). No
+  ensures holds for free. Without either witness of step 1, or without step 4: one error, "a
+  postcondition could not be proved on this return path" on ensures g > 0 && Divides(g, a) &&
+  Divides(g, b). Without step 5: "Verification out of resource (ExtGcd)". A wrong formula in step
+  3: "assertion might not hold" on the assert; with the assert deleted, "Verification out of
+  resource (ExtGcd)" instead.
 */
 
 // BEGIN SPEC
@@ -73,8 +74,6 @@ H2. New coefficients: substitute a % b == a - (a / b) * b and regroup by a and b
     identity right after. g divides a: the GIVEN lemma at a combination of b and a % b that
     equals a (R3). The last ensures: a forall statement calling the GIVEN lemma at each d with
     the final x, y (R4).
-H3. Base: g, x, y := a, 1, 0; assert a == a * 1; assert 0 == a * 0;
-    Step: var g', x', y' := ExtGcd(b, a % b);  g, x, y := g', y', x' - (a / b) * y';
-    then DividesLinear(g, b, a % b, a / b, 1);  and after the if:
-    forall d | Divides(d, a) && Divides(d, b) ensures Divides(d, g) { DividesLinear(d, a, b, x, y); }
+H3. After var g', x', y' := ExtGcd(b, a % b); the new coefficients are y' for a and
+    x' - (a / b) * y' for b.
 */

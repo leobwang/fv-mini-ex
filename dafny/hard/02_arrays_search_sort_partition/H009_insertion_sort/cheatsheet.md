@@ -142,6 +142,8 @@ The exercise combines the two: `InsertionSort` is W1's outer loop around `Insert
 
 ## Traps
 
+- **Any correct sort meets the `ensures`.** The spec cannot tell insertion sort from another
+  in-place sort. Follow the milestones: they are the insertion step and its invariant.
 - **The guard order matters.** `while j > 0 && a[j - 1] > a[j]` is safe; `while a[j - 1] > a[j] &&
   j > 0` gives "index out of range" four times on the `while` line (twice at `a[j - 1]`, twice at
   `a[j]`) and "function precondition could not be proved" on the `SortedExcept` invariant (measured

@@ -28,12 +28,12 @@ datatype QP = QP(state: QPState, sq: seq<int>, rq: seq<int>)
   2. Then the refusal answer, qp' := qp. It is already right whenever ok is false.          R1
   3. Only if ok: replace it by qp with wr added at the end of sq, one datatype update
      that names only the field that changes.                                                R2
-  Checkpoints. The empty body: three errors "a postcondition could not be proved on this
-  return path", one per ensures, plus "out-parameter … might be uninitialized" for ok and
-  for qp' (an out-parameter must be assigned on every path). Steps 1–2 without step 3:
-  one such error, related location ok ==> qp' == qp.(sq := qp.sq + [wr]). The same error
-  for wr added at the front ([wr] + qp.sq). A test that also lets RTR post: one such
-  error, related location ok == (qp.state == RTS).
+  Checkpoints. The empty body: five errors. Three are "a postcondition could not be proved on
+  this return path", one per ensures; the other two are "out-parameter … might be
+  uninitialized", for ok and for qp' (an out-parameter must be assigned on every path). Steps 1–2
+  without step 3: one such error, related location ok ==> qp' == qp.(sq := qp.sq + [wr]). The same
+  error for wr added at the front ([wr] + qp.sq). A test that also lets RTR post: one such error,
+  related location ok == (qp.state == RTS).
 */
 
 // BEGIN SPEC

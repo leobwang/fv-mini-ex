@@ -39,6 +39,18 @@ name), a file owning a block marked free (the allocator would hand it out twice)
 `Consistent(d)` is the clean state: `LeakOnly`, every `nlink` equal to its `Count`, and no block
 with two owners.
 
+**What a crash must preserve.** `LeakOnly` looks at the crash state alone. It accepts a file whose
+blocks were dropped, two files that own the same block, and an unrelated name that vanished.
+`Preserved(d, c, a, b)` compares the crash state `c` with the disk `d` before the rename:
+
+- every inode in `c` is an inode of `d` with the same `blocks` (its `nlink` may differ). `d` is
+  `Consistent`, so no block has two owners in `c` either;
+- `src` is the old `src`, or the old one without `a`;
+- `dst` is the old `dst`, or the old one with `b` naming `f`;
+- `a` is still in `src`, or `b` already names `f`.
+
+The rename is still not atomic: a crash can leave both names, and spare links are allowed.
+
 **The rename.** `PosixRename(d, a, b)` is `rename("src/a", "dst/b")` done at once: `b` in `dst`
 names `f`, the inode `a` named, and `a` leaves `src`. If `b` named a file `g` before, `g` loses a
 link; if that was its last, `g` leaves the inode table and its blocks leave the bitmap. You pick
@@ -84,9 +96,9 @@ exercise, copy `solution.dfy` or your own file and run `tools/check-file <copy>`
 
 Statement: a compiled function giving the writes of the rename as a sequence of `Write` values,
 in an order you choose. Its `ensures InBounds(…)` holds by itself for writes to blocks 0 to 3.
-The order is checked by `RenameCrashSafe` (every prefix must be `LeakOnly`), the end state by
-`RenameDone`. Five writes do it, in the order of the rule table above. For the last two, the
-inode table and the bitmap of `PosixRename(d, a, b)` itself are the right values: then the end
+The order is checked by `RenameCrashSafe` (every prefix must be `LeakOnly` and `Preserved`), the end
+state by `RenameDone`. Five writes do it, in the order of the rule table above. For the last two,
+the inode table and the bitmap of `PosixRename(d, a, b)` itself are the right values: then the end
 state is `PosixRename(d, a, b)` block by block.
 
 There is no guide entry for this part: it is a design decision, and SKELETON · RenamePlan lists
@@ -145,11 +157,11 @@ at `0, 1, 2, 3, 4` and needs one more R3-style assert, `p[..5] == p`: the last c
 
 ## Part 3 · `RenameCrashSafe`
 
-Statement: for every crash point `k`, the disk is `LeakOnly`, `f` is still named by some entry
-(`Count(…, f) >= 1`), and if `b` existed it still does. The milestones split the crash points
-into the directory phase (`Early`, `k <= 3`) and the clean-up phase (`Late`, `k` = 4 or 5), which
-keeps each proof small. In each phase the verifier computes the
-crash state from the `CrashStep` calls; what it cannot do alone is count entries.
+Statement: for every crash point `k`, the disk is `LeakOnly` and `Preserved`, `f` is still named by
+some entry (`Count(…, f) >= 1`), and if `b` existed it still does. The milestones split the crash
+points into the directory phase (`Early`, `k <= 3`) and the clean-up phase (`Late`, `k` = 4 or 5),
+which keeps each proof small. In each phase the verifier computes the crash state from the
+`CrashStep` calls; what it cannot do alone is count entries.
 
 ### Counting entries under an opaque function
 
@@ -249,7 +261,10 @@ This is `Late`'s freed-inode case: after the clean-up write `g` has left the ino
   statement. That state is a real bug: unlinking one name would free a file that still has the
   other.
 - **Do not drop `a` before `b` is on disk.** With `src` written first, a crash can leave `f` named
-  by nothing: `Early`'s `Count(…) >= 1` fails.
+  by nothing: `Early`'s `Preserved(…)` fails on its last clause.
+- **Raise the link count, and nothing else.** The first write must keep `t[f].blocks`. Another set
+  there still ends in the right final disk, but a crash after that write leaves `f` with the wrong
+  blocks: `Early`'s `Preserved(…)` fails on its clause about blocks.
 - **Free the inode before its blocks.** The bitmap written before the final inode table leaves `g`
   owning blocks marked free: `Late` fails on `LeakOnly`'s last clause.
 - **`Names` is opaque.** A set equation about `Names` without `reveal Names();` in that lemma gives

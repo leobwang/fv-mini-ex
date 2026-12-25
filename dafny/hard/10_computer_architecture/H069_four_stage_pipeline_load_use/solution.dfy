@@ -250,7 +250,7 @@ function Flush(prog: seq<Instr>, p: Pipe): ISA
   case Some(k) => Exec(prog[k], Drain(p))
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; FwdOk uses Drain)
 // The state once the two oldest instructions in flight have landed: w, then e. pc is fpc.
 function Drain(p: Pipe): ISA
   requires |p.x| == 32
@@ -382,20 +382,7 @@ H2. Fwd(p, r) == Rd(Drain(p).x, r) whenever e is not a load writing r (FwdOk). D
     otherwise NormalStep, then witness 1. NormalStep: match on the instruction at d, empty
     cases. RunRefines: for n > 0, recurse on n - 1, name k with :|, call Commute at PRun(prog,
     p, n - 1), name its j with :|; the witness is k + j.
-H3. Fwd:    if r == 0 then 0
-            else if p.e.Some? && p.e.v.EAlu? && p.e.v.rd == r then p.e.v.val
-            else if p.w.Some? && p.w.v.rd == r then p.w.v.val
-            else p.x[r]
-    Drain:  ISA(p.fpc, Commit(Commit(p.x, p.w), MemOut(p.e, p.m)), MemNext(p.e, p.m))
-    Flush:  match p.d case None => Drain(p) case Some(k) => Exec(prog[k], Drain(p))
-    NormalStep:  match p.d case None => case Some(k) => match prog[k] case Arith(_, _, _, _) =>
-                 case Addi(_, _, _) => case Lui(_, _) => case Lw(_, _, _) => case Sw(_, _, _) =>
-    Commute:     if Stall(prog, p) { assert Flush(prog, PStep(prog, p)) == IRun(prog, Flush(prog, p), 0); }
-                 else { NormalStep(prog, p);
-                        assert Flush(prog, PStep(prog, p)) == IRun(prog, Flush(prog, p), 1); }
-    RunRefines (n > 0):  RunRefines(prog, p, n - 1);
-                 var k: nat :| k <= n - 1 && Flush(prog, PRun(prog, p, n - 1)) == IRun(prog, Flush(prog, p), k);
-                 Commute(prog, PRun(prog, p, n - 1));
-                 var j: nat :| j <= 1 && Flush(prog, PRun(prog, p, n)) == IRun(prog, Flush(prog, PRun(prog, p, n - 1)), j);
-                 if j == 1 { assert Flush(prog, PRun(prog, p, n)) == IRun(prog, Flush(prog, p), k + 1); }
+H3. Fwd's test for the newer latch: p.e.Some? && p.e.v.EAlu? && p.e.v.rd == r
+    One case comes before it and two after it. In RunRefines, the :| that names j repeats
+    Commute's exists at PRun(prog, p, n - 1), with PRun(prog, p, n) for the state after that cycle.
 */

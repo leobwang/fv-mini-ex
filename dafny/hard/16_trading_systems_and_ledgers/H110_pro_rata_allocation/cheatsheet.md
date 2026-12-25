@@ -204,7 +204,7 @@ the FIFO clause so far (an order with more than its base has only full orders be
   harmless-looking reordering can break it.
 - **"Verification out of resource" does not mean false.** It names the method or lemma whose
   proof the solver gave up on. In `BaseAlloc` and `FloorLe` a missing fact shows this way (no
-  `FloorLe` forall, no `CancelT` call, no `MulMono` call), not as a named postcondition.
+  `FloorLe` forall, no `MulMono` call, sometimes no `CancelT` call), not as a named postcondition.
 - **`SumScaleLe` carries `{:induction false}`.** Dafny's automatic induction would prove it with
   an empty body. The attribute makes the milestone a real exercise: its recursive call on
   `q[1..]` and `b[1..]` is yours (R3).

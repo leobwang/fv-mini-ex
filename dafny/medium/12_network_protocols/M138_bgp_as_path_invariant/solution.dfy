@@ -168,6 +168,6 @@ H1. Route is checked one hop at a time; ValidPath speaks of the whole path. Brid
 H2. lemma {:induction false} RouteIsValid(u: AS, p: seq<AS>) requires Route(u, p)
     ensures ValidPath(u, p) decreases |p|, with a recursive call on the rest when |p| > 1
     (W1_climb has the same shape).
-H3. In the helper:  if |p| > 1 { RouteIsValid(p[1], p[1..]); }
-    In InvSafe:     forall u: AS | s.best[u] != [] { RouteIsValid(u, s.best[u]); }
+H3. In the helper, when |p| > 1: RouteIsValid(p[1], p[1..]);
+    In InvSafe, the forall statement ranges over the u for which Inv gives Route(u, s.best[u]).
 */

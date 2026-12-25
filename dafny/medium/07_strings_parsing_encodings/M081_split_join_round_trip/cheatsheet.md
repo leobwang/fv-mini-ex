@@ -42,7 +42,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M081` checks that.
 | this loop invariant could not be proved on entry | the invariant is false before the first pass | check it at the start values (`parts == []`, `cur == ""`, `i == 0`) |
 | function precondition could not be proved (+ related location: the function's `requires`) | a function is applied, here inside an `ensures` or invariant, where its `requires` is not known | apply it only to arguments that meet the `requires` (R3): a list with one more string at the back is never empty (W1) |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
-| type of right argument to + (string) must agree with the result type (seq<string>) | `parts + cur` adds a string to a list of strings: rejected before verification | `parts + [cur]`: a list of one string (R2) |
+| type of right argument to + (string) must agree with the result type (`seq<string>`) | `parts + cur` adds a string to a list of strings: rejected before verification | `parts + [cur]`: a list of one string (R2) |
 
 ---
 
@@ -166,9 +166,9 @@ non-empty list, and a trailing empty field is still a field.
 - **Which half of `A && B`?** For `ensures |parts| > 0 && Join(parts, sep) == s` Dafny reports each
   half separately, with the related location under `>` or under `==`. Read the caret.
 - **Brackets.** `parts + cur` is rejected before verification: "type of right argument to +
-  (string) must agree with the result type (seq<string>)". `cur + s[i]` is rejected too, but none
+  (string) must agree with the result type (`seq<string>`)". `cur + s[i]` is rejected too, but none
   of the five errors is on that line: Dafny then takes `cur` to be a `char`. Three errors read
-  "type of right argument to + (seq<char>) must agree with the result type (seq<string>)", at
+  "type of right argument to + (`seq<char>`) must agree with the result type (`seq<string>`)", at
   each `parts + [cur]` (the `Join` invariant, the close in the body, the close after the loop),
   and two read "RHS (of type string) not assignable to LHS (of type char)", at `var cur := "";`
   and `cur := "";`. Append a one-element sequence: `parts + [cur]`, `cur + [s[i]]`.

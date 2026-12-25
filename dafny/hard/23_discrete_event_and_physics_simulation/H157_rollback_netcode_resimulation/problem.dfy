@@ -258,7 +258,7 @@ lemma {:induction false} ResimOK(step: (State, Input, Input) -> State, ring: seq
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; 5 other declarations use Inv)
 // Inv: the inductive invariant you design (SKELETON step 3), with its first and last obligations.
 ghost predicate Inv(step: (State, Input, Input) -> State, s0: State, p: Peer)
 {

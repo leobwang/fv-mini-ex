@@ -116,6 +116,9 @@ own lemma `SumSnoc` for `R1_window`.
 
 ## Traps
 
+- **`Sum` is ghost** (for the specification only). `t := Sum(a[..]);` is rejected before
+  verification: "a call to a ghost function is allowed only in specification contexts". The
+  `ensures` and the invariants may use it.
 - **`Sum` peels off the LAST element.** `Sum(s[..i + 1])` unfolds to `Sum(s[..i + 1][..i]) + s[i]`,
   not to `Sum(s[..i]) + s[i]`: the recursive call sees a slice of a slice (R1).
 - **Asserting an equation between two `Sum`s does not trigger extensionality.** Only an equation

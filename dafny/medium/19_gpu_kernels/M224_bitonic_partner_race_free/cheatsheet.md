@@ -31,7 +31,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny M224` checks that.
 
 | Dafny says | It means | Usual fix |
 |---|---|---|
-| a postcondition could not be proved on this return path, with "Related location: this proposition could not be proved" at `forall a, b :: a in ph && b in ph ==> !Conflict(a, b)` | some pair of writes in the phase could not be shown conflict-free: the verifier lacks a fact about their addresses | the missing fact about Partner, lifted to every thread (R5) |
+| a postcondition could not be proved on this return path, with "Related location: this proposition could not be proved" at `forall a, b :: a in ph && b in ph ==> !Conflict(a, b)` | some pair of writes in the phase could not be shown conflict-free: the verifier lacks a fact about their addresses | the missing fact about Partner at the threads of the pair, inside a `forall` statement over pairs (R5, W1) |
 | a postcondition could not be proved on this return path (related location: your helper's `ensures`) | the helper's fact does not follow from what is known; for a conversion helper, usually a missing `reveal` | `reveal ToBv(), ToInt();` (R1), or the crossing lemma call that supplies it (R4) |
 | Verification out of resource | the verifier gave up: here, int and bit-vector arithmetic mixed in one proof | keep each crossing in its own small lemma (R1, R2), and compose without revealing (R4) |
 | a precondition for this call could not be proved | a lemma's `requires` does not hold at the call; for the bv8-to-int helper, usually "the argument is below 128" | add `ToBv(t) < 128` to the int-to-bv8 crossing lemma's `ensures`; R3's bit fact then gives `ToBv(t) ^ j < 128` by itself |
@@ -120,9 +120,9 @@ int-to-bv8 crossing ensure that too.
 
 **R5 · `forall t | P(t) ensures Q(t) { L(t); }`** changes the **context**. A lemma call gives
 its fact for ONE thread. The `forall` statement proves `Q` for an arbitrary `t` (its body runs
-once, on a fresh `t`), and afterwards `forall t :: P(t) ==> Q(t)` is known. The verifier then
-uses it at every matching term that comes up later, including the threads behind two arbitrary
-accesses of a set, which no single call could name. Placeholders: `m: bv8` with `m != 0`, the
+once, on a fresh `t`), and afterwards `forall t :: P(t) ==> Q(t)` is known. The statement can
+range over several variables: over two arbitrary accesses `x`, `y` of a set, its body can call the
+lemma at the thread of each, which no single call outside could name (W1). Placeholders: `m: bv8` with `m != 0`, the
 lemma `R4_mate_twice` as `L`.
 
 | Experiment | Verifier |
@@ -134,14 +134,16 @@ lemma `R4_mate_twice` as `L`.
 **W1 · R4 + R5:** a "swap with your mate" step of 90 workers is `Clean`. Worker `t` is active
 when `Mate(t, m) > t` and then stores into `Me(t) = t` and `Mate(t, m)`. Two different workers
 clash only when two mate cells are equal, or an own cell is another active worker's mate cell.
-With "`Mate` is its own inverse" (R4) lifted to every worker (R5), the verifier rules out both
-by itself: equal mate cells give equal workers (apply `Mate` to both), and `t == Mate(u, m)`
-gives `Mate(t, m) == u < t`, so `t` is not active. It also splits the set-comprehension cases
-by itself, so the one `forall` statement is the whole proof.
+So take two arbitrary stores `x`, `y` of the step in a `forall` statement (R5), and state
+"`Mate` is its own inverse" (R4) at the worker of each. The verifier rules out both cases by
+itself: equal mate cells give equal workers (apply `Mate` to both), and `t == Mate(u, m)` gives
+`Mate(t, m) == u < t`, so `t` is not active. It also splits the set-comprehension cases by itself,
+so the one `forall` statement is the whole proof.
 
 | Experiment | Verifier |
 |---|---|
-| off W1 `forall t \| 0 <= t < N ensures 0 <= Mate(t, m) < 256 && Mate(Mate(t, m), m) == t { R4_mate_twice(t, m); }` | ✗ postcondition `ensures Clean(MateStep(m))` |
+| off W1 `R4_mate_twice(x.who, m);` | ✗ forall postcondition `ensures !Clash(x, y)` |
+| off W1 `R4_mate_twice(y.who, m);` | ✗ forall postcondition `ensures !Clash(x, y)` |
 
 The exercise's step is W1's with 128 threads and a power-of-two `j`, so the partners stay
 inside the block: your crossing lemmas carry the bound 128 instead of 256.
@@ -190,10 +192,14 @@ Partner helper's `ensures` as well.
   bv8-to-int one fails its precondition.
 - **One call is one thread.** `PartnerFacts(0, j);` (or any single call) in the race lemma
   leaves the same postcondition error as no call: the threads that matter are the ones behind
-  two arbitrary accesses of the set, so the fact must be lifted with a `forall` statement (R5).
+  two arbitrary accesses of the set, so the call goes inside a `forall` statement (R5).
+- **Range over the pairs, not over the threads.** Lifting the helper to every thread
+  (`forall t | 0 <= t < BLOCK ensures … { PartnerFacts(t, j); }`) is a true fact and may verify, but
+  the verifier must then pick the two threads of each pair by itself. With another random seed of
+  the solver it usually fails. Naming `a.tid` and `b.tid` leaves nothing to pick (W1).
 - **A reveal in the race lemma runs out of resource too.** `reveal ToBv(), ToInt();` as the
-  whole body of `BitonicRaceFree` gives "Verification out of resource" on it. The lifted
-  helper is what the race lemma needs.
+  whole body of `BitonicRaceFree` gives "Verification out of resource" on it. The
+  helper, called at both threads of a pair, is what the race lemma needs.
 - **`ValidJ` is used only for `0 < j < 128`.** The proof needs `j != 0` (so the partner is not
   the thread itself) and `j < 128` (so the partner stays in the block). Bitonic sort runs only
   powers of two, which the spec states, but nothing in the proof uses the single set bit.
@@ -218,7 +224,7 @@ Partner helper's `ensures` as well.
 | a fact about xor of `bv8` values | nothing: bit facts are automatic (`(x ^ j) ^ j == x`, `x ^ j < 128`) | R3 |
 | a fact about `ToInt(ToBv(t) ^ j)` | call the two crossing lemmas, no `reveal` | R4 |
 | a per-thread lemma as a fact about every thread | `forall t \| P(t) ensures Q(t) { L(t, j); }` | R5 |
-| race freedom of a phase built from comprehensions | lift "the partner function is its own inverse" (with its range); the pair cases follow | R5, W1 |
+| race freedom of a phase built from comprehensions | `forall x, y \| x in S && y in S ensures !Conflict(x, y) { L(x.tid, j); L(y.tid, j); }` with "the partner function is its own inverse" as `L` | R5, W1 |
 | an `exists w :: X(w) in S` goal | `assert X(t) in S;` for a concrete `t`, written as `S` writes its elements | R6 |
 | a witness that depends on a case | `if C { assert X(t1) in S; } else { assert X(t2) in S; }` | R6 |
 | see what the verifier knows | uncomment a `// ?` probe, or write `assert F;` | |

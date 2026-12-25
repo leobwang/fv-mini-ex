@@ -170,6 +170,11 @@ one smaller pair, the other case two.
 
 ## Traps
 
+- **`LCS` is ghost** (for the specification only). `len := LCS(a, b, |a|, |b|);` is rejected before
+  verification: "a call to a ghost function is allowed only in specification contexts". `Max` is
+  compiled, so the code may call it.
+- **The check does not see the table.** A compiled copy of `LCS` that ensures the same value also
+  verifies, but it takes exponential time and skips every invariant of this problem.
 - **"Out of resource"? Trigger the table invariants** with `{:trigger T[p, q]}` (R4). If `LCS(…)`
   terms trigger them too, every unfolding of `LCS` spawns new instances. This is why the GOAL asks
   for explicit triggers.

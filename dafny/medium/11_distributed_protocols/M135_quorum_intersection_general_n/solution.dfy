@@ -116,8 +116,6 @@ H1. RangeCard is W1 on Range instead of Odds: the recursive call alone is not en
 H2. Helper for RangeCard: every member of Range(m) is in 0 .. m - 1 (empty body, automatic
     induction). SubsetCard: b is a plus what b has beyond a (R3). QuorumsIntersect: bound the
     union, as in W2.
-H3. lemma RangeBound(m: nat) ensures forall x :: x in Range(m) ==> 0 <= x < m { }
-    RangeCard:  if n > 0 { RangeCard(n - 1); RangeBound(n - 1); }
-    SubsetCard: assert b == a + (b - a);
-    QuorumsIntersect: SubsetCard(q1 + q2, Range(n)); RangeCard(n);
+H3. The helper: lemma RangeBound(m: nat) ensures forall x :: x in Range(m) ==> 0 <= x < m { }
+    Next to the recursive call in RangeCard, call it at the argument that shows n - 1 is new.
 */

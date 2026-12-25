@@ -20,7 +20,8 @@ it keeps a tree of collision-free robot positions rooted at the start, and for e
 sample it finds the nearest tree node, steers from it toward the sample by at most one step, and
 adds the new position if the straight move to it hits no obstacle. Once a node reaches the goal
 region, the planner reads the path off the tree by following parent pointers back to the root.
-Its guarantees are about what it outputs: every returned path is collision-free. Here the plane
+Its guarantees are about what it outputs: every returned path is collision-free, its points and
+its edges. Here the plane
 is the integer lattice, obstacles and the goal are closed boxes `[x0, x1] × [y0, y1]`, distance
 is Manhattan, and `Steer` moves along one axis at a time, so every edge is axis-aligned and the
 segment-vs-box test is exact without trigonometry. `EdgeFree` states that axis alignment
@@ -31,8 +32,12 @@ randomness is the input sequence
 over the samples) is the one tree the planner builds; `None` is then a claim about that tree,
 not "I gave up". No definition here is shared word for word with the topic's grid problems
 (E140, M263, …): this planner lives in the plane, not on `Cell`s. Not modelled: robot size (the
-robot is a point), probabilistic completeness, path quality (no RRT\*), and a start that lies
-inside an obstacle (a one-point path has no edge to check).
+robot is a point), probabilistic completeness, and path quality (no RRT\*).
+
+A one-point path has no edge, so checking edges alone would accept a start inside an obstacle.
+`PtFree(z, obs)` says that the point `z` lies in no obstacle. `Plan` requires it of `start`,
+`TreeOk` states it for node 0, and every point of a returned path has it. For the other nodes it
+comes from their edge: `EdgeFree(p, q, obs)` includes both end points, and its `ensures` says so.
 
 ## How to read an entry
 
@@ -153,14 +158,14 @@ first hit, `return true` after the loop.
 ## Part 2 · `Extract`
 
 Statement: for a safe tree (`TreeOk`) and a node `k`, return a path that starts at the root
-`t.nodes[0]`, ends at `t.nodes[k]`, and whose consecutive pairs are all `EdgeFree`; and say which
-path it is: the parent walk of `k`. For that, `Extract` has a second, ghost result `ids`, the
-indices of the path's nodes. `ParentWalk(t, ids, path)` says that `path[i]` is the point of node
-`ids[i]` and that node `ids[i - 1]` is the parent of node `ids[i]`; `ids` starts at 0 and ends at
-`k`. Each node has one parent, so this leaves only one possible path. This is the
-shared problem's core: the parent walk from any node is a collision-free path. `TreeOk` says
-`parent[cur] < cur` for `cur >= 1`, so walking to the parent ends at node 0, and the edge
-from `t.nodes[parent[cur]]` to `t.nodes[cur]` is `EdgeFree`, in the direction the path runs.
+`t.nodes[0]`, ends at `t.nodes[k]`, whose points are all `PtFree` and whose consecutive pairs are
+all `EdgeFree`; and say which path it is: the parent walk of `k`. For that, `Extract` has a second,
+ghost result `ids`, the indices of the path's nodes. `ParentWalk(t, ids, path)` says that `path[i]`
+is the point of node `ids[i]` and that node `ids[i - 1]` is the parent of node `ids[i]`; `ids`
+starts at 0 and ends at `k`. Each node has one parent, so this leaves only one possible path. This
+is the shared problem's core: the parent walk from any node is a collision-free path. `TreeOk` says
+`parent[cur] < cur` for `cur >= 1`, so walking to the parent ends at node 0, and the edge from
+`t.nodes[parent[cur]]` to `t.nodes[cur]` is `EdgeFree`, in the direction the path runs.
 
 ### The walk's counter
 
@@ -214,17 +219,18 @@ and a caller takes both results: `var m, _ := R6_lowest(ps);`. Placeholders: `ps
 | probe `assert m in ps;` | ✓ known |
 
 `Extract` is R5 + R6: `ids` is the ghost result, `ParentWalk` ties it to `path`. The one invariant
-is the last `ensures` with `ids[0] == cur` for `ids[0] == 0`. The other two `ensures` need no
+is the last `ensures` with `ids[0] == cur` for `ids[0] == 0`. The other three `ensures` need no
 invariant of their own: after the loop, `ParentWalk` turns `path[i]` and `path[i + 1]` into a node
-and its child, and `TreeOk` says that edge is `EdgeFree`.
+and its child, and `TreeOk` says that edge is `EdgeFree`, so its end points are `PtFree`; the root
+is `PtFree` by `TreeOk`.
 
 ## Part 3 · `Plan`
 
-Statement: grow the tree from `Tree([start], [0])`, one sample at a time. As soon as a node lies
-in `goal`, return `Some(path)`: a path from `start` into `goal` with every consecutive pair
-`EdgeFree`. Return `None` only when no node of `Grow(Tree([start], [0]), obs, samples, step)`,
-the tree after all samples, lies in `goal` (`NoNodeIn`). `Grow` pins down which tree that is, so
-`None` cannot be a shortcut.
+Statement: `start` lies in no obstacle (`PtFree`). Grow the tree from `Tree([start], [0])`, one
+sample at a time. As soon as a node lies in `goal`, return `Some(path)`: a path from `start` into
+`goal` with every point `PtFree` and every consecutive pair `EdgeFree`. Return `None` only when no
+node of `Grow(Tree([start], [0]), obs, samples, step)`, the tree after all samples, lies in `goal`
+(`NoNodeIn`). `Grow` pins down which tree that is, so `None` cannot be a shortcut.
 
 ### Worked combination
 

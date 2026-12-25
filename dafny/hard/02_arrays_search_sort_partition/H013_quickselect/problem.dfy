@@ -109,7 +109,7 @@ method QuickSelect(a: array<int>, k: int)
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; KeepFence uses Fenced)
 // A fence at m: every element left of m is <= every element from m on.
 ghost predicate Fenced(s: seq<int>, m: int)
 {

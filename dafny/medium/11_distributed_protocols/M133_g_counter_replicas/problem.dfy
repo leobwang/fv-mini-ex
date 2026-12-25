@@ -185,13 +185,11 @@ lemma InvStep(s: State, s': State)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. SumMono is R1 on two sequences at once. InvStep has the shape of W1: split on the step,
     and call SumMono in the two branches where the bound on answers needs it (R2).
-H2. SumMono: when |a| > 0, the recursive call on a[1..] and b[1..]. InvStep: Increment needs
-    Sum(s.incs) <= Sum(s'.incs); Query(i) needs Sum(s.v[i]) <= Sum(s.incs).
-H3. SumMono:  if |a| > 0 { SumMono(a[1..], b[1..]); }
-    InvStep:  if exists i: Node :: Increment(s, s', i) {
-                SumMono(s.incs, s'.incs);
-              } else if exists i: Node :: Query(s, s', i) {
-                var i: Node :| Query(s, s', i);
-                SumMono(s.v[i], s.incs);
-              }
+H2. SumMono: when |a| > 0, the recursive call on a[1..] and b[1..]. InvStep: for each of the two
+    branches write down the inequality between two sums that Inv(s') still lacks, then call SumMono
+    on those two vectors.
+H3. InvStep, inside the branch for Query:
+      var i: Node :| Query(s, s', i);
+      SumMono(s.v[i], s.incs);
+    The Increment branch has one such call: the old bound has to reach the new total.
 */

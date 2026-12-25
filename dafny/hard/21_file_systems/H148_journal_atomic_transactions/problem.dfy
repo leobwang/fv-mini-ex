@@ -26,7 +26,7 @@
 //   survives every later crash). Given after the spec, already proved: three lemmas about Apply,
 //   four about Commits (CommitsTx and CommitsPlan count the commit marks of a plan prefix),
 //   RecoverHome (recovery's replay over a partly checkpointed home region; it calls the milestone
-//   ReplayAbsorbs, so keep that statement), and three definitions the milestones use. The
+//   ReplayAbsorbs, so keep that statement), and three definitions the milestones use. The other
 //   milestones are optional. Atomic and the recursive milestones carry {:induction false}, which
 //   turns off Dafny's automatic induction, so their only induction hypothesis is your recursive
 //   call.
@@ -331,12 +331,19 @@ ghost predicate JournalIs(e: Disk, img: seq<Blk>) {
   8. Atomic: when txs is empty nothing is needed. Otherwise, if k <= |Plan(I)|, assert that
      the two crash prefixes (of Plan(txs) and of Plan(I)) are equal, call Atomic on I, and
      assert that txs[..m] and I[..m] are equal; else CrashInLast at r = k - |Plan(I)|.  R1, R2, W1
+  If CrashTx or CrashInLast runs out of resource although no step is missing, keep the verifier
+  from unfolding what the lemmas already describe: write `hide Apply, Recover;` as a line of its
+  body (`hide f;` makes the body of f unknown from there on), and put the calls that serve one fact
+  only inside `assert … by { … }`. The solution also writes `lemma {:isolate_assertions}` for these
+  two: the verifier then checks each assertion on its own, which is cheaper, and one missing step
+  can give more errors (CrashTx without TxCrash: 7 instead of 5).
   Checkpoints, measured by deleting one step from a solution. "Post" is "a postcondition could
   not be proved on this return path", "pre" is "a precondition for this call could not be
   proved", "slice" is "upper bound below lower bound or above length of sequence", "assert" is
   "assertion might not hold". Every error a deletion causes in that solution is listed; in a
   body written differently a post can move to an inner `if` of yours, and other errors can come
-  or go. For CrashInLast, where that happens most, only the errors to look for are listed.
+  or go; a call missing inside an `assert … by { … }` gives assert at that line. For CrashInLast,
+  where that happens most, only the errors to look for are listed.
   The stub: post on Atomic (both ensures, at the `{`) and on every milestone.
   Atomic. Without the prefix assert (5 errors): post at `if k <= |Plan(I)|` (first ensures),
   pre at the recursive call (related: InBounds), and slice twice plus assert at the txs[..m]
@@ -373,9 +380,9 @@ ghost predicate JournalIs(e: Disk, img: seq<Blk>) {
   ApplyAppend: pre at AfterPlan (related: InBounds); a post may follow. Without AfterPlan: pre
   at CrashTx (related: Home(e) == … && JournalIs(e, Log(I))), once or twice. Without the
   commit-block assert: pre at CrashTx (related: H + LogSize(I) + |tx| < |e| && …), nothing else.
-  Without CrashTx: post at `if r > |tx|` (related: the Home(Recover(…)) line). Without the
-  txs[..m] assert: the same post, or "Verification out of resource (CrashInLast)". Without the
-  count assert: no error.
+  Without CrashTx: post at `if r > |tx|` (related: the Home(Recover(…)) line), or, with the
+  `hide` line, "Verification out of resource (CrashInLast)". Without the txs[..m] assert: the
+  same post, or "Verification out of resource (CrashInLast)". Without the count assert: no error.
   The given RecoverHome without its ReplayAbsorbs call: "Verification out of resource
   (RecoverHome)": the verifier hunts for a proof that needs induction until the limit.
   Try a checkpoint on a copy: tools/check-file <copy>.
@@ -392,8 +399,9 @@ lemma {:induction false} Atomic(d0: Disk, txs: seq<seq<Write>>, k: nat)
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (keep this statement: the given RecoverHome above calls it; the proof is yours)
 // A crash during the checkpoint, then a full replay: the replay absorbs what already landed.
+// If you do replace it, change the call in RecoverHome's body too: that body is not frozen.
 lemma ReplayAbsorbs(h: Disk, ws: seq<Write>, c: nat)
   requires InBounds(h, ws) && c <= |ws|
   ensures InBounds(h, ws[..c])

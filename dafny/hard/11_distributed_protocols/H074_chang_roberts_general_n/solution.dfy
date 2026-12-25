@@ -189,7 +189,7 @@ lemma BehaviorSafe(c: Constants, b: seq<State>)
   }
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; 6 other declarations use Inv)
 // Inv: the inductive invariant you design (SKELETON step 1), with its first obligation.
 
 // Dist(c, a, d): hops forward from a to d, 1 .. c.n.

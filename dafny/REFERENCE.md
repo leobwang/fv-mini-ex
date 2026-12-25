@@ -1313,7 +1313,7 @@ lemma AtPrefix(v: int, es: seq<int>, k: nat) requires k < |es|
 | count pairs; the size after an update | `\|set a: T, b: U \| P(a, b) :: (a, b)\|`; after an update `assert S' == S + {x};`, and the size follows | M252, H149 |
 | "at most one owner" fires only on its terms | name the relation, `Owner(s, i, b)`, and mention it for both owners | M255 |
 | the disk at each point of a fixed plan | one lemma call per literal `k`, or a helper with `{:fuel Apply, 5}`: by itself a function unfolds about two levels | M261, H149; M262 |
-| one cell of a `seq<seq<nat>>` | `var row: seq<nat> := t[i][k := v]; t := t[i := row];`. In one line it may be rejected: "sequence update requires the value to have the element type of the sequence (got seq<int>)" | H146, H147 |
+| one cell of a `seq<seq<nat>>` | `var row: seq<nat> := t[i][k := v]; t := t[i := row];`. In one line it may be rejected: "sequence update requires the value to have the element type of the sequence (got `seq<int>`)" | H146, H147 |
 
 **Crash proofs.** Give the crash lemma the prefix `ws[..k]`, never the whole plan. Cut the plan where the crash happened, and treat what is before and
 after the **commit point**, the single write that makes the change count. To show an order of writes is wrong, name one `k` and assert the state

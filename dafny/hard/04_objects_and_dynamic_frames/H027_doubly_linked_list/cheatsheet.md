@@ -13,7 +13,7 @@ that reads only `this, Repr`, ghost updates, a fresh node added to `Repr`, nulla
 both directions, a ghost parameter that says where a handle sits, naming a neighbour so that Dafny
 applies a link fact to it, why "no node occurs twice" keeps the other links when one node is
 written, the sequence without one element, `N[..i] + N[i + 1..]`, a field frame over a sequence
-(`reads N`val`), and induction on a sequence for a function that reads the heap.
+(``reads N`val``), and induction on a sequence for a function that reads the heap.
 
 **Terms.** A `DNode?` is a reference that is either a `DNode` or `null`; reading or writing a field
 through it needs it to be known non-null. The **spine** `Nodes` is the ghost `seq<DNode>` of the

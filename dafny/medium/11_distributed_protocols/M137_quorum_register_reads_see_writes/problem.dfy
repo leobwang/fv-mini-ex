@@ -238,9 +238,7 @@ H1. Only a ReadDone step needs help, and only for its new result: why is v >= fl
 H2. ReadDoneStep: case on whether floor[r] is a completed write (R1). In that case the read
     quorum q and the quorum recorded for write floor[r] meet (R2, W1); nothing else is needed.
     InvStep: split off ReadDone only, name its parameters and call ReadDoneStep (R3).
-H3. ReadDoneStep: if s.floor[r] in s.wq { var n := QuorumsIntersect(q, s.wq[s.floor[r]]); }
-    InvStep:      if exists r: nat, q: set<Node>, v: nat :: ReadDone(s, s', r, q, v) {
-                    var r: nat, q: set<Node>, v: nat :| ReadDone(s, s', r, q, v);
-                    ReadDoneStep(s, s', r, q, v);
-                  }
+H3. ReadDoneStep: var n := QuorumsIntersect(q, s.wq[s.floor[r]]);
+    The lookup needs its key to be in the map, so the call sits under a test on s.floor[r]. When
+    the test fails, floor[r] is 0 and there is nothing to show.
 */

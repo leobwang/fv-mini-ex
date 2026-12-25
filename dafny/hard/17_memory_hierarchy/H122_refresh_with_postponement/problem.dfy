@@ -112,7 +112,7 @@ ghost predicate Safe(s: Ctl)
      REF i could have run. Working out that cycle is yours. A later REF to the same row stamps a
      later cycle, so the fact stays true for every i, not just the last ROWS. No lower bound on
      i: see the checkpoints.                                                               R2, R3
-  Checkpoints (each one change to the solution). Inv = true with the solution's milestone
+  Checkpoints (each one change to the solution with InvStep's body empty). Inv = true with these
   bodies: two errors, "possible violation of postcondition of forall statement" at InvSafe's
   forall ensures, and "assertion might not hold" at its witness assert. Without line 1: the
   first of those only. Without line 3: the same one error. Without line 2: two errors, "a
@@ -169,7 +169,10 @@ lemma {:induction false} InvRun(s: Ctl, cmds: seq<Cmd>)
   1. InvInit: once Inv is right there is nothing to write.
   2. InvStep: nothing to write either: the verifier unfolds Next, Due and Inv by itself and does
      the / and % arithmetic by the constants (R1). If it runs out of resource, look at the form
-     of your Inv's refresh line (SKELETON · Inv, checkpoints).
+     of your Inv's refresh line (SKELETON · Inv, checkpoints), or assert what one cycle does to
+     the quotient: (s.now + 1) / tREFI is s.now / tREFI plus Due(s.now). If that is not enough,
+     prove the pointer line and the refresh line in two lemmas of your own, the refresh line for
+     one i at a time. The solution does this, only for speed.
   3. InvSafe. Safe is a forall over rows; your refresh fact is a forall over REF numbers. Prove
      each row with a forall statement, forall r | 0 <= r < ROWS ensures … { … }, and in its body
      name the REF number that refreshed row r last: the one among the last ROWS REFs whose row

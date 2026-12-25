@@ -32,7 +32,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E092` checks that.
 |---|---|---|
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | on the path the error points to (here: the `if \|p\| > 1` branch), what the verifier knows does not give the `ensures`; in an induction this is usually a missing induction hypothesis | the recursive call on the prefix (R1) |
 | a precondition for this call could not be proved (+ related location: the `requires`, and inside a predicate the conjunct that failed) | at the call, the verifier does not know the lemma's `requires` for those arguments | guard the call (`if \|p\| > 1`), so the prefix is nonempty (R1) |
-| decreases clause might not decrease | a recursive call on something not smaller under the lemma's `decreases` | call the lemma on the prefix `p[..|p| - 1]`, not on `p` |
+| decreases clause might not decrease | a recursive call on something not smaller under the lemma's `decreases` | call the lemma on the prefix `p[..\|p\| - 1]`, not on `p` |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
 ---

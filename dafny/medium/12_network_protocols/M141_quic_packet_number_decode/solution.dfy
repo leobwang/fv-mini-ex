@@ -77,6 +77,10 @@ method Decode(largest: int, truncated: int) returns (pn: int)
   } else {
     pn := candidate;
   }
+  // WHY: only an edge can leave pn more than HALF from expected. Saying so keeps the search for the
+  // last ensures short; without it the proof may run out of resource on another solver seed.
+  assert pn > expected + HALF ==> pn < W;
+  assert pn < expected - HALF ==> pn >= LIMIT - W;
 }
 
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────

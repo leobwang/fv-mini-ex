@@ -254,7 +254,7 @@ ghost predicate HighestBelow(s: State, a: Node, bound: Ballot, r: Option<Vote>)
         && forall k: Ballot, w: Value :: k < bound && TwoB(a, k, w) in s.net ==> k <= r.val.bal)
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; InitInv, ProposeSafe, InvStep, InvSafe and InvAt use Inv)
 // Inv, with its first obligation InitInv (which needs no body once Inv is right).
 ghost predicate Inv(s: State)
 {

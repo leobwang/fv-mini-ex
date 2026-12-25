@@ -44,9 +44,10 @@ Statement: `Tree` is `Leaf` or `Node(left, key, right)` with an `int` key. `Inor
 keys in order: `Inorder(left) + [key] + Inorder(right)`. It is a `ghost function`: the `ensures` may
 use it, compiled code may not. `RotR(t)` is the **right rotation** of balanced search trees (AVL,
 red-black, treaps): `t` and its left child are nodes (the `requires`); the left child moves up to the
-root, and `t` becomes the root's right child. Three `ensures` pin it down: the root's key is the old
-left child's key, the root's right child is a node with the old root's key, and the in-order
-sequence is unchanged.
+root, and `t` becomes the root's right child. Four `ensures` pin it down: the root's key is the old
+left child's key, the root's right child is a node with the old root's key, the in-order
+sequence is unchanged, and the three other subtrees, read left to right, are the old ones. The last
+one is needed: other trees have the same in-order sequence (a rebuilt left subtree, for example).
 
 ### Naming the parts
 
@@ -132,10 +133,11 @@ The exercise is W1 the other way round, on a tree with a key at every node: one 
   `requires` makes every destructor safe. The nested pattern is shorter and names the parts; the
   AVL, red-black and treap rotations later in this topic use it.
 - **The identity is ruled out by the shape `ensures`, not by `Inorder`.** Returning `t` keeps
-  `Inorder(t)`; the stub fails only on the two key `ensures` (three errors, since the second one
-  has two parts).
+  `Inorder(t)`; the stub fails on the two key `ensures` (three errors, since the second one
+  has two parts) and on the one about the subtrees.
 - **Keys at the root are not enough.** `Node(a, x, Node(c, y, b))` has the right keys in the right
-  places but lists `c` before `b`: one error, on the `Inorder` ensures. Read off `Inorder(t)` as
+  places but lists `c` before `b`: two errors, on the `Inorder` ensures and on the one about the
+  subtrees. Read off `Inorder(t)` as
   five pieces and keep their order.
 - **A `requires` on the shape removes cases, not just errors.** Writing an extra `case _ => t` (or
   `case Node(Leaf, y, c) => t`) still verifies, since the verifier never needs it, but it is dead

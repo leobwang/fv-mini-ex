@@ -1,7 +1,8 @@
 // E032 | Call a lemma | 1-2 min | lemma call in a method
 // GOAL
 //   The body computes the right number, but the verifier cannot connect the closed form to
-//   the recursive SumTo. Add one statement.
+//   the recursive SumTo. Add one statement. SumTo is a ghost function: the ensures and the
+//   lemma may use it, the code may not.
 //
 // GUIDE
 //   Entries R1–R2: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -20,7 +21,7 @@
 */
 
 // BEGIN SPEC
-function SumTo(n: nat): nat { if n == 0 then 0 else n + SumTo(n - 1) }
+ghost function SumTo(n: nat): nat { if n == 0 then 0 else n + SumTo(n - 1) }
 
 lemma SumToFormula(n: nat)
   ensures 2 * SumTo(n) == n * (n + 1)

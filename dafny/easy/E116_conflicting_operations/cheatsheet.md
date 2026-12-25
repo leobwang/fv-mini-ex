@@ -52,8 +52,10 @@ writes changes the value left in `k`. Two reads, operations of one transaction (
 fixed anyway), and operations on different keys can be swapped freely. Conflicts are what a
 scheduler must keep in order: the precedence graph, two-phase locking and conflict
 serializability are all built on this predicate, and later problems of this topic declare `Op` and
-`Conflict` again, byte for byte. The two lemmas `ConflictTable` and `ConflictSym` are frozen with
-empty bodies, so they are tests: your `Conflict` alone must make them verify.
+`Conflict` again, byte for byte. The three lemmas `ConflictTable`, `ConflictSym` and `NoConflict`
+are frozen with empty bodies, so they are tests: your `Conflict` alone must make them verify.
+`NoConflict` lists the pairs that do not conflict, for any `a` and `b`; with the two positive rows
+of the table and the symmetry it fixes `Conflict` completely.
 
 ### Fields of some constructors
 
@@ -140,17 +142,19 @@ clause, "at least one is a `Write`", stated for both sides as in R3.
   "destructor 'k' can only be applied to datatype values constructed by 'Read' or 'Write'", at
   `a.k` and at `b.k`.
 - **"Not a Commit" is not "a data operation".** `!a.Commit? && !b.Commit?` as the test gives the
-  same two destructor errors: an `Abort` has no key either. Test `a.Read? || a.Write?`.
+  same two destructor errors, and one in `NoConflict`: an `Abort` has no key either. Test
+  `a.Read? || a.Write?`.
 - **The same transaction never conflicts with itself.** Without `a.t != b.t`, the row
-  `!Conflict(Write(t, k, v), Write(t, k, w))` fails. A transaction's own operations keep their
-  program order anyway, so they impose nothing on a scheduler.
+  `!Conflict(Write(t, k, v), Write(t, k, w))` and the second `ensures` of `NoConflict` fail. A
+  transaction's own operations keep their program order anyway, so they impose nothing on a
+  scheduler.
 - **"At least one Write" is on both sides.** `&& a.Write?` alone fails the read-then-write row
   `Conflict(Read(t, k), Write(u, k, w))` and `ConflictSym`. `&& a.Write? && b.Write?` fails the
   same row: a read and a write of one key conflict.
 - **`a.t` needs no test.** Every constructor of `Op` declares `t: TxId`, so `a.t` is legal for a
   `Commit` too. Only `k` (and `v`) need the test.
 - **The stub is right on every negative row.** `false` already satisfies the four `!Conflict`
-  rows and `ConflictSym`, so the stub gives one error, at the first positive row
+  rows, `ConflictSym` and `NoConflict`, so the stub gives one error, at the first positive row
   `ensures Conflict(Read(t, k), Write(u, k, w))`.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a
   probe can pass only because an earlier probe was assumed.

@@ -73,8 +73,8 @@
   rem := rem - give (q = [1, 3], F = 1: rem 1, room 1 at order 0, then room 3 at order 1).
   rem declared without : nat: that same message, once, at give (with no room local, give's
   q[i] - a[i] written twice inline, it adds the postcondition error on Sum(a) == F). In
-  BaseAlloc: without the FloorLe forall, or without CancelT: "Verification out of resource
-  (BaseAlloc)". Without SumScaleLe: "a precondition for this call could not be proved" at
+  BaseAlloc: without the FloorLe forall: "Verification out of resource (BaseAlloc)". Without
+  CancelT: the same message, or no error: the verifier sometimes finds that step itself. Without SumScaleLe: "a precondition for this call could not be proved" at
   CancelT (related location: S * T <= F * T). The comprehension without
   requires 0 <= k < |q|: "index out of range" at q[k]. FloorLe with no call, or with
   assert F * x <= T * x; in its place: "Verification out of resource (FloorLe)" (the product

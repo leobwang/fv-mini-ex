@@ -144,12 +144,11 @@ H1. Both lemmas are about the reset state only: write a helper greatest lemma ov
     and call it at reset (R2). Hamming1's helper needs nothing more (W1). Equiv's helper is about
     a Gray state and a binary state, and is false unless they are related (R3).
 H2. Hamming1's helper: one recursive call at Step(h), as W1_from. Equiv's helper: parameters h and
-    b, requires the coupling b == FromGray(h.g) and the phase (p says b is odd), one recursive
-    call at (Step(h), b + 1), as W2_from.
-H3. greatest lemma {:induction false} OneBitFrom(h: HW) ensures OneBitSteps(GrayOut(h))
-    { OneBitFrom(Step(h)); }                              and in Hamming1: OneBitFrom(HW(0, false));
-    greatest lemma {:induction false} EquivFrom(h: HW, b: bv3)
-      requires b == FromGray(h.g) && h.p == (b & 1 == 1)
-      ensures Map(FromGray, GrayOut(h)) == BinCount(b)
-    { EquivFrom(Step(h), b + 1); }                        and in Equiv: EquivFrom(HW(0, false), 0);
+    b, a requires with two conjuncts (what h's register decodes to, and what the phase h.p says
+    about b), and one recursive call at the next states of both machines, as W2_from.
+H3. Equiv's helper starts like this; the phase conjunct (h.p is true exactly when b is odd, and
+    b & 1 is b's lowest bit) is missing:
+      greatest lemma {:induction false} EquivFrom(h: HW, b: bv3)
+        requires b == FromGray(h.g) && …
+        ensures Map(FromGray, GrayOut(h)) == BinCount(b)
 */

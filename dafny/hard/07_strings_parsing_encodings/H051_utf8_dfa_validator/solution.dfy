@@ -210,19 +210,14 @@ H1. Three facts make DfaAgrees: Reject absorbs (RunReject, R2), the automaton re
     character as DecodeOne does (OneChar: R1's intermediate assert plus one RunReject call on
     a tail, as in W1), and the induction runs over characters, not bytes (R3). Validate's
     invariant is about what is left to read (R4).
-H2. OneChar, under `if |b| >= 2`: assert Run(Accept, b) == Run(<state after b[0], b[1]>, b[2..]),
-    then call RunReject on that same tail b[2..]. Its fact unfolds like any Run term, so it
-    covers the other tails too (calls on every tail b[1..] .. b[4..] that exists also work).
-    DfaAgrees: `if |b| > 0 { OneChar(b); if DecodeOne(b).Some? { … } }` with the recursive
-    call inside. Validate: `0 <= i <= a.Length`, and an equation between two Runs.
-H3. lemma {:induction false} RunReject(b: seq<byte>) ensures Run(Reject, b) == Reject
-    { if |b| > 0 { RunReject(b[1..]); } }
-    OneChar:   if |b| >= 2 {
-                 assert Run(Accept, b) == Run(Step(Step(Accept, b[0]), b[1]), b[2..]);
-                 RunReject(b[2..]);
-               }
-    DfaAgrees: if |b| > 0 { OneChar(b);
-                 if DecodeOne(b).Some? { DfaAgrees(b[DecodeOne(b).value.1..]); } }
-    Validate:  invariant 0 <= i <= a.Length
-               invariant Run(st, a[i..]) == Run(Accept, a[..])
+H2. OneChar: when b has two bytes or more, assert that the run over b from Accept equals the run
+    from the state after two bytes over b[2..], then call RunReject on that same tail b[2..]. Its
+    fact unfolds like any Run term, so it covers the other tails too (calls on every tail b[1..] ..
+    b[4..] that exists also work). DfaAgrees: OneChar, then the induction hypothesis on the bytes
+    after the character, only when DecodeOne(b) is Some. Validate: a bound on i, and an equation
+    between two Runs.
+H3. OneChar, under if |b| >= 2:
+      assert Run(Accept, b) == Run(Step(Step(Accept, b[0]), b[1]), b[2..]);
+    Validate's second invariant is an equation of the same kind: the run over the whole array from
+    Accept on one side, the current state and the bytes not yet read on the other.
 */

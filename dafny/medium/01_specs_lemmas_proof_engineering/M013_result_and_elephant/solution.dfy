@@ -1,7 +1,8 @@
 // M013 | Result and :- | 10-15 min | failure-compatible type, :- (elephant operator)
 // GOAL
 //   Make Result failure-compatible (add the three members), implement SafeDiv, then write
-//   DivTwice with :- so failures propagate automatically.
+//   DivTwice with :- so failures propagate automatically. The check does not see the three members
+//   or the :- in DivTwice: a conditional on b and c passes too.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).

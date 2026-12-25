@@ -142,7 +142,7 @@ right half starts at the cut point itself instead of one past it.
   conjunct and look again.
 - **Tuple order matters.** The `ensures` names the parts `(l, sep, r)` in that order. Returning
   `(keys[2], keys[..2], keys[2..])` is rejected before verification: "Function body type mismatch
-  (expected (seq<int>, int, seq<int>), got (int, seq<int>, seq<int>))".
+  (expected (`seq<int>`, int, `seq<int>`), got (int, `seq<int>`, `seq<int>`))".
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time, or a probe
   can pass only because an earlier probe was assumed.
 - **"Could not be proved" does not mean false.** It means the verifier did not find a proof with what

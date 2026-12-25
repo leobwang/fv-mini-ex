@@ -75,7 +75,7 @@ lemma NoneIn(files: Files, t: nat)
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; CountStep and CountAll use Done)
 // Done(files, s, j): the pointers into segment s at a slot below j, the ones a scan of slots
 // 0 .. j - 1 has handled. LiveAt(files, sum, s, j): slot j of segment s is live.
 ghost function Done(files: Files, s: nat, j: nat): set<(nat, nat)> {

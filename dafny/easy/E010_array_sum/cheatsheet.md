@@ -91,6 +91,9 @@ The exercise uses R2 with `SumUpTo` for `Evens` and the running total `s` for `c
 
 ## Traps
 
+- **`SumUpTo` is ghost** (for the specification only). `s := SumUpTo(a, a.Length);` is rejected
+  before verification: "a call to a ghost function is allowed only in specification contexts". The
+  `ensures` and the invariants may use it.
 - **The `reads` error shows up at the array access, not at the signature.** "insufficient reads
   clause to read array element" points at `a[n - 1]`; the fix is a clause on the function.
 - **A function without its `reads` clause can also break the method that uses it.** With

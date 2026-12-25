@@ -51,8 +51,8 @@ the cached rank (`0` for `E`), and `Leftist(h)` checks at every node `Rank(right
 `Elems(h)` is the multiset of keys, and `HeapOrd(h)` says every key is `<=` every key in both of
 its subtrees. `Make(k, a, b)` (E084, frozen with its body) builds a node with key `k`, putting the
 child with the smaller rank on the right. `Merge(a, b)` keeps both invariants and its `Elems` is
-`Elems(a) + Elems(b)`. Its frozen `decreases Rank(a) + Rank(b)` accepts only recursive calls that
-go down a right spine.
+`Elems(a) + Elems(b)`. Its frozen `decreases Rank(a) + Rank(b)` accepts only recursive calls whose
+two ranks have a smaller sum. A right child always has a smaller rank than its parent.
 
 ### What the verifier knows about a recursive call
 
@@ -215,9 +215,10 @@ Statement: `Steps(a, b)` counts the recursive calls of the right-spine merge: 0 
 `E`, otherwise 1 plus `Steps(a.right, b)` when `a.key <= b.key` and 1 plus `Steps(a, b.right)`
 otherwise. `Log2(n)` is `log2 n` rounded down (`0` for `n <= 1`, else `1 + Log2(n / 2)`). Prove
 `Steps(a, b) <= Log2(Size(a) + 1) + Log2(Size(b) + 1)`: merging two heaps of size at most `N`
-takes at most about `2 log2(N + 1)` calls. `Merge`'s frozen `decreases Rank(a) + Rank(b)` is what
-makes `Steps` describe it: every recursive call goes one node down a right spine. `MergeSteps` has
-no induction of its own; the milestones `StepsRank` and `Log2Bound` carry `{:induction false}`.
+takes at most about `2 log2(N + 1)` calls. `Merge`'s frozen `decreases Rank(a) + Rank(b)` lets
+`Steps` describe it: `Steps` counts the calls of the merge that goes one node down a right spine
+each time. It is defined on its own and does not look at your `Merge`. `MergeSteps` has no induction
+of its own; the milestones `StepsRank` and `Log2Bound` carry `{:induction false}`.
 
 ### Induction along a function's branches
 
@@ -278,10 +279,11 @@ All three point at the body's opening brace.
 - **The milestones carry `{:induction false}` too.** Without it, `Pow2Mono`, `StepsRank` and
   `Log2Bound` all verify with empty bodies. With it, each induction hypothesis is a call you write
   (R6, R8, R9). `MergeSteps` carries no attribute: it is not an induction.
-- **The decreases clause forces the right spine.** A `Merge` that recurses into a left child
-  gives "decreases clause might not decrease" at that call, even when it is a correct merge:
-  `Leftist` bounds a left child's rank from below only. Swapping the two arguments of an
-  accepted call is still accepted (the sum is the same).
+- **The decreases clause pushes you to the right spine.** A `Merge` that always recurses into a left
+  child gives "decreases clause might not decrease" at that call, even when it is a correct merge:
+  `Leftist` bounds a left child's rank from below only. Under a test that the two children have
+  equal ranks, a call on the left child is accepted too. Swapping the two arguments of an accepted
+  call is still accepted (the sum is the same).
 - **A missing assert can show as "out of resource".** Without the first branch's R3 assert, Dafny
   reports "Verification out of resource (Merge)", not a postcondition error. Do not trust a
   version without the asserts that happens to verify: the same code without them fails under

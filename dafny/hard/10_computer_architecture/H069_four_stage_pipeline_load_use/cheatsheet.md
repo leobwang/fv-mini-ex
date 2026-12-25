@@ -247,8 +247,9 @@ exercise, leaving out the `Commute` call gives "Verification out of resource (Ru
   the `k + 1` witness (whose assert then fails too).
 - **`{:induction false}`.** Without it Dafny would try the induction itself; with it, the hypothesis
   is known only where you call `RunRefines` on `n - 1`.
-- **Several errors: fix the first.** A failing `ensures` is assumed afterwards. `./check` prints
-  only the last 25 lines; run `./check -v dafny H069` or read the editor's Problems panel.
+- **Several errors: fix the first.** A failing `ensures` is assumed afterwards. `./check` shows the
+  first errors of a long report as one line each; run `./check -v dafny H069` or read the editor's
+  Problems panel for the rest.
 - **A passing `assert` is a known fact for the lines after it.** Run probes one at a time.
 
 ## Cheatsheet

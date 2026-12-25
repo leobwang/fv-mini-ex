@@ -34,7 +34,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny E044` checks that.
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | what the verifier knows after the loop does not imply that `ensures` | an invariant that, at `i = lo`, gives the `ensures` |
 | this loop invariant could not be proved on entry | the invariant is false at `i = hi`, before the first pass | fix the start value, or the invariant at `i = hi` (for `downto`, the start is the top) |
 | this invariant could not be proved to be maintained by the loop | invariant at the head, then one pass of the body, do not give the invariant again | fix the body, or the invariant (in a `downto` body, `i` is already one less than at the head) |
-| lower bound must not exceed upper bound | `for i := hi downto lo` needs `lo <= hi`, and the verifier cannot show it | choose bounds with `lo <= hi` always (`|c|`, not `|c| - 1`, when `c` may be empty) |
+| lower bound must not exceed upper bound | `for i := hi downto lo` needs `lo <= hi`, and the verifier cannot show it | choose bounds with `lo <= hi` always (`\|c\|`, not `\|c\| - 1`, when `c` may be empty) |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
 
 ---
@@ -105,6 +105,9 @@ processed suffix (R2), and a body that puts `c[i]` in front of it.
 
 ## Traps
 
+- **`Eval` is ghost** (for the specification only). `r := Eval(c, x);` is rejected before
+  verification: "a call to a ghost function is allowed only in specification contexts". The
+  `ensures` and the invariants may use it.
 - **`hi` is excluded, and it is the start.** `for i := |c| downto 0` visits `|c| - 1, …, 0`.
   `for i := |c| - 1 downto 0` skips the top coefficient, and fails with "lower bound must not exceed
   upper bound" when `c` may be empty.

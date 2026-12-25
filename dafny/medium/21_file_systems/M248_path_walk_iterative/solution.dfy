@@ -9,7 +9,8 @@
 //   back: [] gives Some(cur), and a missing entry or a non-directory on the way gives None. Write
 //   Resolve, which returns exactly Walk(fs, ROOT, p), with ONE while loop and no recursion, as a
 //   kernel's path walk does. Walk is ghost: specs, invariants and asserts may use it, code may
-//   not. Lookup is compiled, so code may call it.
+//   not. Lookup is compiled, so code may call it. The check does not see the loop:
+//   a compiled recursive copy of Walk passes too.
 //
 // GUIDE
 //   Entries R1–R4, W1: one per construct, each an experiment (toggle its step, see the error it

@@ -37,7 +37,7 @@ really gives on `guide.dfy`; `tools/guide_sync.py dafny H033` checks that.
 | a postcondition could not be proved on this return path (+ related location: the `ensures`) | what the verifier knows at the end of that path does not imply that `ensures` | the missing call, witness or recursive call |
 | a precondition for this call could not be proved (+ related location: the `requires`) | at the arguments you passed, the called lemma's `requires` is not known. A second related location, "this proposition could not be proved", pointing into `Divides`, means the missing part is the `exists` inside it | supply the fact first: a witness `assert` (R4), a name (R2), or move the call into the branch where it holds |
 | assertion might not hold | the asserted fact is not known there | the step that would supply it |
-| cannot establish the existence of LHS values that satisfy the such-that predicate | a `:|` line, where the `exists` it needs is not known | call the lemma whose `ensures` is that `exists` first (R2) |
+| cannot establish the existence of LHS values that satisfy the such-that predicate | a `:\|` line, where the `exists` it needs is not known | call the lemma whose `ensures` is that `exists` first (R2) |
 | out-parameter 'j', which is subject to definite-assignment rules, might be uninitialized at this return point | some path of a `lemma … returns (j: nat)` never assigns `j` | assign `j` on every path: a recursive call's result, or a position you know (R3) |
 | upper bound below lower bound or above length of sequence | a slice such as `fs[..\|fs\| - 1]` where `\|fs\| >= 1` is not known | handle the empty sequence first, and `return;` |
 

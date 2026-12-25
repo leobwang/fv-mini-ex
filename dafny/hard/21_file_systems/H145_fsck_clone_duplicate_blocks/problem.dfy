@@ -133,7 +133,7 @@ method CloneDups(tbl: seq<seq<nat>>, data: seq<int>, pool: seq<nat>)
 {
 }
 
-// MILESTONE (optional: change or delete)
+// MILESTONE (optional: change or delete; Inv, ScanInode and CheckBlock use Scan)
 // The state of the scan: the table and the disk so far, the set of blocks claimed so far, and
 // the pool cursor (pool[..p] is used up). Inv says the scan is right up to position (i, k):
 // the outer loop keeps Inv at (i, 0), the inner loop Inv at (i, k). Its conjuncts' roles are in

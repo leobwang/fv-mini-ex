@@ -1,7 +1,9 @@
 // M020 | Prefix sums | 8-12 min | new array, sum lemma, slices [R18]
 // GOAL
-//   Return p with p[i] = a[0] + ... + a[i-1] (so p[0] = 0), computed in ONE pass with a running
-//   total. Sum is a ghost function: specs, invariants and asserts may use it, code may not.
+//   Return p, as long as a, with p[i] = a[0] + ... + a[i-1]: the sum of the elements before
+//   position i. So p[0] = 0 when a is not empty, p is empty when a is, and the total of all the
+//   elements is not in p. Computed in ONE pass with a running total. Sum is a ghost function:
+//   specs, invariants and asserts may use it, code may not.
 //
 // GUIDE
 //   Entries R1–R5: one per construct, each an experiment (toggle its step, see the error it fixes).

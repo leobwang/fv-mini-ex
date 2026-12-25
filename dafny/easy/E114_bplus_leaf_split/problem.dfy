@@ -17,7 +17,8 @@
 
 /* SKELETON · SplitLeaf
   1. Choose where to cut keys: l is a prefix of keys and r is the rest, 1 or 2 keys each.
-     Both are slices of keys, so l + r == keys holds with no step.                          R2
+     Cutting after the first key and cutting after the second are both correct.
+     Both leaves are slices of keys, so l + r == keys holds with no step.                   R2
   2. The separator is r's first key. It is copied up, not moved: it stays in r too
      (W1 is the B-tree split, which moves it).                                         R2, W1
   3. Return one tuple (l, sep, r), in the order the ensures names them.                      R1

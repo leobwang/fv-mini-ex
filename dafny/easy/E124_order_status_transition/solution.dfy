@@ -15,8 +15,9 @@
 //     every other event (one the exchange would not send in that status, an overfill, a cancel
 //       after Filled, "too late to cancel") leaves o unchanged.
 //   The frozen lemmas below Step are the specification: concrete tests per event, Absorbing (a
-//   terminal order ignores every event) and NoOverfill (cum never passes qty). Their proofs are
-//   frozen as {} and verify by themselves once Step is right.
+//   terminal order ignores every event), NoOverfill (cum never passes qty), EveryOrder (each
+//   allowed event, for every order size) and Ignored (each event that changes nothing). Their
+//   proofs are frozen as {} and verify by themselves once Step is right.
 //
 // GUIDE
 //   Entries R1–R4: one per construct, each an experiment (toggle its step, see the error it fixes).
@@ -33,14 +34,15 @@
   3. Then the change, as an update of o that names only the fields that change:
      Ack, Reject and Cancel set st; Fill sets cum and st in one update, and decides
      Filled or PartiallyFilled from the NEW cum.                                              R2
-  4. Nothing to write in the lemmas: the tests compute Step at fixed orders, Absorbing and
-     NoOverfill try every status and event by themselves. Errors appear on them, never inside
+  4. Nothing to write in the lemmas: the tests compute Step at fixed orders, the other
+     four try every status and event by themselves. Errors appear on them, never inside
      Step.                                                                                    R4
-  Checkpoints. The stub o: three errors, "a postcondition could not be proved on this return
-  path", at the {} of AckAndReject, Fills and Cancels (each lemma's first ensures). Cancel
-  without its guard: the same error on Cancels' PendingNew line and on Absorbing. A fill
-  guard without the qty - cum bound: Fills' overfill line (Fill(7)) and NoOverfill. Filled
-  decided from the old cum: Fills' completing line (Fill(6)).
+  Checkpoints. The stub o: five errors, "a postcondition could not be proved on this return
+  path", at the {} of AckAndReject, Fills and Cancels (each lemma's first ensures) and twice at
+  the {} of EveryOrder (Ack and Cancel). Cancel without its guard: the same error on Cancels'
+  PendingNew line, on Absorbing and on Ignored. A fill guard without the qty - cum bound:
+  Fills' overfill line (Fill(7)), NoOverfill and Ignored. Filled decided from the old cum:
+  Fills' completing line (Fill(6)) and the last ensures of EveryOrder.
 */
 
 // BEGIN SPEC
@@ -94,6 +96,22 @@ lemma Absorbing(o: Ord, e: Ev)
 lemma NoOverfill(o: Ord, e: Ev)
   requires o.cum <= o.qty
   ensures Step(o, e).qty == o.qty && o.cum <= Step(o, e).cum <= o.qty
+{}
+
+lemma EveryOrder(qty: nat, cum: nat, st: Status, q: nat)
+  ensures st == PendingNew ==> Step(Ord(qty, cum, st), Ack) == Ord(qty, cum, New)
+  ensures st == PendingNew ==> Step(Ord(qty, cum, st), Reject) == Ord(qty, cum, Rejected)
+  ensures Working(st) ==> Step(Ord(qty, cum, st), Cancel) == Ord(qty, cum, Canceled)
+  ensures Working(st) && q > 0 && cum + q < qty ==>
+    Step(Ord(qty, cum, st), Fill(q)) == Ord(qty, cum + q, PartiallyFilled)
+  ensures Working(st) && q > 0 && cum + q == qty ==>
+    Step(Ord(qty, cum, st), Fill(q)) == Ord(qty, qty, Filled)
+{}
+
+lemma Ignored(o: Ord, q: nat)
+  ensures o.st != PendingNew ==> Step(o, Ack) == o && Step(o, Reject) == o
+  ensures !Working(o.st) ==> Step(o, Cancel) == o
+  ensures !Working(o.st) || q == 0 || o.cum + q > o.qty ==> Step(o, Fill(q)) == o
 {}
 // END SPEC
 

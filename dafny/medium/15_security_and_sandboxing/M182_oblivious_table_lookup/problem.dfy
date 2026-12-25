@@ -131,12 +131,12 @@ method CtEqual(m: Memory, n: nat) returns (eq: bool)
   One multiple assignment to n, s and t, then nothing: Dafny evaluates EarlyExit on concrete
   sequences by itself. Both answers must be the same and the traces must not, so pick two
   secrets that are both wrong for one guess, at different indices.                          R5
-  Checkpoints. An empty body: "out-parameter 's', which is subject to definite-assignment
-  rules, might be uninitialized at this return point", the same for t, and postcondition
-  errors on the first ensures. n = 1 with two wrong secrets, or n = 2 with both wrong at the
-  same index: "a postcondition could not be proved on this return path", related location the
-  .1 ensures. One right secret and one wrong: the same error on the .0 ensures. Two different
-  guesses: the same error on the first ensures.
+  Checkpoints. An empty body: five errors. The first three are postcondition errors on the
+  first ensures; also expect "out-parameter 's', which is subject to definite-assignment rules,
+  might be uninitialized at this return point", and the same for t. n = 1 with two wrong secrets,
+  or n = 2 with both wrong at the same index: "a postcondition could not be proved on this return
+  path", related location the .1 ensures. One right secret and one wrong: the same error on the .0
+  ensures. Two different guesses: the same error on the first ensures.
 */
 
 // BEGIN SPEC

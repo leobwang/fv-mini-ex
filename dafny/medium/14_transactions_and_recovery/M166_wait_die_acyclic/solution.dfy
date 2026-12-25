@@ -129,11 +129,10 @@ lemma Rising(ts: map<nat, nat>, W: set<(nat, nat)>, p: seq<nat>)
 /* ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Prove something stronger than "no cycle" about one path, by induction on the path (R2, R1),
     then lift it to all paths with a forall statement (R4, W1).
-H2. Helper: requires Inv(ts, W) && IsPath(W, p); ensures the ends are in ts and ts[first] <
-    ts[last]. Body: if |p| > 2, recurse on p[1..]; else assert the one edge is in W (R3).
-H3. lemma Rising(ts: map<nat, nat>, W: set<(nat, nat)>, p: seq<nat>)
+H2. Helper: under Inv, for every path p of W, both ends are in ts and the first end has the smaller
+    timestamp. Body: a path with more than two transactions recurses on p[1..]; a single edge must
+    be mentioned (R3).
+H3. The helper's requires and ensures:
       requires Inv(ts, W) && IsPath(W, p)
       ensures p[0] in ts && p[|p| - 1] in ts && ts[p[0]] < ts[p[|p| - 1]]
-    { if |p| > 2 { Rising(ts, W, p[1..]); } else { assert (p[0], p[1]) in W; } }
-    InvSafe: forall p | IsPath(W, p) { Rising(ts, W, p); }
 */

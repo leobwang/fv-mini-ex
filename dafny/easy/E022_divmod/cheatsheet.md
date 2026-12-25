@@ -107,6 +107,8 @@ guard supplying `r < b`.
 
 ## Traps
 
+- **`/` and `%` are banned.** `return a / b, a % b;` meets the `ensures` with no loop. `./check`
+  reports it as "banned for this problem", also inside an invariant or an assert.
 - **`r - b` into a `nat`.** Assigning `r - b` to the `nat` variable `r` needs `r >= b` at that point.
   The guard `r >= b` gives it; a guard such as `r > 0` gives "value does not satisfy the subset
   constraints of 'nat'".
