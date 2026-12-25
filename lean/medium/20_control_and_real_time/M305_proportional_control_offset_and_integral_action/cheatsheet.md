@@ -18,7 +18,7 @@ continuity, equations between pairs, and these words from control:
   command `-w` to hold the position still, and it commands something only when the error is not 0.
 - *P* (proportional) control commands `Kp * (r - x)`. *PI* control adds the value `z` of an integrator.
 - An *integrator* sums past errors, here times `Ki`. It stands still only when the error is 0, and it can
-  hold the command `-w` while the error is 0. This is why PI control has no offset.
+  hold the command `-w` while the error is 0. This is why PI control has no offset once it has settled.
 
 ## How to read an entry
 

@@ -1,4 +1,4 @@
-/- M136 | The Bloch ball | 15-20 min | MState, 2×2 Hermitian, PosSemidef.det_nonneg, nlinarith, physlib
+/- M136 | The Bloch ball | 15-20 min | MState, 2×2 Hermitian, Matrix.PosSemidef.det_nonneg, nlinarith, physlib
 GOAL
   Every qubit state can be written `ρ = ½(I + xX + yY + zZ)` with real Bloch coordinates
   `x = 2 Re ρ₀₁`, `y = −2 Im ρ₀₁`, `z = ρ₀₀ − ρ₁₁` (`X, Y, Z` the Pauli matrices). Prove `x² + y² + z² ≤ 1`.

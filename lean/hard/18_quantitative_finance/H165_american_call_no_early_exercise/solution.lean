@@ -1,4 +1,4 @@
-/- H165 | Never exercise an American call early | 30-60 min | binomial tree, American option, European option, backward induction, induction generalizing, recursive defs, max, le_div_iff₀, field_simp, linear_combination, milestones, mathlib
+/- H165 | Early exercise never improves an American call | 30-60 min | binomial tree, American option, European option, backward induction, induction generalizing, recursive defs, max, le_div_iff₀, field_simp, linear_combination, milestones, mathlib
 GOAL
   In an `m`-period binomial tree the stock price `s` moves each period to `u * s` (up) or `d * s`
   (down), and money grows by `1 + r` per period, with `d < 1 + r < u`, `0 ≤ r` and a strike
@@ -6,7 +6,8 @@ GOAL
   `euro r u d K m s` is the European call's value with `m` periods to go (weight the next up and
   down values by `q` and `1 - q`, divide by `1 + r`), and `amer r u d K m s` is the American
   call's (the same, but at every node the holder may exercise for `callPayoff K s` instead).
-  Prove `amer r u d K m s = euro r u d K m s` for every `m` and every real `s`.
+  Prove `amer r u d K m s = euro r u d K m s` for every `m` and every real `s`: the right to exercise early
+  adds no value. Exercising early can still be as good as waiting, for example when `r = 0`.
 
 GUIDE
   Entries R1–R23: one per tactic or lemma, with the proof state before and after.

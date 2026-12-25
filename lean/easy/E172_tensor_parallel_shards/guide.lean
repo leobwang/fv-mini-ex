@@ -5,7 +5,7 @@ placeholders. Put the cursor before and after the step to see the proof state ch
 hypothesis `h` in an entry is only there to finish the example; it shows what the goal became.
 Part W: worked combinations on objects that are NOT the exercise's (a column permutation, a split dot
 product, the two-block form).
-Assumed: Lean basics (E001–E033) and E174 (`Matrix.of`, `Matrix.mul_apply`).
+Assumed: Lean basics (E001–E033). `Matrix.of` and `Matrix.mul_apply` are explained here; E174 has more practice.
 -/
 import Mathlib
 

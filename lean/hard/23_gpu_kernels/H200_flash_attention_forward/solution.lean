@@ -51,7 +51,7 @@ noncomputable def kernel (m0 : ℝ) (blocks : List (List (ℝ × (Fin d → ℝ)
     - `s.o` is the same sum with each term scaling its pair's value vector.
   Write each sum as `List.map` then `.sum`, as `attn` does.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; block_inv and fold_inv use StateInv)
 def StateInv (s : FState d) (seen : List (ℝ × (Fin d → ℝ))) : Prop :=
   s.l = (seen.map fun p => Real.exp (p.1 - s.m)).sum ∧
     s.o = (seen.map fun p => Real.exp (p.1 - s.m) • p.2).sum

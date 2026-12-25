@@ -1,4 +1,4 @@
-/- Guide for H165 (Never exercise an American call early).
+/- Guide for H165 (Early exercise never improves an American call).
 Part R: one reference entry per tactic or library lemma the exercise needs, stated with typed
 placeholders. Put the cursor before and after the step to see the proof state change in the infoview.
 `P` stands for "the rest of your goal": the step changes only the part shown inside `P (…)`. A

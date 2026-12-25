@@ -119,7 +119,7 @@ theorem asked_step {n : ℕ} (P : Prefs n) (s : State n) (m : Fin n) (hk : s.nex
       the past? She may have refused him, or accepted him and left him later.
   "Man `m` has asked woman `w`" is `(mrank P m w : ℕ) < s.next m`, as in milestone 1.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_step, free_has_next and stuck_perfect use Inv)
 -- what every reachable state satisfies
 def Inv {n : ℕ} (P : Prefs n) (s : State n) : Prop :=
   sorry

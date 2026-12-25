@@ -1,8 +1,10 @@
-/- H075 | Explicit heat scheme: stability, instability, convergence | 45-75 min | finite differences, PDE, maximum principle, Function.iterate, zpow, Lax, mathlib
+/- H075 | Explicit heat scheme: stability, instability, error accumulation | 45-75 min | finite differences, PDE, maximum principle, Nat.iterate, zpow, Lax, mathlib
 GOAL
   The explicit (FTCS) scheme for u_t = u_xx on the grid ℤ is uⱼ ← r·uⱼ₋₁ + (1−2r)·uⱼ + r·uⱼ₊₁, with
   r = Δt/Δx². (1) If 0 ≤ r ≤ 1/2, a bound |u| ≤ M holds forever (discrete maximum principle). (2) If
   r > 1/2, the checkerboard (−1)ʲε blows up. (3) Lax: local error ≤ τ per step ⇒ global error ≤ n·τ.
+  This is the error bound behind convergence. Convergence itself also needs n·τ → 0 as the grid is
+  refined (not claimed).
 
 GUIDE
   Entries R1–R30: one per tactic or lemma, with the proof state before and after.

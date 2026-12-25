@@ -194,41 +194,41 @@ example (a b x : ℝ) (h1 : a < x) (h2 : x < b) (G : Prop) (k : x ∈ Set.Ioo a 
   have hx : x ∈ Set.Ioo a b := ⟨h1, h2⟩
   exact k hx
 
-/-! ## Tilting by a line (theorem `mvt`) -/
+/-! ## Tilting by a line (theorems `tilt_for_rolle` and `mvt`) -/
 
-/-! ### R32. `set k := e with hk` · goal and context: `e` is renamed `k` everywhere; `hk : k = e` -/
-example (u v : ℝ) (P : ℝ → Prop) (h : P (u - v)) : P (u - v) := by
-  set k := u - v with hk
-  exact h
-
-/-! ### R33. `ContinuousOn.sub` · `ContinuousOn g s → ContinuousOn h s → ContinuousOn (g - h) s` -/
-example (g l : ℝ → ℝ) (s : Set ℝ) (hg : ContinuousOn g s) (hl : ContinuousOn l s) (G : Prop)
-    (k : ContinuousOn (fun y => g y - l y) s → G) : G := by
-  have hc := hg.sub hl
-  exact k hc
-
-/-! ### R34. `fun_prop` · closes continuity goals for functions built from `+ - *`, constants and `y` -/
-example (c d : ℝ) (s : Set ℝ) : ContinuousOn (fun y => c * (y + d)) s := by
-  fun_prop
-
-/-! ### R35. `HasDerivAt.sub` · `HasDerivAt g d x → HasDerivAt l e x → HasDerivAt (g - l) (d - e) x`
+/-! ### R32. `HasDerivAt.sub` · `HasDerivAt g d x → HasDerivAt l e x → HasDerivAt (g - l) (d - e) x`
 `g - l` is the function `fun y => g y - l y`; `exact` accepts either spelling. -/
 example (g l : ℝ → ℝ) (d e x : ℝ) (hg : HasDerivAt g d x) (hl : HasDerivAt l e x) :
     HasDerivAt (fun y => g y - l y) (d - e) x := by
   exact hg.sub hl
 
-/-! ### R36. `simp only [sub_self, mul_zero, sub_zero]` · goal: apply a `fun` to an argument and clean up
+/-! ### R33. `simp only [sub_self, mul_zero, sub_zero]` · goal: apply a `fun` to an argument and clean up
 `sub_self : a - a = 0`, `mul_zero : a * 0 = 0`, `sub_zero : a - 0 = a`; `simp only` also performs the
-application `(fun y => …) a` (β-reduction). Add `hk` from R32 to unfold a `set` name. -/
+application `(fun y => …) a` (β-reduction). Add `hk` from R35 to unfold a `set` name. -/
 example (g : ℝ → ℝ) (c a : ℝ) (P : ℝ → Prop) (h : P (g a)) :
     P ((fun y => g y - c * (y - a)) a) := by
   simp only [sub_self, mul_zero, sub_zero]
   exact h
 
-/-! ### R37. `field_simp` · goal: multiplies out denominators it can prove nonzero (from `hd : d ≠ 0`) -/
+/-! ### R34. `field_simp` · goal: multiplies out denominators it can prove nonzero (from `hd : d ≠ 0`) -/
 example (u v d : ℝ) (hd : d ≠ 0) : v = u + (v - u) / d * d := by
   field_simp
   ring
+
+/-! ### R35. `set k := e with hk` · goal and context: `e` is renamed `k` everywhere; `hk : k = e` -/
+example (u v : ℝ) (P : ℝ → Prop) (h : P (u - v)) : P (u - v) := by
+  set k := u - v with hk
+  exact h
+
+/-! ### R36. `ContinuousOn.sub` · `ContinuousOn g s → ContinuousOn h s → ContinuousOn (g - h) s` -/
+example (g l : ℝ → ℝ) (s : Set ℝ) (hg : ContinuousOn g s) (hl : ContinuousOn l s) (G : Prop)
+    (k : ContinuousOn (fun y => g y - l y) s → G) : G := by
+  have hc := hg.sub hl
+  exact k hc
+
+/-! ### R37. `fun_prop` · closes continuity goals for functions built from `+ - *`, constants and `y` -/
+example (c d : ℝ) (s : Set ℝ) : ContinuousOn (fun y => c * (y + d)) s := by
+  fun_prop
 
 /-! ## Constant from zero derivative (theorem `const_of_deriv_zero`) -/
 
@@ -275,7 +275,7 @@ example (g : ℝ → ℝ) (d : ℝ) (hmin : IsMinOn g (Set.Icc 0 2) 1) (hd : Has
 example (c x : ℝ) : HasDerivAt (fun y => 2 * y - c) 2 x := by
   simpa using ((hasDerivAt_id x).const_mul 2).sub_const c
 
-/-! ### W4. Tilting `g` by `2 * y`: continuity (R33, R34) and derivative (R35) -/
+/-! ### W4. Tilting `g` by `2 * y`: continuity (R36, R37) and derivative (R32) -/
 example (g g' : ℝ → ℝ) (s : Set ℝ) (hg : ContinuousOn g s) (x : ℝ) (hd : HasDerivAt g (g' x) x) :
     ContinuousOn (fun y => g y - 2 * y) s ∧ HasDerivAt (fun y => g y - 2 * y) (g' x - 2) x := by
   constructor

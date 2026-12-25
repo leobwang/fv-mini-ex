@@ -39,8 +39,8 @@ or **goal list**), lists the placeholders with their types, then shows the proof
 | `(M * N) *ᵥ v` | matrix product first, then times `v` |
 | `1` (a matrix) | the identity matrix |
 | `0` (a vector) | the zero vector, `fun _ => 0` |
-| `‖v‖`, `v : Fin n → ℝ` | the sup norm `maxᵢ |v i|` (`0` when `n = 0`) |
-| `‖A‖`, `A` a matrix | the ∞-operator norm, `maxᵢ ∑ⱼ |A i j|` (max row sum); it satisfies `‖A *ᵥ v‖ ≤ ‖A‖ ‖v‖` (R8). This meaning is switched on by `open scoped Matrix.Norms.Operator`; without it `‖A‖` does not type-check |
+| `‖v‖`, `v : Fin n → ℝ` | the sup norm `maxᵢ \|v i\|` (`0` when `n = 0`) |
+| `‖A‖`, `A` a matrix | the ∞-operator norm, `maxᵢ ∑ⱼ \|A i j\|` (max row sum); it satisfies `‖A *ᵥ v‖ ≤ ‖A‖ ‖v‖` (R8). This meaning is switched on by `open scoped Matrix.Norms.Operator`; without it `‖A‖` does not type-check |
 | `a ≠ b` | `a = b → False` |
 | `case hbc` | a goal label `gcongr` gives; ignore it |
 

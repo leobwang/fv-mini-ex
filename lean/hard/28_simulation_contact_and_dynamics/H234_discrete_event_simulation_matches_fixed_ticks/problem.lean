@@ -1,4 +1,4 @@
-/- H234 | Next-event time advance agrees with fixed-tick simulation | 1.5-2 h | discrete-event simulation, event queue, simulation relation, List.Pairwise, List.filter, Function.update, Function.iterate, generalizing, mathlib
+/- H234 | Next-event time advance agrees with fixed-tick simulation | 1.5-2 h | discrete-event simulation, event queue, simulation relation, List.Pairwise, List.filter, Function.update, Nat.iterate, generalizing, mathlib
 GOAL
   An event `e : Ev` changes a state `s : S` and creates follow-up events: `handle e s` is the pair (new state,
   follow-ups), and a follow-up `(d, e')` means "event `e'`, `d` ticks from now". Time is counted in ticks 0, 1, 2, ….
@@ -196,7 +196,7 @@ theorem post_apply {Ev : Type} (t : ℕ) (fs : List (ℕ × Ev)) (B : ℕ → Li
     d. the pending work: the queue, read as a calendar, against `d.2`. Careful: `procBucket` never empties a
        bucket, so the buckets before `T` still hold events that were handled long ago.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; tick_agrees uses Agree)
 /-- Before tick `T`, the next-event configuration `c` and the fixed-tick configuration `d` agree. -/
 def Agree {S Ev : Type} (T : ℕ) (c : S × List (ℕ × Ev)) (d : S × (ℕ → List Ev)) : Prop :=
   sorry

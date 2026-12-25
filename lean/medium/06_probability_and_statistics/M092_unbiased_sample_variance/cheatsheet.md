@@ -47,7 +47,7 @@ before and after.
 | `∫ (x : Ω), f x ∂μ` | the Lebesgue integral of `f` against `μ` (`MeasureTheory.integral`); `0` if `f` is not integrable |
 | `Var[Y; μ]` | the variance `E[(Y − E[Y])²]` (`ProbabilityTheory.variance`) |
 | `MemLp Y 2 μ` | `Y` is in `L²(μ)`: measurable (a.e.) with `E[Y²] < ∞` |
-| `Integrable f μ` | `f` is measurable (a.e.) and `∫ |f| dμ < ∞` (so `∫` is not the junk value `0`) |
+| `Integrable f μ` | `f` is measurable (a.e.) and `∫ \|f\| dμ < ∞` (so `∫` is not the junk value `0`) |
 | `Y i ⟂ᵢ[μ] Y j` | `Y i` and `Y j` are independent under `μ` (`ProbabilityTheory.IndepFun`) |
 | `Pairwise r` | `∀ i j, i ≠ j → r i j` |
 | `(↑s).Pairwise r` | `Set.Pairwise`: `∀ i ∈ s, ∀ j ∈ s, i ≠ j → r i j` (`↑s` is the finset `s` viewed as a set) |

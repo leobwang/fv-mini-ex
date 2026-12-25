@@ -234,6 +234,23 @@ does the arithmetic. Placeholders: `(P : Int → Prop) (f : Nat → Int) (v : In
 
 ---
 
+## Part 4 · `prog_terminates`
+
+Statement: from every start state, `prog` has a derivation, so it terminates. `prog_result` starts from a given
+derivation and says nothing if there is none (*partial correctness*). For `while true do c` there is none, so
+"whenever it terminates, `s' 1 = 2`" is true of it too, for an empty reason. Together, Parts 3 and 4 say that `prog`
+ends, and with the value 2 (*total correctness*).
+
+**R15 · `exact ⟨_, .rule h1 h2⟩`** **closes** a goal `∃ y, Run p x y`: you give a derivation, built from the rules, and
+`_` leaves the end state to Lean. The dot names a constructor of `Run`; its premises are its arguments. Placeholders:
+`(x : Nat)`.
+
+| Before | After |
+|---|---|
+| `⊢ ∃ y, Run ((Op.bump 2).then_ Op.done) x y` | no goals |
+
+---
+
 ## Traps
 
 - `induction h` on `h : BigStep (.while .tt c) s s'` fails ("Index in target's type is not a variable").
@@ -267,5 +284,6 @@ does the arithmetic. Placeholders: `(P : Int → Prop) (f : Nat → Int) (v : In
 | `hw` equates different constructors | `cases hw` | R12 |
 | invert a named program | `cases h` (unfolds the name) | R13 |
 | evaluate `update`/`aeval` on numerals | `simp [update, aeval]` | R14 |
+| show that a program terminates | `⟨_, .seq h1 h2⟩` | R15 |
 | `¬ A` goal | `intro h` | E008 |
 | see the state | infoview | |

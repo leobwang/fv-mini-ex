@@ -119,11 +119,11 @@ end M280
 H1. (a) Both sides are the same double sum `θ i * ψ ω * M.payoff i ω` over assets `i` and states
     `ω`, added up in a different order. (b) By (a), an arbitrage's cost is a sum of terms
     `ψ ω * value M θ ω ≥ 0`; each side of the `∨` in `IsArbitrage` then contradicts `hlin`.
-H2. (a) `obtain ⟨-, hp⟩ := hψ`, `unfold cost value`, `simp only [hp, Finset.mul_sum]` (R1–R4).
-    (b) `intro θ hθ`, `obtain ⟨hc, hv, hs⟩ := hθ`, `have hlin := cost_eq_state_price_value M ψ hψ θ`,
-    `obtain ⟨hpos, -⟩ := hψ` (R7, R8, R9, R2).
-H3. (a) ends with `rw [Finset.sum_comm]` and `simp only [mul_left_comm]` (R5, R6).
-    (b) `have hnn : ∀ ω ∈ Finset.univ, 0 ≤ ψ ω * value M θ ω := fun ω _ => mul_nonneg (hpos ω).le (hv ω)`,
-    `rcases hs with hneg | ⟨ω₀, hω₀⟩`; goals: `have hsum := Finset.sum_nonneg hnn` then `linarith`,
-    and `have hsum := Finset.sum_pos' hnn ⟨ω₀, Finset.mem_univ ω₀, mul_pos (hpos ω₀) hω₀⟩` then `linarith`.
+H2. (a) Unfold, put the state-price sum in place of each price, push the outer factors into the inner sums
+    (R1, R3, R4), then swap the two sums and reorder the factors (R5, R6). (b) Take the arbitrage apart (R8)
+    and price it with (a) while `hψ` is still whole (R9). Show that every term of the sum is ≥ 0 (R10), then
+    treat the two cases of the `∨` one by one (R12).
+H3. (b), the case with a state `ω₀`: one positive term makes the whole sum positive,
+    `Finset.sum_pos' hnn ⟨ω₀, Finset.mem_univ ω₀, _⟩`, where `_` is a proof of `0 < ψ ω₀ * value M θ ω₀`.
+    In the other case `0 ≤` for the sum is enough.
 -/

@@ -37,7 +37,7 @@ or **goal list**), lists the placeholders with their types, then shows the proof
 | `Ket d` | a physlib ket: a unit vector of amplitudes indexed by the finite type `d` (`[Fintype d]`, shown as `inst✝ : Fintype d`) |
 | `ψ i` | the `i`-th amplitude of the ket `ψ`, a complex number (a ket coerces to a function `d → ℂ`) |
 | `ψ.vec i` | the same amplitude, read through the underlying vector field `vec` (R18) |
-| `↑ψ` (where a bra is expected) | the bra `⟨ψ|` = `Ket.to_bra ψ`, whose amplitudes are the conjugates `conj (ψ i)` (R17) |
+| `↑ψ` (where a bra is expected) | the bra `⟨ψ\|` = `Ket.to_bra ψ`, whose amplitudes are the conjugates `conj (ψ i)` (R17) |
 | `dot (↑ψ) φ` | how Lean prints `〈ψ‖φ〉`, the inner product $\sum_x \overline{\psi_x}\,\varphi_x$ (R13) |
 | `(starRingEnd ℂ) z` | Lean's name for the complex conjugate $\bar z$ |
 | `Complex.normSq z` | $\lvert z\rvert^2 = (\mathrm{re}\,z)^2 + (\mathrm{im}\,z)^2$, a **real** number |

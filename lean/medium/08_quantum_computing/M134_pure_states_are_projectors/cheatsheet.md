@@ -5,7 +5,7 @@ Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is
 example **Rn** there. Put the cursor after each tactic to see the same before and after states in the
 infoview. Generic tactics are in [`TACTIC_STATES.md`](../../../TACTIC_STATES.md).
 
-**Assumed:** Lean basics (easy tier E001–E033). M126 (the Hadamard gate) and M133 (Born probabilities) help
+**Assumed:** Lean basics (easy tier E001–E033). M126 (the Hadamard gate) and M133 (unitaries preserve normalization) help
 with matrices, `ext`, `starRingEnd` and casts, but are not required. **New here:** physlib's kets `Ket d` and
 mixed states `MState d` with the pure state `MState.pure ψ`; Mathlib's matrix entries over an arbitrary finite
 index type, finite sums `∑` (`Finset.sum`) and moving factors through them, the complex modulus `‖z‖` and the

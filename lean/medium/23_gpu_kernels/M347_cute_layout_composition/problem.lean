@@ -71,10 +71,9 @@ end M347
 H1. Part 1: go to one index and unfold everything. The left side then has `r * x % (r * q)` and
     `r * x / (r * q)`: cancel the common factor `r` in both. Part 2: if such a `d` existed, look at
     what i = 1 and i = 2 say about it.
-H2. Part 1: `funext x`, `rw [Function.comp_apply]`, `simp only [L2]`, then R4 and R5 (R5 needs `hr`),
-    then `ring` (R6). Part 2: `rintro ⟨d, hd⟩` (R7), instantiate `hd` at 1 and 2 (R8), unfold (R9),
-    then `omega` (R10).
-H3. Part 1: `rw [Nat.mul_mod_mul_left, Nat.mul_div_mul_left _ _ hr]`, then `ring`.
-    Part 2: `have h1 := hd 1 (by norm_num)`, `have h2 := hd 2 (by norm_num)`,
-    `simp only [Function.comp_apply, L2] at h1 h2`, then `omega`.
+H2. Part 1: after unfolding `∘` and `L2`, cancel `r` under `%` (R4) and under `/` (R5, which needs `hr`); only
+    the order of the factors is then different (R6). Part 2: take `d` and its equation out of the `∃` (R7),
+    use the equation at 1 and at 2 (R8), unfold (R9) and compare the numbers (R10).
+H3. Part 1: `rw [Nat.mul_mod_mul_left, Nat.mul_div_mul_left _ _ hr]`. Part 2: `hd` asks for a proof that the
+    index is in range, so its first use is `have h1 := hd 1 (by norm_num)`.
 -/

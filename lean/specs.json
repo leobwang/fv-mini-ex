@@ -6,6 +6,7 @@
    "types": {
     "bool_fact": "d0364b936ab1fb93",
     "double": "bd88b73371688499",
+    "double_spec": "ddba637245478a53",
     "double_three": "b0ea226c60c33227",
     "small_lt": "af5a31c0ea8531b8"
    },
@@ -13,6 +14,7 @@
   },
   "spec": [
    "06b9b6dc892b5f4f",
+   "c19703e069820234",
    "23d2fd8e75a0f688",
    "68856bd65f66c47e",
    "94df92e8d0bab2d1"
@@ -1942,8 +1944,10 @@
     "E078.mapFst": "3f076b43ceabd60a",
     "E078.mapFst_comp": "c7d0801e4bb74fc9",
     "E078.mapFst_id": "8415a6c77ce28575",
+    "E078.mapFst_mk": "de4c04d142728d00",
     "E078.mapFst_types": "5a33deabae366c69",
     "E078.pick": "a409613555f7072a",
+    "E078.pick_first": "68efbd4259f0cb71",
     "E078.pick_type": "fafdcc449b10ac3b"
    },
    "values": {}
@@ -1951,9 +1955,11 @@
   "spec": [
    "d988992cc1a72eab",
    "4aeb64c8c3bfd457",
+   "231b5a43653241fe",
    "8da0f1b8ba7dc738",
    "4908a8fa2b2c554f",
    "816567a894a3de34",
+   "f8830adafc1a0703",
    "43077bf0d09585fd"
   ]
  },
@@ -3203,7 +3209,7 @@
     "E139.Step": "de66b446dcd296bd",
     "E139.init": "5ea4c7465fe46fcd",
     "E139.receiver_gets": "50f8fa6802e1165a",
-    "E139.resend_delivers": "861dc02632a46f66"
+    "E139.resend_delivers": "3322aef51aa9de46"
    },
    "values": {
     "E139.init": "d785d134dbc23647"
@@ -3212,7 +3218,7 @@
   "spec": [
    "400c43ab3a732500",
    "7860be3e18f14657",
-   "d3eb617e5487b46e"
+   "a5a688495677eaf8"
   ]
  },
  "E140": {
@@ -4931,6 +4937,7 @@
     "H021.bigstep_det": "e1130eb2e9279cca",
     "H021.prog": "c612cafb5a9027c0",
     "H021.prog_result": "66833ec84a34af1f",
+    "H021.prog_terminates": "b69ff6fa127c3ed4",
     "H021.update": "c55956d562002686",
     "H021.while_true_diverges": "7248bee83478d234"
    },
@@ -4946,7 +4953,8 @@
    "f7bae2377ad89268",
    "1cab37c9d853f3d6",
    "a8d7bd4a9c1914eb",
-   "26aa9e8df5162c3d"
+   "26aa9e8df5162c3d",
+   "a89d94225d260631"
   ]
  },
  "H022": {
@@ -5211,6 +5219,7 @@
   ],
   "elab": {
    "types": {
+    "H030.clear_square": "a2d57122eb92462e",
     "H030.sq_ne_two_mul_sq": "d9e66cf0d700cdad",
     "H030.sqrt_two_irrational": "5dff5c84dce527d7"
    },
@@ -5218,6 +5227,7 @@
   },
   "spec": [
    "6158dc37c24ede87",
+   "b88e796abc45ebcd",
    "b065f56699074d88"
   ]
  },
@@ -6209,6 +6219,11 @@
  "H049": {
   "axioms": null,
   "banned": [
+   "exact?",
+   "apply?",
+   "rw?",
+   "try?",
+   "hint",
    "exists_hasDerivAt_eq_zero",
    "exists_hasDerivAt_eq_zero'",
    "exists_deriv_eq_zero",
@@ -6334,12 +6349,14 @@
    "types": {
     "H049.const_of_deriv_zero": "d88fe37448afc0f8",
     "H049.mvt": "d75892e05633f792",
-    "H049.rolle": "7a3f7ef179b12abe"
+    "H049.rolle": "7a3f7ef179b12abe",
+    "H049.tilt_for_rolle": "f44a58ab3612b287"
    },
    "values": {}
   },
   "spec": [
    "79804c85046ad396",
+   "95aafe190854bd2a",
    "40edac165c332f38",
    "45a4d87f2894baac"
   ]
@@ -10979,7 +10996,8 @@
     "H229.parOf": "8f50193e544fdade",
     "H229.pathTo": "487ee385df953133",
     "H229.ptOf": "f453728fd42126cf",
-    "H229.rrt_path_safe": "e45a26c5501a9274"
+    "H229.rrt_path_safe": "e45a26c5501a9274",
+    "H229.rrt_vertices_free": "f27e9836dc90363b"
    },
    "values": {
     "H229.Built": "4b43844e570e0062",
@@ -10992,7 +11010,8 @@
   },
   "spec": [
    "391f8f256a11a4b0",
-   "d3b9ad13fbc6f334"
+   "d3b9ad13fbc6f334",
+   "2eedab82c0cfbcca"
   ]
  },
  "H230": {
@@ -11571,7 +11590,9 @@
  },
  "M010": {
   "axioms": null,
-  "banned": [],
+  "banned": [
+   "noncomputable"
+  ],
   "elab": {
    "types": {
     "M010.IsSquare": "35a9fd30478f316b",
@@ -11671,6 +11692,7 @@
     "M013.render": "25a15c9be2802213",
     "M013.sprintf": "641804bb793d6863",
     "M013.sprintfAux": "5e2ba2932cb8555e",
+    "M013.sprintfAux_acc": "1214b74ef30f886a",
     "M013.sprintf_correct": "e39a16caf6acaebf"
    },
    "values": {
@@ -11683,6 +11705,7 @@
   "spec": [
    "995455b2342e4e8f",
    "637c232d27ac860d",
+   "a1126862623c13ba",
    "6bc608698410e214"
   ]
  },
@@ -12701,6 +12724,8 @@
  "M057": {
   "axioms": null,
   "banned": [
+   "grind",
+   "try?",
    "sq_eq_sq_iff_eq_or_eq_neg",
    "sq_eq_sq'",
    "pow_eq_pow_iff_of_ne_zero",
@@ -13029,6 +13054,11 @@
  "M069": {
   "axioms": null,
   "banned": [
+   "exact?",
+   "apply?",
+   "try?",
+   "aesop",
+   "simp_all",
    "Function.Injective.comp",
    "Function.Surjective.comp",
    "Function.Injective.of_comp",
@@ -13053,6 +13083,15 @@
  "M070": {
   "axioms": null,
   "banned": [
+   "exact?",
+   "apply?",
+   "try?",
+   "grind",
+   "aesop",
+   "tauto",
+   "simp",
+   "simp_all",
+   "norm_num",
    "Set.image_union",
    "Set.image_preimage_subset",
    "Set.subset_preimage_image",
@@ -14748,31 +14787,35 @@
   "elab": {
    "types": {
     "M148.Q3": "2cf4344c765b458e",
-    "M148.corrects": "e4d0c92e273e43f4",
-    "M148.corrects_superposition": "d20d7cdb0f6fd730",
-    "M148.decode": "df8eceff3a1f11be",
+    "M148.branch": "f6b531831d38b74f",
+    "M148.corrects": "85c35d84ad83ab49",
+    "M148.corrects_superposition": "345b05e94cb17f69",
     "M148.enc": "16012a1b810ce611",
     "M148.err": "387db95b45d5731f",
     "M148.flip": "0b2ae604cbcf5ed1",
     "M148.guess": "6f3cab0aca186278",
     "M148.proj": "8103bac44046b278",
+    "M148.recovers": "c880e12ba0d4ce93",
+    "M148.rho": "fc58aac9bdaf3f52",
     "M148.synd": "45b8c16584380a0b"
    },
    "values": {
     "M148.Q3": "9e3dfbdcefa3f939",
-    "M148.decode": "42e68d9b70790e13",
+    "M148.branch": "259ccb59440068a7",
     "M148.enc": "2dd4d251cc1199d6",
     "M148.err": "00fcb36c25bbfbd7",
     "M148.flip": "206307a7c0ea0bbd",
     "M148.guess": "86d3433315c404d3",
     "M148.proj": "33f29eecaeed811d",
+    "M148.rho": "4955f0601a918236",
     "M148.synd": "e7be04b373774df6"
    }
   },
   "spec": [
-   "8d1ea0103ac047a0",
-   "1666ea15693d2b5e",
-   "33b4b3448cebfc74"
+   "cfe528d20924a6e5",
+   "0da27ed5a1e5190a",
+   "f8428d426d8edcf3",
+   "9da0766e53ac41b6"
   ]
  },
  "M149": {
@@ -18936,6 +18979,7 @@
     "M317.cyc": "de996fd5344c39d2",
     "M317.lruMisses": "84578c06f3b1b305",
     "M317.lruStep": "90c9635235cafa53",
+    "M317.lru_from_321": "99015d62ad4cc59e",
     "M317.lru_misses_every_request": "ed67d2560d811292",
     "M317.offline_run_on_loop": "13d8d01528f36df1"
    },
@@ -18947,6 +18991,7 @@
   },
   "spec": [
    "842fc7749a22e123",
+   "af2aae8d32c53236",
    "f2f6be8fbebfa3e6",
    "21a5254cb4957307"
   ]

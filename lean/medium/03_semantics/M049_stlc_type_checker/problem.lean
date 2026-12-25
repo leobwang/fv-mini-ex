@@ -78,7 +78,7 @@ theorem typeOf_complete {Γ : List Ty} {t : Tm} {A : Ty} (h : HasType Γ t A) : 
   sorry
 
 -- MILESTONE (optional: change or delete)
-/- SKELETON · type_unique
+/- SKELETON · type_unique   (extra: nothing else uses it, and `./check` passes without it)
   1. `have h1 := typeOf_complete hA`             (h1 : typeOf Γ t = some A)
   2. rewrite `h1` with `typeOf_complete hB`:     R16    (h1 : some B = some A)
   3. strip the `some`s and flip the equation:     R17, R18

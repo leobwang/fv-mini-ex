@@ -1,4 +1,4 @@
-/- H204 | PTX message passing: release/acquire at GPU scope | 1.5-2 h | PTX memory model, release/acquire, scopes, litmus test, view semantics, inductive step relation, Relation.ReflTransGen, inductive invariant, structure update, List.getElem?, rcases, mathlib
+/- H204 | PTX message passing: release/acquire at GPU scope | 1.5-2 h | PTX memory model, release/acquire, scopes, litmus test, view semantics, inductive step relation, Relation.ReflTransGen, inductive invariant, structure update, getElem?, rcases, mathlib
 GOAL
   MP litmus in a PTX subset: T0 `st [data],1; st.release [flag],1`, T1 `ld.acquire r1,[flag]; ld r2,[data]`.
   With `c.sync` (release + acquire + a scope covering both threads), every reachable state (`ReflTransGen
@@ -154,7 +154,7 @@ theorem msg_snoc {l : List Msg} {a m : Msg} {t : ℕ} (h : (l ++ [a])[t]? = some
   Each conjunct's guard and bound are yours to find: the memory table in cheatsheet Part 2 shows
   what they must describe, and inv_step tells you when one is too weak.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_init, inv_step and inv_safe use Inv)
 def Inv (c : Cfg) (s : St) : Prop :=
   sorry
 

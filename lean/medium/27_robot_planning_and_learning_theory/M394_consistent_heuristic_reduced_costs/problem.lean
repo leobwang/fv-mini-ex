@@ -1,4 +1,4 @@
-/- M394 | A* with a consistent heuristic is Dijkstra on reduced costs | 15-20 min | induction generalizing, recursion on x :: y :: rest, List.getLast, linarith, shortest paths, mathlib
+/- M394 | The reduced-cost identity behind A* | 15-20 min | induction generalizing, recursion on x :: y :: rest, List.getLast, linarith, shortest paths, mathlib
 GOAL
   `c x y` is the cost of moving from vertex `x` to vertex `y`, and `pathCost c p` adds the costs along the vertex
   list `p`. A heuristic `h` guesses the remaining cost `h x` from `x` to the target. The reduced cost of a move is
@@ -8,7 +8,8 @@ GOAL
   at the target never overestimates (it is admissible). (4) For two paths with the same first and the same last
   vertex, comparing the reduced costs gives the same answer as comparing the old costs.
   By (4) both costs have the same shortest paths, and by (2) the reduced ones are `≥ 0`, as Dijkstra's algorithm
-  needs. So A* with a consistent `h` does what Dijkstra's algorithm does on the reduced costs.
+  needs. This is the reason why A* with a consistent `h` behaves like Dijkstra's algorithm on the reduced costs.
+  Neither algorithm is modelled here: the theorems are about costs and paths only.
 
 BANNED: grind, try?, simp_all, aesop
 

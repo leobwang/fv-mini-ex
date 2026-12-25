@@ -61,7 +61,7 @@ or **goal list**), lists the placeholders with their types, then shows the proof
 | `x✝ : i ∈ Finset.univ` | an unnamed (`✝`) hypothesis, always true and unused |
 | `hN : N > 0` | `0 < N`, printed with `>` |
 | `inst✝ : Ring α` | a type-class assumption from a `[…]` binder |
-| `case inl`, `case inr` | the two goals of `rcases … with … | …` (left and right disjunct) |
+| `case inl`, `case inr` | the two goals of `rcases … with … \| …` (left and right disjunct) |
 | `case h1`, `case h2` | the two hypotheses of a lemma used with `apply`, as goals (R29) |
 
 ---

@@ -175,20 +175,15 @@ H1. Backprop is the chain rule, run from the inside out. Move every weight on a 
     multiplies S by the error `out - y`. The backward-pass formula is the same number,
     rearranged (milestone 4). The single-weight cases are the direction `Matrix.single i k 1`
     or `Pi.single i 1`.
-H2. Milestones 1–3: `simp only [add_mulVec, smul_mulVec]`,
-    `hasDerivAt_mul_const`, `.const_add`, `HasDerivAt.comp_of_eq`, `.mul`, `HasDerivAt.fun_sum`,
-    `refine h.congr_deriv ?_`, `simp only [zero_smul, add_zero]`. Milestone 4: `unfold gW1 gW2 delta1`,
-    `simp only [vecMulVec_apply, mulVec, dotProduct]`, `simp only [mul_sum, mul_add, sum_add_distrib]`,
-    `rw [add_comm]`, `congr 1`, `Finset.sum_congr`, `ring`. The theorem: `.sub_const y`, `.pow 2`,
-    `.div_const 2`, congr_deriv, `simp only [zero_smul, add_zero]` (without it `ring` fails),
-    `rw [grad_formula]`, `ring`. Per weight: `simp only … at h`, then
-    `simp [Matrix.single_apply, ite_and]` or `simp [Pi.single_apply]`.
-H3. Milestone 2: `refine (hσ ((W1 *ᵥ x) i)).comp_of_eq 0 (preact_hasDerivAt W1 V1 x i) ?_`, then
-    `simp only [zero_smul, add_zero]`.
-    Milestone 3: `have h := HasDerivAt.fun_sum (fun i (_ : i ∈ univ) => (hw i).mul (hidden_hasDerivAt σ σ' W1 V1 x hσ i))`.
-    Milestone 4, last step: `congr 1`, then `· refine sum_congr rfl fun i _ => ?_; ring` and
-    `· refine sum_congr rfl fun i _ => sum_congr rfl fun k _ => ?_; ring`.
-    The theorem: `have h := (((out_hasDerivAt σ σ' W1 V1 w2 v2 x hσ).sub_const y).pow 2).div_const 2`.
-    Per weight: `have h := backprop_directional σ σ' W1 (Matrix.single i k 1) w2 0 x y hσ`,
-    `simp only [smul_zero, add_zero] at h`, `refine h.congr_deriv ?_`.
+H2. Milestones 1–3: each derivative rule returns its own form of the derivative, still with `0 • V1` in it.
+    Keep the function, change only the derivative (R10), and clear the `0 •` (R7). In milestone 2,
+    use `hσ` at the stated point and prove that the inner function has that value at 0 (R6). Milestone 4 has
+    no derivative: push every factor into the sums (R14, R15), swap the two sums on the left, and compare
+    piece by piece (R16–R18). The theorem: milestone 3 minus `y`, squared, halved (R19–R21); clear the `0 •`
+    before `ring`, or `ring` fails. Per weight: use the theorem in one direction; a sum against `single`
+    keeps one term (R24, R25).
+H3. Milestone 3, the sum of products:
+    `have h := HasDerivAt.fun_sum (fun i (_ : i ∈ univ) => (hw i).mul (hidden_hasDerivAt σ σ' W1 V1 x hσ i))`.
+    The theorem's `h` is built from `out_hasDerivAt σ σ' W1 V1 w2 v2 x hσ` in the same way, one rule after
+    another.
 -/

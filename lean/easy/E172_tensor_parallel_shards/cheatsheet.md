@@ -5,8 +5,9 @@ Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is
 example **Rn** there. Put the cursor after each tactic to see the same before and after states in the
 infoview. Generic tactics are in [`TACTIC_STATES.md`](../../TACTIC_STATES.md).
 
-**Assumed:** Lean basics up to E033, and E174 (`Matrix`, `Matrix.of`, the product `*` and
-`Matrix.mul_apply`). **New here:** the shard convention every tensor-parallel problem of this topic
+**Assumed:** Lean basics up to E033. The matrix facts that you need are in this sheet: `Matrix.of` (the table
+below and R7), the product `*` and `Matrix.mul_apply` (R3). E174, later in the numbering, practises them on their
+own; do it first if they are new to you. **New here:** the shard convention every tensor-parallel problem of this topic
 uses. A dimension of size k·m split k ways is the index type `Fin k × Fin m`: index `(s, j)` is
 position `j` inside shard `s`, and rank (GPU) `s` holds shard `s`. A shard is a **reindexing**, never
 index arithmetic: `colShard A s i j = A i (s, j)` keeps the columns of shard `s`, and

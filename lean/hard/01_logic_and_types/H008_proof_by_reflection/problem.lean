@@ -134,6 +134,7 @@ theorem reflect {α : Type} [CMon α] (e1 e2 : Expr) (h : norm e1 = norm e2) (ρ
   sorry
 
 /- SKELETON · demo   (the payoff; uses reflect; see guide W4)
+  Nothing else uses it, and `./check` passes without it. Do it anyway: it shows what `reflect` is for.
   1. Write each side as an `Expr`: atom 0 for `a`, 1 for `b`, 2 for `c`, 3 for `d`,
      `.unit` for `unit`, `.op` for `op`.
   2. The assignment `ρ : Nat → α`: `i ↦` the i-th of `[a, b, c, d]`, default `unit`. R20

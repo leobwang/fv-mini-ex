@@ -95,14 +95,11 @@ end M271
 
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Every step is a finite sum reindexed by σ: `∑ j, f (σ j) = ∑ j, f j` (`Fintype.sum_equiv σ`).
-    Softmax's denominator is such a sum over keys, and so is attention's outer sum over values. And
-    `score Wq Wk (X ∘ σ) t j` is `score Wq Wk X (σ t) (σ j)` by definition.
-H2. softmax: `funext i`, `unfold softmax`, `congr 1`, then reindex the denominator.
-    attention: `funext t`, then `refine Fintype.sum_equiv σ _ _ (fun j => ?_)` leaves one term. Write
-    the score function as `(fun j => score Wq Wk X (σ t) j) ∘ σ` with a `have … := rfl`, then use
-    `softmax_comp_perm`. Pooling: rewrite with `attnFull_comp_perm`, then reindex.
-H3. softmax: end with `exact Fintype.sum_equiv σ _ _ (fun _ => rfl)`.
-    attention: `have hs : (fun j => score Wq Wk (X ∘ σ) t j) = (fun j => score Wq Wk X (σ t) j) ∘ σ := rfl`,
-    then `rw [hs, softmax_comp_perm]` and finish with `rfl`.
-    Pooling: `rw [attnFull_comp_perm]`, then `exact Fintype.sum_equiv σ _ _ (fun _ => rfl)`.
+    Softmax's denominator is such a sum over keys, and so is attention's outer sum over values.
+H2. softmax: go to one index `i`, split off the denominators (R2) and reindex (R3). attention: go to one
+    position `t` and match the two sums through σ (R4). The scores of the reordered tokens are the old
+    scores composed with σ, by definition (R5), so the softmax theorem applies. Pooling: rewrite with the
+    attention theorem, then reindex.
+H3. attention: `rw [softmax_comp_perm]` finds nothing until the scores have the form `_ ∘ σ`. Give it that form:
+    `have hs : (fun j => score Wq Wk (X ∘ σ) t j) = (fun j => score Wq Wk X (σ t) j) ∘ σ := rfl`.
 -/

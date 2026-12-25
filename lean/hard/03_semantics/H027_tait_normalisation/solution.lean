@@ -80,7 +80,7 @@ theorem normal_Sxy {x y : Tm} (hx : Normal x) (hy : Normal y) : Normal (.app (.a
   | appL h => exact normal_Sx hx _ h
   | appR h => exact hy _ h
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; red_back, red_K and red_S use Red)
 /-- Reducibility (the logical relation): `WN` at the base type; at `A → B`, also maps
     reducible arguments to reducible results. -/
 def Red : Ty → Tm → Prop

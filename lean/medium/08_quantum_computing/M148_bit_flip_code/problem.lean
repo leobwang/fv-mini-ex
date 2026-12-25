@@ -1,10 +1,16 @@
-/- M148 | Three-qubit bit-flip code | 20 min | quantum error correction, syndromes, projectors, linearity, fin_cases, mathlib
+/- M148 | Three-qubit bit-flip code | 20 min | quantum error correction, syndromes, projectors, density matrix, linearity, fin_cases, mathlib
 GOAL
-  Encode `α|000⟩ + β|111⟩`. Measuring the two parities (syndrome) and flipping the indicated qubit undoes
-  any single bit flip; by linearity it also undoes any superposition of such errors ("errors are digitised").
+  Encode `α|000⟩ + β|111⟩`. An error `e` flips one qubit, or none. Measuring two parities gives one of
+  four outcomes, the syndrome `σ`, and tells you which qubit to flip back. `branch σ v` is the vector
+  left after outcome `σ` and its correction; its squared length is the probability of that outcome.
+  Prove: (1) after a single error `e` the outcome that points at `e` gives back the code state, and the
+  other outcomes give the zero vector, so they never happen; (2) after a superposition of errors with
+  amplitudes `c e`, every outcome gives a multiple of the code state; (3) if `∑ |c e|² = 1`, the state
+  after correction, with the outcome forgotten, is exactly the code state. Its density matrix is the
+  sum of the density matrices `rho` of the four branches (not of the four vectors: see the cheatsheet).
 
 GUIDE
-  Entries R1–R19: one per tactic or lemma, with the proof state before and after.
+  Entries R1–R23: one per tactic or lemma, with the proof state before and after.
     cheatsheet.md   read
     guide.lean      step through in the infoview
   Each theorem below has a SKELETON: the order in which those entries are used.
@@ -39,57 +45,87 @@ def proj (σ : Fin 2 × Fin 2) (v : Q3 → ℂ) : Q3 → ℂ := fun p => if synd
 def guess (σ : Fin 2 × Fin 2) : Option (Fin 3) :=
   if σ = (0, 0) then none else if σ = (1, 0) then some 0 else if σ = (1, 1) then some 1 else some 2
 
-/-- measure the syndrome, then correct: `∑ σ, C_σ P_σ` -/
-def decode (v : Q3 → ℂ) : Q3 → ℂ := ∑ σ, err (guess σ) (proj σ v)
+/-- outcome `σ` of the syndrome measurement, then its correction. Not normalised: the squared length
+of `branch σ v` is the probability of outcome `σ` -/
+def branch (σ : Fin 2 × Fin 2) (v : Q3 → ℂ) : Q3 → ℂ := err (guess σ) (proj σ v)
+
+/-- the density matrix `v v†` of a state vector `v`: entry `(p, q)` is `v p` times the conjugate of `v q` -/
+def rho (v : Q3 → ℂ) : Matrix Q3 Q3 ℂ := fun p q => v p * star (v q)
 -- END SPEC
 
 /- SKELETON · corrects
-  1. Function equation → one label, its three bits named:                   R1
+  1. Function equation → one label, its three bits named; name the two
+     bits of `σ` as well:                                                   R1, obtain ⟨s, t⟩ := σ
   2. Split the error: `none` / `some e`, then `e : Fin 3` only where it
      exists (the `none` goal has no `e`):                                   R2, R4 (fin_cases: R3)
-  3. In every goal split the three bits (`<;>`, TACTIC_STATES):             fin_cases a, b, c
-  4. Close each of the 4 × 8 = 32 cases with ONE `simp`: all seven
-     definition names plus the two sum lemmas, so that the sum over the
-     4 syndromes σ is expanded (simp applies R7–R9 by itself):             R5, R6
+  3. In every goal split all five bits (`<;>`, TACTIC_STATES):             fin_cases s, t, a, b, c
+  4. Close each of the 4 × 4 × 8 = 128 cases with ONE `simp` that names all
+     seven definitions (it applies R5, R6 by itself)
 -/
 -- BEGIN SPEC
-theorem corrects (α β : ℂ) (e : Option (Fin 3)) : decode (err e (enc α β)) = enc α β :=
+theorem corrects (α β : ℂ) (e : Option (Fin 3)) (σ : Fin 2 × Fin 2) :
+    branch σ (err e (enc α β)) = if guess σ = e then enc α β else 0 :=
 -- END SPEC
   sorry
 
 /- SKELETON · corrects_superposition
   1. MILESTONE first: a helper lemma placed above this SKELETON, outside the spec regions:
-       decode_lin {ι : Type} [Fintype ι] (c : ι → ℂ) (v : ι → Q3 → ℂ) :
-         decode (∑ e, c e • v e) = ∑ e, c e • decode (v e)
+       branch_lin {ι : Type} [Fintype ι] (σ : Fin 2 × Fin 2) (c : ι → ℂ) (v : ι → Q3 → ℂ) :
+         branch σ (∑ e, c e • v e) = ∑ e, c e • branch σ (v e)
      a. pointwise:                                                          R1 (as `funext p`)
-     b. unfold decode, err, proj and push the point inside the sums:        R7, R10, R11
-     c. scalar into the inner sum and through the `if`:                     R13 with R12, R14, R15
-     d. swap the two sums:                                                  R16
-     e. compare term by term, split the `if`, then `simp`:                  R17, R18
+     b. unfold branch, err, proj and push the point inside the sums:        R7, R8, R9
+     c. split the `if`, then `simp` in both goals:                          R10
   2. The theorem: rewrite with the milestone, then every term with
-     `corrects` (the `e` is bound by `∑`, so not plain `rw`):              rw [decode_lin], R13
-  3. Fold the scalar sum on the right-hand side:                            R19
+     `corrects` (the `e` is bound by `∑`, so not plain `rw`), and move
+     the scalar into the `if`:                                              rw [branch_lin], R11, R12, R13
+     Checkpoint: `(∑ x, if guess σ = x then c x • enc α β else 0) = c (guess σ) • enc α β`.
+  3. Only one term of that sum is not zero:                                 R14, then simp
 -/
 -- BEGIN SPEC
-theorem corrects_superposition (α β : ℂ) (c : Option (Fin 3) → ℂ) :
-    decode (∑ e, c e • err e (enc α β)) = (∑ e, c e) • enc α β :=
+theorem corrects_superposition (α β : ℂ) (c : Option (Fin 3) → ℂ) (σ : Fin 2 × Fin 2) :
+    branch σ (∑ e, c e • err e (enc α β)) = c (guess σ) • enc α β :=
+-- END SPEC
+  sorry
+
+/- SKELETON · recovers
+  1. MILESTONE first, above this SKELETON: a scalar `z` on the vector is `|z|²` on its density matrix
+       rho_smul (z : ℂ) (v : Q3 → ℂ) : rho (z • v) = (Complex.normSq z : ℂ) • rho v
+     entry by entry (`ext p q`); write `|z|²` as `z * conj z`; unfold:      R16 (right to left), simp [rho] (R15)
+     then `ring`.
+  2. The four syndromes point at the four errors, each once, so
+       h : ∑ σ, Complex.normSq (c (guess σ)) = 1
+     Write out the sum in the goal, then the sum in `hc`:                   R21, R22 with guess; R19, R20 at hc
+     then `linarith`.
+  3. In the goal rewrite every branch with `corrects_superposition`, then
+     with the milestone:                                                    R11
+     Checkpoint: `∑ x, ↑(Complex.normSq (c (guess x))) • rho (enc α β) = rho (enc α β)`.
+  4. Pull the common matrix out of the sum, move the cast `↑` outside,
+     use `h`:                                                               R17, R18 (both right to left), rw [h], R23
+-/
+-- BEGIN SPEC
+theorem recovers (α β : ℂ) (c : Option (Fin 3) → ℂ) (hc : ∑ e, Complex.normSq (c e) = 1) :
+    ∑ σ, rho (branch σ (∑ e, c e • err e (enc α β))) = rho (enc α β) :=
 -- END SPEC
   sorry
 
 end M148
 
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. `corrects` is a finite check: 4 errors × 8 basis labels, each closed by evaluation. Do not brute-force
-    `corrects_superposition` (the `c e` are arbitrary): prove that `decode` is linear (milestone
-    `decode_lin` in the SKELETON) and reuse `corrects` for each term.
-H2. `corrects`: `funext ⟨a, b, c⟩`, `rcases e with _ | e`, `all_goals (try fin_cases e)`, then split
-    `a b c` and `simp` with all seven definitions plus `Fintype.sum_prod_type, Fin.sum_univ_two`.
-    `decode_lin`: `funext p`; unfold with `Finset.sum_apply, Pi.smul_apply, smul_eq_mul`; distribute with
-    `simp_rw`; swap the sums with `Finset.sum_comm`; compare termwise with `Finset.sum_congr`.
+H1. `corrects` is a finite check: 4 syndromes × 4 errors × 8 labels, each closed by evaluation. For
+    `corrects_superposition` do not start over: a branch is a linear map (milestone `branch_lin` in the
+    SKELETON), so `corrects` settles each term, and the terms with `guess σ ≠ e` vanish. In `recovers`
+    every branch is a multiple of the same vector, so every `rho` is a multiple of the same matrix.
+H2. `corrects`: `funext ⟨a, b, c⟩`, `obtain ⟨s, t⟩ := σ`, `rcases e with _ | e`,
+    `all_goals (try fin_cases e)`, then split `s t a b c` and `simp` with all seven definitions.
+    `branch_lin`: `funext p`; unfold with `Finset.sum_apply, Pi.smul_apply, smul_eq_mul`; `split_ifs`.
+    `corrects_superposition`: `simp_rw` with `corrects`, then `Finset.sum_ite_eq`. `recovers`: the milestone
+    `rho_smul` turns the sum into `(∑ σ, |c (guess σ)|²) • rho (enc α β)`, and that number is 1.
 H3. `corrects`, after the splits of `e`:
-      `all_goals (fin_cases a <;> fin_cases b <;> fin_cases c <;>
-         simp [decode, err, flip, enc, proj, synd, guess, Fintype.sum_prod_type, Fin.sum_univ_two])`
-    `decode_lin`, after unfolding: `simp_rw [Finset.mul_sum, mul_ite, mul_zero]`, `rw [Finset.sum_comm]`,
-    `refine Finset.sum_congr rfl fun σ _ => ?_`, `split_ifs <;> simp`.
-    `corrects_superposition`: `rw [decode_lin]`, then `simp_rw [corrects]`, then `Finset.sum_smul`.
+      `all_goals (fin_cases s <;> fin_cases t <;> fin_cases a <;> fin_cases b <;> fin_cases c <;>
+         simp [branch, err, flip, enc, proj, synd, guess])`
+    `branch_lin`, after unfolding: `split_ifs <;> simp`.
+    `corrects_superposition`: `rw [branch_lin]`, `simp_rw [corrects, smul_ite, smul_zero]`,
+    `rw [Finset.sum_ite_eq]`, `simp`.
+    `rho_smul`: `ext p q`, `rw [← Complex.mul_conj]`, `simp [rho]`, `ring`. `recovers`, after `h`:
+    `simp_rw [corrects_superposition, rho_smul]`, then `rw [← Finset.sum_smul, ← Complex.ofReal_sum, h, …]`.
 -/

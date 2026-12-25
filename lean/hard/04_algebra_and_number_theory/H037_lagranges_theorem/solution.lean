@@ -21,7 +21,7 @@ namespace H037
 
 open Finset
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; coset_card and coset_eq_iff use coset)
 /-- The left coset `g * H`, as the finset of all `x` with `g⁻¹ * x ∈ H`. -/
 def coset {G : Type*} [Group G] [Fintype G] (H : Subgroup G) [DecidablePred (· ∈ H)] (g : G) :
     Finset G :=

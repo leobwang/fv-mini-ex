@@ -18,6 +18,69 @@ How to read the tables:
 [`INDEX.md`](INDEX.md) lists the same problems with links, times and tags. [`REFERENCE.md`](REFERENCE.md) explains the syntax by subject,
 and [`TACTIC_STATES.md`](TACTIC_STATES.md) shows common tactics with the proof state before and after.
 
+## How to work through this track
+
+### Short route
+
+Eight easy problems lead to the first medium. By the problems' own estimates they take 16 to 24 minutes.
+
+| Step | Problems |
+|---|---|
+| First useful proof: a function that meets its specification | E001 → E002 → E003 → E010 → E011 → E012 |
+| First inductions, on numbers and on lists | E014 → E015 |
+| First medium | M002 |
+
+After M002, go back to the tour, or continue with topic 01.
+
+### The tour in sessions
+
+Each row is one sitting of at most 25 minutes, by the problems' own estimates. The `/` marks a good place to stop halfway.
+Afterwards, answer the question with the files closed, and say what would go wrong with a tempting wrong answer. If you cannot,
+open the problem named in the question again. The [answers](#answers) are at the end of this file.
+
+| Session | Problems | What it teaches | Question |
+|---|---|---|---|
+| 1 | E001–E005 / E006–E008 | proofs by computation; `intro`, `exact`, `apply`; `∧`, `∨`, `∃`, `¬` | E007: `p (n + 2)` holds for some natural number `n`. What is the best lower bound you can promise for a number that satisfies `p`? |
+| 2 | E009–E012 / E013–E015 | `rw`, `simp`, `omega`; `if`; first inductions | E015: write `len (app (app xs ys) xs)` as a sum of `len xs` and `len ys`. |
+| 3 | E016–E019 / E020–E022 | cases on data; structures, inductive types, instances; `calc`, `have`, `funext` | E020: for natural numbers with `a < b`, `b ≤ c` and `c < d`, what is the smallest possible `d - a`? |
+| 4 | E023–E024 / E025–E028 | implicit arguments, list lemmas, `∀ x ∈ xs`, `termination_by`, `@[simp]`, `grind` | E025: every member of a list of natural numbers is positive. Triple them all. What is the largest number that every member is now sure to exceed? |
+| 5 | E029–E031 / E032–E033 | constructors, definitions of propositions, combining tactics, `Option`, library search | E032: `safeDiv 7 3 = some q`. Is `3 * q` equal to 7? |
+| 6 | E034–E038 / E039–E040 | first Mathlib session: `ring`, `linarith`, `norm_num`, `positivity`; parity, divisibility, sets | E040: `A ⊆ B`. Which of the two sets is `A ∩ B`? Give sets for which the other answer is wrong. |
+| 7 | E041–E042 / E043–E045 | `push Not`, finite sums, primes, `gcongr`, `field_simp` | E042: `∑ i ∈ range 5, i ^ 2` is 30. What is the sum over `range 6`? |
+| 8 | E046–E048 / E049–E051 | term mode, `match` in proofs, theorems that call themselves, naming goals and hypotheses | E048: how is `evenB (2 * n + 1)` related to `evenB (2 * n)`? |
+| 9 | E052–E055 / E056–E058 | pairs, structures that extend others, coercions, sections, `Prop` and `Type`, classical logic | E057: a pair holds a number `n` and an index of type `Fin (n + 1)`. Can the index be `n`? |
+| 10 | E059–E061 / E062–E064 | list indexing, integer division, `conv`, `Bool` and `Prop`, casts, `simp_rw` | E060: what is `weekday (-8)`? Which comes first, the remainder or the conversion to `Nat`? |
+| 11 | E065–E067 / E068–E070 | proofs by contradiction, ε–δ, `linear_combination`, `nlinarith`, junk values, products | E069: what is `(x / 0) * 0` for a real `x`? What does the rule `(x / y) * y = x` need? |
+| 12 | E071–E073 / E074–E075 | inequalities between sums, `fin_cases`, complex numbers, matrices, `fun_prop` | E074: indices start at 0. What is the entry in row 1, column 0 of the transpose of `!![1, 2; 3, 4]`? |
+| 13 | E076–E079 / E080–E081 | notation, macros, universes, two-argument and mutual recursion, quotients | E081: which of `Parity.mk 6` and `Parity.mk 7` equals `Parity.mk 0`? |
+| 14 | E082–E084 / E085–E086 | arrays, bit vectors, functional induction, accumulators, strings | E084: what is the smallest `c` with `n ≤ pred2 (pred2 n) + c` for every `n`? |
+| 15 | E087–E089 / E090–E094 | `∃!`, `generalize`, induction from a base, `choose`, `tauto`, `aesop`, `zify`, `interval_cases` | E087: exactly one number satisfies `p`, and both `p a` and `p (b + 1)` hold. What do you know about `a` and `b`? |
+
+- **E048, E089 and E092** are a little longer than the others (3 to 5 minutes). Look at E020 (`calc`) again before E089.
+- **E085** is the only easy problem with `induction … generalizing`. Topics 01–03 use it a lot, so do not skip it.
+
+### Core Lean only
+
+These 181 problems need Lean itself and no Mathlib. They make a complete route if you do not want the large install yet.
+
+| Part | Problems |
+|---|---|
+| Tour | sessions 1 to 5 (E001–E033), E046–E062, E076–E086 |
+| Topics 01–03 | all mediums and hards: M001–M050, M410, H001–H028, H236–H241 |
+| Warm-ups of later topics | E131, E148, E149, E173, E176, E183, E189, E193 |
+| Mediums of later topics | M201–M204, M206, M250, M251, M253–M257, M262, M331, M332, M392, M411–M413 |
+| Hards of later topics | H122, H123, H129, H149–H152, H215 |
+
+M036 and H012 import `Std.Tactic.Do`, which comes with Lean. The others import nothing. `./check` needs the full setup. With only
+the Lean compiler, run `lean easy/E001_rfl_and_decide/problem.lean` in the folder `lean/`: a hole gives the warning
+``declaration uses `sorry` ``. This does not check the frozen text or the banned names.
+
+### Notes in the topic sections
+
+A topic section can start with a line of advice. "M084 → M085" means: do M084 before M085. Without a topic number, a problem
+belongs to the same topic or to the tour. "Pause" names a big step, or a good place to stop inside a long problem. The advice is
+optional, since every cheatsheet explains what its problem needs.
+
 ## Routes through topics 01–10
 
 ID order works everywhere. For these ten topics, this table groups the problems by theme, in an order that also works,
@@ -139,6 +202,9 @@ and names what they build on. "→" means "then".
 
 ### Warm-ups (E095–E193)
 
+**Pause:** E136, E138, E147, E156, E163 and E176 hold two or more results. Finish the first, take a break, and then go on. In E138
+the first theorem is the long one, and the second one uses it.
+
 #### 06_probability_and_statistics
 
 | ID | Title | New constructs | R |
@@ -203,7 +269,7 @@ and names what they build on. "→" means "then".
 |---|---|---|---|
 | E128 | Running a DFA on a word | DFA structure (step/start/accept), DFA.accepts, DFA.mem_accepts, DFA.eval, DFA.evalFrom = List.foldl, simp / rfl unfolding |  |
 | E129 | A regular expression matches a word | RegularExpression constructors and `*` (comp), matches'_mul / matches'_star / matches'_char, Language `*` and `∗` (open Computability), Language.append_mem_mul, Language.join_mem_kstar with L := [[b],[b]], singleton-language membership by rfl |  |
-| E130 | A two-step context-free derivation | ContextFreeGrammar, ContextFreeRule, Symbol.terminal/nonterminal, mem_language_iff, Produces, Derives.trans_produces, Produces.single, ContextFreeRule.Rewrites.head / .cons, Finset membership by simp |  |
+| E130 | A two-step context-free derivation | ContextFreeGrammar, ContextFreeRule, Symbol.terminal/nonterminal, mem_language_iff, Produces, ContextFreeGrammar.Derives.trans_produces, ContextFreeGrammar.Produces.single, ContextFreeRule.Rewrites.head / .cons, Finset membership by simp |  |
 
 #### 12_computer_architecture_and_memory_models
 
@@ -227,7 +293,7 @@ and names what they build on. "→" means "then".
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
-| E139 | A run through a lossy channel | networks, lossy channel, retransmission, transition system, structure update, inductive relation, Relation.ReflTransGen, ReflTransGen.head, ReflTransGen.single, ReflTransGen.tail |  |
+| E139 | A run through a lossy channel | networks, lossy channel, retransmission, transition system, structure update, inductive relation, Relation.ReflTransGen, Relation.ReflTransGen.head, Relation.ReflTransGen.single, Relation.ReflTransGen.tail |  |
 | E140 | A distance-vector round is never worse than a neighbour's offer | routing, distance vector, ENat (ℕ∞), Finset.inf, Finset.inf_le, if_neg |  |
 | E141 | NetKAT: a write followed by its own test | Set, ⋃ x ∈ s, funext, Set.biUnion_singleton, Function.update_self, if_pos |  |
 | E142 | The geometric queue-length law sums to one | HasSum, hasSum_geometric_of_lt_one, HasSum.mul_left, mul_inv_cancel₀ |  |
@@ -301,7 +367,7 @@ and names what they build on. "→" means "then".
 | E170 | Collectives as functions: all-gather after reduce-scatter is all-reduce | collectives, all-reduce, reduce-scatter, all-gather, funext, rw, Finset.sum |  |
 | E171 | Ring addressing with ZMod n | ZMod, NeZero, ZMod.val, ring, ZMod.natCast_self, Function.bijective_iff_has_inverse |  |
 | E172 | Tensor-parallel shards: a column split gathers, a row split reduces | Fin k × Fin m index splitting, rfl, Matrix.mul_apply, Matrix.sum_apply, Fintype.sum_prod_type, ext + simp |  |
-| E173 | A unidirectional 4-ring has a cyclic channel dependency graph | Relation.TransGen, TransGen.single/tail, show … from rfl |  |
+| E173 | A unidirectional 4-ring has a cyclic channel dependency graph | Relation.TransGen, Relation.TransGen.single/tail, show … from rfl |  |
 
 #### 23_gpu_kernels
 
@@ -359,6 +425,9 @@ and names what they build on. "→" means "then".
 
 Inductive predicates, dependent types, type classes, quotients, constructive logic, well-foundedness, proof by reflection.
 
+**Before you start:** E014, E015 (induction) and E085 (`generalizing`). Do M002 before M001: in M002 a plain induction is enough,
+while M001 needs an induction hypothesis that holds for every list.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M001 | take and drop | induction generalizing, List, cases |  |
@@ -379,6 +448,10 @@ Inductive predicates, dependent types, type classes, quotients, constructive log
 ### 02_verified_programs
 
 Verified functional programs: sorting, searching, trees, graphs, edit distance, LEB128, `mvcgen`.
+
+**Before you start:** E015 (lists), E026 (`termination_by`), E084 (`fun_induction`), E085 (`generalizing`). M030 → M031.
+**Pause:** in M030, prove `merge_perm` before `merge_sorted`. In M034, do the queue laws first and the cost bound in a second
+sitting. Before M410, check by hand that one byte below 128 decodes correctly in front of any other bytes.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -411,6 +484,9 @@ Verified functional programs: sorting, searching, trees, graphs, edit distance, 
 
 IMP and typed lambda calculi: small-step and big-step semantics, Hoare logic, type safety, abstract interpretation, normalisation.
 
+**Before you start:** E018 (inductive types) and M001–M005 (topic 01). M040 → M041; M044 → M050, which are the two halves of one
+result: the interpreter is sound, and it is complete.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M038 | Constant folding | inductive, evaluator, compiler optimisation, split |  |
@@ -430,6 +506,10 @@ IMP and typed lambda calculi: small-step and big-step semantics, Hoare logic, ty
 ### 04_algebra_and_number_theory
 
 Primes, congruences, `ZMod`, groups, Lagrange, sums of squares, Gaussian integers.
+
+**Before you start:** E034 (`ring`), E038, E039 (parity, divisibility), E042 (sums), E043 (primes). M051 → M052: try the second
+induction without the sheet. **Pause:** before M059, show on paper that if `f` sends `a` and `b` to 1, then it also sends
+`a * b⁻¹` to 1.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -453,6 +533,8 @@ Primes, congruences, `ZMod`, groups, Lagrange, sums of squares, Gaussian integer
 
 ε-N and ε-δ arguments, sup and inf, compactness, fixed points, countability, mean value theorem.
 
+**Before you start:** E034–E045, E066 (ε–δ), E068 (`nlinarith`). For the sets, E040.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M066 | Bernoulli's inequality | induction, nlinarith, casts |  |
@@ -472,6 +554,10 @@ Primes, congruences, `ZMod`, groups, Lagrange, sums of squares, Gaussian integer
 ### 06_probability_and_statistics
 
 Markov and Chebyshev, Hoeffding, laws of large numbers, conditional expectation, Markov chains, martingales.
+
+**Before you start:** E095–E103; almost everything builds on E095. M084 → M085 → M087. **Pause:** in M087, stop after
+`shifted_markov` and choose the best shift in a second sitting. In M092, prove the identity for plain numbers (`key`) before you
+think about expectations.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -503,6 +589,10 @@ Markov and Chebyshev, Hoeffding, laws of large numbers, conditional expectation,
 
 Root finding, floating-point error, interpolation, quadrature, ODE steppers (area preservation, reversibility), linear systems.
 
+**Before you start:** E104 (polynomials), E105, E106 (derivatives, integrals), E107 (contractions). **Pause:** before M102,
+evaluate the coefficient list `[2, 3, 5]` at 2 in both ways; the constant term comes first. In M121, first write down both
+relative errors and what keeps each denominator nonzero.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M102 | Horner's method | List, induction, Finset.sum, getD, Polynomial.eval |  |
@@ -510,7 +600,7 @@ Root finding, floating-point error, interpolation, quadrature, ODE steppers (are
 | M104 | Floating-point products | relative error model, list induction, abs, gcongr |  |
 | M105 | Interval arithmetic | structure, min, max, case split, soundness, nlinarith |  |
 | M106 | Bisection invariants | split_ifs, induction, Prod, pow_succ, loop invariant |  |
-| M107 | Fixed-point iteration error | Function.iterate, induction, a posteriori bound, Tendsto, squeeze |  |
+| M107 | Fixed-point iteration error | Nat.iterate, induction, a posteriori bound, Tendsto, squeeze |  |
 | M108 | cos on [0,1]: contraction and the Dottie number | mean value theorem, Convex, trig bounds, IVT, ExistsUnique |  |
 | M109 | One Babylonian step | Real.sqrt, field_simp, nlinarith |  |
 | M110 | Richardson extrapolation | error expansion, abs, powers, set, gcongr |  |
@@ -526,7 +616,7 @@ Root finding, floating-point error, interpolation, quadrature, ODE steppers (are
 | M120 | Gershgorin discs for a symmetric matrix | Matrix, eigenvalue, Gershgorin, fin_cases |  |
 | M121 | Condition number bound | Matrix norms, mulVec, operator norm, relative error |  |
 | M122 | Harmonic oscillator: Euler vs symplectic Euler | Prod, recursion, induction, linear_combination, nlinarith, energy |  |
-| M123 | Backward Euler is A-stable | implicit methods, field_simp, geometric sequences, Tendsto |  |
+| M123 | Backward Euler is stable for every step size | implicit methods, field_simp, geometric sequences, Tendsto |  |
 | M124 | Catastrophic cancellation and the stable quadratic formula | relative error, condition number, Real.sqrt, let, field_simp, linear_combination |  |
 | M125 | Gauss and Chebyshev nodes | intervalIntegral, method of moments, linear_combination, Chebyshev polynomials, trig |  |
 | M408 | Symplectic maps preserve area | `Matrix (Fin 2) (Fin 2) ℝ`, `!![a, b; c, d]`, `Matrix.det_fin_two_of`, `Matrix.mulVec`, `ring` |  |
@@ -535,6 +625,9 @@ Root finding, floating-point error, interpolation, quadrature, ODE steppers (are
 ### 08_quantum_computing
 
 Gates and circuits, measurement, entanglement, channels, no-cloning, CHSH and Tsirelson, Grover, Fourier transform.
+
+**Before you start:** E073, E074 (complex numbers, matrices), E109–E114. M126 → M127, M128, M129 and many more; M133 → M134.
+**Pause:** in M131, stop after the general formula `sdc_overlap`. The four messages are a second sitting.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -545,10 +638,10 @@ Gates and circuits, measurement, entanglement, channels, no-cloning, CHSH and Ts
 | M130 | Deutsch's algorithm | oracle, Kronecker, mulVec, case split, normSq |  |
 | M131 | Superdense coding: four orthonormal messages | Ket.MES, adjoint moves, Kronecker mixed product, trace |  |
 | M132 | Quantum teleportation | state vectors, Fin 2 indices, corrections, normSq |  |
-| M133 | Unitaries preserve Born probabilities | Ket, unitaryGroup, star_mulVec, dotProduct |  |
+| M133 | Unitaries preserve normalization | Ket, unitaryGroup, star_mulVec, dotProduct |  |
 | M134 | Pure states are projectors | MState, pure, Finset sums |  |
 | M135 | Measurement as a POVM | POVM, HermitianMat, Born rule |  |
-| M136 | The Bloch ball | MState, 2×2 Hermitian, PosSemidef.det_nonneg, nlinarith |  |
+| M136 | The Bloch ball | MState, 2×2 Hermitian, Matrix.PosSemidef.det_nonneg, nlinarith |  |
 | M137 | The singlet is entangled | Ket.IsEntangled, Ket.prod, rintro |  |
 | M138 | Reduced Bell state is maximally mixed | MState, partial trace, maximally entangled state, HermitianMat unwrapping |  |
 | M139 | Mutual information of the Bell state | von Neumann entropy, mutual information, IsGreatest, library search |  |
@@ -560,12 +653,15 @@ Gates and circuits, measurement, entanglement, channels, no-cloning, CHSH and Ts
 | M145 | No-signalling | partial trace, Kraus operators, Kronecker product, Finset.sum_comm |  |
 | M146 | The dephasing channel | CPTPMap, Kraus form, MState, fin_cases |  |
 | M147 | Trace distance is a unitarily invariant metric | TrDistance, traceNorm, uConj, MState.ext_m, classical instances |  |
-| M148 | Three-qubit bit-flip code | quantum error correction, syndromes, projectors, linearity, fin_cases |  |
+| M148 | Three-qubit bit-flip code | quantum error correction, syndromes, projectors, density matrix, linearity, fin_cases |  |
 | M149 | The PPT (Peres–Horodecki) criterion | partial transpose, PosSemidef, separability, entanglement witness |  |
 
 ### 09_condensed_matter
 
 Boltzmann statistics, Ising and mean field, tight binding, Hubbard dimer, heat capacity, Planck and Fermi–Dirac.
+
+**Before you start:** E115–E121, E042, E070 (sums). **Pause:** before M170, count the allowed wavenumbers of a ring with three
+sites. In M171, start with the helper that the GOAL suggests: what translation does to one localized state.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -598,6 +694,9 @@ Boltzmann statistics, Ising and mean field, tight binding, Hubbard dimer, heat c
 
 Special relativity, electromagnetism, oscillators, units, anomaly cancellation, on physlib's own types.
 
+**Before you start:** E122–E127, E067 (`linear_combination`). E125 → M188; M182 → M186; M185 → M192; M190 → M191. **Pause:** M190
+starts a new subject, the anomaly equations. Look at E126 again first.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M174 | The Lorentz factor is at least 1 | boost matrix entries, Real.sqrt, one_le_div, nlinarith |  |
@@ -624,6 +723,9 @@ Special relativity, electromagnetism, oscillators, units, anomaly cancellation, 
 
 Regular expressions to NFAs, DFA minimization, pumping lemma, CYK, constant propagation, dead code, register allocation, UTF-8.
 
+**Before you start:** E128 (automata), E129 (regular expressions), E130 (grammars). M038 and M047 (topic 03) → M202; M047 → M203.
+**Pause:** in M201, the plain induction fails. First ask which inputs the parser meets when it reads the first half of a sum.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M193 | A DFA that computes a binary number mod 3 | DFA, Language, foldl, reverse list induction, state invariant, Fin |  |
@@ -633,7 +735,7 @@ Regular expressions to NFAs, DFA minimization, pumping lemma, CYK, constant prop
 | M197 | Equal counts is not regular (Myhill–Nerode) | Myhill–Nerode, Language, leftQuotient, IsRegular, List.count, injectivity, infinite sets |  |
 | M198 | Reversing a regular expression | structural induction on Mathlib RegularExpression (zero/epsilon/char/plus/comp/star), matches'_* lemmas, Language.reverse_mul (anti-homomorphism) / reverse_add / reverse_kstar / reverse_one / reverse_zero, Language.ext with mem_reverse for the char case |  |
 | M199 | Deciding whether a regular expression matches nothing | RegularExpression, Language, matches', structural induction, iff, by_contra, zero product, Kleene star |  |
-| M200 | Chomsky-normal-form derivations are Mathlib derivations | ContextFreeGrammar, Derives.trans, Derives.append_left, Derives.append_right, Produces.single, List.toFinset, induction on a predicate |  |
+| M200 | Chomsky-normal-form derivations are Mathlib derivations | ContextFreeGrammar, ContextFreeGrammar.Derives.trans, ContextFreeGrammar.Derives.append_left, ContextFreeGrammar.Derives.append_right, ContextFreeGrammar.Produces.single, List.toFinset, induction on a predicate |  |
 | M201 | A recursive-descent parser for prefix notation | Option bind in do-notation, fuel argument, induction on Expr generalizing fuel and suffix, induction on fuel for soundness, List.append_assoc, length bounds `(print e).length ≤ fuel` |  |
 | M202 | Constant propagation through straight-line code | constant propagation, dataflow invariant, induction generalizing, split, Option, by_cases |  |
 | M203 | Dead-code elimination, and why one pass is not enough | agreement-on-live-variables generalisation (two states agreeing on live p L, one running dce p L and the other p), update lemmas, if-splitting on list membership, a concrete witness by decide |  |
@@ -643,6 +745,9 @@ Regular expressions to NFAs, DFA minimization, pumping lemma, CYK, constant prop
 ### 12_computer_architecture_and_memory_models
 
 Bitvector adders and multipliers, pipeline flushing, reorder buffer, cache coherence, TSO against SC.
+
+**Before you start:** E017, E018 (structures, inductive types), E083 (bit vectors), E131–E134. E133 → M207, M208; E134 → M211,
+M212, M213.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -660,6 +765,9 @@ Bitvector adders and multipliers, pipeline flushing, reorder buffer, cache coher
 ### 13_distributed_systems
 
 Quorums, Lamport and vector clocks, CRDTs, Chandy–Lamport, two-phase commit, Paxos, linearizability, liveness over traces.
+
+**Before you start:** E135–E138. E138 shows the main pattern, an invariant that holds in every reachable state. E135 → M215; E136
+→ M216, M217; E137 → M218, M219, M224.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -679,16 +787,20 @@ Quorums, Lamport and vector clocks, CRDTs, Chandy–Lamport, two-phase commit, P
 
 Stop-and-wait and alternating bit, distance vector, loop-free routing, NetKAT fragment, network calculus, M/M/1, AIMD.
 
+**Before you start:** E138 (topic 13: invariants over reachable states) and E139–E142. E141 → M232, M233; E142 → M238. **Pause:**
+M226 is much longer than the warm-ups. Reorder two packets and repeat the older one by hand: what may the receiver append? In
+M232, the soundness theorem is one sitting.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M226 | Stop-and-wait with sequence numbers survives any channel | induction on ReflTransGen, cases on the step relation, strengthening to an inductive invariant, List.IsPrefix / prefix_iff_eq_take / take_add_one |  |
-| M227 | The alternating-bit protocol fails over a reordering channel | existential witness traces, ReflTransGen.head chains with inferred intermediate states, decide for list membership and prefix |  |
+| M227 | The alternating-bit protocol fails over a reordering channel | existential witness traces, Relation.ReflTransGen.head chains with inferred intermediate states, decide for list membership and prefix |  |
 | M228 | Stop-and-wait delivers everything under bounded loss | liveness as progress under bounded fairness, round counters, safety invariant out = take i ∨ out = take (i+1), monotonicity of i, induction on n |  |
-| M229 | Next hops chosen on shortest paths cannot loop | Function.iterate (f^[k]) and iterate_succ_apply', a decreasing potential D(nh^[k] v) + k ≤ D v, induction on k |  |
-| M230 | Updating routes destination-first keeps every packet delivered | networks, routing, next-hop tables, loop freedom, Function.iterate, strong induction, Nat.strong_induction_on, by_cases, counterexample, invariant, decide |  |
-| M231 | Count to infinity, and poisoned reverse | networks, routing, distance vector, ENat (ℕ∞), Finset.inf, Fin.univ_succ, Function.iterate, induction, push_cast, gcongr |  |
+| M229 | Next hops chosen on shortest paths cannot loop | Nat.iterate (f^[k]) and iterate_succ_apply', a decreasing potential D(nh^[k] v) + k ≤ D v, induction on k |  |
+| M230 | Updating routes destination-first keeps every packet delivered | networks, routing, next-hop tables, loop freedom, Nat.iterate, strong induction, Nat.strong_induction_on, by_cases, counterexample, invariant, decide |  |
+| M231 | Count to infinity, and poisoned reverse | networks, routing, distance vector, ENat (ℕ∞), Finset.inf, Fin.univ_succ, Nat.iterate, induction, push_cast, gcongr |  |
 | M232 | A NetKAT-style equational theory is sound | rule induction on an inductive equivalence, Set.ext under ⋃, Function.update_comm / update_of_ne, building a derivation from axioms (Eqv.trans chains) |  |
-| M233 | Multi-hop forwarding with NetKAT star | networks, NetKAT, Kleene star, reachability, isolation, Set, ⋃ n, Set.iUnion_subset, Function.iterate, induction, Set.mem_iUnion, Function.update_of_ne |  |
+| M233 | Multi-hop forwarding with NetKAT star | networks, NetKAT, Kleene star, reachability, isolation, Set, ⋃ n, Set.iUnion_subset, Nat.iterate, induction, Set.mem_iUnion, Function.update_of_ne |  |
 | M234 | A token-bucket shaper's output conforms to (b, r) | recursively defined device state, ℕ subtraction under a ≤ hypothesis, Finset.sum_Ico_succ_top, Nat.le_induction with an accumulated invariant | R46 |
 | M235 | Backlog and delay bounds for a rate-latency server | networks, network calculus, service curve, ℕ to ℝ casts, Nat.cast_sub, le_max_left, mul_le_mul_of_nonneg_left, linarith |  |
 | M236 | Lindley's recursion and Reich's backlog formula | Finset.sup' over range, Finset.le_sup' / sup'_le, Finset.sum_Ico_succ_top, le_antisymm induction over ℤ |  |
@@ -698,6 +810,9 @@ Stop-and-wait and alternating bit, distance vector, loop-free routing, NetKAT fr
 ### 15_databases
 
 Relational algebra on sets and bags, three-valued `NULL`, Datalog, query containment, functional dependencies, serializability, strict 2PL, B+-tree search.
+
+**Before you start:** E143–E147, E040 (sets), E062 (`Bool`). M239 → M240, M241; E145 → M242, M243; E146 → M246, M247; E147 → M248,
+M249.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -718,6 +833,9 @@ Relational algebra on sets and bags, three-valued `NULL`, Datalog, query contain
 
 Noninterference, constant time, bytecode verifiers, policy layers, path jails, one-time pad, MACs, DDH, Schnorr.
 
+**Before you start:** E148 → M250 → M251; E149 → M253; E149, E150 → M259; E150 → M261. **Pause:** M251 is a big step after M250.
+Its three theorems `leak_not_NI`, `confine` and `pc_sound` make three sittings.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M250 | Noninterference for expressions and assignment | inductive, structural induction, induction hypothesis with a premise, rw at, obtain, by_cases, if-then-else, information flow |  |
@@ -737,6 +855,9 @@ Noninterference, constant time, bytecode verifiers, policy layers, path jails, o
 ### 17_ml_theory_and_llm_math
 
 Softmax and cross-entropy, autodiff and backprop, interval bounds, quantization error, attention and RoPE, KV cache, speculative decoding, PAC, BPE.
+
+**Before you start:** E035, E037, E042, E045 and E151–E153. E151 → M263 → M264, M267, M269, M270, M273. **Pause:** before M263,
+factor `exp (-c)` out of a sum of two exponentials by hand. M273 has four results; do the two invariances first.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -760,6 +881,9 @@ Softmax and cross-entropy, autodiff and backprop, interval bounds, quantization 
 
 No-arbitrage pricing, put–call parity, binomial model, fundamental theorem (finite), Kelly, mean–variance.
 
+**Before you start:** E035 (`linarith`), E042 (sums), E154–E156. M277 → M278–M282, M285, M287, M288; M280 → M284. **Pause:** M282
+has three results. Stop after `replication_exists_unique`.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M277 | Dominance pricing | no-arbitrage, one-period market, dominance, Pi.single portfolios, Finset.sum_ite_eq', by_contra, not_le, Or.inl/Or.inr witnesses, linarith |  |
@@ -778,6 +902,9 @@ No-arbitrage pricing, put–call parity, binomial model, fundamental theorem (fi
 ### 19_randomized_algorithms_and_economics
 
 Shuffles and sampling, fingerprinting, count-min and Bloom filters, Huffman and LZ77, stable matching, auctions, equilibria.
+
+**Before you start:** E157–E160, E036 (`norm_num`). E158 → M300; E159 → M297; E160 → M296. **Pause:** before M289, count by hand
+how many of the 27 draws leave the three cards in place.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -800,6 +927,9 @@ Shuffles and sampling, fingerprinting, count-min and Bloom filters, Huffman and 
 
 Discrete Lyapunov stability, saturation and anti-windup, watchdogs, round robin, EDF, rate-monotonic and response-time analysis.
 
+**Before you start:** E161–E165, E074 (matrices). E161 → M306; E163 → M304. **Pause:** before M302, find a state whose plain
+energy `x·x` grows in one step, and compute its weighted energy too.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M302 | A non-normal system needs a weighted Lyapunov function | Matrix, mulVec, dotProduct, Lyapunov, nlinarith, positivity |  |
@@ -818,6 +948,10 @@ Discrete Lyapunov stability, saturation and anti-windup, watchdogs, round robin,
 
 Paging (LRU, Belady, competitiveness), cache-oblivious bounds, roofline, bandwidth-bound decode, tiling, SECDED.
 
+**Before you start:** E011 (`omega`) and E166–E169. E166 → M318, M319, M320; E167 → M315, M316, M317; M313 → M314, M321; E169 →
+M322. **Pause:** before M313, scan two neighbouring words that lie in different cache lines. In M319, stop after
+`tokensPerSec_eq`.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M313 | Cache lines touched by a scan | Finset.ext with mem_image/mem_Icc, Nat.div_le_div_right, Nat.div_mul_le_self / Nat.lt_div_mul_add (witness max a (ℓ*B)), Nat.card_Icc |  |
@@ -826,7 +960,7 @@ Paging (LRU, Belady, competitiveness), cache-oblivious bounds, roofline, bandwid
 | M316 | Cold-start misses: every new page costs a miss | rule induction on Run generalizing the start state, Finset sdiff (subset of insert x (σ.toFinset \ C')), Finset.card_insert_le, Finset.card_le_card |  |
 | M317 | LRU thrashes on a loop one page too big | generalizing the start state to a periodic LRU state ([3,2,1] after each pass), List.replicate_succ / flatten_cons unfolding with decide on concrete states, a Run block lemma `Run 3 {1,2,3} σ c → Run 3 {1,2,3} (cyc 3 ++ σ) (c + 4)` built by constructors, induction on n and m |  |
 | M318 | Roofline: kernel fusion never hurts | roofline model, kernel fusion, Real, max, max_le, le_max_left, le_max_right, max_eq_right, add_div, sub_div, add_le_add, div_nonneg, div_le_div_iff₀, linarith, ring |  |
-| M319 | LLM decode is bandwidth-bound | roofline model, LLM decode, Real, max, calc, div_le_div_of_nonneg_left, div_le_div_iff₀, div_lt_div_iff₀, mul_le_mul_of_nonneg_left, positivity, linarith, induction, Finset.sum_range_succ, push_cast, linear_combination |  |
+| M319 | When is LLM decode bandwidth-bound? | roofline model, LLM decode, Real, max, calc, div_le_div_of_nonneg_left, div_le_div_iff₀, div_lt_div_iff₀, mul_le_mul_of_nonneg_left, positivity, linarith, induction, Finset.sum_range_succ, push_cast, linear_combination |  |
 | M320 | MoE decode reads the union of routed experts | Finset.card_biUnion_le, Finset.card_le_univ + Fintype.card_fin, Finset.card_le_card with subset_biUnion_of_mem, le_min, Nat.cast_le into ℝ, div_le_div_of_nonneg_left |  |
 | M321 | Tiled matmul: traffic, reuse and the best tile | Finset.card_product, Nat.card_Ico, Finset.sum_const, Nat.mul_div_cancel_left, a filter-card characterization via I = i / b and K = k / b (bijection with J), Nat.div_le_div_left for monotonicity |  |
 | M322 | Write a SECDED(8,4) decoder | writing a def from the syndrome (H8 *ᵥ r), List.finRange / find? column lookup, an inductive result type with DecidableEq, decide over all messages and error patterns | R38 |
@@ -834,6 +968,9 @@ Paging (LRU, Belady, competitiveness), cache-oblivious bounds, roofline, bandwid
 ### 22_interconnects_and_collectives
 
 Deadlock freedom (Dally–Seitz), ring and butterfly all-reduce, collective lower bounds, tensor and pipeline parallelism, Clos networks.
+
+**Before you start:** E170–E173. E172 uses the matrix product, which E174 (topic 23) introduces. E170 → M323, M324, M325, M327;
+E171 → M326; E172 → M325; E173 → M330, M331, M332; M323 → M328 → M334.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -853,6 +990,9 @@ Deadlock freedom (Dally–Seitz), ring and butterfly all-reduce, collective lowe
 ### 23_gpu_kernels
 
 Tiled and split-K GEMM, online softmax and FlashAttention, Welford, masking, CuTe and GF(2) layouts, race freedom, PTX litmus test.
+
+**Before you start:** E174–E177. E174 → M335 → M336, M338, M345; E175 → M342, M343, M344; E176 → M339, M340, M346, M347.
+**Pause:** in M345, handle the blocks on either side of the diagonal first (`pass_below`, `skip_above`).
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -874,6 +1014,9 @@ Tiled and split-K GEMM, online softmax and FlashAttention, Welford, masking, CuT
 
 Order book and auction uncross, Roll, Glosten–Milgrom, Kyle, Avellaneda–Stoikov, arbitrage cycles, PnL identities, no look-ahead.
 
+**Before you start:** E034, E035 (`ring`, `linarith`), E085 (`generalizing`), E178–E181. M348 → M349, M351, M352; E180 → M353;
+E181 → M356. **Pause:** before M348, draw a timeline with one price move and one trade. Which inventory earns the price move?
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M348 | Market-maker PnL = spread capture + inventory mark-to-market | List.foldl over a structure state, induction ... generalizing s, one-step identity lemma, linarith/ring |  |
@@ -891,6 +1034,9 @@ Order book and auction uncross, Roll, Glosten–Milgrom, Kyle, Avellaneda–Stoi
 ### 25_os_theory
 
 Page tables and TLBs, isolation as noninterference, capabilities, RCU, seqlock, lost wakeups, priority inheritance, copy-on-write, journaling.
+
+**Before you start:** E182, E183 and E138 (topic 13: invariants over reachable states). M363, M364 → M368. **Pause:** in M360,
+stop after `reachable_safe`. The failing run `local_leaks` is a second sitting.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -910,10 +1056,13 @@ Page tables and TLBs, isolation as noninterference, capabilities, RCU, seqlock, 
 
 Rigid motions and quaternions, epipolar constraint, 2R arm kinematics, unicycle odometry, LiDAR beam, Kalman filter forms, Bayes filter, ICP, RANSAC trial count.
 
+**Before you start:** E034, E074 (matrices), E184–E186. **Pause:** before M370, move two points by a pure translation. What stays
+the same?
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M370 | SE(3) inverse, and rigid motions preserve geometry | group inverse in the SO(3) subtype (Submonoid.coe_mul, inv_mul_cancel / mul_inv_cancel), mem_orthogonalGroup_iff', Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec, vecMul_one, mulVec_sub |  |
-| M371 | Unit quaternions: rotation matrix, composition, double cover | Quaternion, normSq, rotation matrix, specialOrthogonalGroup, det_fin_three, ring, nlinarith |  |
+| M371 | Unit quaternions: rotation matrix, composition, kernel {1, -1} | Quaternion, normSq, rotation matrix, specialOrthogonalGroup, det_fin_three, ring, nlinarith |  |
 | M372 | The epipolar constraint and the essential matrix | crossProduct with ⨯₃ notation (open Matrix), cross_apply, cross_self, dot_cross_self, Matrix.mulVec_mulVec, mulVec_smul, smul_dotProduct/dotProduct_smul, det_mul, det_fin_three |  |
 | M373 | Velocity kinematics and singularities of a planar 2R arm | HasDerivAt, chain rule, Jacobian, Matrix.det, sin_add, linear_combination |  |
 | M374 | Differential-drive arc odometry solves the unicycle model | HasDerivAt, chain rule, congr_deriv, field_simp, linear_combination, sin and cos |  |
@@ -929,6 +1078,9 @@ Rigid motions and quaternions, epipolar constraint, 2R arm kinematics, unicycle 
 
 Bellman contractions, value and policy iteration, TD(0), simulation lemma, UCB1, LQR, control barrier and braking shields, STRIPS, behavior trees, A*, BFS, RRT safety.
 
+**Before you start:** E035, E071 (inequalities between sums), E187–E189, and E107 (topic 07: contractions) for M382. M382 → M385,
+M387; E187 → M383; E189 → M392. **Pause:** before M382, work out the value for one state and one action.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | M382 | Policy evaluation is a γ-contraction with a unique value | ContractingWith, LipschitzWith.of_dist_le_mul, dist_eq_norm, pi_norm_le_iff_of_nonneg, Finset.abs_sum_le_sum_abs, ContractingWith.fixedPoint / fixedPoint_isFixedPt / fixedPoint_unique |  |
@@ -940,14 +1092,17 @@ Bellman contractions, value and policy iteration, TD(0), simulation lemma, UCB1,
 | M388 | Scalar LQR, one step: completing the square gives the Riccati update | field_simp, positivity, linarith, mul_eq_zero, LQR, optimal control |  |
 | M389 | A discrete control barrier function keeps a robot off the wall | control barrier function, safety filter, induction, min, le_div_iff₀, abs |  |
 | M390 | A braking-distance shield for a double integrator | split_ifs on the kinematics branch, field_simp; ring for the conserved quantity p + v²/(2b) under braking, induction over the run, a concrete counterexample by norm_num | R68 |
-| M391 | Interval reachability over-approximates a monotone system | induction, Function.iterate, Pi order, mulVec, Finset.sum_le_sum, reachability |  |
+| M391 | Interval reachability over-approximates a monotone system | induction, Nat.iterate, Pi order, mulVec, Finset.sum_le_sum, reachability |  |
 | M392 | Behavior-tree algebra: flattening, De Morgan, and a fallback that cannot fail | induction on List with the mutual tickSeq/tickFb equations, `cases h : tick t w` on Status, simp only [tick, tickSeq, tickFb] at * |  |
 | M393 | STRIPS planning: plans run, and the delete relaxation over-approximates | STRIPS, Finset, Option, List.foldlM, induction generalizing, split_ifs, decide |  |
-| M394 | A* with a consistent heuristic is Dijkstra on reduced costs | recursion on x :: y :: rest, induction on rest generalizing u, List.getLast_cons, linarith |  |
+| M394 | The reduced-cost identity behind A* | recursion on x :: y :: rest, induction on rest generalizing u, List.getLast_cons, linarith |  |
 
 ### 28_simulation_contact_and_dynamics
 
 Impulse collisions, swept collision, contact LCPs, friction, constraint stabilization, rigid bodies, separating axis, sweep-and-prune, fixed timestep, event loops, sandpile, rollback netcode.
+
+**Before you start:** E035, E037, E045 and E190–E193. E191 → M399; E192 → M402, M403, M407; E193 → M406; M395 → M396, M397.
+**Pause:** in M395, prove `collide_momentum` and `collide_energy_le` first. The equality case is harder.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -963,7 +1118,7 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 | M404 | Position-based dynamics: projecting a distance constraint | EuclideanSpace ℝ (Fin 3), norm_smul, norm_pos_iff, match_scalars/module for vector identities, field_simp |  |
 | M405 | The parallel axis theorem for the inertia tensor of point masses | inertia tensor, Matrix.vecMulVec, matrix entries, Finset.sum, weighted average |  |
 | M406 | Fix your timestep: the accumulator loop is frame-rate independent | well-founded recursion (termination_by/decreasing_by omega) and its unfolding (rw [drain]), Nat.strong_induction_on, Nat.div_eq_sub_div/Nat.mod_eq_sub_mod, list induction generalizing the accumulator, Function.iterate_add_apply, Nat.add_mul_div_left | R61 |
-| M407 | Separating axis test for convex polygons | convexHull_min, convex_halfSpace_lt/gt with (innerₛₗ ℝ v).isLinear, Set.disjoint_left, geometric_hahn_banach_compact_closed, Set.Finite.isCompact_convexHull, InnerProductSpace.toDual (symm, toDual_symm_apply) |  |
+| M407 | Separating axis theorem for convex polygons | convexHull_min, convex_halfSpace_lt/gt with (innerₛₗ ℝ v).isLinear, Set.disjoint_left, geometric_hahn_banach_compact_closed, Set.Finite.isCompact_convexHull, InnerProductSpace.toDual (symm, toDual_symm_apply) |  |
 | M415 | Sweep-and-prune finds exactly the overlapping pairs | `List.pairwise_cons`, `List.Pairwise.imp`, induction on a list under a sortedness hypothesis, an early stop justified by sortedness, `split`, `List.mem_toFinset`, `Finset` extensionality, a `decide` witness | R63 |
 | M416 | Causal handlers keep the simulation clock monotone | generalizing a statement by a lower bound t, induction on fuel, induction on the inserted list generalizing the queue, `List.pairwise_cons`, `List.mem_cons`, a `decide` witness with a constant handler | R64 |
 
@@ -985,6 +1140,9 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 02_verified_programs
 
+**Before you start:** M030 → H010; M036 → H012; H011 → H237. **Pause:** before H013, encode `[a, a, b]` by hand and ask which
+round trip needs the canonical form.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H010 | Merge sort | well-founded recursion, fun_induction, List.Perm, List.Pairwise | R20 |
@@ -996,7 +1154,7 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 | H016 | Prefix codes from a code tree | Huffman-style codes, prefix-free, decoding, List.IsPrefix, Option, split at |  |
 | H017 | Greedy interval scheduling is optimal | greedy algorithm, exchange argument, List.Sublist, List.Pairwise, induction generalizing |  |
 | H018 | Kadane's maximum segment sum | foldl invariant, List.IsInfix, List.IsSuffix, optimality spec, max | R24 |
-| H236 | Quicksort with an accumulator | generalizing over an accumulator, fun_induction on a function that calls itself inside its own argument, List.Perm chains (perm_middle, append_left, append_right), List.pairwise_cons, a bound moved through a permutation (Perm.mem_iff), List.Perm.eq_of_pairwise | R21 |
+| H236 | Quicksort with an accumulator | generalizing over an accumulator, fun_induction on a function that calls itself inside its own argument, List.Perm chains (perm_middle, append_left, append_right), List.pairwise_cons, a bound moved through a permutation (List.Perm.mem_iff), List.Perm.eq_of_pairwise | R21 |
 | H237 | Heapsort on an array | Array.swapIfInBounds and Array.swap_perm, a read-after-swap equation for `a[k]!`, fun_induction on a well-founded def, an invariant with one hole in it, index arithmetic with (j - 1) / 2 in omega, strong induction up the tree, List.pairwise_iff_getElem | R22 |
 | H238 | Edit distance with an optimal script | inductive relation as a spec, induction on a derivation, a recurrence as the meaning of a table, rows as lists and cells as `T[i]![j]!`, List.drop bookkeeping, fun_induction on a two-list function, min with omega | R25 |
 | H239 | BFS computes shortest distances | a queue loop with fuel, a termination count (queue length + number of unset cells), Array.countP and countP_set, an invariant structure, List.Pairwise on the queue's distances, induction on walks | R26 |
@@ -1004,6 +1162,9 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 | H241 | Union-find with ranks and path compression | a ghost function in a representation predicate, fuel justified by a pigeonhole argument, induction with a list of visited nodes, a read-after-write equation for `set!`, an existential ghost update, case analysis on ranks | R28 |
 
 ### 03_semantics
+
+**Before you start:** M046 → H025; M048 → H026. **Pause:** in H020, first prove what a value of number type and a value of boolean
+type look like (`canonical_nat`, `canonical_bool`).
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1020,6 +1181,8 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 04_algebra_and_number_theory
 
+**Before you start:** H029 → H033.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H029 | Infinitely many primes | strong induction, Nat.Prime, factorial |  |
@@ -1034,6 +1197,8 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 | H038 | Division with remainder in ℤ[i] | GaussianInt, Zsqrtd.norm, rounding, nlinarith |  |
 
 ### 05_analysis_and_sets
+
+**Before you start:** M075 → H044 → H045, H046.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1050,6 +1215,9 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 | H049 | Rolle and the mean value theorem | HasDerivAt, IsLocalMax, compactness, ContinuousOn |  |
 
 ### 06_probability_and_statistics
+
+**Before you start:** M094 → H053; M090 → H056. **Pause:** before H053, write `k²` as `k(k − 1) + k`, and name the two averages
+that you then need.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1068,24 +1236,29 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 07_numerical_analysis
 
+**Before you start:** M106 → H062; M109 → H064; M111, H065 → H066; M119 → H072.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H062 | Bisection finds a root | nested intervals, ciSup, monotone convergence, Filter.Tendsto, continuity |  |
 | H063 | Power iteration converges | Matrix, mulVec, dotProduct, eigenvectors, Rayleigh quotient, Filter.Tendsto |  |
 | H064 | Heron's method converges | monotone convergence, ciInf, limit identification, Filter.Tendsto, Real.sqrt |  |
-| H065 | Newton's method converges quadratically | Taylor, iteration, quadratic convergence |  |
+| H065 | Newton's method: the quadratic error bound | Taylor, iteration, quadratic convergence |  |
 | H066 | Central differences are second order | Taylor n=2 and n=3, iteratedDerivWithin, symmetric cancellation |  |
 | H067 | Linear interpolation error | Rolle's theorem, auxiliary function, HasDerivAt |  |
 | H068 | Trapezoid rule error | integration by parts, Peano kernel, HasDerivAt, integral bounds |  |
 | H069 | Floating-point summation error | inductive types, structural induction, relative error model, gcongr |  |
 | H070 | Diagonally dominant ⇒ invertible | Matrix, det, mulVec, kernel vector, max index, Finset.sum, Gershgorin |  |
-| H071 | Jacobi iteration converges | Matrix, sup norm, contraction, Function.iterate, Filter.Tendsto, squeeze_zero |  |
+| H071 | Jacobi iteration converges | Matrix, sup norm, contraction, Nat.iterate, Filter.Tendsto, squeeze_zero |  |
 | H072 | Global error of Euler's method | ODE, mean value theorem, Lipschitz, discrete Gronwall, error recursion, HasDerivAt |  |
 | H073 | Euler's method for y' = y converges to exp | limits, exp bounds, telescoping powers, squeeze_zero', Filter.Eventually |  |
 | H074 | Least squares and the normal equations | Matrix, dotProduct, transpose, quadratic expansion, optimality |  |
-| H075 | Explicit heat scheme: stability, instability, convergence | finite differences, PDE, maximum principle, Function.iterate, zpow, Lax |  |
+| H075 | Explicit heat scheme: stability, instability, error accumulation | finite differences, PDE, maximum principle, Nat.iterate, zpow, Lax |  |
 
 ### 08_quantum_computing
+
+**Before you start:** M126 → H078, H084, H087, H088. **Pause:** review M130 before H083. After its helper lemmas, H083 has three
+separate results.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1101,9 +1274,12 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 | H085 | Qudit one-time pad (Weyl twirl) | ZMod d, clock and shift, roots of unity, double sums, conjugate transpose |  |
 | H086 | Grover's amplitude formula | Grover iteration, invariant subspace, induction, trigonometry, Real.arcsin, field_simp, linear_combination |  |
 | H087 | ZYZ decomposition of a qubit gate | unitary group, 2x2 matrices, polar form, Complex.arg, Real.arccos, linear_combination |  |
-| H088 | Time evolution: exp(−iθX/2) and unitarity | matrix exponential, diagonalisation, Matrix.exp lemmas, Hermitian generators |  |
+| H088 | Time evolution: exp(−iθX/2) and unitarity | matrix exponential, diagonalisation, NormedSpace.exp, Matrix.exp_diagonal, Hermitian generators |  |
 
 ### 09_condensed_matter
+
+**Before you start:** H095 → H096; M166, H097 → H102. **Pause:** before H096, check the claim by hand for distance 0 and distance
+1.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1124,6 +1300,8 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 10_physics_with_PhysLean
 
+**Before you start:** M179 → H105.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H103 | Collinear boosts compose (velocity addition) | LorentzGroup, boost, mulVec, ext, field identities |  |
@@ -1131,7 +1309,7 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 | H105 | Orthochronous transformations are closed under products | IsOrthochronous, matrix entries, Cauchy–Schwarz on Finset sums, nlinarith |  |
 | H106 | Gauss's law for magnetism from the vector potential | Space.div, Space.curl, Fin 3 sums, fderiv of a difference, Schwarz |  |
 | H107 | Orthogonal null vectors are parallel | lightlike vectors, norm of a difference, nlinarith, funext/match |  |
-| H108 | Twin paradox: the travelling twin is younger | causal cones, reverse triangle inequality, Real.sqrt |  |
+| H108 | Twin paradox: the travelling twin is never older | causal cones, reverse triangle inequality, Real.sqrt |  |
 | H109 | The Coulomb field is divergence free off the charge | HasFDerivAt, chain rule, Space.div, norm calculus |  |
 | H110 | Plane waves solve the wave equation | Δᵥ, ∂ₜ, chain rule, fderiv_comp, inner product with a unit vector |  |
 | H111 | Oscillator energy conservation from scratch | Time.deriv, fderiv of inner products, is_const_of_fderiv_eq_zero |  |
@@ -1142,30 +1320,37 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 11_formal_languages_and_compilers
 
+**Before you start:** M196 → H116; M195 → H117, H118; M197 → H119; M200 → H121; M202 and H021 (topic 03) → H122; M203 → H123.
+**Pause:** before H116, find two states that agree on the empty word and differ after one letter.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H116 | Moore's partition refinement computes state equivalence | DFA, Language, partition refinement, recursive relation, induction generalizing, Nat.le induction, pigeonhole, Finite.exists_ne_map_eq_of_infinite |  |
 | H117 | Thompson's construction: regex to ε-NFA | εNFA, IsPath, RegularExpression, matches', Thompson's construction, types by recursion, Finite, path induction, isPath_append, reduceOption, Language.mem_mul, Kleene star |  |
 | H118 | The Kleene-star gadget for ε-NFAs | εNFA, IsPath, path induction, two-part invariant, isPath_append, Language, mem_kstar, List.flatten, reduceOption, Option, Set.image |  |
 | H119 | aⁿbⁿ is not regular (pumping lemma) | pumping lemma, DFA.pumping_lemma, Language, IsRegular, Language.mem_mul, Language.mem_kstar, List.append_eq_append_iff, List.count, List.replicate, congrArg, omega |  |
-| H120 | The grammar S → aSb or ε generates exactly aⁿbⁿ | ContextFreeGrammar, Derives, Produces, Rewrites.exists_parts, rewrites_iff, induction on a derivation, invariant, List.replicate, List.append_cons_inj_of_notMem, List.map_injective_iff, Language.IsContextFree |  |
+| H120 | The grammar S → aSb or ε generates exactly aⁿbⁿ | ContextFreeGrammar, Derives, Produces, ContextFreeRule.Rewrites.exists_parts, rewrites_iff, induction on a derivation, invariant, List.replicate, List.append_cons_inj_of_notMem, List.map_injective_iff, Language.IsContextFree |  |
 | H121 | The CYK table is correct | context-free grammar, Chomsky normal form, CYK, dynamic programming, List.any_eq_true, List.mem_range, List.take, List.drop, List.append_inj, induction generalizing, generalize, inductive predicate, omega |  |
 | H122 | Constant propagation for IMP with loops | induction on a big-step derivation generalizing the env, frame lemma for unassigned variables, idempotence of kill (funext), join soundness, evaluation lemmas for simpA/simpB under Agree, update lemmas |  |
 | H123 | Register allocation by interference-graph coloring | compiler pass, graph coloring, simulation, liveness, renaming, List.filter, decide |  |
 
 ### 12_computer_architecture_and_memory_models
 
+**Before you start:** M207 → H124 → H127; M205, M206 → H125; M209 → H128; M211 → H129.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H124 | Burch-Dill flushing for a 2-stage pipeline with branch squash | computer architecture, pipeline, branch squash, Burch-Dill flushing, stuttering refinement, invariant, match, split, induction generalizing, omega |  |
 | H125 | Parallel-prefix (Sklansky) carry network | well-founded recursion and its functional induction (sk.induct, or strong induction on length), associativity, a scan-append lemma, List.getD/getElem with map/range, BitVec.carry_succ | R34 |
 | H126 | Sequential shift-add multiplier | loop invariant acc + a * b = x * y on a sequential circuit, lsb decomposition b = 2\*(b >>> 1) + lsb via toNat, shiftLeft as multiplication by 2, iterated shifts (shiftRight_add), ushiftRight_eq_zero, ring on BitVec |  |
-| H127 | 3-stage pipeline with forwarding refines the ISA | Burch-Dill with an invariant, bypass/forwarding correctness, the x0 guard in the forwarding condition, Option/product case splits, Function.iterate induction, a concrete counterexample | R37 |
+| H127 | 3-stage pipeline with forwarding refines the ISA | Burch-Dill with an invariant, bypass/forwarding correctness, the x0 guard in the forwarding condition, Option/product case splits, Nat.iterate induction, a concrete counterexample | R37 |
 | H128 | Out-of-order completion with in-order commit is correct | refinement against a fold-defined reference, an invariant with indexed list facts, youngest-writer lookup via reverse/find?, List.set/take/drop/getElem? lemmas, rule induction |  |
 | H129 | Snooping MSI coherence refines an atomic memory | labeled transition systems and trace inclusion, forward simulation with an abstraction value, SWMR plus the data-value invariant, Fin n function updates, case split on the owner |  |
 | H130 | Fence before every load makes TSO sequentially consistent | computer architecture, memory model, TSO, store buffer, fence, sequential consistency, simulation relation, stuttering, inductive invariant, Relation.ReflTransGen, Function.update, List lookup, convert |  |
 
 ### 13_distributed_systems
+
+**Before you start:** M216 → H131; M221 → H132, H134; H133 → H134; M222 → H135; M223 → H136.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1178,6 +1363,9 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 14_networks
 
+**Before you start:** M226 → H137; M235 → H140. **Pause:** M226 gives you the invariant, and H137 asks you to find it. First trace
+an old acknowledgement whose bit is in use again, and say what the fixed order of the channel rules out.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H137 | Alternating-bit protocol over lossy FIFO channels | inventing an inductive invariant, List.Pairwise as 'bits change at most once', Pairwise.sublist and pairwise_append, List.take/IsPrefix, a case split on rb = sb, induction on ReflTransGen |  |
@@ -1185,20 +1373,25 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 | H139 | Compiling conditional forwarding to a first-match flow table | writing a compiler def, firstMatch over append (Option.or), guarding rules by prepending a test to every pattern, structural induction on policies, Decidable instance for a ∀-pattern |  |
 | H140 | Network calculus: tandem servers pay the burst only once | min-plus convolution as Finset.inf', Finset.inf'_le / le_inf', composing ∃-form service guarantees, ℕ-subtraction reindexing (t − s₁) − (s₂ − s₁) = t − s₂, max-of-sums inequalities, reuse of a single-node bound |  |
 | H141 | M/M/1 has a stationary law iff λ < μ, and it is geometric | deriving cut equations from global balance by induction, closed form by induction, HasSum.unique, hasSum_geometric_of_lt_one.mul_left, non-summability via Summable.tendsto_atTop_zero, case split on π 0 = 0 |  |
-| H142 | AIMD congestion control converges to fairness | networks, congestion control, AIMD, Function.iterate, split_ifs, Nat.ceil, Antitone, Filter.Tendsto, squeeze |  |
+| H142 | AIMD congestion control converges to fairness | networks, congestion control, AIMD, Nat.iterate, split_ifs, Nat.ceil, Antitone, Filter.Tendsto, squeeze |  |
 
 ### 15_databases
+
+**Before you start:** M239 → H143; M244 → H144; M246 → H145; M247 → H146; E147 → H147, H148.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H143 | A selection-pushdown pass is sound under bag semantics | relational algebra, bag semantics, query optimizer, deep embedding, Option do-notation, Fin.append, Multiset.filter, induction |  |
-| H144 | Semi-naive Datalog evaluation equals naive evaluation | Datalog, semi-naive evaluation, Function.iterate, strengthened induction, set difference, Set.mem_iUnion, OrderHom.lfp |  |
-| H145 | The attribute-closure algorithm is sound and complete | functional dependency, attribute closure, Function.iterate, Finset.biUnion, Finset.card, fixed point, two-tuple countermodel, decide |  |
+| H144 | Semi-naive Datalog evaluation equals naive evaluation | Datalog, semi-naive evaluation, Nat.iterate, strengthened induction, set difference, Set.mem_iUnion, OrderHom.lfp |  |
+| H145 | The attribute-closure algorithm is sound and complete | functional dependency, attribute closure, Nat.iterate, Finset.biUnion, Finset.card, fixed point, two-tuple countermodel, decide |  |
 | H146 | BCNF-style decomposition trees are lossless | cylinders as projections, generalised Heath lemma, induction on a decomposition tree generalizing the schema, ⋂ over a list (Set.mem_iInter₂, List.mem_append) |  |
 | H147 | Conflict-serializable iff the precedence graph is acyclic | TransGen induction, topological ranking by counting ancestors (Finset.filter, Finset.card_lt_card), tie-breaking with Fintype.equivFin, injectivity via div/mod, classical decidability |  |
 | H148 | Strict two-phase locking: serializable and cascadeless | spec-level lock-table state machine over event positions, case split on lock-acquisition order, Nat.find for commit positions, injective tie-breaking, getElem? reasoning |  |
 
 ### 16_security
+
+**Before you start:** M251 → H149 → H150; M254 → H151; M257 → H152; M258, M260 → H153. **Pause:** in H149, compare two runs of a
+loop with a public guard, then two runs with a secret guard. Only the second pair can take different numbers of rounds.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1212,6 +1405,8 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 17_ml_theory_and_llm_math
 
+**Before you start:** M264 → H156; M269 → H157; M266 → H158; E095, M080 and M101 (topic 06) → H160.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H156 | Backpropagation computes the gradient of a 2-layer MLP | backpropagation, 2-layer MLP, gradient, chain rule, HasDerivAt, HasDerivAt.comp_of_eq, HasDerivAt.mul, HasDerivAt.fun_sum, HasDerivAt.congr_deriv, Matrix.mulVec, Matrix.vecMulVec, Matrix.single, Finset.sum_congr |  |
@@ -1224,17 +1419,21 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 18_quantitative_finance
 
+**Before you start:** M281 → H163 → H169; M280 → H169; M282 → H164, H165; M286 → H166; M287 → H167 → H168.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H163 | Fundamental theorem for one risky asset over n states | fundamental theorem of asset pricing, no-arbitrage, risk-neutral probability, one-period market, explicit arbitrage portfolios, Finset sums, Finset.mul_sum, Finset.sum_pos', by_cases, push Not, Fintype.card casts, if-then-else weights, split_ifs, field_simp, linear_combination, div_lt_one |  |
 | H164 | The Cox-Ross-Rubinstein formula | binomial model, CRR, backward induction, risk-neutral pricing, induction generalizing, Finset.sum_range_succ, Pascal's rule, Nat.choose, ℕ subtraction, Finset.sum_congr |  |
-| H165 | Never exercise an American call early | induction generalizing s, risk-neutral martingale identity, le_div_iff₀, linear_combination, max_eq_right, K/(1+r)^m ≤ K via one_le_pow₀ |  |
+| H165 | Early exercise never improves an American call | induction generalizing s, risk-neutral martingale identity, le_div_iff₀, linear_combination, max_eq_right, K/(1+r)^m ≤ K via one_le_pow₀ |  |
 | H166 | Overbetting: the critical Kelly fraction | Kelly criterion, overbetting, log-optimal betting, HasDerivAt, deriv, strictMonoOn_of_deriv_pos, strictAntiOn_of_deriv_neg, interior, ContinuousOn, intermediate value theorem, ExistsUnique, Real.log, Real.exp, field_simp, nlinarith |  |
 | H167 | The global minimum-variance portfolio | Matrix.PosDef, PosDef.inv, PosDef.dotProduct_mulVec_pos (with star_trivial), PosDef.isUnit, mul_nonsing_inv, mulVec_mulVec, dotProduct_mulVec, symmetry via IsHermitian.eq + conjTranspose_eq_transpose_of_trivial + vecMul_transpose, dotProduct_smul, sum as 1 ⬝ᵥ w |  |
 | H168 | The tangency portfolio maximises the Sharpe ratio | mean-variance, Sharpe ratio, tangency portfolio, covariance matrix, Matrix.PosDef, inverse matrix, dotProduct, mulVec, Cauchy-Schwarz, completing the square, generalize, nlinarith, Real.sqrt, div_le_iff₀ |  |
 | H169 | The fundamental theorem of asset pricing (finite, one period) | LinearMap construction (gain map θ ↦ (none ↦ -cost θ, some ω ↦ value θ ω) into Option Ω → ℝ), LinearMap.range, Submodule.closed_of_finiteDimensional, stdSimplex with convex_stdSimplex / isCompact_stdSimplex / single_mem_stdSimplex, geometric_hahn_banach_compact_closed, StrongDual, map_sum/map_smul coordinate decomposition, Set.disjoint_left, Option case analysis |  |
 
 ### 19_randomized_algorithms_and_economics
+
+**Before you start:** M289 → H170, H171, H172; M293 → H173; M296 → H174; E159 → H175; M301 → H176.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1249,6 +1448,8 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 20_control_and_real_time
 
+**Before you start:** M302 → H178; M311 → H182; M312 → H183; E164, E165 → H181, H184.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H178 | Discrete Lyapunov theorem for 2x2 systems | Sylvester coercivity bounds by sums of squares, the transpose/dotProduct identity (Ax)⬝(P(Ax)) = x⬝((AᵀPA)x), geometric decay by induction, squeeze_zero, tendsto_pi_nhds, Tendsto.sqrt |  |
@@ -1260,6 +1461,8 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 | H184 | The Liu-Layland bound for two tasks under rate-monotonic | Finset.filter, card, induction, Nat.div, Nat.mod, omega, Real.sqrt, min, field_simp, nlinarith, exact_mod_cast, real-time scheduling |  |
 
 ### 21_memory_hierarchy
+
+**Before you start:** M317 → H185; M316, M317 → H186; M315 → H187, H188, H189; H185, H186 → H188; M313, M316 → H190; M322 → H191.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1273,6 +1476,8 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 22_interconnects_and_collectives
 
+**Before you start:** M323 → H192, H193; M330 → H195; M333 → H196; M329 → H197.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H192 | Ring all-reduce is correct for every n | ZMod n arithmetic with ring, ZMod.natCast_eq_natCast_iff', recursion on steps, induction generalizing the node, Finset.sum_range_succ, Finset.sum_nbij' reindexing range n ≃ ZMod n | R49 |
@@ -1283,6 +1488,9 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 | H197 | 1F1B: a valid stage order with at most p − s activations in flight | pipeline parallelism, 1F1B, PipeDream-flush, activation memory, inductive types, List.flatMap, List.take_append, List.countP, List.Perm, prefix reasoning, induction, omega |  |
 
 ### 23_gpu_kernels
+
+**Before you start:** M335 → H198; M342 → H199; M342, M343 → H200; M346 → H201; E177 → H202. **Pause:** before H198, draw a tile
+with one valid output. Padding a load with zeros and skipping a store are two different repairs.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1296,6 +1504,9 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 24_trading_and_market_microstructure
 
+**Before you start:** M348 → H205; M349 → H206, H207; M350 → H207; M352 → H208; E181 and M091 (topic 06) → H209; M355 → H210; M356
+→ H211.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H205 | FIFO vs average-cost lots: same total PnL, different realized PnL | lot accounting, FIFO queue with partial lots, average cost over ℚ, inductive Trade, cases, List.foldl, induction generalizing, by_cases, if_pos/if_neg, omega, ℕ subtraction casts, push_cast, mul_div_cancel₀, linarith, decide, norm_num | R60 |
@@ -1308,6 +1519,9 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 25_os_theory
 
+**Before you start:** M361 → H212, H214; M362 → H213; M363, M364 → H215; M366 → H216; M368 → H217. **Pause:** in H212, remove one
+invisible action from a short run, and say how the two states must agree so that the rest of the run can follow.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H212 | The unwinding theorem for noninterference | list induction generalizing two states, Equivalence (symm/trans), decidable if-splits in List.filter, instantiating a general theorem with a concrete model, Function.update_of_ne |  |
@@ -1319,6 +1533,8 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 26_robotics_geometry_and_estimation
 
+**Before you start:** M373 → H218; M380 → H219; M377 → H221; M379 → H222.
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H218 | Workspace and closed-form inverse kinematics of a 2-link planar arm | Complex.arg, Real.arccos, cos_arccos, Complex.exp_add, norm_mul_exp_arg_mul_I, Complex.normSq, sin_add, nlinarith, linear_combination |  |
@@ -1328,6 +1544,8 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 | H222 | The recursive Bayes filter computes the exact trajectory posterior | Bayes filter, hidden Markov model, forward algorithm, induction, Fin.snoc, Fin.snocEquiv, Finset.sum, sum_comm, sum_filter |  |
 
 ### 27_robot_planning_and_learning_theory
+
+**Before you start:** M382 → H223; M383, M384 → H224; M384 → H225; M388 → H227.
 
 | ID | Title | New constructs | R |
 |---|---|---|---|
@@ -1341,12 +1559,35 @@ Impulse collisions, swept collision, contact LCPs, friction, constraint stabiliz
 
 ### 28_simulation_contact_and_dynamics
 
+**Before you start:** E191 and E107 (topic 07) → H231; E105 (topic 07) → H233; M416 → H234, H235. **Pause:** before H234, draw the
+events of the current tick and the queue of later ones. Where does it matter that every delay is positive?
+
 | ID | Title | New constructs | R |
 |---|---|---|---|
 | H230 | A speculative-contact ball never penetrates, never gains energy, and comes to rest | max case analysis, nlinarith with case-split hints, an energy variant for liveness (strong induction or contradiction with E ≥ 0), Nat.ceil bounds, fixed point of the step |  |
 | H231 | Projected Gauss–Seidel solves a two-contact LCP | 1-D complementarity as a (scaled) projection, Lipschitz bound of max 0 (abs_max_sub_max_le_abs with max_comm), ContractingWith and the Banach fixed point (ContractingWith.fixedPoint, tendsto_iterate_fixedPoint), Real.toNNReal, iterate shifting, Tendsto.prodMk_nhds, continuity of the first-component map |  |
 | H232 | An index-reduced pendulum keeps its length, and the rod does no work | HasDerivAt, product rule, HasDerivAt.congr_deriv, is_const_of_deriv_eq_zero, structure, field_simp |  |
 | H233 | Torque-free rigid body: two conserved quantities and minor-axis stability | HasDerivAt, congr_deriv, is_const_of_deriv_eq_zero, linear_combination, le_div_iff₀ |  |
-| H234 | Next-event time advance agrees with fixed-tick simulation | discrete-event simulation, event queue, simulation relation, List.Pairwise, List.filter, Function.update, Function.iterate, generalizing |  |
-| H235 | Rollback netcode converges to the authoritative simulation | inductive reachability (rule induction), a chain invariant over a List (A × S), List.getLast?/append lemmas, structure updates, match/if unfolding, a replay lemma by induction | R67 |
+| H234 | Next-event time advance agrees with fixed-tick simulation | discrete-event simulation, event queue, simulation relation, List.Pairwise, List.filter, Function.update, Nat.iterate, generalizing |  |
+| H235 | Rollback netcode agrees with the authoritative simulation | inductive reachability (rule induction), a chain invariant over a List (A × S), List.getLast?/append lemmas, structure updates, match/if unfolding, a replay lemma by induction | R67 |
 | H242 | The Abelian sandpile: every stabilization topples the same sites equally often | `funext` with `split_ifs`, induction on a log generalizing the configuration, `List.erase` with `List.erase_cons_head` / `List.erase_cons_tail`, `List.perm_cons_erase`, `List.Perm.cons`, `List.count_cons`, proof by contradiction | R66 |
+
+## Answers
+
+These answer the questions of [the tour in sessions](#the-tour-in-sessions).
+
+1. 2: the number `n + 2` satisfies `p`. A bound of 3 fails when only 2 satisfies `p`.
+2. `len xs + len ys + len xs`. The first list counts twice.
+3. 2: each `<` adds at least one. The numbers 0, 1, 1, 2 show that 3 is too much.
+4. 2: a positive number is at least 1, so its triple is at least 3. The list `[1]` gives `[3]`, which does not exceed 3.
+5. No. `q` is 2 and `3 * 2` is 6. Division drops the remainder 1.
+6. `A`. With `A = ∅` and `B = {0}`, the intersection is not `B`.
+7. 55. `range 6` adds the index 5, so the new term is 25, not 36.
+8. It is the negation: `evenB (2 * n)` is `true` and `evenB (2 * n + 1)` is `false`.
+9. Yes. `Fin (n + 1)` holds the numbers below `n + 1`, so its largest value is `n`.
+10. 6. The remainder comes first: `(-8) % 7` is 6 for `Int`. Converting `-8` to `Nat` first would give 0.
+11. 0, because `x / 0` is 0 and anything times 0 is 0. The rule needs `y ≠ 0`.
+12. 2. It is the entry in row 0, column 1 of the original.
+13. `Parity.mk 6`: 6 and 0 have the same remainder modulo 2.
+14. 4: use `n ≤ pred2 n + 2` twice. For `n = 4` the value is 0, so 3 is not enough.
+15. `a = b + 1`, because both numbers satisfy `p` and only one number does.

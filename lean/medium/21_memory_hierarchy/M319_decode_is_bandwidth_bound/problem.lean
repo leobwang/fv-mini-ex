@@ -1,4 +1,4 @@
-/- M319 | LLM decode is bandwidth-bound | 20 min | roofline model, LLM decode, Real, max, calc, div_le_div_of_nonneg_left, div_le_div_iff₀, div_lt_div_iff₀, mul_le_mul_of_nonneg_left, positivity, linarith, induction, Finset.sum_range_succ, push_cast, linear_combination, mathlib
+/- M319 | When is LLM decode bandwidth-bound? | 20 min | roofline model, LLM decode, Real, max, calc, div_le_div_of_nonneg_left, div_le_div_iff₀, div_lt_div_iff₀, mul_le_mul_of_nonneg_left, positivity, linarith, induction, Finset.sum_range_succ, push_cast, linear_combination, mathlib
 GOAL
   On peak P flop/s and bandwidth β byte/s, one dense decode step for a batch of b sequences (N
   parameters of w bytes, kv KV-cache bytes per sequence) does 2·N·b flops, reads w·N + b·kv bytes and
@@ -6,7 +6,9 @@ GOAL
   bandwidth over bytes per token; (2) equality below the ridge, 2·N·b·β ≤ P·(w·N + b·kv); (3) a batch
   b₂ with 2·b₂·β ≤ w·P is below the ridge, so every smaller batch b₁ gets fewer tokens/s; (4) T tokens
   with k·(c₀ + t) KV bytes at step t take ≥ (T·(w·N + k·c₀) + k·T·(T − 1)/2) / β s. Each part states
-  the positivity it uses: (2) only 0 < P, β; (4) none.
+  the positivity it uses: (2) only 0 < P, β; (4) none. (1) is a ceiling and holds always; decode is
+  bandwidth-bound, that is, it reaches the ceiling, under the conditions of (2) and (3).
+  Two sittings are possible: finish (1) and (2), the ceiling and when it is reached, then (3) and (4).
 
 GUIDE
   Entries R1–R17: one per tactic or lemma, with the proof state before and after.

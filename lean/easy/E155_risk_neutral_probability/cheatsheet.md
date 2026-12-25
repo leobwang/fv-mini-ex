@@ -8,7 +8,8 @@ infoview. Generic tactics are in [`TACTIC_STATES.md`](../../TACTIC_STATES.md).
 **Assumed:** Lean basics (easy tier E001–E033). **New here:** the conventions of the quantitative-finance
 topic (topic 18) for binomial models: the up factor `u`, the down factor `d` and the per-period rate `r`
 are real numbers with `d < u`, the bond's gross return is `1 + r`, and the risk-neutral up probability is
-the frozen definition `q r u d = (1 + r - d) / (u - d)`. The replication, CRR and American-call problems of
+the frozen definition `q r u d = (1 + r - d) / (u - d)`. It lies between 0 and 1 exactly when
+`d ≤ 1 + r ≤ u`; otherwise it is only a weight, for example `q 2 2 1 = 2`. The replication, CRR and American-call problems of
 topic 18 reuse exactly this `q`. Also new: `noncomputable def`, getting `x ≠ 0` from a strict inequality,
 and clearing denominators with `field_simp`.
 

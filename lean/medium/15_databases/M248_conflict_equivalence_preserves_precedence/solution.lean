@@ -6,8 +6,8 @@ GOAL
   the precedence graph: an operation of `Ti` runs before a conflicting operation of `Tj`. `SwapStep s s'`:
   two neighbours of different transactions that do not conflict trade places. `s`, `s'` are
   conflict-equivalent when zero or more swaps lead from `s` to `s'`: `Relation.ReflTransGen SwapStep s s'`.
-  `ConflictSerializable s`: some injective `rank : T → ℕ` increases along every edge. For finitely many
-  transactions, this says that `s` is conflict-equivalent to running them one by one, by increasing rank.
+  `ConflictSerializable s`: some injective `rank : T → ℕ` increases along every edge. If the type `T` of possible
+  transactions is finite, this says that `s` is conflict-equivalent to running them one by one, by increasing rank.
   Prove that one swap keeps every edge, that conflict-equivalent schedules therefore have the same
   precedence graph, and that one is conflict-serializable exactly when the other is.
 BANNED: aesop, grind, try?

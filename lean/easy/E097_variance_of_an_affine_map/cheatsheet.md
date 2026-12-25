@@ -38,7 +38,7 @@ proof state before and after.
 | `fun ω => a * X ω + b` | the random variable `aX + b`, built pointwise. `fun x => …` and `fun ω => …` are the same function: the bound name is irrelevant |
 | `μ[X]` | the expectation `∫ ω, X ω ∂μ` (Bochner integral; `0` when `X` is not integrable) |
 | `Var[X; μ]` | `ProbabilityTheory.variance X μ : ℝ`. It is `(eVar[X; μ]).toReal`, where `eVar[X; μ] = ∫⁻ ω, ‖X ω - μ[X]‖ₑ ^ 2 ∂μ` is the variance in `ENNReal` (`[0, ∞]`); `.toReal` sends `∞` to `0` |
-| `∫⁻ ω, f ω ∂μ`, `‖r‖ₑ` | the integral of a `[0, ∞]`-valued function; `‖r‖ₑ = |r|` as an element of `[0, ∞]` |
+| `∫⁻ ω, f ω ∂μ`, `‖r‖ₑ` | the integral of a `[0, ∞]`-valued function; `‖r‖ₑ = \|r\|` as an element of `[0, ∞]` |
 | `Var[X; μ]` for measurable `X` | equals `∫ ω, (X ω - μ[X]) ^ 2 ∂μ` (lemma `variance_eq_integral`), so it is the usual variance when `X` is square-integrable and `0` otherwise |
 | `AEStronglyMeasurable X μ` | `X` agrees `μ`-almost everywhere with a strongly measurable function (for `ℝ`-valued `X`: a limit of simple functions). The weakest measurability Mathlib asks of a random variable |
 | `c ^ 2` | `c` squared; the exponent is the natural number `2` |

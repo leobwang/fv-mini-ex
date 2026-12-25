@@ -1,4 +1,4 @@
-/- M295 | Huffman is optimal for three symbols | 10-15 min | Huffman coding, code tree, inductive type, rcases, List.Perm, Perm.length_eq, Perm.sum_eq, Perm.mem_iff, omega, mathlib
+/- M295 | Huffman is optimal for three symbols | 10-15 min | Huffman coding, code tree, inductive type, rcases, List.Perm, List.Perm.length_eq, List.Perm.sum_eq, List.Perm.mem_iff, omega, mathlib
 GOAL
   Three symbols occur `a ≤ b ≤ c` times. Huffman's algorithm merges the two rarest first, then adds the third.
   Prove that this is optimal: no binary code tree with leaves `a`, `b`, `c`, in any order, has a smaller `cost`,

@@ -36,6 +36,7 @@ def layer {σ : Type} [DecidableEq σ] (nbr : σ → Finset σ) (s0 : σ) : ℕ 
   2. `j` is `k`: a set is a subset of itself:                                 R4
   3. From `m` to `m + 1`: unfold the larger layer once:                       R3
        checkpoint: ⊢ layer nbr s0 k ⊆ layer nbr s0 m ∪ (layer nbr s0 m).biUnion nbr
+       (Lean prints `m✝` for `m` as long as you give it no name)
      then go through layer `m`:                                               R4 → R5
   `try?` also proves this milestone, and milestone 4 once milestone 3 stands above it. It fails on milestones 2 and 3
   and on the three theorems. The steps by hand are a rehearsal for milestone 2.

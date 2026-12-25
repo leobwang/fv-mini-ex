@@ -138,16 +138,8 @@ H2. `load_miss`: `induction l generalizing buf`, then the IH and `Function.updat
     `safe_of_lt`: `List.range_add` after `Nat.add_right_comm`, then `List.foldl_append` and
     `rw [load_miss]` (R9–R12); prefetch t + 1 + k hits stage t % S only if S ∣ k + 1 (R17, R18).
     `not_safe_of_le`: `safe_of_lt` at distance `D % S` (R21), then `Nat.div_add_mod` (R23).
-H3. `load_miss`: `induction l generalizing buf with | nil => rfl | cons j l ih => …`, and in the cons case
-    `rw [List.forall_mem_cons] at h; obtain ⟨hj, hl⟩ := h;
-    rw [List.foldl_cons, ih _ hl, load, Function.update_of_ne hj.symm]`.
-    `safe_of_lt`: `intro t init;
-    rw [bufAt, Nat.add_right_comm, List.range_add, List.foldl_append, load_miss]`;
-    goal 1: `rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, load,
-    Function.update_self]`; goal 2: `intro j hj heq; rw [List.mem_map] at hj; obtain ⟨k, hk, rfl⟩ := hj;
-    rw [List.mem_range] at hk; have h1 := Nat.sub_mod_eq_zero_of_mod_eq heq;
-    have h2 := Nat.le_of_dvd (by omega) (Nat.dvd_of_mod_eq_zero h1); omega`.
-    `not_safe_of_le`: `intro h; have h1 := safe_of_lt (Nat.mod_lt D hS) (S * (D / S)) (fun _ => 0);
-    have h0 := h 0 (fun _ => 0); rw [bufAt, Nat.mul_mod_right, Nat.div_add_mod] at h1;
-    rw [bufAt, Nat.zero_mod, Nat.zero_add] at h0; have h2 := Nat.mul_pos hS (Nat.div_pos hD hS); omega`.
+H3. `safe_of_lt`: after `intro t init`, the line
+    `rw [bufAt, Nat.add_right_comm, List.range_add, List.foldl_append, load_miss]` leaves two goals: tile t is
+    in stage t % S after the loads 0, …, t, and no prefetch writes that stage. The second goal needs `% S`
+    turned into a divisibility, because `omega` cannot reason about `% S` with a variable `S`.
 -/

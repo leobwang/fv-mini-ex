@@ -1,8 +1,8 @@
 /- M124 | Catastrophic cancellation and the stable quadratic formula | 15-20 min | relative error, condition number, Real.sqrt, let, field_simp, linear_combination, mathlib
 GOAL
   (1) If `x` and `y` carry relative errors `δ₁, δ₂` with `|δᵢ| ≤ u`, their difference has relative error
-  at most `u (|x| + |y|) / |x - y|`, and for `x > y > 0`, `δ₁ = u`, `δ₂ = -u` it equals that bound, which is
-  unbounded as `x → y` (catastrophic cancellation).
+  at most `u (|x| + |y|) / |x - y|`, and for `x > y > 0`, `δ₁ = u`, `δ₂ = -u` it equals that bound. For fixed
+  `u > 0` and `y > 0` the bound grows without limit as `x → y` (catastrophic cancellation); for `u = 0` it is 0.
   (2) For `b > 0`, compute `x₁ = (-b - √D) / (2a)`, `D = b² - 4ac` (no cancellation), then the other root
   as `c / (a x₁)`: prove `x₁` is a root and `c / (a x₁)` equals the textbook root `(-b + √D) / (2a)`.
 

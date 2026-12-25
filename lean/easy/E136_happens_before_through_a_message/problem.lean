@@ -1,4 +1,4 @@
-/- E136 | Happens-before through a message | 2-3 min | event model, happens-before, structure, inductive relation, constructors, named hypothesis, Relation.TransGen, TransGen.head, TransGen.single, simp, mathlib
+/- E136 | Happens-before through a message | 2-3 min | event model, happens-before, structure, inductive relation, constructors, named hypothesis, Relation.TransGen, Relation.TransGen.head, Relation.TransGen.single, simp, mathlib
 GOAL
   The event model of the distributed-systems topic. `Ev n := Fin n × ℕ`: event `(p, k)` is the `k`-th
   event of process `p`. An execution `X : Exec n` says which events receive messages
@@ -8,6 +8,8 @@ GOAL
   receives `e`'s message (`msg`, with premise `h`). Happens-before `HB X` is a chain of one or more steps
   (`Relation.TransGen`). In the 2-process execution `X₁`, event `(0, 0)` sends one message, received at
   `(1, 1)`. Prove `HB X₁ (0, 0) (1, 2)` (send, receive, then a local step) and `HB X₁ (0, 0) (0, 2)`.
+  Two sittings are possible: finish the first theorem (it crosses processes by a message), then come back
+  for the second, the same construction inside one process.
 
 GUIDE
   Entries R1–R6: one per tactic or lemma, with the proof state before and after.

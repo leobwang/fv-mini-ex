@@ -9,10 +9,11 @@ GOAL
   `evict` (a miss with a full cache, victim `v` freely chosen). The topic assumes, without proof, that
   demand paging loses nothing against prefetching (loading a page before it is requested). This
   problem does not depend on that: a `Run` is one offline schedule, so its count bounds the optimum
-  from above either way. Prove: (1) LRU from the empty list misses all `4 * n` requests; (2) from the
-  cache `{1, 2, 3}`, which LRU holds after every pass, an offline run serves `cyc (3 * m)` with
-  `4 * m` misses. LRU from that state also misses all `12 * m` requests (part 1's helper), so on this
-  loop LRU is a factor `k = 3` worse than optimal.
+  from above either way. Prove: (1) LRU misses all `4 * n` requests, both from the list `[3, 2, 1]`,
+  which it holds after every pass, and from the empty list; (2) from the same pages `{1, 2, 3}` an
+  offline run serves `cyc (3 * m)` with `4 * m` misses. So from the same start LRU has `12 * m` misses
+  and this run `4 * m`: LRU is at least a factor `k = 3` worse than the optimum on this loop. That no run
+  has fewer than `4 * m` misses, so that the factor is exactly 3, is true but not claimed.
 
 GUIDE
   Entries R1–R15: one per tactic or lemma, with the proof state before and after.
@@ -54,34 +55,38 @@ def cyc (n : ℕ) : List ℕ := (List.replicate n [0, 1, 2, 3]).flatten
 theorem cyc_succ (n : ℕ) : cyc (n + 1) = [0, 1, 2, 3] ++ cyc n := by
   simp only [cyc, List.replicate_succ, List.flatten_cons]
 
--- WHY: induct from [3, 2, 1], the list every pass returns to; an `ih` about [] never matches.
-theorem lru_from_321 (n : ℕ) : lruMisses 3 [3, 2, 1] (cyc n) = 4 * n := by
-  induction n with | zero => ?_ | succ n ih => ?_
-  · rfl
-  rw [cyc_succ]
-  simp [lruMisses, lruStep]
-  rw [ih]
-  omega
-
-/- SKELETON · lru_misses_every_request
+/- SKELETON · lru_from_321
   1. On paper: LRU's recency list after each request of one pass
        request            0           1           2           3
        from []            [0]         [1, 0]      [2, 1, 0]   [3, 2, 1]     4 misses
        from [3, 2, 1]     [0, 3, 2]   [1, 0, 3]   [2, 1, 0]   [3, 2, 1]     4 misses
      After the first pass each request is the page LRU dropped one step before, so every request
-     misses, and every pass ends at [3, 2, 1]. Induction straight from [] fails: its `ih` is about [], while the
-     second pass starts at [3, 2, 1]. So prove the statement from [3, 2, 1] first.
+     misses, and every pass ends at [3, 2, 1].
   2. Helper `cyc_succ (n) : cyc (n + 1) = [0, 1, 2, 3] ++ cyc n`:     simp only [cyc, R1, R2]
-  3. Helper `lruMisses 3 [3, 2, 1] (cyc n) = 4 * n`, by induction on `n`:                   R4
+  3. The theorem, by induction on `n`:                                                      R4
        zero: both sides compute to 0                                                     rfl
        succ: peel one pass off the goal                                        rw [cyc_succ]
              serve its four requests (name `lruMisses` and `lruStep`)                       R3
              checkpoint   ⊢ 1 + (1 + (1 + (1 + lruMisses 3 [3, 2, 1] (cyc n)))) = 4 * (n + 1)
              use the induction hypothesis, then finish                           rw [ih], R6
-  4. The theorem: split `n`, since the first pass starts at [], not at [3, 2, 1]:          R5
+-/
+-- BEGIN SPEC
+theorem lru_from_321 (n : ℕ) : lruMisses 3 [3, 2, 1] (cyc n) = 4 * n :=
+-- END SPEC
+  by
+    induction n with | zero => ?_ | succ n ih => ?_
+    · rfl
+    rw [cyc_succ]
+    simp [lruMisses, lruStep]
+    rw [ih]
+    omega
+
+/- SKELETON · lru_misses_every_request
+  Induction straight from [] fails: its `ih` is about [], while the second pass starts at [3, 2, 1].
+  1. Split `n`, since only the first pass starts at []:                                    R5
        zero: rfl
-       succ: rw [cyc_succ], then R3 reaches step 3's checkpoint;
-             rw with step 3's helper, then finish                                           R6
+       succ: rw [cyc_succ], then R3; the goal is now the checkpoint of `lru_from_321`
+             rw with that theorem, then finish                                              R6
 -/
 -- BEGIN SPEC
 theorem lru_misses_every_request (n : ℕ) : lruMisses 3 [] (cyc n) = 4 * n :=
@@ -153,8 +158,8 @@ theorem offline_run_on_loop (m : ℕ) :
 end M317
 
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Both parts need a statement about a state the loop RETURNS to, not the start state. Part 1:
-    prove `lruMisses 3 [3, 2, 1] (cyc n) = 4 * n` first (W1). Part 2: `Run` has no final cache, so
+H1. Both parts need a statement about a state the loop RETURNS to. For LRU it is `lru_from_321` (W1); the
+    run from [] reaches that state after one pass (W2). For the offline run: `Run` has no final cache, so
     prove a block lemma with an arbitrary rest:
     `Run 3 {1, 2, 3} σ c → Run 3 {1, 2, 3} (cyc 3 ++ σ) (c + 4)` (W3).
 H2. One pass: `rw [cyc_succ]; simp [lruMisses, lruStep]`, then `rw [ih]; omega`. The block: `simp [cyc]`,

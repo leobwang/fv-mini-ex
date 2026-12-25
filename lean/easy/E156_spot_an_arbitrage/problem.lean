@@ -8,6 +8,8 @@ GOAL
   (states `true` = up, `false` = down; a bond at price 1 paying 1, a stock at price 100 paying 105 up
   and 101 down), prove that borrowing 100 to buy one share, `![-100, 1]`, is an arbitrage, so the
   market is not arbitrage-free.
+  Two sittings are possible: first check the portfolio (`spot_an_arbitrage`), then conclude about the market
+  (`bondStock_not_noArbitrage`), which uses that result.
 
 GUIDE
   Entries R1–R11: one per tactic or lemma, with the proof state before and after.

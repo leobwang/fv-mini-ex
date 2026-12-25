@@ -103,7 +103,7 @@ inductive Trace {σ ε : Type} (R : σ → Option ε → σ → Prop) (s₀ : σ
   3. what the memory holds, and WHEN this is true. `getS_mem` and `getM_mem` read the memory: look at their guard.
   If you get stuck in milestone 3, the case where you are stuck tells you which clause is too weak or too strong.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_init, step_sim, silent_step and acquire use Inv)
 def Inv {n : Nat} (v : Nat) (s : Sys n) : Prop :=
   (∀ i j, i ≠ j → s.st i = .M → s.st j = .I) ∧
   (∀ i, s.st i ≠ .I → s.dat i = v) ∧

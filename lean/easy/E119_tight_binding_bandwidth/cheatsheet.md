@@ -13,7 +13,9 @@ the tactic `positivity`.
 The physics: a tight-binding chain is a ring of `N` sites with spacing `a`; an electron sitting on a site
 has energy `E0`, and `t` is the amplitude for it to hop to a neighbouring site. The energy eigenstates are
 Bloch waves of wavenumber `k`, with `E(k) = E0 - 2t cos(ka)`. Since `|cos| ≤ 1`, every energy lies in
-`[E0 - 2|t|, E0 + 2|t|]`: the band has width `4|t|`. In Lean: unfold `E(k)` (R1), cancel the `E0`s (R2),
+`[E0 - 2|t|, E0 + 2|t|]`, an interval of width `4|t|`. The ring has only `N` allowed values of `k`, so its
+energies need not reach both ends. For `N = 3`, `a = t = 1`, `E0 = 0` they are `-2, 1, 1`: a width of 3, not 4.
+In Lean: unfold `E(k)` (R1), cancel the `E0`s (R2),
 split the absolute value of the product (R3–R5), and bound the product by its first factor (R6–R8).
 
 ## How to read an entry

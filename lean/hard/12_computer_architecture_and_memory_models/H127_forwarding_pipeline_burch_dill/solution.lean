@@ -1,4 +1,4 @@
-/- H127 | 3-stage pipeline with forwarding refines the ISA | 45-75 min | computer architecture, pipeline, forwarding, data hazard, Burch-Dill flushing, invariant, Function.update, Function.iterate, Option, counterexample, milestones, mathlib [R37]
+/- H127 | 3-stage pipeline with forwarding refines the ISA | 45-75 min | computer architecture, pipeline, forwarding, data hazard, Burch-Dill flushing, invariant, Function.update, Nat.iterate, Option, counterexample, milestones, mathlib [R37]
 GOAL
   A tiny RISC machine (the ISA) executes one whole instruction per step, the one at `pc`, the program counter:
   `add`, `xor` or `addi`; no branches, no memory. Writes to register 0, called x0, are ignored, so it stays

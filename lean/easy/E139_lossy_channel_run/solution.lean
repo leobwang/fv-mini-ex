@@ -1,12 +1,13 @@
-/- E139 | A run through a lossy channel | 2-3 min | networks, lossy channel, retransmission, transition system, structure update, inductive relation, Relation.ReflTransGen, ReflTransGen.head, ReflTransGen.single, ReflTransGen.tail, mathlib
+/- E139 | A run through a lossy channel | 2-3 min | networks, lossy channel, retransmission, transition system, structure update, inductive relation, Relation.ReflTransGen, Relation.ReflTransGen.head, Relation.ReflTransGen.single, Relation.ReflTransGen.tail, mathlib
 GOAL
   A sender transmits one message `m : ℕ` to a receiver through a channel that holds at most one packet.
   In a state `s : St`, `s.ch` is the channel (`none` = empty, `some x` = packet `x` is in transit) and
   `s.out` is the list of everything the receiver has output, oldest first. `Step m s s'` says that one
   action leads from `s` to `s'`: send a copy of `m`, lose what is in transit, or receive it.
   `Relation.ReflTransGen (Step m) s s'` says that a run, zero or more steps, leads from `s` to `s'`.
-  Prove that some run from the start state `init` delivers `m`, and that after any run from `init`,
-  whatever it lost, the receiver can still output one more copy of `m`.
+  Prove that some run from the start state `init` delivers `m`, and that every state `s` can go on: whatever
+  was lost before, some run from `s` makes the receiver output one more copy of `m`. This says that delivery
+  stays possible, not that it must happen: a run may lose every packet.
 
 GUIDE
   Entries R1–R5: one per tactic or lemma, with the proof state before and after.
@@ -51,27 +52,28 @@ theorem receiver_gets (m : ℕ) :
     exact .recv m rfl
 
 /- SKELETON · resend_delivers
-  The run `h` is given and ends at `s`. You do not know its steps, so add new ones at its end.
-  1. Extend `h` by a send                                                                    R5 with R3
-     Checkpoint: `h1 : Relation.ReflTransGen (Step m) init { ch := some m, out := s.out }`.
+  `s` is any state: you do not know what is in transit. The same two actions work, sent from `s`. This time
+  build the run from its end.
+  1. State the run that is only the send, and prove it                                       have, R2 with R3
+       h1 : Relation.ReflTransGen (Step m) s { ch := some m, out := s.out }
   2. Extend `h1` by the receive; the result is the goal                                      R5 with R4
 -/
 -- BEGIN SPEC
-theorem resend_delivers (m : ℕ) (s : St) (h : Relation.ReflTransGen (Step m) init s) :
-    Relation.ReflTransGen (Step m) init { ch := none, out := s.out ++ [m] } :=
+theorem resend_delivers (m : ℕ) (s : St) :
+    Relation.ReflTransGen (Step m) s { ch := none, out := s.out ++ [m] } :=
 -- END SPEC
   by
-    have h1 := h.tail .send
+    have h1 : Relation.ReflTransGen (Step m) s { ch := some m, out := s.out } := .single .send
     exact h1.tail (.recv m rfl)
 
 end E139
 
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. You choose what the channel does, so choose a run without a loss. Two actions are enough, in both
-    theorems. The second theorem only differs in where they go: after a run that you already have.
+    theorems. The second theorem only differs in the state they start from: an arbitrary `s`, not `init`.
 H2. `receiver_gets`: `Relation.ReflTransGen.head` (R1) takes the send, `Relation.ReflTransGen.single` (R2)
-    leaves the receive. `resend_delivers`: use `Relation.ReflTransGen.tail` twice (R5), first on `h`, then
-    on the longer run. The constructor `.recv` takes the packet and a proof that it is in transit (R4).
+    leaves the receive. `resend_delivers`: the send alone is a run (R2); make it longer with
+    `Relation.ReflTransGen.tail` (R5). The constructor `.recv` takes the packet and a proof that it is in transit (R4).
 H3. `receiver_gets`: `refine .head .send ?_`, then `refine .single ?_`, then `exact .recv m rfl`.
-    `resend_delivers`: `have h1 := h.tail .send`, then `h1.tail` with the same `.recv m rfl`.
+    `resend_delivers`: `have h1 : … := .single .send`, then `h1.tail` with the same `.recv m rfl`.
 -/

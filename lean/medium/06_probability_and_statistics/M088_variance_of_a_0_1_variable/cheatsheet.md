@@ -45,7 +45,7 @@ Each entry is one tactic or one lemma used with `rw`/`simp`/`have`. It says what
 | `Var[X; μ]` | `ProbabilityTheory.variance X μ`, the variance $E[(X - E X)^2]$. Neither `simp` nor `ring` opens it; R9 does |
 | `MemLp f 2 μ` | `f` is a.e.-strongly measurable and $\int \lvert f\rvert^2\,d\mu < \infty$, i.e. $f \in L^2(\mu)$. The exponent has type `ℝ≥0∞` (`ENNReal`, $[0, \infty]$); `2` is a numeral of that type |
 | `∀ᵐ (x : Ω) ∂μ, p x` | `p x` holds for `μ`-almost every `x` (the set where it fails has measure `0`). It is `∀ᶠ x in ae μ, p x`, an "eventually" statement for the filter `ae μ` |
-| `Set.Icc a b` | the closed interval `{t | a ≤ t ∧ t ≤ b}` (R3) |
+| `Set.Icc a b` | the closed interval `{t \| a ≤ t ∧ t ≤ b}` (R3) |
 | `f ^ 2`, `(f ^ 2) x` | the function `x ↦ f x ^ 2` (arithmetic acts pointwise on functions), applied to `x` (R8) |
 | `1 x` | the constant function `1 : Ω → ℝ` applied to `x`; `simp` turns it into `1` |
 | `case inl`, `case inr` | the two goals `rcases … with h \| h` makes: left side of `∨`, right side |

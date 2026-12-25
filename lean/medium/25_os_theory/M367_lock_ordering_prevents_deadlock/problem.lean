@@ -62,7 +62,7 @@ def abba : St Th where
     (c) be impossible when `u` is `t`.
   Decide what it says when `u` wants no lock. The first thread of a chain always wants one: can you use that?
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; chain_fact uses ChainFact)
 def ChainFact {T : Type} (s : St T) (t u : T) : Prop :=
   sorry
 

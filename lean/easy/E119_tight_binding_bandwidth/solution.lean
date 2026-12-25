@@ -2,7 +2,7 @@
 GOAL
   In physlib's tight-binding chain (on-site energy `T.E0`, hopping `T.t`, lattice spacing `T.a`), the
   Bloch state of wavenumber `k` has energy `E(k) = E0 - 2t cos(ka)`. Show `|E(k) - E0| ≤ 2|t|`
-  (the band has width `4|t|`).
+  (so any two energies differ by at most `4|t|`).
 
 GUIDE
   Entries R1–R8: one per tactic or lemma, with the proof state before and after.

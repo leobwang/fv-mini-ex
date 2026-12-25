@@ -3,6 +3,8 @@ GOAL
   Alice encodes by applying `P` to her half of the maximally entangled state `Φ` on `d × d`. Show the
   overlap `⟨(P⊗1)Φ, (Q⊗1)Φ⟩ = tr(Pᴴ Q) / n`, `n = Fintype.card d`; then for `d = Fin 2` the four encodings
   `Z^b₁ X^b₂` are orthonormal, so Bob decodes two bits from one qubit. Expect one helper lemma (MILESTONE).
+  Two sittings are possible: finish the overlap formula (`sdc_overlap`, with its helper) first, then the four
+  concrete encodings (`sdc_orthonormal`).
 
 GUIDE
   Entries R1–R38: one per tactic or lemma, with the proof state before and after.

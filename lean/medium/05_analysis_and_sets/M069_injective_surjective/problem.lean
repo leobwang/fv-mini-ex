@@ -1,7 +1,8 @@
 /- M069 | Injective and surjective | 10 min | Function.Injective, Function.Surjective, composition, mathlib
 GOAL
   Prove the composition laws for injective and surjective functions, and their partial converses.
-BANNED: Function.Injective.comp, Function.Surjective.comp, Function.Injective.of_comp, Function.Surjective.of_comp
+  Work from the definitions: the library lemmas, and the tactics that find or replace them, are banned.
+BANNED: exact?, apply?, try?, aesop, simp_all, Function.Injective.comp, Function.Surjective.comp, Function.Injective.of_comp, Function.Surjective.of_comp
 
 GUIDE
   Entries R1–R10: one per tactic or lemma, with the proof state before and after.
@@ -71,8 +72,7 @@ H2. `inj_comp`: reduce `a = b` to `g a = g b` with `hg`, then to `f (g a) = f (g
     `surj_comp`: take a preimage of `c` under `f`, then a preimage of that under `g`.
     `inj_of_comp`: `apply h`, then push `hab : g a = g b` through `f`.
     `surj_of_comp`: a preimage `a` of `c` under `f ∘ g` makes `g a` a preimage under `f`.
-H3. `inj_comp`: `fun _ _ h => hg (hf h)`.
-    `surj_comp`: `obtain ⟨b, rfl⟩ := hf c; obtain ⟨a, rfl⟩ := hg b; exact ⟨a, rfl⟩`.
-    `inj_of_comp`: after `apply h`, `simp [hab]` closes the goal.
-    `surj_of_comp`: after `obtain ⟨a, ha⟩ := h c`, the answer is `⟨g a, ha⟩`.
+H3. `surj_comp` starts with `obtain ⟨b, rfl⟩ := hf c`: the goal then asks for a preimage of `f b`, and the same
+    step on `hg` gives it. In the two `…_of_comp` proofs, `h` speaks only about `f ∘ g`: first say at which
+    points you use it.
 -/

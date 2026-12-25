@@ -39,7 +39,7 @@ def SortedByColor (a : Array Color) : Prop :=
   ∀ i j (hij : i ≤ j) (hj : j < a.size), rank a[i] ≤ rank a[j]
 -- END SPEC
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; loop_sorted uses FlagInv)
 def FlagInv (a : Array Color) (lo mid hi : Nat) : Prop :=
   lo ≤ mid ∧ mid ≤ hi ∧ hi ≤ a.size ∧
   (∀ i (h : i < a.size), i < lo → a[i] = .red) ∧

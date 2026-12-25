@@ -245,7 +245,7 @@ theorem approx_aupdate (st : AState) (s : State) (h : Approx st s) (x : Nat) (a 
         have := ih (fun k => s (k + 1)) (fun k => h (k + 1)) n m
         simpa [aupdate, lookup, update] using this
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; iterate_post and while_inv use Le)
 /-- `Le p q` (`p ⊑ q`): every concrete state described by `p` is described by `q`. -/
 def Le (p q : AState) : Prop := ∀ s, Approx p s → Approx q s
 

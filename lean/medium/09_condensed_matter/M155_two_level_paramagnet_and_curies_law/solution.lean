@@ -4,6 +4,8 @@ GOAL
   (down) has energy `+h`; `p₀, p₁` are their Boltzmann probabilities and `β = (T.β : ℝ)`. Show the
   mean magnetisation `mag T h = p₀ - p₁` is `tanh (β h)`, and Curie's law: the zero-field
   susceptibility, the derivative of `h ↦ mag T h` at `h = 0`, is `β = 1 / (kB T)`.
+  physlib also accepts `T = 0` and then computes with `β = 0` (Lean's `1 / 0` is 0), so read the result as physics
+  only for `T > 0`. Curie's law `χ ∝ 1/T` is about `T > 0`.
 
 BANNED: twoState_probability_fst, twoState_probability_snd, deriv_tanh, contDiff_tanh, contDiff_top_tanh, iteratedDeriv_tanh_differentiable
 

@@ -115,7 +115,7 @@ theorem no_arbitrage_of_state_price {Ω : Type} [Fintype Ω] {n : ℕ} (M : Mark
   map_smul' c θ:
   4. Steps 1 and 2 again, then `simp` with `cost`, `value` and R17 closes both goals.  R13–R15, R17
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; disjoint_simplex_gain uses gain)
 -- The gain map: today's cash `-cost` at `none`, tomorrow's payoff at `some ω`.
 def gain {Ω : Type} {n : ℕ} (M : Market Ω n) : (Fin n → ℝ) →ₗ[ℝ] (Option Ω → ℝ) where
   toFun θ o := o.elim (-cost M θ) (value M θ)

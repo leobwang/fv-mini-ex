@@ -7,6 +7,8 @@ GOAL
   (`Relation.ReflTransGen Next`) lead to `s` from a state satisfying `Init` (lock free, nobody inside).
   Prove that the given invariant `Inv` (client `i` is inside exactly when the server records `i`)
   holds in every reachable state, and conclude mutual exclusion: two clients that are both inside are equal.
+  This is two exercises in one. The first theorem is the long one, and a good place to stop: `./check` then
+  lists only `lock_server_mutual_exclusion` as open. The second one is short and needs no induction.
 
 GUIDE
   Entries R1–R10: one per tactic or lemma, with the proof state before and after.

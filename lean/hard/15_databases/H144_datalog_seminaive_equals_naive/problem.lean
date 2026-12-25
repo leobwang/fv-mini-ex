@@ -1,4 +1,4 @@
-/- H144 | Semi-naive Datalog evaluation equals naive evaluation | 1-1.5 h | Datalog, semi-naive evaluation, Function.iterate, strengthened induction, set difference, Set.mem_iUnion, OrderHom.lfp, mathlib
+/- H144 | Semi-naive Datalog evaluation equals naive evaluation | 1-1.5 h | Datalog, semi-naive evaluation, Nat.iterate, strengthened induction, set difference, Set.mem_iUnion, OrderHom.lfp, mathlib
 GOAL
   Datalog is a query language of recursive rules `head :- body` ("the head holds if the body holds"; a comma
   in the body means "and"). `V` is the type of nodes, possibly infinite, and `E` is a stored edge table: a

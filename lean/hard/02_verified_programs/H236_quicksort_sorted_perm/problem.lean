@@ -1,4 +1,4 @@
-/- H236 | Quicksort with an accumulator | 35-60 min | accumulator, fun_induction, List.Perm, List.Pairwise, Perm.mem_iff, Perm.eq_of_pairwise [R21]
+/- H236 | Quicksort with an accumulator | 35-60 min | accumulator, fun_induction, List.Perm, List.Pairwise, List.Perm.mem_iff, List.Perm.eq_of_pairwise [R21]
 GOAL
   `qsort xs` is quicksort with the head as pivot. Its worker `qsortAux xs acc` puts the sorted `xs` in front
   of the list `acc` (the accumulator) without using `++`. Prove that `qsort xs` is a permutation of `xs` (the
@@ -47,7 +47,8 @@ def qsort (xs : List Int) : List Int := qsortAux xs []
 /- SKELETON · part_mem   (milestone 1: used by milestone 4)
   1. Induction on `xs`. Case nil: `simp` with the definition.                               R1
   2. Case cons: unfold `part` one step, split its `if`, clean up the pairs:                R1 → R2 → R3
-     Checkpoint, first goal (Lean prints `.1` and `.2` as `.fst` and `.snd`):
+     Checkpoint, first goal (here and below, Lean prints `.1` and `.2` as `.fst` and `.snd`,
+     and `∀ y ∈ l, …` as `∀ (y : Int), y ∈ l → …`):
        `h : x < p ⊢ (∀ y ∈ x :: (part p xs).1, y < p) ∧ ∀ y ∈ (part p xs).2, p ≤ y`
   3. In each goal one half is a half of `ih`. The other is about `x :: …`:                 R4
      its head comes from the test, its tail from `ih`                                      R5

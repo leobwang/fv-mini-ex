@@ -14,6 +14,7 @@ GOAL
   shootdown are each one atomic step. Left out: interrupts sent but not yet handled, address-space tags (which
   let one TLB hold entries of several programs), huge pages (one entry for a large block of memory), and
   eviction (a TLB dropping an entry to make room).
+  Two sittings are possible: finish 1 (`inv_step`, `reachable_safe`) first, then build the bad run of 2.
 
 GUIDE
   Entries R1–R12: one per tactic or lemma, with the proof state before and after.

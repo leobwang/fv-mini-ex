@@ -59,12 +59,12 @@ or **goal list**), lists the placeholders with their types, then shows the proof
 
 ---
 
-## Part 1 · `lru_misses_every_request`
+## Part 1 · `lru_from_321`, `lru_misses_every_request`
 
-Statement: `lruMisses 3 [] (cyc n) = 4 * n`. From the empty list, LRU with 3 frames misses every one of the
-`4 * n` requests. On paper (SKELETON step 1), every pass from `[]` or from `[3, 2, 1]` ends at
-`[3, 2, 1]` after 4 misses. The proof inducts from `[3, 2, 1]`, the list every pass returns to, and then
-handles the first pass from `[]` on its own.
+Statements: `lruMisses 3 [3, 2, 1] (cyc n) = 4 * n` and `lruMisses 3 [] (cyc n) = 4 * n`. LRU with 3 frames misses
+every one of the `4 * n` requests, from both start lists. On paper (step 1 of the first SKELETON), every pass
+from `[]` or from `[3, 2, 1]` ends at `[3, 2, 1]` after 4 misses. So the first theorem is an induction from `[3, 2, 1]`,
+the list every pass returns to. The second one handles the first pass from `[]` on its own and then uses the first.
 
 ### Unrolling the loop
 
@@ -148,7 +148,8 @@ W1 takes over with `rw [slot_from_seven]`:
 ## Part 2 · `offline_run_on_loop`
 
 Statement: `Run 3 {1, 2, 3} (cyc (3 * m)) (4 * m)`. From the cache `{1, 2, 3}` (what LRU holds after every
-pass), some offline run serves `3 * m` passes with `4 * m` misses, against LRU's `12 * m` from the same state.
+pass), some offline run serves `3 * m` passes with `4 * m` misses, against LRU's `12 * m` from the same state
+(`lru_from_321` at `n = 3 * m`). One run bounds the optimum from above only; that no run does better is not part of the exercise.
 The run follows Belady's rule (SKELETON step 1): every 3 passes it returns to the cache `{1, 2, 3}`. `Run` names no final cache, so the proof is
 built from **block lemmas**: "these 12 requests, in front of any run `h` from `{1, 2, 3}`, give a run with 4
 more misses". Blocks are then stacked by induction.
@@ -261,7 +262,7 @@ in front of any route `h` from town 0 (R8 twice, then `exact h`):
   variables*). It works only on concrete side conditions.
 - The victim matters. A wrong `(v := …)` is accepted at its own step and fails a few requests later, when a
   `hit` side condition is false and `decide` says *proved that the proposition … is false*. Follow the
-  table in SKELETON step 1; without `(v := …)`, `?v` appears and `decide` fails (E167 R3).
+  table in step 1 of its SKELETON; without `(v := …)`, `?v` appears and `decide` fails (E167 R3).
 - After the last request of a block the cache is `{1, 2, 3}` only after evaluation. `exact h` happens to
   work here, because Lean evaluates both sets to the same list `[1, 2, 3]`, but it depends on that order:
   with `h : Run 3 {3, 2, 1} σ c` it fails with *Type mismatch*. `convert h using 1`, then `decide`, compares

@@ -125,7 +125,7 @@ theorem early_free_breaks :
   4. Back at the claim, use `Inv` for each of the two objects:                     R11, R9
      Checkpoint: `s.rd r = Rd.cs (some Obj.old) → Obj.old ∉ s.freed`, and the same with `Obj.new`.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_step uses Inv)
 def Inv (s : St) : Prop :=
   (∀ r, s.rd r = .cs (some .old) → s.gp = .old ∨ r ∈ s.waitset) ∧
   -- WHY: without `s.waitset = ∅`, a reader that holds `old` could still be waited for after the free.

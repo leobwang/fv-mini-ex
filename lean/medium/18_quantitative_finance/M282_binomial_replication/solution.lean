@@ -6,6 +6,8 @@ GOAL
   bond and stock replicates the claim (pays `V b` in both states); (2) every replicating portfolio
   costs `(q * V true + (1 - q) * V false) / (1 + r)`, where `q = (1 + r - d) / (u - d)`; (3) if the
   claim also trades, at price `c`, and that 3-asset market has no arbitrage, then `c` is this price.
+  Two sittings are possible: finish (1), the hedge, first; then (2) and (3), its price and why no other price
+  can hold.
 
 GUIDE
   Entries R1–R19: one per tactic or lemma, with the proof state before and after.

@@ -1,4 +1,4 @@
-# H075 · Explicit heat scheme: stability, instability, convergence: cheatsheet
+# H075 · Explicit heat scheme: stability, instability, error accumulation: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is
@@ -21,10 +21,11 @@ of the scheme is `S u = heatStep r u`, `(S u)ⱼ = r uⱼ₋₁ + (1 − 2r) u�
    `|(S u)ⱼ| ≤ sup |u|` (`step_bound`); induction on `n` gives `|(Sⁿ u)ⱼ| ≤ M`.
 2. *Instability* (`heat_unstable`). On the checkerboard `vⱼ = (−1)ʲ ε`, `S v = (1 − 4r) v`
    (`checkerboard`), so `|(Sⁿ v)₀| = |1 − 4r|ⁿ |ε|`, and `r > 1/2` gives `|1 − 4r| > 1`.
-3. *Lax convergence* (`heat_lax`). `U n j` is the exact solution at step `n`, point `j`, and `τ` bounds
+3. *Lax: errors add up* (`heat_lax`). `U n j` is the exact solution at step `n`, point `j`, and `τ` bounds
    the local error `|U(n+1) − S(U n)|`. With `eₙ = sup |U n − Sⁿ U 0|` (the global error):
    `U(n+1) − S(Sⁿ U0) = [U(n+1) − S(U n)] + [S(U n) − S(Sⁿ U0)]`, and `S(U n) − S(Sⁿ U0) = S(U n − Sⁿ U0)`
-   (`step_sub`: `S` is linear), so `eₙ₊₁ ≤ τ + eₙ` and `eₙ ≤ n τ`. Consistency + stability ⇒ convergence.
+   (`step_sub`: `S` is linear), so `eₙ₊₁ ≤ τ + eₙ` and `eₙ ≤ n τ`. This is the
+   step "consistency + stability ⇒ convergence" of Lax: the scheme converges when `n τ → 0` as the grid is refined.
 
 ## How to read an entry
 

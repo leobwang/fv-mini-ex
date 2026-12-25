@@ -1,4 +1,4 @@
-/- M406 | Fix your timestep: the accumulator loop is frame-rate independent | 15-20 min | game loop, fixed timestep, well-founded recursion, strong induction, generalizing, Nat.div, Nat.mod, Function.iterate, mathlib [R61]
+/- M406 | Fix your timestep: the accumulator loop is frame-rate independent | 15-20 min | game loop, fixed timestep, well-founded recursion, strong induction, generalizing, Nat.div, Nat.mod, Nat.iterate, mathlib [R61]
 GOAL
   A game draws frames at an uneven rate, but its physics step `f` always advances the state by the same time `h`,
   counted in whole clock ticks. The loop keeps an accumulator `acc`: the ticks that have passed but are not yet

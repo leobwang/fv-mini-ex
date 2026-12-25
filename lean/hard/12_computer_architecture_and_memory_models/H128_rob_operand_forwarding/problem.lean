@@ -120,7 +120,7 @@ theorem src_concat (older : List Entry) (e : Entry) (rf : Reg → Nat) (r : Reg)
   The skeletons below call the parts `hlen`, `hrf` and `hrob`. If a step in `inv_step` cannot be proved,
   come back here: the invariant may be too weak, or false. Model: `Good` in the guide.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; src_ok and inv_step use Inv)
 def Inv (f : Nat → Nat → Nat) (prog : List Instr) (rf0 : Reg → Nat) (s : OState) : Prop :=
   sorry
 

@@ -27,7 +27,7 @@ standard simplex; subspaces (`Submodule`) and the range of a linear map; continu
 | linear map `E →ₗ[ℝ] F` | a function with `g (x + y) = g x + g y` and `g (c • x) = c • g x` |
 | subspace `Submodule ℝ E` | a set containing 0 and closed under `+` and scalar multiples; `LinearMap.range g` (the set of all `g x`) is one |
 | functional `StrongDual ℝ E` | a continuous linear map `E →L[ℝ] ℝ`, e.g. `x ↦ ∑ i, a i * x i` on `ι → ℝ` |
-| separating hyperplane theorem | a convex compact set and a disjoint convex closed set lie on the two sides of a hyperplane `{x | f x = c}`: there are `f` and `u < v` with `f < u` on the first and `v < f` on the second |
+| separating hyperplane theorem | a convex compact set and a disjoint convex closed set lie on the two sides of a hyperplane `{x \| f x = c}`: there are `f` and `u < v` with `f < u` on the first and `v < f` on the second |
 | unit vector `Pi.single j 1` | the vector with 1 at `j` and 0 elsewhere; it lies in the simplex |
 
 ## How to read an entry

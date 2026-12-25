@@ -2,7 +2,8 @@
 GOAL
   Prove four basic laws of images `f '' A` and preimages `f ⁻¹' B`: the image of a union, the image of a
   preimage, the preimage of an image, and the preimage of an intersection.
-BANNED: Set.image_union, Set.image_preimage_subset, Set.subset_preimage_image, Set.preimage_inter
+  Work with membership: the library lemmas, and the tactics that find or replace them, are banned.
+BANNED: exact?, apply?, try?, grind, aesop, tauto, simp, simp_all, norm_num, Set.image_union, Set.image_preimage_subset, Set.subset_preimage_image, Set.preimage_inter
 
 GUIDE
   Entries R1–R12: one per tactic or lemma, with the proof state before and after.

@@ -87,7 +87,7 @@ theorem unset_set (dist : Array (Option Nat)) (v d : Nat) (hv : v < dist.size) (
              `.getD 0` to get a number out of an `Option`).
   Sound and order together are the reason why BFS is right: a new vertex gets D + 1, and nothing is above that.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; visit_spec, loop_spec and bfs_final use Mid)
 def Mid (g : Graph) (s D : Nat) (q : List Nat) (dist : Array (Option Nat)) : Prop :=
   dist.size = g.size ∧ dist[s]! = some 0 ∧
   (∀ v d, dist[v]! = some d → Walk g s v d ∧ d ≤ D + 1) ∧

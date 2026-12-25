@@ -91,7 +91,7 @@ def Reachable {α : Type} [DecidableEq α] (s : St α) : Prop :=
      about both.
   Shape: `∀ (k : Fin 3) (p : α × ℕ), … → …`, with `p.2` for the tag of the entry `p`.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_of_reachable uses Inv)
 def Inv {α : Type} (s : St α) : Prop :=
   sorry
 

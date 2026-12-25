@@ -1,4 +1,4 @@
-# M123 · Backward Euler is A-stable: cheatsheet
+# M123 · Backward Euler is stable for every step size: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is
@@ -12,7 +12,8 @@ infoview. Generic tactics are in [`TACTIC_STATES.md`](../../../TACTIC_STATES.md)
 **The maths.** Backward Euler for the ODE `y' = λy` with step `h` sets `yₙ₊₁ = yₙ + h·λ·yₙ₊₁`. Solved for
 `yₙ₊₁` this is `yₙ₊₁ = yₙ / (1 - hλ)`, which is the spec's `beuler lam h y₀` (`lam` is `λ`, a reserved word
 in Lean). So `yₙ = rⁿ · y₀` with ratio `r = (1 - hλ)⁻¹`. For `λ ≤ 0` and `h ≥ 0`, `1 - hλ ≥ 1`, so
-`0 < r ≤ 1` for every step size `h`: that is A-stability (explicit Euler needs `h|λ| ≤ 2`). For `λ < 0`,
+`0 < r ≤ 1` for every step size `h` (explicit Euler needs `h|λ| ≤ 2`). *A-stability* asks for this at every
+complex `λ` with real part `≤ 0`; here `λ` is real, so this is the case of the negative real axis. For `λ < 0`,
 `h > 0`, `r < 1` and `rⁿ → 0`.
 
 ## How to read an entry

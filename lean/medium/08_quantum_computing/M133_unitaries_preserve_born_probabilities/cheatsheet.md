@@ -1,4 +1,4 @@
-# M133 · Unitaries preserve Born probabilities: cheatsheet
+# M133 · Unitaries preserve normalization: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is
@@ -40,7 +40,7 @@ proof state before and after.
 | `star v` (vector) | entrywise complex conjugate: `(star v) i = conj (v i)` (R9) |
 | `star M` (matrix), `Mᴴ` | the conjugate transpose `M†`: `Mᴴ i j = conj (M j i)`; `star M = Mᴴ` (R4) |
 | `star z`, `(starRingEnd ℂ) z` | the complex conjugate `z̄`; the second is how `conj z` prints (R10) |
-| `‖z‖` | the modulus `|z|` of `z : ℂ`, a **real** number |
+| `‖z‖` | the modulus `\|z\|` of `z : ℂ`, a **real** number |
 | `↑x` | the real `x` cast into `ℂ` (`Complex.ofReal x`) |
 | `∑ i, f i` | `∑` over all `i` of the finite type (`Finset.univ`) |
 | `v ᵥ* A ⬝ᵥ w`, `v ⬝ᵥ A *ᵥ w` | grouping: `*ᵥ`, `ᵥ*` bind tighter than `⬝ᵥ`, so these are `(v ᵥ* A) ⬝ᵥ w` and `v ⬝ᵥ (A *ᵥ w)`; e.g. `star (↑U *ᵥ ψ.vec) ⬝ᵥ ↑U *ᵥ ψ.vec` is `(Uψ)† (Uψ)` |

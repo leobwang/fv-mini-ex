@@ -20,8 +20,9 @@ of steps", and these database notions:
   conflict. The database cannot tell the difference: every read returns the same value, and the final
   contents are the same.
 - **Conflict-equivalent** schedules can be turned into each other by swaps.
-- **Conflict-serializable** means that some injective `rank : T → ℕ` increases along every edge. For finitely
-  many transactions this is the textbook notion "conflict-equivalent to a schedule that runs whole
+- **Conflict-serializable** means that some injective `rank : T → ℕ` increases along every edge. The rank must
+  be injective on the whole type `T`, not only on the transactions in `s`. For a type `T` too large for that (sets
+  of numbers, say) not even the empty schedule passes. When `T` is finite this is the textbook notion "conflict-equivalent to a schedule that runs whole
   transactions one after another"; that schedule runs them by increasing rank.
 
 Example: `T1` writes `x`, `T2` reads `y`, `T2` reads `x`. The first two operations touch different items, so they

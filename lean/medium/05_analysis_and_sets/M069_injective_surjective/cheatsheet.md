@@ -194,7 +194,8 @@ Steps: R6 (`intro c`), R7 on `h c` (gives `ha : (f ∘ g) a = c`), then R9 with 
 - `hf` alone has type `Injective f`; because its binders are strict-implicit, `hf h` needs `h` explicitly, and
   `hf (a₁ := a)` is how you would give an input by hand.
 - The library versions (`Function.Injective.comp`, `Function.Surjective.comp` and their `of_comp` converses)
-  are banned here: prove them from the definitions.
+  are banned here: prove them from the definitions. The tactics that find or replace them are banned too:
+  `exact?`, `apply?`, `try?`, `aesop`, `simp_all`. Plain `simp` is allowed.
 
 ## Cheatsheet
 

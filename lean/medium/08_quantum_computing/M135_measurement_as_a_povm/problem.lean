@@ -73,8 +73,8 @@ H1. All three facts are about diagonal matrices once you unwrap the `HermitianMa
 H2. `zMats_nonneg`: `0 ≤ _` → `PosSemidef` → "every diagonal entry ≥ 0", then split the `if` (R1–R7).
     `zMats_sum`: `ext1`, push `↑` inside the sum, compare entries `a b`, then one `simp` (R8–R18).
     `z_born`: unfold `POVM.measure` to `inner ℝ (zMats i) ↑ρ`, turn it into a trace, evaluate (R19–R28).
-H3. `rw [HermitianMat.zero_le_iff, zMats, HermitianMat.diagonal_mat, Matrix.posSemidef_diagonal_iff]`;
-    `ext1; rw [HermitianMat.mat_finset_sum]; ext a b; simp [zMats, HermitianMat.diagonal_mat,
-    Matrix.sum_apply, Matrix.diagonal_apply, Matrix.one_apply]`; and for `z_born`
-    `simp [POVM.measure, ProbDistribution.mk', HermitianMat.inner_eq_re_trace, zMats, …, Matrix.trace]`.
+H3. `zMats_nonneg` starts with
+    `rw [HermitianMat.zero_le_iff, zMats, HermitianMat.diagonal_mat, Matrix.posSemidef_diagonal_iff]`.
+    The `simp` calls of the other two proofs need `zMats` and `HermitianMat.diagonal_mat` as well, and one
+    entry lemma for every matrix operation that is left: read the goal where `simp` stops to see which.
 -/

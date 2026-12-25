@@ -1,4 +1,4 @@
-/- H224 | Value iteration converges, and its greedy policy is optimal | 1-1.5 h | MDP, Bellman optimality operator, ContractingWith, Banach fixed point, Function.iterate, Finset.sup', Finite.exists_min, choose, mathlib
+/- H224 | Value iteration converges, and its greedy policy is optimal | 1-1.5 h | MDP, Bellman optimality operator, ContractingWith, Banach fixed point, Nat.iterate, Finset.sup', Finite.exists_min, choose, mathlib
 GOAL
   A finite Markov decision process `M` has states `S`, actions `A`, transition probabilities `M.P s a s'`,
   rewards `M.R s a` and a discount `M.γ` with `0 ≤ γ < 1`. For `V : S → ℝ`, `qval M V s a` is the reward for `a`

@@ -1,4 +1,4 @@
-# M394 · A* with a consistent heuristic is Dijkstra on reduced costs: cheatsheet
+# M394 · The reduced-cost identity behind A*: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is

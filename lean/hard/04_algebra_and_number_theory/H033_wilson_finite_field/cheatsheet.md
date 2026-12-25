@@ -45,7 +45,7 @@ before and after.
 | `(·⁻¹)` | the function `fun x => x⁻¹`; `·` marks the argument (R15) |
 | `s ⊆ t` | every element of `s` is in `t`; unfolds to `∀ ⦃x⦄, x ∈ s → x ∈ t` (R18) |
 | `a ≠ b` | `a = b → False`. After `simp` it may print as `¬a = b`: the same proposition |
-| `m ∣ n` | `m` divides `n` (typed `\|`, not the bar `|`) |
+| `m ∣ n` | `m` divides `n` (typed `\mid`, not the bar `\|`) |
 | `Nat.Prime p` | `p` is prime (also written `p.Prime`); unfold it with R26 |
 | `n.factorial` | `Nat.factorial n`, the factorial `n!`. The GOAL text writes it `n !` (Mathlib notation, available after `open Nat`); for a numeral Lean prints `Nat.factorial 4` |
 | `h1 : 1 = -1` | after `by_cases h1 : (1 : K) = -1` the infoview drops the `: K`; it is still an equation in `K` |

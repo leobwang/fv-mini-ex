@@ -1,4 +1,4 @@
-# H235 · Rollback netcode converges to the authoritative simulation: cheatsheet
+# H235 · Rollback netcode agrees with the authoritative simulation: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is

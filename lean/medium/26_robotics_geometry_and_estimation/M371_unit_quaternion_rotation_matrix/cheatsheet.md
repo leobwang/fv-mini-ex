@@ -1,4 +1,4 @@
-# M371 · Unit quaternions: rotation matrix, composition, double cover: cheatsheet
+# M371 · Unit quaternions: rotation matrix, composition, kernel {1, -1}: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is

@@ -3,6 +3,7 @@ GOAL
   Each step moves a position `x` by a command `u` plus a constant push `w`; `r` is the target, `Kp` and `Ki` are gains.
   P control, `u = Kp * (r - x)` with `0 < Kp < 2`: prove that `x` converges to `r + w / Kp`, so not to `r` if `w ≠ 0`.
   PI control, `u = Kp * (r - x) + z`, `z` sums `Ki * (r - x)`, `Ki ≠ 0`: prove that if `(x, z)` converges, it is to `(r, -w)`.
+  That PI control converges is not claimed; for some gains it does not.
 
 GUIDE
   Entries R1–R21: one per tactic or lemma, with the proof state before and after.

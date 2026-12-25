@@ -1,4 +1,4 @@
-# M407 · Separating axis test for convex polygons: cheatsheet
+# M407 · Separating axis theorem for convex polygons: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is

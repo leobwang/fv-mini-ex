@@ -1,4 +1,4 @@
-/- H088 | Time evolution: exp(−iθX/2) and unitarity | 45-75 min | matrix exponential, diagonalisation, Matrix.exp lemmas, Hermitian generators, mathlib
+/- H088 | Time evolution: exp(−iθX/2) and unitarity | 45-75 min | matrix exponential, diagonalisation, NormedSpace.exp, Matrix.exp_diagonal, Hermitian generators, mathlib
 GOAL
   (1) Evolving under the Hamiltonian `X` (Pauli X) for time `θ/2` gives the x-rotation gate:
       `exp(−i(θ/2)X) = cos(θ/2)·1 − i·sin(θ/2)·X = Rx θ`  (prove it by diagonalising `X`).
@@ -32,7 +32,7 @@ noncomputable def Rx (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
     2. evaluate the entries: `simp` with the product lemmas                  R4, R5 (R6 by itself)
     3. finish the numerals that remain                                       R7
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; diag_conj uses HU)
 /-- the (unnormalised) Hadamard matrix `!![1, 1; 1, -1]` as a unit, with inverse `½ · itself` -/
 noncomputable def HU : (Matrix (Fin 2) (Fin 2) ℂ)ˣ :=
   ⟨!![1, 1; 1, -1], (1 / 2 : ℂ) • !![1, 1; 1, -1],

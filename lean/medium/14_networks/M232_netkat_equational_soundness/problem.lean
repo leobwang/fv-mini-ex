@@ -12,6 +12,7 @@ GOAL
   1. `sound`: the rules are correct. If `p ≡ q`, then `p` and `q` output the same set on every packet.
   2. `p₁_eqv_p₂`: use the rules to show that both tests in `(dst ← 5 ; port ← 80) ; (dst = 5 + dst = 6)`
      can be removed: it is `≡ port ← 80 ; dst ← 5`.
+  Two sittings are possible: finish `sound` first. `p₁_eqv_p₂` does not use it: it only chains the rules.
 BANNED: grind, aesop, try?
 
 GUIDE

@@ -11,7 +11,8 @@ tactics `field_simp`, `nlinarith`, `positivity`.
 
 **The math.** A Markov chain on states `{0, 1}` has transition matrix
 $P = \begin{pmatrix} 1-a & a \\ b & 1-b \end{pmatrix}$: row $i$ is the distribution of the next state
-given the current state $i$. A row vector $\pi = (\pi_0, \pi_1)$ is *stationary* when it is a probability
+given the current state $i$, which needs $0 \le a, b \le 1$. The theorem does not need $a, b \le 1$: it is an
+identity about the matrix. A row vector $\pi = (\pi_0, \pi_1)$ is *stationary* when it is a probability
 vector ($\pi_i \ge 0$, $\pi_0 + \pi_1 = 1$) and $\pi P = \pi$, where
 $(\pi P)_j = \sum_i \pi_i P_{ij}$. Coordinate 0 of $\pi P = \pi$ is
 $\pi_0(1-a) + \pi_1 b = \pi_0$, i.e. $a\pi_0 = b\pi_1$; with $\pi_0 + \pi_1 = 1$ this forces

@@ -1,4 +1,4 @@
-/- Guide for M319 (LLM decode is bandwidth-bound).
+/- Guide for M319 (When is LLM decode bandwidth-bound?).
 Part R: one reference entry per tactic or library lemma the exercise needs, stated with typed
 placeholders. Put the cursor before and after the step to see the proof state change in the infoview.
 `P` stands for "the rest of your goal": the step changes only the part shown inside `P (…)`. A

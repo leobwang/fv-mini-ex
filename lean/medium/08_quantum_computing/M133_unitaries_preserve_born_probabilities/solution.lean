@@ -1,7 +1,7 @@
-/- M133 | Unitaries preserve Born probabilities | 15-20 min | Ket, unitaryGroup, star_mulVec, dotProduct, physlib
+/- M133 | Unitaries preserve normalization | 15-20 min | Ket, unitaryGroup, star_mulVec, dotProduct, physlib
 GOAL
   For a unitary `U` and a normalised ket `ψ`, the Born probabilities `|(Uψ)ᵢ|²` of measuring `Uψ`
-  in the computational basis still sum to 1.
+  in the computational basis still sum to 1. (The single probabilities can change: an X gate swaps two of them.)
 
 GUIDE
   Entries R1–R16: one per tactic or lemma, with the proof state before and after.

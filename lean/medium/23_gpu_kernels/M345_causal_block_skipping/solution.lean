@@ -13,6 +13,7 @@ GOAL
   Prove (1) blocks below the diagonal need no mask, (2) blocks above it add 0, (3) `kernel = naive`
   when `i < nb * B` (so `0 < B`), and (4) the diagonal block needs its mask whenever it holds a key
   after i, which is when `i % B + 1 < B` (ℕ remainder: i is key `i % B` of its block).
+  Two sittings are possible: finish (1) and (2), the blocks on either side of the diagonal, then (3) and (4).
 
 GUIDE
   Entries R1–R24: one per tactic or lemma, with the proof state before and after.

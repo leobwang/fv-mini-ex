@@ -1,4 +1,4 @@
-/- M391 | Interval reachability over-approximates a monotone system | 15-20 min | induction, Function.iterate, Pi order, mulVec, Finset.sum_le_sum, reachability, mathlib
+/- M391 | Interval reachability over-approximates a monotone system | 15-20 min | induction, Nat.iterate, Pi order, mulVec, Finset.sum_le_sum, reachability, mathlib
 GOAL
   A robot has a state `x k : Fin n → ℝ` at step `k`. It moves by `x (k + 1) = f (x k) (w k)`, where `w k` is an
   unknown disturbance between `wl` and `wu`. Vectors are compared entry by entry. `f` is monotone: a larger state

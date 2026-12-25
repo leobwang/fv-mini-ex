@@ -1,4 +1,4 @@
-/- H231 | Projected Gauss–Seidel solves a two-contact LCP | 1.5-2 h | contact, complementarity, LCP, max, ContractingWith, Banach fixed point, Function.iterate, Tendsto, mathlib
+/- H231 | Projected Gauss–Seidel solves a two-contact LCP | 1.5-2 h | contact, complementarity, LCP, max, ContractingWith, Banach fixed point, Nat.iterate, Tendsto, mathlib
 GOAL
   Two contacts act on one system of bodies. Contact `i` pushes with an impulse `zi ≥ 0` along its normal. Its
   separating velocity (positive: moving apart) was `qi` before the impulses and is, after them,

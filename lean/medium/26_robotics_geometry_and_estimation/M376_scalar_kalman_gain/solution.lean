@@ -8,7 +8,8 @@ GOAL
   all real gains; (3) the variance is then `P R / (P + R)`, at most `P` and at most `R`.
   (2) and (3) assume `P > 0` and `R > 0`. In (1) `x`, `E` and `V` are functions of the random outcome `ω`;
   a fixed position is a constant function `x`, but (1) holds for any `x`. (1) also needs no zero means: it is
-  about the variance (which is the mean squared error only if `E` and `V` have mean 0).
+  about the variance. The variance is the mean squared error exactly when the updated error has mean 0; that holds
+  for every gain `K` if `E` and `V` both have mean 0.
 
 GUIDE
   Entries R1–R15: one per tactic or lemma, with the proof state before and after.

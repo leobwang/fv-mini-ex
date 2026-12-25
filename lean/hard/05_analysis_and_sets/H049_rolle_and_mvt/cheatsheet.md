@@ -9,8 +9,8 @@ infoview. Generic tactics are in [`TACTIC_STATES.md`](../../../TACTIC_STATES.md)
 sets, compactness and the extreme value theorem (EVT), neighbourhoods `nhds`, local and set-wise
 extrema, the derivative predicate `HasDerivAt` and its arithmetic, and `ContinuousOn`.
 
-The plan: Rolle from EVT + Fermat (an interior extremum has derivative 0), MVT from Rolle applied to `f`
-minus a line, and "derivative 0 ⇒ constant" from MVT on `[a, x]`.
+The plan: Rolle from EVT + Fermat (an interior extremum has derivative 0), the facts about `f` minus a line
+that Rolle needs, MVT from Rolle applied to that function, and "derivative 0 ⇒ constant" from MVT on `[a, x]`.
 
 ## How to read an entry
 
@@ -44,14 +44,14 @@ state before and after.
 | `HasDerivAt f d x` | `f` is differentiable at `x` with derivative `f'(x) = d`. A *proposition*, not a function |
 | `id` | the identity function, `id y = y` |
 | `fun y => c * g y` | the function `y ↦ c · g(y)`. Lean may rename the bound variable (`fun x => …`) |
-| `g - l` (functions) | the pointwise difference `fun y => g y - l y`; both spellings are accepted by `exact` (R33, R35) |
+| `g - l` (functions) | the pointwise difference `fun y => g y - l y`; both spellings are accepted by `exact` (R36, R32) |
 | `nhds x` | the neighbourhood filter of `x`; `s ∈ nhds x` means `s` contains an open interval around `x` |
 | `IsMaxOn f s c` | `c` maximises `f` on `s`: `∀ x ∈ s, f x ≤ f c` (by definition, up to unfolding; R27, R29) |
 | `IsMinOn f s c` | `c` minimises `f` on `s`: `∀ x ∈ s, f c ≤ f x` |
 | `IsLocalMax f c` | `f x ≤ f c` for all `x` near `c` (in some neighbourhood); `IsLocalMin` likewise |
 | `∃ c ∈ s, Q c` | `∃ c, c ∈ s ∧ Q c`; take it apart with R21, build it with R23 |
 | `f'` | an ordinary name (the prime is part of it): here the function giving the derivative at each point |
-| `k : ℝ := e` | a local definition made by `set` (R32): `k` abbreviates `e` |
+| `k : ℝ := e` | a local definition made by `set` (R35): `k` abbreviates `e` |
 | `inst✝ : Preorder α` | an anonymous type-class instance from a `[Preorder α]` binder |
 | `case inl`, `case inr` | after `rcases h with … \| …`: the left / right side of an `∨` |
 | `case pos`, `case neg` | after `by_cases`: the branch where the condition holds / fails |
@@ -326,57 +326,34 @@ conjunction, R8). Each part may be a proof term `(by linarith)`.
 
 ---
 
-## Part 5 · `mvt`
+## Part 5 · `tilt_for_rolle`
 
-Statement: same hypotheses without `f a = f b` ⇒ some `c ∈ (a, b)` has `f' c = (f b - f a) / (b - a)`.
-With `k` the slope of the chord, `g x = f x - k * (x - a)` has `g a = g b`; apply `rolle` to `g` and
-`g' x = f' x - k`. `rolle` is a theorem with explicit arguments, so
-`obtain ⟨c, hc, h⟩ := rolle g g' a b hab h1 h2 h3` works, and Lean β-reduces the applied `fun`s in `h`
-for you (`h : f' c - k = 0`). Each argument must be a finished proof: a name from a `have`, or an inline
-term `(hfc.sub (by fun_prop))`. A `_` or `?_` there does **not** open a new goal; it is an error. The
-hypotheses may be stated β-reduced, e.g. `h3 : f a - k * (a - a) = f b - k * (b - a)` for `g a = g b`.
+Statement: let `k = (f b - f a) / (b - a)`, the slope of the chord from `(a, f a)` to `(b, f b)`. Subtract the line with
+that slope: `g y = f y - k * (y - a)`. Then (1) `g a = g b`, and (2) `g` has the derivative `f' x - k` at every `x` in
+`(a, b)`. This is the whole idea of the proof of the mean value theorem. The minus sign matters: `f y + k * (y - a)`
+does not have equal values at `a` and `b` (try `f y = y` on `[0, 1]`).
 
-**R32 · `set k := e with hk`** changes the **goal and the context**: every `e` is replaced by the new
-local definition `k`, and `hk : k = e` is added. Placeholders: `(u v : ℝ)`, `e = u - v`.
+`k` is a variable here, and `hk` says what it is. In (1) the goal is `f a - k * (a - a) = f b - k * (b - a)`: clean up and
+expand `k` (R33 with `hk`), clear `b - a` (R34), `ring`. (2) is R32 with milestone 3.
 
-| Before | After |
-|---|---|
-| `h : P (u - v) ⊢ P (u - v)` | `k : ℝ := u - v, h : P k, hk : k = u - v ⊢ P k` |
-
-**R33 · `ContinuousOn.sub`** changes the **context**. The lemma is
-`ContinuousOn g s → ContinuousOn l s → ContinuousOn (g - l) s`. The result is stated for `g - l`, which is
-by definition `fun y => g y - l y`. Placeholders: `(g l : ℝ → ℝ) (s : Set ℝ)`.
-
-| Before | After `have hc := hg.sub hl` |
-|---|---|
-| `hg : ContinuousOn g s, hl : ContinuousOn l s ⊢ G` | `hc : ContinuousOn (g - l) s ⊢ G` |
-
-**R34 · `fun_prop`** **closes** a continuity goal for a function built from `+`, `-`, `*`, constants and
-the variable (also `Continuous`, and `ContinuousOn` on any set). Use it as the second argument of R33:
-`hfc.sub (by fun_prop)`.
-
-| Before | After |
-|---|---|
-| `⊢ ContinuousOn (fun y => c * (y + d)) s` | no goals |
-
-**R35 · `HasDerivAt.sub`** **closes** (via `exact`) a derivative goal for a difference. The lemma is
+**R32 · `HasDerivAt.sub`** **closes** (via `exact`) a derivative goal for a difference. The lemma is
 `HasDerivAt g d x → HasDerivAt l e x → HasDerivAt (g - l) (d - e) x`. Placeholders:
-`(g l : ℝ → ℝ) (d e x : ℝ)`. In the exercise: `(hff' x hx).sub (line_hasDerivAt k a x)`.
+`(g l : ℝ → ℝ) (d e x : ℝ)`. In the exercise: `(hd x hx).sub (line_hasDerivAt k a x)`.
 
 | Before | After `exact hg.sub hl` |
 |---|---|
 | `hg : HasDerivAt g d x, hl : HasDerivAt l e x ⊢ HasDerivAt (fun y => g y - l y) (d - e) x` | no goals |
 
-**R36 · `simp only [sub_self, mul_zero, sub_zero]`** changes the **goal**: it applies the `fun` to its
+**R33 · `simp only [sub_self, mul_zero, sub_zero]`** changes the **goal**: it applies the `fun` to its
 argument (β-reduction) and cleans up `g a - c * (a - a)`. The lemmas: `sub_self : a - a = 0`,
-`mul_zero : a * 0 = 0`, `sub_zero : a - 0 = a`. Add `hk` (R32) to the list to expand `k`.
+`mul_zero : a * 0 = 0`, `sub_zero : a - 0 = a`. Add `hk` (R35) to the list to expand `k`.
 Placeholders: `(g : ℝ → ℝ) (c a : ℝ)`.
 
 | Before | After |
 |---|---|
 | `⊢ P ((fun y => g y - c * (y - a)) a)` | `⊢ P (g a)` |
 
-**R37 · `field_simp`** changes the **goal**: it cancels or multiplies out denominators it can prove
+**R34 · `field_simp`** changes the **goal**: it cancels or multiplies out denominators it can prove
 nonzero, using hypotheses such as `hd : d ≠ 0` in the context. Prove that fact first:
 `have hba : b - a ≠ 0 := by linarith` works from `hab : a < b` (`≠` is `= → False`, which `linarith`
 refutes). Then `ring` (TACTIC_STATES) finishes. Placeholders: `(u v d : ℝ) (hd : d ≠ 0)`.
@@ -387,7 +364,43 @@ refutes). Then `ring` (TACTIC_STATES) finishes. Placeholders: `(u v d : ℝ) (hd
 
 ---
 
-## Part 6 · `const_of_deriv_zero`
+## Part 6 · `mvt`
+
+Statement: same hypotheses without `f a = f b` ⇒ some `c ∈ (a, b)` has `f' c = (f b - f a) / (b - a)`.
+With `k` the slope of the chord, apply `rolle` to `g x = f x - k * (x - a)` and `g' x = f' x - k`. Part 5 gives two of
+its hypotheses, `g a = g b` and the derivative; the continuity
+of `g` is R36 with R37. `rolle` is a theorem with explicit arguments, so
+`obtain ⟨c, hc, h⟩ := rolle g g' a b hab h1 h2 h3` works, and Lean β-reduces the applied `fun`s in `h`
+for you (`h : f' c - k = 0`). Each argument must be a finished proof: a name from a `have`, or an inline
+term `(hfc.sub (by fun_prop))`. A `_` or `?_` there does **not** open a new goal; it is an error. The
+hypotheses may be stated β-reduced, e.g. `h3 : f a - k * (a - a) = f b - k * (b - a)` for `g a = g b`.
+
+**R35 · `set k := e with hk`** changes the **goal and the context**: every `e` is replaced by the new
+local definition `k`, and `hk : k = e` is added. Placeholders: `(u v : ℝ)`, `e = u - v`.
+
+| Before | After |
+|---|---|
+| `h : P (u - v) ⊢ P (u - v)` | `k : ℝ := u - v, h : P k, hk : k = u - v ⊢ P k` |
+
+**R36 · `ContinuousOn.sub`** changes the **context**. The lemma is
+`ContinuousOn g s → ContinuousOn l s → ContinuousOn (g - l) s`. The result is stated for `g - l`, which is
+by definition `fun y => g y - l y`. Placeholders: `(g l : ℝ → ℝ) (s : Set ℝ)`.
+
+| Before | After `have hc := hg.sub hl` |
+|---|---|
+| `hg : ContinuousOn g s, hl : ContinuousOn l s ⊢ G` | `hc : ContinuousOn (g - l) s ⊢ G` |
+
+**R37 · `fun_prop`** **closes** a continuity goal for a function built from `+`, `-`, `*`, constants and
+the variable (also `Continuous`, and `ContinuousOn` on any set). Use it as the second argument of R36:
+`hfc.sub (by fun_prop)`.
+
+| Before | After |
+|---|---|
+| `⊢ ContinuousOn (fun y => c * (y + d)) s` | no goals |
+
+---
+
+## Part 7 · `const_of_deriv_zero`
 
 Statement: `f` continuous on `[a, b]` with derivative `0` on `(a, b)` ⇒ `f x = f a` for all
 `x ∈ [a, b]`. For `x = a` it is `rfl`; for `a < x`, apply `mvt` on `[a, x]` with `f' = fun _ => 0`: then
@@ -447,7 +460,7 @@ so give the result type (or use it directly as the second argument of R39).
 **W3. Slope of `y ↦ 2 * y - c`** (R12, R14, R13, R15):
 `simpa using ((hasDerivAt_id x).const_mul 2).sub_const c`.
 
-**W4. Tilting `g` by `2 * y`** (R33, R34, R35): `hg.sub (by fun_prop)` and
+**W4. Tilting `g` by `2 * y`** (R36, R37, R32): `hg.sub (by fun_prop)` and
 `hd.sub (by simpa using (hasDerivAt_id x).const_mul 2)` give
 
 ```lean-goal
@@ -465,7 +478,8 @@ so give the result type (or use it directly as the second argument of R39).
 - Mathlib's own Rolle/MVT, the derivative-sign monotonicity lemmas, Darboux, the fundamental theorem of
   calculus and ODE uniqueness are **banned** (see `BANNED:`), and so are `deriv`, `derivWithin`,
   `HasDerivWithinAt` and the differentiability predicates: work with `HasDerivAt` only. EVT (R19, R20),
-  Fermat (R11, R25) and the `HasDerivAt` arithmetic (R12–R14, R35) are allowed.
+  Fermat (R11, R25) and the `HasDerivAt` arithmetic (R12–R14, R32) are allowed. The search tactics `exact?`,
+  `apply?`, `rw?`, `try?` and `hint` are banned too, because they find the banned lemmas.
 - `IsMaxOn` is not literally `∀ x ∈ s, …`: `intro` works, but the goal and `hmax hx` print as
   `x ∈ {x | …}`. Use `show` (R28) and typed `have` (R29) before `linarith`.
 - `linarith` reads `h : A ∧ B`, but not `hx : x ∈ Set.Icc a b`: that must become `hx.1`, `hx.2` (or go
@@ -473,10 +487,10 @@ so give the result type (or use it directly as the second argument of R39).
 - After `rcases h with rfl | rfl` the surviving variable may be the *other* one (R26): `hfab : f a = f b`
   can become `f c = f b`. Close with `simp [hfab]` rather than by names.
 - `obtain ⟨…⟩ := rolle … _ _ _` (or `?_ ?_ ?_`) fails with "don't know how to synthesize placeholder".
-  Prove the three hypotheses as `have`s first, or pass them inline as terms (Part 5).
+  Prove the three hypotheses as `have`s first, or pass them inline as terms (Part 6).
 - `rolle` needs `g a = g b` for the tilted function `g`. As an inline `(by …)` argument the goal is
   already β-reduced, `f a - k * (a - a) = f b - k * (b - a)`; if a goal still shows
-  `(fun x => …) a`, `simp only` with R36 performs the application.
+  `(fun x => …) a`, `simp only` with R33 performs the application.
 - `field_simp` only clears a denominator it can prove nonzero: have `hba : b - a ≠ 0` (or
   `x - a ≠ 0`) in the context first.
 - In `const_of_deriv_zero` the interval may be degenerate (`x = a`); split on `eq_or_lt_of_le hx.1`
@@ -502,11 +516,11 @@ so give the result type (or use it directly as the second argument of R39).
 | prove `IsMaxOn f s c` | `intro x hx; show f x ≤ f c` | R27, R28 |
 | use `IsMaxOn` | `have h1 : f x ≤ f c := hmax hx` | R29 |
 | `(a, b) ⊆ [a, b]` | `Set.Ioo_subset_Icc_self hx` | R30 |
-| name a subterm | `set k := e with hk` | R32 |
-| continuity of `f - line` | `hfc.sub (by fun_prop)` | R33, R34 |
-| derivative of a difference | `(hff' x hx).sub hline` | R35 |
-| evaluate `(fun y => …) a` | `simp only [sub_self, mul_zero, sub_zero, hk]` | R36 |
-| clear denominators | `field_simp` / `field_simp at h` (needs `d ≠ 0`) | R37, R42 |
+| name a subterm | `set k := e with hk` | R35 |
+| continuity of `f - line` | `hfc.sub (by fun_prop)` | R36, R37 |
+| derivative of a difference | `(hd x hx).sub hline` | R32 |
+| evaluate `(fun y => …) a` | `simp only [sub_self, mul_zero, sub_zero, hk]` | R33 |
+| clear denominators | `field_simp` / `field_simp at h` (needs `d ≠ 0`) | R34, R42 |
 | `a ≤ b` → `a = b ∨ a < b` | `eq_or_lt_of_le h` | R38 |
 | restrict continuity | `hfc.mono (Set.Icc_subset_Icc_right hx.2)` | R39, R40 |
 | `a < b ≤ c` → `a < c` | `h1.trans_le h2` | R41 |

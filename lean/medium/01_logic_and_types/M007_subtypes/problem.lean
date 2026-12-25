@@ -76,11 +76,12 @@ theorem ofHalf_half (a : EvenNat) : ofHalf (half a) = a :=
 end M007
 
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. An `EvenNat` is a pair `⟨number, proof that it is even⟩`. Build one with `⟨v, by …⟩` (R1); read it with
-    `.val` and `.property` (R2). Every proof here ends in `Nat` arithmetic for `omega` (R3).
-H2. Definitions: `⟨a.val + b.val, by …⟩` and `⟨2 * k, by omega⟩`. The two `_val` theorems hold by `rfl` (R4).
-    `half_addE`: `have` both properties, `simp only [half, addE]`, `omega`. `ofHalf_half`: first
-    `apply Subtype.ext` (R6), then the same pattern.
-H3. `⟨a.val + b.val, by have := a.property; have := b.property; omega⟩`;
-    `ofHalf_half`: `apply Subtype.ext; have := a.property; simp only [ofHalf, half]; omega`.
+H1. An `EvenNat` is a pair `⟨number, proof that it is even⟩`. You build one by giving both parts (R1), and you
+    read it with `.val` and `.property` (R2).
+H2. Definitions: give the number first and leave the proof as a `by` block. The proof is `Nat` arithmetic for
+    `omega` (R3), which knows about evenness only what you bring into the context. The two `_val` theorems
+    hold by computation (R4). The other two: turn the goal into one about plain numbers (R5; for an equation
+    of `EvenNat` values, R6 comes first), then finish as in the definitions.
+H3. `addE`: `⟨a.val + b.val, by have := a.property; have := b.property; omega⟩`. For each later theorem, ask
+    which `.property` facts `omega` still lacks.
 -/

@@ -96,7 +96,7 @@ def Reachable {n : ℕ} (s : St n) : Prop := ∃ s₀, Init s₀ ∧ Relation.Re
   Draw one channel, and write down its contents before and after its sender records. Role c is about a
   position in a list: say it with `∃ xs ys, … = xs ++ … :: ys` (R9).
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_init, inv_step and inv_of_reachable use Inv)
 def Inv {n : ℕ} (s : St n) : Prop :=
   s.orphan = false ∧
   (∀ p q, s.recd p = false → ∀ m ∈ s.ch p q, m = Msg.data false) ∧

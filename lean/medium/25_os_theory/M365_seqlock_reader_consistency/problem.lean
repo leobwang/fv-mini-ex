@@ -105,7 +105,7 @@ theorem writer_inv {a : ℤ} {s : St} (hr : Relation.ReflTransGen Step (init a) 
   3. once `y` is copied: the same for `ry`;
   4. once the copy is accepted: what `rx` and `ry` are, whatever the writer has done since.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; reader_inv uses ReaderInv)
 def ReaderInv (a : ℤ) (s : St) : Prop :=
   sorry
 

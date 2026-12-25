@@ -115,7 +115,7 @@ def Fenced (p : List Op) : Prop :=
   thread, and mark in the program the stores that are in the buffer now. What shape do the marks have?
   Say role b with lookups: `∀ k l v, (s.buf t)[k]? = some (l, v) → …`.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; fenced_empty, inv_step and sim_step use Inv)
 def Inv (prog : Fin 2 → List Op) (s : TSO) : Prop :=
   sorry
 
@@ -128,7 +128,7 @@ def Inv (prog : Fin 2 → List Op) (s : TSO) : Prop :=
   Two tests: with empty buffers, `lag s` must be `⟨s.pc, s.mem, s.regs⟩`. And a TSO `st` must leave `lag s`
   as it is, while a `drain` must be one SC `st`.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; sim_step uses lag)
 def lag (s : TSO) : SC :=
   sorry
 

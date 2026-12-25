@@ -1,8 +1,11 @@
-/- H065 | Newton's method converges quadratically | 45-75 min | Taylor, iteration, quadratic convergence, mathlib
+/- H065 | Newton's method: the quadratic error bound | 45-75 min | Taylor, iteration, quadratic convergence, mathlib
 GOAL
   Newton's step is `newton f x = x - f x / f'(x)`. If `|f'| ≥ m > 0` and `|f''| ≤ M`, one step from `x` toward
-  a root `r` gives `|newton f x - r| ≤ C|x - r|²` with `C = M/(2m)`; iterating, `C|xₙ - r| ≤ (Cδ)^(2ⁿ)` (digits double),
+  a root `r` gives `|newton f x - r| ≤ C|x - r|²` with `C = M/(2m)`; iterating, `C|xₙ - r| ≤ (Cδ)^(2ⁿ)`,
   where `xₙ = (newton f)^[n] x₀` is the n-th iterate and `δ` bounds the initial error, `|x₀ - r| ≤ δ`.
+  Prove both bounds. If you start close enough, `Cδ < 1`, the second one goes to 0 and the number of correct
+  digits doubles at every step. If `Cδ ≥ 1` it does not go to 0, and Newton's method need not converge: that it
+  converges is not one of the theorems.
 
 GUIDE
   Entries R1–R37: one per tactic or lemma, with the proof state before and after.

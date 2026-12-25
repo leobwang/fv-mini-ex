@@ -1,4 +1,4 @@
-/- H225 | Policy iteration terminates with an optimal policy | 1.5-2 h | MDP, policy iteration, Finite.exists_min, gcongr, StrictMono, Function.iterate, Fintype.card_le_of_injective, Finset.sup', mathlib
+/- H225 | Policy iteration terminates with an optimal policy | 1.5-2 h | MDP, policy iteration, Finite.exists_min, gcongr, StrictMono, Nat.iterate, Fintype.card_le_of_injective, Finset.sup', mathlib
 GOAL
   A finite Markov decision process `M` has states `S`, actions `A`, transition probabilities `M.P s a s'`,
   rewards `M.R s a` and a discount `M.γ` with `0 ≤ γ < 1`. A policy `π : S → A` picks an action in each state.

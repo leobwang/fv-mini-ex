@@ -52,7 +52,7 @@ def kadane (xs : List Int) : Int := (xs.foldl kadaneStep (0, 0)).1
     2. nil: `h`, up to `p ++ []` and `List.foldl … []`                               R20 (R17, R18)
     3. cons: `ih` at the prefix `p ++ [x]`, fed with inv_step                        R20 (R17, R19)
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_nil, inv_step and inv_foldl use Inv)
 -- The loop invariant after reading the prefix `p`: `st.1` is the maximum segment sum of `p`
 -- and `st.2` the maximum suffix sum of `p` (each an upper bound that is attained).
 def Inv (p : List Int) (st : Int × Int) : Prop :=

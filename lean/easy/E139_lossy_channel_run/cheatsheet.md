@@ -105,8 +105,9 @@ start and after the first action (`new.coins` is `0`, not evaluated yet):
 
 ## Part 2 · `resend_delivers`
 
-Statement: if a run leads from `init` to `s`, then a run leads from `init` to the state with an empty channel
-and output `s.out ++ [m]`. The given run `h` has unknown steps, so new steps go at its **end**.
+Statement: from every state `s`, some run leads to the state with an empty channel and output `s.out ++ [m]`. In
+particular this holds for a state that a run from `init` has reached, whatever that run lost. `s.ch` is unknown, so the
+run must start with a send. Prove the send as a run of its own, then add the receive at its **end**.
 
 **R5 · `have h' := h.tail hs`** changes the **context**: it adds a run that is one step longer than `h`. The
 lemma is `Relation.ReflTransGen.tail : Relation.ReflTransGen r a b → r b c → Relation.ReflTransGen r a c`, and
@@ -124,12 +125,12 @@ lemma is `Relation.ReflTransGen.tail : Relation.ReflTransGen r a b → r b c →
 
 ## Traps
 
-- `h.tail (.recv m rfl)` right after an arbitrary run fails: `rfl` "is expected to have type `s.ch = some m`".
-  Nothing says that a packet is in transit in `s`. Send first.
-- `refine .head .send ?_` in Part 2 takes a step from `init`, and then `h` no longer fits: it starts at `init`,
-  not at the new state. Use `.tail` when the start of the run is given.
-- `refine .tail h ?_` in Part 2 leaves one single step from `s` to the final state. No action does that unless
-  `m` happens to be in transit in `s`. Name the longer run with `have` first (R5).
+- `refine .head (.recv m rfl) ?_` from an arbitrary `s` fails: `rfl` would have to prove `s.ch = some m`, and
+  nothing says that a packet is in transit in `s`. Send first.
+- In Part 2, `refine .single ?_` leaves one single step from `s` to the final state. No action does that unless
+  `m` happens to be in transit in `s`. Two steps are needed.
+- `have h1 := .single .send` without a type fails: Lean cannot tell which states you mean. Write
+  `have h1 : Relation.ReflTransGen (Step m) s { ch := some m, out := s.out } := .single .send`.
 - In Part 1, `exact .refl` (the run with zero steps) fails with "Type mismatch" as long as the two states in
   the goal differ.
 - Put parentheses around a constructor with arguments: `.single (.recv m rfl)`. Without them Lean reports
@@ -146,6 +147,7 @@ lemma is `Relation.ReflTransGen.tail : Relation.ReflTransGen r a b → r b c →
 | the run is one action | `refine .single ?_` | R2 |
 | prove a step without a guard | `.send`, `.lose` | R3 |
 | prove a step with data and a guard | `.recv x rfl` | R4 |
+| a run of one action, by name | `have h1 : Relation.ReflTransGen (Step m) s s' := .single hs` | R2 |
 | add an action at the end of a run `h` | `have h' := h.tail hs` | R5 |
 | finish with the last action | `exact h.tail hs` | R5 |
 | see the state | infoview | |

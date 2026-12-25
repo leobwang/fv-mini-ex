@@ -1,8 +1,11 @@
 /- H049 | Rolle and the mean value theorem | 45-75 min | HasDerivAt, IsLocalMax, compactness, ContinuousOn, mathlib
 GOAL
   Prove Rolle's theorem from the extreme value theorem and Fermat's interior-extremum lemma (Mathlib),
-  then the mean value theorem by tilting `f` by a line, then "derivative 0 on `(a, b)` ⇒ constant on
-  `[a, b]`". Mathlib's own Rolle/MVT, monotonicity and FTC lemmas are banned (cheatsheet: Traps).
+  then what Rolle needs about `f` minus the line of slope `(f b - f a) / (b - a)` (equal values at the ends,
+  and the derivative), then the mean value theorem, then "derivative 0 on `(a, b)` ⇒ constant on
+  `[a, b]`". Mathlib's own Rolle/MVT, monotonicity and FTC lemmas are banned (cheatsheet: Traps), and
+  so are the tactics that search for them.
+BANNED: exact?, apply?, rw?, try?, hint
 BANNED: exists_hasDerivAt_eq_zero, exists_hasDerivAt_eq_zero', exists_deriv_eq_zero, exists_deriv_eq_zero', exists_hasDerivAt_eq_slope, exists_ratio_hasDerivAt_eq_ratio_slope, exists_ratio_hasDerivAt_eq_ratio_slope', exists_deriv_eq_slope, exists_deriv_eq_slope', exists_ratio_deriv_eq_ratio_slope, exists_ratio_deriv_eq_ratio_slope'
 BANNED: exists_isLocalExtr_Ioo, exists_Ioo_extr_on_Icc, exists_isExtrOn_Ioo_of_tendsto, exists_isLocalExtr_Ioo_of_tendsto, exists_uIoo_isExtrOn_uIcc, exists_isLocalExtr_uIoo, exists_isExtrOn_uIoo_of_tendsto, exists_isLocalExtr_uIoo_of_tendsto
 BANNED: constant_of_has_deriv_right_zero, constant_of_derivWithin_zero, eq_of_has_deriv_right_eq, eq_of_derivWithin_eq, is_const_of_deriv_eq_zero, IsOpen.is_const_of_deriv_eq_zero, IsOpen.exists_is_const_of_deriv_eq_zero, IsOpen.exists_eq_add_of_deriv_eq, norm_image_sub_le_of_norm_deriv_le_segment, norm_image_sub_le_of_norm_deriv_le_segment'
@@ -51,7 +54,7 @@ theorem interior_max {f : ℝ → ℝ} {a b c d : ℝ} (hc : c ∈ Set.Ioo a b) 
     (hd : HasDerivAt f d c) : d = 0 := by
   exact (hmax.isLocalMax (Icc_mem_nhds hc.1 hc.2)).hasDerivAt_eq_zero hd
 
-/- SKELETON · line_hasDerivAt   (milestone 3; used in `mvt`, step 2)
+/- SKELETON · line_hasDerivAt   (milestone 3; used in `tilt_for_rolle`, step 3)
   1. Build the derivative from the identity: id, then `- a`, then `k * _`:  R12 → R13 → R14
   2. The result says slope `k * 1` and mentions `id`; clean up and close:   R15
 -/
@@ -100,16 +103,35 @@ theorem rolle (f f' : ℝ → ℝ) (a b : ℝ) (hab : a < b) (hfc : ContinuousOn
       linarith
     exact ⟨(a + b) / 2, hm, interior_max hm hmax (hff' _ hm)⟩
 
-/- SKELETON · mvt   (uses `rolle` and milestone 3 `line_hasDerivAt`)
-  1. Name the slope and record b - a ≠ 0:
-       set k := (f b - f a) / (b - a) with hk;   hba : b - a ≠ 0            R32, R7
-  2. Prove rolle's three hypotheses for the tilted function first (`_` or `?_` in
-     the `obtain` of step 3 is an error; inline `(by …)` terms also work):
-       h1 : ContinuousOn (fun x => f x - k * (x - a)) (Set.Icc a b)        R33 with R34
-       h2 : ∀ x ∈ Set.Ioo a b, HasDerivAt (fun x => f x - k * (x - a)) (f' x - k) x
-            from hff' x hx and milestone 3:                                 R35
-       h3 : f a - k * (a - a) = f b - k * (b - a)
-            clean up (include hk), clear b - a, finish:                     R36 → R37 → ring
+/- SKELETON · tilt_for_rolle   (uses milestone 3 `line_hasDerivAt`)
+  k is the slope of the chord. Without the line of slope k, f has equal values at both ends.
+  1. Split the ∧; for the first half record  hba : b - a ≠ 0:              constructor, R7
+  2. First half: clean up (include hk), clear b - a, finish:               R33 → R34 → ring
+  3. Second half: take x hx; the derivative of a difference, from hd x hx
+     and milestone 3:                                                      R32
+-/
+-- BEGIN SPEC
+theorem tilt_for_rolle (f f' : ℝ → ℝ) (a b k : ℝ) (hab : a < b)
+    (hk : k = (f b - f a) / (b - a))
+    (hd : ∀ x ∈ Set.Ioo a b, HasDerivAt f (f' x) x) :
+    (f a - k * (a - a) = f b - k * (b - a)) ∧
+    ∀ x ∈ Set.Ioo a b, HasDerivAt (fun y => f y - k * (y - a)) (f' x - k) x :=
+-- END SPEC
+  by
+    constructor
+    · have hba : b - a ≠ 0 := by linarith
+      simp only [sub_self, mul_zero, sub_zero, hk]
+      field_simp
+      ring
+    · exact fun x hx => (hd x hx).sub (line_hasDerivAt k a x)
+
+/- SKELETON · mvt   (uses `rolle` and `tilt_for_rolle`)
+  1. Name the slope:  set k := (f b - f a) / (b - a) with hk                R35
+  2. Two of rolle's three hypotheses for the tilted function:
+       obtain ⟨h3, h2⟩ := tilt_for_rolle f f' a b k hab hk hff'             R21
+     and the third one:
+       h1 : ContinuousOn (fun x => f x - k * (x - a)) (Set.Icc a b)        R36 with R37
+     (prove h1 first, or write it inline; `_` or `?_` in the `obtain` of step 3 is an error)
   3. obtain ⟨c, hc, h⟩ := rolle (fun x => f x - k * (x - a)) (fun x => f' x - k) a b hab h1 h2 h3
                                                                             R21
   4. h : f' c - k = 0 and the goal reads f' c = k; witness c:              R23, R7
@@ -121,10 +143,9 @@ theorem mvt (f f' : ℝ → ℝ) (a b : ℝ) (hab : a < b) (hfc : ContinuousOn f
 -- END SPEC
   by
     set k := (f b - f a) / (b - a) with hk
-    have hba : b - a ≠ 0 := by linarith
+    obtain ⟨h3, h2⟩ := tilt_for_rolle f f' a b k hab hk hff'
     obtain ⟨c, hc, h⟩ := rolle (fun x => f x - k * (x - a)) (fun x => f' x - k) a b hab
-      (hfc.sub (by fun_prop)) (fun x hx => (hff' x hx).sub (line_hasDerivAt k a x))
-      (by simp only [sub_self, mul_zero, sub_zero, hk]; field_simp; ring)
+      (hfc.sub (by fun_prop)) h2 h3
     exact ⟨c, hc, by linarith⟩
 
 /- SKELETON · const_of_deriv_zero   (uses `mvt`)
@@ -158,12 +179,14 @@ H1. Rolle: EVT gives a max point `c` and a min point `d` of `f` on `[a, b]`. If 
     midpoint `(a + b) / 2` is a max point. MVT: Rolle for `f` minus the chord's line. Constant: MVT on `[a, x]`.
 H2. Rolle: `obtain` both extrema (R19–R21), `by_cases` on each being in `Set.Ioo a b` (R22), milestone
     `interior_max` (and its min twin, R24–R25) for the interior cases, milestone `endpoint` + `rcases … with
-    rfl | rfl` for the last. MVT: `set k := (f b - f a) / (b - a)`, apply `rolle` to
-    `fun x => f x - k * (x - a)` and `fun x => f' x - k`; `g a = g b` is `simp only` + `field_simp` + `ring`.
+    rfl | rfl` for the last. Tilt: `g a = g b` is `simp only` + `field_simp` + `ring`, the derivative
+    is milestone 3 subtracted from `hd x hx`. MVT: `set k := (f b - f a) / (b - a) with hk`, apply `rolle` to
+    `fun x => f x - k * (x - a)` and `fun x => f' x - k`.
     Constant: `rcases eq_or_lt_of_le hx.1 with rfl | hax`, then `mvt f (fun _ => 0) a x hax …`.
 H3. Rolle, interior min: `exact ⟨d, hd', (hdmin.isLocalMin (Icc_mem_nhds hd'.1 hd'.2)).hasDerivAt_eq_zero (hff' d hd')⟩`.
+    Tilt: `simp only [sub_self, mul_zero, sub_zero, hk]`, `field_simp`, `ring`; then
+    `fun x hx => (hd x hx).sub (line_hasDerivAt k a x)`.
     MVT: `obtain ⟨c, hc, h⟩ := rolle (fun x => f x - k * (x - a)) (fun x => f' x - k) a b hab
-    (hfc.sub (by fun_prop)) (fun x hx => (hff' x hx).sub (line_hasDerivAt k a x))
-    (by simp only [sub_self, mul_zero, sub_zero, hk]; field_simp; ring)`.
+    (hfc.sub (by fun_prop)) h2 h3`, with `h3` and `h2` from `tilt_for_rolle f f' a b k hab hk hff'`.
     Constant: `mvt f (fun _ => 0) a x hax (hfc.mono (Set.Icc_subset_Icc_right hx.2)) (fun y hy => hf y ⟨hy.1, hy.2.trans_le hx.2⟩)`.
 -/

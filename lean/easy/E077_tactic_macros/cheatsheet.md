@@ -31,7 +31,7 @@ lists the placeholders with their types, then shows the proof state before and a
 | You see | It means |
 |---|---|
 | `macro "crush" : tactic => …` | a command (top level, not inside a proof): declares the tactic `crush` |
-| `` `(tactic| t) `` | a quotation: the tactic syntax `t`, as data. It runs only where the macro is used |
+| `` `(tactic\| t) `` | a quotation: the tactic syntax `t`, as data. It runs only where the macro is used |
 | `first \| t₁ \| t₂ \| t₃` | one tactic: try `t₁`; if it fails, try `t₂` on the original goal; and so on |
 | `sorry` inside the stub's quotation | `by crush` currently means `by sorry`: the theorems are open (TODO) |
 | `h✝` in the context | an inaccessible hypothesis: it exists, but no name you type refers to it (R7) |

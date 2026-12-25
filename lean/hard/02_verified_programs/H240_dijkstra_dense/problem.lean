@@ -127,7 +127,7 @@ theorem relax_spec {n : Nat} (w : Matrix n) (u : Fin n) (dist : Vector (Option N
        b. its edges have been relaxed, so along each edge `u → v` the entry of `v` is … .
   Do not put "the entry of a settled vertex is the least path weight" into `Inv`: it follows at the end.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; step and loop_spec use Inv)
 def Inv {n : Nat} (w : Matrix n) (s : Fin n) (todo : List (Fin n)) (dist : Vector (Option Nat) n) : Prop :=
   sorry
 

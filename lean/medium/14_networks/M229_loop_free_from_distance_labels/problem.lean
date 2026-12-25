@@ -1,4 +1,4 @@
-/- M229 | Next hops chosen on shortest paths cannot loop | 10-15 min | networks, routing, next-hop table, loop freedom, Function.iterate, iterate_succ_apply', potential function, induction, by_cases, omega, mathlib
+/- M229 | Next hops chosen on shortest paths cannot loop | 10-15 min | networks, routing, next-hop table, loop freedom, Nat.iterate, iterate_succ_apply', potential function, induction, by_cases, omega, mathlib
 GOAL
   Every node `v` of a network has a distance label `D v : ℕ` to one destination `d`, and a next hop `nh v`:
   the node to which it forwards a packet for `d`. The link from `v` to `u` costs `c v u`. The table is

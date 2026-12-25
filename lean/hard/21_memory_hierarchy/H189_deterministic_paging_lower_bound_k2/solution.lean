@@ -79,7 +79,7 @@ theorem outside_spec : ∀ C : Finset (Fin 3), C.card = 2 →
                  cache `insert x (C.erase (P.victim h C x))` and the fuel `m`
      Write the new cache with exactly the text `onlineMisses` uses, so the rewrites match.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; adv_online and adv_chain use adv)
 def adv (P : Policy (Fin 3)) : List (Fin 3) → Finset (Fin 3) → ℕ → List (Fin 3)
   | _, _, 0 => []
   | h, C, m + 1 =>

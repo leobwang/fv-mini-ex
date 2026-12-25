@@ -3,11 +3,11 @@ GOAL
   Two men `m0, m1` and two women `w0, w1` are indexed by `Fin 2 = {0, 1}`. A rank table gives each
   person's preferences, 0 = best: `mrank m w` is the place of woman `w` on man `m`'s list, and
   `wrank w m` the place of man `m` on woman `w`'s list. Both men prefer `w0`; `w0` prefers `m1` and
-  `w1` prefers `m0`. A matching is a function `μ : Fin 2 → Fin 2`, man → his wife. The pair `(m, w)`
+  `w1` prefers `m0`. A matching is a one-to-one function `μ : Fin 2 → Fin 2`, man → his wife. The pair `(m, w)`
   blocks `μ` when they are not married to each other but each prefers the other to their partner in
   `μ`; `μ` is stable when no pair blocks it. Prove that `(m1, w0)` blocks the identity matching
   `![0, 1]` (`m0`–`w0`, `m1`–`w1`), and that the swapped matching `![1, 0]` (`m0`–`w1`, `m1`–`w0`)
-  is stable.
+  is stable. (`Stable` tests blocking pairs only, not that `μ` is one-to-one; both matchings here are.)
 
 GUIDE
   Entries R1–R4: one per tactic or lemma, with the proof state before and after.

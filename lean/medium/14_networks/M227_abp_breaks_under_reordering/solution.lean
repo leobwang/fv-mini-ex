@@ -1,4 +1,4 @@
-/- M227 | The alternating-bit protocol fails over a reordering channel | 10-15 min | networks, protocol, alternating-bit protocol, reordering channel, counterexample trace, inductive step relation, Relation.ReflTransGen, ReflTransGen.head, List.erase, List.IsPrefix, decide, mathlib
+/- M227 | The alternating-bit protocol fails over a reordering channel | 10-15 min | networks, protocol, alternating-bit protocol, reordering channel, counterexample trace, inductive step relation, Relation.ReflTransGen, Relation.ReflTransGen.head, List.erase, List.IsPrefix, decide, mathlib
 GOAL
   The alternating-bit protocol numbers its packets with ONE bit, which flips from each element to the
   next. That is enough when packets arrive in the order they were sent. Here the channel may deliver

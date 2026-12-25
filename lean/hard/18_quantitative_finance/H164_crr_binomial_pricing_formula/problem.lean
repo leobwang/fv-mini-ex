@@ -2,8 +2,9 @@
 GOAL
   In the m-period binomial tree (MODEL below), `euroV r u d g m s` is the value, found by backward
   induction, of a European claim paying `g S` at expiry, when the stock is at `s` and `m` periods
-  remain; `q r u d = (1 + r - d) / (u - d)` is the risk-neutral up probability and `m.choose j` is
-  "m choose j". Prove the Cox-Ross-Rubinstein closed form, for every real `r`, `u`, `d`:
+  remain; `q r u d = (1 + r - d) / (u - d)` is the risk-neutral up probability (between 0
+  and 1 only if `d ≤ 1 + r ≤ u`; otherwise just a weight) and `m.choose j` is "m choose j".
+  Prove the Cox-Ross-Rubinstein closed form, for every real `r`, `u`, `d`:
     euroV r u d g m s = (∑ j ≤ m, (m choose j) q^j (1 - q)^(m - j) g(u^j d^(m - j) s)) / (1 + r)^m.
 
 GUIDE

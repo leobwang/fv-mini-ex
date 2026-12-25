@@ -1,4 +1,4 @@
-/- E173 | A unidirectional 4-ring has a cyclic channel dependency graph | 2-3 min | Relation.TransGen, TransGen.single, TransGen.tail, refine, named arguments, rfl, Fin arithmetic, channel dependency graph, deadlock
+/- E173 | A unidirectional 4-ring has a cyclic channel dependency graph | 2-3 min | Relation.TransGen, Relation.TransGen.single, Relation.TransGen.tail, refine, named arguments, rfl, Fin arithmetic, channel dependency graph, deadlock
 GOAL
   A unidirectional ring of 4 nodes `0, 1, 2, 3` (type `Fin 4`, whose `+` wraps: `3 + 1 = 0`). Channel
   `c : Fin 4` is the directed link from node `c` to node `c + 1`. Routing is minimal and forward only,

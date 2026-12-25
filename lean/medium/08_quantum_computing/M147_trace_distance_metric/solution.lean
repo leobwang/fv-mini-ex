@@ -2,6 +2,8 @@
 GOAL
   The trace distance `T(ρ, σ) = ½‖ρ - σ‖₁` on density matrices is a metric (it vanishes exactly on the
   diagonal and satisfies the triangle inequality) and does not change when both states are rotated by `U`.
+  The other two laws of a metric, `0 ≤ T(ρ, σ)` and `T(ρ, σ) = T(σ, ρ)`, are not part of the exercise: physlib
+  proves them (`TrDistance.ge_zero`, `TrDistance.symm`).
 
 GUIDE
   Entries R1–R20: one per tactic or lemma, with the proof state before and after.

@@ -1,4 +1,4 @@
-# H108 · Twin paradox: the travelling twin is younger: cheatsheet
+# H108 · Twin paradox: the travelling twin is never older: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is

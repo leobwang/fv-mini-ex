@@ -140,14 +140,11 @@ H1. (1) is "a function of the whole path that ignores the future" vs "a function
     For (→), build `f` from `σ` by extending the prefix to a full path (anything after step `t`).
     For (2), the sums have the same index set; compare their terms. For (3), find two paths that
     agree at step 0 but have different next moves.
-H2. (→): `refine ⟨fun t p => σ (fun s => if hs : s ≤ t then p ⟨s, by omega⟩ else default) t, ?_⟩`
-    (R2–R4), then `intro ω t; apply h` (R5) and `rw [dif_pos hs]` (R6). (←): `rintro` (R7), the
-    two `hf` rewrites, `congr 1; funext i` (R8, R9). (2): `Finset.sum_congr rfl` (R12) and
-    `Finset.mem_range` (R13). (3): `Function.update` with R18, then `simp` (R19, R20).
-H3. (←): `rintro ⟨f, hf⟩ ω ω' t hagree; rw [hf ω t, hf ω' t]; congr 1; funext i;
-    exact hagree i (by omega)`.
-    (2): after `intro t ht; rw [Finset.mem_range] at ht`,
-    `rw [hσ ω ω' t (fun s hs => h s (by omega)), h t (by omega), h (t + 1) (by omega)]`.
-    (3): `have h0 := h (fun _ => 0) (Function.update (fun _ => 0) 1 1) 0 (by intro s hs;
-    rw [Function.update_of_ne (by omega)])`, then `simp [peek] at h0`.
+H2. (→): give `f` with a dependent `if`, so that the prefix gets its index bound (R2–R4); the equation is then
+    `h` used at two paths that agree up to `t` (R5, R6). (←): rewrite both sides with the factorisation and
+    compare the two prefixes point by point (R7–R10). (2): term by term (R12); the bound `t < T` (R13) gives
+    the agreement that `hσ` and the two prices need. (3): change a constant path at one step with
+    `Function.update` (R18), then evaluate (R19, R20).
+H3. (→): `refine ⟨fun t p => σ (fun s => if hs : s ≤ t then p ⟨s, by omega⟩ else default) t, ?_⟩`.
+    (2): `h t` rewrites the price at step `t` only; the price at step `t + 1` needs its own use of `h`.
 -/

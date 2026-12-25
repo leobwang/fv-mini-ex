@@ -1,8 +1,10 @@
-/- M371 | Unit quaternions: rotation matrix, composition, double cover | 15-20 min | Quaternion, normSq, rotation matrix, specialOrthogonalGroup, det_fin_three, ring, nlinarith, mathlib
+/- M371 | Unit quaternions: rotation matrix, composition, kernel {1, -1} | 15-20 min | Quaternion, normSq, rotation matrix, specialOrthogonalGroup, det_fin_three, ring, nlinarith, mathlib
 GOAL
   A quaternion `q = a + b·i + c·j + d·k` stores a robot's orientation (attitude); `qmat q` is its 3×3 matrix.
   Prove: if `normSq q = a² + b² + c² + d²` is 1, `qmat q` is a rotation (in SO(3)); `qmat` turns products into
-  products; `q` and `-q` give the same matrix, and only `1` and `-1` give the identity (the "double cover").
+  products; `q` and `-q` give the same matrix, and only `1` and `-1` give the identity.
+  So exactly two unit quaternions stand for each rotation that `qmat` reaches (the "double cover" of SO(3)). That it
+  reaches every rotation is true, but not claimed here.
 
 GUIDE
   Entries R1–R24: one per tactic or lemma, with the proof state before and after.

@@ -65,10 +65,9 @@ end M330
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. A finite nonempty set has an element where a function is largest (R2, W1). Look at the stuck
     packet whose held channel has the largest rank: who holds the channel it requests?
-H2. `rintro ⟨hne, hwait⟩` (R1), then
-    `obtain ⟨p, hp, hmax⟩ := Finset.exists_max_image S (fun p => rank (held p)) hne` (R2) and
-    `obtain ⟨q, hq, hqp⟩ := hwait p hp` (R3).
-H3. `have h1 := hrank _ _ (hdep p)` and `have h2 := hmax q hq` (R4), then `rw [hqp] at h2` (R5)
-    and `omega` (R6). `omega` treats `rank (held q)` and `rank (wants p)` as unrelated numbers
-    until the rewrite.
+H2. Unpack the deadlock (R1), choose the packet `p` of `S` with the largest `rank (held p)` (R2), and use the
+    deadlock at `p` to get the packet `q` that holds what `p` requests (R3). Then write down the two
+    inequalities: `p` requests a higher channel than it holds, and `q` holds no higher channel than `p` (R4).
+H3. `obtain ⟨p, hp, hmax⟩ := Finset.exists_max_image S (fun p => rank (held p)) hne`. At the end, `omega` treats
+    `rank (held q)` and `rank (wants p)` as unrelated numbers until you rewrite one into the other (R5).
 -/

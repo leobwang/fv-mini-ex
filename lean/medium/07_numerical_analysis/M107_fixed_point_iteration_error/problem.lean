@@ -1,4 +1,4 @@
-/- M107 | Fixed-point iteration error | 15-20 min | Function.iterate, induction, a posteriori bound, Tendsto, squeeze, mathlib
+/- M107 | Fixed-point iteration error | 15-20 min | Nat.iterate, induction, a posteriori bound, Tendsto, squeeze, mathlib
 GOAL
   Let `f` be `K`-Lipschitz (`|f x - f y| ≤ K |x - y|`, `0 ≤ K < 1`) with fixed point `p`, iterates `xₙ = fⁿ(x₀)`.
   Prove the a priori bound `|xₙ - p| ≤ Kⁿ |x₀ - p|`, the a posteriori (stopping-test) bound

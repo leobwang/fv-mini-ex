@@ -17,10 +17,10 @@ open Function
 
 namespace H040
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; lfp_fixed uses Mono)
 def Mono {α : Type} (F : Set α → Set α) : Prop := ∀ A B, A ⊆ B → F A ⊆ F B
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; lfp_fixed uses lfp)
 def lfp {α : Type} (F : Set α → Set α) : Set α := ⋂₀ {A | F A ⊆ A}
 
 /- SKELETON · lfp_fixed   (milestone; prove it FIRST; schroeder_bernstein uses it for `hfix`)

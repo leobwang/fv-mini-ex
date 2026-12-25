@@ -11,7 +11,8 @@ later matching problems use it.
 - A **rank table** is a function `Fin k → Fin k → ℕ`: row = the person who ranks, column = the person
   ranked, entry = the place on the list, 0 = best. So *smaller is better*: "`m` prefers `w` to `w'`" is
   `mrank m w < mrank m w'`.
-- A **matching** is a function `μ : Fin k → Fin k`, man → his wife.
+- A **matching** is a one-to-one function `μ : Fin k → Fin k`, man → his wife. The definitions below do not test
+  "one-to-one": `![0, 0]`, both men married to woman 0, also satisfies `Stable`, but it is no matching.
 - A **blocking pair** is a man and a woman, not married to each other, who both prefer each other to
   their partners in `μ`. They would leave together, so `μ` would not last.
 - A matching is **stable** when it has no blocking pair.

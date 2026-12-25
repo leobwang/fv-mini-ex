@@ -1,4 +1,4 @@
-/- M233 | Multi-hop forwarding with NetKAT star | 15-20 min | networks, NetKAT, Kleene star, reachability, isolation, Set, ⋃ n, Set.iUnion_subset, Function.iterate, induction, Set.mem_iUnion, Function.update_of_ne, mathlib
+/- M233 | Multi-hop forwarding with NetKAT star | 15-20 min | networks, NetKAT, Kleene star, reachability, isolation, Set, ⋃ n, Set.iUnion_subset, Nat.iterate, induction, Set.mem_iUnion, Function.update_of_ne, mathlib
 GOAL
   NetKAT is a small language for what network switches do to a packet. A packet `pk` is a record of
   header fields: `pk f` is the number stored in field `f`. A policy maps one packet to the SET of

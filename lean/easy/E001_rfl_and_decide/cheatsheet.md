@@ -46,7 +46,9 @@ their types, then shows the state before and after.
 ## Part 1 · `double`
 
 Statement: give the body of `def double (n : Nat) : Nat`, a function that doubles its argument. The
-theorem in Part 2 checks it on `3`.
+theorem in Part 2 checks it on `3`. The frozen theorem `double_spec` under it checks that `double n = 2 * n` for
+every `n`; its proof is given, and you do not have to understand it yet. `2 * n` and `n + n` both pass. While
+`double` is missing or wrong, that proof ends in its own `sorry`, and `./check` lists `double_spec` as open.
 
 **R1 · `def f (n : Nat) : Nat := e`** changes only the **environment**: it adds a function `f : Nat → Nat`.
 `(n : Nat)` names the parameter and its type, the `: Nat` after it is the result type, and the body `e`

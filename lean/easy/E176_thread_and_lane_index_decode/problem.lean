@@ -5,6 +5,8 @@ GOAL
   Prove that the id decodes back: `gid / bd = b` and `gid % bd = t`. Then the warp instance: a warp is
   32 consecutive threads, so thread `tid = l + 32 * w` with lane `l < 32` is in warp `tid / 32 = w`
   and has lane id `tid % 32 = l`. All numbers are `Nat`; `/` rounds down and `%` is the remainder.
+  Two sittings are possible: finish the block and the thread first (`block_of_gid`, `thread_of_gid`), then
+  the warp instance, which only applies them.
 
 GUIDE
   Entries R1–R8: one per tactic or lemma, with the proof state before and after.

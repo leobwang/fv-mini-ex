@@ -2,6 +2,9 @@
 GOAL
   `IsSquare n` quantifies over all `k`, so Lean cannot decide it. Provide a `DecidablePred`
   instance by reducing it to a bounded search, then let `decide` settle concrete cases.
+  `noncomputable` is banned: the instance must be an algorithm that Lean can run, not one from classical logic.
+  The check does not see whether the last two proofs run it: use `decide` there, not a witness by hand.
+BANNED: noncomputable
 
 GUIDE
   Entries R1–R9: one per tactic or lemma, with the proof state before and after.

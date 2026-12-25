@@ -83,9 +83,9 @@ end M335
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Part 1: both sides are sums. After expanding the products, the left runs over tiles `t` and offsets
     `kk`, the right over the flat index `Fin (gk * BK)`. Make the right side look like the left.
-H2. Part 1: `simp only [kernel, Matrix.mul_apply]`, then rewrite the right-hand sum through
-    `finProdFinEquiv` (R4, R5) and split the pair sum (R6). Part 2: one entry, Part 1, then undo the decode.
-H3. Part 1: `rw [← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]`, then
-    `simp only [tileA, tileB, Matrix.of_apply]`. Part 2:
-    `ext i j; rw [tiledGemm, Matrix.of_apply, kernel_eq_mul_entry]`; then undo the decode of i and j (R8, R9).
+H2. Part 1: expand both products, also the one under `∑ t` (R3), then rewrite the right-hand sum through
+    `finProdFinEquiv` (R4, R5) and split the pair sum (R6). Part 2: one entry, Part 1, then undo the decode of
+    `i` and `j` (R8, R9).
+H3. Part 1, the reindexing: `rw [← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]`. After it, the two
+    sides differ only by unfolding `tileA` and `tileB`.
 -/

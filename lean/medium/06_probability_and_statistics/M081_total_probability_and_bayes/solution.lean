@@ -2,6 +2,8 @@
 GOAL
   Law of total probability over a finite measurable partition `B : ι → Set Ω` of `Ω`:
   `μ A = ∑ i, μ[A | B i] * μ (B i)`. Then Bayes' formula for the posterior `μ[B j | A]`.
+  Both hold for events of probability 0 too, because Lean's `μ[A | B]` is then 0. As a conditional probability
+  it has a meaning only when the event after the bar has positive probability.
 
 GUIDE
   Entries R1–R14: one per tactic or lemma, with the proof state before and after.

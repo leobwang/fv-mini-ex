@@ -1,10 +1,11 @@
 /- H021 | IMP big-step semantics | 45-75 min | inductive semantics, determinism, generalize, induction on derivations
 GOAL
   For the imperative language IMP with a big-step semantics, prove that evaluation is
-  deterministic, that `while true do c` never terminates, and compute a small program's result.
+  deterministic, that `while true do c` never terminates, and that a small program terminates with the result
+  you expect: every run ends with the value 2 in variable 1, and there is a run.
 
 GUIDE
-  Entries R1–R14: one per tactic or lemma, with the proof state before and after.
+  Entries R1–R15: one per tactic or lemma, with the proof state before and after.
     cheatsheet.md   read
     guide.lean      step through in the infoview
   Each theorem below has a SKELETON: the order in which those entries are used.
@@ -68,7 +69,7 @@ def prog : Com := .seq (.assign 0 (.num 1)) (.assign 1 (.plus (.var 0) (.num 1))
 -- END SPEC
 
 /- SKELETON · bigstep_det
-  No milestones: the three theorems are independent. This is the longest one.
+  No milestones: the four theorems are independent. This is the longest one.
   1. Induct on the first derivation, keeping the second end state free:          R1, R2
        `induction h1 generalizing s2 with`, one alternative per rule (7)
   2. In each alternative, invert the second derivation `h2`:                      R3, R4
@@ -146,11 +147,23 @@ theorem prog_result (s s' : State) (h : BigStep prog s s') : s' 1 = 2 :=
       cases h2
       simp [update, aeval]
 
+/- SKELETON · prog_terminates
+  `prog_result` says "if `prog` ends". On its own that proves little: the same kind of statement holds for
+  `while true do c` with any result. So show that `prog` does end.
+  1. Leave the end state open; Lean reads it off the derivation:                 R15
+  2. Build the derivation with the rules: `seq` with one `assign` per command    R15
+-/
+-- BEGIN SPEC
+theorem prog_terminates (s : State) : ∃ s', BigStep prog s s' :=
+-- END SPEC
+  ⟨_, .seq .assign .assign⟩
+
 end H021
 
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Determinism and divergence are inductions on a derivation (rule induction, R1); `prog_result`
-    is pure inversion with `cases` (R3, R13) followed by computation.
+    is pure inversion with `cases` (R3, R13) followed by computation. `prog_terminates` goes the other way: you
+    build a derivation (R15).
 H2. Determinism: `induction h1 generalizing s2`, then `cases h2` in every case. In `seq` and
     `whileT`, the first IH identifies the middle states before the second IH applies; cases with
     contradictory guards close with `simp_all`. Divergence: `generalize` the command, then induct:
@@ -158,4 +171,5 @@ H2. Determinism: `induction h1 generalizing s2`, then `cases h2` in every case. 
 H3. `seq` case: `cases h2 with | seq h1' h2' => exact ih2 (ih1 h1' ▸ h2')`.
     Divergence: `generalize hw : Com.while BExp.tt c = w at h`; its `whileF` case is
     `injection hw with h1 h2; subst h1; simp [beval] at hb`. `prog_result` ends with `simp [update, aeval]`.
+    `prog_terminates`: `⟨_, .seq … …⟩`.
 -/

@@ -102,7 +102,7 @@ Placeholders: `{α γ : Type u} (f : α → γ) (a : α)`.
 ## Part 2 · `pick`
 
 Statement: write the body of `pick a _b : α`, which returns its first argument. Its binder is
-`{α : Sort u}`, so `pick` works on proofs as well as on data and on types (Part 6).
+`{α : Sort u}`, so `pick` works on proofs as well as on data and on types (Part 8).
 
 **R5 · `{α : Sort u}`** changes the **context**: `α` may be a proposition (`Sort 0`) or a type at any
 level. The guide's `idS {α : Sort u} (a : α) : α` is used at a proof (`u := 0`) and at the type `Nat`
@@ -115,7 +115,15 @@ level. The guide's `idS {α : Sort u} (a : α) : α` is used at a proof (`u := 0
 
 ---
 
-## Part 3 · `mapFst_id`
+## Part 3 · `mapFst_mk`
+
+Statement: `mapFst f (a, b) = (f a, b)` for every `f`, `a` and `b`. This says what `mapFst` does on every pair. The
+two projections of `(a, b)` compute, so `rfl` (R10, in Part 4) closes it. The laws in Parts 4 and 5 do not say
+as much: a function that also changes the second component in a way that cancels out can satisfy both.
+
+---
+
+## Part 4 · `mapFst_id`
 
 Statement: `mapFst id p = p`. Mapping the identity over the first component gives the pair back. It holds
 by the definitions: unfold `mapFst`, compute `id`, and the result is `p` rebuilt from its projections,
@@ -165,7 +173,7 @@ and computing. It does R6–R9 and R11 by itself. Placeholders: `{α : Type u} {
 
 ---
 
-## Part 4 · `mapFst_comp`
+## Part 5 · `mapFst_comp`
 
 Statement: `mapFst g (mapFst f p) = mapFst (g ∘ f) p`. Mapping `f` and then `g` equals mapping the
 composite once. Both sides unfold to a pair with second component `p.2`; the first components are
@@ -183,12 +191,12 @@ across levels without trouble.
 
 ---
 
-## Part 5 · `mapFst_types`
+## Part 6 · `mapFst_types`
 
 Statement: `mapFst List (Nat, 3) = (List Nat, 3)`. Here the "first component" is the type `Nat`, and the
 function is the type constructor `List : Type → Type`. So `α := Type`, `γ := Type`, `β := Nat`, and Lean
 must choose `u := 1`, `w := 1`, `v := 0`. That is possible only because `mapFst` is universe-polymorphic.
-Once the levels are chosen, the proof is `rfl` (R10), as in Part 3.
+Once the levels are chosen, the proof is `rfl` (R10), as in Part 4.
 
 **R12 · `Type : Type 1`** **closes** a goal `Type 1` with any type of types. A pair type lives at the
 larger of its two levels: `Type × Nat : Type 1`, because `Type : Type 1` and `Nat : Type 0`. So the pair
@@ -221,7 +229,13 @@ is declared for `{α : Type u}`; applied to `Nat` it gets `α := Type`, hence `u
 
 ---
 
-## Part 6 · `pick_type`
+## Part 7 · `pick_first`
+
+Statement: `pick a b = a` for every `α : Sort u` and all `a b : α`. Unfolding `pick` gives `a`, so `rfl` (R10).
+
+---
+
+## Part 8 · `pick_type`
 
 Statement: `pick Nat Bool = Nat`. Both arguments are types, so `α := Type`, which lives in `Sort 2`:
 `pick` is used at `u := 2` (R5, compare `idS.{2}`). Then `rfl` (R10).

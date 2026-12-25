@@ -1,4 +1,4 @@
-/- M246 | Armstrong's axioms: soundness and derived rules | 15-20 min | functional dependency, inductive predicate, rule induction, derivation trees, Finset.union, rw at, mathlib
+/- M246 | Armstrong's axioms: soundness and derived rules | 15-20 min | functional dependency, inductive predicate, rule induction, derivation trees, Finset.mem_union, rw at, mathlib
 GOAL
   `A` is a type of attributes (column names) and `V` a type of values. A tuple (row) is a function
   `t : A → V`, and a relation (table) is a set of tuples `R : Set (A → V)`. For attribute sets

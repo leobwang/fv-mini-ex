@@ -10,7 +10,8 @@ GOAL
   some sample is clean, and `successProb I n k` is (number of successful runs) / (number of runs).
   Prove the standard bound: with inlier ratio w = `I.card / N`, 0 < w < 1, and a wanted confidence p < 1, if
   log(1 - p) / log(1 - w ^ n) ≤ k, then a run of k samples succeeds with probability at least p.
-  Not modelled: drawing without replacement, noise in the inliers, and the fitting itself.
+  Not modelled: drawing without replacement, noise in the inliers, and the fitting itself. A clean sample can draw
+  the same point twice, and then it does not determine a model: the bound is about clean samples only.
 
 GUIDE
   Entries R1–R30: one per tactic or lemma, with the proof state before and after.

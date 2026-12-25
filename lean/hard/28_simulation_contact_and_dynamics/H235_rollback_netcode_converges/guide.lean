@@ -1,4 +1,4 @@
-/- Guide for H235 (Rollback netcode converges to the authoritative simulation).
+/- Guide for H235 (Rollback netcode agrees with the authoritative simulation).
 Part R: one reference entry per tactic or library lemma the exercise needs, stated with typed
 placeholders. Put the cursor before and after the step to see the proof state change in the infoview.
 `P` or `Q` stands for "the rest of your goal": the step changes only the part shown inside `P (…)`. A

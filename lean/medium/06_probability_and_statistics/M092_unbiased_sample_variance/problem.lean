@@ -3,6 +3,8 @@ GOAL
   For pairwise independent `X 0, …, X (n-1)` (`n ≥ 2`) with common mean `m` and common variance `σ2`, the
   sample variance `S² = (∑ i < n, (X i - X̄)²) / (n - 1)`, where `X̄ = (∑ i < n, X i) / n` is the sample
   mean, is unbiased: `E[S²] = σ2`. (Dividing by `n - 1`, not `n`, is what makes it unbiased.)
+  Two sittings are possible: first the algebra (SKELETON steps 1 and 2: prove `key` and leave a `sorry` after
+  it), then the expectations (steps 3 to 7). Independence is needed only in the second part.
 
 GUIDE
   Entries R1–R28: one per tactic or lemma, with the proof state before and after.

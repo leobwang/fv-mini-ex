@@ -67,7 +67,7 @@ def run {k : ℕ} {R : Type} [AddCommMonoid R] :
      the pair (`run ts x v`, `∑ u ∈ subcube ts v, x u`) on the input x u = 10 ^ (number of u).
      Digit d counts node d's value, so the two sides must print the same digits:            R2
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; subcube_cons, sum_flip and run_eq_sum_subcube use subcube)
 def subcube {k : ℕ} (ts : List (Fin k)) (v : Fin k → Bool) : Finset (Fin k → Bool) :=
   sorry
 

@@ -1,4 +1,4 @@
-# H165 · Never exercise an American call early: cheatsheet
+# H165 · Early exercise never improves an American call: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is

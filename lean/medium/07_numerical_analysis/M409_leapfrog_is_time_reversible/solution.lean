@@ -1,4 +1,4 @@
-/- M409 | Leapfrog is time-reversible | 15-20 min | Prod.ext, funext, function composition, Function.iterate, induction, ring_nf, counterexample, mathlib [R65]
+/- M409 | Leapfrog is time-reversible | 15-20 min | Prod.ext, funext, function composition, Nat.iterate, induction, ring_nf, counterexample, mathlib [R65]
 GOAL
   For a state `(q, p)` (position, momentum) and any force `F : ℝ → ℝ`, a leapfrog step of size `-h` undoes one of
   size `h`; and running `n` steps, negating `p`, running `n` steps and negating `p` again returns to the start.

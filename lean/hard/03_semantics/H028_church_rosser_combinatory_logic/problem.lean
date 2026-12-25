@@ -34,7 +34,7 @@ inductive Star : Tm → Tm → Prop
   | step {a b c : Tm} : Step a b → Star b c → Star a c
 -- END SPEC
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; 6 other declarations use Par)
 /-- Parallel reduction: contract any set of redexes present in the term at once. -/
 inductive Par : Tm → Tm → Prop
   | refl (t : Tm) : Par t t

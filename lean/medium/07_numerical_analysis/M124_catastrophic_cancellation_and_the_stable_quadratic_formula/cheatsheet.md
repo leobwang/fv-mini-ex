@@ -13,7 +13,7 @@ the field tactics `field_simp` and `linear_combination`.
 **The maths.** A floating-point value `x̂ = x (1 + δ)` has *relative error* `δ` (`|δ| ≤ u`, the unit
 roundoff). For `x̂ - ŷ` the relative error is `|(x̂ - ŷ) - (x - y)| / |x - y| = |x δ₁ - y δ₂| / |x - y|`,
 bounded by `u (|x| + |y|) / |x - y|`: the factor `(|x| + |y|) / |x - y|` (the *condition number* of
-subtraction) blows up as `x → y`. In the quadratic formula with `b > 0`, `-b + √D` (`D = b² - 4ac`) is such a
+subtraction) blows up as `x → y` with `y > 0` fixed, and so does the bound if `u > 0`. In the quadratic formula with `b > 0`, `-b + √D` (`D = b² - 4ac`) is such a
 cancelling difference; `-b - √D` is not. Vieta's formula `x₁ x₂ = c / a` gives the other root as
 `c / (a x₁)` with no cancellation.
 

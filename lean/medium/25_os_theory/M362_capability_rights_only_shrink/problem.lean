@@ -72,7 +72,7 @@ inductive Step (s : St) : St → Prop
     (c) give the theorem when it is used once per link of a chain.
   Decide which caps it speaks about, and what it says about the parent.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_step and inv_reachable use Inv)
 def Inv (s : St) : Prop :=
   sorry
 

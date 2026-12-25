@@ -2,7 +2,8 @@
 GOAL
   A chain on states {0, 1} leaves state 0 with probability `a` and state 1 with probability `b`
   (`a + b > 0`). Show its stationary distributions (probability vectors `π` with `π P = π`) are
-  exactly `π = (b / (a + b), a / (a + b))`. The statement only assumes `a, b ≥ 0`, `a + b > 0`.
+  exactly `π = (b / (a + b), a / (a + b))`. The statement only assumes `a, b ≥ 0`, `a + b > 0`;
+  `P` is a matrix of probabilities only if also `a, b ≤ 1` (H059 assumes this).
 
 GUIDE
   Entries R1–R16: one per tactic or lemma, with the proof state before and after.

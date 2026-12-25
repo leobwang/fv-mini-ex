@@ -32,7 +32,7 @@ prefetching is assumed, not proved: every offline algorithm, OPT included, is a 
 **k-competitive** means: on every request list, LRU's misses are at most `k` times those of any
 algorithm, the optimal offline one included. Here both start from an empty cache, so there is no
 additive constant. The ratio is tight in small cases: for `k = 3`, M317 shows a loop on which LRU
-misses every request while an offline run misses about once in three (`12m` against `4m + 2`), and
+misses every request while an offline run from the same cache misses one in three (`12m` against `4m`), and
 for `k = 2`, H189 shows that no deterministic online policy beats ratio 2.
 
 **The proof by phases.** Cut the requests into phases: a phase starts at a page `p` and runs until

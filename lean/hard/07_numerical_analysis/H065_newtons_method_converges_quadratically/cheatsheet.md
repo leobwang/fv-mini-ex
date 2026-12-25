@@ -1,4 +1,4 @@
-# H065 · Newton's method converges quadratically: cheatsheet
+# H065 · Newton's method: the quadratic error bound: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is
@@ -16,7 +16,9 @@ The mathematics. Newton's step for a root of `f : ℝ → ℝ` is `N(x) = x - f(
 `N(x) - r = f''(ξ)/2·(r - x)²/f'(x)`. With `|f''| ≤ M` everywhere and `|f'(x)| ≥ m > 0`:
 `|N(x) - r| ≤ C|x - r|²`, `C = M/(2m)`. Multiplying by `C`: the scaled error `εₙ = C|xₙ - r|` obeys
 `εₙ₊₁ ≤ εₙ²`, so `εₙ ≤ ε₀^(2ⁿ) ≤ (Cδ)^(2ⁿ)` when `|x₀ - r| ≤ δ`: once `Cδ < 1`, the number of correct
-digits doubles at every step. The hypotheses hold for all `t`, which is strong but not vacuous:
+digits doubles at every step. For `Cδ ≥ 1` the bound does not shrink, and there may be no convergence:
+`f(x) = x + sin(x)/2` (root `0`, `m = M = 1/2`, `C = 1/2`) started at `x₀ = π` jumps between `π` and `-π` forever,
+and the bound `(π/2)^(2ⁿ)` holds. The hypotheses hold for all `t`, which is strong but not vacuous:
 `f(x) = 2x + sin x` has `f' = 2 + cos ≥ 1`, `|f''| = |sin| ≤ 1`, root `0`.
 
 ## How to read an entry

@@ -162,7 +162,8 @@ Statement: `¬ IsSquare 50`. **R9 · `decide`** again: `¬ Q` is decidable when 
 
 - `decide` *runs* the instance. An instance built from classical logic (`Classical.propDecidable`,
   `Classical.dec`) has no algorithm inside: `decide` reports that the instance "did not reduce to `isTrue` or
-  `isFalse`" and got stuck at `Classical.choice`. Build it
+  `isFalse`" and got stuck at `Classical.choice`. Lean accepts such an
+  instance only when it is marked `noncomputable`, which is banned here. Build it
   from `decidable_of_iff` and core instances only; the `↔` proof inside can be anything (proofs are not run).
 - Without your instance in scope (or before its declaration), `decide` fails with
   "failed to synthesize", naming `Decidable (IsSquare 49)`.

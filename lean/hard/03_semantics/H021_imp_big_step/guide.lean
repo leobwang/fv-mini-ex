@@ -125,6 +125,11 @@ example (P : Int → Prop) (f : Nat → Int) (v : Int) (H : P (f 1)) :
   simp
   exact H
 
+/-! ### R15. `exact ⟨_, .rule h1 h2⟩` · closes `∃ y, Run p x y` by building a derivation
+Each constructor of `Run` is a rule. With `_` for the end state, Lean finds it from the rules you used. -/
+example (x : Nat) : ∃ y, Run (.then_ (.bump 2) .done) x y := by
+  exact ⟨_, .then_ .bump .done⟩
+
 /-! # Part W · Worked combinations (on `Op` and `Run`, not the exercise's objects) -/
 
 /-! ### W1. Rule induction with named IHs: running never decreases the counter (R1) -/

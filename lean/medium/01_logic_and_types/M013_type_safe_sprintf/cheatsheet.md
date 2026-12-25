@@ -61,7 +61,6 @@ state before and after.
 | `s₁ ++ s₂ ++ s₃` | `(s₁ ++ s₂) ++ s₃`: `++` groups to the left |
 | `PUnit.unit` | the value `()` of `Unit` (R8) |
 | `(n, a)` | a pair; `(a, b, ())` is `(a, (b, ()))` |
-| `fs✝`, `args✝` | the theorem's own `fs`, `args`, shadowed by the `∀ fs … args` of your `have` (inaccessible names) |
 | `case refine_1`, `case refine_2` | the arms of a `refine fun \| … => ?_` in the guide (R1) |
 | `case nil`, `case cons`, `case cons.lit` | goals after `induction fs` and then `cases f` |
 | `case nil.unit` | the `nil` goal after `cases args` (the one constructor of `Unit`) |
@@ -126,16 +125,17 @@ termination proof. `sprintfAux` recurses on the tail `fs` in the same way. Check
 
 ---
 
-## Part 2 · `sprintf_correct`
+## Part 2 · `sprintfAux_acc`
 
-Statement: `Fmt.apply fs (sprintf fs) args = render fs args`. Since `sprintf fs = sprintfAux fs ""`, the
-accumulator starts at `""`, but after one step it is `"" ++ s`, so induction on the statement as given
-gives an IH about `""` that does not apply. Prove the general fact for every `acc` first.
+Statement: `∀ fs acc args, Fmt.apply fs (sprintfAux fs acc) args = acc ++ render fs args`. This is the meaning of
+the accumulator: the text produced so far comes out first. It is stated for every `acc` for two reasons. A
+`sprintfAux` that ignores the `acc` it is given would be wrong, but `sprintf` alone would not show it. And only the
+general statement is inductive: `sprintf fs = sprintfAux fs ""` starts at `""`, but after one step the
+accumulator is `"" ++ s`, and an IH about `""` does not apply.
 
-**R6 · `have key : ∀ m acc, Q m acc := …`** changes the **context**: it adds the general statement. In
-the exercise it is the milestone `∀ fs acc args, Fmt.apply fs (sprintfAux fs acc) args = acc ++ render fs args`,
-proved by `:= by …` (indent its proof further than `have`); at the end, `key` at `acc := ""` plus R14
-gives the theorem. Placeholders: `(Q : Nat → String → Prop) (n : Nat)`.
+**R6 · `have key : ∀ m acc, Q m acc := …`** changes the **context**: it adds a general statement, which you then use
+at one accumulator. In the exercise the general statement is a theorem of its own, `sprintfAux_acc`; in Part 3 you
+use it at `acc := ""`, and R14 removes the `""`. Placeholders: `(Q : Nat → String → Prop) (n : Nat)`.
 
 | Before | After |
 |---|---|
@@ -227,6 +227,13 @@ String.append_assoc]` at `n + 1` (R10 → R11 → R12 → R13), then `simp [key]
 
 ---
 
+## Part 3 · `sprintf_correct`
+
+Statement: `Fmt.apply fs (sprintf fs) args = render fs args`. No induction here: unfold `sprintf`, use
+`sprintfAux_acc` at `acc = ""` (R6, R12), and drop the `""` (R14).
+
+---
+
 ## Traps
 
 - The body of `sprintfAux` comes after a frozen `:=`, so you cannot use the equation-style
@@ -240,8 +247,6 @@ String.append_assoc]` at `n + 1` (R10 → R11 → R12 → R13), then `simp [key]
   still has a bare `args`, e.g. `Fmt.apply [] acc args = acc ++ render [] args` or
   `Fmt.apply (Fmt.nat :: fs) (fun n => sprintfAux fs (acc ++ n.repr)) args = …`.
 - `simp [sprintfAux, Fmt.apply, render, ih]` stops at a regrouping goal; add `String.append_assoc` (R13).
-- A `have key : ∀ fs acc args, …` inside the theorem shadows its `fs`, `args`; they show as `fs✝`, `args✝`.
-  Harmless; or name the bound variables differently.
 
 ## Cheatsheet
 
@@ -252,7 +257,7 @@ String.append_assoc]` at `n + 1` (R10 → R11 → R12 → R13), then `simp [key]
 | base arm: return the text | `acc` (`Fmt.type []` is `String`) | R3 |
 | hole arm: take the argument | `fun n => sprintfAux fs (…)` | R4 |
 | append a number / a string | `acc ++ toString n`, `acc ++ s` | R5 |
-| generalise the accumulator | `have key : ∀ fs acc args, … := by …` | R6 |
+| use a general fact at one accumulator | `sprintfAux_acc fs "" args`, or `simp [sprintfAux_acc]` | R6 |
 | induction keeping `∀ acc` | `intro fs; induction fs with \| nil => … \| cons f fs ih => …` | R7 |
 | split `args : Fmt.Args []` | `cases args` | R8 |
 | split the head directive | `cases f with \| lit s => … \| nat => … \| str => …` | R9 |
@@ -262,5 +267,5 @@ String.append_assoc]` at `n + 1` (R10 → R11 → R12 → R13), then `simp [key]
 | regroup `++` | `String.append_assoc` | R13 |
 | `s ++ ""`, `"" ++ s` | automatic in `simp` | R14 |
 | `toString n` became `n.repr` | automatic in `simp` | R15 |
-| finish from `key` | `simp [sprintf, key]` | R6, R14 |
+| finish `sprintf_correct` | `simp [sprintf, sprintfAux_acc]` | R6, R14 |
 | see the state | infoview | |

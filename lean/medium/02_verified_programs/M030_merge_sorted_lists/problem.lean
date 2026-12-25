@@ -1,7 +1,7 @@
 /- M030 | Merge sorted lists | 20 min | lexicographic termination, List.Perm, List.Pairwise [R15]
 GOAL
   Implement `merge` of two sorted lists. Prove the result is a permutation of `xs ++ ys` and is
-  sorted whenever both inputs are.
+  sorted whenever both inputs are. On other inputs only the permutation is required, not an order.
 
 GUIDE
   Entries R1–R19: one per tactic or lemma, with the proof state before and after.

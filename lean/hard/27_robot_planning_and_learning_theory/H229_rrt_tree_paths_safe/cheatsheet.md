@@ -13,7 +13,7 @@ yourself, a recursion that jumps to a smaller index (strong induction), `List.Is
 **The model.** An RRT grows a tree of points that the robot can reach. The real planner draws a random
 sample, finds the nearest node, moves a bounded distance towards the sample, checks the segment, and appends the
 new point. Here a `Step` appends *any* point `q` under *any* existing node `i`, as long as the check
-passes, so the theorem covers every sampler and every nearest-neighbour rule. The check `ok` is an
+passes, so the theorems cover every sampler and every nearest-neighbour rule. The check `ok` is an
 arbitrary function to `Bool`; what it guarantees is the hypothesis `hok` (soundness).
 
 | Object | What it is |
@@ -319,6 +319,41 @@ is the implication. Placeholders: `{α : Type} (R S : α → α → Prop) (l : L
 
 ---
 
+## Part 7 · `rrt_vertices_free`
+
+Statement: if `start` is free, every point of every returned path is free. Part 6 does not give this. The tree
+`[⟨start, 0⟩]` has the path `[start]`, which has no segment, so the two chains of Part 6 hold even
+when `start` is inside an obstacle. That is why the hypothesis `hstart : free start` is needed, and only here.
+
+Follow the path as in Part 5: strong induction (R11), one call of `pathTo` (R12), split the `if` (R13). A point of the
+longer path is on the parent's path, where `ih` holds, or it is the last point. The last point is the end of
+a checked edge, so soundness at `t = 1` says that it is free.
+
+**R24 · `rw [List.mem_append, List.mem_singleton] at h`** changes the **context**: an entry of `l ++ [a]` is an
+entry of `l` or it is `a`. Then split the `∨` with `rcases h with hold | rfl` (R9). On the one-point path use only
+`List.mem_singleton`. Placeholders: `{α : Type} (l : List α) (a x : α)`.
+
+| Before | After `List.mem_append` | After `List.mem_singleton` |
+|---|---|---|
+| `h : x ∈ l ++ [a] ⊢ G` | `h : x ∈ l ∨ x ∈ [a] ⊢ G` | `h : x ∈ l ∨ x = a ⊢ G` |
+
+**R25 · `have h1 := h 1 ⟨zero_le_one, le_rfl⟩`** changes the **context**: `h` holds for every `t` in the interval,
+and this is `h` at `t = 1`. Membership in `Set.Icc 0 1` is the pair `0 ≤ t ∧ t ≤ 1`, so its proof is a
+pair. Placeholders: `(P : ℝ → Prop) (a b : ℝ)`, with `mix a b t := (1 - t) * a + t * b`.
+
+| Before | After |
+|---|---|
+| `h : ∀ t ∈ Set.Icc 0 1, P (mix a b t) ⊢ G` | `h1 : P (mix a b 1) ⊢ G` |
+
+**R26 · `simp [f] at h`** changes the **context**: `simp` unfolds `f` in `h` and computes. In the exercise:
+`simp [lerp] at h1`, which turns `lerp p q 1` into `q`. Placeholders: as in R25.
+
+| Before | After |
+|---|---|
+| `h : P (mix a b 1) ⊢ G` | `h : P b ⊢ G` |
+
+---
+
 ## Traps
 
 - `simp [pathTo]` and `simp only [pathTo]` loop (*maximum recursion depth has been reached*): the body
@@ -338,7 +373,7 @@ is the implication. Placeholders: `{α : Type} (R S : α → α → Prop) (l : L
   known, so the constructor gives only `i q hi hq` (R4).
 - In `| tail _ hstep ih` without `@`, the two trees are printed as `b✝` and `c✝`, and you cannot pass them
   to `old_node`. Write `| @tail T T' _ hstep ih` (R3).
-- `hok` is used only in the last theorem. The milestones speak about `ok`, not about `free`.
+- `hok` is used only in the last two theorems. The milestones speak about `ok`, not about `free`.
 
 ## Cheatsheet
 
@@ -366,4 +401,6 @@ is the implication. Placeholders: `{α : Type} (R S : α → α → Prop) (l : L
 | last entry in `hx` | `rw [(path_head_last hT (parOf T j) (hp.trans hj)).2] at hx` | R20 |
 | `y ∈ [a].head?` → `a = y` | `rw [List.head?_cons] at hy; rw [Option.mem_some_iff] at hy` | R21, R22 |
 | from `ok` to `free` | `hchain.imp hok`, with `hchain := path_chain_ok hinv j hj` | R23 |
+| a point of `l ++ [a]` | `rw [List.mem_append, List.mem_singleton] at hmem` | R24 |
+| the end of a free segment is free | `have h1 := hok _ _ hedge_ok 1 ⟨zero_le_one, le_rfl⟩`, `simp [lerp] at h1` | R25, R26 |
 | see the state | infoview | |

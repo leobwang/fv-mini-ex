@@ -1,4 +1,4 @@
-/- H071 | Jacobi iteration converges | 1-1.5 h | Matrix, sup norm, contraction, Function.iterate, Filter.Tendsto, squeeze_zero, mathlib
+/- H071 | Jacobi iteration converges | 1-1.5 h | Matrix, sup norm, contraction, Nat.iterate, Filter.Tendsto, squeeze_zero, mathlib
 GOAL
   Jacobi's method for `A x = b` updates coordinate `i` from row `i`: `xᵢ ← (bᵢ − ∑_{j≠i} aᵢⱼ xⱼ) / aᵢᵢ`.
   If every row has `∑_{j≠i} |aᵢⱼ| ≤ ρ |aᵢᵢ|`, the error shrinks by `ρ` per step: `‖xₖ − x*‖ ≤ ρᵏ ‖x₀ − x*‖`

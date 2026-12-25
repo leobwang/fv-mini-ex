@@ -89,15 +89,15 @@ Placeholders: `(x y z : Nat) (h1 : x = y) (h2 : y = z)`.
 |---|---|---|
 | `⊢ P x` | `⊢ P (y + z)` | `⊢ P (y + y)` |
 
-**R5 · `rw [Nat.add_mul]`** changes the **goal**. The lemma is `Nat.add_mul (n m k : Nat) : (n + m) * k = n * k
-+ m * k` (distribute a right factor). Placeholders: `(P : Nat → Prop) (x y z : Nat)`.
+**R5 · `rw [Nat.add_mul]`** changes the **goal**. The lemma is
+`Nat.add_mul (n m k : Nat) : (n + m) * k = n * k + m * k` (distribute a right factor). Placeholders: `(P : Nat → Prop) (x y z : Nat)`.
 
 | Before | After |
 |---|---|
 | `⊢ P ((x + y) * z)` | `⊢ P (x * z + y * z)` |
 
-**R6 · `rw [Nat.mul_add]`** changes the **goal**. The lemma is `Nat.mul_add (n m k : Nat) : n * (m + k) = n * m
-+ n * k` (distribute a left factor). Placeholders: `(P : Nat → Prop) (x y z : Nat)`.
+**R6 · `rw [Nat.mul_add]`** changes the **goal**. The lemma is
+`Nat.mul_add (n m k : Nat) : n * (m + k) = n * m + n * k` (distribute a left factor). Placeholders: `(P : Nat → Prop) (x y z : Nat)`.
 
 | Before | After |
 |---|---|

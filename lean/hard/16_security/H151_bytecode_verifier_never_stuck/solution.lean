@@ -144,7 +144,7 @@ theorem unchecked_sticks : ∃ s, Reach bad ⟨0, []⟩ s ∧ ¬ halted bad s �
     - one ties the run-time stack to the stack map: its values have exactly the types that
       `ann` lists for this pc.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; preservation uses wf)
 def wf (p : List Instr) (ann : Nat → List Ty) (s : State) : Prop :=
   s.pc < p.length ∧ s.stack.map Val.ty = ann s.pc
 

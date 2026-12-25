@@ -44,7 +44,7 @@ or **goal list**), lists the placeholders with their types, then shows the proof
 | `-1 * x.im * x.im` | the `- d * im * im` term of the norm with `d = -1`, before simplification |
 | `↑n` with `n : ℤ`, goal in `ℤ√d` | the integer `n` cast into `ℤ√d`, i.e. `⟨n, 0⟩` |
 | `↑x.norm`, printed `↑(Zsqrtd.norm x)` on a `GaussianInt` | the norm (an integer) cast back into `ℤ√d` (R10) |
-| `a / b`, `a % b` on `ℤ` | Euclidean quotient and remainder: `a % b + b * (a / b) = a` and, for `b ≠ 0`, `0 ≤ a % b < |b|` |
+| `a / b`, `a % b` on `ℤ` | Euclidean quotient and remainder: `a % b + b * (a / b) = a` and, for `b ≠ 0`, `0 ≤ a % b < \|b\|` |
 | `\|x\|` | absolute value `max x (-x)` |
 | `case pos`, `case neg` | the two branches made by `by_cases`: hypothesis true, hypothesis false |
 | `hn.ne'` | from `hn : 0 < n`, the fact `n ≠ 0` (`LT.lt.ne'`; plain `hn.ne` is `0 ≠ n`) |

@@ -1,6 +1,6 @@
 /- E001 | rfl, decide, #eval | 1-3 min | rfl, decide, #eval, def
 GOAL
-  Define `double` and prove three small facts about concrete values.
+  Define `double`, which returns twice its argument, and prove three small facts about concrete values.
   Replace every `sorry` with a proof (or, in the `def`, an expression of type `Nat`).
 
 GUIDE
@@ -19,6 +19,17 @@ GUIDE
 def double (n : Nat) : Nat :=
 -- END SPEC
   2 * n
+
+-- BEGIN SPEC
+-- A check, not an exercise: its proof is given. It tests your `double` on every `n`, not only on 3.
+-- The last line keeps the file compiling: `./check` lists `double_spec` as open until `double` is right.
+theorem double_spec (n : Nat) : double n = 2 * n := by
+  first
+  | rfl
+  | (unfold double <;> omega)
+  | (induction n <;> simp_all [double] <;> omega)
+  | sorry
+-- END SPEC
 
 /- SKELETON · double_three
   1. Both sides are concrete: `double 3` unfolds to your body with `n := 3`

@@ -1,8 +1,9 @@
-/- H108 | Twin paradox: the travelling twin is younger | 1-1.5 h | causal cones, reverse triangle inequality, Real.sqrt, physlib
+/- H108 | Twin paradox: the travelling twin is never older | 1-1.5 h | causal cones, reverse triangle inequality, Real.sqrt, physlib
 GOAL
   In physlib's `InstantaneousTwinParadox`, twin A goes straight from `startPoint` to `endPoint`; twin B goes via
   `twinBMid` (each event causally after the previous). physlib states "A is older" only informally. Prove it:
   `0 ≤ T.ageGap`, i.e. τ(start, end) ≥ τ(start, mid) + τ(mid, end) (reverse triangle inequality).
+  The two ages can be equal: the model allows a twin B whose `twinBMid` lies on A's own straight line.
 
 GUIDE
   Entries R1–R29: one per tactic or lemma, with the proof state before and after.

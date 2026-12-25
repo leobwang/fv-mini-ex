@@ -1,4 +1,4 @@
-/- H125 | Parallel-prefix (Sklansky) carry network | 1-1.5 h | computer architecture, BitVec, BitVec.carry, prefix scan, associativity, well-founded recursion, functional induction, List.getLast?, List.getElem?, List.map_map, ofFnLE, milestones, batteries [R34]
+/- H125 | Parallel-prefix (Sklansky) carry network | 1-1.5 h | computer architecture, BitVec, BitVec.carry, prefix scan, associativity, well-founded recursion, functional induction, List.getLast?, getElem?, List.map_map, ofFnLE, milestones, batteries [R34]
 GOAL
   `sk op xs` finds all prefixes of a list (`op` over the elements `0..k`, for every `k`) by halving it, `iscan` from left
   to right. Prove `sk op xs = iscan op xs` for associative `op`. Prove that the carry cell `gpOp` is associative, that

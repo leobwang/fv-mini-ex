@@ -1,4 +1,4 @@
-/- M230 | Updating routes destination-first keeps every packet delivered | 20 min | networks, routing, next-hop tables, loop freedom, Function.iterate, strong induction, Nat.strong_induction_on, by_cases, counterexample, invariant, decide, mathlib
+/- M230 | Updating routes destination-first keeps every packet delivered | 20 min | networks, routing, next-hop tables, loop freedom, Nat.iterate, strong induction, Nat.strong_induction_on, by_cases, counterexample, invariant, decide, mathlib
 GOAL
   Every switch `v` forwards packets for one destination `d` to its *next hop*. A network moves from the
   table `old` to the table `new` one switch at a time. Each table alone delivers. Prove that the mix of

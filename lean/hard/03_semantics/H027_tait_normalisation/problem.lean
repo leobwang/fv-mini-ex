@@ -43,7 +43,7 @@ def Normal (t : Tm) : Prop := ∀ t', ¬ Step t t'
 def WN (t : Tm) : Prop := ∃ v, Star t v ∧ Normal v
 -- END SPEC
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; red_back, red_K and red_S use Red)
 /-- Reducibility (the logical relation): `WN` at the base type; at `A → B`, also maps
     reducible arguments to reducible results. -/
 def Red : Ty → Tm → Prop

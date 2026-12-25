@@ -1,4 +1,4 @@
-/- H148 | Strict two-phase locking: serializable and cascadeless | 45-90 min | databases, transactions, strict two-phase locking, serializability, dirty read, List.getElem?, lt_trichotomy, by_contra, push Not, Nat.find, split_ifs, Fintype.equivFin, rintro, omega, mathlib
+/- H148 | Strict two-phase locking: serializable and cascadeless | 45-90 min | databases, transactions, strict two-phase locking, serializability, dirty read, getElem?, lt_trichotomy, by_contra, push Not, Nat.find, split_ifs, Fintype.equivFin, rintro, omega, mathlib
 GOAL
   A database interleaves transactions. `T` is the type of transactions, `X` the type of data items. A
   log `s` is the list of events in time order: `lock t x` (`t` gets the lock on `x`), `op o` (a read or

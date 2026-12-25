@@ -1,4 +1,4 @@
-/- H223 | Simulated rollouts: Monte-Carlo evaluation is unbiased for the truncated value | 45-75 min | MDP, Monte-Carlo rollout, path sums, Fin.consEquiv, Fin.tail, induction, Function.iterate, LipschitzWith.iterate, sup norm, mathlib
+/- H223 | Simulated rollouts: Monte-Carlo evaluation is unbiased for the truncated value | 45-75 min | MDP, Monte-Carlo rollout, path sums, Fin.consEquiv, Fin.tail, induction, Nat.iterate, LipschitzWith.iterate, sup norm, mathlib
 GOAL
   A finite Markov decision process `M` has states `S`, actions `A`, transition probabilities `M.P s a s'`,
   rewards `M.R s a` and a discount `M.γ` with `0 ≤ γ < 1`. A policy `π : S → A` picks an action in each state.

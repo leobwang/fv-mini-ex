@@ -31,6 +31,8 @@ def estimate {U : Type} {d w : ℕ} [NeZero d] (h : Fin d → U → Fin w) (C : 
 /- SKELETON · foldl_counter
   1. Induction on `s`. The fold changes its start table at every step, so
      the induction hypothesis must hold for every start table:             R1
+     Below, `(count …)` stands for a `List.countP` term, which Lean prints
+     in full.
   2. Empty list:                                                           R2, R4
   3. `y :: s`: one step of the fold, then the induction hypothesis:        R3 → R6
        ⊢ addItem h C y r j + (count for s) = C r j + (count for y :: s)

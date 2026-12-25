@@ -88,7 +88,7 @@ def view (c : St P Pg) : P → Pg → ℤ := fun p v => c.frames (c.pt p v)
     - does it say that no page is mapped to `c.fresh`?
     - does it still hold after a copying write, where `c.fresh` grows by 1? The next frame must be unused too.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; view_cwrite, inv_cstep and crun_of_inv use Inv)
 def Inv (c : St P Pg) : Prop :=
   -- WHY `<`, not `≠`: from "no page is mapped to fresh" nothing follows about frame `fresh + 1`.
   ∀ p v, c.pt p v < c.fresh

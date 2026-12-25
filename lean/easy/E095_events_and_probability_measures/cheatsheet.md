@@ -31,7 +31,7 @@ shows the proof state before and after.
 | `[MeasurableSpace Ω]`, `inst✝¹ : MeasurableSpace Ω` | `Ω` carries a σ-algebra: the family of sets that can be measured. `inst✝` is how an unnamed instance prints |
 | `Set Ω` | subsets of `Ω` (a set is a predicate `Ω → Prop`) |
 | `MeasurableSet A` | `A` belongs to the σ-algebra: `A` is an *event* |
-| `Aᶜ` | the complement `{ω | ω ∉ A}` |
+| `Aᶜ` | the complement `{ω \| ω ∉ A}` |
 | `A ⊆ B` | every element of `A` is in `B` |
 | `s ∩ t` | intersection |
 | `μ : Measure Ω` | a (countably additive) measure on `Ω`; applied like a function, `μ A` |

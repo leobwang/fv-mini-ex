@@ -5,6 +5,8 @@ GOAL
   (`A *ᵥ x` is matrix times vector). `traj A x0 k` is the state after `k` steps from the start `x0`.
   Prove the closed form `traj A x0 k = (A ^ k) *ᵥ x0`, and time invariance: running `j + k` steps from
   `x0` is the same as running `k` steps from the state reached after `j`.
+  Two sittings are possible: finish the closed form (`traj_eq_pow`) first; time invariance (`traj_add`) is a
+  second induction that does not use it.
 
 GUIDE
   Entries R1–R9: one per tactic or lemma, with the proof state before and after.

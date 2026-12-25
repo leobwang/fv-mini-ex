@@ -1,9 +1,9 @@
 /- M057 | Solving x² = 4 | 5-10 min | mul_eq_zero, factoring, linarith, mathlib
 GOAL
   Solve two quadratic equations over ℝ by factoring and using that a product is zero only if
-  a factor is.
+  a factor is. The tactics that solve them in one step are banned.
 
-BANNED: sq_eq_sq_iff_eq_or_eq_neg, sq_eq_sq', pow_eq_pow_iff_of_ne_zero, sq_eq_sq_iff_abs_eq_abs, mul_self_eq_mul_self_iff
+BANNED: grind, try?, sq_eq_sq_iff_eq_or_eq_neg, sq_eq_sq', pow_eq_pow_iff_of_ne_zero, sq_eq_sq_iff_abs_eq_abs, mul_self_eq_mul_self_iff
 
 GUIDE
   Entries R1–R6: one per tactic or lemma, with the proof state before and after.
@@ -44,9 +44,9 @@ end M057
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. Solve it as in school: write the quadratic as a product of two linear factors, then use that a
     product of reals is zero only if one factor is (`mul_eq_zero`, R3).
-H2. First `have h' : (x - 2) * (x + 2) = 0 := by ring_nf; linarith` (R1 expands, R2 uses `h`). Then split
-    it with `rcases mul_eq_zero.mp h' with h1 | h1` (R3 + R4) and, in each bullet, pick the side with
-    `left` / `right` (R5, R6) and close it with `linarith` (R2). For `quadratic`, factor `x² - 5x + 6`.
-H3. `quadratic`: `have h' : (x - 2) * (x - 3) = 0 := by ring_nf; linarith`, then
-    `rcases mul_eq_zero.mp h' with h1 | h1`, `· left; linarith`, `· right; linarith`.
+H2. State the factored form as a fact `h'`: its proof expands the product (R1) and uses `h` (R2). Then split
+    `h'` into one goal per factor (R3 + R4). In each goal, pick the side of the `∨` (R5, R6); what is left is
+    linear. For `quadratic`, the two roots have sum 5 and product 6.
+H3. `sq_eq_four` starts with `have h' : (x - 2) * (x + 2) = 0 := by ring_nf; linarith`. The same line with your
+    factors of `x² - 5x + 6` starts `quadratic`.
 -/

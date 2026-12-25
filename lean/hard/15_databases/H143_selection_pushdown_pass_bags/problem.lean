@@ -142,7 +142,7 @@ theorem leftIdx_sound {n m : ℕ} {i : Fin (n + m)} {i' : Fin n} (h : leftIdx? i
             h : ∃ a, leftIdx? i = some a ∧ ∃ a_1, leftIdx? j = some a_1 ∧ Pred.eqCol a a_1 = p'
      b. Take `h` apart; the last equation replaces `p'`:                             R8
      c. Compute `eval`, then use milestone 1 (columns) or the IH (parts of `p`):     R6 → R9
-          eqCol, before R9   ⊢ (Fin.append u v i == Fin.append u v j) = (u a == u b)
+          eqCol, after `simp only [Pred.eval]`   ⊢ (Fin.append u v i == Fin.append u v j) = (u a == u b)
 -/
 -- MILESTONE (optional: change or delete)
 theorem left?_sound {n m : ℕ} {p : Pred (n + m)} {p' : Pred n} (h : p.left? = some p')
@@ -206,7 +206,7 @@ theorem pushSel_sound (D : BagDB) {n : ℕ} (p : Pred n) (q : RAp n) :
                       ⊢ evalBag D (push (RAp.sel p q)) = evalBag D (RAp.sel p q)
   2. rel: `push` leaves it alone:                                                    rfl
   3. sel: compute `push`, then milestone 4, and only then `evalBag` and the IH:      R6 → R9
-       after `push`   ⊢ evalBag D (pushSel p (push q)) = evalBag D (RAp.sel p q)
+       after `simp only [push]`   ⊢ evalBag D (pushSel p (push q)) = evalBag D (RAp.sel p q)
   4. proj, prod, union, diff: compute both functions, then the IHs:                  R6 → R9
 -/
 -- BEGIN SPEC

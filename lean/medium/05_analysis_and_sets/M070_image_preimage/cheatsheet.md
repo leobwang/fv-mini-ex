@@ -215,7 +215,8 @@ closed by `exact Or.inl ⟨hs, hu⟩` and `exact Or.inr ⟨ht, hu⟩` (R7).
 - `''` is two apostrophes and `⁻¹'` is `⁻¹` followed by an apostrophe (`\inv'`); `"` or a missing `'` gives a
   parse error.
 - Banned: `Set.image_union`, `Set.image_preimage_subset`, `Set.subset_preimage_image`, `Set.preimage_inter`
-  (they are the four statements).
+  (they are the four statements), and the tactics that close them without a proof of your own: `simp`, `simp_all`,
+  `norm_num`, `grind`, `aesop`, `tauto`, `exact?`, `apply?`, `try?`.
 
 ## Cheatsheet
 

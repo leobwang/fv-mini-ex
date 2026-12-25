@@ -10,11 +10,13 @@ GOAL
   Suppose `ok` is sound for the obstacle-free region `free`: if `ok p q` is true, every point of the
   segment from `p` to `q` is in `free`. Prove that for every built tree and every node `j` the path starts
   at `start` and ends at node `j`, that every two neighbours on it passed the check `ok`, and that all its
-  segments lie in `free`. (That the planner finds a path when one exists, or finds a short one, is not
-  claimed. M407 has the geometry behind one sound check.)
+  segments lie in `free`. A path that is the root alone has no segment, so also prove: if `start` is in
+  `free`, then every point of the path is in `free`.
+  (That the planner finds a path when one exists, or finds a short one, is not claimed. M407 has the
+  geometry behind one sound check.)
 
 GUIDE
-  Entries R1–R23: one per tactic or lemma, with the proof state before and after.
+  Entries R1–R26: one per tactic or lemma, with the proof state before and after.
     cheatsheet.md   read
     guide.lean      step through in the infoview
   Each theorem below has a SKELETON: the order in which those entries are used.
@@ -84,7 +86,7 @@ theorem old_node (T : List Node) (x : Node) (k : ℕ) (hk : k < T.length) :
   proofs that use it: it must be provable for `T ++ [⟨q, i⟩]` from `T` (milestone 3), and it must give
   the last edge of a path (milestone 5).
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_built, path_head_last and path_chain_ok use TreeInv)
 def TreeInv (ok : Point → Point → Bool) (start : Point) (T : List Node) : Prop :=
   ptOf T 0 = start ∧
     ∀ j, 0 < j → j < T.length → parOf T j < j ∧ ok (ptOf T (parOf T j)) (ptOf T j) = true
@@ -238,6 +240,51 @@ theorem rrt_path_safe (ok : Point → Point → Bool) (free : Point → Prop)
     have hchain := path_chain_ok hinv j hj
     exact ⟨hhead, hlast, hchain, hchain.imp hok⟩
 
+/- SKELETON · rrt_vertices_free
+  The edge check says nothing about a path of one point: it has no edge. So the points need their own
+  proof, and the root needs its own hypothesis, hstart. Prove milestone 3 first.
+  1. Open `inv_built hT`:                                                                     R7
+       hroot : ptOf T 0 = start    hedge : role 2, for every node except the root
+  2. Strong induction on j, one call of `pathTo`, split its `if`:                  R11, R12, R13
+  3. hp : parOf T j < j. Take a point p of the longer path, `intro p hmem`. It is an old one or
+     the last one:                                                                      R24, R9
+       hold : p ∈ pathTo T (parOf T j)      ih at the parent closes the goal
+       p = ptOf T j                         the point where the new edge ends:
+     hok on that edge at t = 1:                                                               R25
+       checkpoint   h1 : free (lerp (ptOf T (parOf T j)) (ptOf T j) 1)
+                    ⊢ free (ptOf T j)
+     Evaluate `lerp` at 1:                                                                    R26
+  4. hp : ¬parOf T j < j. As in milestone 4, j = 0 and the point is `start`:   R24, R16, R17, hroot
+-/
+-- BEGIN SPEC
+/-- Every point of a returned path is free, also when the path is the root alone. -/
+theorem rrt_vertices_free (ok : Point → Point → Bool) (free : Point → Prop)
+    (hok : ∀ p q, ok p q = true → ∀ t ∈ Set.Icc (0 : ℝ) 1, free (lerp p q t))
+    (start : Point) (hstart : free start) (T : List Node) (hT : Built ok start T)
+    (j : ℕ) (hj : j < T.length) : ∀ p ∈ pathTo T j, free p :=
+-- END SPEC
+  by
+    obtain ⟨hroot, hedge⟩ := inv_built hT
+    induction j using Nat.strong_induction_on with
+    | _ j ih =>
+      rw [pathTo]
+      split_ifs with hp
+      · intro p hmem
+        rw [List.mem_append, List.mem_singleton] at hmem
+        rcases hmem with hold | rfl
+        · exact ih (parOf T j) hp (hp.trans hj) p hold
+        · have h1 := hok _ _ (hedge j (Nat.zero_lt_of_lt hp) hj).2 1 ⟨zero_le_one, le_rfl⟩
+          simp [lerp] at h1
+          exact h1
+      · intro p hmem
+        rw [List.mem_singleton] at hmem
+        have h0 : j = 0 := by
+          by_contra hne
+          exact hp (hedge j (Nat.pos_of_ne_zero hne) hj).1
+        subst h0
+        rw [hmem, hroot]
+        exact hstart
+
 end H229
 
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
@@ -255,4 +302,6 @@ H3. `ptOf T 0 = start ∧
     New edge in path_chain_ok: `rw [(path_head_last hT (parOf T j) (hp.trans hj)).2] at hx`, then
       `rw [List.head?_cons] at hy; rw [Option.mem_some_iff] at hx hy; subst hx hy`.
     Last step of rrt_path_safe: `hchain.imp hok`, where `hchain := path_chain_ok hinv j hj`.
+    New point in rrt_vertices_free: `have h1 := hok _ _ (hedge j (Nat.zero_lt_of_lt hp) hj).2 1
+      ⟨zero_le_one, le_rfl⟩`, then `simp [lerp] at h1`.
 -/

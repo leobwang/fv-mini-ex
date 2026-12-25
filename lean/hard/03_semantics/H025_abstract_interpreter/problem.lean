@@ -186,7 +186,7 @@ theorem approx_aupdate (st : AState) (s : State) (h : Approx st s) (x : Nat) (a 
     (hv : a.gamma v) : Approx (aupdate st x a) (update s x v) := by
   sorry
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; iterate_post and while_inv use Le)
 /-- `Le p q` (`p ⊑ q`): every concrete state described by `p` is described by `q`. -/
 def Le (p q : AState) : Prop := ∀ s, Approx p s → Approx q s
 

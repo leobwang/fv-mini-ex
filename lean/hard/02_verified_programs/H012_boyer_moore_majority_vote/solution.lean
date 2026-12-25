@@ -55,7 +55,7 @@ def majorityChecked (xs : List Nat) : Id (Option Nat) := do
      They are used in majority_spec as: reset = VC `k = 0`, match = VC `x = cand`,
      cancel = VC `x ≠ cand`, nil = loop entry, final = loop exit.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; 5 other declarations use MajInv)
 /-- The loop invariant of `majority`, after processing the prefix `p` with candidate `c` and counter `k`. -/
 def MajInv (p : List Nat) (c k : Nat) : Prop :=
   (∀ y, y ≠ c → 2 * p.count y + k ≤ p.length) ∧ 2 * p.count c ≤ p.length + k

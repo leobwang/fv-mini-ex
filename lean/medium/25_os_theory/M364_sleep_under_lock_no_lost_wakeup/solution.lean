@@ -77,7 +77,7 @@ def Step (s t : St) : Prop := ∃ th, t = next th s
   2. what the signaler's program counter says about `flag`
   3. what is still missing. Let Lean tell you: do step 4 of `inv_next` below.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_next uses Inv)
 def Inv (s : St) : Prop :=
   (s.w = 3 ∧ s.sleeping = true → s.s ≤ 2) ∧
   (s.w = 1 ∨ s.w = 2 ∨ s.w = 4 → s.lock = some .W) ∧

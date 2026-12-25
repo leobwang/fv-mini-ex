@@ -201,8 +201,8 @@ Placeholders: `(a b : ℝ) (hb : 0 < b)`.
 ⊢ a ^ 2 * (-2 + 1) * 4 = -(a ^ 2 * 2 ^ 2)
 ```
 
-**W2: Chernoff at the fixed value `t = 1` for `Y ~ N(m, w)`.** `hmgf` from R5 + R6, `hint` from R8 + `rw [hmgf]`
-+ R9, then a `calc` (R10) whose first step is R11 (with `zero_le_one : 0 ≤ 1`) and whose second step is left
+**W2: Chernoff at the fixed value `t = 1` for `Y ~ N(m, w)`.** `hmgf` from R5 + R6, `hint` from R8, `rw [hmgf]`
+and R9, then a `calc` (R10) whose first step is R11 (with `zero_le_one : 0 ≤ 1`) and whose second step is left
 as `?_`. That goal, then after `rw [hmgf, ← Real.exp_add]` (R12), then after `congr 1` (R13); `ring` closes it:
 
 ```lean-goal

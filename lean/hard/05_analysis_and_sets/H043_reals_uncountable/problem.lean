@@ -31,12 +31,12 @@ namespace H043
        returning one of two pairs                                                   R1
     2. Test it: `example : step (0, 3) 0 = (2, 3) := by norm_num [step]`
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; I and step_spec use step)
 -- From `p = (a, b)` keep `[(a + 2b)/3, b]` if `z` is left of `(a + 2b)/3`, else `[a, (2a + b)/3]`.
 noncomputable def step (p : ℝ × ℝ) (z : ℝ) : ℝ × ℝ :=
   sorry
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; I_lt and left_le_right use I)
 noncomputable def I (f : ℕ → ℝ) : ℕ → ℝ × ℝ
   | 0 => (0, 1)
   | n + 1 => step (I f n) (f n)

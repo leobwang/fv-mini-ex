@@ -1,4 +1,4 @@
-# M319 · LLM decode is bandwidth-bound: cheatsheet
+# M319 · When is LLM decode bandwidth-bound?: cheatsheet
 
 Exercise: [`problem.lean`](problem.lean).
 Lean companion: [`guide.lean`](guide.lean). Entry **Rn** here is
@@ -24,14 +24,14 @@ keys and values of the tokens it has seen). The step does 2 flops per parameter 
 bytes. On-chip memory keeps nothing between steps. So `stepTime = kTime P β (2 * N * b) (w * N + b * kv)`
 and `tokensPerSec = b / stepTime`.
 
-- Part 1 is the headline fact: **tokens/s ≤ bandwidth / bytes read per token**. A step reads
+- Part 1 is a ceiling, reached or not: **tokens/s ≤ bandwidth / bytes read per token**. A step reads
   `w * N + b * kv` bytes and emits `b` tokens, so it reads `(w * N + b * kv) / b` bytes per token, and
   `β * b / (w * N + b * kv)` is `β` divided by that. (Bandwidth over bytes per *step* would be steps/s,
   `b` times smaller.) At `b = 1` it reads `β / (w * N + kv)`: a single sequence can never go faster
   than reading all the weights once per token.
 - Part 2: below the ridge, `2 * N * b * β ≤ P * (w * N + b * kv)` (E166's ridge point, multiplied
   out), the bound is reached exactly.
-- Part 3 is why decode **is** bandwidth-bound. Its arithmetic intensity (flops per byte) is
+- Part 3 is why decode is usually bandwidth-bound. Its arithmetic intensity (flops per byte) is
   `2 * N * b / (w * N + b * kv)`, which is below `2 * b / w`, so decode is below the ridge `P / β`
   whenever `2 * b * β ≤ w * P`: for an fp16 model (`w = 2`) on a machine with `P / β ≈ 300`, every
   batch up to about 300. There, batching helps: the weight bytes are shared by the whole batch.

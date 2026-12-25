@@ -65,21 +65,27 @@ example (f g : ℕ → ℕ → ℕ) (q : ℕ) (ih : ∀ m < q, ∀ (p : ℕ), 0 
 example (m : ℕ) (h : 0 < 3 * m) : m < 3 * m := by
   omega
 
-/-! ## Part 2 · from ℝ back to ℕ -/
+/-! ## Part 2 · from a fraction in ℝ to an equation in ℕ -/
 
-/-! ### R9. `rw [irrational_iff_ne_rational]` · goal `Irrational x` → `∀ a b : ℤ, b ≠ 0 → x ≠ ↑a / ↑b`
-`Irrational x` is defined as `x ∉ Set.range Rat.cast` (x is not the image of a rational). -/
-example (x : ℝ) (h : ∀ a b : ℤ, b ≠ 0 → x ≠ a / b) : Irrational x := by
-  rw [irrational_iff_ne_rational]
-  exact h
+/-! ### R9. `rw [h] at hs` · rewrites a hypothesis instead of the goal -/
+example (P : ℝ → Prop) (s t : ℝ) (h : s = t) (hs : P s) : P t := by
+  rw [h] at hs
+  exact hs
 
-/-! ### R10. `intro a b hb h` · strips `∀ a b`, `b ≠ 0 →` and the final `≠` (R2) in one step -/
-example (f g : ℤ → ℤ → ℝ) (hfg : ∀ a b : ℤ, b ≠ 0 → f a b = g a b → False) :
-    ∀ a b : ℤ, b ≠ 0 → f a b ≠ g a b := by
-  intro a b hb h
-  exact hfg a b hb h
+/-! ### R10. `div_pow` · `(a / b) ^ n = a ^ n / b ^ n` -/
+example {α : Type} [DivisionCommMonoid α] (a b : α) (n : ℕ) (hs : (a / b) ^ n = a) :
+    a ^ n / b ^ n = a := by
+  rw [div_pow] at hs
+  exact hs
 
-/-! ### R11. `exact_mod_cast h` · closes a goal that is `h` up to casts `↑` (ℕ → ℤ → ℝ)
+/-! ### R11. `field_simp at hs` · hypothesis: clears denominators it knows are nonzero
+It needs the fact `hb : b ≠ 0` in the context. The factor order of the result is `field_simp`'s choice
+(here `b * c`, not `c * b`): read it in the infoview before the next step. -/
+example (a b c : ℝ) (hb : b ≠ 0) (hs : a / b = c) : a = b * c := by
+  field_simp at hs
+  exact hs
+
+/-! ### R12. `exact_mod_cast h` · closes a goal that is `h` up to casts `↑` (ℕ → ℤ → ℝ)
 Both directions: up (`b ≠ 0` gives `(↑b : ℝ) ≠ 0`) and down (an equation of casts in ℝ gives
 the equation in ℤ). -/
 example (b : ℤ) (hb0 : b ≠ 0) : (b : ℝ) ≠ 0 := by
@@ -88,51 +94,47 @@ example (b : ℤ) (hb0 : b ≠ 0) : (b : ℝ) ≠ 0 := by
 example (a b : ℤ) (h : (a : ℝ) ^ 2 = 3 * (b : ℝ) ^ 2) : a ^ 2 = 3 * b ^ 2 := by
   exact_mod_cast h
 
-/-! ### R12. `have := Real.sq_sqrt hx` · context gains `this : √x ^ 2 = x`
-`Real.sq_sqrt : 0 ≤ x → √x ^ 2 = x`. A concrete `hx` is written `(show (0 : ℝ) ≤ 3 by norm_num)`.
-`have :=` with no name calls the new fact `this`. -/
-example (x : ℝ) (hx : 0 ≤ x) (P : Prop) (hP : √x ^ 2 = x → P) : P := by
-  have := Real.sq_sqrt hx
-  exact hP this
-
-/-! ### R13. `rw [h] at hs` · rewrites a hypothesis instead of the goal -/
-example (P : ℝ → Prop) (s t : ℝ) (h : s = t) (hs : P s) : P t := by
-  rw [h] at hs
-  exact hs
-
-/-! ### R14. `div_pow` · `(a / b) ^ n = a ^ n / b ^ n` -/
-example {α : Type} [DivisionCommMonoid α] (a b : α) (n : ℕ) (hs : (a / b) ^ n = a) :
-    a ^ n / b ^ n = a := by
-  rw [div_pow] at hs
-  exact hs
-
-/-! ### R15. `field_simp at hs` · hypothesis: clears denominators it knows are nonzero
-It needs the fact `hb : b ≠ 0` in the context. The factor order of the result is `field_simp`'s choice
-(here `b * c`, not `c * b`): read it in the infoview before the next step. -/
-example (a b c : ℝ) (hb : b ≠ 0) (hs : a / b = c) : a = b * c := by
-  field_simp at hs
-  exact hs
-
-/-! ### R16. `have := congrArg f h` · context gains `this : f x = f y` from `h : x = y` -/
+/-! ### R13. `have := congrArg f h` · context gains `this : f x = f y` from `h : x = y` -/
 example (x y : ℤ) (h : x = y) (P : Prop) (hP : x.natAbs = y.natAbs → P) : P := by
   have := congrArg Int.natAbs h
   exact hP this
 
-/-! ### R17. `Int.natAbs_mul` · `(a * b).natAbs = a.natAbs * b.natAbs`
+/-! ### R14. `Int.natAbs_mul` · `(a * b).natAbs = a.natAbs * b.natAbs`
 `Int.natAbs : ℤ → ℕ` is the absolute value as a natural number, printed `a.natAbs`. -/
 example (a b : ℤ) (P : ℕ → Prop) (h : P (a.natAbs * b.natAbs)) : P (a * b).natAbs := by
   rw [Int.natAbs_mul]
   exact h
 
-/-! ### R18. `Int.natAbs_pow` · `(n ^ k).natAbs = n.natAbs ^ k` -/
+/-! ### R15. `Int.natAbs_pow` · `(n ^ k).natAbs = n.natAbs ^ k` -/
 example (n : ℤ) (k : ℕ) (P : ℕ → Prop) (h : P (n.natAbs ^ k)) : P (n ^ k).natAbs := by
   rw [Int.natAbs_pow]
   exact h
 
-/-! ### R19. `simpa [l₁, l₂] using h` · closes the goal: simplifies `h` and the goal with the
+/-! ### R16. `simpa [l₁, l₂] using h` · closes the goal: simplifies `h` and the goal with the
 lemmas `lᵢ` (plus `simp`'s defaults, e.g. `(3 : ℤ).natAbs = 3`), then matches them -/
 example (a b : ℤ) (h : (a * b).natAbs = 7) : a.natAbs * b.natAbs = 7 := by
   simpa [Int.natAbs_mul] using h
+
+/-! ## Part 3 · irrational numbers and square roots -/
+
+/-! ### R17. `rw [irrational_iff_ne_rational]` · goal `Irrational x` → `∀ a b : ℤ, b ≠ 0 → x ≠ ↑a / ↑b`
+`Irrational x` is defined as `x ∉ Set.range Rat.cast` (x is not the image of a rational). -/
+example (x : ℝ) (h : ∀ a b : ℤ, b ≠ 0 → x ≠ a / b) : Irrational x := by
+  rw [irrational_iff_ne_rational]
+  exact h
+
+/-! ### R18. `intro a b hb h` · strips `∀ a b`, `b ≠ 0 →` and the final `≠` (R2) in one step -/
+example (f g : ℤ → ℤ → ℝ) (hfg : ∀ a b : ℤ, b ≠ 0 → f a b = g a b → False) :
+    ∀ a b : ℤ, b ≠ 0 → f a b ≠ g a b := by
+  intro a b hb h
+  exact hfg a b hb h
+
+/-! ### R19. `have := Real.sq_sqrt hx` · context gains `this : √x ^ 2 = x`
+`Real.sq_sqrt : 0 ≤ x → √x ^ 2 = x`. A concrete `hx` is written `(show (0 : ℝ) ≤ 3 by norm_num)`.
+`have :=` with no name calls the new fact `this`. -/
+example (x : ℝ) (hx : 0 ≤ x) (P : Prop) (hP : √x ^ 2 = x → P) : P := by
+  have := Real.sq_sqrt hx
+  exact hP this
 
 /-! ### R20. `Int.natAbs_pos.mpr` · `0 < a.natAbs ↔ a ≠ 0`; `.mpr` uses it right to left
 For `hiff : A ↔ B`, `hiff.mp : A → B` and `hiff.mpr : B → A`. -/
@@ -153,7 +155,7 @@ example (p q : ℕ) (h : p ^ 2 = 3 * q ^ 2) : ∃ k, q ^ 2 = 3 * k ^ 2 := by
   obtain ⟨k, rfl⟩ : 3 ∣ p := Nat.prime_three.dvd_of_dvd_pow (show 3 ∣ p ^ 2 from ⟨q ^ 2, h⟩)
   exact ⟨k, by linarith⟩
 
-/-! ### W3. From an equation of real casts to `ℕ` (R11, R16, R19 with R17, R18) -/
+/-! ### W3. From an equation of real casts to `ℕ` (R12, R13, R16 with R14, R15) -/
 example (a b : ℤ) (h : (a : ℝ) ^ 2 = 5 * (b : ℝ) ^ 2) : a.natAbs ^ 2 = 5 * b.natAbs ^ 2 := by
   have h' : a ^ 2 = 5 * b ^ 2 := by exact_mod_cast h
   have := congrArg Int.natAbs h'

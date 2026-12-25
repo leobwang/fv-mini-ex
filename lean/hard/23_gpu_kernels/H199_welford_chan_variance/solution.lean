@@ -53,7 +53,7 @@ noncomputable def chan (a b : W) : W :=
 noncomputable def mu (xs : List ℝ) : ℝ := xs.sum / xs.length
 -- END SPEC
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; push_rep, foldl_rep, welford_rep and chan_rep use WRep)
 -- The invariant, in sufficient statistics: the state is determined by the count, the sum and the
 -- sum of squares of its values. Keep the divisions: at xs = [] they read 0 (Lean's x / 0 = 0),
 -- which pins mean and m2 to 0 there; a multiplied-out form would leave them free.

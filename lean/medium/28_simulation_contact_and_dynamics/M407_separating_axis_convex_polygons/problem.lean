@@ -1,11 +1,11 @@
-/- M407 | Separating axis test for convex polygons | 15-20 min | collision detection, convexHull, half-planes, Hahn-Banach, toDual, EuclideanSpace, mathlib
+/- M407 | Separating axis theorem for convex polygons | 15-20 min | collision detection, convexHull, half-planes, Hahn-Banach, toDual, EuclideanSpace, mathlib
 GOAL
   A polygon is given by its finite set of vertices, points of the plane `V2`. `solid A` is the filled polygon:
   the convex hull of `A`, the smallest convex set that contains every vertex (convex: it contains the segment
   between any two of its points). The inner product `⟪v, a⟫_ℝ` is the position of `a` along the direction `v`,
   up to the factor `‖v‖`. `Separates v A B` says that along `v` every vertex of `A` comes before every vertex of
-  `B`; such a `v` is a separating axis. A collision test computes only these numbers. Prove that this decides the
-  collision: some `v` separates the vertices exactly when the filled polygons have no common point.
+  `B`; such a `v` is a separating axis. A collision test computes only these numbers. Prove that they decide the
+  collision, if all directions `v` are allowed: some `v` separates the vertices exactly when the filled polygons have no common point.
   Not claimed: which finite list of directions is enough to try. For a segment against a polygon, the normals of
   the polygon's edges are not enough; the segment's own normal must be tried too.
 

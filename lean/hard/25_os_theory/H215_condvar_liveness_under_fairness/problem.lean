@@ -85,7 +85,7 @@ def Fair (sched : Nat → Th) : Prop := ∀ t n, ∃ m ≥ n, sched m = t
   5. the largest value of `s.w`
   Start with 1 and 2. Add the others when a proof below asks for them.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_trace, V_next and progress use Inv)
 def Inv (s : St) : Prop :=
   sorry
 
@@ -111,7 +111,7 @@ theorem inv_trace (sched : Nat → Th) (n : Nat) : Inv (trace sched n) := by
      So the number at one program counter has to depend on a second field.
   3. Add the two.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; V_next uses V)
 def V (s : St) : Nat :=
   sorry
 

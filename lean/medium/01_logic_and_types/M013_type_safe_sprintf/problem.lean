@@ -1,8 +1,9 @@
 /- M013 | Type-safe sprintf | 15-20 min | dependent types, type-level functions, learner-written definition, accumulator generalisation
 GOAL
   `Fmt.type fs` computes the type of `sprintf fs` from the format list, so passing the wrong number or
-  type of arguments is a type error. Write `sprintfAux fs acc` (`acc` is the text produced so far) and
-  prove that `sprintf` agrees with the piece-by-piece spec `render` on every argument tuple.
+  type of arguments is a type error. Write `sprintfAux fs acc` (`acc` is the text produced so far). Prove
+  that on every argument tuple it returns `acc` followed by the piece-by-piece spec `render`, and
+  conclude that `sprintf`, which starts with `acc = ""`, agrees with `render`.
 
 GUIDE
   Entries R1–R15: one per tactic or lemma, with the proof state before and after.
@@ -69,20 +70,26 @@ def sprintfAux : (fs : List Fmt) → String → Fmt.type fs :=
 -- END SPEC
   sorry
 
-/- SKELETON · sprintf_correct
-  1. MILESTONE first, as a `have` (with `acc = ""` the statement is not
-     inductive); step 5 uses it:                                           R6
-       key : ∀ (fs : List Fmt) (acc : String) (args : Fmt.Args fs),
-               Fmt.apply fs (sprintfAux fs acc) args = acc ++ render fs args
-  2. Proof of `key`: introduce only `fs` and induct on it, so `ih` keeps
-     `∀ acc args`; in each case `intro acc args`:                          R7
-  3. `nil`: split `args : Fmt.Args []` into `()`, unfold the definitions;
+/- SKELETON · sprintfAux_acc
+  `acc` is an arbitrary string here. With `acc = ""` the statement would not be inductive (R6).
+  1. Introduce only `fs` and induct on it, so `ih` keeps `∀ acc args`;
+     in each case `intro acc args`:                                        R7
+  2. `nil`: split `args : Fmt.Args []` into `()`, unfold the definitions;
      `simp` closes `acc = acc ++ ""` by itself:                            R8 → R11, R14
-  4. `cons f fs ih`: split the head directive:                             R9
+  3. `cons f fs ih`: split the head directive:                             R9
        `lit s`:       unfold, use `ih` at `acc ++ s`, regroup `++`:        R11 → R12 → R13
        `nat`, `str`:  split `args` into the argument and the rest first:   R10 → R11 → R12 → R13 (R15)
-  5. The theorem: unfold `sprintf`, rewrite with `key` at `acc = ""`,
-     then `"" ++ s = s`:                                                   R11, R12, R14
+-/
+-- BEGIN SPEC
+/-- What `acc` means: the text produced so far comes out first, whatever it is. -/
+theorem sprintfAux_acc : ∀ (fs : List Fmt) (acc : String) (args : Fmt.Args fs),
+    Fmt.apply fs (sprintfAux fs acc) args = acc ++ render fs args :=
+-- END SPEC
+  sorry
+
+/- SKELETON · sprintf_correct
+  1. Unfold `sprintf`, rewrite with `sprintfAux_acc` at `acc = ""`,
+     then `"" ++ s = s`:                                                   R6, R11, R12, R14
 -/
 -- BEGIN SPEC
 def sprintf (fs : List Fmt) : Fmt.type fs := sprintfAux fs ""
@@ -96,12 +103,12 @@ end M013
 
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
 H1. `sprintfAux`: a `fun` matching `fs` and `acc` together (R1). `[]` returns `acc`, a literal appends to
-    `acc`, a hole returns a function that appends its argument (R4, R5). `sprintf_correct` is not
-    inductive as stated: the accumulator `""` does not survive one step (R6).
-H2. Prove the milestone `key : ∀ fs acc args, Fmt.apply fs (sprintfAux fs acc) args = acc ++ render fs args`
-    by `intro fs; induction fs` (so `ih` stays `∀ acc args`), split `args` and the head directive, and
-    `simp` with the three definitions (R7–R13). The theorem is then `simp [sprintf, key]`.
-H3. The hole arm: `| .nat :: fs, acc => fun n => sprintfAux fs (acc ++ toString n)`. In `key`, after
-    `intro acc args` and `cases f`, each `cons` case is `simp [sprintfAux, Fmt.apply, render, ih, String.append_assoc]`
-    (after `obtain ⟨n, a⟩ := args` for holes; `cases args` in `nil`).
+    `acc`, a hole returns a function that appends its argument (R4, R5). Do the induction in
+    `sprintfAux_acc`: in `sprintf_correct` the accumulator `""` does not survive one step (R6).
+H2. `sprintfAux_acc`: `intro fs; induction fs` (so `ih` stays `∀ acc args`), split `args` and the head
+    directive, and `simp` with the three definitions (R7–R13). `sprintf_correct` is then its case
+    `acc = ""`: one `simp`.
+H3. The hole arm: `| .nat :: fs, acc => fun n => sprintfAux fs (acc ++ toString n)`. In
+    `sprintfAux_acc`, after `intro acc args` and `cases f`, each `cons` case is `simp [sprintfAux, Fmt.apply, render, ih, String.append_assoc]`
+    (after `obtain ⟨n, a⟩ := args` for holes; `cases args` in `nil`). Last: `simp [sprintf, sprintfAux_acc]`.
 -/

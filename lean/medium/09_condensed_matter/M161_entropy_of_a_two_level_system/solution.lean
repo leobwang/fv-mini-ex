@@ -3,6 +3,8 @@ GOAL
   Compute the entropy of physlib's two-level system `twoState 0 ε` (energies `0` and `ε`) at temperature
   `T`, with `β = 1 / (kB T)`: `S = kB (log (1 + e^{-βε}) + βε / (e^{βε} + 1))`. physlib only states this
   as an `informal_lemma`; prove it.
+  physlib also accepts `T = 0` and then computes with `β = 0` (Lean's `1 / 0` is 0), so read the result as physics
+  only for `T > 0`. The limit `T → 0` is in M156.
 BANNED: twoState_probability_fst, twoState_probability_snd, twoState_helmholtzFreeEnergy_eq, twoState_helmholtzFreeEnergy_eq_T_neq_zero, twoState_meanEnergy_eq
 
 GUIDE

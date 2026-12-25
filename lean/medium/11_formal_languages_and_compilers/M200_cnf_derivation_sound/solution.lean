@@ -1,4 +1,4 @@
-/- M200 | Chomsky-normal-form derivations are Mathlib derivations | 10-15 min | ContextFreeGrammar, Derives.trans, Derives.append_left, Derives.append_right, Produces.single, List.toFinset, induction on a predicate, mathlib
+/- M200 | Chomsky-normal-form derivations are Mathlib derivations | 10-15 min | ContextFreeGrammar, ContextFreeGrammar.Derives.trans, ContextFreeGrammar.Derives.append_left, ContextFreeGrammar.Derives.append_right, ContextFreeGrammar.Produces.single, List.toFinset, induction on a predicate, mathlib
 GOAL
   A context-free grammar rewrites strings of symbols. A symbol is a terminal (a letter, of type `T`) or a
   nonterminal (a placeholder still to be rewritten, of type `N`). In Chomsky normal form (CNF) every rule

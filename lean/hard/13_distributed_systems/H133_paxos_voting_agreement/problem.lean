@@ -115,7 +115,7 @@ theorem safeAt_step {n : ℕ} {V : Type} {s s' : St n V} (hstep : Next s s') {c 
     (hs : SafeAt s c w) : SafeAt s' c w := by
   sorry
 
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_reachable uses Inv)
 /- SKELETON · Inv   (milestone 4: the invariant, for you to find)
   "Chosen values agree" is not inductive: it says nothing about votes for values that are
   not chosen yet. Read what you need off the proof of `later_votes_agree`. There `v` is chosen

@@ -35,7 +35,7 @@ reduces to facts about those two real numbers.
 | `(starRingEnd ℂ) z` | how the infoview prints `conj z` (the conjugate is Mathlib's `star` operation on `ℂ`) |
 | `↑x` with `x : ℝ` | the real number `x` cast into `ℂ` (`Complex.ofReal x`, i.e. `x + 0 · i`) |
 | `2 * ↑z.re` | the right side of `add_conj'`: `z.re` is real, so Lean casts it to multiply it by the complex `2` |
-| `normSq z` | `Complex.normSq z = z.re² + z.im²`, the squared modulus `|z|²`, a real number |
+| `normSq z` | `Complex.normSq z = z.re² + z.im²`, the squared modulus `\|z\|²`, a real number |
 | `case a` | the name `apply Complex.ext` gives both of its goals (the lemma's hypotheses are unnamed) |
 
 ---

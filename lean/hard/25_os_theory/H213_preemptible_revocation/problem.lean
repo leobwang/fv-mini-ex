@@ -146,7 +146,7 @@ theorem desc_congr {C : Type} {s t : St C} (hp : t.parent = s.parent) (x c : C) 
     (d) hold for `t = s`, and follow for the next state from the state before it.
   It must not say that the work is done: at a preemption point some derived caps can still be live.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; kept_run uses Kept)
 def Kept {C : Type} (s : St C) (c : C) (t : St C) : Prop :=
   sorry
 

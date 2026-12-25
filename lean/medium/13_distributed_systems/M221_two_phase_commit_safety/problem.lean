@@ -80,7 +80,7 @@ def Decided (s : St) (v : Bool) : Prop := s.coord = some v ∨ ∃ p, s.dec p = 
     d. a participant that has decided `v`: the two ways it can have come to `v`.
   Read each step of `Next` and ask what its guard must tell you about the rest of the state.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_of_reachable uses Inv)
 def Inv (s : St) : Prop :=
   sorry
 

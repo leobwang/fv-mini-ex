@@ -1,6 +1,6 @@
 /- E060 | Int division conventions | 2-3 min | Int.ediv, Int.emod, tdiv, toNat, natAbs, omega
 GOAL
-  Pin down how `Int` `/` and `%` round (remainder always ≥ 0), how C-style `tdiv` differs, what
+  Pin down how `Int` `/` and `%` round (remainder ≥ 0 for a nonzero divisor), how C-style `tdiv` differs, what
   `toNat`/`natAbs` do to negatives, and use this to write a weekday function that works for negative days.
 
 GUIDE

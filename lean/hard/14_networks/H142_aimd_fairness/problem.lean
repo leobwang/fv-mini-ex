@@ -1,4 +1,4 @@
-/- H142 | AIMD congestion control converges to fairness | 1-1.5 h | networks, congestion control, AIMD, Function.iterate, split_ifs, Nat.ceil, Antitone, Filter.Tendsto, squeeze, mathlib
+/- H142 | AIMD congestion control converges to fairness | 1-1.5 h | networks, congestion control, AIMD, Nat.iterate, split_ifs, Nat.ceil, Antitone, Filter.Tendsto, squeeze, mathlib
 GOAL
   Two senders share one link. `run α β C x₀ t` is the pair of their rates after `t` cycles of AIMD (see MODEL below).
   `aimd_bounded`: the sum of the rates never exceeds the larger of its initial value and `C + 2 * α`.

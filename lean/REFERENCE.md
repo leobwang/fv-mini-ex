@@ -325,6 +325,29 @@ the topic. A *binder* is `∑ i`, `fun x`, `∀`, `∃` or `⋃`.
 | Complex | `Complex.ext`, `Complex.I_sq`, `Complex.conj_re`, `Complex.conj_im`, `Complex.normSq_apply` | E073 |
 | Matrices | `Matrix.det_fin_two`, `Matrix.mul_apply`, `Matrix.mulVec`, `dotProduct` | E074 |
 
+### Basic facts to look up
+
+These are too small for an entry on a problem's sheet. `simp` and `omega` know most of them, but `rw`, `exact` and
+`simp only` need the name. All are in core Lean; variables are natural numbers `n m k`, lists `l`, propositions.
+
+| Fact | Name | Typical use |
+|---|---|---|
+| `0 ≤ n` | `Nat.zero_le n` | the lower bound that a lemma asks for |
+| `n < m → 0 < m` | `Nat.zero_lt_of_lt h` | `m` is positive, because something is below it |
+| `0 < n → n ≠ 0`, and back | `Nat.ne_of_gt h`, `Nat.pos_of_ne_zero h` | change the form of "not zero" |
+| `0 < n + 1` | `Nat.succ_pos n` | |
+| `n ≤ n + k`, `n ≤ k + n` | `Nat.le_add_right n k`, `Nat.le_add_left n k` | a sum is not smaller than one of its terms |
+| `n < n + 1` | `Nat.lt_succ_self n` | the number itself is below its successor |
+| `n < m → n ≤ m` | `Nat.le_of_lt h` | |
+| `n - 0 = n`, `n - n = 0` | `Nat.sub_zero n`, `Nat.sub_self n` | the base case of a countdown |
+| `n + m - m = n` | `Nat.add_sub_cancel n m` | no condition needed; `n - m + m = n` needs `Nat.sub_add_cancel h` with `h : m ≤ n` |
+| `n * 0 = 0`, `0 * n = 0` | `Nat.mul_zero n`, `Nat.zero_mul n` | |
+| `l ++ [] = l`, `[] ++ l = l` | `List.append_nil l`, `List.nil_append l` | the second is also `rfl` |
+| `l.take 0 = []`, `l.drop 0 = l` | `List.take_zero`, `List.drop_zero` | the empty prefix; nothing removed |
+| `l.take l.length = l` | `List.take_length` | the whole list |
+| `l.take n ++ l.drop n = l` | `List.take_append_drop n l` | cut a list and put it together again |
+| `a ∉ []` | `List.not_mem_nil` | close a case about an element of the empty list |
+
 ### Math notation (Mathlib) and how to type it
 
 | Notation | Meaning | Typed | IDs |
@@ -1055,6 +1078,7 @@ The problems define `ConvergesTo a L := ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |a
 - `Finite G` gives no `Finset.univ`: `haveI := Fintype.ofFinite G`, then convert `Nat.card` with `Nat.card_eq_fintype_card`. (H037)
 - An `if` on reals, or a choice, makes a definition `noncomputable`; M077 bans `noncomputable`, so give an explicit formula. (M077, H043)
 - Ban walls: M073, M075, M076, M078, H041 and H048 ban `Continuous`, `Tendsto`, `Filter`, `Metric`, `fun_prop` (M074 bans `Tendsto`/`Filter`); work from the problem's own `ContAt` / `ConvergesTo`. M077 bans the `Countable` API. H042–H044 freeze the imports. H045/H046 ban compactness in every form; H049 bans Mathlib's Rolle/MVT. (M073–M078, H041–H049)
+- Some problems also ban tactics that would find or replace the proof, such as `exact?`, `try?`, `grind` or `aesop`. The `BANNED:` lines of the problem list them. (M057–M061, M063, M069, M070, H031, H032, H034–H038, H041, H049)
 
 ## Probability and statistics
 
@@ -1826,10 +1850,11 @@ Conventions: `d` is a finite index type (`[Fintype d] [DecidableEq d]`), `n = Fi
 
 | API | Example | Gloss | IDs |
 |---|---|---|---|
-| `Finset.sum_ite_eq` / `sum_ite_eq'` | `simp only [mul_ite, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true]` | `∑ j, (if i = j then f j else 0) = f i` (`'`: `x = a` order) | M131, M143, M145, H083 |
+| `Finset.sum_ite_eq` / `sum_ite_eq'` | `simp only [mul_ite, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true]` | `∑ j, (if i = j then f j else 0) = f i` (`'`: `x = a` order) | M131, M143, M145, M148, H083 |
 | `apply_ite`, `mul_ite`, `ite_mul` | `simp only [apply_ite star, star_zero, …]` | push functions/products into `if` first | M131, M143, H085 |
-| `Finset.sum_comm` | `rw [Finset.sum_comm]` | swap two sums | M145, M148, H082, H083 |
-| `Finset.mul_sum`, `sum_mul`, `Matrix.mul_sum`, `Finset.sum_smul` | `rw [← Matrix.mul_sum]` | constants through sums | M134, M141, M145, M148 |
+| `Finset.sum_comm` | `rw [Finset.sum_comm]` | swap two sums | M145, H082, H083 |
+| `Finset.mul_sum`, `sum_mul`, `Matrix.mul_sum` | `rw [← Matrix.mul_sum]` | constants through sums | M134, M141, M145 |
+| `Finset.sum_smul` | `rw [← Finset.sum_smul]` | `∑ i, c i • v` becomes `(∑ i, c i) • v`: numbers times one fixed vector or matrix | M148 |
 | `Finset.sum_apply`, `Pi.smul_apply` | `simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]` | pointwise sums/scalings of functions | M140, M148 |
 | `Finset.sum_congr rfl fun i _ => …` | `refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_` | termwise equality of (double) sums | M131, M143, H079 |
 | `simp_rw [h]` | `simp_rw [Matrix.mul_assoc]` | rewrite under `∑` binders | M144, M145, M148 |

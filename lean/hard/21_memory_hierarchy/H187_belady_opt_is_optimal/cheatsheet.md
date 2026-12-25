@@ -84,7 +84,7 @@ list**), lists the placeholders with their types, then shows the proof state bef
 | `case pos`, `case neg` | the goals after `by_cases h : …` where `h` holds, where it does not |
 | `case inl`, `case inr` | the left and right alternatives of an `∨`, after `rcases` |
 | `case hit`, `case evict`, `case evict.evict` | the goal for that constructor after `cases h`; two names: `induction` case, then `cases` case |
-| `x✝`, `n✝`, `rest_ih✝`, `tail_ih✝` | names Lean made up and you cannot type; name them in the alternative (`| @evict C x w σ c … =>`) |
+| `x✝`, `n✝`, `rest_ih✝`, `tail_ih✝` | names Lean made up and you cannot type; name them in the alternative (`\| @evict C x w σ c … =>`) |
 | `hfull✝ : C.card = k` | a second copy of a fact, from the second run; it can stay unnamed (`_`) |
 
 ---

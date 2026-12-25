@@ -1,4 +1,4 @@
-/- M231 | Count to infinity, and poisoned reverse | 15-20 min | networks, routing, distance vector, ENat (ℕ∞), Finset.inf, Fin.univ_succ, Function.iterate, induction, push_cast, gcongr, mathlib
+/- M231 | Count to infinity, and poisoned reverse | 15-20 min | networks, routing, distance vector, ENat (ℕ∞), Finset.inf, Fin.univ_succ, Nat.iterate, induction, push_cast, gcongr, mathlib
 GOAL
   Three nodes in a line, 0 – 1 – 2, estimate their distance to node 2 by distance-vector routing: in each
   round, node 2 (the destination) sets its own estimate to 0, and every other node takes the cheapest offer of its

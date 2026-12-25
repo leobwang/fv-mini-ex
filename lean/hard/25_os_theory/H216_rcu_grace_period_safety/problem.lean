@@ -111,7 +111,7 @@ theorem freed_while_reading : ∃ s t : St 2,
      The two milestones prove them.
   5. The claim follows from `Inv s`:                                                                R9
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_init, inv_step and drain use Inv)
 def Inv {n : ℕ} (s : St n) : Prop :=
   sorry
 

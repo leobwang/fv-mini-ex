@@ -145,7 +145,7 @@ theorem work_fresh {J : Type} [Fintype J] [DecidableEq J] {r d c : J → ℕ} {s
     - at a time equal to a deadline, leaves no room for any work due by then.
   Say what happens to deadlines before `t`: your formula need not hold for them. Replace the `sorry` by your formula.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_step uses Inv)
 def Inv {J : Type} [Fintype J] [DecidableEq J] (d c : J → ℕ) (sched : ℕ → Option J) (t : ℕ) : Prop :=
   ∀ D, t ≤ D → work d c sched t D + t ≤ D
 

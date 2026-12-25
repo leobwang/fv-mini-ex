@@ -1,4 +1,4 @@
-/- E130 | A two-step context-free derivation | 2-3 min | ContextFreeGrammar, ContextFreeRule, Symbol, Derives.trans_produces, Produces.single, Rewrites.head, Rewrites.cons, mathlib
+/- E130 | A two-step context-free derivation | 2-3 min | ContextFreeGrammar, ContextFreeRule, Symbol, ContextFreeGrammar.Derives.trans_produces, ContextFreeGrammar.Produces.single, ContextFreeRule.Rewrites.head, ContextFreeRule.Rewrites.cons, mathlib
 GOAL
   A context-free grammar rewrites strings of symbols. A symbol is a terminal (a letter of the
   alphabet, here `a` or `b`) or a nonterminal (a placeholder still to be rewritten, here only `S`,

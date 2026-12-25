@@ -117,14 +117,12 @@ theorem decode_double (m : Fin 4 → ZMod 2) (i j : Fin 8) (hij : i ≠ j) :
 end M322
 
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. Decide from the syndrome `H8 *ᵥ r` alone: zero means no error; otherwise its row-3 bit is the
-    parity of the number of flips, `1` for one flip and `0` for two (R1, R2). The three theorems are
-    finite checks once `decode` is written: `revert` the variables, then `decide` (R9, R10).
-H2. One flip at `j` gives the syndrome `fun i => H8 i j`, column `j`. Find `j` with
-    `(List.finRange 8).find? (fun j => (fun i => H8 i j) = s)` (R3, R4), match on the `Option` (R5),
-    and flip bit `j` back with `r + Pi.single j 1` before calling `data` (R6).
-H3. `let s := H8 *ᵥ r` then
-    `if s = 0 then .ok (data r) else if s 3 = 0 then .detected else match … with`
-    `| some j => .corrected (data (r + Pi.single j 1)) | none => .detected`.
-    Proofs: `revert m; decide`, `revert m j; decide`, `revert m i j; decide`.
+H1. Decide from the syndrome `H8 *ᵥ r` alone. Zero means no error. For the rest, work out on paper what one
+    flip and what two flips do to row 3 of the syndrome.
+H2. Row 3 of `H8` is all ones, so bit 3 of the syndrome is the parity of the number of flips: `1` for one flip,
+    `0` for two. One flip at `j` gives the syndrome `fun i => H8 i j`, column `j`: search for that column (R3,
+    R4) and match on the result (R5). The three theorems are finite checks once `decode` is written: move the
+    variables into the goal (R9), then check every case (R10).
+H3. The search is `(List.finRange 8).find? (fun j => (fun i => H8 i j) = s)`. When it finds `j`, correct the
+    word first, `r + Pi.single j 1`, and read the data from the corrected word (R6).
 -/

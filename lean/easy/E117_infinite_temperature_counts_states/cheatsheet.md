@@ -44,7 +44,7 @@ or **goal list**), lists the placeholders with their types, then shows the proof
 | `∑ _x ∈ s, c` | a sum over the finite set `s` of a term `c` that does not mention the bound variable |
 | `Finset.univ` | the finite set of all elements of the finite type `ι` |
 | `s.card` | `Finset.card s`, the number of elements of `s` |
-| `Fintype.card ι` | the number of elements of the type `ι` (`|ι|`), a natural number |
+| `Fintype.card ι` | the number of elements of the type `ι` (`\|ι\|`), a natural number |
 | `n • a` | `n : ℕ` acting on `a`: `a + ⋯ + a` (`n` copies) |
 | `↑(Fintype.card ι)` | that natural number cast into `ℝ`; the statement writes it as `Fintype.card ι` and Lean inserts the cast |
 | `Real.exp x` | `e^x` on the reals |

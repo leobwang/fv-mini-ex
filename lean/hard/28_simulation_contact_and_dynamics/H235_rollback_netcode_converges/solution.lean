@@ -1,4 +1,4 @@
-/- H235 | Rollback netcode converges to the authoritative simulation | 1-1.5 h | rollback netcode, prediction, state machine, inductive reachability, finding an inductive invariant, recursive predicate on lists, List.getLast?, induction generalizing, split, structure, mathlib [R67]
+/- H235 | Rollback netcode agrees with the authoritative simulation | 1-1.5 h | rollback netcode, prediction, state machine, inductive reachability, finding an inductive invariant, recursive predicate on lists, List.getLast?, induction generalizing, split, structure, mathlib [R67]
 GOAL
   Two players run the same deterministic game: `step s x y` is the next state after state `s`, when the
   local player's input is `x` and the remote player's input is `y`. Remote inputs arrive late. The client
@@ -14,6 +14,8 @@ GOAL
     that is not confirmed; and if `c.hist` is empty, so is the state on the screen, `c.cur`;
   · if every prediction in `c.hist` is right, `c.cur` is the authoritative state at frame `c.now`, the
     frame of the state on the screen.
+  So the client agrees whenever nothing is unconfirmed or every guess was right. That this ever happens (that the
+  missing inputs arrive) is not claimed.
   You also find the inductive invariant `Inv` (a property that every action keeps) that proves this.
 
 GUIDE
@@ -125,7 +127,7 @@ def Chain {S A : Type} (step : S → A → A → S) (loc : ℕ → A) (s : S) (k
     · the history is a `Chain`. From which state, and from which frame?
   `hist` may contain wrong guesses, so do not claim that its states are authoritative.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_advance, inv_receive and inv_correct use Inv)
 def Inv {S A : Type} (step : S → A → A → S) (s0 : S) (loc rem : ℕ → A) (c : NC S A) : Prop :=
   c.base = auth step s0 loc rem c.conf ∧ Chain step loc c.base c.conf c.hist
 

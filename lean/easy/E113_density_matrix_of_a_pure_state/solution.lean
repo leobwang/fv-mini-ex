@@ -16,7 +16,7 @@ namespace E113
 
 /- SKELETON · pure_conj
   1. Turn both matrix entries into ket entries (the left entry first, then the right):   R1, R1
-       ⊢ ψ j * conj (ψ i) = conj (ψ i * conj (ψ j))
+       ⊢ ψ j * conj (ψ i) = conj (ψ i * conj (ψ j))      (Lean prints `conj` as `(starRingEnd ℂ)`)
   2. Push `conj` through the product, then cancel the double conjugate:                R2, R3
   3. Both sides are now the same product in opposite order; the `rw` closes it:          R4
 -/

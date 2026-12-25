@@ -60,7 +60,7 @@ state before and after.
 | `Measurable f`, `MeasurableSet A` | preimages of measurable sets are events; `A` is an event |
 | `AEStronglyMeasurable g μ` | `g` agrees a.e. with a limit of simple functions; follows from `Measurable g` (R4) |
 | `∀ᵐ (x : Ω) ∂μ, p x` | `p x` holds for `μ`-almost every `x` (outside a null set) |
-| `‖g x‖` | the norm; for a real number, `|g x|` |
+| `‖g x‖` | the norm; for a real number, `\|g x\|` |
 | `f ≤ g`, `0 ≤ f` (functions) | pointwise: `∀ ω, f ω ≤ g ω`, `∀ ω, 0 ≤ f ω` |
 | `Set.univ` | the whole space `Ω` as a set; `μ.real Set.univ = 1` for a probability measure |
 | `r • c` | scalar multiplication; for two reals it is `r * c` (R16) |

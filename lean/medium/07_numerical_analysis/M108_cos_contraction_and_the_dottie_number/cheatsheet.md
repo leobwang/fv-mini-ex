@@ -40,16 +40,16 @@ must escape `|` as `\|`.
 | You see | It means |
 |---|---|
 | `Real.cos x`, `Real.sin x`, `Real.pi` | cosine, sine, π on `ℝ` (no `open Real`, so the full names print) |
-| `Set.Icc a b` | the closed interval `{x | a ≤ x ∧ x ≤ b}`; `x ∈ Set.Icc a b` *is* `a ≤ x ∧ x ≤ b` |
+| `Set.Icc a b` | the closed interval `{x \| a ≤ x ∧ x ≤ b}`; `x ∈ Set.Icc a b` *is* `a ≤ x ∧ x ≤ b` |
 | `(0:ℝ)` | the numeral `0` read as a real number |
 | `Set.MapsTo f s t` | `∀ ⦃x⦄, x ∈ s → f x ∈ t`: `f` sends `s` into `t` (`⦃x⦄`: `x` is filled in once `x ∈ s` is given) |
-| `‖v‖` | the norm of `v` in a normed space; for `v : ℝ` it equals `|v|` (R11) |
+| `‖v‖` | the norm of `v` in a normed space; for `v : ℝ` it equals `\|v\|` (R11) |
 | `\|v\|` | absolute value `max v (-v)` |
 | `HasDerivAt f f' x` | `f : ℝ → ℝ` is differentiable at `x` with derivative the number `f'` |
 | `HasDerivWithinAt f f' s x` | the same, but the limit uses only points of `s` (one-sided at an endpoint) |
 | `Convex ℝ s` | for `x, y ∈ s` the segment between them lies in `s`; intervals are convex |
 | `ContinuousOn f s` | `f` restricted to `s` is continuous |
-| `f '' s` | the image `{f x | x ∈ s}`; `y ∈ f '' s` *is* `∃ x, x ∈ s ∧ f x = y` |
+| `f '' s` | the image `{f x \| x ∈ s}`; `y ∈ f '' s` *is* `∃ x, x ∈ s ∧ f x = y` |
 | `∀ t ∈ s, Q t` | `∀ t, t ∈ s → Q t`: `intro t ht` (or `fun t ht => …`) takes both apart |
 | `∃ p ∈ s, Q p` | `∃ p, p ∈ s ∧ Q p` |
 | `∃! x, P x` | exactly one `x`: `∃ x, P x ∧ ∀ y, P y → y = x` |

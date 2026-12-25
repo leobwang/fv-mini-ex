@@ -92,7 +92,7 @@ def ChosenAt {n : ℕ} {V : Type} (s : St n V) (b : ℕ) (v : V) : Prop :=
     a. a vote in the state: which other field of the state must already know its value;
     b. a proposal in the state: what the proposer has ensured about it.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; safeAt_of_showsSafe and inv_of_reachable use Inv)
 def Inv {n : ℕ} {V : Type} (s : St n V) : Prop :=
   -- WHY: "every vote is safe" alone is not inductive: `propose` reads votes, `vote` reads `prop`.
   (∀ a b v, s.votes a b = some v → s.prop b = some v) ∧

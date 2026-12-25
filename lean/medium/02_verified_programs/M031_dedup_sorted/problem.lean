@@ -1,7 +1,8 @@
 /- M031 | Dedup a sorted list | 15 min | List.Pairwise, strict order, fun_induction [R16]
 GOAL
-  Implement `dedup`, which removes adjacent duplicates. Prove it keeps the same elements, and that
-  on a sorted input the output is strictly increasing.
+  Implement `dedup`, which keeps one copy of each value of a sorted list. Prove that on every list the
+  result has the same elements, and that on a sorted input it is strictly increasing. The check does not
+  see what you do with repeats in a list that is not sorted.
 
 GUIDE
   Entries R1–R14: one per tactic or lemma, with the proof state before and after.

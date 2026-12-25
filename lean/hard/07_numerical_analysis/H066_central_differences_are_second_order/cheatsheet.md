@@ -44,7 +44,7 @@ and after.
 | `taylorWithinEval f n s x₀ x` | the degree-$n$ Taylor polynomial of `f` at `x₀`, built from `iteratedDerivWithin k f s x₀`, evaluated at `x` |
 | `↑(n + 1).factorial`, `Nat.factorial 1` | $(n+1)!$ as a natural number, cast `↑` into `ℝ` |
 | `r • v` | scalar times vector; on `ℝ` it is plain `r * v` (`norm_num` rewrites it, R18) |
-| `|a|` | absolute value of `a : ℝ` |
+| `\|a\|` | absolute value of `a : ℝ` |
 | `case inl`, `case inr` | the left / right case of an `∨` after `rcases` (R1) |
 | `case hbc` | the goal `gcongr` left for you (R27) |
 

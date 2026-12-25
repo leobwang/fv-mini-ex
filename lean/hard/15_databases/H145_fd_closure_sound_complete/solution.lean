@@ -1,4 +1,4 @@
-/- H145 | The attribute-closure algorithm is sound and complete | 1-1.5 h | functional dependency, attribute closure, Function.iterate, Finset.biUnion, Finset.card, fixed point, two-tuple countermodel, decide, mathlib
+/- H145 | The attribute-closure algorithm is sound and complete | 1-1.5 h | functional dependency, attribute closure, Nat.iterate, Finset.biUnion, Finset.card, fixed point, two-tuple countermodel, decide, mathlib
 GOAL
   `A` is a finite type of attributes (column names) and `V` a type of values. A tuple (row) is a function
   `t : A → V`, and a relation (table) is a set of tuples `R : Set (A → V)`. For attribute sets

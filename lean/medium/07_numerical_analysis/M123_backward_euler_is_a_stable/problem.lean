@@ -1,8 +1,9 @@
-/- M123 | Backward Euler is A-stable | 15-20 min | implicit methods, field_simp, geometric sequences, Tendsto, mathlib
+/- M123 | Backward Euler is stable for every step size | 15-20 min | implicit methods, field_simp, geometric sequences, Tendsto, mathlib
 GOAL
   Backward (implicit) Euler for y' = λy defines yₙ₊₁ by `yₙ₊₁ = yₙ + hλyₙ₊₁`, solved as `yₙ₊₁ = yₙ / (1 - hλ)`.
-  Show it solves the implicit equation, never grows when λ ≤ 0 for *every* step h ≥ 0 (A-stability: no
-  step-size limit, unlike explicit Euler's `h|λ| ≤ 2`), and decays to 0 when λ < 0.
+  Here λ is real. Show it solves the implicit equation, never grows when λ ≤ 0 for *every* step h ≥ 0 (no
+  step-size limit, unlike explicit Euler's `h|λ| ≤ 2`), and decays to 0 when λ < 0 and h > 0. This is the real
+  case of A-stability, which asks for the same bound for every complex λ with real part ≤ 0 (not claimed).
 BANNED: grind, try?
 
 GUIDE

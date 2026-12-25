@@ -88,7 +88,7 @@ def Safe {α : Type} (input : List α) (s : St α) : Prop :=
   "In which order" is one statement about pairs of elements, an earlier one and a later one: that is
   `List.Pairwise` (R12). Milestone 3 shows its form.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_init, inv_step and inv_safe use Inv)
 def Inv {α : Type} (input : List α) (s : St α) : Prop :=
   s.out <+: input ∧
   -- waiting for the packet of element `i`: old acks, then old packets followed by copies of element `i`

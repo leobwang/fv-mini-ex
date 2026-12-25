@@ -1,4 +1,4 @@
-/- H120 | The grammar S → aSb or ε generates exactly aⁿbⁿ | 1-1.5 h | ContextFreeGrammar, Derives, Produces, Rewrites.exists_parts, rewrites_iff, induction on a derivation, invariant, List.replicate, List.append_cons_inj_of_notMem, List.map_injective_iff, Language.IsContextFree, mathlib
+/- H120 | The grammar S → aSb or ε generates exactly aⁿbⁿ | 1-1.5 h | ContextFreeGrammar, Derives, Produces, ContextFreeRule.Rewrites.exists_parts, rewrites_iff, induction on a derivation, invariant, List.replicate, List.append_cons_inj_of_notMem, List.map_injective_iff, Language.IsContextFree, mathlib
 GOAL
   A context-free grammar rewrites strings of symbols. A symbol is a terminal (a letter of the alphabet,
   here `a` or `b`) or a nonterminal (a placeholder still to be rewritten, here only `S`, written `()`).

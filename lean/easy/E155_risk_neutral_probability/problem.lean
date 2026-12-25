@@ -4,7 +4,8 @@ GOAL
   down factor `d` (reals, `d < u`), and the riskless bond pays the gross return `1 + r`, where `r` is
   the per-period interest rate. The risk-neutral up probability is `q r u d = (1 + r - d) / (u - d)`.
   Prove the martingale condition `q * u + (1 - q) * d = 1 + r`: weighting up by `q` and down by
-  `1 - q`, the expected gross stock return equals the riskless gross return.
+  `1 - q`, the expected gross stock return equals the riskless gross return. The identity holds for every
+  `d < u`; `q` is a probability (between 0 and 1) only when also `d ≤ 1 + r ≤ u`.
 BANNED: grind, try?
 
 GUIDE

@@ -1,7 +1,8 @@
 /- E078 | Universe polymorphism | 2-3 min | universe, Type u, Sort u
 GOAL
   Implement the universe-polymorphic `mapFst` (apply `f` to the first component of a pair) and
-  `pick` (return the first argument), then use them on types themselves, such as `List` and `Nat`.
+  `pick` (return the first argument). Prove that they do this on every input, then use them on types
+  themselves, such as `List` and `Nat`.
 
 GUIDE
   Entries R1–R13: one per tactic or lemma, with the proof state before and after.
@@ -33,6 +34,16 @@ def mapFst {α : Type u} {β : Type v} {γ : Type w} (f : α → γ) (p : α × 
 -/
 -- BEGIN SPEC
 def pick {α : Sort u} (a _b : α) : α :=
+-- END SPEC
+  sorry
+
+/- SKELETON · mapFst_mk
+  1. The projections of the pair `(a, b)` compute, so your body becomes the
+     pair on the right:                                                       R10 (step by step: R6, R7)
+-/
+-- BEGIN SPEC
+theorem mapFst_mk {α : Type u} {β : Type v} {γ : Type w} (f : α → γ) (a : α) (b : β) :
+    mapFst f (a, b) = (f a, b) :=
 -- END SPEC
   sorry
 
@@ -73,6 +84,14 @@ theorem mapFst_types : mapFst List (Nat, 3) = (List Nat, 3) :=
 -- END SPEC
   sorry
 
+/- SKELETON · pick_first
+  1. For every `α : Sort u`; unfolding `pick` is all there is to do:          R10
+-/
+-- BEGIN SPEC
+theorem pick_first {α : Sort u} (a b : α) : pick a b = a :=
+-- END SPEC
+  sorry
+
 /- SKELETON · pick_type
   1. `α := Type`, which lives in `Sort 2`, so `pick` is used at `u := 2`:      R5
   2. The definition computes:                                                 R10
@@ -91,5 +110,5 @@ H2. `mapFst` builds a new pair (R2) from `f` applied to the first projection and
     projection (R3, R4); `pick` returns its first argument and ignores `_b`. Each theorem is
     "unfold, compute, eta" (R6–R9, R11), which `rfl` does in one step (R10). In `mapFst_types`,
     `α := Type`, `γ := Type`, `β := Nat`, so `u = w = 1` and `v = 0` (R12, R13).
-H3. `(f p.1, p.2)` and `a`; then `rfl` four times.
+H3. `(f p.1, p.2)` and `a`; then `rfl` six times.
 -/

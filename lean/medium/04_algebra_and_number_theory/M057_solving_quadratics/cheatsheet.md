@@ -155,6 +155,8 @@ same equation, so R2 closes it); split with R3 + R4; finish each branch with R5 
 - The order of the factors in `h'` decides which branch is `inl` and which is `inr`.
 - `t1; t2` is plain sequencing (the same as `t2` on the next line), and `left`, `right`, `linarith` act on
   the first goal only. After `rcases`, use one `·` bullet per goal, so each branch gets its own side.
+- `grind` and `try?` are banned, and so are the library lemmas that solve `x ^ 2 = a ^ 2` in one step (see `BANNED:`).
+  Write the factored equation yourself.
 
 ## Cheatsheet
 

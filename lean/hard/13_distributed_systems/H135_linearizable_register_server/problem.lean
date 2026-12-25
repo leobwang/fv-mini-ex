@@ -142,7 +142,7 @@ def after : ℕ → List Rec → ℕ
   2. `nil`: evaluate both functions                                                          R3
   3. `cons`: take the record `r` apart, one goal for a write and one for a read               R2
   4. In both: evaluate one step of `legal` and of `after`, then use `ih`                      R3
-     Checkpoint (read), if only the bracketing of `&&` is left:                              R4
+     Checkpoint (read), after `simp [legal, after, ih]`: only the brackets of `&&` differ     R4
      ⊢ (v == x && (legal x rs && legal (after x rs) τ)) = (v == x && legal x rs && legal (after x rs) τ)
 -/
 -- MILESTONE (optional: change or delete)
@@ -183,7 +183,7 @@ theorem pending_perm {c : ℕ} (f g : Fin c → Status) (i : Fin c) (r : Rec)
     e. the log's records, replayed from 0: every read is right;
     f. the same replay: the value it ends with.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_step and linearizable_of_inv use Inv)
 def Inv {c : ℕ} (s : St c) : Prop :=
   sorry
 

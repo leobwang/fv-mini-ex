@@ -238,4 +238,26 @@ example (l : List ℕ) (hl : List.IsChain (· < ·) l) (hlast : l.getLast? = som
   subst hx hy
   norm_num
 
+/-! ### R24. `rw [List.mem_append, List.mem_singleton] at h` · context: membership in `l ++ [a]` → an `∨` -/
+example {α : Type} (l : List α) (a x : α) (G : Prop) (h : x ∈ l ++ [a])
+    (k : x ∈ l ∨ x = a → G) : G := by
+  rw [List.mem_append] at h
+  rw [List.mem_singleton] at h
+  exact k h
+
+/-- A mix of two numbers: `a` at `t = 0`, `b` at `t = 1`. -/
+noncomputable def mix (a b t : ℝ) : ℝ := (1 - t) * a + t * b
+
+/-! ### R25. `have h1 := h 1 ⟨zero_le_one, le_rfl⟩` · context: a fact for all `t ∈ [0, 1]`, used at `t = 1`
+Membership in `Set.Icc 0 1` is the pair `0 ≤ t ∧ t ≤ 1`, so its proof is a pair of proofs. -/
+example (P : ℝ → Prop) (a b : ℝ) (G : Prop) (h : ∀ t ∈ Set.Icc (0 : ℝ) 1, P (mix a b t))
+    (k : P (mix a b 1) → G) : G := by
+  have h1 := h 1 ⟨zero_le_one, le_rfl⟩
+  exact k h1
+
+/-! ### R26. `simp [f] at h` · context: unfold `f` in `h` and compute, here `(1 - 1) * a + 1 * b` → `b` -/
+example (P : ℝ → Prop) (a b : ℝ) (G : Prop) (h : P (mix a b 1)) (k : P b → G) : G := by
+  simp [mix] at h
+  exact k h
+
 end H229Guide

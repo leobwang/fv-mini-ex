@@ -1,10 +1,11 @@
 /- H209 | Roll's estimator: the full autocovariance structure | 1-1.5 h | ProbabilityTheory covariance, variance, MemLp, IndepFun, bilinearity, split_ifs, index arithmetic, Real.sqrt, mathlib
 GOAL
-  In Roll's bid-ask bounce model (MODEL block below: trade signs `q t` (±1, variance 1), price
-  shocks `u t` with variance `σ²`, spread `s`, price change `dp t = u (t+1) + (s/2)·(q (t+1) - q t)`),
-  prove: (1) `cov[dp t, dp (t+1)] = -s²/4`; (2) `cov[dp t, dp (t+k)] = 0` for `k ≥ 2`;
+  In Roll's bid-ask bounce model (MODEL block below: trade signs `q t` (variance 1; ±1 with
+  equal chance is the example, but the values are not fixed), price shocks `u t` with variance `σ²`,
+  spread `s`, price change `dp t = u (t+1) + (s/2)·(q (t+1) - q t)`), prove: (1) `cov[dp t, dp (t+1)] = -s²/4`; (2) `cov[dp t, dp (t+k)] = 0` for `k ≥ 2`;
   (3) `Var[dp t] = σ² + s²/2`; (4) `s = 2·√(-cov[dp t, dp (t+1)])` when `s ≥ 0`; (5) the lag-1
-  autocorrelation `cov / Var` lies in `[-1/2, 0]`.
+  autocorrelation `cov / Var` lies in `[-1/2, 0]`. (If `Var[dp t] = 0`, there is no autocorrelation, and Lean's
+  `0 / 0 = 0` satisfies (5).)
 
 GUIDE
   Entries R1–R25: one per tactic or lemma, with the proof state before and after.

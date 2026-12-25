@@ -48,7 +48,7 @@ theorem horner_eq_sum (x : ℝ) (cs : List ℝ) :
       exact Finset.sum_congr rfl fun i _ => by ring
 
 /- SKELETON · horner_eval
-  MILESTONE: `horner_eq_sum` (Part 1) must be proved first; it is used in step 1.
+  Prove `horner_eq_sum` (Part 1) first; step 1 uses it.
   1. Both sides as sums over `range (p.natDegree + 1)`:                     rw [horner_eq_sum], R14
   2. Simplify the left range's length:                                      R15, R16
   3. Compare termwise, introducing `i` and `hi`:                            R13
@@ -70,14 +70,13 @@ theorem horner_eval (p : ℝ[X]) (x : ℝ) :
 end M102
 
 /- ─────────────────────────── HINTS (spoilers below) ───────────────────────────
-H1. `horner_eq_sum`: induction on `cs`. In the cons case the left side is `c + x * (sum for cs)`; on the
-    right, peel off the `i = 0` term of the sum (`Finset.sum_range_succ'`, R5) and push the `x` into the
-    left sum (`Finset.mul_sum`, R6). `horner_eval`: rewrite both sides into sums over
-    `range (p.natDegree + 1)` and compare them term by term.
-H2. Cons case: `rw [horner, ih, List.length_cons, Finset.sum_range_succ', Finset.mul_sum]`, then clean the
-    terms under `∑` with `simp only [List.getD_cons_succ, List.getD_cons_zero, pow_zero, mul_one, pow_succ]`.
-    `horner_eval`: `rw [horner_eq_sum, eval_eq_sum_range]`, then `simp only [List.length_map, List.length_range]`.
-H3. Cons case end: `rw [add_comm]; congr 1; exact Finset.sum_congr rfl fun i _ => by ring`.
-    Termwise in `horner_eval`: `refine Finset.sum_congr rfl fun i hi => ?_`, `rw [Finset.mem_range] at hi`,
-    then `simp [List.getD_eq_getElem?_getD, hi]`.
+H1. Horner's rule keeps the first coefficient `c` and multiplies the value of the rest by `x`. The sum on the
+    right contains the same split: its `i = 0` term, and all the other terms.
+H2. `horner_eq_sum`: induction on `cs`. In the cons case, peel off the `i = 0` term of the right-hand sum (R5)
+    and push the `x` into the left-hand sum (R6). Clean the terms under `∑` (R7 to R10), then compare the two
+    sums term by term (R13). `horner_eval`: rewrite both sides into sums over `range (p.natDegree + 1)` and
+    compare them term by term too.
+H3. The cons case starts with `rw [horner, ih, List.length_cons, Finset.sum_range_succ', Finset.mul_sum]`.
+    In `horner_eval`, the last `simp` can read entry `i` of the list only if it gets the bound
+    `hi : i < p.natDegree + 1` together with R18.
 -/

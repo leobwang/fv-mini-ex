@@ -82,7 +82,7 @@ def trueCount (s : St) : ℤ := ∑ j, (s.inc j : ℤ) - ∑ j, (s.dec j : ℤ)
      Checkpoint (`pull k l`, with role 2 only, for replica `j = k`, once `⊔` is computed):
      `max ((b✝.r k).P j) ((b✝.r l).P j) = b✝.inc j ∧ …`, and nothing is known about `(b✝.r l).P j`.
 -/
--- MILESTONE (optional: change or delete)
+-- MILESTONE (optional: change or delete; inv_of_reachable uses Inv)
 def Inv (s : St) : Prop :=
   sorry
 

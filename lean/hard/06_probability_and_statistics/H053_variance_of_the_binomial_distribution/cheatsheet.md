@@ -48,9 +48,9 @@ before and after.
 | `m - k` on `ℕ` | truncated subtraction: `m - k = 0` when `k > m` (R12) |
 | `Var[X; μ]` | the variance of `X : Ω → ℝ` under `μ` |
 | `(X ^ 2) x` | the function `X ^ 2` (pointwise square) applied to `x`; equal to `X x ^ 2` (R27) |
-| `Integrable f μ` | `f` is measurable (a.e.) and `∫ |f| ∂μ < ∞` |
+| `Integrable f μ` | `f` is measurable (a.e.) and `∫ \|f\| ∂μ < ∞` |
 | `AEStronglyMeasurable f μ` | the measurability half of `Integrable`; automatic on `ℕ` |
-| `MemLp f 2 μ` | `f ∈ L²(μ)`: a.e.-strongly measurable and `∫ |f|² ∂μ < ∞`. The `2` is the exponent of `Lᵖ`, of type `ℝ≥0∞` (`[0, ∞]`), not a real number |
+| `MemLp f 2 μ` | `f ∈ L²(μ)`: a.e.-strongly measurable and `∫ \|f\|² ∂μ < ∞`. The `2` is the exponent of `Lᵖ`, of type `ℝ≥0∞` (`[0, ∞]`), not a real number |
 | `IsProbabilityMeasure μ` | `μ` has total mass `1`; Lean finds it for `Bin(n, p)` by itself |
 | `a✝` | a hypothesis you did not name (`intro k _`); it cannot be referred to |
 | `case e_f` | the goal `congr 1` produced for the integrand (R22) |
